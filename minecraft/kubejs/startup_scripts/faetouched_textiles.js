@@ -61,3 +61,69 @@ if (Platform.isLoaded('handandhearth')) {
     })
   })
 }
+
+// Thistle, and the silk its down is woven into. The down is a gas (faetouched_gases.js), so without Effluvia there is no thistle.
+//   thistle 0 to 2 -> 3, ripe -> silvered, where it stands long enough in still air
+// Growing in a fan's wind it withers. What the wind does to a ripe one is server_scripts/faetouched_thistledown.js's; every number is
+// data/faetouched/thistledown.json's, read as the game starts.
+if (Platform.isLoaded('effluvia') && Platform.isLoaded('create')) {
+  var THISTLE = JSON.parse(String(JsonIO.readString('kubejs/data/faetouched/thistledown.json')))
+  var ThistleSides = Java.loadClass('net.minecraft.core.Direction')
+
+  // Whether a fan's straight current, pushing or pulling, runs through this cell. A nozzle scatters it, and then it doesn't.
+  // (Both are values: Rhino never defines a function that is declared inside an if.)
+  var thistleInWind = function (level, pos) {
+    var sides = ThistleSides.values()
+    for (var i = 0; i < sides.length; i++) {
+      var at = pos
+      for (var far = 1; far <= THISTLE.reach; far++) {
+        at = at.relative(sides[i].getOpposite())
+        var chunk = level.getChunkSource().getChunkNow(at.getX() >> 4, at.getZ() >> 4) // a finished one, or none: never a wait
+        if (chunk == null) break
+        if (String(chunk.getBlockState(at).getId()) != THISTLE.fan) continue
+        var fan = chunk.getBlockEntity(at)
+        if (fan == null || Number(fan.getSpeed()) == 0) break
+        var air = fan.airCurrent
+        if (air == null || air.direction == null || String(air.direction) != String(sides[i])) break
+        if (String(level.getBlockState(at.relative(sides[i])).getId()) == THISTLE.nozzle) break
+        if (Math.floor(Number(air.maxDistance)) >= far) return true
+        break // nothing blows through a fan
+      }
+    }
+    return false
+  }
+
+  // The crop's own growing is left out (0): it would not ask for the wind.
+  var thistleGrows = function (tick) {
+    var block = tick.block, level = tick.level, pos = block.getPos()
+    var age = Number(block.getProperties().get('age')), ripe = age >= 3
+    var wet = Number(block.getDown().getProperties().get('moisture')) > 0
+    if (Math.random() >= (ripe ? THISTLE.silvers : wet ? THISTLE.grows_wet : THISTLE.grows_dry)) return 0
+    if (Number(level.getRawBrightness(pos, 0)) < THISTLE.light) return 0
+    var wind = thistleInWind(level, pos)
+    if (!ripe) block.set(wind ? 'faetouched:withered_thistle' : 'faetouched:thistle', wind ? {} : { age: String(age + 1) })
+    else if (!wind) block.set('faetouched:silver_thistle', { age: '1' })
+    return 0
+  }
+
+  StartupEvents.registry('item', function (event) {
+    ['thistledown_silk_on_the_loom', 'thistledown_silk'].forEach(function (name) { event.create('faetouched:' + name) })
+  })
+
+  StartupEvents.registry('block', function (event) {
+    event.create('faetouched:thistle', 'crop')
+      .age(3, function (box) { box.shape(0, 3, 0, 3, 13, 4, 13).shape(1, 3, 0, 3, 13, 9, 13).shape(2, 3, 0, 3, 13, 12, 13).shape(3, 3, 0, 3, 13, 16, 13) })
+      .growTick(thistleGrows)
+      .bonemeal(function (tick) { // one stage for each bone meal, and in the wind that kills it too
+        if (!thistleInWind(tick.level, tick.block.getPos())) return 1
+        tick.block.set('faetouched:withered_thistle', {})
+        return 0
+      })
+    // A block of its own, so that its name says that it is ready; always at its last age, so that nothing grows it on.
+    event.create('faetouched:silver_thistle', 'crop')
+      .age(1, function (box) { box.shape(0, 3, 0, 3, 13, 16, 13).shape(1, 3, 0, 3, 13, 16, 13) })
+      .growTick(function () { return 0 }).bonemeal(function () { return 0 }).noItem()
+    event.create('faetouched:withered_thistle').noCollision().notSolid().renderType('cutout').box(3, 0, 3, 13, 12, 13)
+      .hardness(0).grassSoundType().noDrops().noItem()
+  })
+}

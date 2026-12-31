@@ -1,6 +1,6 @@
 ---
 title: Gases — Catalog & Simulation
-summary: Dual-form fluid/cloud contract, 17-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks.
+summary: Dual-form fluid/cloud contract, 18-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks.
 kind: spec
 status: active
 updated: 2026-12-30
@@ -25,7 +25,7 @@ Part of the [Gases](index.md) pack system. Full historical build logs and stub m
 - **Block properties:** Zero collision, zero-size selection `box` (clicks pass through to blocks behind), no drops/sound/mob spawns, explosion resistance `0`, translucent rendering, per-gas tint. **Replaceable:** sand, pistons, portals, buckets and placed blocks destroy gas; flowing water and lava stop at clouds.
 - **Models & side faces:** Rising clouds hang from the ceiling (`faetouched:block/gas_layer_up_1..8`); sinking clouds rest on the floor (`faetouched:block/gas_layer_down_1..8`), tinted on `faetouched:block/gas`. Water condensate uses `minecraft:block/water_still` (`0x3F76E4`); the four fluid condensates use `kubejs:block/thin_fluid_still` (moonwater, vitriol) or `kubejs:block/thick_fluid_still` (vermilion, quicksilver). Stepped side faces next to shorter cells of the same gas are drawn (accepted trade-off: so are the faces between equal cells).
 
-## The 17-Gas Table
+## The 18-Gas Table
 
 Each gas is a file, `minecraft/kubejs/data/faetouched/effluvia/gas/<gas>.json`. Its tint, light and temperature, and its density once more, are in `GAS_LOOKS` in `startup_scripts/faetouched_gases.js`, since blocks and fluids are made before any data is read. The file's `interval` counts in steps of 3 ticks.
 
@@ -34,6 +34,7 @@ Each gas is a file, `minecraft/kubejs/data/faetouched/effluvia/gas/<gas>.json`. 
 | `steam` | `-1000` | rises | `2` (`6t`) | `0xE8EEF2` | `0` | none |
 | `hydrogen` | `-3000` | rises | `1` (`3t`) | `0xF4F8FF` | `0` | none (explodes: R2) |
 | `glimmermist` | `-300` | rises | `4` (`12t`) | `0xC9A7FF` | `7` | glowing 10s |
+| `thistledown` | `-600` | rises | `3` (`9t`) | `0xF3E9DC` | `0` | none (blown off ripe [thistles](../textiles.md#thistledown-built)) |
 | `bog_miasma` | `+400` | sinks | `4` (`12t`) | `0x6B8F3A` | `0` | nausea 8s, poison I 4s |
 | `carbon_dioxide` | `+1500` | sinks | `2` (`6t`) | `0xB8BCC0` | `0` | slowness I 6s, weakness I 6s |
 | `chlorine` | `+3000` | sinks | `1` (`3t`) | `0xD8E85A` | `0` | poison II 4s |
@@ -49,7 +50,7 @@ Each gas is a file, `minecraft/kubejs/data/faetouched/effluvia/gas/<gas>.json`. 
 | `vermilion_condensate` | `+9000` | sinks | `1` (`3t`) | `0xC8302C` | `0` | settles into `faetouched:vermilion` (20t still) |
 | `quicksilver_condensate` | `+10000` | sinks | `1` (`3t`) | `0xC8CED6` | `0` | settles into `faetouched:quicksilver` (20t still) |
 
-**Density order (lightest → heaviest):** hydrogen (`-3000`), zephyr (`-2000`), firedamp (`-1400`), scalding steam (`-1200`), steam (`-1000`), glimmermist (`-300`), bog miasma (`+400`), reek (`+900`), carbon dioxide (`+1500`), rime (`+2200`), chlorine (`+3000`), condensate (`+5000`), moonwater condensate (`+5500`), vitriol condensate (`+6500`), argent (`+8000`), vermilion condensate (`+9000`), quicksilver condensate (`+10000`).
+**Density order (lightest → heaviest):** hydrogen (`-3000`), zephyr (`-2000`), firedamp (`-1400`), scalding steam (`-1200`), steam (`-1000`), thistledown (`-600`), glimmermist (`-300`), bog miasma (`+400`), reek (`+900`), carbon dioxide (`+1500`), rime (`+2200`), chlorine (`+3000`), condensate (`+5000`), moonwater condensate (`+5500`), vitriol condensate (`+6500`), argent (`+8000`), vermilion condensate (`+9000`), quicksilver condensate (`+10000`).
 
 - **Entity effects & scald:** Effects are given again once `≤ 40` ticks of them remain. Scalding steam deals at most `1` `minecraft:hot_floor` damage every `10` ticks however many cells one stands in (blocked by Fire Resistance / fire immunity).
 
