@@ -95,7 +95,7 @@ Before each picture of the castle, `Sight` draws the other world with the game's
 | No harm within three blocks where the held keys lead, nor aside of that | They walk on |
 | Any there | They stand. A key that was held on the way in counts again once it was let go |
 
-- **The keys tell the way,** not the last push: the niche's wall may have turned that aside.
+- **The keys tell the way,** not the last push: the niche's wall may have turned that aside. They are read before the two worlds change places. After it the world's hidden loading screen counts as open, and the game then calls no key held.
 - **An edge** is a fall of more than a block, or as much less as the player is smaller.
 - **The view** makes up what the player was not moved within a quarter of a second.
 - **Nothing else goes on over there:** a held jump, the buttons of the mouse, and clicks since the last tick. Who rides keeps their seat until the key for sneaking was let go.

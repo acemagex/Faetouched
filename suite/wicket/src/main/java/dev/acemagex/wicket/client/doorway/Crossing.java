@@ -43,7 +43,19 @@ public final class Crossing {
     private Crossing() {
     }
 
-    static void take(final Doorway door, final Portals portals, final LocalPlayer here, final LocalPlayer there) {
+    /**
+     * The keys of movement that are held. To be asked before the two worlds change places: from then on the waiting one's loading
+     * screen counts as open, and while a screen is open the game calls no such key held.
+     */
+    static Set<KeyMapping> held() {
+        final Options o = Minecraft.getInstance().options;
+        final Set<KeyMapping> s = new HashSet<>(List.of(o.keyUp, o.keyDown, o.keyLeft, o.keyRight, o.keyJump, o.keyShift));
+        s.removeIf(k -> !k.isDown());
+        return s;
+    }
+
+    /** @param held from {@link #held()} */
+    static void take(final Doorway door, final Portals portals, final Set<KeyMapping> held, final LocalPlayer here, final LocalPlayer there) {
         final Vec3 saved = there.position();
         final Doorway.Arrival to = new Doorway.Arrival(saved, there.getYRot());
         final Vec3 now = door.through(here.position(), to), before = door.through(new Vec3(here.xo, here.yo, here.zo), to), push = door.throughTurned(here.getDeltaMovement(), to);
@@ -53,7 +65,7 @@ public final class Crossing {
         // held back until the land has said yes, so also if anything below fails
         final Options o = Minecraft.getInstance().options;
         final boolean rides = there.isPassenger();
-        hold(o, rides);
+        hold(o, held, rides);
         if (rides) here.input.shiftKeyDown = false;
 
         // whoever waits is never ticked, and it is a tick that gives them their own size
@@ -65,7 +77,7 @@ public final class Crossing {
         if (beside) there.move(MoverType.SELF, new Vec3(now.x - saved.x, 0, now.z - saved.z));
         final Vec3 at = there.position(), missing = now.subtract(at), last = before.subtract(missing);
         // where the keys lead, never where the last push went: a wall in the doorway may have turned that aside
-        final Vec3 way = Footing.way(there.getYRot(), side(o.keyUp, o.keyDown), side(o.keyLeft, o.keyRight));
+        final Vec3 way = Footing.way(there.getYRot(), side(held, o.keyUp, o.keyDown), side(held, o.keyLeft, o.keyRight));
         final boolean led = way.horizontalDistance() > 0.01;
         final boolean goesOn = led && !rides && (there.getAbilities().flying && there.getAbilities().invulnerable || land.goesOn(at.x - saved.x, at.z - saved.z, way));
         final boolean walks = beside && goesOn;
@@ -94,14 +106,15 @@ public final class Crossing {
         portals.forgetTheStep();
     }
 
-    private static int side(final KeyMapping one, final KeyMapping other) {
-        return (one.isDown() ? 1 : 0) - (other.isDown() ? 1 : 0);
+    private static int side(final Set<KeyMapping> held, final KeyMapping one, final KeyMapping other) {
+        return (held.contains(one) ? 1 : 0) - (held.contains(other) ? 1 : 0);
     }
 
     /** @param rides then the key for sneaking waits too, since it would throw them off, perhaps over lava. On foot it keeps them from an edge */
-    private static void hold(final Options o, final boolean rides) {
+    private static void hold(final Options o, final Set<KeyMapping> held, final boolean rides) {
         WAIT.clear();
-        for (final KeyMapping k : List.of(o.keyUp, o.keyDown, o.keyLeft, o.keyRight, o.keyJump, o.keyShift)) if (k.isDown() && (rides || k != o.keyShift)) WAIT.add(k);
+        WAIT.addAll(held);
+        if (!rides) WAIT.remove(o.keyShift);
         o.keyAttack.setDown(false);
         o.keyUse.setDown(false);
         // clicks since the last tick
