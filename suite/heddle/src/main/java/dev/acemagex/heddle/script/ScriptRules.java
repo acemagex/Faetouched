@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.Nullable;
@@ -53,6 +54,27 @@ public final class ScriptRules {
         final dev.acemagex.heddle.api.PlayerData<?> data = dev.acemagex.heddle.api.PlayerData.byId(id)
                 .orElseThrow(() -> new IllegalArgumentException("Heddle.playerData: no PlayerData is registered as " + id));
         return PlainJson.plain(data.toJson(player));
+    }
+
+    /**
+     * What this condition or quantity asks for, in plain words (0.36.0): {@code Heddle.says(rule)}, the text of
+     * {@code rule.says()}.
+     */
+    public String says(final Object rule) {
+        if (rule instanceof Condition c) return c.says().getString();
+        if (rule instanceof Quantity q) return q.says().getString();
+        throw new IllegalArgumentException("Heddle.says: a rule read by Heddle.condition or Heddle.quantity is needed, not " + rule);
+    }
+
+    /**
+     * A condition for a Multiblocked2 recipe that asks this rule about the machine's block (0.36.0):
+     * {@code recipe.addCondition(Heddle.recipeCondition({...}))}. A rule that does not read throws here when a server runs;
+     * before that it is logged at its first use, and the recipe never runs. Throws without Multiblocked2.
+     */
+    public Object recipeCondition(final Object rule) {
+        final JsonElement json = json(rule);
+        if (ready.getAsBoolean()) read(json, RuleReader::condition);
+        return RecipeConditions.make(json);
     }
 
     /** The binding scripts get: reads against the running server's registries. */
@@ -180,6 +202,11 @@ public final class ScriptRules {
         }
 
         @Override
+        public Component says() {
+            return ready.getAsBoolean() ? rule().says() : Condition.super.says();
+        }
+
+        @Override
         public boolean answersOnClient() {
             // Late rules belong to server scripts read before the server starts (B-114, H8).
             return false;
@@ -199,6 +226,11 @@ public final class ScriptRules {
         @Override
         public double value(final RuleContext ctx) {
             return rule().value(ctx);
+        }
+
+        @Override
+        public Component says() {
+            return ready.getAsBoolean() ? rule().says() : Quantity.super.says();
         }
 
         @Override

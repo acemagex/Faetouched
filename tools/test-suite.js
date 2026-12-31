@@ -224,6 +224,11 @@ test('rule 4: an optional mod is named only from its own compat package, which n
   expectOne(check(HEDDLE, modJar(HEDDLE, { files: [outside] })), /rule\/K\.class: names dev\/latvian\/mods\/rhino\/Context from kubejs, an optional mod, outside dev\/acemagex\/heddle\/compat\/kubejs\//);
   const wrongCompat = ['dev/acemagex/heddle/compat/jade/J.class', classFile('dev/acemagex/heddle/compat/jade/J', { classes: ['dev/latvian/mods/kubejs/KubeJS'] })];
   expectOne(check(HEDDLE, modJar(HEDDLE, { files: [wrongCompat] })), /compat\/jade\/J\.class: names dev\/latvian\/mods\/kubejs\/KubeJS from kubejs, an optional mod, outside/);
+  // a library that two optional mods bring may be named beside either, and nowhere else
+  const TWO = { ...HEDDLE, optional: { photon: ['com/lowdragmc/photon/', 'com/lowdragmc/lowdraglib2/'], mbd2: ['com/lowdragmc/mbd2/', 'com/lowdragmc/lowdraglib2/'] } };
+  const shared = (at) => [`dev/acemagex/heddle/${at}.class`, classFile(`dev/acemagex/heddle/${at}`, { classes: ['com/lowdragmc/lowdraglib2/Platform'] })];
+  for (const at of ['compat/photon/L', 'compat/mbd2/L']) assert.deepStrictEqual(check(TWO, modJar(TWO, { files: [shared(at)] })), []);
+  expectOne(check(TWO, modJar(TWO, { files: [shared('rule/L')] })), /rule\/L\.class: names com\/lowdragmc\/lowdraglib2\/Platform from photon and mbd2, an optional mod, outside/);
   const into = ['dev/acemagex/heddle/Heddle2.class', classFile('dev/acemagex/heddle/Heddle2', { classes: ['dev/acemagex/heddle/compat/kubejs/HeddleKubePlugin'] })];
   expectOne(check(HEDDLE, modJar(HEDDLE, { files: [into] })), /Heddle2\.class: names dev\/acemagex\/heddle\/compat\/kubejs\/HeddleKubePlugin, inside a compat package, from outside it/);
 });

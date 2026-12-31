@@ -13,6 +13,7 @@ import dev.acemagex.heddle.api.Quantity;
 import dev.acemagex.heddle.api.QuantityType;
 import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.heddle.api.RuleReader;
+import dev.acemagex.heddle.api.RuleWords;
 import dev.acemagex.heddle.api.Verdict;
 import dev.acemagex.heddle.rule.Builtins;
 import dev.acemagex.heddle.rule.RuleKind;
@@ -24,6 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.RegistryOps;
@@ -32,6 +34,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.minecraft.world.level.storage.loot.predicates.WeatherCheck;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
 import org.jetbrains.annotations.Nullable;
@@ -104,6 +107,20 @@ public final class PredicateRules {
             this.source = source;
             this.inline = inline;
             this.id = id;
+        }
+
+        /** A predicate file by the translation {@code <namespace>.predicate.<path>.says}, else its name; written inline: the weather in words, any other by its type's name. */
+        @Override
+        public Component says() {
+            if (id != null) return reason(id.getNamespace() + ".predicate." + id.getPath().replace('/', '.') + ".says", RuleWords.plain(id.getPath()));
+            if (inline instanceof WeatherCheck w) {
+                final Component rain = w.isRaining().map(on -> on ? reason("heddle.weather.rain", "it is raining") : reason("heddle.weather.no_rain", "it is not raining")).orElse(null);
+                final Component thunder = w.isThundering().map(on -> on ? reason("heddle.weather.thunder", "it is thundering") : reason("heddle.weather.no_thunder", "it is not thundering")).orElse(null);
+                if (rain != null && thunder != null) return reason("heddle.condition.all.says", "%s and %s", rain, thunder);
+                if (rain != null || thunder != null) return rain != null ? rain : thunder;
+            }
+            final ResourceLocation type = BuiltInRegistries.LOOT_CONDITION_TYPE.getKey(inline.getType());
+            return reason("heddle.condition.predicate.says", "the game's test \"%s\" holds", type == null ? "?" : RuleWords.plain(type.getPath()));
         }
 
         @Override
@@ -192,6 +209,11 @@ public final class PredicateRules {
         LootNumber(final JsonElement source, final NumberProvider provider) {
             this.source = source;
             this.provider = provider;
+        }
+
+        @Override
+        public Component says() {
+            return reason("heddle.quantity.loot_number.says", "a number the game works out");
         }
 
         @Override

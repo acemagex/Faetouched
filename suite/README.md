@@ -6,7 +6,7 @@ A multi-project Gradle build (NeoForge `21.1.268`, Minecraft `1.21.1`, Gradle `9
 
 | Mod | ID | Version | Depends On | Canonical Docs | Summary |
 |---|---|---|---|---|---|
-| [Heddle](heddle/README.md) | `heddle` | `0.35.0` | NeoForge (opt: KubeJS, Curios, Photon, GeckoLib) | [heddle/docs/](heddle/docs/index.md) | Shared library: rule registries, mergers, `MadeEvent`, sync, medium, world actions, activities, claims, scenes, carving, outlines, layered effects, spell files played in Photon |
+| [Heddle](heddle/README.md) | `heddle` | `0.36.0` | NeoForge (opt: KubeJS, Curios, Photon, GeckoLib, Multiblocked2) | [heddle/docs/](heddle/docs/index.md) | Shared library: rule registries, mergers, `MadeEvent`, sync, medium, world actions, activities, claims, scenes, carving, outlines, layered effects, spell files played in Photon |
 | [Qualia](qualia/README.md) | `qualia` | `0.11.3` | Heddle (opt: KubeJS, Jade, EMI) | [qualia/docs/](qualia/docs/index.md) | Data-driven named values on items, fluids, gases, and entities; carry rules, recipes, effects, client looks, unified display |
 | [Knack](knack/README.md) | `knack` | `0.4.4` | Heddle (opt: KubeJS) | [knack/docs/](knack/docs/index.md) | Data-driven tool abilities (`knack:ramp`, `knack:burst`) with unused-right-click activation and player-bound runs/cooldowns |
 | [Stint](stint/README.md) | `stint` | `0.29.0` | Heddle (opt: KubeJS) | [stint/docs/](stint/docs/index.md) | Shared library for physical world stints: records, sync, world clock, tiered ore veins, carving, tracing, linking sheets of rings, pattern editor, live sessions; golems, switched off as shipped |

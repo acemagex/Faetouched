@@ -14,6 +14,7 @@ import dev.acemagex.heddle.api.Quantity;
 import dev.acemagex.heddle.api.RuleReader;
 import dev.acemagex.heddle.api.Subject;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
@@ -33,6 +34,8 @@ public final class Reader implements RuleReader {
     public static final String DEFAULT_NAMESPACE = "heddle";
     /** Heddle's own setting on any condition: the reason given when it says no. Read by Heddle, never handed to a type. */
     public static final String REASON = "reason";
+    /** Heddle's own setting on a condition or a quantity (0.36.0): the words it says itself with, a translation key or a text component. Never handed to a type. */
+    public static final String SAYS = RuleReader.RESERVED_PREFIX + "says";
     /** Heddle's own setting on any rule: the named subject the rule (and every rule inside it) is focused on. Never handed to a type. */
     public static final String SUBJECT = "subject";
 
@@ -148,7 +151,9 @@ public final class Reader implements RuleReader {
             if (parsed.error().isPresent()) return DataResult.error(() -> REASON + ": " + parsed.error().get().message());
             reason = parsed.result().orElseThrow();
         }
-        final BoundRules.BoundCondition c = new BoundRules.BoundCondition(this, typed.id, typed.settings, json, reason);
+        final DataResult<Optional<Component>> words = words(json);
+        if (words.error().isPresent()) return DataResult.error(() -> words.error().get().message());
+        final BoundRules.BoundCondition c = new BoundRules.BoundCondition(this, typed.id, typed.settings, json, reason, words.getOrThrow().orElse(null));
         final Component missingReason = reason;
         return c.first().map(v -> typed.subject == null ? c : new BoundRules.FocusedCondition(c, typed.subject, missingReason));
     }
@@ -163,7 +168,9 @@ public final class Reader implements RuleReader {
         final DataResult<Typed> t = typed(json, "a " + RuleKind.QUANTITY.word + " (an object with a \"type\", or a number)");
         if (t.error().isPresent()) return DataResult.error(() -> t.error().get().message());
         final Typed typed = t.result().orElseThrow();
-        final BoundRules.BoundQuantity q = new BoundRules.BoundQuantity(this, typed.id, typed.settings, json);
+        final DataResult<Optional<Component>> words = words(json);
+        if (words.error().isPresent()) return DataResult.error(() -> words.error().get().message());
+        final BoundRules.BoundQuantity q = new BoundRules.BoundQuantity(this, typed.id, typed.settings, json, words.getOrThrow().orElse(null));
         return q.first().map(v -> typed.subject == null ? q : new BoundRules.FocusedQuantity(q, typed.subject));
     }
 
@@ -196,6 +203,12 @@ public final class Reader implements RuleReader {
     @Override
     public Codec<Outcome> outcomeCodec() {
         return outcomeCodec;
+    }
+
+    /** The rule's own words ({@value #SAYS}), if it was given any. */
+    private DataResult<Optional<Component>> words(final JsonElement rule) {
+        final JsonElement w = rule.getAsJsonObject().get(SAYS);
+        return w == null ? DataResult.success(Optional.empty()) : at(SAYS, reason(w)).map(Optional::of);
     }
 
     /** A translation key (shown as it is when no translation exists) or a text component written as JSON. */

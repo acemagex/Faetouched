@@ -5,3 +5,8 @@ heddle:game/fluid
 heddle:game/place
 # Only under -Dheddle.test=true: who asks in the test world H19: suite/heddle, action/TestTouchGuard.java
 heddle:test_harvest
+
+# Heddle 0.36.0, the test world's H27: a recipe that asks a Heddle rule, written by server_scripts/test_world/h27_recipes.js
+# for the test machine faetouched:h12_machine, only while the gate file minecraft/local/suite-test.json is open (a headless
+# run's --overlay). Remove with the test files.
+faetouched:h27_rule_run  # held by nothing: a recipe of the test world, only behind its gate

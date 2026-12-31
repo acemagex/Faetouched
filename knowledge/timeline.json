@@ -63,6 +63,18 @@
       "summary": "Stage 2 Merchant's dual buy/sell role, settled Easy NPC + FTB Quests delivery stack, Stage 3-4 bulk contract board option, and No Villager Trades notes."
     },
     {
+      "id": "deferred-and-compat",
+      "category": "gameplay",
+      "date": "2026-12-31",
+      "title": "Deferred Suite Features, Compat Mods & Parked Work",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
+      "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
+    },
+    {
       "id": "pack-vision",
       "category": "vision",
       "date": "2026-12-31",
@@ -349,18 +361,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/story/cast-and-plotline.md",
       "summary": "Draft 8-character cast, Stages 1-4 narrative arc, 1-pattern exclusive-choice wiring, and contract-dissolution ending."
-    },
-    {
-      "id": "deferred-and-compat",
-      "category": "gameplay",
-      "date": "2026-12-30",
-      "title": "Deferred Suite Features, Compat Mods & Parked Work",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
-      "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
     },
     {
       "id": "effluvia",

@@ -13,13 +13,18 @@ import dev.acemagex.heddle.api.Quantity;
 import dev.acemagex.heddle.api.QuantityType;
 import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.heddle.api.RuleReader;
+import dev.acemagex.heddle.api.RuleWords;
 import dev.acemagex.heddle.api.Verdict;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.DoubleFunction;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Heddle's own rule types, all in {@code heddle:}: the joining types the contract names ({@code all}, {@code any},
@@ -147,14 +152,16 @@ public final class Builtins {
                     best = smallest ? Math.min(best, v) : Math.max(best, v);
                 }
                 return best;
-            }));
+            }).says(() -> smallest ? say("heddle.quantity.min.says", "the lowest of %s", quantities(qs, ", ")) : say("heddle.quantity.max.says", "the highest of %s", quantities(qs, ", ")))
+                    .values(qs.get(0)::saysValue));
         });
     }
 
     private static DataResult<Quantity> difference(final JsonObject s, final RuleReader r) {
         final DataResult<Quantity> left = Reader.required(s, "left").flatMap(j -> Reader.at("left", r.quantity(j)));
         final DataResult<Quantity> right = Reader.required(s, "right").flatMap(j -> Reader.at("right", r.quantity(j)));
-        return left.flatMap(l -> right.map(rt -> new Rule.Num(s, ctx -> l.value(ctx) - rt.value(ctx))));
+        return left.flatMap(l -> right.map(rt -> new Rule.Num(s, ctx -> l.value(ctx) - rt.value(ctx))
+                .says(() -> say("heddle.quantity.difference.says", "(%s - %s)", l.says(), rt.says()))));
     }
 
     /** The dividend over the divisor; the fallback (0 by default) when the divisor is 0 or the result is not finite. */
@@ -169,7 +176,7 @@ public final class Builtins {
             final double q = d == 0.0 ? Double.NaN : n / d;
             if (Double.isFinite(q)) return q;
             return f == null ? 0.0 : f.value(ctx);
-        }))));
+        }).says(() -> say("heddle.quantity.quotient.says", "(%s / %s)", a.says(), b.says())))));
     }
 
     /** Rounding modes of {@code round}. Halves round up, towards plus infinity, in {@code nearest}. */
@@ -213,7 +220,7 @@ public final class Builtins {
         if (st != null && !(isNumber(st) && st.getAsDouble() > 0.0)) return DataResult.error(() -> "step: a number above 0, not " + st);
         final double step = st == null ? 1.0 : st.getAsDouble();
         final RoundMode chosen = mode;
-        return value.map(v -> new Rule.Num(s, ctx -> chosen.apply(v.value(ctx) / step) * step));
+        return value.map(v -> new Rule.Num(s, ctx -> chosen.apply(v.value(ctx) / step) * step).says(v::says).values(v::saysValue));
     }
 
     /**
@@ -232,7 +239,7 @@ public final class Builtins {
             final double a = lo == null ? 0.0 : lo.value(ctx);
             final double b = hi == null ? 1.0 : hi.value(ctx);
             return randomBetween(draw, a, b, whole);
-        })));
+        }).says(() -> say("heddle.quantity.random.says", "a random number from %s to %s", lo == null ? RuleWords.number(0.0) : lo.says(), hi == null ? RuleWords.number(1.0) : hi.says()))));
     }
 
     /** The answer of {@code random} for one draw in [0, 1). */
@@ -255,7 +262,7 @@ public final class Builtins {
         return condition.flatMap(c -> then.flatMap(t -> otherwise.map(e -> new Rule.Num(s, ctx -> {
             if (c.test(ctx).passed()) return t.value(ctx);
             return e == null ? 0.0 : e.value(ctx);
-        }))));
+        }).says(() -> say("heddle.quantity.if.says", "(%s if %s, else %s)", t.says(), c.says(), e == null ? RuleWords.number(0.0) : e.says())).values(t::saysValue))));
     }
 
     private record Option(Quantity weight, Outcome outcome) {
@@ -333,7 +340,7 @@ public final class Builtins {
             final double v = p.value(ctx);
             final double chance = Double.isNaN(v) ? 0.0 : Math.max(0.0, Math.min(1.0, v));
             return Verdict.of(draw < chance, Component.translatableWithFallback("heddle.condition.chance", "Not this time (a %s chance)", percent(chance)));
-        }));
+        }).says(() -> say("heddle.condition.chance.says", "a %s chance", p instanceof BoundRules.Constant k ? RuleWords.percent(Math.max(0.0, Math.min(1.0, k.value()))) : p.says())));
     }
 
     /** Runs {@code then} when the condition holds, else {@code else} (or nothing), with the same context and outputs. */
@@ -361,7 +368,7 @@ public final class Builtins {
                 if (!v.passed()) return v;
             }
             return Verdict.yes();
-        }));
+        }).says(() -> cs.isEmpty() ? say("heddle.condition.all.says.empty", "nothing") : conditions(cs, "heddle.condition.all.says", "%s and %s")));
     }
 
     private static DataResult<Condition> any(final JsonObject s, final RuleReader r) {
@@ -373,7 +380,7 @@ public final class Builtins {
                 if (first == null) first = v;
             }
             return first != null ? first : Verdict.no(Component.translatableWithFallback("heddle.condition.any.empty", "No condition was given to choose from"));
-        }));
+        }).says(() -> cs.isEmpty() ? say("heddle.condition.any.says.empty", "something that is never so") : conditions(cs, "heddle.condition.any.says", "%s or %s")));
     }
 
     private static DataResult<Condition> not(final JsonObject s, final RuleReader r) {
@@ -381,7 +388,7 @@ public final class Builtins {
             final String what = typeText(inner.source());
             return new Rule.Cond(s, ctx -> inner.test(ctx).passed()
                     ? Verdict.no(Component.translatableWithFallback("heddle.condition.not", "It held when it must not: %s", what))
-                    : Verdict.yes());
+                    : Verdict.yes()).says(() -> say("heddle.condition.not.says", "it is not true that %s", grouped(inner)));
         });
     }
 
@@ -393,6 +400,18 @@ public final class Builtins {
 
         Op(final String text) {
             this.text = text;
+        }
+
+        /** "the light is at least 8". */
+        Component says(final Component left, final Component right) {
+            return switch (this) {
+                case LT -> say("heddle.condition.compare.says.less", "%s is below %s", left, right);
+                case LE -> say("heddle.condition.compare.says.most", "%s is at most %s", left, right);
+                case EQ -> say("heddle.condition.compare.says.same", "%s is %s", left, right);
+                case GE -> say("heddle.condition.compare.says.least", "%s is at least %s", left, right);
+                case GT -> say("heddle.condition.compare.says.more", "%s is above %s", left, right);
+                case NE -> say("heddle.condition.compare.says.other", "%s is not %s", left, right);
+            };
         }
 
         boolean test(final double a, final double b) {
@@ -420,7 +439,7 @@ public final class Builtins {
             final double a = l.value(ctx);
             final double b = rt.value(ctx);
             return Verdict.of(o.test(a, b), Component.translatableWithFallback("heddle.condition.compare", "%s is not %s %s", number(a), o.text, number(b)));
-        }))));
+        }).says(() -> o.says(beside(l, rt), beside(rt, l))))));
     }
 
     // ---------- quantities ----------
@@ -429,7 +448,7 @@ public final class Builtins {
         return Reader.required(s, "value").flatMap(j -> {
             if (!j.isJsonPrimitive() || !j.getAsJsonPrimitive().isNumber() || !Double.isFinite(j.getAsDouble())) return DataResult.error(() -> "value: expected a number, not " + j);
             final double v = j.getAsDouble();
-            return DataResult.success(new Rule.Num(s, ctx -> v));
+            return DataResult.success(new Rule.Num(s, ctx -> v).says(() -> RuleWords.number(v)));
         });
     }
 
@@ -438,7 +457,7 @@ public final class Builtins {
             double total = 0.0;
             for (final Quantity q : qs) total += q.value(ctx);
             return total;
-        }));
+        }).says(() -> say("heddle.quantity.sum.says", "(%s)", quantities(qs, " + "))));
     }
 
     private static DataResult<Quantity> product(final JsonObject s, final RuleReader r) {
@@ -446,7 +465,7 @@ public final class Builtins {
             double total = 1.0;
             for (final Quantity q : qs) total *= q.value(ctx);
             return total;
-        }));
+        }).says(() -> say("heddle.quantity.product.says", "(%s)", quantities(qs, " x "))));
     }
 
     private static DataResult<Quantity> clamp(final JsonObject s, final RuleReader r) {
@@ -459,13 +478,14 @@ public final class Builtins {
             if (hi != null) x = Math.min(x, hi.value(ctx));
             if (lo != null) x = Math.max(x, lo.value(ctx));
             return x;
-        }))));
+        }).says(v::says).values(v::saysValue))));
     }
 
     private static DataResult<Quantity> curve(final JsonObject s, final RuleReader r) {
         final DataResult<Quantity> input = Reader.required(s, "input").flatMap(j -> Reader.at("input", r.quantity(j)));
         final DataResult<double[][]> points = Reader.array(s, "points").flatMap(Builtins::points);
-        return input.flatMap(in -> points.map(p -> new Rule.Num(s, ctx -> interpolate(p, in.value(ctx)))));
+        return input.flatMap(in -> points.map(p -> new Rule.Num(s, ctx -> interpolate(p, in.value(ctx)))
+                .says(() -> say("heddle.quantity.curve.says", "a number that follows %s", in.says()))));
     }
 
     private static DataResult<double[][]> points(final JsonArray a) {
@@ -501,7 +521,7 @@ public final class Builtins {
         final JsonElement d = s.get("default");
         if (d != null && !isNumber(d)) return DataResult.error(() -> "default: expected a number, not " + d);
         final double fallback = d == null ? 0.0 : d.getAsDouble();
-        return DataResult.success(new Rule.Num(s, ctx -> ctx.score().orElse(fallback)));
+        return DataResult.success(new Rule.Num(s, ctx -> ctx.score().orElse(fallback)).says(() -> say("heddle.quantity.score.says", "the score")).values(RuleWords::percent));
     }
 
     private static final java.util.regex.Pattern NUMBER_NAME = java.util.regex.Pattern.compile("[a-z0-9_]{1,64}");
@@ -519,7 +539,7 @@ public final class Builtins {
             if (ctx.target().isEmpty()) return fallback;
             final java.util.OptionalDouble v = ctx.target().get().number(name);
             return v.isPresent() && Double.isFinite(v.getAsDouble()) ? v.getAsDouble() : fallback;
-        }));
+        }).says(() -> say("heddle.quantity.target_number.says", "the target's %s", RuleWords.plain(name))));
     }
 
     // ---------- outcomes ----------
@@ -542,6 +562,36 @@ public final class Builtins {
             }
             return DataResult.success(List.copyOf(out));
         });
+    }
+
+    // ---------- words (0.36.0): built when a rule is asked to say itself, never while it is tested ----------
+
+    static Component say(final String key, final String fallback, final Object... args) {
+        return Component.translatableWithFallback(key, fallback, args);
+    }
+
+    /** A side of a comparison: a plain number is said as the other side's value ("19:00" beside the time of day). */
+    private static Component beside(final Quantity side, final Quantity other) {
+        return side instanceof BoundRules.Constant k ? other.saysValue(k.value()) : side.says();
+    }
+
+    private static Component quantities(final List<Quantity> qs, final String between) {
+        return ComponentUtils.formatList(qs, Component.literal(between), Quantity::says);
+    }
+
+    /** "a and b and c": each pair joined by the translation, a joined condition inside in brackets. */
+    private static Component conditions(final List<Condition> cs, final String key, final String fallback) {
+        if (cs.size() == 1) return cs.get(0).says();
+        Component said = grouped(cs.get(0));
+        for (int i = 1; i < cs.size(); i++) said = say(key, fallback, said, grouped(cs.get(i)));
+        return said;
+    }
+
+    /** A condition's words, in brackets when it joins several of its own: "(a or b) and c". */
+    private static Component grouped(final Condition c) {
+        final boolean joins = c.source() instanceof JsonObject o && !o.has(Reader.SAYS) && o.get("conditions") instanceof JsonArray a && a.size() > 1
+                && List.of("all", "any", "heddle:all", "heddle:any").contains(typeText(o));
+        return joins ? Component.literal("(").append(c.says()).append(")") : c.says();
     }
 
     private static boolean isNumber(final JsonElement e) {
@@ -576,17 +626,54 @@ public final class Builtins {
             void apply(RuleContext ctx, Outputs outputs);
         }
 
-        record Cond(JsonElement source, CondFn fn) implements Condition {
+        /** {@code words} makes what the rule says of itself, when asked; null: the type's name. */
+        record Cond(JsonElement source, CondFn fn, @Nullable Supplier<Component> words) implements Condition {
+            Cond(final JsonElement source, final CondFn fn) {
+                this(source, fn, null);
+            }
+
+            Cond says(final Supplier<Component> words) {
+                return new Cond(source, fn, words);
+            }
+
             @Override
             public Verdict test(final RuleContext ctx) {
                 return fn.test(ctx);
             }
+
+            @Override
+            public Component says() {
+                return words == null ? Condition.super.says() : words.get();
+            }
         }
 
-        record Num(JsonElement source, NumFn fn) implements Quantity {
+        /** {@code words} makes what the quantity says of itself, {@code valueWords} how one of its values reads; null: the type's name, a plain number. */
+        record Num(JsonElement source, NumFn fn, @Nullable Supplier<Component> words, @Nullable DoubleFunction<Component> valueWords) implements Quantity {
+            Num(final JsonElement source, final NumFn fn) {
+                this(source, fn, null, null);
+            }
+
+            Num says(final Supplier<Component> words) {
+                return new Num(source, fn, words, valueWords);
+            }
+
+            Num values(final DoubleFunction<Component> valueWords) {
+                return new Num(source, fn, words, valueWords);
+            }
+
             @Override
             public double value(final RuleContext ctx) {
                 return fn.value(ctx);
+            }
+
+            @Override
+            public Component says() {
+                return words == null ? Quantity.super.says() : words.get();
+            }
+
+            @Override
+            public Component saysValue(final double value) {
+                return valueWords == null ? Quantity.super.saysValue(value) : valueWords.apply(value);
             }
         }
 

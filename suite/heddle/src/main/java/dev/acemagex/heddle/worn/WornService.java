@@ -41,7 +41,8 @@ public final class WornService implements Worn {
         return new WornService(one(ownFile(), "curios", loaded));
     }
 
-    static Properties ownFile() {
+    /** Heddle's own common hooks file: per optional mod, the class loaded by name when it is there. */
+    public static Properties ownFile() {
         final Properties p = new Properties();
         try (InputStream in = WornService.class.getClassLoader().getResourceAsStream(FILE)) {
             if (in != null) p.load(in);

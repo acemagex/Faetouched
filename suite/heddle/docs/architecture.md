@@ -3,13 +3,13 @@ title: "Heddle Architecture & Settled Invariants"
 summary: "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.34.0."
 kind: spec
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/api/**
 ---
 # Heddle Architecture & Settled Invariants
 
-Heddle (`heddle`, package `dev.acemagex.heddle`, current version `0.35.0`, network version `"13"`) is the shared library beneath the systems suite. It defines the cross-mod questions (registries and hooks) and shared infrastructure so suite mods never depend on each other's internals.
+Heddle (`heddle`, package `dev.acemagex.heddle`, current version `0.36.0`, network version `"13"`) is the shared library beneath the systems suite. It defines the cross-mod questions (registries and hooks) and shared infrastructure so suite mods never depend on each other's internals.
 
 ## Core Principles
 
@@ -40,6 +40,7 @@ See [rules.md](rules-writing.md), [scripts.md](scripts-rules.md), [schemas.md](s
 - **Made notice:** `MadeEvent` fires before crafted/processed/harvested outputs are handed over. Listeners may mutate or replace output stacks in place, never add or remove slots. See [made-notice.md](made-notice.md).
 - **Describers:** One `Describer` per `DataComponentType` lets any mod render another mod's component values in the owner's wording and colours. See [describers.md](describers.md).
 - **Medium interface:** One engine (`RegisterHeddleEvent.mediumEngine` Java engine winning over `HeddleEvents.medium` script engine) answers cell emissions, readings (with stored-vs-default markers), and `"is anything simulating here?"`. Without an engine, emissions are accepted and vented; engine failures return zero accepted so emitters retain their fluid. See [medium.md](medium.md).
+- **Rules in words and in machine recipes:** every condition and quantity can say itself (`says()`), and `compat/mbd2` gives Multiblocked2 a recipe condition that asks one. See [rules-in-machine-recipes.md](rules-in-machine-recipes.md).
 
 ## World Actions, Activities & Input
 

@@ -56,6 +56,15 @@ versionRange="[9.6,)"
 ordering="NONE"
 side="BOTH"
 
+# Optional (0.36.0): a Multiblocked2 recipe may ask a Heddle rule (the recipe condition heddle_rule), on both sides, only
+# when installed: LDLib2 finds the class by its annotation, and scripts make one through Heddle's common hook.
+[[dependencies.${mod_id}]]
+modId="mbd2"
+type="optional"
+versionRange="[21.1.3,)"
+ordering="NONE"
+side="BOTH"
+
 [[dependencies.${mod_id}]]
 modId="minecraft"
 type="required"

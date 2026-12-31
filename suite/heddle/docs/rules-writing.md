@@ -3,7 +3,7 @@ title: "Heddle Rules: Writing Rules in Data"
 summary: "Schema-validated JSON syntax and built-in conditions, quantities, and outcomes for writing Heddle rules in datapacks."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-31
 covers:
   - suite/heddle/schemas/rule.schema.json
 depends_on:
@@ -23,6 +23,7 @@ depends_on:
 - Where an outcome is expected, a bare list is a sequence: `[ {...}, {...} ]`.
 - Any rule may carry `"subject"` (0.4.0): the named subject it is about ([named subjects](rules-context.md#named-subjects-040)).
 - Any condition may carry `"reason"`: a translation key (`"mypack.too_dark"`, shown as written when no translation exists) or a text component (`{"text": "Too dark", "color": "red"}`). When the condition says no, this reason replaces its own.
+- Any condition or quantity may carry `"heddle_says"` (0.36.0), written like a `reason`: the plain words a tooltip or a recipe page shows for it, in place of the ones it [makes itself](rules-in-machine-recipes.md).
 - Data has no variables, loops or functions. Behaviour the vocabulary cannot say belongs in a type of its own (a Java type, or a script callback since 0.3.0: [scripts](scripts-rules.md)).
 
 ### Heddle's own types

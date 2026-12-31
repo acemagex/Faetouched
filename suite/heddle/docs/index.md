@@ -1,15 +1,15 @@
 ---
 title: "Heddle Documentation"
-summary: "Canonical standalone technical documentation for Heddle (0.35.0), the shared library beneath the systems suite."
+summary: "Canonical standalone technical documentation for Heddle (0.36.0), the shared library beneath the systems suite."
 kind: router
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - suite/heddle/gradle.properties
   - suite/heddle/src/main/java/dev/acemagex/heddle/api/**
 ---
 
-# Heddle (`0.35.0`)
+# Heddle (`0.36.0`)
 
 Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version `"13"`, MIT). Supplies rule registries, cross-mod hooks, world actions, activities, scenes, carving, and client services with zero pack content.
 
@@ -32,6 +32,7 @@ Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version
 | [rules-context.md](rules-context.md) | spec | Rule evaluation context, named subjects, deterministic seeds, block/dying subjects |
 | [rules-vanilla-bridge.md](rules-vanilla-bridge.md) | reference | Vanilla predicates/loot numbers inside rules and `heddle:rule`/`heddle:outcome` loot entries |
 | [rules-writing.md](rules-writing.md) | reference | Schema-validated JSON syntax and built-in conditions, quantities, and outcomes |
+| [rules-in-machine-recipes.md](rules-in-machine-recipes.md) | spec | A rule in plain words (`says`), and a Multiblocked2 recipe that asks one |
 | [rules-custom-types.md](rules-custom-types.md) | guide | Late binding, client-safety policy, reading rules in Java, registering custom types |
 
 ## World Services, Input & Client Rendering

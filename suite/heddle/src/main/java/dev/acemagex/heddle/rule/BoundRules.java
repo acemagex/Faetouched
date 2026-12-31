@@ -13,6 +13,7 @@ import dev.acemagex.heddle.api.Quantity;
 import dev.acemagex.heddle.api.QuantityType;
 import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.heddle.api.RuleReader;
+import dev.acemagex.heddle.api.RuleWords;
 import dev.acemagex.heddle.api.Verdict;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.network.chat.Component;
@@ -38,10 +39,20 @@ final class BoundRules {
 
     static final class BoundCondition extends Bound<Condition> implements Condition {
         @Nullable private final Component reasonOverride;
+        @Nullable private final Component words;
 
-        BoundCondition(final Reader reader, final ResourceLocation id, final JsonObject settings, final JsonElement source, @Nullable final Component reasonOverride) {
+        BoundCondition(final Reader reader, final ResourceLocation id, final JsonObject settings, final JsonElement source, @Nullable final Component reasonOverride,
+                @Nullable final Component words) {
             super(reader, RuleKind.CONDITION, id, settings, source);
             this.reasonOverride = reasonOverride;
+            this.words = words;
+        }
+
+        @Override
+        public Component says() {
+            if (words != null) return words;
+            final Condition c = current();
+            return c == null ? RuleWords.condition(id) : said(c::says, RuleWords.condition(id));
         }
 
         @Override
@@ -104,9 +115,24 @@ final class BoundRules {
      */
     static final class BoundQuantity extends Bound<Quantity> implements Quantity {
         private final AtomicBoolean warned = new AtomicBoolean();
+        @Nullable private final Component words;
 
-        BoundQuantity(final Reader reader, final ResourceLocation id, final JsonObject settings, final JsonElement source) {
+        BoundQuantity(final Reader reader, final ResourceLocation id, final JsonObject settings, final JsonElement source, @Nullable final Component words) {
             super(reader, RuleKind.QUANTITY, id, settings, source);
+            this.words = words;
+        }
+
+        @Override
+        public Component says() {
+            if (words != null) return words;
+            final Quantity q = current();
+            return q == null ? RuleWords.quantity(id) : said(q::says, RuleWords.quantity(id));
+        }
+
+        @Override
+        public Component saysValue(final double value) {
+            final Quantity q = current();
+            return q == null ? RuleWords.number(value) : said(() -> q.saysValue(value), RuleWords.number(value));
         }
 
         @Override
@@ -210,6 +236,11 @@ final class BoundRules {
         }
     }
 
+    /** Words about one named subject: "the item is Stick (tool)". */
+    private static Component ofSubject(final Component words, final String subject) {
+        return Component.translatableWithFallback("heddle.rule.says_of", "%s (%s)", words, RuleWords.plain(subject));
+    }
+
     static Component noSubjectReason(final String name) {
         return Component.translatableWithFallback("heddle.rule.no_subject", "No subject named %s", name);
     }
@@ -228,6 +259,11 @@ final class BoundRules {
             this.inner = inner;
             this.subject = subject;
             this.reasonOverride = reasonOverride;
+        }
+
+        @Override
+        public Component says() {
+            return inner.words != null ? inner.words : ofSubject(inner.says(), subject);
         }
 
         @Override
@@ -270,6 +306,16 @@ final class BoundRules {
         FocusedQuantity(final BoundQuantity inner, final String subject) {
             this.inner = inner;
             this.subject = subject;
+        }
+
+        @Override
+        public Component says() {
+            return inner.words != null ? inner.words : ofSubject(inner.says(), subject);
+        }
+
+        @Override
+        public Component saysValue(final double value) {
+            return inner.saysValue(value);
         }
 
         @Override
@@ -353,6 +399,11 @@ final class BoundRules {
         @Override
         public double value(final RuleContext ctx) {
             return value;
+        }
+
+        @Override
+        public Component says() {
+            return RuleWords.number(value);
         }
 
         @Override

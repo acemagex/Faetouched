@@ -296,6 +296,15 @@ interface HeddleBinding {
    */
   apply(rule: HeddleOutcome, ctx: HeddleRuleContext, outputs: HeddleOutputs): HeddleOutputs;
 
+  /** What a condition or a quantity asks for, in plain words. Since 0.36.0. */
+  says(rule: HeddleCondition | HeddleQuantity): string;
+
+  /**
+   * A condition for a Multiblocked2 recipe that asks this rule about the machine's block, for the recipe's
+   * `addCondition(...)`. Throws without Multiblocked2, and for a rule that does not read once a server runs. Since 0.36.0.
+   */
+  recipeCondition(rule: HeddleConditionInput): unknown;
+
   /** Acting on the world as a player, the same way Java does it (since 0.7.0). */
   readonly actions: HeddleActions;
 
@@ -736,6 +745,9 @@ interface HeddleCondition {
   /** Evaluates the condition and returns its {@link HeddleVerdict}. */
   test(ctx: HeddleRuleContext): HeddleVerdict;
 
+  /** What this rule asks for, in plain words for a tooltip: a clause that reads after "Needs: ". Since 0.36.0. */
+  says(): Component;
+
   /** The JSON this rule was read from. */
   source(): JsonElement;
 
@@ -756,6 +768,12 @@ interface HeddleCondition {
 interface HeddleQuantity {
   /** Evaluates the quantity for `ctx` and returns a finite number. */
   value(ctx: HeddleRuleContext): number;
+
+  /** What this rule asks for, in plain words for a tooltip: a clause that reads after "Needs: ". Since 0.36.0. */
+  says(): Component;
+
+  /** How a player reads one value of this quantity: `13000` of `time_of_day` as "19:00". Since 0.36.0. */
+  saysValue(value: number): Component;
 
   /** The JSON this rule was read from. */
   source(): JsonElement;

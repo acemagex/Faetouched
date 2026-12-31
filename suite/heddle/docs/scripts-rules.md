@@ -3,7 +3,7 @@ title: "Heddle KubeJS Scripts: Rule Types & Evaluation"
 summary: "Registering custom condition/quantity/outcome types via HeddleEvents.registerTypes and evaluating rules from KubeJS scripts."
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-31
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/compat/kubejs/**
   - suite/heddle/typings/heddle.d.ts
@@ -84,6 +84,8 @@ var changed = out.item('offspring').get()
 | `Heddle.reason(rule, ctx)` | the no's reason as text, or `null` for a yes |
 | `Heddle.value(rule, ctx)` | the number |
 | `Heddle.apply(rule, ctx, outputs)` | runs the outcome; returns `outputs` |
+| `Heddle.says(rule)` (0.36.0) | what a condition or a quantity asks for, in [plain words](rules-in-machine-recipes.md) |
+| `Heddle.recipeCondition(rule)` (0.36.0) | a condition for a Multiblocked2 recipe that [asks this rule](rules-in-machine-recipes.md#a-machine-recipe-that-asks-a-rule-0360); throws without Multiblocked2 |
 | `Heddle.isReady()` | `true` when a rule would be read at once (below) |
 
 - **When a rule may be read.** Read rules once, at the top of a file, and keep them: they follow the registered types as they change, like any rule. The first load of the scripts comes before the server exists, on a dedicated server and in single-player alike (NeoForge sets the current server only when it is about to start), so then a reader hands back a rule that reads itself at its first use (seen on a dedicated server in the test world's runs: `Heddle.isReady()` was false at the top of the file; H6's "read at load" row logs which path a single-player run took; such a deferred rule always answers `answersOnClient()` false). A rule that does not read throws at that first use, and at every use after, with its path and message. Only a later load, on `/reload` or `/kubejs reload server-scripts`, finds a server running, and then a reader reads at once and a bad rule throws there. Call `Heddle.isReady()` if you want to know which.

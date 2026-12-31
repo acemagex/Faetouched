@@ -3,7 +3,7 @@ title: "Qualia Architecture & Settled Invariants"
 summary: "Core terminology, shape/combine/remainder contracts, storage defaults, unified formatter, EMI/Jade hooks, entities, effects, and client looks."
 kind: spec
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - suite/qualia/src/main/java/dev/acemagex/qualia/api/**
 ---
@@ -66,4 +66,4 @@ See [entities.md](entities.md), [breeding-spawning.md](breeding.md), [effects.md
 
 ## Open / Deferred Items
 
-- **Deferred features:** Server-backed rule-watch tooltips for server-only item formulas; Multiblocked2 recipe condition running arbitrary Heddle rules; Create filter/gauge compatibility ("at least X") and fluid-slot tooltip lines (compat mod); JEI plugin (if needed externally); item tinting (a registered colour handler replaces the item's own, so wrap `ItemColors.getColor` in a client mixin; it shows only on model layers with a `tintindex`); GeckoLib model tint and overlay (in a compatibility mod, not in Qualia: the author's call); values that change over time (proposed for qualia on items alone); Curios effect slots; periodic formula refresh intervals.
+- **Deferred features:** Server-backed rule-watch tooltips for server-only item formulas; Create filter/gauge compatibility ("at least X") and fluid-slot tooltip lines (compat mod); JEI plugin (if needed externally); item tinting (a registered colour handler replaces the item's own, so wrap `ItemColors.getColor` in a client mixin; it shows only on model layers with a `tintindex`); GeckoLib model tint and overlay (in a compatibility mod, not in Qualia: the author's call); values that change over time (proposed for qualia on items alone); Curios effect slots; periodic formula refresh intervals.

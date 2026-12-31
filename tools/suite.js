@@ -155,7 +155,9 @@ const SUITE_MODS = [
   // beside KubeJS: it is there wherever Photon is.
   // Heddle 0.11.0 (B-152) adds a common hook for Curios, under compat/curios/ (no client segment), loaded on both sides
   // from META-INF/heddle/common-hooks.properties only when Curios is present (rule 4's common hooks file, checked below).
-  { id: 'heddle', name: 'Heddle', requires: [], optional: { kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], photon: ['com/lowdragmc/photon/', 'com/lowdragmc/lowdraglib2/'], geckolib: ['software/bernie/geckolib/'], curios: ['top/theillusivec4/curios/'] }, compileAgainst: ['kubejs', 'rhino', 'photon', 'geckolib', 'ldlib2', 'curios'] },
+  // Heddle 0.36.0 adds a second for Multiblocked2, under compat/mbd2/: a recipe condition that asks a Heddle rule. LDLib2
+  // finds the class itself by its @LDLRegister annotation; it stands under Multiblocked2, as under Photon.
+  { id: 'heddle', name: 'Heddle', requires: [], optional: { kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], photon: ['com/lowdragmc/photon/', 'com/lowdragmc/lowdraglib2/'], geckolib: ['software/bernie/geckolib/'], curios: ['top/theillusivec4/curios/'], mbd2: ['com/lowdragmc/mbd2/', 'com/lowdragmc/lowdraglib2/'] }, compileAgainst: ['kubejs', 'rhino', 'photon', 'geckolib', 'ldlib2', 'curios', 'mbd2'] },
   // Qualia's KubeJS binding (B-097) names KubeJS and Rhino, the same way as Heddle's plugin; its Jade plugin (B-098)
   // names Jade's api, found by Jade through its @WailaPlugin annotation; its EMI plugin (B-108, Qualia 0.8.0) names
   // EMI's api, found by EMI through its @EmiEntrypoint annotation in the mods' scan data, under compat/emi/client/.
@@ -953,11 +955,12 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
     const inCompat = compatOf(e.name);
     if (lwjgl.has(e.name) && ![...refs].some((c) => c.startsWith(LWJGL_PREFIX))) say(`${e.name}: named under lwjgl in tools/suite.js, and uses none of it (take it out there)`);
     for (const c of refs) {
-      // Rule 4, optional mods: named only from their own compat package, which only its own package names.
-      for (const [opt, prefixes] of Object.entries(mod.optional)) {
-        if (optionalSuite.includes(opt)) continue; // rule 2 above holds it to the same folder
-        if (prefixes.some((p) => c.startsWith(p)) && inCompat !== opt) say(`${e.name}: names ${c} from ${opt}, an optional mod, outside ${own}compat/${opt}/ (a class naming it would load without it)`);
-      }
+      // Rule 4, optional mods: named only from their own compat package, which only its own package names. A library that
+      // several optional mods bring (LDLib2: Photon and Multiblocked2) is there beside each, so each one's package may name it.
+      const from = Object.entries(mod.optional)
+        .filter(([opt, prefixes]) => !optionalSuite.includes(opt) && prefixes.some((p) => c.startsWith(p))) // rule 2 above holds a suite mod to the same folder
+        .map(([opt]) => opt);
+      if (from.length && !from.includes(inCompat)) say(`${e.name}: names ${c} from ${from.join(' and ')}, an optional mod, outside ${from.map((opt) => `${own}compat/${opt}/`).join(' and ')} (a class naming it would load without it)`);
       if (compatOf(c) !== null && compatOf(c) !== inCompat) say(`${e.name}: names ${c}, inside a compat package, from outside it (only the optional mod itself reaches a compat package)`);
     }
     for (const c of refs) {
