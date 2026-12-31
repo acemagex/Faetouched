@@ -84,6 +84,7 @@ Before each picture of the castle, `Sight` draws the other world with the game's
 - **Nothing between the eye and the door over there is drawn:** the near plane is laid into the door. With a shader pack another way is needed (below).
 - **While a world loads it is drawn all the time,** since the game builds land only where it draws. Once it is ready, only while the door is in view.
 - **The opening is drawn as a shallow box,** not as a flat plane, so an eye right in the plane still sees it.
+- **When the castle's land is built anew,** after a change of settings or of the shader pack, the land beyond is too. The game tells only the world that is its own at the moment.
 - **Immersive Portals** hangs its own work round each picture of a world. `Portals` does the same round this one. It finds those parts by name at the start of the game; if one is missing, there is no door in that run, and the log says so.
 
 **With a shader pack** (`ShaderPacks` asks Iris by name) three things are different:

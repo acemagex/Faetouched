@@ -91,6 +91,8 @@ public final class Scene {
     public static Object orbs;
     public static int clicks;
     public static boolean uncovered;
+    /** The planted fault: nothing of the door, the orbs and the wheels is drawn. */
+    public static boolean undrawn;
 
     private record Step(int section, String name, BooleanSupplier run) {}
 
@@ -103,6 +105,9 @@ public final class Scene {
     private final List<Long> frames = new ArrayList<>();
     private int wanted;
     private Film film;
+    /** Where the player stood in the castle for the picture of the door, and where they were last in the world that is seen in it. */
+    private Vec3 stood, came;
+    private float cameYaw;
 
     static void listen(IEventBus bus) {
         Scene s = new Scene();
@@ -162,7 +167,7 @@ public final class Scene {
         until("in the save", 240, () -> MC.level != null && MC.player != null && MC.getSingleplayerServer() != null && !MC.getSingleplayerServer().getPlayerList().getPlayers().isEmpty() && MC.screen == null);
         ticks(60);
         for (String c : new String[] {
-                "gamerule doMobSpawning false", "gamerule doWeatherCycle false", "weather clear", "time set 3000", "tp @s 0.5 150 0.5",
+                "gamerule doMobSpawning false", "gamerule doWeatherCycle false", "gamerule doDaylightCycle false", "weather clear", "time set 3000", "tp @s 0.5 150 0.5",
                 "execute positioned over motion_blocking_no_leaves run tp @s ~ ~1 ~ 37 0"}) command(c);
         ticks(100);
         for (String c : new String[] {"fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 polished_andesite", "fill ~-9 ~ ~-9 ~9 ~5 ~9 air", "fill ~-3 ~ ~-3 ~4 ~4 ~-2 magenta_concrete", "fill ~-5 ~-6 ~6 ~-5 ~4 ~6 gold_block", "kill @e[type=!player]",
@@ -275,6 +280,8 @@ public final class Scene {
         look("the left orb", () -> stand(worlds()).middle());
         ticks(10);
         shot("02-near");
+        spot(0.5, 4.5, 180, 0);
+        orbSeen("02");
         spot(0.5, 4.5, 180, 0);
     }
 
@@ -400,11 +407,14 @@ public final class Scene {
             if (waited % 12 == 0 && n[0] < 12) picture(String.format(Locale.ROOT, "07-loading-%02d", n[0]++));
             return isReady();
         });
-        for (int i = 0; i < 6; i++) { shot("08-opens-" + i); if (i == 1) bright("the light fills the door before the world is seen"); ticks(6); }
+        for (int i = 0; i < 6; i++) { shot("08-opens-" + i); if (i == 2) near("warm light fills the door before the world is seen", new int[] {237, 216, 184}, 25, -60, -60, 60, 60); ticks(6); }
         ticks(30);
         bright("and then the world is seen in it by day, not darkness");
         look("the centre", () -> tile(worlds(), 0));
         shot("08-ready-wheel");
+        // the crosshair lies between the two
+        near("the sky of the thumbnail in the centre has its own colour", new int[] {120, 170, 220}, 14, -15, -30, 15, -15);
+        near("and so has its hill", new int[] {90, 140, 60}, 14, -15, 20, 15, 32);
     }
 
     private void seen() {
@@ -534,6 +544,7 @@ public final class Scene {
         act("look at the door", () -> aim(Doorway.CASTLE.point(0, 2, 0)));
         ticks(50);
         shot("13-door-to-a-server");
+        near("the door to a server is filled with bright mist", new int[] {201, 214, 231}, 14, -60, -60, 60, 60);
         act("give it up", door::cancel);
         ticks(20);
         look("minus", () -> sign(servers(), -1));
@@ -607,12 +618,11 @@ public final class Scene {
         // the pack's shaders are made while the first pictures are drawn
         ticks(100);
         act("with shaders", () -> fact("control: a shader pack draws the castle", packInUse(), ""));
-        // the stones behind it are red rather than green
-        green("control: the wall beside the orb is not green", 0.7, false);
-        green("an orb is seen, and green when it is looked at", 0, true);
+        orbSeen("20");
         spot(0.5, 4.5, 180, 0);
         film("20-still-alone", 8, 1, n -> { });
         shut();
+        mist();
         loaded();
         spot(0.5, 4.5, 180, 0);
         ticks(20);
@@ -624,6 +634,7 @@ public final class Scene {
         view("19-beside-an-orb", -3, 2, 243, 0);
         spot(0.5, 4.5, 180, 0);
         frames();
+        switched();
         through();
         act("turn round", () -> MC.player.setYRot(MC.player.getYRot() + 180));
         ticks(10);
@@ -631,24 +642,128 @@ public final class Scene {
             picture("16-behind");
             try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) { fact("control: the wall, the sheep and the box behind the player are magenta in these colours too", magenta(i) > 5000, magenta(i) + " points"); }
         });
+        direct();
+        act("without shaders", () -> shaders(false));
+        ticks(80);
+        shot("22-direct-without");
+        act("alike", () -> same("switched off while a world stood in the door: near a direct look without shaders", "22-door-without", "22-direct-without", true));
+        act("control", () -> same("control: with shaders the direct look is another picture", "21-direct", "22-direct-without", false));
     }
 
-    /** Looks at the left orb, or so far below its middle. */
-    private void green(String what, double below, boolean is) {
-        look("the left orb", () -> stand(worlds()).middle().add(0, -below, 0));
+    /** A door to a server, which nobody can look into. */
+    private void mist() {
+        section++;
+        ready(this::servers, "Nobody home");
+        look("the centre", () -> tile(servers(), 0));
+        click(LEFT);
+        ticks(20);
+        act("look at the door", () -> aim(Doorway.CASTLE.point(0, 2, 0)));
+        ticks(50);
+        shot("13-door-to-a-server");
+        near("the door to a server is filled with bright mist", new int[] {201, 214, 231}, 14, -60, -60, 60, 60);
+        act("give it up", door::cancel);
+        ticks(20);
+    }
+
+    /** The shader pack is switched off and on again while a world is seen in the door. */
+    private void switched() {
+        section++;
+        spot(0.5, 4.5, 180, 0);
+        ticks(40);
+        shot("22-door-before");
+        act("switch it off", () -> shaders(false));
+        ticks(80);
+        act("off", () -> fact("control: the shader pack is off now", !packInUse(), ""));
+        shot("22-door-without");
+        orbSeen("22-without");
+        act("switch it on", () -> shaders(true));
+        ticks(80);
+        act("on", () -> fact("control: and on again", packInUse(), ""));
+        orbSeen("22-again");
+        spot(0.5, 4.5, 180, 0);
+        ticks(40);
+        shot("22-door-again");
+        act("alike", () -> same("switched off and on, the door shows what it showed before", "22-door-before", "22-door-again", true));
+    }
+
+    /** The orb that is looked at is green on the screen. The stones behind it are not. */
+    private void orbSeen(String name) {
+        look("the left orb", () -> stand(worlds()).middle());
         ticks(15);
-        act(what, () -> {
-            picture(is ? "20-orb" : "20-beside-the-orb");
-            try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) {
-                long r = 0, g = 0;
-                for (int px = -20; px < 20; px++) for (int py = 10; py < 30; py++) {
-                    int p = i.getPixelRGBA(i.getWidth() / 2 + px, i.getHeight() / 2 + py);
-                    r += p & 255;
-                    g += p >> 8 & 255;
-                }
-                fact(what, is == g / 800 > r / 800 + 10, "red " + r / 800 + ", green " + g / 800);
-            }
+        shot(name + "-orb-seen");
+        judged("the orb that is looked at is green on the screen", () -> { int[] c = mean(-20, 10, 20, 30); return new Seen(c[1] > c[0] + 10, "red " + c[0] + ", green " + c[1]); });
+    }
+
+    // ---------------------------------------------------------------- what is on the screen
+
+    private record Seen(boolean ok, String detail) {}
+
+    /** A fact about the picture, and its planted fault: with nothing drawn it must not hold. */
+    private void judged(String what, Supplier<Seen> look) {
+        act(what, () -> { Seen s = look.get(); fact(what, s.ok, s.detail); });
+        act("plant the fault", () -> undrawn = true);
+        ticks(3);
+        act("control", () -> { Seen s = look.get(); undrawn = false; fact("control: not so with nothing drawn: " + what, !s.ok, s.detail); });
+        ticks(3);
+    }
+
+    /** A part of the screen, measured from its middle, has about this colour. */
+    private void near(String what, int[] want, int by, int x0, int y0, int x1, int y1) {
+        judged(what, () -> {
+            int[] c = mean(x0, y0, x1, y1);
+            boolean ok = true;
+            for (int k = 0; k < 3; k++) ok &= Math.abs(c[k] - want[k]) <= by;
+            return new Seen(ok, java.util.Arrays.toString(c) + ", wanted " + java.util.Arrays.toString(want));
         });
+    }
+
+    private static int[] mean(int x0, int y0, int x1, int y1) {
+        try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) { return mean(i, x0, y0, x1, y1); }
+    }
+    private static int[] mean(NativeImage i, int x0, int y0, int x1, int y1) {
+        long[] sum = new long[3];
+        for (int px = x0; px < x1; px++) for (int py = y0; py < y1; py++) {
+            int p = i.getPixelRGBA(i.getWidth() / 2 + px, i.getHeight() / 2 + py);
+            for (int k = 0; k < 3; k++) sum[k] += p >> 8 * k & 255;
+        }
+        int n = (x1 - x0) * (y1 - y0);
+        return new int[] {(int) (sum[0] / n), (int) (sum[1] / n), (int) (sum[2] / n)};
+    }
+
+    /** Two pictures, compared where the open door lies when it is looked at from (0.5, 4.5): how many of its small squares have about the same colour. */
+    private static void same(String what, String a, String b, boolean is) {
+        try (NativeImage i = read(a); NativeImage j = read(b)) {
+            int alike = 0, all = 0;
+            for (int x = -120; x < 120; x += 10) for (int y = -120; y < 120; y += 10, all++) {
+                int[] c = mean(i, x, y, x + 10, y + 10), d = mean(j, x, y, x + 10, y + 10);
+                int off = 0;
+                for (int k = 0; k < 3; k++) off = Math.max(off, Math.abs(c[k] - d[k]));
+                if (off <= 20) alike++;
+            }
+            fact(what, is == alike > 0.8 * all, alike + " of " + all + " squares alike");
+        } catch (IOException x) { throw new IllegalStateException(x); }
+    }
+    private static NativeImage read(String name) throws IOException {
+        try (var in = Files.newInputStream(OUT.resolve("shots").resolve(name + ".png"))) { return NativeImage.read(in); }
+    }
+
+    /**
+     * In the world that was seen in the door: what stood before the door over there is taken away, and one looks from where the eye
+     * was then. The door must have shown the same.
+     */
+    private void direct() {
+        section++;
+        for (String c : new String[] {"fill ~-3 ~ ~-3 ~4 ~4 ~-2 air", "setblock ~ ~2 ~-1 air", "kill @e[type=!player]"})
+            command(c, () -> String.format(Locale.ROOT, "execute positioned %.3f %.3f %.3f run %s", came.x, came.y, came.z, c));
+        command("tp", () -> {
+            Doorway.Arrival to = new Doorway.Arrival(came, cameYaw);
+            Vec3 p = Doorway.CASTLE.through(stood, to);
+            return String.format(Locale.ROOT, "tp @s %.3f %.3f %.3f %.2f 0", p.x, p.y, p.z, Doorway.CASTLE.through(180F, to));
+        });
+        ticks(80);
+        shot("21-direct");
+        act("alike", () -> same("the open door shows what a direct look from the same place shows", "21-door", "21-direct", true));
+        act("control", () -> same("control: not so with the view not drawn", "21-door-not-drawn", "21-direct", false));
     }
 
     private static int magenta(NativeImage i) {
@@ -660,15 +775,23 @@ public final class Scene {
         return n;
     }
 
-    private static boolean packInUse() {
+    private static Object iris(String name) {
         try {
             Class<?> c = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
-            return (boolean) c.getMethod("isShaderPackInUse").invoke(c.getMethod("getInstance").invoke(null));
+            return c.getMethod(name).invoke(c.getMethod("getInstance").invoke(null));
+        } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
+    }
+    private static boolean packInUse() { return (boolean) iris("isShaderPackInUse"); }
+    /** What Iris' own key does. */
+    private static void shaders(boolean on) {
+        try {
+            Class.forName("net.irisshaders.iris.api.v0.IrisApiConfig").getMethod("setShadersEnabledAndApply", boolean.class).invoke(iris("getConfig"), on);
         } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
 
     private void step() {
         through();
+        direct();
         ontoAPillar();
         ontoALedge();
         greeted();
@@ -685,7 +808,11 @@ public final class Scene {
         Vec3[] to = {null, null};
         float[] yaw = {0, 0};
         int[] when = {0};
-        act("remember", () -> { Beyond.View v = door.view(); beyond[0] = v.level(); to[0] = v.player().position(); yaw[0] = v.player().getYRot(); });
+        act("the door", () -> { stood = MC.player.position(); picture("21-door"); undrawn = true; });
+        ticks(3);
+        act("and not drawn", () -> { picture("21-door-not-drawn"); undrawn = false; });
+        ticks(3);
+        act("remember", () -> { Beyond.View v = door.view(); beyond[0] = v.level(); to[0] = v.player().position(); yaw[0] = v.player().getYRot(); came = to[0]; cameYaw = yaw[0]; });
         takeTheMouse();
         film("16-walks", 120, 3, n -> {
             if (n == 1) MC.options.keyUp.setDown(true);
@@ -992,10 +1119,12 @@ public final class Scene {
         throw new IllegalStateException("no button " + key + " on " + MC.screen);
     }
 
-    private void command(String c) {
-        act("/" + c, () -> {
+    private void command(String c) { command(c, () -> c); }
+    private void command(String name, Supplier<String> c) {
+        act("/" + name, () -> {
             var s = MC.getSingleplayerServer();
-            s.execute(() -> { var p = s.getPlayerList().getPlayers().get(0); s.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4), c); });
+            String text = c.get();
+            s.execute(() -> { var p = s.getPlayerList().getPlayers().get(0); s.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4), text); });
         });
         ticks(2);
     }
@@ -1149,6 +1278,7 @@ public final class Scene {
             waited = 0;
             endFilm();
             uncovered = false;
+            undrawn = false;
             MC.options.keyUp.setDown(false);
             press(LEFT, false);
             press(RIGHT, false);

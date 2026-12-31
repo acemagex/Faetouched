@@ -143,6 +143,7 @@ public final class Doorstep {
         final float part = t.getGameTimeDeltaPartialTick(true);
         orbs.frame(part, seconds);
         final Beyond.View view = sight == null ? null : beyond.view();
+        if (view != null) sight.renew(beyond);
         // asked anew: the world may have been lost since the last tick
         final boolean within = door.within(mc.player.getEyePosition(part));
         if (!within) stepped = false;
