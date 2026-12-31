@@ -66,6 +66,8 @@ public final class Beside {
     private static volatile Stage stage = Stage.NONE;
     private static long since;
     private static int chunks;
+    /** So many are awaited: reckoned with the world's values in the fields, since the castle may be looked at from farther away. */
+    private static double wanted;
     private static int steady;
     private static boolean told;
     /** How far its server is with the land about the spawn. */
@@ -140,7 +142,7 @@ public final class Beside {
             case NONE, CLOSING -> 0;
             case STARTING -> 0.05 + (l == null ? 0 : 0.004 * Math.clamp(l.getProgress(), 0, 100));
             case JOINING -> 0.5;
-            case JOINED -> 0.55 + 0.4 * Math.min(1, chunks / awaited());
+            case JOINED -> 0.55 + 0.4 * Math.min(1, chunks / wanted);
             case READY -> 1;
         };
     }
@@ -276,6 +278,7 @@ public final class Beside {
         if (stage == Stage.JOINING) {
             stage(Stage.JOINED);
             chunks = 0;
+            wanted = awaited();
             steady = 0;
             joined = System.nanoTime();
         }
@@ -308,7 +311,7 @@ public final class Beside {
         final int now = mc.level.getChunkSource().getLoadedChunksCount();
         steady = now == chunks ? steady + 1 : 0;
         chunks = now;
-        return now >= awaited() && steady >= 10 && mc.levelRenderer.hasRenderedAllSections() || System.nanoTime() - joined > LONGEST_WAIT_NS;
+        return now >= wanted && steady >= 10 && mc.levelRenderer.hasRenderedAllSections() || System.nanoTime() - joined > LONGEST_WAIT_NS;
     }
 
     // ---------------------------------------------------------------- the crossing
