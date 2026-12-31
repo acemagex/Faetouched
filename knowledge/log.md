@@ -4,6 +4,7 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2026-12-30
 
+- **The lobby goes before every other feature, and takes the title's place (the author's calls):** once the terms are accepted, the castle loads beside the game itself, an animated screen shows how far it is, and the player stands in the castle without a click. The same after a world. Escape on that screen leads to the ordinary main menu, and the screen says so. This replaces the title right after a world.
 - **The lobby's first piece is in the game, and the author has been in it:** Wicket 0.1.0 runs the castle as a small server of its own beside the title menu. It ships off. It stood after about 50 seconds in the author's game, took about 3 GB, and goes when a world opens. One plain room so far; no HUD there, then the door into a world, come next ([page](gameplay/lobby-world.md)).
 - **Three more are in the game (the author's yes):** a Sheerie can be caught in a jar and let out elsewhere ([page](world/creatures/sheerie-jar.md)), thistledown goes from a seed in the grass to silk ([page](gameplay/textiles.md)), and the gravity of a leap can be tuned (Instinct 0.40.0).
 - **Armour making is planned, and its first two pieces are being built (the author's text and calls):** nine types, four pieces, each part made by hand, all joined on a fitting form ([page](gameplay/professions/armour-making.md)). One knee plate and one sheet of mail come first; the author plays both before the rest.
