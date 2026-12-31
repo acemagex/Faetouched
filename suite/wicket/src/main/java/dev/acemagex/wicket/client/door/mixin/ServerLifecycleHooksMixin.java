@@ -1,9 +1,11 @@
 package dev.acemagex.wicket.client.door.mixin;
 
 import dev.acemagex.wicket.client.door.Sessions;
+import java.util.function.Supplier;
 import net.minecraft.server.MinecraftServer;
 import net.neoforged.fml.config.ConfigTracker;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.util.LogicalSidedProvider;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
@@ -30,5 +32,11 @@ public abstract class ServerLifecycleHooksMixin {
     @Redirect(method = "handleServerStopped", at = @At(value = "FIELD", target = "Lnet/neoforged/neoforge/server/ServerLifecycleHooks;currentServer:Lnet/minecraft/server/MinecraftServer;", opcode = Opcodes.PUTSTATIC))
     private static void wicket$itsOwnPlace(final MinecraftServer none, final MinecraftServer s) {
         if (currentServer == s || !Sessions.standsIn(s)) currentServer = none;
+    }
+
+    /** The same place, kept a second time, right after the one above. */
+    @Redirect(method = "handleServerStopped", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/common/util/LogicalSidedProvider;setServer(Ljava/util/function/Supplier;)V"))
+    private static void wicket$itsOwnSide(final Supplier<MinecraftServer> none) {
+        if (currentServer == null) LogicalSidedProvider.setServer(none);
     }
 }
