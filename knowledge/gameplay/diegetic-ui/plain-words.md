@@ -12,7 +12,7 @@ depends_on:
 
 # Diegetic UI: Plain Words and Decisions
 
-**The staff menu goes, and a workshop takes its place: four blocks, one for each job.** You chose this on 2026-12-22, and on 2026-12-30 you chose it as the next thing to build.
+**The staff menu goes, and a workshop takes its place: four blocks, one for each job.** You chose this on 2026-12-22. It has been in the game since 2026-12-30, for you to play.
 
 ![The workshop](workshop.svg)
 
@@ -70,4 +70,4 @@ Partly. **Diegesis** is free to use and close to the idea, with a view that flie
 
 The **small throwaway test** is done: two stands, a cutting block and a stone, with real staves and nothing saved. You tried it on 2026-12-23, preferred the words beside the part and always in front, and said that everything else works. None of it is kept.
 
-The real blocks come one at a time: the staff stand, the cutting block, the attuning stone, then sending a cut gem. The reading stand is last. The present staff station and its menu stay until you have played the workshop and say that they may go.
+All four real blocks are built, and a cut gem can be sent from one to another. The old staff station and its menu stay until you have played the workshop and say that they may go.

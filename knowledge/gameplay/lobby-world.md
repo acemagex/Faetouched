@@ -4,7 +4,7 @@ summary: "A walkable fae castle in place of the title menu, running beside the w
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-26
+updated: 2026-12-30
 relates_to:
   - knowledge/gameplay/lobby-trials.md
   - knowledge/ideas.md
@@ -12,7 +12,7 @@ relates_to:
 
 # The Lobby World
 
-**The lobby and the chosen world run at the same time, and the door between them shows the chosen world's chunks as they load.** The author chose idea 1 (2026-12-23): the lobby's server in a process of its own. It isn't built. Two of its hard parts work in throwaway trials: a live doorway into a save, and a save held open beside a lobby without harm to it ([what they showed](lobby-trials.md)). Both at once is still to be tried.
+**The lobby and the chosen world run at the same time, and the door between them shows the chosen world's chunks as they load.** The author chose idea 1 (2026-12-23): the lobby's server in a process of its own. The mod's name is **Wicket** (`wicket`; the author's choice, 2026-12-30). The mod isn't built. Its heart works in a trial with few mods: a lobby and a save alive at once, the save live in the door, and a crossing that can't be seen and leaves the save as a normal opening does ([what the trials showed](lobby-trials.md)). The full pack is still to be tried.
 
 ## What the Author Wants
 
@@ -75,14 +75,14 @@ These are the times of a session's first world, measured without a lobby beside 
 - **The player already stands in the save.** They must be unhurtable and unseen by monsters, without the game's own flag for it, which would be stored in the save.
 - **Changing one's mind** stops the loaded save, which unloads configs the castle still reads (`ServerLifecycleHooks`, line 134). It needs its own handling.
 
-**Coming back:** after leaving a save there is no lobby until its server has started again. Either the player waits, or the lobby's process sleeps beside the game and keeps its memory. **Open for the author**, once the trials are done.
+**Coming back** (the author's choice, 2026-12-30): on leaving a world the ordinary title menu is there at once, and the lobby's server starts again behind it. A button to the castle lights up when it stands; another world can be opened straight from the title. While the player is in a world, the lobby takes no memory.
 
 **Memory and time:** a second modded process beside the game, 3.2 GB. With both worlds open the two take 12 GB with a heap of 6 GB for the game; [with 12 GB of heap the author's computer has none left](lobby-trials.md#memory). The process starts together with the game and stands 23 s after the game has loaded, so the title moment comes later than today. In play it is gone.
 
 **Two points about the second process:**
 
 - **Its files.** Solved: a start class of our own runs the server from a player's own files, without NeoForge's server files.
-- **Its terms (open).** Minecraft's server program stops until the player has accepted its terms (`server/Main`, line 105). A start of our own would not ask. Whether that is right is not a technical question: the safe way is to ask each player once, in the castle.
+- **Its terms** (the author's choice, 2026-12-30). Minecraft's server program stops until the player has accepted its terms (`server/Main`, line 105). Before the castle's very first start the game shows one plain page: a link to the terms and two buttons, accept or play without the castle. Without a yes the ordinary title stays. Nobody accepts for a player, and no start skips the question.
 
 **Stages:**
 
@@ -90,7 +90,7 @@ These are the times of a session's first world, measured without a lobby beside 
 2. **The world in the door.** Two sessions, the live view, the crossing. Large; this is the heart.
 3. **Multiplayer, shaders, sounds, HUD, a crash of either side.** Medium.
 
-**The next trial is the door between two living sessions:** the save's view drawn from the lobby, and the crossing with both alive.
+**The next trial is the same door in the full pack,** with the mods whose messages wait at the guard. Distant Horizons is switched off in the pack; it needs a trial of its own if it comes back.
 
 ## Idea 2: The Lobby Inside the World Played Last (not taken)
 

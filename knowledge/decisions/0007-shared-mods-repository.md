@@ -27,7 +27,7 @@ Early Claude Code plugins lived inside the Faetouched repository with hard-coded
 
 ## Consequences
 
-- Never rely on marketplace `autoUpdate` (can lag hours); update installed plugins explicitly with `tools/update-mods.ps1` after pushing `D:\Modding\claude-mods`, then start a fresh session.
+- Never rely on marketplace `autoUpdate` (can lag hours); update installed plugins explicitly with `tools/update-mods.ps1` after pushing `D:\Programming\claude-mods`, then start a fresh session.
 - `git` must remain on `PATH` for Claude Code marketplace refreshes.
 
 ## Revisit If

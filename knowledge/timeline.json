@@ -480,7 +480,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/lobby-trials.md",
-      "summary": "Two throwaway trials for the lobby: a save seen through a door, and a save open beside a lobby. Both work; what the real mod must do, memory and gaps."
+      "summary": "Three trials for the lobby: a save seen through a door, a save open beside a lobby, and the door between both alive."
     },
     {
       "id": "leaning-trees-drawn",
