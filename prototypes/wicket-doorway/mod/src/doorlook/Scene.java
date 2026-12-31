@@ -335,7 +335,10 @@ public final class Scene {
             String what = (button == LEFT ? "a left" : "a right") + " click on the " + (up > 0 ? "upper" : "lower") + " arrow";
             look("the arrow", () -> stand(worlds()).point(0, up * Feel.ARROW_UP, Feel.ARROW_OUT));
             ticks(6);
-            if (button == LEFT) shot("06-arrow-" + (up > 0 ? "up" : "down"));
+            if (button == LEFT) {
+                green(this::worlds, up > 0 ? Stand.Kind.UP : Stand.Kind.DOWN);
+                shot("06-arrow-" + (up > 0 ? "up" : "down"));
+            }
             act("remember", () -> was[0] = wheel(worlds()).at());
             click(button);
             stands(this::worlds);
@@ -427,6 +430,7 @@ public final class Scene {
         ready(this::worlds, "Rain on the Moor");
         look("minus", () -> sign(worlds(), -1));
         ticks(6);
+        green(this::worlds, Stand.Kind.MINUS);
         shot("11-minus");
         click(LEFT);
         ticks(2);
@@ -534,6 +538,7 @@ public final class Scene {
         ready(this::worlds, null);
         look("plus", () -> sign(worlds(), 1));
         ticks(6);
+        green(this::worlds, Stand.Kind.PLUS);
         shot("14-plus");
         click(LEFT);
         until("the game's screen for a new world", 60, () -> is("CreateWorldScreen"));
@@ -695,7 +700,21 @@ public final class Scene {
     private static Bloom bloom(Object menu) { return (Bloom) get(menu, "bloom"); }
     private static Stand stand(Object menu) { return (Stand) get(menu, "stand"); }
     private static boolean open(Object menu) { return bloom(menu).isOpen(); }
-    private static double hover(Object orb) { return ((Bloom.Hover) ((Map<?, ?>) get(orb, "hovers")).get(Stand.Kind.ORB)).now(); }
+    private static double hover(Object orb) { return hover(orb, Stand.Kind.ORB); }
+    private static double hover(Object menu, Stand.Kind k) { return ((Bloom.Hover) ((Map<?, ?>) get(menu, "hovers")).get(k)).now(); }
+    /** Of all that can be clicked in this menu only the one that is looked at is green. */
+    private void green(Supplier<Object> menu, Stand.Kind looked) {
+        act(looked + " is green", () -> {
+            boolean ok = true;
+            StringBuilder all = new StringBuilder();
+            for (Stand.Kind k : new Stand.Kind[] {Stand.Kind.UP, Stand.Kind.DOWN, Stand.Kind.PLUS, Stand.Kind.MINUS}) {
+                double h = hover(menu.get(), k);
+                ok &= k == looked ? h > 0.95 : h < 0.05;
+                all.append(k).append(' ').append(h).append("  ");
+            }
+            fact("looked at, " + looked + " turns green and grows like an orb, and it alone", ok, all);
+        });
+    }
 
     /** The middle of the thumbnail so many places from the centre, where it is now. */
     private static Vec3 tile(Object menu, int from) {
