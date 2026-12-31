@@ -1,0 +1,58 @@
+---
+title: "Wicket: a World Beside the Castle"
+summary: "Two sessions in one game: how a chosen world opens beside the castle, what guards the save until the player goes there, the hooks and when they are left out."
+kind: spec
+status: active
+updated: 2026-12-30
+covers:
+  - suite/wicket/src/main/java/dev/acemagex/wicket/door/**
+  - suite/wicket/src/main/java/dev/acemagex/wicket/client/door/**
+  - suite/wicket/src/main/resources/wicket.mixins.json
+depends_on:
+  - suite/wicket/docs/index.md
+---
+
+# A World Beside the Castle
+
+The base of the door: the game holds the castle and a world at once. **Nothing uses it yet.** There is no way through, so `Beside.open` is off and a world opens as it always did, with the castle ended first.
+
+## How Two Sessions Fit Into One Game
+
+The game keeps every value of "the" session in one field each: the world, the player, the renderer, the chat and some forty more. The two take turns in those fields (`door.Slots`, `client.door.Sessions`). For every message, task, tick and picture the values of the session it belongs to are put in, and afterwards back.
+
+**The castle is the guest.** It gets a newly made renderer, light and chat as the player goes in. The world gets the game's own, so whatever other mods keep of those still counts when the castle is gone.
+
+## How a World Opens
+
+1. **Wicket takes over at the last step** of the game's own way, `Minecraft.doWorldLoad`. Every question has been asked by then: BCLib's repair, a backup, experimental settings.
+2. Its server starts in the game, and the game joins it unseen. The world ticks and its land is drawn in the background (`Beside`).
+3. It is `READY` when most of the land in view is there, nothing new has come for half a second and all of it is drawn, or after a minute.
+
+If something fails before the world's server exists, the world opens in the game's own way. If the world is lost later, it is closed and the castle goes on.
+
+## What Guards the Save
+
+| Danger | Guard |
+|---|---|
+| Something done in the castle reaches the world | `Guard` lets only what keeps the line alive go out (`door.Passes`). What another session sends there is stopped and named in the log |
+| Mods take the world's messages for the castle's | The world's join, recipes and messages to mods wait, in their order, until the player is there. So does what mods want to tell the world |
+| The waiting player starves, falls or is hunted | On their world's server they don't tick, can't be hurt and aren't seen as prey. Nothing of that is stored |
+| The castle or the game ends meanwhile | The world is closed first, as after playing, and the game waits until its server is gone |
+| The settings of the castle's server are thrown away as the world closes | They are kept |
+
+**Two other mods are helped by name:** Immersive Portals keeps the worlds of the client by dimension, and SpectreLib a server's settings once for the whole game.
+
+## The Hooks
+
+The ten or so places in the game are changed by mixins (`wicket.mixins.json`), and `door.Hooks` decides about them before the game loads:
+
+- **With the castle's switch off none is put in.** A switch turned on in the running game gives the castle at once and the door from the next start.
+- **A hook that finds no place closes the door for that run,** with a line in the log. Another mod may have changed that spot, and a guard with a hole is worse for a save than no door.
+
+## Not Tried Yet
+
+This code, in any game. [The trial it comes from](../../../knowledge/gameplay/lobby-trials.md) held with five mods.
+
+- A world opened and closed beside the castle, compared with one that was opened as usual.
+- Quitting while a world loads, and a castle that dies meanwhile.
+- The whole pack, with both open.

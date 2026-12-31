@@ -1,5 +1,6 @@
 package dev.acemagex.wicket.client;
 
+import dev.acemagex.wicket.client.door.Sessions;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,7 +51,8 @@ final class Bare {
         });
         // unseen it would still be read aloud by the narrator. What a mod writes into the chat by itself goes with the chat on leaving
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ClientChatReceivedEvent.class, e -> {
-            if (visiting.getAsBoolean() && !(e instanceof ClientChatReceivedEvent.System s && s.isOverlay())) e.setCanceled(true);
+            // what a world beside the castle says is for later
+            if (visiting.getAsBoolean() && !Sessions.inBack() && !(e instanceof ClientChatReceivedEvent.System s && s.isOverlay())) e.setCanceled(true);
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ScreenEvent.Opening.class, e -> {
             if (visiting.getAsBoolean() && isOff(e.getNewScreen())) e.setCanceled(true);
