@@ -1,0 +1,170 @@
+package dev.acemagex.wicket.client;
+
+import com.mojang.blaze3d.platform.GlStateManager.DestFactor;
+import com.mojang.blaze3d.platform.GlStateManager.SourceFactor;
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import dev.acemagex.wicket.picture.Brush;
+import dev.acemagex.wicket.picture.Night;
+import dev.acemagex.wicket.picture.Painting;
+import dev.acemagex.wicket.picture.Rise;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.util.FastColor;
+import org.joml.Matrix4f;
+
+/**
+ * The castle by night behind {@link WakingScreen} and {@link CastleMenu}. Its three sheets are painted at the first picture and
+ * then kept: under one megabyte on the graphics card. A picture is about a dozen draws in the pixels of the screen, not of the
+ * interface, so the castle keeps its size whatever the size of the letters.
+ */
+final class Backdrop implements Brush {
+
+    private static Backdrop only;
+
+    private final Night night = new Night(this);
+    private final DynamicTexture castle = texture(Painting.castle(), Painting.WIDE, Painting.HIGH, false);
+    private final DynamicTexture mist = texture(Painting.mist(), Painting.MIST_WIDE, Painting.MIST_HIGH, true);
+    private final DynamicTexture glow = texture(Painting.glow(), Painting.GLOW, Painting.GLOW, true);
+    private final Matrix4f at = new Matrix4f();
+    private Sheet sheet;
+    private BufferBuilder batch;
+    private long before = Util.getNanos();
+    private double seconds;
+
+    private Backdrop() {
+    }
+
+    /** Painted when it is first asked for, on the thread that draws. */
+    static Backdrop get() {
+        if (only == null) only = new Backdrop();
+        return only;
+    }
+
+    /** Seconds of pictures so far, for what moves with them. After a hitch it goes on from where it stood, so nothing jumps. */
+    double seconds() {
+        return seconds;
+    }
+
+    /** The whole picture: the castle as far as {@code progress} says, and no faster than the eye likes. */
+    void waking(final GuiGraphics g, final Rise rise, final double progress) {
+        final double shown = rise.step(progress, tick());
+        paint(g, () -> night.draw(wide(), high(), shown, seconds));
+    }
+
+    /** The night over a room of the castle, or over the castle from outside where no room is. {@code there} is how much of it, 0 to 1. */
+    void veil(final GuiGraphics g, final boolean room, final double there) {
+        tick();
+        paint(g, () -> {
+            if (!room) night.draw(wide(), high(), 1, seconds);
+            night.veil(wide(), high(), seconds, room ? there : 1);
+        });
+    }
+
+    /** One window of the castle at a place of the interface, dark or lit or between, with its light around it. */
+    void window(final GuiGraphics g, final int x, final int y, final double lit) {
+        paint(g, () -> night.window(x * scale(), y * scale(), Math.max(1, Math.floor(scale())), lit, seconds));
+    }
+
+    private double tick() {
+        final long now = Util.getNanos();
+        final double since = Math.clamp((now - before) / 1e9, 0, 0.1);
+        before = now;
+        seconds += since;
+        return since;
+    }
+
+    private static double wide() {
+        return Minecraft.getInstance().getWindow().getWidth();
+    }
+
+    private static double high() {
+        return Minecraft.getInstance().getWindow().getHeight();
+    }
+
+    private static double scale() {
+        return Minecraft.getInstance().getWindow().getGuiScale();
+    }
+
+    private void paint(final GuiGraphics g, final Runnable drawing) {
+        // what was drawn before lies below
+        g.flush();
+        final float small = (float) (1 / scale());
+        at.set(g.pose().last().pose()).scale(small, small, 1);
+        RenderSystem.disableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.enableBlend();
+        drawing.run();
+        finish();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+        RenderSystem.depthMask(true);
+        RenderSystem.enableDepthTest();
+    }
+
+    @Override
+    public void take(final Sheet next) {
+        finish();
+        sheet = next;
+        if (next == Sheet.PLAIN) {
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        } else {
+            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+            RenderSystem.setShaderTexture(0, (next == Sheet.CASTLE ? castle : next == Sheet.MIST ? mist : glow).getId());
+        }
+        if (soft()) RenderSystem.blendFunc(SourceFactor.ONE, DestFactor.ONE_MINUS_SRC_COLOR);
+        else RenderSystem.defaultBlendFunc();
+        batch = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, next == Sheet.PLAIN ? DefaultVertexFormat.POSITION_COLOR : DefaultVertexFormat.POSITION_TEX_COLOR);
+    }
+
+    private boolean soft() {
+        return sheet == Sheet.MIST || sheet == Sheet.GLOW;
+    }
+
+    private void finish() {
+        if (batch == null) return;
+        final MeshData mesh = batch.build();
+        batch = null;
+        if (mesh != null) BufferUploader.drawWithShader(mesh);
+    }
+
+    @Override
+    public void patch(final double left, final double top, final double right, final double bottom, final double u0, final double v0, final double u1, final double v1, final int topLeft, final int topRight, final int bottomLeft, final int bottomRight) {
+        corner(left, top, u0, v0, topLeft);
+        corner(left, bottom, u0, v1, bottomLeft);
+        corner(right, bottom, u1, v1, bottomRight);
+        corner(right, top, u1, v0, topRight);
+    }
+
+    private void corner(final double x, final double y, final double u, final double v, final int colour) {
+        final VertexConsumer c = batch.addVertex(at, (float) x, (float) y, 0);
+        if (sheet != Sheet.PLAIN) c.setUv((float) u, (float) v);
+        final int a = colour >>> 24;
+        // a soft sheet carries its strength in the colour: the game's shader throws away whatever is less than a tenth there
+        if (soft()) c.setColor((colour >> 16 & 255) * a / 255, (colour >> 8 & 255) * a / 255, (colour & 255) * a / 255, 255);
+        else c.setColor(colour);
+    }
+
+    private static DynamicTexture texture(final int[] argb, final int wide, final int high, final boolean soft) {
+        final NativeImage image = new NativeImage(wide, high, false);
+        for (int i = 0; i < argb.length; i++) {
+            final int a = argb[i] >>> 24;
+            image.setPixelRGBA(i % wide, i / wide, soft ? FastColor.ABGR32.color(255, a, a, a) : FastColor.ABGR32.fromArgb32(argb[i]));
+        }
+        final DynamicTexture texture = new DynamicTexture(image);
+        texture.setFilter(soft, false);
+        // the graphics card has it now
+        texture.setPixels(null);
+        return texture;
+    }
+}
