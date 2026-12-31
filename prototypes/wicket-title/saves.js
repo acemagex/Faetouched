@@ -66,11 +66,17 @@ function differences(a, b, ignore = () => false) {
 
 // Said by Immersive Portals when the heap runs full, in ordinary openings too. The trial's heap is small and holds many worlds in one sitting.
 const SMALL_HEAP = 'chat [Immersive Portals] Memory seems not enough.';
+// Said by Immersive Portals each time the shaders go on: at the first world of a start, and in "again", where the trial switches them off and on. Once there, and nowhere else.
+const SHADERS_ON = 'chat [Immersive Portals] The current shaderpack is incompatible';
+const withoutOne = (lines, start) => { const i = lines.findIndex((l) => l.startsWith(start)); return lines.filter((_, k) => k !== i); };
 
 /** texts: { name: [line] }. pack: mods have clocks of their own, and what normal openings differ in is not held against the door. */
 function judge(texts, pack) {
   const out = [], say = (ok, name, more) => out.push({ ok: !!ok, name, more: typeof more === 'string' ? more : JSON.stringify(more) });
-  const even = steady(NORMAL.map((n) => texts['tables-' + n] || [])), T = (n) => even(texts['tables-' + n] || []), C = (n) => texts['chat-' + n] && texts['chat-' + n].filter((l) => !l.startsWith(SMALL_HEAP));
+  const even = steady(NORMAL.map((n) => texts['tables-' + n] || [])), T = (n) => even(texts['tables-' + n] || []), C = (n) => {
+    const l = texts['chat-' + n] && texts['chat-' + n].filter((x) => !x.startsWith(SMALL_HEAP));
+    return l && n === 'again' ? withoutOne(l, SHADERS_ON) : l;
+  };
   const raw = (n) => texts['saved-' + n] || [], S = (n) => {
     const l = dice(byName(asLong(raw(n), raw('normal1'), raw('source'))), raw('source'));
     return n === 'late' ? leftTwice(l, raw('normal1')) : n === 'door' || n === 'again' ? stepped(l) : l;
@@ -79,7 +85,7 @@ function judge(texts, pack) {
   say(T('normal1').length > 1000 && planted.length === 2, 'control: one setting changed on purpose is found', planted.slice(0, 8));
   const own = new Set();
   for (const n of NORMAL.slice(1)) for (const l of [...differences(T('normal1'), T(n)), ...differences(S('normal1'), S(n), clock)]) own.add(about(l));
-  say(T('normal2').length > 1000 && T('normal3').length > 1000 && S('normal2').length > 100 && S('normal3').length > 100 && own.size < (pack ? 80 : 1), 'the normal openings are nearly alike', `${own.size}: ${[...own].slice(0, 80).join('; ')}`);
+  say(T('normal2').length > 1000 && T('normal3').length > 1000 && S('normal2').length > 100 && S('normal3').length > 100 && own.size < (pack ? 80 : 1), 'the normal openings are nearly alike', NORMAL.filter((n) => !T(n).length || !S(n).length).map((n) => `${n} was not written; `).join('') + `${own.size}: ${[...own].slice(0, 80).join('; ')}`);
   const strange = (l) => !own.has(about(l));
   for (const n of PLAYED) {
     const a = differences(T('normal1'), T(n)).filter(strange), b = differences(S('normal1'), S(n), clock).filter(strange);
@@ -154,7 +160,7 @@ function good(pack) {
       'stats/v.json/stats/minecraft:custom/minecraft:leave_game = 3', 'stats/v.json/stats/minecraft:custom/minecraft:play_time = 9000', `stats/u.json/stats/minecraft:custom/minecraft:play_time = ${500 + (n === 'late' ? 174 : i)}`,
       'player/warden_spawn_tracker/ticks_since_last_warning = 4346', `player/warden_spawn_tracker/ticks_since_last_warning = ${463 + (n === 'late' ? 174 : i)}`, `player/attributes/${a}/base = 3.0d`, `player/attributes/${a}/id = a:near`, `player/attributes/${b}/base = 4.5d`, `player/attributes/${b}/id = a:far`,
       `stats/u.json/stats/minecraft:custom/minecraft:leave_game = ${n === 'late' ? 4 : 3}`, `DIM1/data/raids_end.dat/data/Tick = ${700 + i}`);
-    t['chat-' + n] = ['chat Welcome', ...(n === 'late' ? [SMALL_HEAP + ' If you experience GC lag'] : [])];
+    t['chat-' + n] = ['chat Welcome', ...(n === 'late' ? [SMALL_HEAP + ' If you experience GC lag'] : n === 'again' ? [SHADERS_ON + ' with it'] : [])];
     if (n === 'door') t['saved-' + n].push('stats/u.json/stats/minecraft:custom/minecraft:fly_one_cm = 27');
     if (pack) t['saved-' + n].push('player/somemod/clock = ' + i);
   });
@@ -183,6 +189,8 @@ function selfTest() {
     'a raid from the castle': (t) => { t['saved-door'] = t['saved-door'].map((l) => l.replace('NextAvailableID = 1', 'NextAvailableID = 2')); },
     'a line of chat from the castle': (t) => { t['chat-door'].push('chat hello'); },
     'another word of Immersive Portals': (t) => { t['chat-door'].push('chat [Immersive Portals] Something else'); },
+    'the shaders went on in another opening': (t) => { t['chat-door'].push(SHADERS_ON + ' with it'); },
+    'the shaders went on twice': (t) => { t['chat-again'].push(SHADERS_ON + ' with it'); },
     'a welcome that never came': (t) => { t['chat-late'] = []; },
     'a file more': (t) => { t['saved-short'].push('file data/castle.dat'); },
     'a world given up that changed': (t) => { t['saved-givenup'].splice(7, 1); },
