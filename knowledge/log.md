@@ -4,6 +4,7 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2026-12-30
 
+- **The lobby's door works in a trial with few mods:** a save runs beside a living lobby, shows live in the doorway, and the player walks through without a visible change ([what it showed](gameplay/lobby-trials.md)). The mod's name is Wicket. After a world comes the ordinary title at once, and Minecraft's terms get one plain page before the castle's first start (the author's calls).
 - **Ten new versions are in the game (the author's yes):** Heddle 0.31.1, Cantrip 0.26.0, Helve 0.7.1, Dwindle 0.6.1, Instinct 0.32.0, Stint 0.24.1, Haft and Helm 0.5.2, Anneal 0.1.2, Qualia 0.11.3 and Faetouched Fixes 1.36.0. The whole pack started with them on the hidden desktop first.
 - **The staff workshop is built:** staff stand, cutting block, attuning stone, sending a gem, looking closer and the reading stand (Cantrip 0.19.0 to 0.25.0, Helve 0.7.0). The old station stays until the author has played it.
 - **A guardian is its record, and the game finds places for one:** it comes back once and whole (Instinct 0.31.0), and a Leshy's place is judged on the ground (0.32.0). None appears by itself until the author says so.
@@ -26,6 +27,11 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 - **The ward block is in the pack:** 64 blocks to every side and four tokens, for undead, spiders, creepers and endermen (the author's calls). Each of the pack's own creatures will say in its file whether it heeds wards; guardians never do.
 - **The second creature is chosen (the author's calls):** the [Sheerie](world/creatures/sheerie.md), a light that leads now and then, to deep mud or to something that was there anyway, with nothing to tell which. Instinct can move creatures through the air since 0.33.0, which is in `main` and not in the game yet.
 - **Begun:** the first factory, and a screen for tuning creatures in the game, switchable between off, side panel and full screen (the author's calls).
+- **Three more systems are begun (the author's calls):** the [lobby world](gameplay/lobby-world.md), whose mod is called Wicket; [golems](gameplay/professions/golems.md), a part of Stint that can be switched off; and [textiles](gameplay/textiles.md), from the plant to cloth, with three grades and three qualities.
+- **The first factory stands (off in normal play):** the [Bone Works](gameplay/factories.md) runs round a millstone and gives twice as much as a millstone alone. What is missing shows as ghosts, tinted and gently pulsing (the author's call); that part follows.
+- **The first golem works at a fletching table** (Stint 0.26.0, off as shipped). It shows with its body alone what it lacks, never with words, and the stations' words for each tap are for players only (the author's calls); both follow.
+- **Stations can give off a gas while they work** (Hand and Hearth 0.8.0), and a creature's file can say that wards keep it away (Instinct 0.35.0). Both are in `main`, not in the game yet.
+- **Sheeries (the author's calls):** anywhere in the bog, one always near each place they can lead to, with a sound while one leads. Wards never keep away creatures that aren't hostile. Their outer shell becomes a soft orb of particles.
 
 ## 2026-12-29
 

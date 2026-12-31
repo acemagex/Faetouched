@@ -20,6 +20,7 @@ relates_to:
 
 - **Cascadeur 2026.3.2** (per-user install at `%LOCALAPPDATA%\Cascadeur\cascadeur.exe`). Start its built-in script server via **Scripts > MCP > Start script server** (`http://127.0.0.1:8765`, endpoints `/health`, `/run`, `/mcp`), or enable auto-start via **Settings > Startup > Launch MCP server** (or `CASCADEUR_MCP_AUTOSTART=1`).
 - **Command-line control (works from any agent or shell):** `node tools/cascadeur.js <tool> '<json>'` invokes the bridge for one call, and `node tools/cascadeur.js py <script.py> '<json-args>'` runs a Python script inside Cascadeur (`node tools/test-cascadeur-client.js`). Always check `scene.info` for `"export": true` and list open tabs first.
+- **Whose Cascadeur answers?** The one on port 8765 may be the author's own, with their scene open. Start your own with another port (`CASCADEUR_MCP_PORT`, read by its script server), and compare `pid` in `/health` with the process you started before the first command. Two side by side are untried.
 - **MCP proxy (optional, for MCP-enabled clients):** `Karylcode/cascadeur-mcp-plus` v0.6.0 runs via Python 3.12 (`%LOCALAPPDATA%\Programs\cascadeur-mcp-plus\proxy.py`), registered as `cascadeur-plus`.
 - **License boundary:** Cascadeur Free includes rigging, AutoPosing, AutoPhysics, Secondary Motion, and `.casc` saving, but locks `.glb`/`.fbx`/`.dae`/`.usd` export (`scene.info` reports `"export": false`). **Cascadeur Indie** (or higher) is required to export animations — never bypass export locks via Python scripting.
 
