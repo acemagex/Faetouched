@@ -160,6 +160,8 @@ public final class Life {
         this.senses = new Senses(this);
         final String here = mob.level().dimension().location().toString();
         if (kept.world != null && !kept.world.equals(here)) elsewhere();
+        else if (kept.carried && kept.guardian == null) settles();
+        kept.carried = false;
         kept.world = here;
         if (kept.home == null) kept.home = mob.position();
         guards(Guardians.of(level()).by(mob.getUUID()));
@@ -168,7 +170,7 @@ public final class Life {
         begin(kept.mind != null ? kept.mind : new Mind.Saved(null, Map.of(), Map.of(), Map.of(), mob.getRandom().nextInt(), 0));
     }
 
-    /** It came from another world: a place there is none here. */
+    /** It came from another world, or was carried: a place there is none here. */
     private void elsewhere() {
         kept.home = null;
         kept.stood = null;
@@ -180,6 +182,13 @@ public final class Life {
         final Map<String, Object> memory = new LinkedHashMap<>(was.memory());
         memory.replaceAll((k, v) -> grown.tree().names.get(k) != null && "place".equals(grown.tree().names.get(k).is()) ? null : v);
         kept.mind = new Mind.Saved(was.at(), memory, was.rests(), was.left(), was.seed(), was.draws());
+    }
+
+    /** It was let out here: this is its home now, and it begins anew, with all that it remembers but places. */
+    private void settles() {
+        elsewhere();
+        final Mind.Saved was = kept.mind;
+        if (was != null) kept.mind = new Mind.Saved(null, was.memory(), was.rests(), was.left(), was.seed(), was.draws());
     }
 
     /** A mind that begins where this was left. */

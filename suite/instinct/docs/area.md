@@ -74,6 +74,12 @@ One [whose body file asks for it](way-finding-walk.md) finds its ways inside, by
 
 **One that comes back `fresh`** is put where it last stood well: on dry ground out of harm, in its area, with room for the largest box of its body file. If that is blocked now it comes back at home, else at the nearest such place within 8 blocks of home. If there is none it stays where it is, and the log says so. [A guardian](guardians.md#coming-back) comes back by its record instead.
 
+## One that was carried
+
+Since 0.39.0, and for a creature with or without an area. A jar, a cage or whatever else saves a creature whole and puts it back into the world later has carried it. **It lives where it is let out:** its home and its area are there, it forgets every place, and it begins at its tree's start. It keeps the rest of its memory, and what it was told.
+
+Instinct knows it by this: it joins its world with a mind, and not from the disk. A guardian isn't carried off: [its record](guardians.md) puts it back. Server row: `carried`.
+
 ## Cost
 
 Measured on eight kinds of land of a plain server (GitHub's machines, 2026-12-26; again by `/instinct test way-cost`):

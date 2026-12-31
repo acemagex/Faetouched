@@ -156,6 +156,11 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Life.java"
     },
     {
+      "name": "carried",
+      "says": "one that was carried off and let out lives where it was let out, and is the same one",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Life.java"
+    },
+    {
       "name": "task-done",
       "says": "a task that ends is told to the mind, and its state goes on",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Life.java"

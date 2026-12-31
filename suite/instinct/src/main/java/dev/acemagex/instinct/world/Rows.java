@@ -100,6 +100,7 @@ final class Rows {
         rows.put("baby", this::baby);
         rows.put("fresh", this::fresh);
         rows.put("world", this::world);
+        rows.put("carried", this::carried);
         rows.put("stroll", this::stroll);
         rows.put("called", this::called);
         rows.put("straight", this::straight);
@@ -1583,6 +1584,31 @@ final class Rows {
                 check(l.save().memory().containsKey("den") && l.save().memory().get("den") == null, () -> "it remembers " + l.save());
             } finally {
                 there.discard();
+            }
+        });
+    }
+
+    /** One that was carried off in a jar, say, and let out: it is the same one and was told the same, but its home is here, and it remembers no place. */
+    private void carried(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] cow = new Mob[1];
+        s.run(() -> cow[0] = plot.put(EntityType.COW, 9)).after(5, () -> minds.tell(cow[0], "stand", true)).when("it to stand", 25, () -> state(cow[0]).equals("stood"), () -> {
+            check(life(cow[0]).mind().memory().get("den") != null, () -> "it remembers no place to forget");
+            final net.minecraft.nbt.CompoundTag jar = new net.minecraft.nbt.CompoundTag();
+            cow[0].save(jar);
+            cow[0].discard();
+            final Vec3 to = cow[0].position().add(6, 0, 0);
+            final Mob out = (Mob) EntityType.loadEntityRecursive(jar, plot.level, e -> e);
+            out.moveTo(to.x, to.y, to.z);
+            check(plot.level.addFreshEntity(out), () -> "it was not let out");
+            final Life l = life(out);
+            try {
+                check(out.getUUID().equals(cow[0].getUUID()), () -> "it is another one");
+                check(l.kept.home.distanceTo(to) < 1, () -> "its home is " + l.kept.home + ", and it was let out at " + to);
+                check(l.save().memory().containsKey("den") && l.save().memory().get("den") == null, () -> "it remembers " + l.save());
+                check(l.kept.told.contains("stand"), () -> "it forgot what it was told: " + l.kept.told);
+            } finally {
+                out.discard();
             }
         });
     }
