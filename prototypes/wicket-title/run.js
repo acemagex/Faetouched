@@ -263,11 +263,17 @@ async function measureServer(test, name, settings) {
   return m;
 }
 
-/** Multiblocked2 makes blocks out of files, and headless-test.js copies only the committed ones: a machine behind a gate is in the game, and a lent castle would lack it. */
+/**
+ * What headless-test.js leaves out of its server, and the game has: Multiblocked2's machines behind a gate, which are blocks made out of
+ * files, and the test switches in local/, which more things are registered by. A castle of Wicket's own gets both, and it refuses to
+ * stand if it lacks a name of the game's.
+ */
 function machines() {
   const to = path.join(work, 'machines'), files = 'ldlib2/assets/mbd2';
   fs.rmSync(to, { recursive: true, force: true });
   fs.cpSync(path.join(game, files), path.join(to, files), { recursive: true });
+  fs.mkdirSync(path.join(to, 'local'));
+  for (const f of fs.readdirSync(path.join(game, 'local'))) if (f.endsWith('.json')) fs.copyFileSync(path.join(game, 'local', f), path.join(to, 'local', f));
   return to;
 }
 
