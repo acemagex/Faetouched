@@ -3,7 +3,7 @@ title: "BCLib: New Dawn"
 summary: "Library for the BetterX mods (BetterEnd, BetterNether), with the alloying and anvil recipe types they use."
 kind: reference
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - minecraft/config/bclib/client.json
   - minecraft/config/bclib/main.json
@@ -23,7 +23,7 @@ covers:
 
 ## Role in the pack
 
-A library required by [BetterEnd](betterend.md) and [BetterNether](betternether.md) (worldgen retained; processing stations to be disabled, not applied yet, while items/materials/crops/mobs remain open).
+A library required by [BetterEnd](betterend.md) and [BetterNether](betternether.md) (worldgen retained; processing stations disabled, while items/materials/crops/mobs remain open).
 
 ## Dependencies
 
@@ -44,7 +44,7 @@ A library required by [BetterEnd](betterend.md) and [BetterNether](betternether.
 
 ## Test pack
 
-`test`: adds 1 entity type; its 2 recipe types (`bclib:alloying`, `bclib:smithing`) are not on the closed light list, and neither is BetterEnd's `betterend:infusion`, and they stay off it since the author's call (2026-11-18) is to disable and hide those machines (not done yet), so these recipe types won't feed pack chains; also required by BetterEnd and BetterNether, which are in the test pack.
+`test`: adds 1 entity type; its 2 recipe types (`bclib:alloying`, `bclib:smithing`) are not on the closed light list, and neither is BetterEnd's `betterend:infusion`, and they stay off it since those machines are disabled and hidden (the author's call, 2026-11-18) and the pack removes every recipe of these types; also required by BetterEnd and BetterNether, which are in the test pack.
 
 ## Open questions
 

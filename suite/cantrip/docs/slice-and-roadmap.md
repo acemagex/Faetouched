@@ -3,7 +3,7 @@ title: "Cantrip Test Slice, Stint Handoffs & Roadmap"
 summary: "Built-in -Dcantrip.test=true placeholder slice, automated RandomLoadoutTest ceilings, Stint handoffs, and segments 5-7."
 kind: reference
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - suite/cantrip/src/main/resources/cantrip_slice/**
   - suite/cantrip/src/main/resources/cantrip_rows/**
@@ -43,9 +43,9 @@ Simulation and engine verification (`SliceFiguresTest`, `RandomLoadoutTest`, and
 
 Cantrip never depends on Stint in Java. Stint supplies general `stint:carve` and `stint:trace` mechanics; Cantrip supplies datapack files, the broken staff item (`remains` on carving ruin), and the five Heddle outcomes of [Making Staves & Gems](data-formats-making.md), which a pack's sequences run.
 
-**Two handoffs remaining for survival integration (Segment 6):**
-1. Naming the carved workpiece's source log to a sequence's rules, for the `log` of `cantrip:make_staff` to read.
-2. Displaying Cantrip's glyph compatibility describer and permanent/sleeping warnings at Stint's dedicated tracing station without coupling the mods.
+Stint names the log a workpiece was placed from (`placed_from`, since its `0.19.0`), and the `log` of `cantrip:make_staff` reads it. In the pack the whole way works in survival, from a tree to a cast, [with placeholders](../../../knowledge/technical/suite-bridges/cantrip-log-to-cast.md).
+
+**One handoff remains (Segment 6):** showing Cantrip's glyph compatibility describer and its permanent and sleeping warnings at Stint's tracing station without coupling the mods.
 
 ## Build Roadmap & Open Questions
 
@@ -70,7 +70,7 @@ Cantrip never depends on Stint in Java. Stint supplies general `stint:carve` and
 
 **Remaining segments:**
 - **Segment 5 (Real Enemies & Polish):** Real pack Kinds/Types/Species balanced against full staves.
-- **Segment 6 (Survival Acquisition):** Gem veins, dungeon cut unlocks, Stint stave carving & dedicated tracing station sequences, glyph & enchantment acquisition systems.
+- **Segment 6 (Survival Acquisition):** Gem veins, dungeon cut unlocks, glyph & enchantment acquisition systems, and the pack's real shapes, stations and recipes in place of the placeholders for carving and tracing.
 - **Segment 7 (Final Pack Roster):** Authoring final spells, glyphs, frames, woods, enchantments, and curios from scratch, audited via `tools/suite.js staves`.
 
 **Open technical items:**

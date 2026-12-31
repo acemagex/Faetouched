@@ -119,7 +119,11 @@
 
 - [Station Contract](knowledge/gameplay/suite-roadmap/station-contract.md): Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, lifting off, breaking and crashes.
 
-- [Textiles (Fibre to Magical Cloth)](knowledge/gameplay/textiles.md): Textiles: flax, wool and thistledown as built, from raw stuff to cloth, and the author's design for the rest: moon silk, sea silk, Jacquard loom, woad vat.
+- [Textiles as Built (Flax, Wool, Thistledown)](knowledge/gameplay/textiles-built.md): Flax, wool and thistledown as the game has them: every step by hand and by machine from the raw stuff to the cloth, and what decides grade and quality.
+
+- [Moon Silk (Moths, Worms, Cocoons)](knowledge/gameplay/textiles-moon-silk.md): Moon silk as built: moths that come by night, the leaf-lined frame they lay on, worms and cocoons, steam, boiling, the reeler and the cloth.
+
+- [Textiles (Fibre to Magical Cloth)](knowledge/gameplay/textiles.md): Textiles: the author's design for the whole craft: principles, the six fibre chains, loom, finishing, dyes; what is built has pages of its own.
 
 ## World Domain (v2)
 
@@ -265,7 +269,7 @@
 
 - [MBD2 NBT Schema Reference](knowledge/technical/mbd2/mbd2-nbt-reference.md): Exact NBT field names, types, enums, defaults, and traps for data.definition, blockProperties, itemProperties, machineSettings, traits, states, and...
 
-- [Cantrip: From a Log to a Cast (Placeholders)](knowledge/technical/suite-bridges/cantrip-log-to-cast.md): The pack's placeholder way to make one staff in survival: carve a log, trace a glyph, learn a cut, set a gem, cast; what to replace and how to remove it.
+- [Cantrip: From a Log to a Cast (Placeholders)](knowledge/technical/suite-bridges/cantrip-log-to-cast.md): The pack's placeholder way from a tree to a staff that casts, in survival: what it takes, each step, what to replace, how to remove it, its tests.
 
 - [Cantrip (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-cantrip.md): Faetouched pack integration notes for Cantrip (0.26.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.
 
@@ -307,7 +311,7 @@
 
 - [Systems Suite Overview](suite/README.md): Architecture, build commands, and enforced bytecode rules for all custom NeoForge mods.
 
-- [Anneal Documentation](suite/anneal/docs/index.md): Standalone technical documentation for Anneal (0.2.0), smithing by colour: a bloomery, a forge hearth, an anvil, a trough, and a hot piece that keeps...
+- [Anneal Documentation](suite/anneal/docs/index.md): Standalone technical documentation for Anneal (0.2.1), smithing by colour: a bloomery, a forge hearth, an anvil, a trough, and a hot piece that keeps...
 
 - [Cantrip Documentation](suite/cantrip/docs/index.md): Canonical standalone technical documentation for Cantrip (0.26.0), the carved-staff real-time magic and enemy-break mod.
 
@@ -319,9 +323,9 @@
 
 - [Gobo Documentation](suite/gobo/docs/index.md): Standalone technical documentation for Gobo (0.1.0): the spell editor, which extends Photon's own and saves what Heddle plays.
 
-- [Haft and Helm Documentation](suite/haftandhelm/docs/index.md): Standalone technical documentation for Haft and Helm (0.5.2): tools and armour put together from pieces, whose parts wear, show it, and are mended by hand.
+- [Haft and Helm Documentation](suite/haftandhelm/docs/index.md): Standalone technical documentation for Haft and Helm (0.6.0): tools and armour put together from pieces, whose parts wear, show it, and are mended by hand.
 
-- [Hand and Hearth Documentation](suite/handandhearth/docs/index.md): Documentation of Hand and Hearth (0.8.1): what goes on while nobody looks, and stacks, surfaces, vessels and sites worked by hand, from mods or scripts.
+- [Hand and Hearth Documentation](suite/handandhearth/docs/index.md): Documentation of Hand and Hearth (0.9.0): what goes on while nobody looks, and stacks, surfaces, vessels and sites worked by hand, from mods or scripts.
 
 - [Heddle Documentation](suite/heddle/docs/index.md): Canonical standalone technical documentation for Heddle (0.35.0), the shared library beneath the systems suite.
 
@@ -341,7 +345,7 @@
 
 - [Snag Documentation](suite/snag/docs/index.md): Standalone technical documentation for Snag (0.1.1): the hitch recorder that says in plain words what stuttered, and the table of what each mod costs.
 
-- [Stint Documentation](suite/stint/docs/index.md): Canonical standalone technical documentation for Stint (0.29.0), the library for in-world physical crafting and gathering stints.
+- [Stint Documentation](suite/stint/docs/index.md): Canonical standalone technical documentation for Stint (0.30.0), the library for in-world physical crafting and gathering stints.
 
 - [Tendon](suite/tendon/docs/index.md): Standalone client-side inverse kinematics mod fitting GeckoLib creatures to terrain height, steps, slopes, quadrupedal sprints, and arm clearance.
 

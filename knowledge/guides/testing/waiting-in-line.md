@@ -3,7 +3,7 @@ title: Waiting in Line
 summary: A build, test server or whole turn that waits is a file, not a program (tools/line.js); how to queue one, be woken, read its result.
 kind: guide
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - tools/line.js
   - tools/line-wait.sh
@@ -36,7 +36,7 @@ A command that waits for its slot by itself holds about 35 MB, and 15 to 20 MB m
 - **Same order, same rules:** the job's ticket is an ordinary one with the time of `add`. Its program takes over that place and gets its slot as every run does ([Headless Server & Slots](headless-server.md)). Only its first slot has the old place: a mutant set that queues again for its next build stands behind the others, as before.
 - **One of each kind waits as a program:** the first in the line, since it looks at memory, turns and the author's game.
 - **A wait that belongs to a session ends with the app:** a `headless-test.js whole` in the background was dropped after four hours in the line when the app was restarted. For a long wait use `add`, and `line-wait.sh` to be woken: then only the waking is lost.
-- **Your checkout must contain `tools/line.js`,** or the program would queue again at the end: `add` refuses then. It must also stay as it is until the job has ended.
+- **Your checkout must contain `tools/line.js`,** or the program would queue again at the end: `add` refuses then. It refuses with the same words ("from before the lean line") when the shell stands in another folder and the script's path is relative: give that path in full. It must also stay as it is until the job has ended.
 - **A job sees the files as they are when it starts, not when it was queued:** a build queued from the folder one goes on working in compiles a half-made edit (Instinct, 2026-12-30). Give builds a checkout of their own (`git worktree add --detach <folder> <commit>`). While the job still waits, that folder may be moved to a newer commit, and one turn then serves for both.
 - **Exit codes** are the command's own. 75: gave up, never ran. 130: cancelled. 70: not known, since the runner died while the job ran. None of them is a pass.
 - **The runner** starts with the first `add` and ends after 10 minutes without a job. If it dies, `line-wait.sh`, `list`, `show` or `add` start another, and every job keeps its place. Its errors are in `<scratch>/slots/line/runner.log`.

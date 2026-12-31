@@ -7,9 +7,14 @@ import dev.acemagex.haftandhelm.api.item.WearingArmor;
 import dev.acemagex.haftandhelm.api.item.WearingItem;
 import dev.acemagex.haftandhelm.data.Catalog;
 import dev.acemagex.haftandhelm.data.Catalogs;
+import dev.acemagex.haftandhelm.form.HalfSeams;
+import dev.acemagex.haftandhelm.form.WorldForms;
 import dev.acemagex.haftandhelm.wear.Wearing;
+import dev.acemagex.stint.api.RegisterStintEvent;
 import java.util.List;
+import java.util.function.Supplier;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
@@ -57,7 +62,9 @@ public final class TestMode {
         return started;
     }
 
-    public static void start(final IEventBus modBus, final Wearing wearing, final Catalogs catalogs) {
+    public static void start(final IEventBus modBus, final Wearing wearing, final Catalogs catalogs, final WorldForms forms, final Supplier<DataComponentType<HalfSeams>> seams) {
+        final FormRows formRows = new FormRows(forms, seams);
+        modBus.addListener(RegisterStintEvent.class, e -> e.tracePath(FormRows.SEAM, formRows));
         NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class, e -> started = catalogs.server());
         final DeferredRegister.Items items = DeferredRegister.createItems(HaftAndHelm.MOD_ID);
         ITEMS.forEach(name -> items.registerItem(name, WearingItem::new,
@@ -76,7 +83,7 @@ public final class TestMode {
             }
         });
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> e.getDispatcher().register(
-                Commands.literal("haftandhelm").then(Commands.literal("test").requires(s -> s.hasPermission(2)).then(new Rows(wearing).node()))));
+                Commands.literal("haftandhelm").then(Commands.literal("test").requires(s -> s.hasPermission(2)).then(new Rows(wearing, formRows).node()))));
         LogUtils.getLogger().warn("Haft and Helm: -Dhaftandhelm.test=true: the test tools and /haftandhelm test are added");
     }
 }

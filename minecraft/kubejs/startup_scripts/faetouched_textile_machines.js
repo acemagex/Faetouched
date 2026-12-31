@@ -1,5 +1,5 @@
 // The textile craft's machines (knowledge/gameplay/textiles.md), the startup half: a recipe type for each, so that each has its
-// own page in EMI. The machines are mbd2/machines/{scutcher,hackler,textile_drum}.json, what they do is
+// own page in EMI. The machines are mbd2/machines/{scutcher,hackler,reeler,textile_drum}.json, what they do is
 // server_scripts/faetouched_textile_machines.js.
 if (Platform.isLoaded('mbd2')) {
   var TEXTILE_RUNS = []

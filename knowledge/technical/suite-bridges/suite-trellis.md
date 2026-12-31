@@ -63,3 +63,12 @@ The visualizer's Garden tab does all of this from a form, with a plot to try a p
 ```
 
 - **Pacing:** at each tier a prompt scripted player, with the least difficult seeds that breed one of the tier's own crossbreeds, wins in 42% to 53% of the timer (tier 1 255 s of 540, tier 5 329 s of 780, tier 9 586 s of 1320, tier 10 736 s of 1380, tier 11 840 s of 1980).
+
+## A Placeholder Way In
+
+How a survival player really comes to a first garden belongs to the progression, which isn't designed. Until then `minecraft/kubejs/server_scripts/faetouched_garden_start.js` stands in for it:
+
+- **The gardening tool:** two sticks, a flint and a string, in any order. Only the game's own things, so changes to the pack's materials don't reach it.
+- **The four first seeds** (Dewcap, Glimmerbean, Hushmoss, Thimbleroot): one tuft of short grass in 20 gives one of them, never to shears. Thistle seeds (one in 40) and AgriCraft's seeds (one in 5) come from the same tufts as before.
+
+**To take it out:** delete that script, `minecraft/kubejs/server_scripts/test_world/tests/g2_garden_start.js`, `reference/dumps/extra-ids-garden-start.txt` and this section. Tools and seeds that players already hold go on working.

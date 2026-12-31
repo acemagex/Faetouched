@@ -4,6 +4,8 @@
     "faetouched:textile_quality": "as faetouched:textile_grade",
     "faetouched:textile_grain": "as faetouched:textile_grade",
     "faetouched:textile_colour": "as faetouched:textile_grade; TX2 reads it",
+    "faetouched:heddle_prop/moon_silkworm": "the silkworm's model (kubejs/assets/faetouched/models/heddle_prop/moon_silkworm.json), a client model held by no registry",
+    "faetouched:raising_moon_silkworms": "a process of Hand and Hearth (kubejs/data/faetouched/handandhearth/process/raising_moon_silkworms.json), held by no registry; TX6 asks that it is there",
     "create:splashing/wool": "Create's own washing of wool, which faetouched_textiles.js takes away on purpose; TX4 asks that it is gone"
   }
 }
