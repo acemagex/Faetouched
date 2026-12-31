@@ -49,7 +49,7 @@ Whoever looks at a station reads a line for each pool and each level of its [sta
 
 ## EMI
 
-Each station that a process names is a category, with its block as the icon and the workstation. A heap and an anchor have no item, so their category has a clock and no workstation. A station whose block is not in the game has none. A process has a page for each station, and one for each part of four stages when it has more.
+Each station that a process names is a category, with its block as the icon and the workstation. A heap and an anchor have no item, so their category has a clock and no workstation. A station whose block is not in the game has none. A process has a page for each station, and one for each part of four stages when it has more. A process in which nothing happens and that gives back the item it takes, such as a heap that only stores, has no page.
 
 A page shows what goes in, or that it begins by itself; then a row for each pool the process goes by, with what fills it and the tools of its handles; then each stage in order:
 

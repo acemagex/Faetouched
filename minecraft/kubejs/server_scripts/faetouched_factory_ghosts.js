@@ -59,7 +59,8 @@ function factoryGhostsTell(player, machine, gaps, on) {
   var States = Java.loadClass('net.minecraft.nbt.NbtUtils'), ghosts = FACTORY_FILE.ghosts
   player.sendData('faetouched_factory_ghosts', {
     home: [machine.getPos().getX(), machine.getPos().getY(), machine.getPos().getZ()].map(Number).join(' '),
-    on: on, alpha: ghosts.alpha, fade_ticks: ghosts.fade_ticks,
+    on: on,
+    looks: { alpha: ghosts.alpha, tint: ghosts.tint, tint_alpha: ghosts.tint_alpha, pulse: ghosts.pulse, pulse_ticks: ghosts.pulse_ticks, fade_ticks: ghosts.fade_ticks },
     gaps: gaps.map(function (gap) { return { at: gap.x + ' ' + gap.y + ' ' + gap.z, taken: gap.taken, state: States.writeBlockState(gap.state) } })
   })
 }
