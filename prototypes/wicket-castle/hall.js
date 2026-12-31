@@ -213,6 +213,8 @@ function lamps(g) {
   for (const s of [-1, 1]) {
     g.set(7 * s, GROUND + 6, 5, stairs('polished_blackstone', s > 0 ? 'east' : 'west', 'top'));
     g.set(7 * s, GROUND + 5, 5, lantern(true));
+    // the wall with the door is the first that is seen, and nothing may hang before it: a light without a lamp, over the orbs
+    g.set(3 * s, GROUND + 6, 1, 'light[level=14,waterlogged=false]');
     g.set(9 * s, GROUND + 7, 15, stairs('polished_blackstone', s > 0 ? 'east' : 'west', 'top'));
     g.set(9 * s, GROUND + 6, 15, lantern(true));
   }

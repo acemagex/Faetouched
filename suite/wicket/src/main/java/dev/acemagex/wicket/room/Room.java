@@ -31,6 +31,7 @@ import net.neoforged.neoforge.common.NeoForgeConfig;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.player.ClientInformationUpdatedEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
@@ -110,9 +111,14 @@ public final class Room {
         });
         // the options of the game say the player's own distance again: put right before any land is taken away for it
         NeoForge.EVENT_BUS.addListener(ClientInformationUpdatedEvent.class, e -> see(e.getEntity(), plan));
-        // nobody punches the way out to pieces
+        // nobody punches the way out to pieces, or finds it gone after somebody stepped out on the lake
         NeoForge.EVENT_BUS.addListener(EntityJoinLevelEvent.class, e -> {
-            if (e.getEntity() instanceof Boat b) b.setInvulnerable(true);
+            if (!(e.getEntity() instanceof Boat b) || e.getLevel().isClientSide) return;
+            b.setInvulnerable(true);
+            Mooring.keep(b);
+        });
+        NeoForge.EVENT_BUS.addListener(EntityTickEvent.Pre.class, e -> {
+            if (e.getEntity() instanceof Boat b && !b.level().isClientSide) Mooring.pull(b);
         });
         // nobody sees a bag here, so a mod's gift to a new player would only lie in the hand
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, e -> {

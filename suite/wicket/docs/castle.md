@@ -23,7 +23,7 @@ relates_to:
 
 # The Castle Itself
 
-The castle of [the waking picture](screens.md), as a place: a lake by night with an island, steps, trees, the castle on it, and wood and hills round the water. Behind the gate lies the hall in which the player arrives, with [the door](doorway.md) at its far end. The gate stays open, so one can walk out to the lake, where a boat lies at the foot of the steps. **The boat is the way out of the game:** whoever sits down in it drifts out onto the water, it gets dark, and after five seconds the game ends. The key for sneaking steps out again before that. **It is a draft for the author to change.** What the author wants of it is in [their own words](../../../knowledge/gameplay/lobby-castle.md).
+The castle of [the waking picture](screens.md), as a place: a lake by night with an island, steps, trees, the castle on it, and wood and hills round the water. Behind the gate lies the hall in which the player arrives, with [the door](doorway.md) at its far end. The gate stays open, so one can walk out to the lake, where a boat lies at the foot of the steps. **The boat is the way out of the game:** whoever sits down in it drifts out onto the water, it gets dark, and after five seconds the game ends. The key for sneaking steps out again before that, and the empty boat comes back to the shore. **It is a draft for the author to change.** What the author wants of it is in [their own words](../../../knowledge/gameplay/lobby-castle.md).
 
 **It lies in one file, not in code.** `castle.zip` holds chunks as the game saves them, light included, and `castle.json`. The castle's server unpacks it into its empty world before that world is opened (`room.Building`), so no block is placed at a start. Wicket's own uses Minecraft's blocks alone.
 
@@ -39,7 +39,7 @@ Only `castle.json` and files of the world's land are taken out of it, so a file 
 ## Changing It in the Game
 
 1. `/wicket castle edit`, in any world: an ordinary creative world, "Wicket's Castle", is made of the castle and opened. If there is one already, that one is opened as it was left.
-2. Build. Leave these places as they are: the door's (x -1 to 1, y 101 to 104, z -1; [where it lies](doorway.md)) and the place of arrival (0.5, 101, 4.5). **Build the gate shut:** in the castle each leaf stands open, turned by half a circle about its inner edge, flat against the wall inside. Leave the room for that free, or the leaf has a hole there. Every boat in the castle leads out of the game, wherever it lies.
+2. Build. Leave these places as they are: the door's (x -1 to 1, y 101 to 104, z -1; [where it lies](doorway.md)) and the place of arrival (0.5, 101, 4.5). **Build the gate shut:** in the castle each leaf stands open, turned by half a circle about its inner edge, flat against the wall inside. Leave the room for that free, or the leaf has a hole there. Every boat in the castle leads out of the game, wherever it lies, and comes back to that place. The wall with the door gets its light from two blocks of the game's that are seen only with such a light in the hand (`light`, at x -3 and 3, y 106, z 1).
 3. `/wicket castle save`, in that world: it is written into `config/wicket/castle.zip`, and stands from the castle's next start on.
 
 Both commands are there while the castle is switched on. Saved are the chunks in which something stands. To go back to Wicket's own, delete the file. To begin the building world anew, delete it in the list of worlds.
@@ -85,6 +85,7 @@ Long at the start of the game, short after a world (`flight` in the settings: `L
 | `client.Arrival` | The moment itself, from the opaque picture to the player's eyes |
 | `client.flight.View` | Where the camera stands meanwhile |
 | `client.Ferry` | The boat that ends the game |
+| `room.Mooring` | An empty boat comes back to where it lay |
 | `room.Leaf` | A leaf of the gate, shut and open: the castle's server opens it, the game draws it shut |
 | `client.flight.Leaves` | The gate while it moves |
 | `client.Outside` | The light around the moon, and the mist on the lake |

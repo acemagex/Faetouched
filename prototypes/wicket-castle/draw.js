@@ -161,7 +161,7 @@ function draw(grid, lit, models, view, wide, high, air, gamma = 0.5) {
   const cells = grid.cells, layer = WIDE * WIDE, map = lightMap(gamma), out = new Uint8Array(wide * high * 4), hits = new Uint8Array(wide * high);
   const kinds = grid.names.map((name) => {
     const { id } = parse(name);
-    if (id === 'air') return { how: 0 };
+    if (id === 'air' || id === 'light') return { how: 0 };
     if (id === 'water') return { how: 3, pic: models.picture('block/water_still') };
     const boxes = models.block(name), b = boxes[0];
     const whole = boxes.length === 1 && !b.own && !b.x && !b.y && b.from.every((v) => v === 0) && b.to.every((v) => v === 1);

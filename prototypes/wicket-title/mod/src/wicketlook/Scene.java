@@ -497,6 +497,7 @@ final class Scene {
     static boolean onMenu() { return is("CastleMenu"); }
     private static boolean onTheWay() { return is("ConnectScreen") || is("ReceivingLevelScreen"); }
     private static void small(boolean small) { if (small) MC.getWindow().setWindowed(640, 480); else MC.getWindow().setWindowed(1280, 720); }
+    private Progress mine;
     void clear() { titles = 0; drawnOver = 0; seen.clear(); }
     private String words() { return reason() == null ? "no words" : reason().getMessage().getString(); }
     private static void press(String key) {
@@ -533,9 +534,16 @@ final class Scene {
                 Progress p = new Progress(castleDir);
                 p.begin(net.minecraft.Util.getMillis());
                 own.set(o, p);
+                mine = p;
             }
             if (castle == null) throw new IllegalStateException("the screen leads to no WicketClient");
         } catch (ReflectiveOperationException | java.io.IOException x) { throw new IllegalStateException(x); }
+    }
+    /** What Wicket's own server says once it stands, for a lent one: the last window waits for it. */
+    void stands() {
+        if (mine == null || castle.state() != Castle.State.STANDS) return;
+        try { mine.stands(net.minecraft.Util.getMillis()); } catch (java.io.IOException x) { throw new IllegalStateException(x); }
+        mine = null;
     }
     /** The picture that the player saw until they were in. */
     Object picture() { try { return get(client.getClass(), client, "waking"); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); } }

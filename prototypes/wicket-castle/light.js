@@ -15,6 +15,7 @@ const SIDES = [[0, -1, 0, 'down'], [0, 1, 0, 'up'], [0, 0, -1, 'north'], [0, 0, 
 function nature(name) {
   const { id, p } = parse(name);
   if (id === 'air') return { gives: 0, takes: 0, shut: 0 };
+  if (id === 'light') return { gives: Number(p.level), takes: 0, shut: 0 };
   let gives = SHINING[id] || 0;
   if (id === 'cave_vines' || id === 'cave_vines_plant') gives = p.berries === 'true' ? 14 : 0;
   if (id.endsWith('candle')) gives = p.lit === 'true' ? 3 * Number(p.candles || 1) : 0;

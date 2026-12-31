@@ -20,17 +20,11 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.LevelSettings;
-import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.WorldOptions;
-import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.bus.api.EventPriority;
@@ -49,8 +43,8 @@ final class FlightPart {
     private static final BlockPos GATE = new BlockPos(0, 104, 21), LEAF = new BlockPos(-8, 104, 18), FEET = new BlockPos(0, 100, 4);
     /** A place in the hall where nothing stands. */
     private static final BlockPos MARK = new BlockPos(0, 101, 8);
-    /** Below this, of 255, a picture counts as black, and above it two that follow one another as a jump. */
-    private static final double BLACK = 3, JUMP = 20;
+    /** Below this, of 255, a picture counts as black. A step to the next is a cut if it is so large, and so many times what the steps around it are. */
+    private static final double BLACK = 3, CUT = 5, TIMES = 3;
     /** Seconds of the long way at which a picture is taken. Below 0 the painting is still there: whole, half, almost gone. */
     private static final double[] LONG = {-1.8, -0.7, 0, 2.5, 4.8, 6.2, 7.2, 9};
     private static final double[] SHORT = {0, 1, 1.9};
@@ -70,7 +64,9 @@ final class FlightPart {
     private int missing, taken, after;
     private long last;
     private double[] sample, first;
-    private double darkest, jump, jumpAt;
+    private double darkest;
+    /** From each picture to the next: how far apart they are, and at what second. */
+    private final List<double[]> steps = new ArrayList<>();
     /** How bright it was before the boat, and in it. */
     private double light, dark;
     private int looks, gone;
@@ -101,8 +97,13 @@ final class FlightPart {
         again("sampled", Watch.SAMPLES, "long", LONG);
         s.act("look", () -> {
             Scene.fact("every picture: none is black", darkest > BLACK, "the darkest has " + round(darkest) + " of 255");
-            Scene.fact("every picture: none jumps, the first of the player's own eyes neither", jump < JUMP, "the largest step is " + round(jump) + " of 255 at second " + round(jumpAt));
-            Scene.fact("control: the painting and the hall are farther apart than a step may be", apart(first, sample) > JUMP, round(apart(first, sample)));
+            Scene.fact("every picture: no cut, the first of the player's own eyes neither", cut(steps) == null, steps.size() + " steps, the largest " + largest() + (cut(steps) == null ? "" : ", a cut " + told(cut(steps))));
+            List<double[]> planted = new ArrayList<>(steps);
+            planted.add(planted.size() / 2, new double[] {apart(first, sample), 99});
+            Scene.fact("control: a cut from the painting to the hall is found", cut(planted) != null && cut(planted)[1] == 99, round(apart(first, sample)));
+            planted = new ArrayList<>(steps);
+            for (int i = 0; i < 2; i++) planted.add(planted.size() / 3, new double[] {mean(sample), 99});
+            Scene.fact("control: one black picture is found", cut(planted) != null && cut(planted)[1] == 99, round(mean(sample)));
         });
 
         s.section++;
@@ -183,6 +184,8 @@ final class FlightPart {
         s.act("let go", () -> hold(340, false));
         s.ticks(60);
         s.act("look", () -> Scene.fact("the boat: whoever steps out stays, and it is light again", mean(grid()) > light * 0.6, round(mean(grid()))));
+        s.until("the boat comes back", 20, () -> boats().size() == 1 && Math.hypot(boats().getFirst().getX() - 5.5, boats().getFirst().getZ() - 41.6) < 0.5);
+        s.act("look", () -> Scene.fact("the boat: an empty one comes back to the shore", true, boats()));
         s.act("swim", () -> hold(32, true));
         walk("to the steps", 0.5, 38, 1.5);
         s.act("stand", () -> hold(32, false));
@@ -260,13 +263,7 @@ final class FlightPart {
 
     /** /wicket castle edit and save, the way a player uses them, and a second castle out of the file that was saved. */
     private void build() {
-        s.act("a world", () -> {
-            LevelSettings l = new LevelSettings("look", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
-            MC.createWorldOpenFlows().createFreshLevel("look", l, new WorldOptions(7, false, false), WorldPresets::createNormalWorldDimensions, null);
-        });
-        s.inTheWorld();
-        s.ticks(40);
-        s.act("/wicket castle edit", () -> MC.player.connection.sendCommand("wicket castle edit"));
+        s.act("/wicket castle edit, in the castle itself", () -> MC.player.connection.sendCommand("wicket castle edit"));
         inTheOwnWorld();
         s.act("look", () -> {
             Scene.fact("/wicket castle edit: the castle stands in a creative world, with the player in its hall", stands() && MC.gameMode.getPlayerMode() == GameType.CREATIVE && MC.player.position().distanceTo(FEET.above().getBottomCenter()) < 2, MC.player.position());
@@ -313,11 +310,12 @@ final class FlightPart {
         last = 0;
         sample = first = null;
         darkest = 255;
-        jump = 0;
+        steps.clear();
     }
 
     /** What the flight has settled for the picture that is about to be drawn. */
     private void before() {
+        s.stands();
         if (!flies()) return;
         String stage = stage();
         if (stages.isEmpty() || !stages.getLast().equals(stage)) stages.add(stage);
@@ -342,22 +340,33 @@ final class FlightPart {
         double[] now = grid();
         if (first == null) first = now;
         darkest = Math.min(darkest, mean(now));
-        if (sample != null && apart(sample, now) > jump) {
-            jump = apart(sample, now);
-            jumpAt = on ? second() : 99;
-        }
+        if (sample != null) steps.add(new double[] {apart(sample, now), on ? second() : 10 + after / 60.0});
         sample = now;
     }
 
-    /** The picture as 64 by 36 spots. */
+    /** The step that stands out from the four before it and the four after it. A quick turn of the eye makes many large ones, a cut one, a black picture two. */
+    private static double[] cut(List<double[]> all) {
+        for (int i = 0; i < all.size(); i++) {
+            double[] near = new double[8];
+            int n = 0;
+            for (int k = Math.max(0, i - 4); k <= Math.min(all.size() - 1, i + 4); k++) if (k != i) near[n++] = all.get(k)[0];
+            java.util.Arrays.sort(near, 0, n);
+            if (n > 0 && all.get(i)[0] > CUT && all.get(i)[0] > TIMES * near[n / 2]) return all.get(i);
+        }
+        return null;
+    }
+    private String largest() { return steps.stream().sorted((a, b) -> Double.compare(b[0], a[0])).limit(3).map(FlightPart::told).toList().toString(); }
+    private static String told(double[] step) { return round(step[0]) + " at " + String.format(java.util.Locale.ROOT, "%.2f", step[1]); }
+
+    /** The picture as 64 by 36 spots, each the mean of 25 places in it: a grain of the stones that moves is no change. */
     private static double[] grid() {
         double[] d = new double[64 * 36 * 3];
         try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) {
-            for (int y = 0, k = 0; y < 36; y++) for (int x = 0; x < 64; x++) {
-                int c = i.getPixelRGBA((2 * x + 1) * i.getWidth() / 128, (2 * y + 1) * i.getHeight() / 72);
-                d[k++] = c & 255;
-                d[k++] = c >> 8 & 255;
-                d[k++] = c >> 16 & 255;
+            for (int y = 0; y < 180; y++) for (int x = 0; x < 320; x++) {
+                int c = i.getPixelRGBA((2 * x + 1) * i.getWidth() / 640, (2 * y + 1) * i.getHeight() / 360), k = (y / 5 * 64 + x / 5) * 3;
+                d[k] += (c & 255) / 25.0;
+                d[k + 1] += (c >> 8 & 255) / 25.0;
+                d[k + 2] += (c >> 16 & 255) / 25.0;
             }
         }
         return d;

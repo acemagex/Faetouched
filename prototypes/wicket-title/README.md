@@ -68,13 +68,13 @@ And after each world that was closed the trial writes down how many worlds the g
 
 | Flight | What is looked at |
 |---|---|
-| Untouched | Its parts in their order, all of the land there before the picture goes, the longest picture. Then the player's own eyes, the floor, a step forwards by key, and on foot out of the open gate to the boat, which is boarded and left again, and far out onto the lake, where the mist leads back into the hall. The run with shaders, and the one in the pack, end by the boat. **Planted:** a camera that stays outside must be seen |
-| Every picture sampled | None is black, and none jumps, up to half a second after the player has control. **Control:** the painting and the hall are farther apart than a step may be |
+| Untouched | Its parts in their order, all of the land there before the picture goes, the longest picture. Then the player's own eyes, the floor, a step forwards by key, and on foot out of the open gate to the boat, which is boarded, left again and comes back by itself, and far out onto the lake, where the mist leads back into the hall. The run with shaders, and the one in the pack, end by the boat. **Planted:** a camera that stays outside must be seen |
+| Every picture sampled | None is black, and none is a cut, up to half a second after the player has control: a step from one picture to the next that stands out from the eight around it. **Control:** a cut from the painting to the hall and a single black picture, put among the steps, are found |
 | For its pictures | Eight of the long way, two of the hall, three of the short way. Look at them |
 | A key in the middle | In the hall within a second |
 | The short way | All of it, and its longest picture |
 
-In the plain start the castle is then built on: `/wicket castle edit`, a gold block, `/wicket castle save`, and a second castle out of the saved file, with that block in it.
+In the plain start the castle is then built on: `/wicket castle edit`, said in the castle itself, a gold block, `/wicket castle save`, and a second castle out of the saved file, with that block in it.
 
 ## The starts and their parts
 
