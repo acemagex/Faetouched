@@ -194,6 +194,8 @@ It takes `items`, a `fluid` or both. `most` times over it has to find room in ev
 | `colour` | What the contents of a vessel are drawn in during this stage | `#rrggbb`; default: the station's |
 | `lift` | What a hand gets, by how the stage stands: `too_little`, `right`, `too_much` | Default `piece`; for a process that starts by itself, `refused`, and `piece` cannot be asked for |
 
+Whoever looks at the work reads its stage and how that stands: "not enough yet", "just right" or "too much". A stage that gives a thing by `too_little` already is told by its name alone, since going on may be what spoils it.
+
 ### A Dose
 
 | Key | Meaning | Allowed |

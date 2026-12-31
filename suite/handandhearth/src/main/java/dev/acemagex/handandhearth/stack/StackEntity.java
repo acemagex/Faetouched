@@ -105,7 +105,7 @@ public final class StackEntity extends SlotsEntity {
     /** What is about to be sent here is shown lying on top. */
     @Override
     protected Part part(final int slot) {
-        return Part.at(TOP, INSIDE, SMALL, SMALL).posed(new PropPose(new Vec3(0, height() + 1 / 32.0, 0), new Vector3f(-90, 0, 0), 0.75F, Vec3.ZERO));
+        return Part.at(TOP, INSIDE, SMALL, SMALL).posed(new PropPose(new Vec3(0, height() + 1 / 32.0, 0), new Vector3f(-90, 0, 0), 0.75F, SlotsParts.MIDDLE));
     }
 
     @Override

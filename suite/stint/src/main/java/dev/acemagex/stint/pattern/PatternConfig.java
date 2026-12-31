@@ -6,7 +6,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
  * Stint's server config, {@code config/stint-server.toml} (a world's serverconfig copy overrides it): where the pattern
- * editor writes its files (docs/pattern-editor.md). Read only while a server runs.
+ * editor writes its files (docs/pattern-editor.md), and whether there are golems ({@link dev.acemagex.stint.golem.Switch}). Read only while a server runs.
  */
 public final class PatternConfig {
 
@@ -26,6 +26,7 @@ public final class PatternConfig {
                 "Empty: a pattern must be named with its namespace.")
                 .define("namespace", "");
         b.pop();
+        dev.acemagex.stint.golem.Switch.define(b);
         SPEC = b.build();
     }
 
