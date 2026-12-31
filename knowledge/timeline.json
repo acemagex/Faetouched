@@ -132,7 +132,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/gases/catalog-and-simulation.md",
-      "summary": "Dual-form fluid/cloud contract, 17-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks."
+      "summary": "Dual-form fluid/cloud contract, 18-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks."
     },
     {
       "id": "magic",
@@ -336,7 +336,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/textiles.md",
-      "summary": "Author textile craft design (8-layer principle, 6 fibre chains, Jacquard loom, grass bleaching, magical woad vat) reconciled with Systems Suite."
+      "summary": "Textiles: flax, wool and thistledown as built, from raw stuff to cloth, and the author's design for the rest: moon silk, sea silk, Jacquard loom, woad vat."
     },
     {
       "id": "builder-guidelines",

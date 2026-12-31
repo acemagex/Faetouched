@@ -1,6 +1,6 @@
 ---
 title: Textiles (Fibre to Magical Cloth)
-summary: Author textile craft design (8-layer principle, 6 fibre chains, Jacquard loom, grass bleaching, magical woad vat) reconciled with Systems Suite.
+summary: "Textiles: flax, wool and thistledown as built, from raw stuff to cloth, and the author's design for the rest: moon silk, sea silk, Jacquard loom, woad vat."
 kind: proposal
 status: draft
 updated: 2026-12-30
@@ -9,6 +9,8 @@ covers:
   - minecraft/kubejs/startup_scripts/faetouched_textiles.js
   - minecraft/kubejs/server_scripts/faetouched_textiles.js
   - minecraft/kubejs/server_scripts/faetouched_textile_machines.js
+  - minecraft/kubejs/server_scripts/faetouched_thistledown.js
+  - minecraft/kubejs/data/faetouched/thistledown.json
   - minecraft/kubejs/data/faetouched/textile_machines.json
   - minecraft/kubejs/data/faetouched/handandhearth/**
 depends_on:
@@ -22,7 +24,7 @@ relates_to:
 
 # Textiles (Fibre to Magical Cloth)
 
-No Create addon on 1.21.1 NeoForge covers a full textile pipeline, so Faetouched builds its own. Settled as the author's craft design on 2026-11-29, this chain also sets the **target complexity baseline** for all other [Professions](professions/index.md). **Flax and wool are built**, from [stalk](#flax-by-hand-built) and [fleece](#wool-built) to cloth; the rest is design. Implementation targets the **Systems Suite** (`Qualia`, `Hand and Hearth`, `MBD2`, `Create compat`, `Effluvia`), superseding the earlier KubeJS-only feasibility sketch in `prototypes/textiles/plan.md`.
+No Create addon on 1.21.1 NeoForge covers a full textile pipeline, so Faetouched builds its own. Settled as the author's craft design on 2026-11-29, this chain also sets the **target complexity baseline** for all other [Professions](professions/index.md). **Flax, wool and thistledown are built**, from [stalk](#flax-by-hand-built), [fleece](#wool-built) and [seed](#thistledown-built) to cloth; the rest is design. Implementation targets the **Systems Suite** (`Qualia`, `Hand and Hearth`, `MBD2`, `Create compat`, `Effluvia`), superseding the earlier KubeJS-only feasibility sketch in `prototypes/textiles/plan.md`.
 
 ## Core Principles (Author Spec, 2026-11-29)
 
@@ -37,7 +39,7 @@ No Create addon on 1.21.1 NeoForge covers a full textile pipeline, so Faetouched
 
 - **Flax (water retting only):** Uses `supplementaries:flax` / `supplementaries:flax_seeds`. Submerged retting gradually emits `bog_miasma` — if the miasma has nowhere to vent, the batch fouls and is destroyed. Once started from a block or partial layers, retting cannot be interrupted or harvested early. It is done in **both a pond and a vat**: the pond comes first and is slower, the vat is the better way later. In a pond the gas comes up at the surface, so a covered pond fouls too. A vat or a pond frame that is broken while it rets ruins what is in it, which drops as rotten stalks. With nobody near, retting stands still.
 - **Scutching & hackling:** Small animated Create-powered machines that take stalks of any fibre and give fibre and tow ([built for flax](#flax-by-machine-built)).
-- **Thistledown:** Growing thistle drops back to stage 1 and releases collectible **thistledown gas** (planned **18th gas**, rising, density `-600` in [Effluvia](suite-roadmap/effluvia.md)) when blown by a Create fan at full maturity. Blowing a fan during a growth tick **kills** the plant, so automation must time full maturity. A loom weaves thistledown gas into thistledown silk.
+- **Thistledown:** Growing thistle drops back to stage 1 and releases collectible **thistledown gas** when blown by a Create fan at full maturity. Blowing a fan during a growth tick **kills** the plant, so automation must time full maturity. A loom weaves thistledown gas into thistledown silk ([built](#thistledown-built)).
 - **Moon moths & moon silk:**
   - Wild moon moths periodically eat a specific plant to lay eggs, laying strictly on one leaf type.
   - Using that leaf on a horizontal bamboo frame creates a **leaf-lined frame** holding up to **16 eggs**, each on an independent timer.
@@ -98,6 +100,23 @@ On flax's own stations and machines, with placeholder numbers beside flax's. Tes
 - **A heap holds one material.** A machine that finds flax lying behind it waits with its wool.
 - **As a lining,** wool cloth stops what plain wool does, and wears by the weaker of its grade and quality.
 
+## Thistledown (Built)
+
+Placeholder numbers in `minecraft/kubejs/data/faetouched/thistledown.json`; test `TX5` plays it from the seed to the silk.
+
+| Step | Where | What decides |
+|---|---|---|
+| Seeds | Short grass, one tuft in 40 | Nothing yet: no thistle grows wild |
+| Growing | Farmland, in light of 9 or more | Four stages in still air, on wet ground twice as fast. A ripe plant left standing turns **silver** |
+| Blowing | A Create fan, pushing or pulling | A ripe thistle gives 2 layers (250 mB) of plain down, a silvered one of fine down: that is the **grade**. Both are young again |
+| Collecting | Gas collector, under a roof | Plain down mixed into fine makes it plain sooner or later |
+| Weaving | Create spout and press, three times over | A linen thread is the warp, 750 mB of down the weft. The weaker of the two gives the grade; quality and grain are the thread's |
+
+- **In the wind a growing thistle withers,** and bone meal there kills it too. So the fan stands still until the bed is ripe: a clutch and a lever will do.
+- **A nozzle** on the fan scatters the wind, and then it neither sheds nor withers.
+- **With no room** for its down a plant keeps it.
+- **As a lining,** the silk softens a fall.
+
 ## Thread, Weaving & Finishing
 
 - **Thread:** A **spinning wheel** (hand station), where the grain is chosen by **when the spinner stops**: coarse, then plain, then fine, and too long snaps the thread; progressing to a **spinning frame** (powered) with variable thread grain; a **rope plyer** machine; and **spinning gold** (endgame straw into gold thread, linked to fae debts — exact contract link open).
@@ -130,14 +149,14 @@ Reconciles the pre-Suite `prototypes/textiles/plan.md` (2026-11-29) with settled
 - **Hand and Hearth (Phase 3b, Tailor is first client):** Owns real-shape 8-layer blocks, retting vats and pond frames that vent their gas, 16-slot moon-moth bamboo frames with visible silkworms/cocoons, underwater clam hosts, and the hand spinning wheel — eliminating KubeJS `noCollision` / no-BER workarounds.
 - **Multiblocked2 (`21.1.3`, built):** Owns recipe-shaped animated kinetic machines (scutchers, hacklers, spinning frame, rope plyer, fulling mill, Jacquard loom, magical woad vat; [ADR 0013](../decisions/0013-factories-use-mbd2.md)).
 - **Create Compatibility Mod (Phase 3b):** Supplies Qualia carry hooks on Create washing, heated basin mixing, sequenced assembly, and spout filling — **no 3×3 generated recipe variants** (rejected 2026-11-30).
-- **Effluvia (Phase 3a):** Supplies the 18th gas (`thistledown`), steam cocoon-drop sensing, and glimmermist + sky/day Qualia-preserving cloth bleaching.
+- **Effluvia (Phase 3a):** Supplies `thistledown`, steam cocoon-drop sensing, and glimmermist + sky/day Qualia-preserving cloth bleaching.
 - **Trellis boundary:** [Trellis](../technical/suite-bridges/suite-trellis.md) live-session gardening uses plain species properties; if flax/thistle ever come from Trellis, fibre grade/quality enters at harvest or retting.
 
 ## Open Questions
 
 1. What is left of the author questions in `prototypes/textiles/plan.md` §5: `Q4` to `Q6` (lanolin, frame visuals, clams), `Q8` (fulling) and `Q10` (equipment).
-2. EMI discoverability (Pillar 5) for failure/world mechanics (fouled retting, fan-killed thistle, steam-dropped cocoons).
-3. Exact gases for sea-silk growth vs pearl production; exact leaf, host plant, and moon-phase rules for moon moths.
+2. EMI discoverability (Pillar 5) for failure/world mechanics (fouled retting, steam-dropped cocoons); the seeds of thistle and its down have a page each.
+3. Whether thistle seeds come from grass or thistles grow wild. Exact gases for sea-silk growth vs pearl production; exact leaf, host plant, and moon-phase rules for moon moths.
 4. Full magical woad dye list (fluid recipes, equipment effects, and placed-block visual effects) and spinning gold's fae-debt link.
 
 ## Sources
