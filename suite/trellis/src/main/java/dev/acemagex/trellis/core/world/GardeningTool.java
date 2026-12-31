@@ -38,8 +38,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /**
  * {@code trellis:gardening_tool}: one item, its mode a data component ("the tools are all modes of one gardening tool").
  * A click on a board's tile is an act in the tool's mode, or a choice of seed on an empty tilled one, and the button held
- * there a choice of what mana buys; on ground outside a board a click stakes a corner; sneaking and using it in the air
- * cycles the mode. A gardener's game sends {@link Pressed} for their own garden; every other click is the game's own, used
+ * there a choice of what mana buys; on ground outside a board a click stakes a corner; sneaking and turning the mouse wheel
+ * ({@link Turned}), or using it in the air, changes the mode. A gardener's game sends {@link Pressed} for their own garden; every other click is the game's own, used
  * up on both sides (the suite's in-play rule 1).
  */
 public final class GardeningTool extends Item {
@@ -102,12 +102,19 @@ public final class GardeningTool extends Item {
     public InteractionResultHolder<ItemStack> use(final Level level, final Player player, final InteractionHand hand) {
         final ItemStack s = player.getItemInHand(hand);
         if (!player.isShiftKeyDown()) return InteractionResultHolder.pass(s);
-        if (!level.isClientSide) {
-            final Mode next = Mode.values()[(mode(s).ordinal() + 1) % Mode.values().length];
-            s.set(TrellisRegistry.MODE.get(), next);
-            player.displayClientMessage(Component.translatable("trellis.mode.now", Component.translatable("trellis.mode." + next.key())), true);
-        }
+        if (!level.isClientSide) turn(player, s, 1);
         return InteractionResultHolder.sidedSuccess(s, level.isClientSide);
+    }
+
+    private static void turn(final Player player, final ItemStack tool, final int steps) {
+        final Mode next = mode(tool).turned(steps);
+        tool.set(TrellisRegistry.MODE.get(), next);
+        player.displayClientMessage(Component.translatable("trellis.mode.now", Component.translatable("trellis.mode." + next.key())), true);
+    }
+
+    /** A player's game says the wheel was turned. */
+    public static void turned(final ServerPlayer player, final int steps) {
+        if (player.isAlive() && !player.isSpectator() && inHand(player)) turn(player, player.getMainHandItem(), steps);
     }
 
     @Override

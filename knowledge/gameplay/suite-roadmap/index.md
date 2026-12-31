@@ -26,7 +26,7 @@ Roadmap for Faetouched's NeoForge 1.21.1 mod suite (`suite/`). Docs, schemas and
 | **Stint** (`stint`, `0.26.0`) | Shared library: resumable scored sequences, veins, carving, tracing, live sessions | [suite/stint/docs](../../../suite/stint/docs/index.md) | [suite-stint.md](../../technical/suite-bridges/suite-stint.md) |
 | **Cantrip** (`cantrip`, `0.26.0`) | Real-time four-face carved-staff magic, 8 elements, enemy resistances & Break Meter | [suite/cantrip/docs](../../../suite/cantrip/docs/index.md) | [suite-cantrip.md](../../technical/suite-bridges/suite-cantrip.md) |
 | **Lode** (`lode`, `0.2.3`) | Sealed face-connected ore vein worldgen & attuned dowsing rods | [suite/lode/docs](../../../suite/lode/docs/index.md) | [suite-lode.md](../../technical/suite-bridges/suite-lode.md) |
-| **Trellis** (`trellis`, `0.6.0`) | Stint-based fae gardening & crossbreeding (first mod requiring `stint`) | [suite/trellis/docs](../../../suite/trellis/docs/index.md) | [suite-trellis.md](../../technical/suite-bridges/suite-trellis.md) |
+| **Trellis** (`trellis`, `0.7.0`) | Stint-based fae gardening & crossbreeding (first mod requiring `stint`) | [suite/trellis/docs](../../../suite/trellis/docs/index.md) | [suite-trellis.md](../../technical/suite-bridges/suite-trellis.md) |
 | **Tendon** (`tendon`, `0.3.2`) | Standalone client-only procedural IK for GeckoLib creatures | [suite/tendon/docs](../../../suite/tendon/docs/index.md) | [suite-tendon.md](../../technical/suite-bridges/suite-tendon.md) |
 
 ## Begun & Planned Mods, Roadmap Docs
