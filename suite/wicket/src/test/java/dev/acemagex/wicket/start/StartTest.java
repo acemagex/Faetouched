@@ -36,7 +36,7 @@ class StartTest {
         assertEquals(BOOT, modules.stream().map(m -> Path.of(m).getFileName().toString()).toList());
         assertTrue(classes.contains(full("guava-32.jar")) && classes.contains(full("boot.jar")), "the game's libraries and the start class");
         assertTrue(c.contains("-Xmx1280M") && c.contains("-DignoreList=client-extra,x.jar") && c.contains("-DlibraryDirectory=libs"));
-        assertTrue(c.contains("-Dwicket.game=42"), "it must know which game to end with");
+        assertTrue(c.contains("-Dwicket.game=42@7"), "it must know which game to end with");
         assertEquals("wicketcastle", c.get(c.indexOf("--launchTarget") + 1));
         assertEquals("21.1.268", c.get(c.indexOf("--fml.neoForgeVersion") + 1));
         assertTrue(c.contains("-XX:+UseCompactObjectHeaders"));
@@ -84,11 +84,11 @@ class StartTest {
     void modsForThePlayersSideStayOutUnlessTheCastleNeedsThem() {
         final List<Mods.Jar> jars = List.of(
                 jar("plain", false), jar("shader", true), jar("marked", false),
-                jar("photon", true), new Mods.Jar("spells.jar", Set.of("spells"), Set.of("photon", "minecraft"), false),
+                jar("photon", true), new Mods.Jar("spells.jar", Set.of("spells"), Set.of("photon", "minecraft", "stops_it"), false),
                 jar("jei", false), jar("wanted", true), jar("stops_it", false),
-                new Mods.Jar("library.jar", Set.of(), Set.of(), false));
-        assertEquals(List.of("plain.jar", "photon.jar", "spells.jar", "jei.jar", "wanted.jar", "library.jar"),
-                Mods.chosen(jars, Set.of("marked.jar", "jei.jar"), Set.of("minecraft", "jei", "plain"), Set.of("stops_it"), Set.of("wanted")));
+                new Mods.Jar("library.jar", Set.of(), Set.of(), false), jar("wicket", false));
+        assertEquals(List.of("plain.jar", "photon.jar", "spells.jar", "jei.jar", "wanted.jar", "library.jar", "wicket.jar"),
+                Mods.chosen(jars, Set.of("marked.jar", "jei.jar", "wicket.jar"), Set.of("minecraft", "jei", "plain", "stops_it"), Set.of("stops_it", "wicket"), Set.of("wanted", "stops_it")));
     }
 
     @Test
@@ -111,7 +111,7 @@ class StartTest {
     }
 
     private List<String> arguments(final Properties p, final int java) {
-        return Launch.arguments(p, java, V, dir, dir.resolve("boot.jar"), 1280, 42);
+        return Launch.arguments(p, java, V, dir, dir.resolve("boot.jar"), 1280, "42@7");
     }
 
     private Properties game(final List<String> boot, final List<String> others) {

@@ -173,6 +173,8 @@ public final class WicketClient {
         if (castle.state() == Castle.State.FAILED) {
             // once more, by the player's own wish: a new title looks at the memory again
             castle.end();
+            // and asks again, should the yes be what is missing
+            asked = false;
             Minecraft.getInstance().setScreen(new TitleScreen());
         } else if (castle.state() == Castle.State.STANDS) {
             final String at = "127.0.0.1:" + castle.port();

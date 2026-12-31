@@ -58,7 +58,10 @@ public final class Numbers {
         return out;
     }
 
-    /** On the castle's server, before its world loads. Gives how many names it took; a castle that lacks one must not stand. */
+    /**
+     * On the castle's server, before its world loads. Gives how many names it took; a castle that lacks one must not stand.
+     * A whole list of names that the castle doesn't know does no harm: it says nothing about it, and the game keeps its own.
+     */
     static int take(final Path castle) throws IOException {
         final Map<ResourceLocation, Map<Integer, ResourceLocation>> game = read(castle);
         final Map<ResourceLocation, RegistrySnapshot> all = new HashMap<>();

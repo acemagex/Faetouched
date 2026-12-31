@@ -132,6 +132,13 @@ test('rule 1: own package, an api package, an api that names nothing internal', 
   expectOne(check(HEDDLE, modJar(HEDDLE, { files: [leak] })), /the api names the internal class dev\/acemagex\/heddle\/internal\/Impl/);
 });
 
+test('rules 2 and 3 hold inside a jar that a mod carries, and its folder names are no names of mods', () => {
+  const carried = (options) => ['META-INF/qualia/start.jar', zipFiles([['dev/acemagex/', Buffer.alloc(0)], ['dev/acemagex/qualia/boot/Start.class', classFile('dev/acemagex/qualia/boot/Start', options)]])];
+  assert.deepStrictEqual(check(QUALIA, modJar(QUALIA, { files: [carried({})] })), []);
+  expectOne(check(QUALIA, modJar(QUALIA, { files: [carried({ classes: ['dev/acemagex/knack/Knack'] })] })), /start\.jar!\/dev\/acemagex\/qualia\/boot\/Start\.class: names dev\/acemagex\/knack\/Knack/);
+  expectOne(check(QUALIA, modJar(QUALIA, { files: [carried({ strings: ['faetouched:surge'] })] })), /start\.jar!.*holds the pack's namespace/);
+});
+
 test('rule 2: no other suite mod named, by class, descriptor, string or resource; declared dependencies only', () => {
   const internal = ['dev/acemagex/qualia/R.class', classFile('dev/acemagex/qualia/R', { classes: ['dev/acemagex/heddle/Heddle'] })];
   expectOne(check(QUALIA, modJar(QUALIA, { files: [internal] })), /names dev\/acemagex\/heddle\/Heddle, another suite mod outside heddle's api/);

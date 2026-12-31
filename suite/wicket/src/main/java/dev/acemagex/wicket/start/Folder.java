@@ -1,27 +1,36 @@
 package dev.acemagex.wicket.start;
 
 import java.io.IOException;
+import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
+import java.nio.file.FileSystemLoopException;
+import java.nio.file.FileVisitOption;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.BasicFileAttributes;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
- * The castle's own folder, {@code wicket/castle} in the game's. Its server never sees the game's folder: it gets its mods as
- * links and everything it might write to as copies, so whatever it does, the player's worlds and settings stay as they are.
+ * The castle's own folder, {@code wicket/castle} in the game's. Its server is never told the game's folder: it gets its mods as
+ * links and the settings as copies, so what its mods write there leaves the player's worlds and settings as they are. Nothing
+ * is written or deleted here before {@link #own} has seen that the place is really the castle's and no link to somewhere else.
  */
 public final class Folder {
 
     /** Of copies made at an earlier start, to know which may be taken away again. */
     private static final String LIST = "copied.txt";
+    private static FileLock held;
 
     private Folder() {
     }
@@ -30,13 +39,26 @@ public final class Folder {
         return game.resolve("wicket").resolve("castle");
     }
 
+    /** For as long as this game runs: two games opened from one folder would share one castle. False if another game has it. */
+    public static synchronized boolean hold(final Path castle) throws IOException {
+        if (held != null) return true;
+        own(castle, castle);
+        Files.createDirectories(castle);
+        final FileChannel c = FileChannel.open(castle.resolve("in_use"), StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+        held = c.tryLock();
+        if (held == null) c.close();
+        return held != null;
+    }
+
     /** The jars named, and no others. A link takes no room; where the disk knows none, a copy does. */
     public static void mods(final Path from, final Path castle, final Collection<String> jars) throws IOException {
         final Path to = castle.resolve("mods");
+        own(castle, to);
         Files.createDirectories(to);
         final Set<String> wanted = new HashSet<>(jars);
         try (var files = Files.newDirectoryStream(to)) {
-            for (final Path f : files) if (!wanted.contains(f.getFileName().toString()) || !same(from.resolve(f.getFileName()), f)) Files.delete(f);
+            // a folder in there is nothing the server looks into
+            for (final Path f : files) if (!Files.isDirectory(f, LinkOption.NOFOLLOW_LINKS) && !(wanted.contains(f.getFileName().toString()) && same(from.resolve(f.getFileName()), f))) Files.delete(f);
         }
         for (final String j : jars) {
             final Path f = to.resolve(j);
@@ -51,44 +73,68 @@ public final class Folder {
 
     /** Copies what the mods read, folder by folder, without what {@code never} names (files or folders, from the game's folder). */
     public static void copies(final Path game, final Path castle, final Collection<String> folders, final Collection<String> never) throws IOException {
-        final Path root = game.toAbsolutePath().normalize();
-        final List<String> now = new ArrayList<>();
+        final Path root = game.toAbsolutePath().normalize(), wicket = root.resolve("wicket");
+        final Map<String, Path> now = new LinkedHashMap<>();
         final Set<Path> refused = new HashSet<>();
         for (final String n : never) refused.add(inside(game, n));
         for (final String name : folders) {
             final Path from = inside(game, name);
-            if (!Files.isDirectory(from)) continue;
-            Files.walkFileTree(from, new SimpleFileVisitor<>() {
+            // never the castle into itself
+            if (!Files.isDirectory(from) || from.startsWith(wicket)) continue;
+            // a player may keep a folder elsewhere and have a link to it here
+            Files.walkFileTree(from, Set.of(FileVisitOption.FOLLOW_LINKS), Integer.MAX_VALUE, new SimpleFileVisitor<>() {
                 @Override
-                public FileVisitResult preVisitDirectory(final Path d, final BasicFileAttributes a) {
-                    return refused.contains(d) ? FileVisitResult.SKIP_SUBTREE : FileVisitResult.CONTINUE;
+                public FileVisitResult preVisitDirectory(final Path d, final BasicFileAttributes a) throws IOException {
+                    if (refused.contains(d)) return FileVisitResult.SKIP_SUBTREE;
+                    own(castle, castle.resolve(root.relativize(d)));
+                    return FileVisitResult.CONTINUE;
                 }
 
                 @Override
-                public FileVisitResult visitFile(final Path f, final BasicFileAttributes a) throws IOException {
-                    if (refused.contains(f) || !a.isRegularFile()) return FileVisitResult.CONTINUE;
-                    final Path rel = root.relativize(f), to = castle.resolve(rel);
-                    now.add(rel.toString().replace('\\', '/'));
-                    if (same(f, to)) return FileVisitResult.CONTINUE;
-                    Files.createDirectories(to.getParent());
-                    Files.copy(f, to, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
+                public FileVisitResult visitFile(final Path f, final BasicFileAttributes a) {
+                    if (!refused.contains(f) && a.isRegularFile()) now.put(root.relativize(f).toString().replace('\\', '/'), f);
                     return FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public FileVisitResult visitFileFailed(final Path f, final IOException e) throws IOException {
+                    // gone since it was listed, or a link that leads round in a circle
+                    if (e instanceof NoSuchFileException || e instanceof FileSystemLoopException) return FileVisitResult.CONTINUE;
+                    throw e;
                 }
             });
         }
         final Path list = castle.resolve(LIST);
-        if (Files.exists(list)) {
-            final Set<String> kept = new HashSet<>(now);
-            for (final String was : Files.readAllLines(list)) if (!kept.contains(was)) Files.deleteIfExists(inside(castle, was));
+        // what the player no longer has goes first: a folder may have its name now
+        if (Files.exists(list)) for (final String was : Files.readAllLines(list)) {
+            if (now.containsKey(was)) continue;
+            final Path gone = inside(castle, was);
+            own(castle, gone.getParent());
+            if (!Files.isDirectory(gone, LinkOption.NOFOLLOW_LINKS)) Files.deleteIfExists(gone);
         }
-        Files.write(list, now);
+        // written before the copies are: a start that breaks off leaves none that isn't listed
+        Files.createDirectories(castle);
+        Files.write(list, now.keySet());
+        for (final Map.Entry<String, Path> e : now.entrySet()) {
+            final Path f = e.getValue(), to = castle.resolve(e.getKey());
+            if (same(f, to)) continue;
+            Files.createDirectories(to.getParent());
+            try {
+                Files.copy(f, to, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
+            } catch (final NoSuchFileException x) {
+                if (Files.exists(f)) throw x;
+                continue;
+            }
+            // a copy that may not be written could not be made anew either
+            to.toFile().setWritable(true);
+        }
     }
 
     /** A clean castle at every start: its world is taken away, and nothing outside it, whatever links lie in there. */
     public static void clean(final Path castle) throws IOException {
         final Path world = castle.resolve("world");
+        own(castle, world);
         if (!Files.exists(world, LinkOption.NOFOLLOW_LINKS)) return;
-        if (!world.toRealPath().equals(castle.toRealPath().resolve("world"))) throw new IOException(world + " leads somewhere else: left alone");
         Files.walkFileTree(world, new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult preVisitDirectory(final Path d, final BasicFileAttributes a) throws IOException {
@@ -124,6 +170,14 @@ public final class Folder {
                 "gamemode=adventure", "force-gamemode=true", "difficulty=peaceful", "spawn-monsters=false", "spawn-animals=false", "spawn-npcs=false", "spawn-protection=0"));
     }
 
+    /** Refuses a place that a link, at whatever level, leads out of the castle: what lies there is somebody else's. */
+    private static void own(final Path castle, final Path place) throws IOException {
+        final Path game = castle.getParent().getParent();
+        Path p = place;
+        while (!Files.exists(p, LinkOption.NOFOLLOW_LINKS)) p = p.getParent();
+        if (!p.toRealPath().equals(game.toRealPath().resolve(game.relativize(p)))) throw new IOException(p + " leads somewhere else: left alone");
+    }
+
     private static Path inside(final Path folder, final String name) throws IOException {
         final Path root = folder.toAbsolutePath().normalize(), p = root.resolve(name).normalize();
         if (p.equals(root) || !p.startsWith(root)) throw new IOException("\"" + name + "\" is not inside " + root);
@@ -131,6 +185,7 @@ public final class Folder {
     }
 
     private static boolean same(final Path a, final Path b) throws IOException {
-        return Files.exists(a) && Files.exists(b) && Files.size(a) == Files.size(b) && Files.getLastModifiedTime(a).toMillis() == Files.getLastModifiedTime(b).toMillis();
+        // the second is the castle's: a link there is never what was put there
+        return Files.exists(a) && Files.isRegularFile(b, LinkOption.NOFOLLOW_LINKS) && Files.size(a) == Files.size(b) && Files.getLastModifiedTime(a).toMillis() == Files.getLastModifiedTime(b).toMillis();
     }
 }

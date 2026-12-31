@@ -23,7 +23,7 @@ final class WicketConfig {
         FREE_MB = b.comment("The castle starts only if this much memory is free, in MB.").defineInRange("free_mb", 4000, 0, 65536);
         FOLDERS = names(b.comment("Folders the castle gets a copy of, from the game's folder: what the mods read as they start."), "folders", List.of("config", "defaultconfigs", "kubejs", "ldlib2"));
         NEVER = names(b.comment("Files and folders it never gets: what holds a password or a key, and what is large and of no use to it."), "never_copy",
-                List.of("kubejs/config/web_server.json", "config/resourceful-config-web.json", "kubejs/exported", "kubejs/probe", "config/jei/world", "config/spark/tmp", "config/spark/tmp-client"));
+                List.of("kubejs/config/web_server.json", "config/resourceful-config-web.json", "kubejs/exported", "kubejs/probe", "config/jei/world", "config/juxtui/panoramas", "config/spark/tmp", "config/spark/tmp-client"));
         LEAVE_OUT = names(b.comment("IDs of mods the castle does without, if one of them stops it."), "leave_out", List.of());
         BRING = names(b.comment("IDs of mods it gets although they are marked as for the player's side alone."), "bring", List.of());
         SPEC = b.build();

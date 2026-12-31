@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -29,8 +30,11 @@ public final class Launch {
     private Launch() {
     }
 
-    /** The arguments after the name of the Java program. {@code game} are the system properties of the running game. */
-    public static List<String> arguments(final Properties game, final int java, final Versions v, final Path castle, final Path bootJar, final int heapMb, final long pid) {
+    /**
+     * The arguments after the name of the Java program. {@code game} are the system properties of the running game,
+     * {@code running} is its process as {@link #running} gives it.
+     */
+    public static List<String> arguments(final Properties game, final int java, final Versions v, final Path castle, final Path bootJar, final int heapMb, final String running) {
         final Set<String> all = new LinkedHashSet<>(), classes = new LinkedHashSet<>();
         final String between = System.getProperty("path.separator");
         for (final String key : new String[] {"jdk.module.path", "legacyClassPath", "java.class.path"}) {
@@ -58,7 +62,7 @@ public final class Launch {
             o.add("-D" + key + "=" + is);
         }
         o.add("-D" + CASTLE + "=" + castle.toAbsolutePath());
-        o.add("-Dwicket.game=" + pid);
+        o.add("-Dwicket.game=" + running);
         o.add("-p");
         o.add(String.join(between, modules));
         o.addAll(List.of("--add-modules", "ALL-MODULE-PATH",
@@ -70,6 +74,12 @@ public final class Launch {
         o.addAll(List.of("--fml.neoForgeVersion", v.neoForge(), "--fml.fmlVersion", v.fml(), "--fml.mcVersion", v.minecraft(), "--fml.neoFormVersion", v.neoForm(),
                 "--launchTarget", "wicketcastle", "--gameDir", castle.toAbsolutePath().toString(), "nogui"));
         return o;
+    }
+
+    /** This process, for the castle to watch: its number and when it began, since numbers are given out again. */
+    public static String running() {
+        final ProcessHandle me = ProcessHandle.current();
+        return me.pid() + "@" + me.info().startInstant().map(Instant::toEpochMilli).orElse(0L);
     }
 
     private static boolean isJar(final String path, final String start) {

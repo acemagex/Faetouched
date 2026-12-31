@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -64,6 +65,30 @@ class CastleTest {
     }
 
     @Test
+    void aSecondStartWaitsUntilTheFirstHasLeftTheFolder() throws InterruptedException {
+        maker.gate = new CountDownLatch(1);
+        maker.port = OptionalInt.of(1);
+        castle.begin(maker);
+        assertTrue(maker.reached.await(20, TimeUnit.SECONDS));
+        castle.end();
+        castle.begin(maker);
+        Thread.sleep(300);
+        assertEquals(1, maker.entered.get(), "two starts at work in one folder");
+        maker.gate.countDown();
+        until("the second never stands", () -> castle.state() == Castle.State.STANDS);
+        assertEquals(2, maker.entered.get());
+        assertFalse(maker.two, "two processes at once");
+    }
+
+    @Test
+    void anErrorOfJavasOwnIsAReasonToo() {
+        maker.error = new NoClassDefFoundError("on purpose");
+        castle.begin(maker);
+        until("a dark button for ever", () -> castle.state() == Castle.State.FAILED);
+        assertEquals(Castle.Why.NOT_STARTED, castle.why());
+    }
+
+    @Test
     void oneThatNeverStandsIsGivenUp() {
         castle = new Castle(300);
         castle.begin(maker);
@@ -110,13 +135,17 @@ class CastleTest {
         volatile int made;
         volatile boolean broken;
         volatile boolean two;
+        volatile Error error;
+        final AtomicInteger entered = new AtomicInteger();
         volatile CountDownLatch gate = new CountDownLatch(0);
         final CountDownLatch reached = new CountDownLatch(1);
 
         @Override
         public Process start() throws Exception {
+            entered.incrementAndGet();
             reached.countDown();
             gate.await();
+            if (error != null) throw error;
             if (broken) throw new IllegalStateException("broken on purpose");
             two |= Optional.ofNullable(process).map(Process::isAlive).orElse(false);
             process = new ProcessBuilder(List.of(Launch.java(Path.of(System.getProperty("java.home"))).toString(), "-cp", System.getProperty("java.class.path"), Sleep.class.getName())).start();

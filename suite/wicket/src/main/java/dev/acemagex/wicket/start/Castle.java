@@ -30,7 +30,10 @@ public final class Castle {
     /** Goes up whenever what was begun is over: a thread of an earlier round then changes nothing any more. */
     private int round;
     private Process process;
+    /** The newest process made, wanted or not. */
     private Process last;
+    /** Held by the one round that is at work in the castle's folder. */
+    private final Object folder = new Object();
 
     public Castle(final long limitMs) {
         this.limitMs = limitMs;
@@ -53,8 +56,7 @@ public final class Castle {
         state = State.STARTING;
         why = null;
         final int mine = ++round;
-        final Process before = last;
-        final Thread t = new Thread(() -> run(mine, maker, before), "Wicket: starts the castle");
+        final Thread t = new Thread(() -> run(mine, maker), "Wicket: starts the castle");
         t.setDaemon(true);
         t.start();
     }
@@ -74,22 +76,29 @@ public final class Castle {
         why = reason;
         if (process == null) return;
         process.destroyForcibly();
-        last = process;
         process = null;
     }
 
-    private void run(final int mine, final Maker maker, final Process before) {
+    private void run(final int mine, final Maker maker) {
         try {
-            // it holds the folder until it is gone
-            if (before != null && !before.waitFor(20, TimeUnit.SECONDS)) throw new IllegalStateException("the castle's last server is still there");
-            final Process p = maker.start();
-            synchronized (this) {
-                if (round != mine) {
-                    p.destroyForcibly();
-                    last = p;
-                    return;
+            final Process p;
+            synchronized (folder) {
+                final Process before;
+                synchronized (this) {
+                    if (round != mine) return;
+                    before = last;
                 }
-                process = p;
+                // it uses the folder until it is gone
+                if (before != null && !before.waitFor(20, TimeUnit.SECONDS)) throw new IllegalStateException("the castle's last server is still there");
+                p = maker.start();
+                synchronized (this) {
+                    last = p;
+                    if (round != mine) {
+                        p.destroyForcibly();
+                        return;
+                    }
+                    process = p;
+                }
             }
             p.onExit().thenRun(() -> fail(mine, Why.ENDED, maker, null));
             final long end = System.nanoTime() + limitMs * 1_000_000;
@@ -109,7 +118,8 @@ public final class Castle {
                 }
                 Thread.sleep(100);
             }
-        } catch (final Exception e) {
+        } catch (final Throwable e) {
+            // errors too: a button that stays dark for ever says nothing
             fail(mine, Why.NOT_STARTED, maker, e);
         }
     }

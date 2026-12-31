@@ -17,7 +17,9 @@ import net.neoforged.neoforgespi.locating.IModFileCandidateLocator;
 public final class CastleServer extends CommonServerLaunchHandler {
 
     public CastleServer() {
-        endWithTheGame();
+        // from the first moment on: a game that crashes or is ended by force can't tell its castle
+        final String game = System.getProperty("wicket.game");
+        if (game != null) Watch.endWith(game);
     }
 
     @Override
@@ -29,19 +31,5 @@ public final class CastleServer extends CommonServerLaunchHandler {
     public void collectAdditionalModFileLocators(final VersionInfo v, final Consumer<IModFileCandidateLocator> out) {
         out.accept(new ProductionClientProvider(List.of(new MavenCoordinate("net.neoforged", "neoforge", "", "client", v.neoForgeVersion()))));
         out.accept(new PathBasedLocator("neoforge", LibraryFinder.findPathForMaven("net.neoforged", "neoforge", "", "universal", v.neoForgeVersion())));
-    }
-
-    /** From the first moment on: a game that crashes or is ended by force can't tell its castle, so the castle looks itself. */
-    private static void endWithTheGame() {
-        final String game = System.getProperty("wicket.game");
-        if (game == null) return;
-        final ProcessHandle found = ProcessHandle.of(Long.parseLong(game)).orElse(null);
-        final Thread t = new Thread(() -> {
-            if (found != null) found.onExit().join();
-            // nothing in the castle is kept, so nothing has to be saved
-            Runtime.getRuntime().halt(0);
-        }, "Wicket: ends with the game");
-        t.setDaemon(true);
-        t.start();
     }
 }

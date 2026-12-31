@@ -26,7 +26,7 @@ A castle beside the title menu: a small server in a process of its own, which th
 | Escape in the castle | Back to the title. The castle goes on standing |
 | A world or a server is opened | The castle's process ends, and so does its use of memory |
 | Back at the title | It starts again |
-| The game ends or crashes | The castle's process ends by itself: it watches the game's |
+| The game ends or crashes | The castle's process ends by itself: it watches the game's (`boot.Watch`) |
 | The castle's process dies | The player is put back to the title, and a line says so. The button tries again |
 
 Losing the window's focus doesn't open the pause menu in the castle.
@@ -50,22 +50,22 @@ Escape closes the page without an answer; it comes again with the next start of 
 
 ### Its Folder
 
-Everything is in `wicket/castle` of the game's folder. The server never gets the game's folder, so it can't reach a save.
+Everything is in `wicket/castle` of the game's folder. The server is never told the game's folder, so its mods read and write here. Before anything is written or deleted, Wicket checks that the place really lies here: if a link leads elsewhere, there is no castle, and the log says why. Only one game at a time may use the folder.
 
 | What | How |
 |---|---|
-| `mods/` | Links to the player's jars, or copies where the disk knows no links |
+| `mods/` | Hard links to the player's jars, or copies where the disk knows no links. A linked jar is the same file, so a mod that rewrote a jar in place would change the player's too (nobody has looked for such a mod) |
 | The folders in `folders` | Copies, made new from the player's at each start. What `never_copy` names is left out, such as files that hold a password |
 | `world/` | Deleted before each start. Links in it are removed and never followed |
 | `console.txt` | What the server said: the first place to look when there is no castle |
 
 ### Its Mods
 
-The server gets every jar but those for the player's side alone: a mod whose own file asks for Minecraft and NeoForge on the client only, or that the launcher's records (`mods/.index`) mark as `client`. Three things bring such a mod back: another mod in the castle needs it, it registered something that a server numbers, or `bring` names it. `leave_out` wins over all of them.
+The server gets every jar but those for the player's side alone: a mod whose own file asks for Minecraft and NeoForge on the client only, or that the launcher's records (`mods/.index`) mark as `client`. Wicket itself always comes along. Three things bring another such mod back: another mod in the castle needs it, it registered something that a server numbers, or `bring` names it. `leave_out` wins over all of them.
 
 ### Its Numbers
 
-A player who joins a server gets that server's numbers for blocks and items. So the castle takes the game's: the game writes them to `numbers.txt` before the start, and the castle applies them before its world loads. If it lacks a name the game has, or has one too many, it doesn't stand, and `console.txt` names them. Two kinds of recipe that JEI registers in the game alone get stand-ins.
+A player who joins a server gets that server's numbers for blocks and items. So the castle takes the game's: the game writes them to `numbers.txt` before the start, and the castle applies them before its world loads. If it lacks a name the game has, or has one too many, it doesn't stand, and `console.txt` names them. A whole registry that it lacks does no harm: the game keeps its own numbers there. Two kinds of recipe that JEI registers in the game alone get stand-ins.
 
 ## Settings (`config/wicket-client.toml`)
 
@@ -75,7 +75,7 @@ A player who joins a server gets that server's numbers for blocks and items. So 
 | `heap_mb` | `1280` | The server's heap. It takes about 1200 MB more outside it |
 | `free_mb` | `4000` | Free memory it needs to start. On Windows also what the system can still promise |
 | `folders` | `config`, `defaultconfigs`, `kubejs`, `ldlib2` | What it gets a copy of |
-| `never_copy` | Two files with passwords, five folders of caches | What it never gets |
+| `never_copy` | Two files with passwords, six folders of caches and pictures | What it never gets |
 | `leave_out`, `bring` | empty | Mod IDs, as above |
 
 A change counts from the castle's next start.
@@ -87,13 +87,13 @@ A change counts from the castle's next start.
 | `start` | The command, the folder, the choice of mods, the memory, the terms, the process | No: plain tests cover it |
 | `room` | The server's side: numbers and the room | Yes |
 | `client` | The button, the page, the way in and out | Yes |
-| `boot` (its own jar) | NeoForge's server side from a player's files; ends with the game | NeoForge's loader |
+| `boot` (its own jar) | NeoForge's server side from a player's files; ends with the game | NeoForge's loader; its watch over the game needs nothing |
 
-`CastleTest` plays the process with a small Java program: a killed castle, a world opened while it starts, one that never stands. `FolderTest` lays a link to a player's save into the castle's world and deletes that world.
+`CastleTest` plays the process with a small Java program: a killed castle, a world opened while it starts, a second start during the first, one that never stands. `WatchTest` ends one process by force and sees the other follow. `FolderTest` lays a link to a player's save into the castle's world and deletes that world.
 
 ## Not Tried Yet
 
 - Everything that needs a game: the button, the page, joining, Escape, the memory it takes.
 - Launchers other than Prism.
-- What other mods keep about a server that was joined, such as a map of the room.
+- What is kept about a server that was joined, by the game (`servers.dat` is written anew, without the castle in it) and by other mods, such as a map of the room.
 - The inventory and the display of hearts and hunger: they show in the castle as in any world.

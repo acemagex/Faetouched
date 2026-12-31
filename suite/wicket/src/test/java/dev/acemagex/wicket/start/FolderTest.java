@@ -92,6 +92,68 @@ class FolderTest {
     }
 
     @Test
+    void aLinkBesideTheWorldIsLeftAloneToo() throws Exception {
+        Files.createDirectories(castle);
+        link(castle.resolve("mods"), game.resolve("mods"));
+        assertThrows(IOException.class, () -> Folder.mods(game.resolve("mods"), castle, List.of("a.jar")));
+        assertEquals("B", text(game.resolve("mods/b.jar")), "the player's jar that the castle doesn't get");
+
+        link(castle.resolve("config"), game.resolve("config"));
+        assertThrows(IOException.class, () -> copy("config"));
+        // and one further down, whose files would all look like copies already made
+        Files.createDirectories(castle.resolve("kubejs"));
+        link(castle.resolve("kubejs/startup_scripts"), game.resolve("kubejs/startup_scripts"));
+        assertThrows(IOException.class, () -> copy("kubejs"));
+        assertEquals("items", text(game.resolve("kubejs/startup_scripts/items.js")));
+    }
+
+    @Test
+    void aFolderNoLongerCopiedIsNotEmptiedThroughALink() throws Exception {
+        copy("kubejs");
+        Files.delete(castle.resolve("kubejs/startup_scripts/items.js"));
+        Files.delete(castle.resolve("kubejs/startup_scripts"));
+        link(castle.resolve("kubejs/startup_scripts"), game.resolve("kubejs/startup_scripts"));
+        assertThrows(IOException.class, () -> copy("config"));
+        assertEquals("items", text(game.resolve("kubejs/startup_scripts/items.js")));
+    }
+
+    @Test
+    void aCastleThatIsItselfALinkIsLeftAlone() throws Exception {
+        put("elsewhere/world/level.dat", "somebody's world");
+        Files.createDirectories(castle.getParent());
+        link(castle, game.resolve("elsewhere"));
+        assertThrows(IOException.class, () -> Folder.clean(castle));
+        assertEquals("somebody's world", text(game.resolve("elsewhere/world/level.dat")));
+    }
+
+    @Test
+    void aFolderThePlayerKeepsElsewhereIsCopied() throws Exception {
+        put("elsewhere/other.toml", "b = 2");
+        link(game.resolve("defaultconfigs"), game.resolve("elsewhere"));
+        copy("defaultconfigs");
+        assertEquals("b = 2", text(castle.resolve("defaultconfigs/other.toml")));
+    }
+
+    @Test
+    void whatChangedItsKindOrMayNotBeWrittenStopsNoLaterStart() throws IOException {
+        put("config/locked.toml", "1");
+        assertTrue(game.resolve("config/locked.toml").toFile().setReadOnly());
+        put("wicket/castle/mods/.made_there/x", "a mod's own folder");
+        Folder.mods(game.resolve("mods"), castle, List.of("a.jar"));
+        copy("config", "wicket", "wicket/castle");
+        assertFalse(Files.exists(castle.resolve("wicket")), "the castle in itself");
+
+        assertTrue(game.resolve("config/locked.toml").toFile().setWritable(true));
+        put("config/locked.toml", "22");
+        Files.delete(game.resolve("config/some.toml"));
+        put("config/some.toml/inside.toml", "a folder now");
+        Folder.mods(game.resolve("mods"), castle, List.of("a.jar"));
+        copy("config");
+        assertEquals("22", text(castle.resolve("config/locked.toml")));
+        assertEquals("a folder now", text(castle.resolve("config/some.toml/inside.toml")));
+    }
+
+    @Test
     void theServerListensHereAlone() throws IOException {
         Files.createDirectories(castle);
         Folder.settings(castle, 4711);

@@ -13,6 +13,8 @@ import java.util.regex.Pattern;
 /** Which of the player's mods the castle's server gets. Some are for the player's side alone and stop a server that loads them. */
 public final class Mods {
 
+    /** Without Wicket itself nobody takes the game's numbers and nobody says that the castle stands. */
+    private static final String SELF = "wicket";
     private static final Pattern FILE = Pattern.compile("(?m)^filename\\s*=\\s*['\"](.+?)['\"]\\s*$"), SIDE = Pattern.compile("(?m)^side\\s*=\\s*['\"](.*?)['\"]\\s*$");
 
     /** One jar: the mods in it, those they need on a server, and whether its own file asks for the player's side alone. */
@@ -35,7 +37,8 @@ public final class Mods {
         final List<Jar> open = new ArrayList<>();
         for (final Jar j : jars) {
             final boolean client = j.clientOnly() || markedClient.contains(j.file());
-            if (!any(j, leaveOut) && (!client || any(j, bring) || any(j, registered)) && in.add(j)) open.add(j);
+            final boolean wanted = !any(j, leaveOut) && (!client || any(j, bring) || any(j, registered));
+            if ((wanted || j.ids().contains(SELF)) && in.add(j)) open.add(j);
         }
         // what a mod in the castle needs comes along
         while (!open.isEmpty()) for (final String id : open.remove(open.size() - 1).needs()) {

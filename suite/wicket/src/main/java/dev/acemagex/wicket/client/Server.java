@@ -45,9 +45,10 @@ final class Server implements Castle.Maker {
     public Process start() throws Exception {
         final long began = System.nanoTime();
         if (!FMLLoader.isProduction()) throw new IllegalStateException("the castle needs an installed game: a development run has no jars to hand over");
+        if (!Folder.hold(castle)) throw new IllegalStateException("another game opened from this folder has its castle there");
+        Folder.clean(castle);
         final Set<String> registered = Numbers.give(castle);
         Room.notReady(castle);
-        Folder.clean(castle);
         final List<String> jars = Mods.chosen(jars(), marked(), registered, List.copyOf(WicketConfig.LEAVE_OUT.get()), List.copyOf(WicketConfig.BRING.get()));
         Folder.mods(game.resolve("mods"), castle, jars);
         Folder.copies(game, castle, List.copyOf(WicketConfig.FOLDERS.get()), List.copyOf(WicketConfig.NEVER.get()));
@@ -60,7 +61,7 @@ final class Server implements Castle.Maker {
         final var v = FMLLoader.versionInfo();
         final Path arguments = castle.resolve("start.args");
         Launch.write(arguments, Launch.arguments(System.getProperties(), Runtime.version().feature(), new Launch.Versions(v.neoForgeVersion(), v.fmlVersion(), v.mcVersion(), v.neoFormVersion()),
-                castle, boot, WicketConfig.HEAP_MB.get(), ProcessHandle.current().pid()));
+                castle, boot, WicketConfig.HEAP_MB.get(), Launch.running()));
         final Process p = new ProcessBuilder(Launch.java(Path.of(System.getProperty("java.home"))).toString(), "@" + arguments).directory(castle.toFile())
                 .redirectErrorStream(true).redirectOutput(castle.resolve("console.txt").toFile()).start();
         LOG.info("Wicket: the castle starts with {} of the game's mods, process {}, after {} ms", jars.size(), p.pid(), (System.nanoTime() - began) / 1_000_000);

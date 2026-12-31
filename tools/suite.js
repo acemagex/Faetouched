@@ -46,7 +46,8 @@
 //   node tools/suite.js stamp                    print the source stamp of suite/ as it is now
 //
 // The rules check enforces, on the built jars (classes are read through their constant pools, so a reference in
-// a string, a descriptor or a class constant cannot hide; resources are read as text):
+// a string, a descriptor or a class constant cannot hide; resources are read as text, and a jar under META-INF/<mod>/ is
+// opened and held to rules 2 and 3):
 //   1. A public surface: each mod's classes all live under dev/acemagex/<mod>/, its api package
 //      (dev/acemagex/<mod>/api/package-info.class) exists, and its api names none of its own internal classes.
 //   2. No suite mod names another, except through the api package of a suite library it requires (SUITE_LIBRARIES:
@@ -885,7 +886,11 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
   const lwjgl = new Set((mod.lwjgl || []).map((c) => `${c}.class`));
   for (const c of lwjgl) if (!names.has(c)) say(`${c}: named under lwjgl in tools/suite.js, and not in the jar (take it out there)`);
   const undeclared = new Set();
-  for (const e of entries) {
+  // A jar of its own that a mod carries (Wicket's start class) is opened: packed, its classes would show no names, and its
+  // table of contents false ones. Rules 2 and 3 hold in there.
+  const nested = (e) => e.name.startsWith(`META-INF/${mod.id}/`) && e.name.endsWith('.jar');
+  const inner = (e) => jarEntries(e.read()).map((i) => ({ name: `${e.name}!/${i.name}`, read: () => i.read() }));
+  for (const e of entries.flatMap((x) => (nested(x) ? inner(x) : [x]))) {
     if (e.name.endsWith('/')) continue;
     // Rule 3, entry names.
     if (/(^|\/)faetouched(\/|$)/i.test(e.name)) say(`${e.name}: a path in the pack's namespace "faetouched"`);
