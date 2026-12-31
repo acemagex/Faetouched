@@ -51,9 +51,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const CASTLE_JAVA = ['-Xmx1280M', '-XX:+UseSerialGC', '-XX:TieredStopAtLevel=1', '-XX:+UseCompactObjectHeaders'];
 
 function wicketJar() {
-  const dir = path.join(env.repo, 'suite/wicket/build/libs'), jars = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^wicket-[\d.]+\.jar$/.test(f)) : [];
-  if (jars.length !== 1) env.fail(`${jars.length} Wicket jars in ${dir}: run node tools/suite.js gradle :wicket:build`);
-  return path.join(dir, jars[0]);
+  // an older version's jar may still lie beside it
+  const version = /^mod_version=([\d.]+)\s*$/m.exec(fs.readFileSync(path.join(env.repo, 'suite/wicket/gradle.properties'), 'utf8'))[1];
+  const jar = path.join(env.repo, 'suite/wicket/build/libs', `wicket-${version}.jar`);
+  if (!fs.existsSync(jar)) env.fail(`no ${jar}: run node tools/suite.js gradle :wicket:build`);
+  return jar;
 }
 const wicket = wicketJar();
 

@@ -64,10 +64,13 @@ function differences(a, b, ignore = () => false) {
   return [...x.filter((l) => !B.has(l) && !ignore(l) && !closeTo(l, y)).map((l) => '- ' + l), ...y.filter((l) => !A.has(l) && !ignore(l) && !closeTo(l, x)).map((l) => '+ ' + l)];
 }
 
+// Said by Immersive Portals when the heap runs full, in ordinary openings too. The trial's heap is small and holds many worlds in one sitting.
+const SMALL_HEAP = 'chat [Immersive Portals] Memory seems not enough.';
+
 /** texts: { name: [line] }. pack: mods have clocks of their own, and what normal openings differ in is not held against the door. */
 function judge(texts, pack) {
   const out = [], say = (ok, name, more) => out.push({ ok: !!ok, name, more: typeof more === 'string' ? more : JSON.stringify(more) });
-  const even = steady(NORMAL.map((n) => texts['tables-' + n] || [])), T = (n) => even(texts['tables-' + n] || []), C = (n) => texts['chat-' + n];
+  const even = steady(NORMAL.map((n) => texts['tables-' + n] || [])), T = (n) => even(texts['tables-' + n] || []), C = (n) => texts['chat-' + n] && texts['chat-' + n].filter((l) => !l.startsWith(SMALL_HEAP));
   const raw = (n) => texts['saved-' + n] || [], S = (n) => {
     const l = dice(byName(asLong(raw(n), raw('normal1'), raw('source'))), raw('source'));
     return n === 'late' ? leftTwice(l, raw('normal1')) : n === 'door' || n === 'again' ? stepped(l) : l;
@@ -151,7 +154,7 @@ function good(pack) {
       'stats/v.json/stats/minecraft:custom/minecraft:leave_game = 3', 'stats/v.json/stats/minecraft:custom/minecraft:play_time = 9000', `stats/u.json/stats/minecraft:custom/minecraft:play_time = ${500 + (n === 'late' ? 174 : i)}`,
       'player/warden_spawn_tracker/ticks_since_last_warning = 4346', `player/warden_spawn_tracker/ticks_since_last_warning = ${463 + (n === 'late' ? 174 : i)}`, `player/attributes/${a}/base = 3.0d`, `player/attributes/${a}/id = a:near`, `player/attributes/${b}/base = 4.5d`, `player/attributes/${b}/id = a:far`,
       `stats/u.json/stats/minecraft:custom/minecraft:leave_game = ${n === 'late' ? 4 : 3}`, `DIM1/data/raids_end.dat/data/Tick = ${700 + i}`);
-    t['chat-' + n] = ['chat Welcome'];
+    t['chat-' + n] = ['chat Welcome', ...(n === 'late' ? [SMALL_HEAP + ' If you experience GC lag'] : [])];
     if (n === 'door') t['saved-' + n].push('stats/u.json/stats/minecraft:custom/minecraft:fly_one_cm = 27');
     if (pack) t['saved-' + n].push('player/somemod/clock = ' + i);
   });
@@ -179,6 +182,7 @@ function selfTest() {
     'left twice more': (t) => { t['saved-late'] = t['saved-late'].map((l) => l.replace('leave_game = 4', 'leave_game = 5')); },
     'a raid from the castle': (t) => { t['saved-door'] = t['saved-door'].map((l) => l.replace('NextAvailableID = 1', 'NextAvailableID = 2')); },
     'a line of chat from the castle': (t) => { t['chat-door'].push('chat hello'); },
+    'another word of Immersive Portals': (t) => { t['chat-door'].push('chat [Immersive Portals] Something else'); },
     'a welcome that never came': (t) => { t['chat-late'] = []; },
     'a file more': (t) => { t['saved-short'].push('file data/castle.dat'); },
     'a world given up that changed': (t) => { t['saved-givenup'].splice(7, 1); },
