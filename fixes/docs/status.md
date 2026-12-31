@@ -33,6 +33,13 @@ As `Fixes.java` declares them. A fix arms only when every mod it targets is load
 | `litho_lean_lookup` | both | Active | `lithostitched 1.8.1` | [page](less-memory.md) |
 | `juxtui_full_ui_check` | client | Active | `juxtui_core 1.4.3 / 1.4.6` | [page](less-memory.md) |
 | `chunksfadein_far_land_shaders` | client | Active | `chunksfadein 3.0.30-1.21`, `iris 1.8.14-beta.1`, `distanthorizons 3.5.0` | [page](far-land-shaders.md) |
+| `rhino_closed_worlds` | both | Active | `rhino 2101.2.8-build.91` | [page](closed-worlds.md) |
+| `fabric_local_receivers` | both | Active | `fabric_networking_api_v1 4.3.1+204211bf19` | [page](closed-worlds.md) |
+| `fabric_local_receivers_client` | client | Active | `fabric_networking_api_v1 4.3.1+204211bf19` | [page](closed-worlds.md) |
+| `connectivity_closed_worlds` | client | Active | `connectivity 7.7` | [page](closed-worlds.md) |
+| `watut_closed_worlds` | client | Active | `watut 1.21.0-1.2.7` | [page](closed-worlds.md) |
+| `alexscaves_closed_worlds` | client | Active | `alexscaves 2.0.4` | [page](closed-worlds.md) |
+| `closed_server_templates` | client | Active | `minecraft 1.21.1` | [page](closed-worlds.md) |
 | `renderer_registration_lock` | client | Active | `minecraft 1.21.1` | [page](start-races.md) |
 | `bettercaves_world_floor` | both | Active | `bettercaves 3.1.7` | [page](worldgen-and-c2me.md) |
 | `unium_dt_preview` | both | Active | `unium 2.1 / 2.0.1`, `dynamictrees 1.7.2` | [page](worldgen-and-c2me.md) |

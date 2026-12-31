@@ -575,6 +575,19 @@ public class PerfDrive {
                 mc.level.disconnect();
                 mc.disconnect();
             }
+            case "savequit" -> { // as the button "Save and Quit to Title" does it
+                var pause = new net.minecraft.client.gui.screens.PauseScreen(true);
+                mc.setScreen(pause);
+                var m = net.minecraft.client.gui.screens.PauseScreen.class.getDeclaredMethod("onDisconnect");
+                m.setAccessible(true);
+                m.invoke(pause);
+            }
+            case "kept" -> kept(rest); // kept <name>: which worlds the game still holds, after a full collection; the largest classes go to kept-<name>.txt
+            case "dump" -> { // dump <file>: everything that is reachable, for HeapHolders.java. Several GB, with the player's name and chat in it
+                long t = System.nanoTime();
+                java.lang.management.ManagementFactory.getPlatformMXBean(com.sun.management.HotSpotDiagnosticMXBean.class).dumpHeap(rest, true);
+                LOG.info("DUMPED {} MB in {} s", Files.size(Path.of(rest)) >> 20, (System.nanoTime() - t) / 1_000_000_000L);
+            }
             case "quit" -> {
                 if (jfr != null) jfr(new String[]{"stop"});
                 mc.stop();
@@ -582,6 +595,19 @@ public class PerfDrive {
             default -> LOG.error("STEP FAILED unknown step {}", line);
         }
         return true;
+    }
+
+    /** The histogram begins with a full collection, so whatever it counts is held by somebody. */
+    private static void kept(String name) throws Exception {
+        String all = (String) java.lang.management.ManagementFactory.getPlatformMBeanServer().invoke(new javax.management.ObjectName("com.sun.management:type=DiagnosticCommand"),
+                "gcClassHistogram", new Object[]{new String[0]}, new String[]{String[].class.getName()});
+        List<String[]> rows = all.lines().map(l -> l.strip().split("\\s+")).filter(r -> r.length > 3).toList();
+        StringBuilder o = new StringBuilder();
+        for (String c : List.of("client.server.IntegratedServer", "server.level.ServerLevel", "client.multiplayer.ClientLevel", "client.player.LocalPlayer", "server.level.ServerPlayer", "world.level.chunk.LevelChunk"))
+            o.append(c.substring(c.lastIndexOf('.') + 1)).append(' ').append(rows.stream().filter(r -> r[3].equals("net.minecraft." + c)).map(r -> r[1]).findFirst().orElse("0")).append(", ");
+        Files.write(Rec.DIR.resolve("kept-" + name + ".txt"), all.lines().limit(400).toList());
+        String[] total = all.strip().lines().reduce((x, y) -> y).orElse("").split("\\s+");
+        LOG.info("KEPT {}: {}in all {} MB", name, o, Long.parseLong(total[2]) >> 20);
     }
 
     private String settleText = "";
