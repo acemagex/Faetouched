@@ -11,7 +11,7 @@
     },
     "sleeps_at": {
       "value": 10,
-      "says": "light at which it rests"
+      "says": "light at which it rests, by day"
     },
     "seeks_within": {
       "value": 32,
@@ -33,6 +33,20 @@
   "facts": {
     "light": {
       "type": "light"
+    },
+    "night": {
+      "type": "rule",
+      "condition": {
+        "type": "predicate",
+        "predicate": {
+          "condition": "minecraft:time_check",
+          "period": 24000,
+          "value": {
+            "min": 13000,
+            "max": 23000
+          }
+        }
+      }
     },
     "flower": {
       "type": "spot",
@@ -89,7 +103,7 @@
   ],
   "states": {
     "rest": {
-      "says": "By day it stays where it is.",
+      "says": "By day it stays where it is. By night no lamp holds it.",
       "while": {
         "pace": "still"
       },
@@ -97,7 +111,7 @@
       "go": [
         {
           "to": "roam",
-          "when": "light <= wakes_at"
+          "when": "light <= wakes_at or night"
         }
       ]
     },
@@ -117,7 +131,7 @@
       "go": [
         {
           "to": "rest",
-          "when": "light >= sleeps_at"
+          "when": "light >= sleeps_at and not night"
         },
         {
           "to": "to_flower",
@@ -191,7 +205,7 @@
       "go": [
         {
           "to": "rest",
-          "when": "light >= sleeps_at"
+          "when": "light >= sleeps_at and not night"
         },
         {
           "to": "roam",
@@ -261,7 +275,7 @@
       "go": [
         {
           "to": "rest",
-          "when": "light >= sleeps_at"
+          "when": "light >= sleeps_at and not night"
         },
         {
           "to": "roam",

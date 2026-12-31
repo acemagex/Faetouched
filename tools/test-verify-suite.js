@@ -268,6 +268,14 @@ async function runTests() {
       file('trees/blockstates/fir_leaves.json', { variants: { '': [{ model: 'trees:block/fir_crumbs', y: 90 }] } });
       file('faetouched/lang/en_us.json', { 'block.faetouched.made_by_a_script': 'Ours' });
       assert.deepStrictEqual(told(), []);
+      // a clip of our own, its times as text: JavaScript would sort a whole number to the front
+      const clip = (...times) => write(d, 'minecraft/kubejs/assets/faetouched/animations/entity/a.animation.json', `{ "animations": { "rest": { "bones": { "left": { "rotation": { ${times.map((x) => `"${x}": [0, 0, 0]`).join(', ')} } } } } } }`);
+      clip('0.0', '4.0', '2.0');
+      assert.deepStrictEqual(told(), ['a.animation.json:1 rest, left, rotation: 0.0 4.0 2.0']);
+      clip('0.0', '2', '4.0');
+      assert.deepStrictEqual(told(), ['a.animation.json:1 rest, left, rotation: 2 0.0 4.0']);
+      clip('0.0', '2.0', '4.0');
+      assert.deepStrictEqual(told(), []);
       file('trees/lang/en_us.json', { 'block.trees.fir_leaves': 'Fir Leaves', 'block.trees.fir_leafs': 'Fir Leaves' });
       file('trees/models/block/fir_crumbs.json', { parent: 'trees:block/fur', textures: { particle: 'trees:block/furs' } });
       file('trees/blockstates/fir_leaf.json', { multipart: [{ apply: { model: 'trees:block/fir_crumb' } }] });

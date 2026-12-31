@@ -36,7 +36,8 @@ The fourth fibre of the [textile craft](textiles.md), from the moth to the cloth
 
 - **It comes by night** in the woods of the biome tag `faetouched:moon_moth_woods` (birch and flower forests and their like), at most three round a player, and goes when everybody has gone. One with a name stays.
 - **It is fed first:** it looks for a lily of the valley or a glowflower within 32 blocks and drinks; the flower stays. Then it looks for a lined frame with a leaf and a free place, and lays. A minute later it is hungry again.
-- **It lays on nothing else,** neither on a bare bamboo frame nor on a tree, and it sees no frame or flower under a roof.
+- **It lays on nothing else,** neither on a bare bamboo frame nor on a tree, and it sees no frame or flower under a roof. By day it rests; by night no lamp holds it.
+- **The wait is chance:** a look takes in every second block, so it hits a single flower or frame one time in four, and after a look in vain it rests 10 seconds. Two moths with single flowers and one frame need 1 minute for half of all layings and up to 3 for nearly all (worked out, not measured). Two by two of each are found at the first look.
 - **Its wits** are an [Instinct](../../suite/instinct/README.md) tree. The frame is found by Hand and Hearth's rule `handandhearth:station`.
 - **What many cost:** 48 in one view take 0.37 ms of a frame on the maintainer's PC; three round a player are a fortieth of a millisecond.
 
