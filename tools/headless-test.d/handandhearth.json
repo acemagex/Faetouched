@@ -1,4 +1,7 @@
 {
+  "ignoreIds": {
+    "handandhearth:station": "the condition Hand and Hearth gives to Heddle (host/StationRule.java, since 0.9.0): a creature's tree of Instinct asks with it whether a station stands there. No registry holds it"
+  },
   "modNames": {
     "handandhearth": {
       "why": "the processes Hand and Hearth ships as trials, and the trial station that has no block yet (suite/handandhearth/docs/data-formats.md). No registry holds them",

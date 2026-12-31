@@ -2578,7 +2578,7 @@
       "summary": "Path-scoped Node.js vm context, manifest locking, process guards, TZ env, and schema/typings script traps.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [
         "tools/**/*.js",
@@ -2863,6 +2863,7 @@
         "tools/stale-pages*",
         "tools/check-mods.js",
         "tools/id-check.js",
+        "tools/server-names.js",
         "tools/where-said.js",
         "tools/open-items.js",
         "tools/mods-guard.js",
