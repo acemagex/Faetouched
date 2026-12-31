@@ -228,6 +228,10 @@
         "reason": {
           "$ref": "#/$defs/reason",
           "description": "Optional translation key or text component replacing this condition's own reason when it says no."
+        },
+        "heddle_says": {
+          "$ref": "#/$defs/reason",
+          "description": "Optional translation key or text component: the plain words a tooltip or a recipe page shows for this condition, in place of the ones it makes itself. A clause that reads after \"Needs: \"."
         }
       },
       "patternProperties": {
@@ -465,6 +469,10 @@
         },
         "reason": {
           "description": "Reserved by Heddle (read only on conditions; stripped before any type reads its settings)."
+        },
+        "heddle_says": {
+          "$ref": "#/$defs/reason",
+          "description": "Optional translation key or text component: the plain words a tooltip or a recipe page shows for this quantity, in place of the ones it makes itself."
         }
       },
       "patternProperties": {

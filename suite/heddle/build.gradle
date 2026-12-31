@@ -19,6 +19,7 @@ dependencies {
     compileOnly modDep('geckolibJar', geckolib_modrinth_coord)
     compileOnly modDep('ldlib2Jar', ldlib2_modrinth_coord)
     compileOnly modDep('curiosJar', curios_modrinth_coord)
+    compileOnly modDep('mbd2Jar', mbd2_modrinth_coord)
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

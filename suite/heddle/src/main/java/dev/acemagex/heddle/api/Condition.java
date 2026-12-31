@@ -1,6 +1,7 @@
 package dev.acemagex.heddle.api;
 
 import com.google.gson.JsonElement;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 
 /**
@@ -16,6 +17,15 @@ public interface Condition {
 
     /** The JSON this rule was read from (for commands, logs and encoding). */
     JsonElement source();
+
+    /**
+     * Since 0.36.0: what this rule asks for, in plain words, for tooltips and recipe viewers: a clause with no capital
+     * and no full stop, that reads after "Needs: " ("the light is at least 8"). Built when asked, never while the rule is
+     * tested, on either side. The default names the type ({@link RuleWords}).
+     */
+    default Component says() {
+        return RuleWords.ofSource("condition", source());
+    }
 
     /** Since 0.6.0: whether this rule can answer on a client. Default {@code false}. */
     default boolean answersOnClient() {

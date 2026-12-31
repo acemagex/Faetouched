@@ -307,14 +307,16 @@ public final class HeddleCommands {
             case CONDITION -> {
                 final DataResult<Condition> r = reader.condition(json);
                 if (r.error().isPresent()) return error(src, command, r.error().get().message());
-                final Verdict v = r.result().orElseThrow().test(ctx);
-                return answer(src, command, v.passed() ? "yes" : "no: " + v.reason().orElseThrow().getString(), v.passed() ? 2 : 1);
+                final Condition rule = r.result().orElseThrow();
+                final Verdict v = rule.test(ctx);
+                return answer(src, command, (v.passed() ? "yes" : "no: " + v.reason().orElseThrow().getString()) + " (asks: " + rule.says().getString() + ")", v.passed() ? 2 : 1);
             }
             case QUANTITY -> {
                 final DataResult<Quantity> r = reader.quantity(json);
                 if (r.error().isPresent()) return error(src, command, r.error().get().message());
-                final double value = r.result().orElseThrow().value(ctx);
-                return answer(src, command, Builtins.number(value), (int) Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, Math.round(value))));
+                final Quantity rule = r.result().orElseThrow();
+                final double value = rule.value(ctx);
+                return answer(src, command, Builtins.number(value) + " (" + rule.says().getString() + ")", (int) Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, Math.round(value))));
             }
             case OUTCOME -> {
                 final DataResult<Outcome> r = reader.outcome(json);

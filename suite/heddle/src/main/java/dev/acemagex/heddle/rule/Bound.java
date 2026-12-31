@@ -7,6 +7,8 @@ import com.mojang.serialization.DataResult;
 import dev.acemagex.heddle.api.RuleReader;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Supplier;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -50,6 +52,7 @@ abstract class Bound<R> {
     private volatile Resolved<R> state;
     private final AtomicBoolean clientWarned = new AtomicBoolean();
     private final AtomicInteger clientLogCount = new AtomicInteger();
+    private final AtomicBoolean wordsFailed = new AtomicBoolean();
 
     Bound(final Reader reader, final RuleKind kind, final ResourceLocation id, final JsonObject settings, final JsonElement source) {
         this.reader = reader;
@@ -85,6 +88,17 @@ abstract class Bound<R> {
         if (r.error().isPresent()) return DataResult.error(() -> id + ": " + r.error().get().message());
         final Parsed<R> p = r.result().orElseThrow();
         state = p.at(g);
+        return DataResult.success(null);
+    }
+
+    /** As {@link #first}, but a rule its type refuses stays as a stand-in with no rule behind it, for its name alone; the log keeps what was wrong. */
+    final DataResult<Void> firstOrName() {
+        final int g = reader.lookup().generation();
+        final DataResult<Void> r = first();
+        if (r.error().isPresent()) {
+            LOG.warn("Heddle: a {} rule cannot be read here, so its words are its type's name alone (a client may lack what its server has): {}: {}", kind.word, r.error().get().message(), source);
+            state = Resolved.none(g);
+        }
         return DataResult.success(null);
     }
 
@@ -148,6 +162,17 @@ abstract class Bound<R> {
                     },
                     source);
         }
+    }
+
+    /** The words a mod's rule says, or {@code otherwise} when it gives none or throws (logged once for this rule): a tooltip never fails for them. */
+    final Component said(final Supplier<Component> words, final Component otherwise) {
+        try {
+            final Component c = words.get();
+            if (c != null) return c;
+        } catch (final RuntimeException | LinkageError e) {
+            if (wordsFailed.compareAndSet(false, true)) LOG.warn("Heddle: the {} rule {} failed to say itself (logged once for this rule): {}", kind.word, id, source, e);
+        }
+        return otherwise;
     }
 
     /** Package-private for tests: how many times this rule has logged its client-side stand-in warning (0 or 1). */

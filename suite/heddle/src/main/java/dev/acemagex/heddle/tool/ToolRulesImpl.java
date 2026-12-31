@@ -8,6 +8,7 @@ import com.mojang.serialization.DataResult;
 import dev.acemagex.heddle.api.Condition;
 import dev.acemagex.heddle.api.ConditionType;
 import dev.acemagex.heddle.api.RuleReader;
+import dev.acemagex.heddle.api.RuleWords;
 import dev.acemagex.heddle.api.ToolRules;
 import dev.acemagex.heddle.api.Verdict;
 import java.util.Objects;
@@ -82,7 +83,7 @@ public final class ToolRulesImpl implements ToolRules {
                     }
                     return can(stack, ability.get()) ? Verdict.yes()
                             : Verdict.no(Component.translatableWithFallback("heddle.condition.tool_can", "%s cannot do %s", stack.getHoverName(), name));
-                }));
+                }, () -> Component.translatableWithFallback("heddle.condition.tool_can.says", "the item can do \"%s\"", RuleWords.plain(name))));
             }
 
             @Override
@@ -98,7 +99,13 @@ public final class ToolRulesImpl implements ToolRules {
     }
 
     /** A tool_can rule: its settings as read, and its test. */
-    private record ToolCan(JsonElement source, java.util.function.Function<dev.acemagex.heddle.api.RuleContext, Verdict> fn) implements Condition {
+    private record ToolCan(JsonElement source, java.util.function.Function<dev.acemagex.heddle.api.RuleContext, Verdict> fn,
+            java.util.function.Supplier<Component> words) implements Condition {
+        @Override
+        public Component says() {
+            return words.get();
+        }
+
         @Override
         public Verdict test(final dev.acemagex.heddle.api.RuleContext ctx) {
             return fn.apply(ctx);

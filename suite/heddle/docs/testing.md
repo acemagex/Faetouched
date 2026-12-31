@@ -3,7 +3,7 @@ title: "Heddle Testing & Verification"
 summary: "JUnit tests, build rule mutants, bare-server rows, the pack's test world, the /heddle test switch, and what only a real game shows."
 kind: guide
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - suite/heddle/src/test/java/**
   - suite/heddle/testing/**
@@ -43,7 +43,7 @@ All JUnit tests run in `build/test-run` and avoid triggering `BuiltInRegistries`
 - The row `stroke-late` hands the server a stroke of three seconds in one moment, as after a hitch: its handler must hear all of it (0.26.3).
 - The chunk holds' restart test needs a second start on the same world: `hold-restart-before` ends `world.json`, and `world-again.json` holds `hold-restart-after`. Run both with `node tools/headless-test.js run --bare --jvm-prop heddle.test=true --extra-mod <heddle jar> --commands suite/heddle/testing/world.json --then suite/heddle/testing/world-again.json`. Neither has a mark or a world fault, since the fault run starts each world once. To try them, break one of these by hand, each of which must make `hold-restart-after` fail: the ticket check that throws the saved tickets away (`ChunkHoldsImpl`), the drop of a hold nobody asked for again (`ChunkHoldsImpl`), the read of `held` (`HoldBook`), and `HoldFile.setDirty`. No server test covers a dimension that goes or comes while the server runs or is gone at its start, a level at rest, a second world opened in the same game, that a place hears it is frozen before its chunks go, or that a change is saved while no hold is running (while one runs, its clock has the file saved every time).
 
-**The pack's test world** holds the tests that need scripts, stand-in players or the full pack: carving and its collision (H25), a zone's watch (H22, H23), timed input (H16, H21), tool actions and the arbiter (H14), the unused right-click (H15), claims (H24), guards and unbreakable blocks (H19, H20) and scripts (H2, H17). They are in `minecraft/kubejs/server_scripts/test_world/tests/`, each file's head says what its rows prove, and most say "skipped" without the switch:
+**The pack's test world** holds the tests that need scripts, stand-in players or the full pack: carving and its collision (H25), a zone's watch (H22, H23), timed input (H16, H21), tool actions and the arbiter (H14), the unused right-click (H15), claims (H24), guards and unbreakable blocks (H19, H20), scripts (H2, H17) and a machine recipe that asks a rule (H27). They are in `minecraft/kubejs/server_scripts/test_world/tests/`, each file's head says what its rows prove, and most say "skipped" without the switch:
 
 ```bash
 node tools/headless-test.js run --test-world H25 --jvm-prop heddle.test=true

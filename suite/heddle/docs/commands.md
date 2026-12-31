@@ -3,7 +3,7 @@ title: "Heddle Commands"
 summary: "Server and client /heddle subcommands for rule evaluation, cues, looks, component description, chunk holds, timing/calibration, and test switches."
 kind: reference
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/command/**
 depends_on:
@@ -39,8 +39,8 @@ The context of an `eval` is built from where the command runs: `level` and `posi
 
 | Command | Answer | Returns |
 |---|---|---|
-| `/heddle eval condition <options> <json>` | `yes`, `no: <reason>`, or `error: <path: message>` | 2 yes, 1 no, 0 error |
-| `/heddle eval quantity <options> <json>` | the number | the number rounded to a whole one (0 also on error: read the log) |
+| `/heddle eval condition <options> <json>` | `yes` or `no: <reason>`, then ` (asks: <the rule in plain words>)`; or `error: <path: message>` | 2 yes, 1 no, 0 error |
+| `/heddle eval quantity <options> <json>` | the number, then the quantity in plain words | the number rounded to a whole one (0 also on error: read the log) |
 | `/heddle eval outcome <options> <json>` | `ran; outputs [...]; named [...]`: the outputs after it ran, the `with` item (if any) as the positional one, and every item and fluid subject as a named slot of its name | 1 + the item count of the positional and the named item outputs (named fluid slots don't count); 0 on error |
 | `/heddle types [condition\|quantity\|outcome]` | every registered type with its source (`java`, or a later source), the generation, the sources and the number of mergers | the number of types listed |
 | `/heddle merge <item a> <item b>` | `joined: <patch>`, or `refused: <component>: <reason>` | 2 joined, 1 refused |

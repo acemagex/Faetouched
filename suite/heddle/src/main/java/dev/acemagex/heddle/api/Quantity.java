@@ -1,6 +1,7 @@
 package dev.acemagex.heddle.api;
 
 import com.google.gson.JsonElement;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 
 /**
@@ -16,6 +17,19 @@ public interface Quantity {
 
     /** The JSON this rule was read from. */
     JsonElement source();
+
+    /**
+     * Since 0.36.0: what this quantity is, in plain words that can stand in a sentence ("the light"). Built when asked,
+     * never while the rule is evaluated, on either side. The default names the type ({@link RuleWords}).
+     */
+    default Component says() {
+        return RuleWords.ofSource("quantity", source());
+    }
+
+    /** Since 0.36.0: how a player reads one value of this quantity, which a comparison with a number says: {@code 13000} of {@code time_of_day} as "19:00". */
+    default Component saysValue(final double value) {
+        return RuleWords.number(value);
+    }
 
     /** Since 0.6.0: whether this rule can answer on a client. Default {@code false}. */
     default boolean answersOnClient() {

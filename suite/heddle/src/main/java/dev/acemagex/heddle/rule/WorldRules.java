@@ -9,11 +9,14 @@ import dev.acemagex.heddle.api.Quantity;
 import dev.acemagex.heddle.api.QuantityType;
 import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.heddle.api.RuleReader;
+import dev.acemagex.heddle.api.RuleWords;
 import dev.acemagex.heddle.api.Verdict;
 import java.util.Optional;
+import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -55,9 +58,9 @@ public final class WorldRules {
             }
         });
         lookup.registerJava(RuleKind.QUANTITY, Builtins.id("time_of_day"), Builtins.clientQuantity((s, r) -> DataResult.success(new Builtins.Rule.Num(s,
-                ctx -> Math.floorMod(ctx.level().getDayTime(), 24000L)))));
+                ctx -> Math.floorMod(ctx.level().getDayTime(), 24000L)).says(() -> Builtins.say("heddle.quantity.time_of_day.says", "the time of day")).values(WorldRules::clock).span(WorldRules::daySpan))));
         lookup.registerJava(RuleKind.QUANTITY, Builtins.id("moon_phase"), Builtins.clientQuantity((s, r) -> DataResult.success(new Builtins.Rule.Num(s,
-                ctx -> ctx.level().getMoonPhase()))));
+                ctx -> ctx.level().getMoonPhase()).says(() -> Builtins.say("heddle.quantity.moon_phase.says", "the moon")).values(WorldRules::moon).span(WorldRules::moonSpan))));
         lookup.registerJava(RuleKind.QUANTITY, Builtins.id("health"), Builtins.clientQuantity(WorldRules::health));
         lookup.registerJava(RuleKind.CONDITION, Builtins.id("fluid_is"), Builtins.clientCondition(WorldRules::fluidIs));
         lookup.registerJava(RuleKind.CONDITION, Builtins.id("item_is"), Builtins.stackCondition(WorldRules::itemIs));
@@ -100,6 +103,10 @@ public final class WorldRules {
                 case SKY -> level.getBrightness(LightLayer.SKY, p);
                 case BLOCK -> level.getBrightness(LightLayer.BLOCK, p);
             };
+        }).says(() -> switch (k) {
+            case COMBINED -> Builtins.say("heddle.quantity.light.says", "the light");
+            case SKY -> Builtins.say("heddle.quantity.light.says.sky", "the light from the sky");
+            case BLOCK -> Builtins.say("heddle.quantity.light.says.block", "the light from blocks");
         }));
     }
 
@@ -120,7 +127,52 @@ public final class WorldRules {
             if (!asShare) return health;
             final double max = living.getMaxHealth();
             return max > 0.0 ? Math.max(0.0, Math.min(1.0, health / max)) : 0.0;
-        }));
+        }).says(() -> Builtins.say("heddle.quantity.health.says", "health")).values(asShare ? RuleWords::percent : RuleWords::number));
+    }
+
+    // ---------- words (0.36.0) ----------
+
+    /** A time of day as a clock shows it: day begins at 6:00, so 13000 is 19:00. */
+    private static Component clock(final double ticks) {
+        final long minutes = Math.floorMod(Math.round(ticks * 60.0 / 1000.0) + 360L, 1440L);
+        return Component.literal(minutes / 60 + ":" + (minutes % 60 < 10 ? "0" : "") + minutes % 60);
+    }
+
+    private static Component moon(final double phase) {
+        return switch ((int) phase == phase ? (int) phase : -1) {
+            case 0 -> Builtins.say("heddle.moon.0", "full");
+            case 1 -> Builtins.say("heddle.moon.1", "waning gibbous");
+            case 2 -> Builtins.say("heddle.moon.2", "a waning half");
+            case 3 -> Builtins.say("heddle.moon.3", "a waning crescent");
+            case 4 -> Builtins.say("heddle.moon.4", "new");
+            case 5 -> Builtins.say("heddle.moon.5", "a waxing crescent");
+            case 6 -> Builtins.say("heddle.moon.6", "a waxing half");
+            case 7 -> Builtins.say("heddle.moon.7", "waxing gibbous");
+            default -> RuleWords.number(phase);
+        };
+    }
+
+    /** The day runs from 6:00 round to 6:00, so "at least 19:00" would leave out the hours after midnight. */
+    private static Component daySpan(final Component what, final Builtins.Op op, final double ticks) {
+        // nearer to 6:00 than half a minute, both ends would read 6:00
+        if (!(ticks > 9.0 && ticks < 23991.0)) return op.says(what, RuleWords.number(ticks));
+        final boolean after = op == Builtins.Op.GE || op == Builtins.Op.GT;
+        return Builtins.say("heddle.quantity.time_of_day.says.span", "%s is from %s to %s", what, clock(after ? ticks : 0.0), clock(after ? 0.0 : ticks));
+    }
+
+    /** The phases run from full (0) to waxing gibbous (7): a comparison names the first and the last that hold. */
+    private static Component moonSpan(final Component what, final Builtins.Op op, final double phase) {
+        final double first = Math.max(0.0, op == Builtins.Op.GE ? Math.ceil(phase) : op == Builtins.Op.GT ? Math.floor(phase) + 1.0 : 0.0);
+        final double last = Math.min(7.0, op == Builtins.Op.LE ? Math.floor(phase) : op == Builtins.Op.LT ? Math.ceil(phase) - 1.0 : 7.0);
+        if (first > last) return op.says(what, RuleWords.number(phase));
+        if (first == last) return Builtins.Op.EQ.says(what, moon(first));
+        return Builtins.say("heddle.quantity.moon_phase.says.span", "%s is anywhere from %s to %s", what, moon(first), moon(last));
+    }
+
+    /** The name of what a rule asks for: a tag by the name mods give it ({@code tag.item.c.ingots.iron}), else as written; an entry by its own. */
+    private static Component name(final Named n, final String kind, final Function<ResourceLocation, Component> own) {
+        if (n.tag()) return Builtins.say("tag." + kind + "." + n.id().getNamespace() + "." + n.id().getPath().replace('/', '.'), n.text());
+        return own.apply(n.id());
     }
 
     // ---------- fluid_is ----------
@@ -165,7 +217,7 @@ public final class WorldRules {
                 if (stack == null || stack.isEmpty()) return Verdict.no(reason("heddle.condition.item_is.none", "No item here"));
                 final boolean same = tag != null ? stack.is(tag) : n.id().equals(stack.getItem().builtInRegistryHolder().key().location());
                 return same ? Verdict.yes() : Verdict.no(reason("heddle.condition.item_is", "%s is not %s", stack.getHoverName(), n.text()));
-            });
+            }).says(() -> Builtins.say("heddle.condition.item_is.says", "the item is %s", name(n, "item", i -> BuiltInRegistries.ITEM.get(i).getDescription())));
         });
     }
 
@@ -208,6 +260,10 @@ public final class WorldRules {
             final long amount = stack.getAmount();
             if (amount < lo || amount > hi) return Verdict.no(reason("heddle.condition.fluid_is.amount", "%s mB is not within %s", Long.toString(amount), range));
             return Verdict.yes();
+        }).says(() -> {
+            final Component fluid = name(named.getOrThrow(), "fluid", i -> BuiltInRegistries.FLUID.get(i).getFluidType().getDescription());
+            return a == null ? Builtins.say("heddle.condition.fluid_is.says", "the fluid is %s", fluid)
+                    : Builtins.say("heddle.condition.fluid_is.says.amount", "the fluid is %s, %s", fluid, range);
         }));
     }
 

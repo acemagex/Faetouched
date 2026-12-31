@@ -2,6 +2,7 @@ package dev.acemagex.heddle.rule;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import dev.acemagex.heddle.api.Condition;
@@ -13,6 +14,7 @@ import dev.acemagex.heddle.api.Quantity;
 import dev.acemagex.heddle.api.QuantityType;
 import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.heddle.api.RuleReader;
+import dev.acemagex.heddle.api.RuleWords;
 import dev.acemagex.heddle.api.Verdict;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.network.chat.Component;
@@ -38,10 +40,20 @@ final class BoundRules {
 
     static final class BoundCondition extends Bound<Condition> implements Condition {
         @Nullable private final Component reasonOverride;
+        @Nullable private final Component words;
 
-        BoundCondition(final Reader reader, final ResourceLocation id, final JsonObject settings, final JsonElement source, @Nullable final Component reasonOverride) {
+        BoundCondition(final Reader reader, final ResourceLocation id, final JsonObject settings, final JsonElement source, @Nullable final Component reasonOverride,
+                @Nullable final Component words) {
             super(reader, RuleKind.CONDITION, id, settings, source);
             this.reasonOverride = reasonOverride;
+            this.words = words;
+        }
+
+        @Override
+        public Component says() {
+            if (words != null) return words;
+            final Condition c = current();
+            return c == null ? unread(id, settings) : said(c::says, RuleWords.condition(id));
         }
 
         @Override
@@ -104,9 +116,24 @@ final class BoundRules {
      */
     static final class BoundQuantity extends Bound<Quantity> implements Quantity {
         private final AtomicBoolean warned = new AtomicBoolean();
+        @Nullable private final Component words;
 
-        BoundQuantity(final Reader reader, final ResourceLocation id, final JsonObject settings, final JsonElement source) {
+        BoundQuantity(final Reader reader, final ResourceLocation id, final JsonObject settings, final JsonElement source, @Nullable final Component words) {
             super(reader, RuleKind.QUANTITY, id, settings, source);
+            this.words = words;
+        }
+
+        @Override
+        public Component says() {
+            if (words != null) return words;
+            final Quantity q = current();
+            return q == null ? RuleWords.quantity(id) : said(q::says, RuleWords.quantity(id));
+        }
+
+        @Override
+        public Component saysValue(final double value) {
+            final Quantity q = current();
+            return q == null ? RuleWords.number(value) : said(() -> q.saysValue(value), RuleWords.number(value));
         }
 
         @Override
@@ -210,6 +237,25 @@ final class BoundRules {
         }
     }
 
+    /** Words about one named subject: "the item is Stick (tool)". */
+    private static Component ofSubject(final Component words, final String subject) {
+        return Component.translatableWithFallback("heddle.rule.says_of", "%s (%s)", Builtins.grouped(words), RuleWords.plain(subject));
+    }
+
+    /** The words of a condition no type stands behind here: one of the game's predicates by the name of its test, any other by its type's. */
+    private static Component unread(final ResourceLocation id, final JsonObject settings) {
+        if (!id.equals(Reader.PREDICATE)) return RuleWords.condition(id);
+        final String test = settings.get("predicate") instanceof JsonObject p && p.get("condition") instanceof JsonPrimitive n ? n.getAsString() : id.getPath();
+        return Builtins.say("heddle.condition.predicate.says", "the game's test \"%s\" holds", RuleWords.plain(test.substring(test.indexOf(':') + 1)));
+    }
+
+    /** What a quantity read from data resolved to: its type's own, past the wrappings of data and subject. */
+    @Nullable
+    static Quantity typeOf(final Quantity q) {
+        if (q instanceof FocusedQuantity f) return f.inner.current();
+        return q instanceof BoundQuantity b ? b.current() : q;
+    }
+
     static Component noSubjectReason(final String name) {
         return Component.translatableWithFallback("heddle.rule.no_subject", "No subject named %s", name);
     }
@@ -228,6 +274,11 @@ final class BoundRules {
             this.inner = inner;
             this.subject = subject;
             this.reasonOverride = reasonOverride;
+        }
+
+        @Override
+        public Component says() {
+            return inner.words != null ? inner.words : ofSubject(inner.says(), subject);
         }
 
         @Override
@@ -270,6 +321,16 @@ final class BoundRules {
         FocusedQuantity(final BoundQuantity inner, final String subject) {
             this.inner = inner;
             this.subject = subject;
+        }
+
+        @Override
+        public Component says() {
+            return inner.words != null ? inner.words : ofSubject(inner.says(), subject);
+        }
+
+        @Override
+        public Component saysValue(final double value) {
+            return inner.saysValue(value);
         }
 
         @Override
@@ -353,6 +414,11 @@ final class BoundRules {
         @Override
         public double value(final RuleContext ctx) {
             return value;
+        }
+
+        @Override
+        public Component says() {
+            return RuleWords.number(value);
         }
 
         @Override
