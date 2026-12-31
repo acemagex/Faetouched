@@ -2,8 +2,10 @@ package dev.acemagex.wicket.room;
 
 import io.netty.buffer.Unpooled;
 import java.io.IOException;
+import java.io.InterruptedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -28,17 +30,31 @@ public final class Numbers {
 
     private static final String FILE = "numbers.txt";
 
+    /** What the running game numbers: a line "registry name number" each, and the mods whose names are among them. */
+    public record Game(List<String> lines, Set<String> mods) {
+    }
+
     private Numbers() {
     }
 
-    /** In the game, before the castle starts: a line "registry name number" each. Gives the mods whose names are among them. */
-    public static Set<String> give(final Path castle) throws IOException {
+    /** In the game, once every mod has registered what it has. */
+    public static Game ofTheGame() {
         final List<String> lines = new ArrayList<>();
         final Set<String> mods = new HashSet<>();
         for (final Registry<?> r : BuiltInRegistries.REGISTRY) if (r.doesSync()) add(r, lines, mods);
-        Files.createDirectories(castle);
-        Files.write(castle.resolve(FILE), lines);
-        return mods;
+        return new Game(lines, mods);
+    }
+
+    /** In the game, before a castle starts: it waits for this start's numbers and takes no older ones. */
+    public static void notGiven(final Path castle) throws IOException {
+        Files.deleteIfExists(castle.resolve(FILE));
+    }
+
+    /** In the game. Whole or not at all: the castle may be waiting for the file already. */
+    public static void give(final Path castle, final Game game) throws IOException {
+        final Path part = castle.resolve(FILE + ".part");
+        Files.write(part, game.lines());
+        Files.move(part, castle.resolve(FILE), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
     }
 
     private static <T> void add(final Registry<T> r, final List<String> lines, final Set<String> mods) {
@@ -48,8 +64,16 @@ public final class Numbers {
         }
     }
 
-    /** The game's list: registry, number, name. */
+    /**
+     * The game's list: registry, number, name. The castle starts while the game is still loading, so this waits until the game
+     * knows its numbers. It needs no end of its own: the game ends a castle that takes too long, and the castle ends with the game.
+     */
     static Map<ResourceLocation, Map<Integer, ResourceLocation>> read(final Path castle) throws IOException {
+        try {
+            while (!Files.exists(castle.resolve(FILE))) Thread.sleep(50);
+        } catch (final InterruptedException e) {
+            throw new InterruptedIOException("no numbers from the game");
+        }
         final Map<ResourceLocation, Map<Integer, ResourceLocation>> out = new LinkedHashMap<>();
         for (final String line : Files.readAllLines(castle.resolve(FILE))) {
             final String[] p = line.split(" ");

@@ -108,6 +108,13 @@ class StartTest {
         assertTrue(Memory.freeMb() > 0);
     }
 
+    @Test
+    void aGameStillLoadingKeepsRoomForItself() {
+        assertEquals(7700, Memory.toCome(5000, 800));
+        assertEquals(0, Memory.toCome(1000, 9000), "one that has taken more than was reckoned");
+        assertTrue(Memory.toComeMb() > 0);
+    }
+
     private static Mods.Jar jar(final String id, final boolean client) {
         return new Mods.Jar(id + ".jar", Set.of(id), Set.of(), client);
     }

@@ -11,7 +11,7 @@ import com.electronwill.nightconfig.toml.TomlWriter;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.acemagex.wicket.start.Castle;
-import java.io.InputStreamReader;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -47,9 +47,15 @@ class WicketConfigTest {
     }
 
     @Test
-    void everyStateAndReasonHasWords() {
-        final JsonObject words = JsonParser.parseReader(new InputStreamReader(WicketConfigTest.class.getResourceAsStream("/assets/wicket/lang/en_us.json"), StandardCharsets.UTF_8)).getAsJsonObject();
-        for (final Castle.State s : Castle.State.values()) assertTrue(words.has("wicket.button." + s.name().toLowerCase(Locale.ROOT)), s.name());
+    void everyScreenAndReasonHasWords() throws Exception {
+        final String text;
+        try (InputStream in = WicketConfigTest.class.getResourceAsStream("/assets/wicket/lang/en_us.json")) {
+            text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        final JsonObject words = JsonParser.parseString(text).getAsJsonObject();
+        // the reader takes the last of two and says nothing, and two branches joined without a conflict once left four
+        assertEquals(words.size(), text.lines().filter(l -> l.startsWith("  \"")).count(), "a word that stands twice");
+        for (final String s : List.of("wicket.button.to", "wicket.button.again", "wicket.button.again.tip", "wicket.waking.title", "wicket.waking.open", "wicket.waking.escape", "wicket.menu.title", "wicket.menu.worlds")) assertTrue(words.has(s), s);
         for (final Castle.Why w : Castle.Why.values()) assertTrue(words.has("wicket.why." + w.name().toLowerCase(Locale.ROOT)), w.name());
         for (final var e : WicketConfig.SPEC.getSpec().valueMap().keySet()) assertTrue(words.has("wicket.configuration." + e), e);
     }

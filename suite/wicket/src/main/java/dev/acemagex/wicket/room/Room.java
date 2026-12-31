@@ -77,6 +77,7 @@ public final class Room {
         });
     }
 
+    /** The first place that needs the game's numbers: a castle that is quicker than the game waits here. */
     private static void standIns(final Path castle, final RegisterEvent.RegisterHelper<net.minecraft.world.item.crafting.RecipeSerializer<?>> h) {
         try {
             final var game = Numbers.read(castle).get(Registries.RECIPE_SERIALIZER.location());

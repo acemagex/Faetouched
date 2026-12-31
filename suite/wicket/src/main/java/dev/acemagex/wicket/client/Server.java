@@ -20,6 +20,8 @@ import java.util.Map;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLLoader;
@@ -32,24 +34,82 @@ final class Server implements Castle.Maker {
 
     private static final Logger LOG = LogUtils.getLogger();
     private static final String BOOT = "wicket-boot.jar";
+    /** The mods that registered something at the last start. */
+    private static final String REGISTERED = "registered.txt";
+    private static final int LONGEST_LOADING_MIN = 10;
+    /**
+     * Mods that would only work for nothing in a world of one room, and register nothing a server numbers. Just Enough
+     * Structures reads where the loot of every structure lies as soon as a server stands.
+     */
+    private static final Set<String> IDLE = Set.of("justenoughstructures");
+
+    private static final String TOOK = "took.txt";
 
     private final Path game;
     private final Path castle;
+    private final CompletableFuture<Numbers.Game> numbers;
+    private volatile long began;
 
-    Server(final Path game) {
+    /** @param numbers the game's own, which it knows only once all its mods have registered what they have */
+    Server(final Path game, final CompletableFuture<Numbers.Game> numbers) {
         this.game = game.toAbsolutePath().normalize();
         this.castle = Folder.of(this.game);
+        this.numbers = numbers;
     }
 
+    /**
+     * May begin while the game is still loading. Which mods the castle needs depends on what they register, and the game doesn't
+     * know that yet: it goes by what it knew at the last start, and begins once more in the rare case that this was wrong.
+     */
     @Override
     public Process start() throws Exception {
-        final long began = System.nanoTime();
         if (!FMLLoader.isProduction()) throw new IllegalStateException("the castle needs an installed game: a development run has no jars to hand over");
         if (!Folder.hold(castle)) throw new IllegalStateException("another game opened from this folder has its castle there");
         Folder.clean(castle);
-        final Set<String> registered = Numbers.give(castle);
+        Numbers.notGiven(castle);
         Room.notReady(castle);
-        final List<String> jars = Mods.chosen(jars(), marked(), registered, List.copyOf(WicketConfig.LEAVE_OUT.get()), List.copyOf(WicketConfig.BRING.get()));
+        began = System.nanoTime();
+        final List<Mods.Jar> all = jars();
+        final Set<String> marked = marked();
+        final Path last = castle.resolve(REGISTERED);
+        final Set<String> guess = !numbers.isDone() && Files.exists(last) ? Set.copyOf(Files.readAllLines(last)) : known().mods();
+        List<String> jars = chosen(all, marked, guess);
+        Process p = launch(jars);
+        try {
+            final Numbers.Game now = known();
+            Files.write(last, now.mods());
+            final List<String> right = chosen(all, marked, now.mods());
+            if (!right.equals(jars)) {
+                LOG.info("Wicket: other mods register something now, so the castle starts once more");
+                p.destroyForcibly();
+                if (!p.waitFor(20, TimeUnit.SECONDS)) throw new IllegalStateException("the castle's first server is still there");
+                jars = right;
+                p = launch(jars);
+            }
+            Numbers.give(castle, now);
+            return p;
+        } catch (final Throwable e) {
+            p.destroyForcibly();
+            throw e;
+        }
+    }
+
+    /** A game whose loading fails never gets that far: then the castle must not wait for ever. */
+    private Numbers.Game known() throws Exception {
+        return numbers.get(LONGEST_LOADING_MIN, TimeUnit.MINUTES);
+    }
+
+    private static List<String> chosen(final List<Mods.Jar> all, final Set<String> marked, final Set<String> registered) {
+        final List<String> bring = List.copyOf(WicketConfig.BRING.get());
+        final Set<String> without = new HashSet<>(IDLE);
+        // one that has something to number after all must be there
+        without.removeIf(id -> bring.contains(id) || registered.contains(id));
+        without.addAll(WicketConfig.LEAVE_OUT.get());
+        return Mods.chosen(all, marked, registered, without, bring);
+    }
+
+    private Process launch(final List<String> jars) throws Exception {
+        final long began = System.nanoTime();
         Folder.mods(game.resolve("mods"), castle, jars);
         Folder.copies(game, castle, List.copyOf(WicketConfig.FOLDERS.get()), List.copyOf(WicketConfig.NEVER.get()));
         Folder.switches(castle);
@@ -72,7 +132,18 @@ final class Server implements Castle.Maker {
 
     @Override
     public OptionalInt ready() throws IOException {
-        return Room.ready(castle);
+        final OptionalInt port = Room.ready(castle);
+        if (port.isPresent()) Files.writeString(castle.resolve(TOOK), String.valueOf((System.nanoTime() - began) / 1_000_000));
+        return port;
+    }
+
+    /** What the last start took, for the waking screen; a minute as long as nobody knows. */
+    long expectedMs() {
+        try {
+            return Math.max(1000, Long.parseLong(Files.readString(castle.resolve(TOOK)).strip()));
+        } catch (final IOException | NumberFormatException e) {
+            return 60_000;
+        }
     }
 
     @Override
