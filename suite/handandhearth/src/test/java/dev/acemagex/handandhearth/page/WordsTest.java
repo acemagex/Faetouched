@@ -92,6 +92,7 @@ class WordsTest {
     void whatComesOffSaysHowItStoodWhereThatCanBeOneWayOrAnother() {
         assertEquals(Telling.stands("handandhearth:trial_salting", "salted", Fit.RIGHT).getString(), off("trial_salting", 1, Fit.RIGHT));
         assertEquals("Tough", off("trial_salting", 2, Fit.RIGHT));
+        assertEquals("Salted", off("trial_salting", 1, Fit.TOO_LITTLE));
     }
 
     @Test

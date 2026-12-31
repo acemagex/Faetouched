@@ -1,0 +1,53 @@
+# The ghosts in several looks, each at the brightest and the dimmest of its pulse (try_looks.js). Run as look-fade.txt.
+flat factorytints
+waitworld
+cmd gamerule doDaylightCycle false
+cmd gamerule doWeatherCycle false
+cmd gamerule doMobSpawning false
+cmd time set 6000
+cmd weather clear
+cmd kill @e[type=!minecraft:player]
+cmd tp @s 0.5 -60 -2.4 0 4
+settle 60
+cmd kill @e[type=!minecraft:player]
+cmd item replace entity @s weapon.mainhand with minecraft:air
+cmd function faetouched:look_frame
+sleep 2
+press 303
+wait 4
+press 302
+wait 2
+release 302
+wait 4
+release 303
+fly on
+opt hideGui on
+cmd tp @s -5 -58 -5 -45 10
+cmd factorylook minecraft:packed_ice 0.7 0.6 0.45 brightest
+sleep 1
+shot a-brightest
+cmd factorylook minecraft:packed_ice 0.7 0.6 0.45 dimmest
+sleep 1
+shot a-dimmest
+cmd factorylook minecraft:packed_ice 0.85 0.6 0.45 brightest
+sleep 1
+shot b-brightest
+cmd factorylook minecraft:packed_ice 0.85 0.6 0.45 dimmest
+sleep 1
+shot b-dimmest
+cmd factorylook minecraft:blue_ice 0.7 0.6 0.45 brightest
+sleep 1
+shot c-brightest
+cmd factorylook minecraft:blue_ice 0.7 0.6 0.45 dimmest
+sleep 1
+shot c-dimmest
+# the strongest by night, with the upper half still to be built
+cmd fill 0 -58 0 2 -57 2 minecraft:air
+cmd tp @s -8.5 -56.5 -9.5 -42 12
+cmd factorylook minecraft:packed_ice 0.7 0.6 0.45 brightest
+sleep 1
+shot d-day
+cmd time set 18000
+sleep 2
+shot d-night
+quit

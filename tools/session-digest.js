@@ -30,8 +30,8 @@ const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-// Claude names a history folder after the project's path, so the pack has two: before and after the move to D:.
-const DEFAULT_DIRS = /^((C--Users-Ace-AppData-Roaming|D--Modding)-PrismLauncher-instances-Faetouched(--claude-worktrees-.*)?|D--Modding-claude-mods)$/;
+// Claude names a history folder after the project's path, so the pack and claude-mods have two each: before and after a move.
+const DEFAULT_DIRS = /^((C--Users-Ace-AppData-Roaming|D--Modding)-PrismLauncher-instances-Faetouched(--claude-worktrees-.*)?|D--(Modding|Programming)-claude-mods)$/;
 const RESERVE_DIR = /^D--Modding-reserve-runner$/;
 
 // Cut lengths, in characters.
@@ -135,7 +135,7 @@ const KB_PATH = /(^|\/)(knowledge\/|\.claude\/rules\/|AGENTS\.md$|CLAUDE\.md$)/;
 const WRITE_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
 
 function projectOf(dirName) {
-  if (/^D--Modding-claude-mods$/.test(dirName)) return 'claude-mods';
+  if (/^D--(Modding|Programming)-claude-mods$/.test(dirName)) return 'claude-mods';
   if (/^D--Modding-reserve-runner$/.test(dirName)) return 'reserve-runner';
   const wt = dirName.match(/--claude-worktrees-(.+)$/);
   if (wt) return 'Faetouched-wt-' + wt[1];
@@ -458,7 +458,7 @@ function parseArgs(argv) {
   if (!['run', 'mark', 'status'].includes(a.cmd)) throw new Error('unknown command: ' + a.cmd);
   if (!a.out) a.out = defaultOut();
   // Repositories whose history confirms quiet commits: the main checkout and claude-mods.
-  if (!a.repos) a.repos = [mainCheckout(), 'D:/Modding/claude-mods'].filter(r => fs.existsSync(r));
+  if (!a.repos) a.repos = [mainCheckout(), 'D:/Programming/claude-mods'].filter(r => fs.existsSync(r));
   return a;
 }
 

@@ -58,7 +58,7 @@ const sd = require('./session-digest');
 const GROUPS = ['Faetouched', 'claude-mods', 'Reserve runs', 'Blockbench bench', 'Other'];
 function groupOf(dir) {
   if (/PrismLauncher-instances-Faetouched/.test(dir)) return 'Faetouched';
-  if (/^D--Modding-claude-mods/.test(dir)) return 'claude-mods';
+  if (/^D--(Modding|Programming)-claude-mods/.test(dir)) return 'claude-mods';
   if (/^D--Modding-reserve-runner/.test(dir)) return 'Reserve runs';
   if (/blockbench-bench-runs/.test(dir)) return 'Blockbench bench';
   return 'Other';
