@@ -16,11 +16,24 @@ const CLOCKS = [
   /^(level\/Data\/Player|player)\/(Pos|Motion|Rotation|foodExhaustionLevel|foodSaturationLevel|foodTickTimer|OnGround|FallDistance|HurtTime|HurtByTimestamp|Fire|SleepTimer|TimeSinceRest|XpSeed|LastDeathLocation|active_effects\/\d+\/duration)/,
   /^file (.*\/)?(region|entities|poi)\//,
   /^stats\/.*\/minecraft:custom\/minecraft:(play_time|total_world_time|time_since_death|time_since_rest|walk_one_cm|fall_one_cm|walk_on_water_one_cm|walk_under_water_one_cm|swim_one_cm|sneak_time)/,
+  /^([^/]+\/)*data\/raids(_end)?\.dat\/data\/Tick = /,
 ];
 const clock = (l) => CLOCKS.some((r) => r.test(l));
 // The player's own clock: it may be off by the ticks an opening takes, but not by the time someone waited in the castle.
 const OWN_CLOCK = /^((?:level\/Data\/Player|player)\/warden_spawn_tracker\/ticks_since_last_warning) = (\d+)$/;
 const closeTo = (l, others) => { const m = OWN_CLOCK.exec(l); return !!m && others.some((o) => { const n = OWN_CLOCK.exec(o); return n && n[1] === m[1] && Math.abs(n[2] - m[2]) <= 40; }); };
+// The game keeps a player's attributes without an order, and may turn it round each time it reads and stores them: here each goes by its name.
+const PLACE = /^((?:level\/Data\/Player|player)\/attributes\/)(\d+)(\/.*)$/;
+function byName(lines) {
+  const names = new Map();
+  for (const l of lines) { const m = PLACE.exec(l), id = m && /^\/id = (.*)$/.exec(m[3]); if (id) names.set(m[1] + m[2], id[1]); }
+  return lines.map((l) => { const m = PLACE.exec(l); return m && names.has(m[1] + m[2]) ? m[1] + names.get(m[1] + m[2]) + m[3] : l; });
+}
+// Opened beside the castle, closed for want of memory, and opened again in the ordinary way: that one was left once more, and the game counts it. No other world, and no more than one.
+const LEFT = /^(stats\/.*\/minecraft:custom\/minecraft:leave_game) = (\d+)$/;
+function leftTwice(lines) {
+  return lines.map((l) => { const m = LEFT.exec(l); return m ? `${m[1]} = ${m[2] - 1}` : l; });
+}
 /** What a line is about, without its value and without the moment an advancement was reached. */
 const about = (l) => l.slice(2).split(' = ')[0];
 const plain = (l) => (/^advancements\/.*\/criteria\//.test(l) ? l.split(' = ')[0] : l);
@@ -33,7 +46,7 @@ function differences(a, b, ignore = () => false) {
 /** texts: { name: [line] }. pack: mods have clocks of their own, and what normal openings differ in is not held against the door. */
 function judge(texts, pack) {
   const out = [], say = (ok, name, more) => out.push({ ok: !!ok, name, more: typeof more === 'string' ? more : JSON.stringify(more) });
-  const T = (n) => texts['tables-' + n] || [], S = (n) => texts['saved-' + n] || [], C = (n) => texts['chat-' + n];
+  const T = (n) => texts['tables-' + n] || [], S = (n) => { const l = byName(texts['saved-' + n] || []); return n === 'late' ? leftTwice(l) : l; }, C = (n) => texts['chat-' + n];
   const planted = differences(T('normal1'), T('planted-setting'));
   say(T('normal1').length > 1000 && planted.length === 2, 'control: one setting changed on purpose is found', planted.slice(0, 8));
   const own = new Set();
@@ -62,11 +75,15 @@ function read(dir) {
 
 function good(pack) {
   const table = Array.from({ length: 1200 }, (_, i) => `id block a:${i} ${i}`).concat('config x y = true');
-  const saved = Array.from({ length: 120 }, (_, i) => `player/Inventory/${i} = ${i}`).concat('level/Data/Time = 5', 'player/warden_spawn_tracker/ticks_since_last_warning = 463', 'advancements/u.json/minecraft:story/root/criteria/x = "2026-01-01"', 'stats/u.json/stats/minecraft:custom/minecraft:jump = 0');
+  const saved = Array.from({ length: 120 }, (_, i) => `player/Inventory/${i} = ${i}`).concat('level/Data/Time = 5', 'player/warden_spawn_tracker/ticks_since_last_warning = 463', 'advancements/u.json/minecraft:story/root/criteria/x = "2026-01-01"', 'stats/u.json/stats/minecraft:custom/minecraft:jump = 0', 'data/raids.dat/data/NextAvailableID = 1');
   const t = { 'tables-planted-setting': table.map((l) => l.replace('y = true', 'y = false')) };
   [...NORMAL, ...PLAYED, ...UNTOUCHED, 'source'].forEach((n, i) => {
     t['tables-' + n] = [...table];
     t['saved-' + n] = [...saved.map((l) => l.replace('Time = 5', 'Time = ' + i).replace('2026-01-01', '2026-01-0' + (i % 9 + 1)))];
+    // the order of the two is turned round in every other world
+    const [a, b] = i % 2 ? [1, 0] : [0, 1];
+    t['saved-' + n].push(`player/attributes/${a}/base = 3.0d`, `player/attributes/${a}/id = a:near`, `player/attributes/${b}/base = 4.5d`, `player/attributes/${b}/id = a:far`,
+      `stats/u.json/stats/minecraft:custom/minecraft:leave_game = ${n === 'late' ? 4 : 3}`, `DIM1/data/raids_end.dat/data/Tick = ${700 + i}`);
     t['chat-' + n] = ['chat Welcome'];
     if (pack) t['saved-' + n].push('player/somemod/clock = ' + i);
   });
@@ -82,6 +99,11 @@ function selfTest() {
     'aged while waiting': (t) => { t['saved-door'] = t['saved-door'].map((l) => l.replace('= 463', '= 900')); },
     'an advancement from the castle': (t) => { t['saved-door'].push('advancements/u.json/a:b/criteria/c = "2026-01-01"'); },
     'a jump that was made in the castle': (t) => { t['saved-door'] = t['saved-door'].map((l) => l.replace('jump = 0', 'jump = 9')); },
+    'an attribute that changed': (t) => { t['saved-late'] = t['saved-late'].map((l) => l.replace('= 4.5d', '= 6.0d')); },
+    'an attribute lost': (t) => { t['saved-door'] = t['saved-door'].filter((l) => !/attributes\/0\//.test(l)); },
+    'left once more through the door': (t) => { t['saved-door'] = t['saved-door'].map((l) => l.replace('leave_game = 3', 'leave_game = 4')); },
+    'left twice more': (t) => { t['saved-late'] = t['saved-late'].map((l) => l.replace('leave_game = 4', 'leave_game = 5')); },
+    'a raid from the castle': (t) => { t['saved-door'] = t['saved-door'].map((l) => l.replace('NextAvailableID = 1', 'NextAvailableID = 2')); },
     'a line of chat from the castle': (t) => { t['chat-door'].push('chat hello'); },
     'a welcome that never came': (t) => { t['chat-late'] = []; },
     'a file more': (t) => { t['saved-short'].push('file data/castle.dat'); },
