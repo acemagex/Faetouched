@@ -135,6 +135,18 @@
       "summary": "Dual-form fluid/cloud contract, 18-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks."
     },
     {
+      "id": "lobby-wheel",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "The Lobby World: Choosing a World by the Door",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/lobby-wheel.md",
+      "summary": "How a player picks a world or server in the castle: two floating orbs beside the door, each opening into a wheel of thumbnails that is grabbed, flicked..."
+    },
+    {
       "id": "magic",
       "category": "gameplay",
       "date": "2026-12-30",
