@@ -108,7 +108,8 @@ final class FormWork {
             final CompoundTag piece = one.getCompound("piece");
             ItemStack stack;
             try {
-                stack = ItemStack.parseOptional(registries, piece);
+                // strictly: one read without a component that is away would be written without it
+                stack = ItemStack.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), piece).result().orElse(ItemStack.EMPTY);
             } catch (final RuntimeException threw) {
                 stack = ItemStack.EMPTY;
             }

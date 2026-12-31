@@ -77,12 +77,13 @@ public final class WorldForms {
     /** One of what this hand holds, at a free place of a form. */
     public boolean lay(final ServerPlayer player, final GlobalPos form, final String place, final InteractionHand hand) {
         final ItemStack held = player.getItemInHand(hand);
-        return forms().lay(mover(player), form, place, held.copyWithCount(1), () -> held.shrink(1));
+        return forms().lay(mover(player), form, place, held.copyWithCount(1), () -> held.shrink(1), () -> held.grow(1));
     }
 
-    /** Into the pack of whoever takes it, if there is room. */
+    /** Into a free slot of whoever takes it. A slot of its own, since the game's own way of adding lets a full creative pack swallow it. */
     public boolean take(final ServerPlayer player, final GlobalPos form, final String place) {
-        return forms().take(mover(player), form, place, player.getInventory()::add);
+        final int slot = player.getInventory().getFreeSlot();
+        return slot >= 0 && forms().take(mover(player), form, place, piece -> player.getInventory().setItem(slot, piece));
     }
 
     private Forms.Mover mover(final ServerPlayer player) {
@@ -102,16 +103,43 @@ public final class WorldForms {
                 player.setData(moves, count);
             }
 
-            /** Their file, and in a world of one's own the world's file too: the game reads its owner from that one. */
+            /**
+             * Their file, and in a world of one's own the world's file too: the game reads its owner from that one. Read again,
+             * since the game says nothing when it could not write.
+             */
             @Override
-            public void save() {
+            public boolean save() {
                 final MinecraftServer server = player.server;
                 server.playerDataStorage.save(player);
+                final OptionalLong saved;
                 if (server.isSingleplayerOwner(player.getGameProfile())) {
                     server.storageSource.saveDataTag(server.registryAccess(), server.getWorldData(), player.saveWithoutId(new CompoundTag()));
-                }
+                    saved = WorldForms.read(server.getWorldPath(LevelResource.LEVEL_DATA_FILE)).map(w -> count(w.getCompound("Data").getCompound("Player"))).orElse(OptionalLong.empty());
+                } else saved = inFile(server, player.getUUID());
+                return saved.isPresent() && saved.getAsLong() == moves();
             }
         };
+    }
+
+    /** What a player's file says: the one before it when the newest is gone or broken, as the game reads them. */
+    private OptionalLong inFile(final MinecraftServer server, final UUID player) {
+        final Path files = server.getWorldPath(LevelResource.PLAYER_DATA_DIR);
+        return read(files.resolve(player + ".dat")).or(() -> read(files.resolve(player + ".dat_old"))).map(this::count).orElse(OptionalLong.empty());
+    }
+
+    private OptionalLong count(final CompoundTag save) {
+        final ResourceLocation key = NeoForgeRegistries.ATTACHMENT_TYPES.getKey(moves.get());
+        return OptionalLong.of(save.getCompound(AttachmentHolder.ATTACHMENTS_NBT_KEY).getLong(String.valueOf(key)));
+    }
+
+    private static Optional<CompoundTag> read(final Path file) {
+        if (!Files.isRegularFile(file)) return Optional.empty();
+        try {
+            return Optional.of(NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()));
+        } catch (final IOException | RuntimeException cannot) {
+            LOG.error("{} cannot be read: {}", file, cannot.toString());
+            return Optional.empty();
+        }
     }
 
     /** {@code <namespace>/<dimension>/<x>.<y>.<z>.dat}: the name says where, so that a file that cannot be read still does. */
@@ -137,21 +165,12 @@ public final class WorldForms {
             for (final Path file : files) {
                 try {
                     if (file.toString().endsWith(TEMP)) Files.delete(file);                // a crash cut its writing off; the one before it stands
-                    else at(file).ifPresentOrElse(at -> out.put(at, read(file)), () -> LOG.warn("{} is no form's file", file));
+                    else at(file).ifPresentOrElse(at -> out.put(at, WorldForms.read(file)), () -> LOG.warn("{} is no form's file", file));
                 } catch (final IOException cannot) {
                     LOG.warn("{} is left over and could not be deleted: {}", file, cannot.toString());
                 }
             }
             return out;
-        }
-
-        private Optional<CompoundTag> read(final Path file) {
-            try {
-                return Optional.of(NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()));
-            } catch (final IOException | RuntimeException cannot) {
-                LOG.error("{} cannot be read: {}", file, cannot.toString());
-                return Optional.empty();
-            }
         }
 
         private Optional<GlobalPos> at(final Path file) {
@@ -184,13 +203,7 @@ public final class WorldForms {
         public OptionalLong moves(final UUID player) {
             final CompoundTag owner = server.getSingleplayerProfile() == null ? null : server.getWorldData().getLoadedPlayerTag();
             if (owner != null && owner.hasUUID("UUID") && owner.getUUID("UUID").equals(player)) return count(owner);
-            final Path file = server.getWorldPath(LevelResource.PLAYER_DATA_DIR).resolve(player + ".dat");
-            return Files.exists(file) ? read(file).map(this::count).orElse(OptionalLong.empty()) : OptionalLong.empty();
-        }
-
-        private OptionalLong count(final CompoundTag save) {
-            final ResourceLocation key = NeoForgeRegistries.ATTACHMENT_TYPES.getKey(moves.get());
-            return OptionalLong.of(save.getCompound(AttachmentHolder.ATTACHMENTS_NBT_KEY).getLong(key.toString()));
+            return inFile(server, player);
         }
     }
 }

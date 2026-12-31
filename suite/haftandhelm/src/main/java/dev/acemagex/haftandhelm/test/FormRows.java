@@ -16,6 +16,8 @@ import dev.acemagex.stint.api.TracePathSource;
 import dev.acemagex.stint.api.TracePoint;
 import dev.acemagex.stint.api.Traced;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -83,6 +85,7 @@ final class FormRows implements TracePathSource {
         r.want("no second beside it", false, forms.lay(who.player, at, PLACE, InteractionHand.MAIN_HAND));
         found(r, "laid", who, at, 1);
         older(who, before, () -> found(r, "cut off as it was laid", who, at, 0));
+        swapped(who, before, () -> r.want("cut off as their file was put in place: on the form", 0, forms.read(r.level.getServer()).at(at, PLACE).getCount()));
 
         final CompoundTag without = who.file();
         r.want("it is taken", true, forms.take(who.player, at, PLACE));
@@ -111,8 +114,19 @@ final class FormRows implements TracePathSource {
 
     /** With an older file of the player's on the disk; theirs of now afterwards. */
     private static void older(final StandIn who, final CompoundTag file, final Runnable then) {
+        left(who, file, ".dat", then);
+    }
+
+    /** The game first renames the older file and then puts the newer one in its place: with only the renamed one on the disk. */
+    private static void swapped(final StandIn who, final CompoundTag file, final Runnable then) {
+        left(who, file, ".dat_old", then);
+    }
+
+    private static void left(final StandIn who, final CompoundTag file, final String as, final Runnable then) {
+        final Path files = who.player.server.getWorldPath(LevelResource.PLAYER_DATA_DIR);
         try {
-            NbtIo.writeCompressed(file, who.player.server.getWorldPath(LevelResource.PLAYER_DATA_DIR).resolve(who.player.getStringUUID() + ".dat"));
+            Files.deleteIfExists(files.resolve(who.player.getStringUUID() + ".dat"));
+            NbtIo.writeCompressed(file, files.resolve(who.player.getStringUUID() + as));
         } catch (final IOException e) {
             throw new IllegalStateException(e);
         }

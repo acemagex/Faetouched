@@ -55,6 +55,10 @@ class TracedTest {
         assertEquals(told, there.traced(TOLERANCE));
         assertEquals(told, there.moved(new Vec3i(0, 5, 0)).traced(TOLERANCE), "nor does a piece put down elsewhere change it");
         assertEquals((double) covered.cardinality() / layout.total(), there.given(), 1e-9);
+
+        final TraceStep.State saved = TraceStep.State.CODEC.parse(JsonOps.INSTANCE, TraceStep.State.CODEC.encodeStart(JsonOps.INSTANCE, there).getOrThrow()).getOrThrow();
+        assertEquals(there.given(), saved.given(), 1e-9, "a restart keeps what it began with");
+        assertEquals(told, saved.traced(TOLERANCE));
     }
 
     @Test
