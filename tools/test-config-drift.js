@@ -7,6 +7,7 @@ const { tempDir } = require('./temp.js');
 const path = require('path');
 const zlib = require('zlib');
 const { spawnSync } = require('child_process');
+const { CLOSED } = require('./closed-jars');
 const { analyse, classStrings, diffKeys, mapFile, parseConfig, readModlist, report } = require('./config-drift');
 
 let passed = 0;
@@ -215,6 +216,18 @@ test('a whole run: baseline, rewrite by the mod, live drift, dead keys, library 
     assert.deepStrictEqual(result.untracked, ['minecraft/config/untracked.toml']);
     assert.deepStrictEqual(result.backups, ['minecraft/config/alpha-common-1.toml.bak']);
     assert.deepStrictEqual(result.jarsMissing, ['gone.jar']);
+
+    // The same mod on the list of closed jars: its code is not read, so none of its keys is called unknown.
+    CLOSED.push({ mod: 'alpha', why: 'a test' });
+    try {
+      fs.writeFileSync(path.join(repo, 'minecraft/mods/alpha.jar'), zip([['a/Config.class', classFile(['speed'])], ['META-INF/neoforge.mods.toml', '[[mods]]\nmodId = "alpha"\n']]));
+      const shut = analyse({ repo, live: repo });
+      assert.strictEqual(shut.files.find((e) => e.file.endsWith('alpha-common.toml')).jar, undefined);
+      assert.deepStrictEqual([shut.jarsRead, shut.jarsSearched], [result.jarsRead - 1, 0]);
+      assert.match(report(shut), /left closed, so their unknown keys are not told \(1\): `alpha\.jar` \(a test\)/);
+    } finally {
+      CLOSED.pop();
+    }
 
     const text = report(result);
     assert.match(text, /Mod `alpha`: 1\.0 to 2\.0\. Baseline: [0-9a-f]{7} \(\d{4}-\d\d-\d\d\), rewritten with the mod in [0-9a-f]{7}/);
