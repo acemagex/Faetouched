@@ -91,6 +91,7 @@ class WordsTest {
         assertEquals("the time of day is from 6:00 to 5:00", said(compare("23000", ">", time)));
         assertEquals("(the time of day, rounded) is from 6:00 to 0:00", said(compare("{'type':'round','step':1000,'value':" + time + "}", "<", "18000")));
         assertEquals("the time of day is at least 24000", said(compare(time, ">=", "24000")));
+        assertEquals("the time of day is below 5", said(compare(time, "<", "5")), "not from 6:00 to 6:00");
         final String moon = "{'type':'moon_phase'}";
         assertEquals("the moon is anywhere from new to waxing gibbous", said(compare(moon, ">=", "4")));
         assertEquals("the moon is anywhere from a waxing crescent to waxing gibbous", said(compare(moon, ">", "4")));

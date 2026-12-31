@@ -91,10 +91,14 @@ abstract class Bound<R> {
         return DataResult.success(null);
     }
 
-    /** As {@link #first}, but a rule its type refuses stays as a stand-in with no rule behind it, for its name alone. */
+    /** As {@link #first}, but a rule its type refuses stays as a stand-in with no rule behind it, for its name alone; the log keeps what was wrong. */
     final DataResult<Void> firstOrName() {
         final int g = reader.lookup().generation();
-        if (first().error().isPresent()) state = Resolved.none(g);
+        final DataResult<Void> r = first();
+        if (r.error().isPresent()) {
+            LOG.warn("Heddle: a {} rule cannot be read here, so its words are its type's name alone (a client may lack what its server has): {}: {}", kind.word, r.error().get().message(), source);
+            state = Resolved.none(g);
+        }
         return DataResult.success(null);
     }
 

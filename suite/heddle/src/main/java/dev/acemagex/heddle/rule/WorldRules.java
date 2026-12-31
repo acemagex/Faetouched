@@ -154,7 +154,8 @@ public final class WorldRules {
 
     /** The day runs from 6:00 round to 6:00, so "at least 19:00" would leave out the hours after midnight. */
     private static Component daySpan(final Component what, final Builtins.Op op, final double ticks) {
-        if (!(ticks > 0.0 && ticks < 24000.0)) return op.says(what, RuleWords.number(ticks));
+        // nearer to 6:00 than half a minute, both ends would read 6:00
+        if (!(ticks > 9.0 && ticks < 23991.0)) return op.says(what, RuleWords.number(ticks));
         final boolean after = op == Builtins.Op.GE || op == Builtins.Op.GT;
         return Builtins.say("heddle.quantity.time_of_day.says.span", "%s is from %s to %s", what, clock(after ? ticks : 0.0), clock(after ? 0.0 : ticks));
     }
