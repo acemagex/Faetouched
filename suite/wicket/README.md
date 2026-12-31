@@ -1,6 +1,6 @@
 # Wicket
 
-The game starts in a castle to walk in instead of the title menu, on a server of its own that starts and ends with the game. NeoForge 1.21.1 (`wicket`, package `dev.acemagex.wicket`, version `0.3.1`, MIT).
+The game starts in a castle to walk in instead of the title menu, on a server of its own that starts and ends with the game. NeoForge 1.21.1 (`wicket`, package `dev.acemagex.wicket`, version `0.3.2`, MIT).
 
 **Status:** being built, and off as shipped. The castle's server, the way in at the start of the game, one plain room, and its door to the player's worlds are here. See what is not tried yet: [the castle](docs/index.md#not-tried-yet), [the world beside it](docs/door.md#not-tried-yet), [the doorway](docs/doorway.md#not-tried-yet).
 
