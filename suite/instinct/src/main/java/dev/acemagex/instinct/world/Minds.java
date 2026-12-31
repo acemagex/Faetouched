@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
@@ -97,7 +98,10 @@ public final class Minds {
             e.setCanceled(true);
         });
         bus.addListener(EventPriority.LOWEST, false, EntityJoinLevelEvent.class, e -> {
-            if (e.getEntity() instanceof Mob mob && !e.getLevel().isClientSide()) join(mob);
+            if (!(e.getEntity() instanceof Mob mob) || e.getLevel().isClientSide()) return;
+            final Kept k = mob.hasData(kept) ? mob.getData(kept) : null;
+            if (k != null && k.life == null) k.carried = !e.loadedFromDisk() && k.mind != null;
+            join(mob);
         });
         bus.addListener(EntityLeaveLevelEvent.class, e -> {
             if (e.getEntity() instanceof Mob mob && !e.getLevel().isClientSide()) leave(mob);
@@ -254,6 +258,12 @@ public final class Minds {
             public String leader(final Entity creature) {
                 final Life life = of(creature);
                 return life == null || life.member == null ? null : life.member.leader();
+            }
+
+            @Override
+            public double crossing(final Entity e, final String way, final String number, final double otherwise) {
+                final Life life = of(e);
+                return life == null ? otherwise : life.grown.tree().body.moves.getOrDefault(way, Map.of()).getOrDefault(number, otherwise);
             }
 
             @Override

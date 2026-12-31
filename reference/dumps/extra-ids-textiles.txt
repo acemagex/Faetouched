@@ -49,3 +49,23 @@ minecraft:block.wood.fall
 create:splashing/wool
 # NeoForge's ingredient "this but not that" (base, subtracted): NeoForgeMod and DifferenceIngredient in neoforge-21.1.268-universal.jar
 neoforge:difference
+# Thistledown (startup_scripts/faetouched_textiles.js, faetouched_gases.js): the plant, its seeds, the gas, the cloth and its recipe
+faetouched:thistle
+faetouched:thistle_seeds
+faetouched:silver_thistle
+faetouched:withered_thistle
+faetouched:thistledown
+faetouched:flowing_thistledown
+faetouched:thistledown_cloud
+faetouched:thistledown_silk
+faetouched:thistledown_silk_on_the_loom
+faetouched:weave_thistledown_silk
+# Its loot table and loot modifier of the same name, by file name (data/faetouched/loot_table/, loot_modifiers/)
+faetouched:thistle_seeds_in_grass
+# NeoForge's loot modifier that adds a table, and its condition: NeoForgeMod and LootTableIdCondition in neoforge-21.1.268-universal.jar
+neoforge:add_table
+neoforge:loot_table_id
+# The game's own loot table of short grass: data/minecraft/loot_table/blocks/short_grass.json in the 1.21.1 jar
+minecraft:blocks/short_grass
+# The game's own tag of damage types: data/minecraft/tags/damage_type/is_fall.json in the 1.21.1 jar
+minecraft:is_fall

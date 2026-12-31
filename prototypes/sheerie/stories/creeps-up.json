@@ -1,0 +1,19 @@
+{
+  "tree": "../../../minecraft/kubejs/data/faetouched/instinct/sheerie.tree.json",
+  "says": "One who creeps up crouching may come right up to it: it hangs still, and drifts on when they leave. It waits for them while it leads, too. Once they stand up beside it, it winks out.",
+  "steps": [
+    { "at": 2, "facts": { "light": 4, "treasure": "chest", "bog": "mud" }, "expect": "drift" },
+    { "at": 30, "facts": { "creeper": "player" }, "expect": "still", "holds": { "glow": 7, "pace": "still" } },
+    { "at": 90, "expect": "still" },
+    { "at": 100, "facts": { "creeper": null }, "expect": "drift" },
+    { "at": 110, "facts": { "told_kind": true, "traveller": "player", "gap": 10 } },
+    { "at": 142, "expect": "beckon.kind" },
+    { "at": 172, "facts": { "left_to_go": 30, "going": "under_way", "speed": 0.2, "gap": 6 }, "expect": "lead.on" },
+    { "at": 190, "facts": { "gap": 4, "creeper": "player" }, "expect": "lead.wait.dim" },
+    { "at": 196, "facts": { "creeper": null }, "expect": "lead.on" },
+    { "at": 210, "facts": { "gap": 1.5, "creeper": "player" }, "expect": "lead.wait.dim" },
+    { "at": 216, "facts": { "creeper": null, "walker": "player" } },
+    { "at": 218, "expect": "wink", "holds": { "glow": 0 } }
+  ],
+  "end": 230
+}

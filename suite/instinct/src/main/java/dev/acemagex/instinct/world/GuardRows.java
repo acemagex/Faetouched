@@ -342,6 +342,11 @@ final class GuardRows {
     /** Blocks to a side of the squares that the test pig's file draws. */
     private static final int SQUARE = 64;
 
+    /** The game may have put a village about, which the test pig's file refuses: which plot a row gets changes with every row before it. */
+    private static void noVillage(final Rows.Plot plot) {
+        plot.chunks.forEach(c -> plot.level.getChunk(c.x, c.z).setAllReferences(Map.of()));
+    }
+
     /** Judges the land round the middle of the plot, with all that is against it. */
     private void asks(final Rows.Plot plot, final List<Judging> done) {
         done.clear();
@@ -356,6 +361,7 @@ final class GuardRows {
         final List<Judging> done = new ArrayList<>();
         final LevelChunk[] chunk = new LevelChunk[1];
         s.run(() -> {
+            noVillage(plot);
             for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(0, 0, -15), plot.origin.offset(39, 0, 24))) plot.level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
         }).after(21, () -> asks(plot, done)).when("its verdict", 400, () -> !done.isEmpty(), () -> {
             Rows.check(done.get(0).against.isEmpty(), () -> "flat land is refused: " + done.get(0).against + ", " + done.get(0).says);
@@ -392,6 +398,7 @@ final class GuardRows {
         final Map<ResourceLocation, String> were = new LinkedHashMap<>(minds.trees.files);
         final InstinctApi.KeepsAway before = Judging.keeps;
         s.run(() -> {
+            noVillage(plot);
             for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(0, 0, -15), plot.origin.offset(39, 0, 24))) plot.level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
             InstinctApi.keepsAway((level, type, at) -> asked.add(type + " at " + at.toShortString()));
         }).after(21, () -> asks(plot, done)).when("its verdict", 400, () -> !done.isEmpty(), () -> {

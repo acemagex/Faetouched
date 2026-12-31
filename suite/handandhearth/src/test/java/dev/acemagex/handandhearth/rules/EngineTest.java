@@ -9,6 +9,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.LongAdder;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
@@ -18,13 +20,14 @@ class EngineTest {
     private static final int DRAWN = 4000;
     private static final int TICKS = 1500;
 
-    // the slow twin takes 20 to 80 seconds, and on a busy machine of GitHub more than the two minutes every test has
+    // The slow twin takes 20 to 80 seconds on one core of GitHub's, once more than the two minutes every test has. No drawn
+    // station knows another, so they are shared out among the cores.
     @Timeout(value = 5, unit = TimeUnit.MINUTES)
     @Test
     void jumpingEqualsStepping() {
-        long turns = 0;
-        long looks = 0;
-        for (int seed = 0; seed < DRAWN; seed++) {
+        final LongAdder turns = new LongAdder();
+        final LongAdder looks = new LongAdder();
+        IntStream.range(0, DRAWN).parallel().forEach(seed -> {
             final Drawn d = new Drawn(seed);
             final Engine<String> engine = new Engine<>(d.station, d.processes);
             final SlowTwin twin = new SlowTwin(d.station, d.processes);
@@ -35,14 +38,14 @@ class EngineTest {
                 final Ran slow = twin.run(now, ticks, d.alone);
                 assertEquals(slow.state(), fast.state(), "seed " + seed + ", act " + act + ", " + ticks + " ticks");
                 assertEquals(slow.turns(), fast.turns(), "seed " + seed + ", act " + act + ", " + ticks + " ticks");
-                turns += fast.turns().size();
-                looks += fast.looks();
+                turns.add(fast.turns().size());
+                looks.add(fast.looks());
                 now = d.disturbed(engine, fast.state());
             }
-        }
+        });
         // else the drawn stations show nothing, or the engine does not jump
-        assertTrue(turns > DRAWN / 2, "only " + turns + " turns in all");
-        assertTrue(looks < DRAWN * (long) TICKS / 4, looks + " looks in all");
+        assertTrue(turns.sum() > DRAWN / 2, "only " + turns + " turns in all");
+        assertTrue(looks.sum() < DRAWN * (long) TICKS / 4, looks + " looks in all");
     }
 
     @Test
