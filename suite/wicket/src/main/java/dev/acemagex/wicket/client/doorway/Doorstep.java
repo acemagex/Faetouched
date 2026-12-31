@@ -30,6 +30,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -90,6 +91,7 @@ public final class Doorstep {
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, d::draw);
         NeoForge.EVENT_BUS.addListener(InputEvent.InteractionKeyMappingTriggered.class, d.orbs::click);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, CalculatePlayerTurnEvent.class, d.orbs::turn);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, MovementInputUpdateEvent.class, Crossing::walk);
         return d.sight != null;
     }
 
@@ -133,7 +135,8 @@ public final class Doorstep {
         // asked anew: the world may have been lost since the last tick
         final boolean within = door.within(mc.player.getEyePosition(part));
         if (!within) stepped = false;
-        if (sight != null && within && !stepped && opening.passable() && beyond.state().stage() == Beyond.Stage.READY) {
+        // with one of the game's screens open nobody walks: the step waits until it is closed
+        if (sight != null && within && !stepped && mc.screen == null && opening.passable() && beyond.state().stage() == Beyond.Stage.READY) {
             stepped = true;
             LOG.info("Wicket: the player steps through the door{}", view == null ? ", to the game's own way in" : "");
             beyond.cross((here, there) -> Crossing.take(door, portals, here, there));

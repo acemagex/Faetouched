@@ -12,9 +12,5 @@ versionRange="[0.2,)"
 ordering="AFTER"
 side="BOTH"
 
-# Wicket does not name the doorway's hooks itself yet
-[[mixins]]
-config="wicket.doorway.mixins.json"
-
 [[mixins]]
 config="doorlook.mixins.json"

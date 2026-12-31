@@ -3,9 +3,12 @@ package doorlook;
 import com.google.gson.Gson;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.acemagex.wicket.client.door.Beyond;
-import dev.acemagex.wicket.client.doorway.Doorstep;
+import dev.acemagex.wicket.door.Word;
+import dev.acemagex.wicket.doorway.Bloom;
 import dev.acemagex.wicket.doorway.Doorway;
-import dev.acemagex.wicket.doorway.Wall;
+import dev.acemagex.wicket.doorway.Feel;
+import dev.acemagex.wicket.doorway.Stand;
+import dev.acemagex.wicket.doorway.Wheel;
 import dev.acemagex.wicket.room.Numbers;
 import dev.acemagex.wicket.room.Room;
 import dev.acemagex.wicket.start.Castle;
@@ -13,6 +16,7 @@ import dev.acemagex.wicket.start.Folder;
 import dev.acemagex.wicket.start.Progress;
 import java.io.IOException;
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileVisitResult;
@@ -29,6 +33,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
+import java.util.function.IntConsumer;
+import java.util.function.LongSupplier;
+import java.util.function.Supplier;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
@@ -38,8 +45,10 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
+import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Difficulty;
@@ -65,28 +74,34 @@ public final class Scene {
     private static final Minecraft MC = Minecraft.getInstance();
     private static final Gson GSON = new Gson();
     private static final Path OUT = Path.of("doorlook");
+    private static final String DOOR = "dev.acemagex.wicket.client.door.";
     private static final String[] NAMES = {"Hill of Larks", "Rain on the Moor", "The Very Long Road Down to the Lighthouse by the Sea", "Oakhollow", "Nine Wells", "Second Page", "Brambles"};
     /** Which of the two plays: the door, or what lies behind an open screen while JourneyMap is there. */
     private static final boolean MENUS = "menus".equals(System.getenv("DOORLOOK_PART"));
+    /** One picture of a film to the next, in the game's own time. */
+    private static final long FRAME = 20_000_000;
+    private static final int LEFT = 0, RIGHT = 1;
+
+    /** Told by the mixins: Wicket's two orbs, and how often the menu's click was heard. */
+    public static Object orbs;
+    public static int clicks;
     public static boolean uncovered;
+
     private record Step(int section, String name, BooleanSupplier run) {}
 
     private final List<Step> steps = new ArrayList<>();
     private final Path castleDir = Folder.of(MC.gameDirectory.toPath().toAbsolutePath().normalize());
+    private final Beyond door = (Beyond) of("Choosing", "IT");
     private int section, at, waited;
     private Castle castle;
-    private StandIn other;
     private long lastFrame;
     private final List<Long> frames = new ArrayList<>();
     private int wanted;
+    private Film film;
 
     static void listen(IEventBus bus) {
         Scene s = new Scene();
-        if (DoorLook.STAND_IN) {
-            s.other = new StandIn();
-            boolean door = Doorstep.listen(bus, s.other);
-            fact("the doorway finds all it needs of the game and of Immersive Portals", door, door);
-        }
+        Util.timeSource = Scene::now;
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, s::tick);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RenderFrameEvent.Pre.class, e -> s.frame());
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ScreenEvent.Opening.class, e -> s.findCastle(e.getNewScreen()));
@@ -99,14 +114,24 @@ public final class Scene {
         if (MENUS) menus();
         else {
             shut();
+            hovered();
+            opened();
+            held();
+            flicked();
+            arrows();
+            clicked();
+            loaded();
+            seen();
+            changed();
+            minus();
+            closed();
+            theServers();
+            plus();
             words();
-            loading();
-            open();
-            closing();
-            pages();
-            servers();
             frames();
-            noWay();
+            through();
+            ontoAPillar();
+            toAServer();
         }
         section++;
         act("quit", () -> { line("end"); MC.stop(); });
@@ -133,7 +158,7 @@ public final class Scene {
                 "gamerule doMobSpawning false", "gamerule doWeatherCycle false", "weather clear", "time set 3000", "tp @s 0.5 150 0.5",
                 "execute positioned over motion_blocking_no_leaves run tp @s ~ ~1 ~ 37 0"}) command(c);
         ticks(100);
-        for (String c : new String[] {"fill ~-3 ~-1 ~-3 ~3 ~-1 ~3 polished_andesite", "fill ~-7 ~ ~-3 ~3 ~5 ~9 air", "fill ~-3 ~ ~-3 ~4 ~4 ~-2 magenta_concrete", "fill ~-5 ~-6 ~6 ~-5 ~4 ~6 gold_block", "kill @e[type=!player]"}) command(c);
+        for (String c : new String[] {"fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 polished_andesite", "fill ~-9 ~ ~-9 ~9 ~5 ~9 air", "fill ~-3 ~ ~-3 ~4 ~4 ~-2 magenta_concrete", "fill ~-5 ~-6 ~6 ~-5 ~4 ~6 gold_block", "kill @e[type=!player]"}) command(c);
         ticks(60);
         act("leave", () -> { MC.level.disconnect(); MC.disconnect(new TitleScreen()); });
         ticks(20);
@@ -148,7 +173,6 @@ public final class Scene {
             ServerList l = new ServerList(MC);
             l.load();
             l.add(new ServerData("Nobody home", "127.0.0.1:1", ServerData.Type.OTHER), false);
-            l.add(new ServerData("mist", "127.0.0.1:2", ServerData.Type.OTHER), false);
             l.save();
         });
     }
@@ -166,11 +190,15 @@ public final class Scene {
         });
         until("in the castle", 300, this::inside);
         ticks(60);
-        act("no yes", () -> fact("no yes was given to Minecraft's terms by anything in this run", !Files.exists(castleDir.resolve("eula.txt")), ""));
-        if (DoorLook.STAND_IN) act("two sessions", () -> fact("the game can hold a second session", other.twoSessions(), ""));
+        act("no yes", () -> {
+            fact("no yes was given to Minecraft's terms by anything in this run", !Files.exists(castleDir.resolve("eula.txt")), "");
+            fact("there is a way through the door", door.noWay() == null, door.noWay());
+            // how much is free is the other trial's matter
+            put("Choosing", "freeMb", (LongSupplier) () -> 20000);
+        });
     }
 
-    // ---------------------------------------------------------------- the sections
+    // ---------------------------------------------------------------- behind an open screen
 
     private void menus() {
         section++;
@@ -207,206 +235,563 @@ public final class Scene {
         ticks(3);
     }
 
+    // ---------------------------------------------------------------- the orbs and the wheel
+
     private void shut() {
         section++;
-        shot("1-shut");
+        shot("01-room");
         spot(0.5, -0.6, 180, 0);
         ticks(20);
-        act("stand in the dark door", () -> fact("shut: standing in it leads nowhere", inside() && other.crossings == 0, other.crossings));
-        shot("1-in-the-dark");
+        act("stand in the dark door", () -> fact("shut: standing in it leads nowhere", inside() && chosen() == null, door.state()));
+        shot("01-in-the-dark");
         spot(0.5, 4.5, 180, 0);
     }
 
-    private void words() {
+    private void hovered() {
         section++;
-        look("a world", () -> Wall.WORLDS.picture(0));
-        shot("2-words-first");
-        look("the longest name", () -> Wall.WORLDS.picture(2));
-        shot("2-words-longest");
-        look("the empty frame", () -> Wall.WORLDS.picture(Wall.WORLDS.empty()));
-        shot("2-words-empty");
-        spot(-3, 1.6, 180, 0);
-        look("a world from near by", () -> Wall.WORLDS.picture(1));
-        shot("2-words-near");
+        look("the left orb", () -> stand(worlds()).middle());
+        ticks(10);
+        act("hovered", () -> fact("the orb that is looked at turns green and grows, the other doesn't", hover(worlds()) > 0.95 && hover(servers()) < 0.05, hover(worlds()) + ", " + hover(servers())));
+        shot("02-left-orb");
+        look("the right orb", () -> stand(servers()).middle());
+        ticks(10);
+        act("hovered", () -> fact("and the other way round", hover(servers()) > 0.95 && hover(worlds()) < 0.05, hover(worlds()) + ", " + hover(servers())));
+        shot("02-right-orb");
+        click(LEFT);
+        ticks(5);
+        act("struck", () -> fact("a left click on an orb opens nothing", !open(worlds()) && !open(servers()), orbs));
+        spot(-1.2, 2.4, 150, 0);
+        look("the left orb", () -> stand(worlds()).middle());
+        ticks(10);
+        shot("02-near");
         spot(0.5, 4.5, 180, 0);
     }
 
-    private void loading() {
+    private void opened() {
         section++;
-        // within reach of the wall: only there does the game say "click" again and again while a button is down
-        spot(-1.5, 2.6, 180, 0);
-        look("the first world", () -> Wall.WORLDS.picture(0));
+        look("the left orb", () -> stand(worlds()).middle());
         takeTheMouse();
-        act("press", () -> press(true));
-        ticks(20);
-        act("let go", () -> { press(false); fact("a click on the first picture chooses that world, and a held button chooses once", new Beyond.Save("w0").equals(chosen()), chosen()); });
+        film("03-opens", 36, 3, n -> { if (n == 1) press(RIGHT, true); if (n == 8) press(RIGHT, false); });
+        act("opened", () -> fact("a right click on the orb opens its wheel, with every world on it", open(worlds()) && bloom(worlds()).wheel() == 1 && wheel(worlds()).things() == NAMES.length + 1 && wheel(worlds()).settled(), orbs));
+        shot("03-wheel");
+        spot(-1.2, 2.6, 150, 0);
+        shot("03-wheel-near");
         spot(0.5, 4.5, 180, 0);
+    }
+
+    private void held() {
+        section++;
+        double[] was = new double[3];
+        Runnable remember = () -> { was[0] = wheel(worlds()).at(); was[1] = MC.player.getYRot(); was[2] = MC.player.getXRot(); };
+        ready(this::worlds, null);
+        look("the centre", () -> tile(worlds(), 0));
+        takeTheMouse();
+        act("take hold", () -> { remember.run(); press(RIGHT, true); });
+        ticks(3);
+        film("04-held", 30, 5, n -> move(0, -6));
+        act("held", () -> {
+            Wheel w = wheel(worlds());
+            fact("held with the right button, the wheel follows the hand: up brings the ones from below", w.held() && w.at() - was[0] > 2, w.at() - was[0]);
+            fact("the view stands still meanwhile", MC.player.getYRot() == was[1] && MC.player.getXRot() == was[2], MC.player.getYRot() - was[1] + ", " + (MC.player.getXRot() - was[2]));
+        });
+        ticks(5);
+        act("let go", () -> { press(RIGHT, false); was[0] = wheel(worlds()).at(); });
+        stands(this::worlds);
+        act("settled", () -> fact("let go at rest it settles on the nearest world, dead in the centre", wheel(worlds()).at() == Math.rint(was[0]), was[0] + " to " + wheel(worlds()).at()));
+        act("control", () -> { remember.run(); move(0, -40); });
+        ticks(3);
+        act("control", () -> fact("control: without the button the same hand turns the view and not the wheel", MC.player.getXRot() < was[2] - 1 && wheel(worlds()).at() == was[0], MC.player.getXRot() - was[2]));
+    }
+
+    private void flicked() {
+        section++;
+        double[] was = new double[3];
+        ready(this::worlds, null);
+        for (int way : new int[] {-1, 1}) {
+            look("the centre", () -> tile(worlds(), 0));
+            takeTheMouse();
+            act("take hold", () -> { clicks = 0; was[0] = wheel(worlds()).at(); press(RIGHT, true); });
+            ticks(3);
+            film("05-flick-" + (way < 0 ? "up" : "down"), 60, 5, n -> {
+                if (n < 6) move(0, way * 25);
+                if (n == 6) press(RIGHT, false);
+                if (n == 9) was[1] = wheel(worlds()).speed();
+            });
+            stands(this::worlds);
+            act("flown", () -> {
+                double to = wheel(worlds()).at(), went = to - was[0];
+                fact("flicked " + (way < 0 ? "up" : "down") + ", it flies on and settles dead in the centre", -way * was[1] > 10 && -way * went > 8 && to == Math.rint(to), "with " + was[1] + " worlds a second over " + went);
+                fact("each world that came into the centre was heard once", clicks == Math.abs(went), clicks + " clicks");
+            });
+        }
+        shot("05-after");
+    }
+
+    private void arrows() {
+        section++;
+        double[] was = new double[1];
+        ready(this::worlds, null);
+        for (int up : new int[] {1, -1}) for (int button : new int[] {LEFT, RIGHT}) {
+            String what = (button == LEFT ? "a left" : "a right") + " click on the " + (up > 0 ? "upper" : "lower") + " arrow";
+            look("the arrow", () -> stand(worlds()).point(0, up * Feel.ARROW_UP, Feel.ARROW_OUT));
+            ticks(6);
+            if (button == LEFT) shot("06-arrow-" + (up > 0 ? "up" : "down"));
+            act("remember", () -> was[0] = wheel(worlds()).at());
+            click(button);
+            stands(this::worlds);
+            act("turned", () -> fact(what + " turns it by one", wheel(worlds()).at() == was[0] - up, wheel(worlds()).at() - was[0]));
+        }
+        // within reach of the wall: only there does the game say "click" again and again while the left button is down
+        spot(-1.2, 2.4, 150, 0);
+        look("the arrow", () -> stand(worlds()).point(0, -Feel.ARROW_UP, Feel.ARROW_OUT));
+        takeTheMouse();
+        act("press", () -> { was[0] = wheel(worlds()).at(); press(LEFT, true); });
+        ticks(25);
+        act("let go", () -> press(LEFT, false));
+        stands(this::worlds);
+        act("once", () -> fact("a button that is held down counts once", wheel(worlds()).at() == was[0] + 1, wheel(worlds()).at() - was[0]));
+        spot(0.5, 4.5, 180, 0);
+    }
+
+    private void clicked() {
+        section++;
+        double[] was = new double[1];
+        ready(this::worlds, null);
+        for (int by : new int[] {1, -2}) {
+            look("a world beside the centre", () -> tile(worlds(), by));
+            act("remember", () -> was[0] = wheel(worlds()).at());
+            click(LEFT);
+            stands(this::worlds);
+            act("turned", () -> fact("a left click on the world " + by + " from the centre brings it there and opens nothing", wheel(worlds()).at() == was[0] + by && chosen() == null, wheel(worlds()).at() - was[0] + ", " + chosen()));
+        }
+        look("the centre", () -> tile(worlds(), 0));
+        click(RIGHT);
+        act("not chosen", () -> fact("a right click on the centre opens nothing", chosen() == null, chosen()));
+    }
+
+    private void loaded() {
+        section++;
+        ready(this::worlds, "Hill of Larks");
+        look("the centre", () -> tile(worlds(), 0));
+        click(LEFT);
+        act("chosen", () -> fact("a left click on the world in the centre loads it, and the wheel stays", new Beyond.Save("w0").equals(chosen()) && open(worlds()), chosen()));
+        shot("07-loading-wheel");
+        // the light that rises and the words over the door
         act("look at the door", () -> aim(Doorway.CASTLE.point(0, 2, 0)));
         int[] n = {0};
         add("until ready", () -> {
-            if (waited % 12 == 0 && n[0] < 14) picture(String.format(Locale.ROOT, "3-loading-%02d", n[0]++));
-            if (stage() == Beyond.Stage.FAILED) throw new IllegalStateException("failed: " + other.state());
-            if (waited > 90 * 20) throw new IllegalStateException("not ready after 90 s: " + other.state());
-            return stage() == Beyond.Stage.READY;
+            if (waited % 12 == 0 && n[0] < 12) picture(String.format(Locale.ROOT, "07-loading-%02d", n[0]++));
+            return isReady();
         });
-        for (int i = 0; i < 6; i++) { shot("4-opens-" + i); ticks(6); }
+        for (int i = 0; i < 6; i++) { shot("08-opens-" + i); ticks(6); }
         ticks(30);
+        look("the centre", () -> tile(worlds(), 0));
+        shot("08-ready-wheel");
     }
 
-    private void open() {
+    private void seen() {
         section++;
         act("the wall is there", () -> {
-            Beyond.View v = other.view();
+            Beyond.View v = door.view();
             BlockPos p = v.player().blockPosition();
             int walls = 0;
             for (BlockPos b : BlockPos.betweenClosed(p.offset(-4, 0, -4), p.offset(5, 5, 0))) if (v.level().getBlockState(b).is(Blocks.MAGENTA_CONCRETE)) walls++;
             fact("a magenta wall stands between the eye and the door over there", walls > 50, walls + " blocks");
         });
-        view("5-far", 0.5, 4.5, 180, 0);
-        view("5-farther", 0.5, 8.5, 180, 0);
-        view("5-from-the-right", 3.1, 3, 135, 0);
-        view("5-from-the-left", -2.1, 3, 225, 0);
-        view("5-near", 0.5, 1.2, 180, 0);
-        view("5-slanting", 0.9, 0.7, 205, -20);
-        view("5-along-the-wall", 3.6, 0.6, 100, 0);
+        view("09-far", 0.5, 4.5, 180, 0);
+        view("09-farther", 0.5, 8.5, 180, 0);
+        view("09-from-the-right", 3.1, 3, 135, 0);
+        view("09-from-the-left", -2.1, 3, 225, 0);
+        view("09-near", 0.5, 1.2, 180, 0);
+        view("09-slanting", 0.9, 0.7, 205, -20);
+        view("09-along-the-wall", 3.6, 0.6, 100, 0);
         spot(0.5, 4.5, 180, 0);
-        act("not crossed yet", () -> fact("open: looking at it leads nowhere", other.crossings == 0, other.crossings));
-        spot(0.5, -0.6, 180, 0);
-        ticks(10);
-        act("step in", () -> fact("open: standing in it asks for the crossing, once", other.crossings == 1, other.crossings));
-        shot("5-in-the-door");
-        spot(0.5, 4.5, 180, 0);
+        act("not crossed", () -> fact("open: looking at it leads nowhere", inside() && isReady(), door.state()));
     }
 
-    private void closing() {
+    /** Another world is chosen while one is open behind the door. */
+    private void changed() {
         section++;
-        look("the chosen world", () -> Wall.WORLDS.picture(0));
-        shot("6-chosen");
-        click();
-        act("given up", () -> fact("a click on the chosen picture gives it up", chosen() == null, chosen()));
-        for (int i = 0; i < 3; i++) { shot("6-closes-" + i); ticks(6); }
-        until("closed", 60, () -> other.closed());
+        ready(this::worlds, "Rain on the Moor");
+        look("the centre", () -> tile(worlds(), 0));
+        click(LEFT);
+        act("chosen", () -> fact("another one that is chosen takes the first one's place at once", new Beyond.Save("w1").equals(chosen()) && door.state().stage() == Beyond.Stage.LOADING, door.state()));
+        for (int i = 0; i < 4; i++) { shot("10-changes-" + i); ticks(6); }
+        add("until ready", this::isReady);
+        ticks(60);
+        shot("10-the-other");
+    }
+
+    private void minus() {
+        section++;
+        ready(this::worlds, "Rain on the Moor");
+        look("minus", () -> sign(worlds(), -1));
+        ticks(6);
+        shot("11-minus");
+        click(LEFT);
+        ticks(2);
+        act("refused", () -> fact("minus says no to the world that is open behind the door", MC.screen == null && Files.exists(Path.of("saves/w1/level.dat")), MC.screen));
+        shot("11-in-use");
+        ready(this::worlds, "Nine Wells");
+        for (boolean yes : new boolean[] {false, true}) {
+            look("minus", () -> sign(worlds(), -1));
+            click(LEFT);
+            until("the question", 5, () -> is("ConfirmScreen"));
+            ticks(3);
+            if (!yes) act("asked", () -> fact("minus asks first, with the name of the world in the centre", ((Component) get(MC.screen, "message")).getString().contains("Nine Wells"), ((Component) get(MC.screen, "message")).getString()));
+            shot("11-question");
+            act(yes ? "yes" : "no", () -> button(yes ? "selectWorld.deleteButton" : "gui.cancel").onPress());
+            until("back in the room", 20, this::inside);
+            ticks(30);
+            act("answered", () -> {
+                boolean there = Files.exists(Path.of("saves/w4"));
+                fact(yes ? "with yes that world is gone and every other one is there" : "with no it stays", there != yes && wheel(worlds()).things() == NAMES.length + (yes ? 0 : 1) && Files.exists(Path.of("saves/w3/level.dat")) && Files.exists(Path.of("saves/w5/level.dat")), wheel(worlds()).things() + " on the wheel");
+                fact("the wheel is still open after that", open(worlds()), orbs);
+            });
+        }
+        shot("11-after");
+    }
+
+    private void closed() {
+        section++;
+        ready(this::worlds, null);
+        look("words above the wheel", () -> stand(worlds()).point(0.2, Feel.WORDS_UP + 0.1, Feel.ARROW_OUT));
+        click(LEFT);
+        ticks(12);
+        act("open", () -> fact("a punch within the menu, beside its parts, closes nothing", open(worlds()), orbs));
+        act("look beside it", () -> aim(Doorway.CASTLE.point(0, 2, 0)));
+        ticks(3);
+        takeTheMouse();
+        film("12-closes", 36, 3, n -> { if (n == 1) press(LEFT, true); if (n == 8) press(LEFT, false); });
+        act("shut", () -> fact("a punch outside the menu closes it, and the door stays open", !open(worlds()) && bloom(worlds()).orb() == 1 && isReady(), orbs));
+        ready(this::worlds, null);
+        look("the other orb", () -> stand(servers()).middle());
+        takeTheMouse();
+        film("12-other", 36, 3, n -> { if (n == 1) press(RIGHT, true); if (n == 8) press(RIGHT, false); });
+        act("changed", () -> fact("opening the other orb closes the first wheel", open(servers()) && !open(worlds()) && bloom(worlds()).orb() == 1, orbs));
+        act("give the world up", door::cancel);
+        until("closed", 60, () -> of("Sessions", "back") == null);
         ticks(20);
-        // the pictures are read anew behind the game's screens; the world that was just open must still hang there
-        act("menu", () -> key(256));
-        ticks(10);
-        act("and back", () -> { if (MC.screen != null) MC.screen.onClose(); });
-        ticks(40);
-        act("look about", () -> aim(Doorway.CASTLE.point(0, 2, 0)));
-        ticks(3);
-        shot("6-shut-again");
+        shot("12-shut-again");
     }
 
-    private void pages() {
+    private void theServers() {
         section++;
-        look("the arrow", () -> Wall.WORLDS.arrow(true));
-        shot("7-arrow");
-        click();
-        ticks(5);
-        shot("7-second-page");
-        look("the first there", () -> Wall.WORLDS.picture(0));
-        click();
-        act("chosen", () -> fact("the arrow leads to the second page: its first picture is the sixth world", new Beyond.Save("w5").equals(chosen()), chosen()));
-        ticks(10);
-        click();
-        act("given up at once", () -> fact("a world is given up while its server starts", chosen() == null, chosen()));
-        until("closed", 90, () -> other.closed());
-        act("wheel back", () -> wheel(1));
-        ticks(3);
-        click();
-        act("chosen", () -> fact("the wheel leads back to the first page", new Beyond.Save("w0").equals(chosen()), chosen()));
-        ticks(5);
-        click();
-        until("closed", 90, () -> other.closed());
-        look("the empty frame", () -> Wall.WORLDS.picture(Wall.WORLDS.empty()));
-        click();
-        until("the game's screen for a new world", 60, () -> is("CreateWorldScreen"));
-        ticks(10);
-        shot("7-new-world");
-        act("leave it", () -> MC.screen.onClose());
-        ticks(10);
-        act("back", () -> fact("the empty frame opens the game's screen for a new world, and leaving it leads back into the room", inside(), MC.screen));
-    }
-
-    private void servers() {
-        section++;
-        look("the empty frame", () -> Wall.SERVERS.picture(Wall.SERVERS.empty()));
-        click();
-        ticks(5);
+        ready(this::servers, null);
+        look("plus", () -> sign(servers(), 1));
+        ticks(6);
+        shot("13-plus");
+        click(LEFT);
+        until("the game's screen for a new server", 5, () -> is("EditServerScreen"));
         act("a new server", () -> {
-            if (!is("EditServerScreen")) throw new IllegalStateException("not the game's screen for a new server: " + MC.screen);
             try {
-                int port = Room.ready(castleDir).orElseThrow();
-                ((EditBox) get("nameEdit")).setValue("The castle itself");
-                ((EditBox) get("ipEdit")).setValue("127.0.0.1:" + port);
-            } catch (IOException | ReflectiveOperationException x) { throw new IllegalStateException(x); }
+                ((EditBox) get(MC.screen, "nameEdit")).setValue("The castle itself");
+                ((EditBox) get(MC.screen, "ipEdit")).setValue("127.0.0.1:" + Room.ready(castleDir).orElseThrow());
+            } catch (IOException x) { throw new IllegalStateException(x); }
         });
         ticks(3);
-        shot("8-new-server");
+        shot("13-new-server");
         act("done", () -> button("addServer.add").onPress());
         ticks(10);
         act("written down", () -> {
             ServerList l = new ServerList(MC);
             l.load();
-            fact("the empty frame for servers: the game's screen writes the new one down, and leads back into the room", inside() && l.size() == 3 && l.get(2).name.equals("The castle itself"), l.size() + ", " + MC.screen);
+            fact("plus for servers: the game's screen writes the new one down, and it is on the wheel", inside() && l.size() == 2 && l.get(1).name.equals("The castle itself") && wheel(servers()).things() == 2, l.size() + ", " + MC.screen);
         });
-        look("the new one", () -> Wall.SERVERS.picture(2));
+        ready(this::servers, "The castle itself");
+        look("the centre", () -> tile(servers(), 0));
         ticks(80);
-        shot("8-words-answers");
-        look("nobody home", () -> Wall.SERVERS.picture(0));
+        shot("13-answers");
+        ready(this::servers, "Nobody home");
         ticks(20);
-        shot("8-words-unreachable");
-        click();
-        act("chosen", () -> fact("a click chooses a server", chosen() instanceof Beyond.Server s && s.data().name.equals("Nobody home"), chosen()));
-        until("it failed", 10, () -> stage() == Beyond.Stage.FAILED);
-        ticks(10);
-        shot("8-failed");
-        act("look at the door", () -> aim(Doorway.CASTLE.point(0, 2, 0)));
-        ticks(3);
-        shot("8-failed-door");
-        look("mist", () -> Wall.SERVERS.picture(1));
-        click();
-        until("ready", 10, () -> stage() == Beyond.Stage.READY);
+        shot("13-unreachable");
+        look("the centre", () -> tile(servers(), 0));
+        click(LEFT);
+        ticks(20);
+        act("chosen", () -> fact("a click on a server opens the door to it at once", isReady() && chosen() instanceof Beyond.Server s && s.data().name.equals("Nobody home") && door.view() == null, door.state()));
         act("look at the door", () -> aim(Doorway.CASTLE.point(0, 2, 0)));
         ticks(50);
-        shot("8-mist");
-        act("give it up", () -> other.cancel());
+        shot("13-door-to-a-server");
+        act("give it up", door::cancel);
         ticks(20);
+        look("minus", () -> sign(servers(), -1));
+        click(LEFT);
+        until("the question", 5, () -> is("ConfirmScreen"));
+        ticks(3);
+        shot("13-question");
+        act("yes", () -> button("selectServer.deleteButton").onPress());
+        ticks(10);
+        act("gone", () -> {
+            ServerList l = new ServerList(MC);
+            l.load();
+            fact("minus takes the server in the centre off the game's list", inside() && l.size() == 1 && l.get(0).name.equals("The castle itself") && wheel(servers()).things() == 1, l.size() + ", " + MC.screen);
+        });
+        shot("13-one-server");
+    }
+
+    private void plus() {
+        section++;
+        ready(this::worlds, null);
+        look("plus", () -> sign(worlds(), 1));
+        ticks(6);
+        shot("14-plus");
+        click(LEFT);
+        until("the game's screen for a new world", 60, () -> is("CreateWorldScreen"));
+        ticks(10);
+        shot("14-new-world");
+        act("leave it", () -> MC.screen.onClose());
+        ticks(10);
+        act("back", () -> fact("plus opens the game's screen for a new world, and leaving it leads back into the room", inside(), MC.screen));
+    }
+
+    /** What the door says when it doesn't open. Both are put there by hand: how they come about is the other trial's matter. */
+    private void words() {
+        section++;
+        act("look at the door", () -> aim(Doorway.CASTLE.point(0, 2.6, 0)));
+        act("it was lost", () -> put(door, "state", new Beyond.State(Beyond.Stage.FAILED, new Beyond.Save("w2"), 0.4, Component.translatable(Word.LOST.key()))));
+        ticks(20);
+        shot("15-lost");
+        act("give it up", door::cancel);
+        act("no way", () -> put("Beside", "open", false));
+        ticks(10);
+        shot("15-no-way");
+        act("a way", () -> put("Beside", "open", true));
     }
 
     /** What the door costs: the time from one picture to the next, with nothing beside the castle, with a world in view and with one behind the back. */
     private void frames() {
         section++;
+        ready(this::worlds, null);
         act("look at the door", () -> aim(Doorway.CASTLE.point(0, 2, 0)));
         ticks(40);
+        time("the castle with a wheel open", 400);
+        act("shut the wheel", () -> call(worlds(), "close"));
+        ticks(20);
         time("the castle alone", 400);
-        act("choose", () -> other.choose(new Beyond.Save("w1")));
-        until("ready", 90, () -> stage() == Beyond.Stage.READY);
+        act("choose", () -> door.choose(new Beyond.Save("w5")));
+        add("until ready", this::isReady);
         ticks(100);
         time("a world in view", 400);
         spot(0.5, 4.5, 0, 0);
         ticks(20);
         time("a world behind the back", 400);
         spot(0.5, 4.5, 180, 0);
-        act("give it up", () -> other.cancel());
-        until("closed", 60, () -> other.closed());
-        ticks(60);
-        time("the castle alone, afterwards", 400);
     }
 
-    private void noWay() {
+    /** Through the door on foot, filmed. */
+    private void through() {
         section++;
-        act("no way", () -> other.noWay = Component.literal("The door stays shut today: too little memory is free"));
-        look("a world", () -> Wall.WORLDS.picture(0));
-        shot("9-no-way");
+        act("choose", () -> { if (!new Beyond.Save("w5").equals(chosen())) door.choose(new Beyond.Save("w5")); });
+        add("until ready", this::isReady);
+        ticks(60);
+        ClientLevel[] beyond = {null};
+        Vec3[] to = {null, null};
+        float[] yaw = {0, 0};
+        int[] when = {0};
+        act("remember", () -> { Beyond.View v = door.view(); beyond[0] = v.level(); to[0] = v.player().position(); yaw[0] = v.player().getYRot(); });
+        takeTheMouse();
+        film("16-walks", 120, 3, n -> {
+            if (n == 1) MC.options.keyUp.setDown(true);
+            if (when[0] == 0 && !door.inCastle()) {
+                when[0] = n;
+                to[1] = MC.player.position();
+                yaw[1] = MC.player.getYRot();
+            }
+            if (when[0] != 0 && n == when[0] + 12) MC.options.keyUp.setDown(false);
+        });
+        act("on the other side", () -> {
+            MC.options.keyUp.setDown(false);
+            fact("walking through the door leads into the world that was seen in it", when[0] > 0 && MC.level == beyond[0] && !door.inCastle() && MC.getSingleplayerServer() != null, when[0] + ", " + MC.screen);
+            fact("on a plain one walks on without a stop", to[1] != null && MC.player.position().distanceTo(to[1]) > 0.5, to[1] + " to " + MC.player.position());
+            fact("one comes out where one was last, looking the way one looked then", to[1] != null && to[1].distanceTo(to[0]) < 1.2 && Math.abs(net.minecraft.util.Mth.wrapDegrees(yaw[1] - yaw[0])) < 0.5, to[0] + ", " + yaw[0] + " to " + to[1] + ", " + yaw[1]);
+        });
+        ticks(40);
+        act("still there", () -> fact("and stays there", MC.player != null && to[0] != null && MC.player.position().distanceTo(to[0]) < 4 && MC.level == beyond[0], MC.player == null ? null : MC.player.position()));
+        shot("16-there");
+    }
+
+    private void again() {
+        act("back to the castle", () -> {
+            if (door.inCastle()) return;
+            castle.begin(new Lent(castleDir));
+            MC.level.disconnect();
+            MC.disconnect();
+            MC.setScreen(new TitleScreen());
+        });
+        until("in the castle", 120, this::inside);
+        ticks(60);
+        spot(0.5, 4.5, 180, 0);
+    }
+
+    /** A world whose player was last on a pillar: the key that brought them through the door must not take them over its edge. */
+    private void ontoAPillar() {
+        section++;
+        again();
+        shot("17-castle-again");
+        act("choose", () -> door.choose(new Beyond.Save("w6")));
+        add("until ready", this::isReady);
+        ticks(40);
+        Vec3[] was = {null};
+        act("dig", () -> {
+            was[0] = door.view().player().position();
+            IntegratedServer s = (IntegratedServer) get(of("Sessions", "back"), "server");
+            s.execute(() -> {
+                var p = s.getPlayerList().getPlayers().get(0);
+                for (String c : new String[] {"fill ~-7 ~-7 ~-7 ~7 ~-1 ~7 air", "setblock ~ ~-1 ~ gold_block"}) s.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4), c);
+            });
+        });
+        until("the pillar is there", 20, () -> {
+            BlockPos p = door.view().player().blockPosition().below();
+            return door.view().level().getBlockState(p).is(Blocks.GOLD_BLOCK) && door.view().level().getBlockState(p.west()).isAir();
+        });
+        ticks(20);
+        shot("17-pillar");
+        takeTheMouse();
+        act("walk", () -> MC.options.keyUp.setDown(true));
+        until("through the door", 20, () -> !door.inCastle());
+        shot("17-on-it");
+        ticks(60);
+        act("still on it", () -> fact("on a pillar one stands exactly where one was, though the key is still held", MC.player.position().distanceTo(was[0]) < 0.01, was[0] + " and " + MC.player.position()));
+        act("let go", () -> MC.options.keyUp.setDown(false));
+        ticks(3);
+        act("press it again", () -> MC.options.keyUp.setDown(true));
+        ticks(12);
+        act("moved", () -> { MC.options.keyUp.setDown(false); fact("control: let go and pressed again, the key counts", MC.player.position().distanceTo(was[0]) > 0.3, MC.player.position()); });
+    }
+
+    /** Through the door to a server: the castle's own, under its address. First with the menu open, where nobody walks. */
+    private void toAServer() {
+        section++;
+        again();
+        ready(this::servers, "The castle itself");
+        look("the centre", () -> tile(servers(), 0));
+        click(LEFT);
+        add("until ready", this::isReady);
+        act("look at the door", () -> aim(Doorway.CASTLE.point(0, 1.6, 0)));
+        ticks(60);
+        act("the castle's menu", () -> key(256));
+        until("it is open", 5, () -> is("CastleMenu"));
+        spot(0.5, -0.6, 180, 0);
+        ticks(20);
+        act("in the door with the menu open", () -> fact("with a screen open nobody goes through the door", door.inCastle() && isReady(), MC.screen));
+        spot(0.5, 2.5, 180, 0);
+        act("close it", () -> MC.screen.onClose());
+        ticks(10);
+        act("walk", () -> MC.options.keyUp.setDown(true));
+        until("through the door", 20, () -> !door.inCastle());
+        act("stand", () -> MC.options.keyUp.setDown(false));
+        shot("18-on-the-way");
+        until("on the server", 60, () -> MC.level != null && MC.player != null && MC.getCurrentServer() != null && MC.screen == null);
+        ticks(20);
+        act("there", () -> fact("walking through a server's door joins that server", MC.getCurrentServer() != null && MC.getCurrentServer().name.equals("The castle itself") && !door.inCastle(), MC.getCurrentServer() == null ? MC.screen : MC.getCurrentServer().name));
+        shot("18-there");
+    }
+
+    // ---------------------------------------------------------------- Wicket's own things
+
+    private Object worlds() { return get(orbs, "worlds"); }
+    private Object servers() { return get(orbs, "servers"); }
+    private static Wheel wheel(Object menu) { return (Wheel) get(menu, "wheel"); }
+    private static Bloom bloom(Object menu) { return (Bloom) get(menu, "bloom"); }
+    private static Stand stand(Object menu) { return (Stand) get(menu, "stand"); }
+    private static boolean open(Object menu) { return bloom(menu).isOpen(); }
+    private static double hover(Object orb) { return ((Bloom.Hover) ((Map<?, ?>) get(orb, "hovers")).get(Stand.Kind.ORB)).now(); }
+
+    /** The middle of the thumbnail so many places from the centre, where it is now. */
+    private static Vec3 tile(Object menu, int from) {
+        Wheel w = wheel(menu);
+        double a = Stand.angle(w, w.place() + from);
+        return stand(menu).point(0, Stand.up(a), Stand.out(a));
+    }
+    /** Plus is the upper one, minus the lower. */
+    private static Vec3 sign(Object menu, int up) { Stand s = stand(menu); return s.point(s.away() * Feel.BUTTON_ASIDE, up * Feel.BUTTON_UP, Feel.BUTTON_OUT); }
+
+    /** For what is tried after it, by hand: this wheel is open and stands still, with one of its things in the centre. */
+    private void ready(Supplier<Object> menu, String name) {
+        act("a wheel, open", () -> {
+            Object m = menu.get(), other = m == worlds() ? servers() : worlds();
+            if (open(m)) return;
+            call(other, "close");
+            call(m, "open");
+        });
+        ticks(15);
+        if (name != null) act("turn to " + name, () -> {
+            List<?> l = (List<?>) get(menu.get(), "things");
+            Wheel w = wheel(menu.get());
+            for (int i = 0; i < l.size(); i++) {
+                if (!name.equals(((Component) call(l.get(i), "name")).getString())) continue;
+                w.turnTo(i + (long) w.places() * Math.round((w.at() - i) / w.places()));
+                return;
+            }
+            throw new IllegalStateException("nothing on the wheel is called " + name);
+        });
+        stands(menu);
+    }
+    private void stands(Supplier<Object> menu) { until("the wheel stands", 12, () -> wheel(menu.get()).settled() && wheel(menu.get()).speed() == 0); }
+
+    private boolean isReady() {
+        if (door.state().stage() == Beyond.Stage.FAILED || door.state().stage() == Beyond.Stage.NOTHING) throw new IllegalStateException("no way: " + door.state());
+        if (waited > 90 * 20) throw new IllegalStateException("not ready after 90 s: " + door.state());
+        return door.state().stage() == Beyond.Stage.READY;
+    }
+    private boolean inside() { return door.inCastle() && MC.player != null && MC.screen == null; }
+    private Beyond.Choice chosen() { return door.state().choice(); }
+    private static boolean is(String name) { return MC.screen != null && MC.screen.getClass().getSimpleName().equals(name); }
+
+    /** Wicket keeps its castle to itself: what its page with the terms calls leads to it. */
+    private void findCastle(Object screen) {
+        if (castle != null || screen == null || !screen.getClass().getSimpleName().equals("TermsScreen")) return;
+        try {
+            Object call = get(screen, "yes");
+            for (Field f : call.getClass().getDeclaredFields()) {
+                f.setAccessible(true);
+                Object o = f.get(call);
+                if (o == null || !o.getClass().getSimpleName().equals("WicketClient")) continue;
+                castle = (Castle) get(o, "castle");
+                // Wicket's own server brings its progress along, and a lent one has none
+                Progress p = new Progress(castleDir);
+                p.begin(Util.getMillis());
+                put(o, "progress", p);
+            }
+            if (castle == null) throw new IllegalStateException("the page leads to no WicketClient");
+        } catch (ReflectiveOperationException | IOException x) { throw new IllegalStateException(x); }
+    }
+
+    private static Field field(Class<?> c, String name) {
+        for (Class<?> k = c; k != null; k = k.getSuperclass()) {
+            try {
+                Field f = k.getDeclaredField(name);
+                f.setAccessible(true);
+                return f;
+            } catch (NoSuchFieldException x) { /* one of its parents has it */ }
+        }
+        throw new IllegalStateException("no " + name + " in " + c);
+    }
+    private static Object get(Object o, String name) {
+        try { return field(o.getClass(), name).get(o); } catch (IllegalAccessException x) { throw new IllegalStateException(x); }
+    }
+    private static void put(Object o, String name, Object value) {
+        try { field(o.getClass(), name).set(o, value); } catch (IllegalAccessException x) { throw new IllegalStateException(x); }
+    }
+    private static Object of(String c, String name) {
+        try { return field(Class.forName(DOOR + c), name).get(null); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
+    }
+    private static void put(String c, String name, Object value) {
+        try { field(Class.forName(DOOR + c), name).set(null, value); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
+    }
+    private static Object call(Object o, String name) {
+        for (Class<?> k = o.getClass(); k != null; k = k.getSuperclass()) {
+            try {
+                Method m = k.getDeclaredMethod(name);
+                m.setAccessible(true);
+                return m.invoke(o);
+            } catch (NoSuchMethodException x) { /* one of its parents has it */
+            } catch (InvocationTargetException | IllegalAccessException x) { throw new IllegalStateException(x); }
+        }
+        throw new IllegalStateException("no " + name + "() in " + o.getClass());
     }
 
     // ---------------------------------------------------------------- hands and eyes
-
-    private boolean inside() { return MC.level != null && MC.player != null && MC.screen == null && MC.getSingleplayerServer() == null; }
-    private Beyond.Stage stage() { return other.state().stage(); }
-    private Beyond.Choice chosen() { return other.state().choice(); }
-    private static boolean is(String name) { return MC.screen != null && MC.screen.getClass().getSimpleName().equals(name); }
 
     /** Put there by the server: moved by the game alone it would be set back. */
     private void spot(double x, double z, float yaw, float pitch) {
@@ -421,25 +806,30 @@ public final class Scene {
         MC.player.yRotO = MC.player.getYRot();
         MC.player.xRotO = MC.player.getXRot();
     }
-    private void look(String what, java.util.function.Supplier<Vec3> p) {
+    private void look(String what, Supplier<Vec3> p) {
         act("look at " + what, () -> aim(p.get()));
         ticks(4);
     }
     /** The way a real button goes: what a mod hears of it doesn't depend on which event it listens for. */
-    private static void press(boolean down) { mouse("onPress", new Class<?>[] {long.class, int.class, int.class, int.class}, MC.getWindow().getWindow(), 0, down ? 1 : 0, 0); }
+    private static void press(int button, boolean down) { mouse("onPress", new Class<?>[] {long.class, int.class, int.class, int.class}, MC.getWindow().getWindow(), button, down ? 1 : 0, 0); }
+    private static void move(double x, double y) { mouse("onMove", new Class<?>[] {long.class, double.class, double.class}, MC.getWindow().getWindow(), MC.mouseHandler.xpos() + x, MC.mouseHandler.ypos() + y); }
     /** The game takes the mouse only in a window that is in front, and ignores a click until a tick after that. */
     private void takeTheMouse() {
-        act("take the mouse", () -> { MC.setWindowActive(true); if (MC.screen == null) MC.mouseHandler.grabMouse(); });
+        act("take the mouse", () -> {
+            MC.setWindowActive(true);
+            if (MC.screen == null) MC.mouseHandler.grabMouse();
+            // the first move after that only says where the mouse is
+            move(0, 0);
+        });
         ticks(3);
     }
-    private void click() {
+    private void click(int button) {
         takeTheMouse();
-        act("press", () -> press(true));
+        act("press", () -> press(button, true));
         ticks(2);
-        act("let go", () -> press(false));
+        act("let go", () -> press(button, false));
         ticks(2);
     }
-    private static void wheel(double by) { mouse("onScroll", new Class<?>[] {long.class, double.class, double.class}, MC.getWindow().getWindow(), 0D, by); }
     private static void mouse(String name, Class<?>[] types, Object... with) {
         try {
             Method m = MouseHandler.class.getDeclaredMethod(name, types);
@@ -449,39 +839,9 @@ public final class Scene {
     }
     /** The way a real key goes. */
     private static void key(int k) { for (int action : new int[] {1, 0}) MC.keyboardHandler.keyPress(MC.getWindow().getWindow(), k, 0, action, 0); }
-    private static Object get(String field) throws ReflectiveOperationException {
-        Field f = MC.screen.getClass().getDeclaredField(field);
-        f.setAccessible(true);
-        return f.get(MC.screen);
-    }
     private static Button button(String key) {
         for (GuiEventListener g : MC.screen.children()) if (g instanceof Button b && ((AbstractWidget) b).getMessage().equals(Component.translatable(key))) return b;
         throw new IllegalStateException("no button " + key + " on " + MC.screen);
-    }
-
-    /** Wicket keeps its castle to itself: what its page with the terms calls leads to it. */
-    private void findCastle(Object screen) {
-        if (castle != null || screen == null || !screen.getClass().getSimpleName().equals("TermsScreen")) return;
-        try {
-            Field yes = screen.getClass().getDeclaredField("yes");
-            yes.setAccessible(true);
-            Object call = yes.get(screen);
-            for (Field f : call.getClass().getDeclaredFields()) {
-                f.setAccessible(true);
-                Object o = f.get(call);
-                if (o == null || !o.getClass().getSimpleName().equals("WicketClient")) continue;
-                Field c = o.getClass().getDeclaredField("castle");
-                c.setAccessible(true);
-                castle = (Castle) c.get(o);
-                // Wicket's own server brings its progress along, and a lent one has none
-                Progress p = new Progress(castleDir);
-                p.begin(Util.getMillis());
-                Field f2 = o.getClass().getDeclaredField("progress");
-                f2.setAccessible(true);
-                f2.set(o, p);
-            }
-            if (castle == null) throw new IllegalStateException("the page leads to no WicketClient");
-        } catch (ReflectiveOperationException | IOException x) { throw new IllegalStateException(x); }
     }
 
     private void command(String c) {
@@ -509,7 +869,7 @@ public final class Scene {
         }
     }
 
-    // ---------------------------------------------------------------- pictures and times
+    // ---------------------------------------------------------------- pictures, films and times
 
     private void shot(String name) { act("picture " + name, () -> picture(name)); }
     private static void picture(String name) {
@@ -537,10 +897,50 @@ public final class Scene {
         });
     }
 
+    /** What the game takes for the time. While a film runs it goes on by {@link #FRAME} from one picture to the next, however long a picture takes to save. */
+    private static volatile long standing = -1, behind;
+    private static long now() {
+        long s = standing;
+        return s < 0 ? System.nanoTime() + behind : s;
+    }
+
+    private static final class Film {
+        final String name;
+        final int frames, every;
+        final IntConsumer hand;
+        int n;
+        Throwable failed;
+
+        Film(String name, int frames, int every, IntConsumer hand) { this.name = name; this.frames = frames; this.every = every; this.hand = hand; }
+    }
+
+    /** So many frames, a picture of every so manieth, and something done before each. */
+    private void film(String name, int frames, int every, IntConsumer hand) {
+        Film f = new Film(name, frames, every, hand);
+        add("film " + name, () -> {
+            if (waited == 0) { standing = now(); film = f; return false; }
+            if (f.failed != null) throw new IllegalStateException(f.failed);
+            return film != f;
+        });
+    }
+    private void endFilm() {
+        if (standing >= 0) behind = standing - System.nanoTime();
+        standing = -1;
+        film = null;
+    }
+
     private void frame() {
-        long now = System.nanoTime();
-        if (wanted > 0 && lastFrame != 0) { frames.add(now - lastFrame); wanted--; }
-        lastFrame = now;
+        long real = System.nanoTime();
+        if (wanted > 0 && lastFrame != 0) { frames.add(real - lastFrame); wanted--; }
+        lastFrame = real;
+        Film f = film;
+        if (f == null) return;
+        try {
+            if (f.n % f.every == 0) picture(String.format(Locale.ROOT, "%s-%02d", f.name, f.n / f.every));
+            f.hand.accept(f.n);
+        } catch (Throwable t) { f.failed = t; }
+        standing += FRAME;
+        if (++f.n >= f.frames || f.failed != null) endFilm();
     }
     private void time(String what, int n) {
         act("time " + what, () -> { frames.clear(); wanted = n; });
@@ -567,6 +967,8 @@ public final class Scene {
 
     private void tick(ClientTickEvent.Post e) {
         if (MC.getOverlay() != null || at >= steps.size()) return;
+        // a hidden window is never in front by itself
+        if (!MC.isWindowActive()) MC.setWindowActive(true);
         Step s = steps.get(at);
         if (waited == 0) DoorLook.LOG.info("STEP {} {}", at, s.name);
         try {
@@ -578,7 +980,12 @@ public final class Scene {
             // without the castle there is nothing to look at
             while (at < steps.size() && (steps.get(at).section == s.section || s.section == 0)) at++;
             waited = 0;
-            press(false);
+            endFilm();
+            uncovered = false;
+            MC.options.keyUp.setDown(false);
+            press(LEFT, false);
+            press(RIGHT, false);
+            if (door.inCastle() && MC.screen != null) MC.setScreen(null);
             if (at >= steps.size()) MC.stop();
         }
     }

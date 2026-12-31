@@ -3,7 +3,6 @@ package doorlook;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import dev.acemagex.wicket.doorway.Frame;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -33,10 +32,7 @@ public final class DoorLook {
         put("pid.txt", String.valueOf(ProcessHandle.current().pid()));
         // the test client has an offline name, and headless-test.js binds this server to 127.0.0.1
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> e.getServer().setUsesAuthentication(false));
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (ServerStartedEvent e) -> {
-            e.getServer().getPlayerList().setUsingWhiteList(false);
-            if (STAND_IN) Frame.build(e.getServer().overworld());
-        });
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (ServerStartedEvent e) -> e.getServer().getPlayerList().setUsingWhiteList(false));
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> e.getDispatcher().register(Commands.literal("doorspot")
                 .then(number("x").then(number("z").then(number("yaw").then(number("pitch").executes(c -> {
                     c.getSource().getPlayerOrException().teleportTo(c.getSource().getLevel(), of(c, "x"), 101, of(c, "z"), (float) of(c, "yaw"), (float) of(c, "pitch"));
@@ -47,9 +43,6 @@ public final class DoorLook {
 
     private static RequiredArgumentBuilder<CommandSourceStack, Double> number(String name) { return Commands.argument(name, DoubleArgumentType.doubleArg()); }
     private static double of(CommandContext<CommandSourceStack> c, String name) { return DoubleArgumentType.getDouble(c, name); }
-
-    /** Wicket itself doesn't listen for the doorway yet, so the trial does it, with a stand-in for the other half. */
-    static final boolean STAND_IN = !"no".equals(System.getenv("DOORLOOK_STAND_IN"));
 
     static Path shared(String f) { return Path.of(System.getenv("DOORLOOK_DIR")).resolve(f); }
 
