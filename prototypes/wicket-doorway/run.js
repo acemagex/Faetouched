@@ -3,7 +3,7 @@
 //   node run.js build    compile the test mod only (in a build slot)
 //   node run.js          compile, start the client and the castle's server, play the scene, judge it
 //
-//   --part <door|menus>  only one of the two
+//   --part <door|menus|step>  only one of the two, or of the door only the ways through it
 //   --work <folder>      results and the small game folder (default ~/faetouched-wicket-doorway)
 //   --visible            on the author's desktop. Without it nobody sees the client (tools/hidden-desktop.js)
 //

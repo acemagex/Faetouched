@@ -124,8 +124,11 @@ public final class Crossing {
     /** Whoever comes to a dangerous place still has the key down that brought them through the door. */
     static void walk(final MovementInputUpdateEvent e) {
         if (WAIT.isEmpty()) return;
-        WAIT.removeIf(k -> !k.isDown());
-        final Options o = Minecraft.getInstance().options;
+        final Minecraft mc = Minecraft.getInstance();
+        // a greeting of the world may open a screen, and while one is open the game calls no key held. Once it is closed the game
+        // asks the keyboard anew, and one that was never let go would lead on
+        if (mc.screen == null) WAIT.removeIf(k -> !k.isDown());
+        final Options o = mc.options;
         final Input i = e.getInput();
         if (WAIT.contains(o.keyUp)) {
             i.up = false;
