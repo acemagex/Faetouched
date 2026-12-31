@@ -28,7 +28,6 @@ import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
-import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -51,6 +50,8 @@ final class DoorPart {
     private boolean crossNow;
     private ClientLevel beyond;
     private double furthest;
+    /** The player's level in the world that was copied, -1 if this start didn't copy one. */
+    private int level = -1;
     private String wrong = "";
 
     DoorPart(Scene s, boolean own) {
@@ -79,7 +80,7 @@ final class DoorPart {
         if (Scene.ACCEPT) { s.act("to the page again", () -> s.button().onPress()); s.until("the page", 60, Scene::onTerms); s.accept(); } else s.lend();
         s.in("before the door");
         s.section++;
-        through("door", false);
+        through("door", true);
         s.section++;
         givenUp();
         s.section++;
@@ -148,8 +149,7 @@ final class DoorPart {
             onServer(p -> {
                 Scene.fact("waiting: neither moved nor hurt", p.getHealth() == health[0] && p.getX() == at[0][0] && p.getY() == at[0][1] && p.getZ() == at[0][2] && !p.swinging, p.position() + ", " + p.getHealth());
                 int n = p.server.getTickCount() - tick[0];
-                // ModernFix keeps a world of one's own still until its player is told that all has come, and the door keeps that word for the crossing
-                Scene.fact("waiting: the world lives on meanwhile, or stands quite still with ModernFix", ModList.get().isLoaded("modernfix") ? n == 0 : n > 90 && n < 115, n + " ticks of 100");
+                Scene.fact("waiting: the world lives on meanwhile", n > 90 && n < 115, n + " ticks of 100");
             });
             Scene.fact("waiting: nothing from the castle tried to speak to the world", caught().isEmpty(), caught());
         });
@@ -220,6 +220,7 @@ final class DoorPart {
             wrong = "";
             s.clear();
             Scene.fact(save + ": there is a way", door.noWay() == null, door.noWay());
+            Scene.line("chosen", "save", save);
             door.choose(new Beyond.Save(save));
             Scene.fact(save + ": it answers at once", door.state().stage() == Beyond.Stage.LOADING, door.state());
         });
@@ -247,7 +248,7 @@ final class DoorPart {
     private void cross(String save, boolean walks) {
         s.act("go through", () -> { s.clear(); if (doorway && walks) MC.options.keyUp.setDown(true); else crossNow = true; });
         s.until("through the door", 60, () -> !door.inCastle() && MC.getSingleplayerServer() != null);
-        s.act("stand", () -> { MC.options.keyUp.setDown(false); Scene.shot("door-" + save + "-first-picture"); });
+        s.act("stand", () -> { MC.options.keyUp.setDown(false); Scene.line("crossed", "save", save); Scene.shot("door-" + save + "-first-picture"); });
     }
 
     private void ordinary(String save, boolean plant) {
@@ -268,7 +269,7 @@ final class DoorPart {
         s.act("look at the player", () -> {
             float mine = MC.player.getHealth();
             net.minecraft.world.phys.Vec3 here = MC.player.position();
-            onServer(p -> Scene.fact(save + ": game and server agree about the player", p.position().distanceTo(here) < 0.5 && Math.abs(p.getHealth() - mine) <= 1 && p.isAlive() && p.experienceLevel == 7, p.position() + " and " + here + ", " + p.getHealth() + " and " + mine));
+            onServer(p -> Scene.fact(save + ": game and server agree about the player", p.position().distanceTo(here) < 0.5 && Math.abs(p.getHealth() - mine) <= 1 && p.isAlive() && (level < 0 || p.experienceLevel == level) && MC.player.experienceLevel == p.experienceLevel, p.position() + " and " + here + ", " + p.getHealth() + " and " + mine));
             Digest.chat(save);
         });
         tables(save);
@@ -296,14 +297,23 @@ final class DoorPart {
     private void source() {
         s.act("leave the page", () -> { if (Scene.onTerms()) Scene.key(256); });
         s.until("the title", 30, () -> Scene.is("TitleScreen"));
+        // run.js puts one there in the whole pack: a copy of the world that was played last
+        if (Files.isDirectory(Path.of("saves/source"))) {
+            s.act("open the world that was brought along", () -> MC.createWorldOpenFlows().openWorld("source", () -> { }));
+            s.inTheWorld();
+            calm();
+            s.ticks(200);
+            sourceMade();
+            return;
+        }
         s.act("make the world", () -> {
             LevelSettings l = new LevelSettings("source", GameType.CREATIVE, false, Difficulty.EASY, true, new GameRules(), WorldDataConfiguration.DEFAULT);
             MC.createWorldOpenFlows().createFreshLevel("source", l, new WorldOptions(4242, true, false), WorldPresets::createNormalWorldDimensions, MC.screen);
         });
         s.inTheWorld();
         s.ticks(60);
-        for (String c : new String[] {"gamerule doMobSpawning false", "gamerule doPatrolSpawning false", "gamerule doTraderSpawning false", "gamerule doWeatherCycle false", "weather clear", "time set 3000",
-                "tp @s 0.5 150 0.5", "execute positioned over motion_blocking_no_leaves run tp @s ~ ~1 ~ 37 0"}) command(c);
+        calm();
+        for (String c : new String[] {"time set 3000", "tp @s 0.5 150 0.5", "execute positioned over motion_blocking_no_leaves run tp @s ~ ~1 ~ 37 0"}) command(c);
         s.ticks(100);
         for (String c : new String[] {"fill ~-3 ~-1 ~-3 ~3 ~-1 ~3 polished_andesite", "fill ~-3 ~ ~-3 ~3 ~4 ~9 air", "fill ~-1 ~ ~8 ~1 ~5 ~8 gold_block", "kill @e[type=!player]", "give @s bread 7", "give @s iron_pickaxe",
                 "give @s oak_log 12", "experience set @s 7 levels", "effect give @s luck 600 0", "gamemode survival @s", "damage @s 7 generic"}) command(c);
@@ -316,11 +326,21 @@ final class DoorPart {
             land[0] = now;
             return land[1] > 200;
         });
+        sourceMade();
+    }
+
+    /** Two openings shall differ by the door alone. */
+    private void calm() {
+        for (String c : new String[] {"gamerule doMobSpawning false", "gamerule doPatrolSpawning false", "gamerule doTraderSpawning false", "gamerule doWeatherCycle false", "weather clear"}) command(c);
+    }
+
+    private void sourceMade() {
         leave("source", false);
         // BCLib marks a world as repaired only when it is opened again
         s.act("open it once more", () -> MC.createWorldOpenFlows().openWorld("source", () -> { }));
         s.inTheWorld();
         s.ticks(60);
+        s.act("remember", () -> level = MC.player.experienceLevel);
         leave("source", false);
         s.act("copies", () -> { for (String n : COPIES) copy(Path.of("saves/source"), Path.of("saves", n)); });
     }

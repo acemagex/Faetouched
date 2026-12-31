@@ -51,7 +51,7 @@ public final class Guard {
 
     /** True: the mod hears of it when the player is there. */
     public static boolean waits(final ClientCommonPacketListener l, final ClientboundCustomPayloadPacket p) {
-        if (!(l instanceof ClientPacketListener) || Passes.inToMod(p.payload().type().id().getNamespace())) return false;
+        if (!(l instanceof ClientPacketListener) || Passes.inToMod(p.payload().type().id().getNamespace(), p.payload().type().id().getPath())) return false;
         return waits(() -> NetworkRegistry.handleModdedPayload(l, p));
     }
 

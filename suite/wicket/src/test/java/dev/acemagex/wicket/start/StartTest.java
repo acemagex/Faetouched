@@ -119,6 +119,15 @@ class StartTest {
         assertTrue(Memory.toComeMb() > 0);
     }
 
+    @Test
+    void aWorldBesideTheCastleIsReckonedWithTheHeapItFills() {
+        assertEquals(3000, Memory.aWorldTakes(6000, 4000));
+        assertEquals(3000, Memory.aWorldTakes(12_000, 4000), "what a larger heap fills until the crossing");
+        assertEquals(1500, Memory.aWorldTakes(3000, 2500), "a small heap can fill no more than itself");
+        assertEquals(1000, Memory.aWorldTakes(12_000, 7000), "one that has taken more than was reckoned");
+        assertTrue(Memory.aWorldTakesMb() >= 1000);
+    }
+
     private static Mods.Jar jar(final String id, final boolean client) {
         return new Mods.Jar(id + ".jar", Set.of(id), Set.of(), client);
     }
