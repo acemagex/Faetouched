@@ -10653,13 +10653,13 @@
         "mod_ids":  [
                         "handandhearth"
                     ],
-        "version":  "0.7.1",
+        "version":  "0.8.1",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "handandhearth-0.7.1.jar",
+        "file":  "handandhearth-0.8.1.jar",
         "description":  "Blocks worked by hand and left to go on alone: stacks, slotted surfaces, vessels and process sites that keep going while nobody is near.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -10856,13 +10856,13 @@
         "mod_ids":  [
                         "heddle"
                     ],
-        "version":  "0.31.1",
+        "version":  "0.33.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "heddle-0.31.1.jar",
+        "file":  "heddle-0.33.0.jar",
         "description":  "The library under the suite's mods: shared registries of conditions, quantities and outcomes, and the services several mods must reach.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -11755,13 +11755,13 @@
         "mod_ids":  [
                         "instinct"
                     ],
-        "version":  "0.32.0",
+        "version":  "0.38.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "instinct-0.32.0.jar",
+        "file":  "instinct-0.38.0.jar",
         "description":  "How a creature behaves, written as a file of states: what it knows, what it does, and when it changes its mind, with a reason in words for every change. A wrong file is refused with its place and its cure, and a creature can be tried in text before it is met.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -15636,13 +15636,13 @@
         "mod_ids":  [
                         "nock"
                     ],
-        "version":  "0.6.0",
+        "version":  "0.7.1",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "nock-0.6.0.jar",
+        "file":  "nock-0.7.1.jar",
         "description":  "Bows made by the bend, and arrows put together from three parts.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -18395,13 +18395,13 @@
         "mod_ids":  [
                         "stint"
                     ],
-        "version":  "0.24.1",
+        "version":  "0.27.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "stint-0.24.1.jar",
+        "file":  "stint-0.27.0.jar",
         "description":  "A library for stints: sequences of physical actions a player takes on a target in the world to obtain a resource. Records kept for the world and sent to every watching player, steps and sessions on the world's clock, failing, yields, and a public api system mods build on.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -18423,6 +18423,8 @@
                        "kubejs"
                    ],
         "data_namespaces":  [
+                                "curios",
+                                "minecraft",
                                 "stint"
                             ],
         "nested_jars":  [

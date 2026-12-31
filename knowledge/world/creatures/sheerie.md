@@ -24,7 +24,7 @@ relates_to:
 
 # The Sheerie
 
-> **Status: decided by the author on 2026-12-30, and in the pack** with placeholder looks. It comes by itself. [The jar](sheerie-jar.md) waits for its test. Every number, look and sound here is a placeholder.
+> **Status: decided by the author on 2026-12-30, and in the pack** with placeholder looks. It comes by itself. [The jar](sheerie-jar.md) is tested. Every number, look and sound here is a placeholder.
 
 The second creature with an [Instinct](../../../suite/instinct/docs/index.md) tree. [Instinct's design](../../archive/proposals/state-tree.md) chose a wisp for this, because it is so unlike the Leshy, and [drew its tree](../../../prototypes/state-tree/wisp.tree.json). The author's cast has that creature under another name ([their notes](../../../reference/research/2026-12-14-author-cast-and-places.md)):
 
@@ -160,7 +160,7 @@ One pull request each, and each useful alone.
 | **3** | The Sheerie in the pack, with placeholder looks and `/sheerie` | Its six stories in text (`prototypes/sheerie/stories`); test M13 on a server with the pack: it leads a stand-in player kindly, waits, and leads slyly, alike until the end, and harms nobody; one hidden client with pictures (`prototypes/performance/scenes/sheerie.txt`) | done; needs Instinct 0.34.0 |
 | **4** | The orb of particles in place of the cubes | Pictures close by, from 15 blocks, in flight and with the shader pack; what twenty in sight cost a frame; the pack's own picture scene | done |
 | **5** | They appear by themselves, and the sound while leading | Test M14: one is there at a destination and only one, it leads kindly without mud, another follows it, others drift in a bog only and go | done |
-| **6** | The jar | Test M15 ([its page](sheerie-jar.md)), and one look in a hidden client | built, not yet run |
+| **6** | The jar | Test M15 ([its page](sheerie-jar.md)), and one look in a hidden client | done |
 
 At the end this page becomes a `spec`, and the author's test list gets one short pass (letters GGG).
 

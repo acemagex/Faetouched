@@ -1,6 +1,6 @@
 # Nothing timed: a Sheerie in a glass jar, in the hand, in a slot and put down, at night.
 #   node run.js <label> scenes/sheerie-jar.txt --add <instinct jar> --overlay <folder with kubejs/ of the checkout> --minutes 12 --quiet 0
-# Read the pictures in shots/. A jar is put down by copying what the item holds into the block.
+# Read the pictures in shots/. In creative the full jar goes into the next free slot and the empty one stays in the hand: it is moved there. A jar is put down by copying what the item holds into the block.
 flat sheerie_jar
 waitworld
 cmd gamerule doDaylightCycle false
@@ -26,6 +26,9 @@ client sheerie spawn
 sleep 3
 client sheerie jar
 sleep 1.5
+cmd item replace entity @p weapon.mainhand from entity @p hotbar.1
+cmd item replace entity @p hotbar.1 with minecraft:air
+sleep 1
 shot 01-in-the-hand
 screen inventory
 sleep 1
@@ -40,6 +43,9 @@ client sheerie spawn
 sleep 3
 client sheerie jar
 sleep 1.5
+cmd item replace entity @p weapon.mainhand from entity @p hotbar.1
+cmd item replace entity @p hotbar.1 with minecraft:air
+sleep 1
 cmd setblock 0 -60 3 supplementaries:jar
 cmd execute as @p run data modify block 0 -60 3 {} merge from entity @s SelectedItem.components."supplementaries:mob_holder_content"
 cmd item replace entity @p weapon.mainhand with supplementaries:jar
@@ -47,6 +53,9 @@ client sheerie spawn
 sleep 3
 client sheerie jar
 sleep 1.5
+cmd item replace entity @p weapon.mainhand from entity @p hotbar.1
+cmd item replace entity @p hotbar.1 with minecraft:air
+sleep 1
 cmd setblock 1 -60 3 supplementaries:jar
 cmd execute as @p run data modify block 1 -60 3 {} merge from entity @s SelectedItem.components."supplementaries:mob_holder_content"
 cmd setblock 2 -60 3 supplementaries:jar
@@ -64,8 +73,14 @@ cmd tp @s 0.5 -60 0.5 0 25
 sleep 4
 shot 05-one-gone
 
+# --- by day too
+cmd time set 6000
+sleep 4
+shot 06-by-day
+cmd time set 18000
+
 # --- with the shader pack
 shaders on
 sleep 8
-shot 06-with-shaders
+shot 07-with-shaders
 quit

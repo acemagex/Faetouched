@@ -18,7 +18,7 @@ relates_to:
 
 # The Sheerie in a Jar
 
-> **Status: built, not yet run in the pack.** The author decided on 2026-12-30 that it is the pack's glass jar, of Supplementaries. What they decided about the rest stands below.
+> **Status: built and tested in the pack; the author has not tried it yet.** They decided on 2026-12-30 that it is the pack's glass jar, of Supplementaries. What they decided about the rest stands below.
 
 ## What the Jar Does by Itself
 
@@ -26,7 +26,7 @@ Read in Supplementaries 4.1.8:
 
 - An empty jar in the main hand catches a creature with either click. The creature is saved whole in the jar and leaves the world.
 - A click on a block lets it out there, with the same ID. Sneaking puts the jar down as a block, with the creature in it.
-- In creative the jar stays full, and each one let out gets a new ID, so its colour may be another.
+- In creative the full jar goes into the next free slot and the empty one stays in the hand. A full jar stays full, and each one let out gets a new ID, so its colour may be another.
 - It takes only creatures of the tag `supplementaries:jar_catchable`. A file under `catchable_mobs_properties` says how one stands in it and how much light the jar gives.
 
 ## What the Pack Adds
