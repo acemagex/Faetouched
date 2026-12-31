@@ -3,6 +3,7 @@
     "minecraft:item/bone": "a texture path (startup_scripts/faetouched_factories.js), the placeholder look of the first factory's charge. No registry holds one",
     "minecraft:item/bone_meal": "as minecraft:item/bone",
     "kubejs:factory_ghosts": "the ID of a Heddle scene, which a client registers (startup_scripts/faetouched_factories.js). No registry holds one",
+    "kubejs:factory_ghost_tint": "as kubejs:factory_ghosts",
     "faetouched:bone_works": "the first factory's machine: it exists only while minecraft/local/first-factory.json does",
     "faetouched:bone_works_intake": "as faetouched:bone_works",
     "faetouched:bone_works_outlet": "as faetouched:bone_works",

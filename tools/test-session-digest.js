@@ -173,6 +173,7 @@ test('projects are named from their folders', () => {
   assert.strictEqual(sd.projectOf('C--Users-Ace-AppData-Roaming-PrismLauncher-instances-Faetouched'), 'Faetouched');
   assert.strictEqual(sd.projectOf('C--Users-Ace-AppData-Roaming-PrismLauncher-instances-Faetouched--claude-worktrees-mod-audit-e6fc38'), 'Faetouched-wt-mod-audit-e6fc38');
   assert.strictEqual(sd.projectOf('D--Modding-claude-mods'), 'claude-mods');
+  assert.strictEqual(sd.projectOf('D--Programming-claude-mods'), 'claude-mods');
   assert.strictEqual(sd.projectOf('D--Modding-PrismLauncher-instances-Faetouched--claude-worktrees-mod-audit-e6fc38'), 'Faetouched-wt-mod-audit-e6fc38');
 });
 
