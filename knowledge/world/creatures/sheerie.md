@@ -55,7 +55,7 @@ By a menu, on 2026-12-30:
 | **The tell** | none: always a gamble. Kind and sly look, sound and move the same until the end |
 | **The jar** | the pack's glass jar, of Supplementaries |
 | **Its bog** | open to build in. It only never leaves it |
-| **Light** | it lights the ground softly, and goes dark with itself |
+| **Light** | it lights the ground softly, goes dark with itself, and then JourneyMap does not mark it either |
 
 And on the same day, once they had seen the first pictures, in their own words:
 
