@@ -17,7 +17,7 @@ A small hidden, muted client hammers the pack's knee plate on Anneal's anvil as 
 - The same plate with shaders.
 - What it costs: the frame time before 16 anvils, bare and with plates in turns, and the time one new bend takes to work out.
 
-**Last run:** 2026-12-31, 17 checks, none failed. One plate with its rings costs 0.08 ms a frame (16 anvils: 0.42 ms bare, 1.70 ms with plates), and a blow's new sheet 0.35 ms, once. The first run's pictures showed specks and ears on the rim, the stake sticking out through a dented sheet, and rings lost under the shader pack; the last run's show none of them. From where a player stands the rings look about a third as high as they are wide.
+**Last run:** 2026-12-31, 17 checks, none failed. One plate with its rings costs 0.035 ms a frame (16 anvils: 0.42 ms bare, 0.97 ms with plates), and a blow's new sheet with its rings 0.38 ms, once. The scene only notes these figures: compare them with the ones here. From where a player stands a ring on the flat sheet is about 60% as high as wide, and nearly round on the near side of a bent one. On the far side it is a flat line until the plate is turned.
 
 **Not seen here:** more than one player, and a body of another size.
 
