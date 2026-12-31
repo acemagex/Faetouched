@@ -69,6 +69,7 @@ test('groups and folder labels', () => {
   assert.strictEqual(h.groupOf(PACK), 'Faetouched');
   assert.strictEqual(h.groupOf(PACK + '--claude-worktrees-B-084'), 'Faetouched');
   assert.strictEqual(h.groupOf('D--Modding-claude-mods'), 'claude-mods');
+  assert.strictEqual(h.groupOf('D--Programming-claude-mods'), 'claude-mods');
   assert.strictEqual(h.groupOf('D--Modding-reserve-runner'), 'Reserve runs');
   assert.strictEqual(h.groupOf('C--Users-Ace-blockbench-bench-runs-smoke-claude'), 'Blockbench bench');
   assert.strictEqual(h.groupOf('C--Users-Ace-AppData-Local-Temp'), 'Other');
