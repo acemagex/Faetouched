@@ -106,6 +106,7 @@ public final class Scene {
         Util.timeSource = Scene::now;
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, s::tick);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RenderFrameEvent.Pre.class, e -> s.frame());
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, RenderFrameEvent.Post.class, e -> s.framed());
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ScreenEvent.Opening.class, e -> s.findCastle(e.getNewScreen()));
     }
 
@@ -983,11 +984,16 @@ public final class Scene {
         Film f = film;
         if (f == null) return;
         try {
-            if (f.n % f.every == 0) picture(String.format(Locale.ROOT, "%s-%02d", f.name, f.n / f.every));
             f.hand.accept(f.n);
         } catch (Throwable t) { f.failed = t; }
         standing += FRAME;
         if (++f.n >= f.frames || f.failed != null) endFilm();
+    }
+    /** Only once the frame is drawn: before it, the window's picture is empty while a world is seen behind the door. */
+    private void framed() {
+        Film f = film;
+        if (f == null || f.n == 0 || (f.n - 1) % f.every != 0) return;
+        try { picture(String.format(Locale.ROOT, "%s-%02d", f.name, (f.n - 1) / f.every)); } catch (Throwable t) { f.failed = t; }
     }
     private void time(String what, int n) {
         act("time " + what, () -> { frames.clear(); wanted = n; });
