@@ -7,7 +7,9 @@ import dev.acemagex.heddle.api.client.SheetMesh;
 import dev.acemagex.stint.api.marks.MarkPlan;
 import dev.acemagex.stint.api.marks.MarkState;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.OptionalInt;
 import net.minecraft.client.Minecraft;
@@ -50,13 +52,26 @@ public final class MarkRings {
     private static final int WAYS = 24;
     /** And how many the rings have: they are laid again when the eye has gone 5 degrees round their mark. */
     private static final int RING_WAYS = 72;
+    /** For how many ways round it keeps what it laid: sheets with the same marks share one of these, and each is seen from its own side. */
+    private static final int KEPT = 8;
+
+    /** What was laid for each way round, the last few. */
+    private static final class Laid<T> extends LinkedHashMap<Integer, T> {
+        private Laid() {
+            super(8, 0.75f, true);
+        }
+
+        @Override
+        protected boolean removeEldestEntry(final Map.Entry<Integer, T> eldest) {
+            return size() > KEPT;
+        }
+    }
 
     /** One mark's rings, as they were laid for an eye. */
     private static final class Rings {
         private final OptionalInt mark;
         private final double lift;
-        private List<SheetMesh.Patch> laid = List.of();
-        private int laidFor = -1;
+        private final Laid<List<SheetMesh.Patch>> laid = new Laid<>();
 
         private Rings(final OptionalInt mark, final double lift) {
             this.mark = mark;
@@ -70,8 +85,7 @@ public final class MarkRings {
     private final List<SheetMesh.Patch> dents = new ArrayList<>();
     private final Rings due;
     private final Rings next;
-    private SheetMesh.Patch arrow;
-    private int arrowAt = -1;
+    private final Laid<SheetMesh.Patch> arrows = new Laid<>();
 
     private MarkRings(final MarkPlan plan, final MarkState state, final SheetMesh mesh) {
         this.plan = plan;
@@ -92,7 +106,10 @@ public final class MarkRings {
         final MarkPlan.Area area = plan.area(state, of.mark.getAsInt(), eye);
         final int way = Math.floorMod((int) Math.round(Math.atan2(area.along().z, area.along().x) / (2 * Math.PI) * RING_WAYS), RING_WAYS);
         final int now = way * 100 + (int) Math.round(area.longer() * 10);
-        if (now == of.laidFor) return of.laid;
+        return of.laid.computeIfAbsent(now, n -> lay(of, area));
+    }
+
+    private List<SheetMesh.Patch> lay(final Rings of, final MarkPlan.Area area) {
         final double share = onSheet(area);
         final List<SheetMesh.Patch> out = new ArrayList<>();
         final int shown = Math.min(MOST, plan.left(state, of.mark.getAsInt()));
@@ -100,9 +117,12 @@ public final class MarkRings {
             final double size = RING * (1 - k * INWARD);
             out.add(mesh.patch(area.middle().x, area.middle().z, area.across().scale(size), area.along().scale(size * share), of.lift));
         }
-        of.laid = out;
-        of.laidFor = now;
         return out;
+    }
+
+    /** The due mark's rings for an eye: the same ones again for as long as they are kept. */
+    List<SheetMesh.Patch> dueRings(final Vec3 eye) {
+        return rings(due, eye);
     }
 
     /** How much of its length the outer ring can have before an end of it hangs over the edge; never less than makes it round. */
@@ -157,14 +177,15 @@ public final class MarkRings {
     private SheetMesh.Patch arrow(final MarkPlan.Side side, final Vec3 eye) {
         final int way = Math.floorMod((int) Math.round(Math.atan2(eye.z, eye.x) / (2 * Math.PI) * WAYS), WAYS);
         final int at = way * 2 + (side == MarkPlan.Side.TURN_LEFT ? 1 : 0);
-        if (at == arrowAt) return arrow;
+        return arrows.computeIfAbsent(at, n -> arrow(side, way));
+    }
+
+    private SheetMesh.Patch arrow(final MarkPlan.Side side, final int way) {
         final double a = way * 2 * Math.PI / WAYS;
         final Sheet sheet = mesh.sheet();
         final double x = Math.cos(a) * sheet.bounds().getXsize() * 0.32, z = Math.sin(a) * sheet.bounds().getZsize() * 0.32;
-        arrowAt = at;
         // the picture's right is the smith's right, or for a turn to the left the other way about
-        arrow = mesh.patch(x, z, plan.reach() * 1.1, a - Math.PI / 2 + (side == MarkPlan.Side.TURN_LEFT ? Math.PI : 0), 0.004);
-        return arrow;
+        return mesh.patch(x, z, plan.reach() * 1.1, a - Math.PI / 2 + (side == MarkPlan.Side.TURN_LEFT ? Math.PI : 0), 0.004);
     }
 
     private static TextureAtlasSprite sprite(final ResourceLocation id) {
