@@ -105,11 +105,23 @@ class PageTest {
         assertEquals(List.of(), on.wants());
         assertEquals(List.of(new Page.Air(ResourceLocation.parse("a:bog"), true), new Page.Air(ResourceLocation.parse("a:air"), false)), on.airs());
         assertEquals("mud", on.falls().orElseThrow().item());
+        assertFalse(on.drops());
+        assertTrue(on.machines());
+        assertFalse(only("{ \"name\": \"one\", \"machines\": false, \"lift\": { \"right\": { \"item\": \"silk\" } } }").steps().getFirst().machines());
+        assertTrue(only("{ \"name\": \"one\", \"drops\": true, \"lift\": { \"right\": { \"item\": \"silk\" } } }").steps().getFirst().drops());
     }
 
     @Test
     void whatIsEatenHasTwoEnds() {
         assertEquals(List.of(new Want.Eats("leaves", at(2_000), at(5_000), List.of())), wants("{ \"name\": \"food\", \"gains\": 1, \"eats\": \"leaves\", \"right\": { \"min\": 2, \"max\": 5 } }"));
+    }
+
+    /** A meal of ten minutes is told as one, a bite of less than a minute is not. */
+    @Test
+    void aLongMealSaysHowLong() {
+        final Want eats = new Want.Eats("leaves", at(12_000), OPEN, List.of());
+        assertEquals(List.of(new Want.Over(eats, new Lasting("minutes", at(10), OPEN), false)), wants("{ \"name\": \"food\", \"gains\": 0.001, \"eats\": \"leaves\", \"right\": { \"min\": 12 } }"));
+        assertEquals(List.of(eats), wants("{ \"name\": \"food\", \"gains\": 0.011, \"eats\": \"leaves\", \"right\": { \"min\": 12 } }"));
     }
 
     @Test

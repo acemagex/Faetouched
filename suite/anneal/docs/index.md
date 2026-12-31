@@ -1,6 +1,6 @@
 ---
 title: "Anneal Documentation"
-summary: "Standalone technical documentation for Anneal (0.2.0), smithing by colour: a bloomery, a forge hearth, an anvil, a trough, and a hot piece that keeps its heat."
+summary: "Standalone technical documentation for Anneal (0.2.1), smithing by colour: a bloomery, a forge hearth, an anvil, a trough, and a hot piece that keeps its heat."
 kind: router
 status: active
 updated: 2026-12-30
@@ -9,7 +9,7 @@ covers:
   - suite/anneal/build.gradle
 ---
 
-# Anneal (`0.2.0`)
+# Anneal (`0.2.1`)
 
 Smithing by colour for NeoForge 1.21.1 (`anneal`, `dev.acemagex.anneal`, MIT). Ore becomes a raw lump in the bloomery, hammered clean on the anvil before it is a blade's blank. The piece is heated on the forge hearth, carried over in the hand, struck on the smith's anvil, plunged into the quench trough and tempered beside the hearth, and its colour says when to do each. The piece keeps its own heat and history, so a smith can stop at any moment or hand it to someone else. There is no menu screen.
 

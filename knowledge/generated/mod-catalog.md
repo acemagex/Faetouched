@@ -161,7 +161,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Gravestone Curios Compatibility | `gravestonecurioscompat` | 4.2.1 | modrinth |
 | Gravestone Mod | `gravestone` | 1.21.1-1.0.40 | modrinth |
 | [Haft and Helm](../../suite/haftandhelm/docs/index.md) | `haftandhelm` | 0.5.2 | manual |
-| [Hand and Hearth](../../suite/handandhearth/docs/index.md) | `handandhearth` | 0.8.1 | manual |
+| [Hand and Hearth](../../suite/handandhearth/docs/index.md) | `handandhearth` | 0.9.0 | manual |
 | Hang Glider | `hangglider` | 21.1.0 | modrinth |
 | Harvest with ease | `harvest_with_ease` | 9.4.0 | modrinth |
 | [Heddle](../../suite/heddle/docs/index.md) | `heddle` | 0.35.0 | manual |

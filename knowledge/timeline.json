@@ -15,6 +15,18 @@
       "summary": "Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open..."
     },
     {
+      "id": "catalog-and-simulation",
+      "category": "gameplay",
+      "date": "2026-12-31",
+      "title": "Gases — Catalog & Simulation",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/gases/catalog-and-simulation.md",
+      "summary": "Dual-form fluid/cloud contract, 18-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks."
+    },
+    {
       "id": "reactions",
       "category": "gameplay",
       "date": "2026-12-31",
@@ -51,6 +63,30 @@
       "summary": "Jar-verified internals for FTB Quests (2101.1.41), AStages (2.5.3), astages_ftbquests (2.1.0), Easy NPC (7.22.2), and KubeJS stage bridges."
     },
     {
+      "id": "cast-and-plotline",
+      "category": "gameplay",
+      "date": "2026-12-31",
+      "title": "Cast & Branching Plotline",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/story/cast-and-plotline.md",
+      "summary": "Draft 8-character cast, Stages 1-4 narrative arc, 1-pattern exclusive-choice wiring, and contract-dissolution ending."
+    },
+    {
+      "id": "choice-matrix",
+      "category": "gameplay",
+      "date": "2026-12-31",
+      "title": "Choice Matrix (C1-C10)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/story/choice-matrix.md",
+      "summary": "Complete C1-C10 exclusive choice pairs, recipe-graph lock-mode check results, removed-station flags (C5/C9/C2), and 4-choice MVP cut."
+    },
+    {
       "id": "merchant-and-delivery",
       "category": "gameplay",
       "date": "2026-12-31",
@@ -61,6 +97,54 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/story/merchant-and-delivery.md",
       "summary": "Stage 2 Merchant's dual buy/sell role, settled Easy NPC + FTB Quests delivery stack, Stage 3-4 bulk contract board option, and No Villager Trades notes."
+    },
+    {
+      "id": "hand-and-hearth",
+      "category": "gameplay",
+      "date": "2026-12-31",
+      "title": "Hand and Hearth (Planned Phase 3b/4 Mod)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
+      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client,..."
+    },
+    {
+      "id": "textiles-built",
+      "category": "gameplay",
+      "date": "2026-12-31",
+      "title": "Textiles as Built (Flax, Wool, Thistledown)",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/textiles-built.md",
+      "summary": "Flax, wool and thistledown as the game has them: every step by hand and by machine from the raw stuff to the cloth, and what decides grade and quality."
+    },
+    {
+      "id": "textiles-moon-silk",
+      "category": "gameplay",
+      "date": "2026-12-31",
+      "title": "Moon Silk (Moths, Worms, Cocoons)",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/textiles-moon-silk.md",
+      "summary": "Moon silk as built: moths that come by night, the leaf-lined frame they lay on, worms and cocoons, steam, boiling, the reeler and the cloth."
+    },
+    {
+      "id": "textiles",
+      "category": "gameplay",
+      "date": "2026-12-31",
+      "title": "Textiles (Fibre to Magical Cloth)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/textiles.md",
+      "summary": "Textiles: the author's design for the whole craft: principles, the six fibre chains, loom, finishing, dyes; what is built has pages of its own."
     },
     {
       "id": "pack-vision",
@@ -85,6 +169,18 @@
       "superseded_by": null,
       "path": "knowledge/world/worldgen/caves.md",
       "summary": "What the caves aim at (large, thick pillars, 85% cave biomes, no deep dark), which pack file does what, and the traps when tuning them."
+    },
+    {
+      "id": "dimensions",
+      "category": "world",
+      "date": "2026-12-31",
+      "title": "Dimensions",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/worldgen/dimensions.md",
+      "summary": "Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest."
     },
     {
       "id": "0007-shared-mods-repository",
@@ -193,18 +289,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/enchanting-and-mining.md",
       "summary": "Vanilla enchanting retirement plan, Enchantment Ledger, Knack mining abilities (Sequenced/Astral deprecated), vein-only tin, Builder's Floor, and B-236..."
-    },
-    {
-      "id": "catalog-and-simulation",
-      "category": "gameplay",
-      "date": "2026-12-30",
-      "title": "Gases — Catalog & Simulation",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/gases/catalog-and-simulation.md",
-      "summary": "Dual-form fluid/cloud contract, 18-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks."
     },
     {
       "id": "lobby-wheel",
@@ -339,18 +423,6 @@
       "summary": "Three gating models for Stages 1-4, item-graph vs AStages lock tradeoffs, Create Heat JS tie-in, and the unified open decisions on scope, lock mode,..."
     },
     {
-      "id": "cast-and-plotline",
-      "category": "gameplay",
-      "date": "2026-12-30",
-      "title": "Cast & Branching Plotline",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/story/cast-and-plotline.md",
-      "summary": "Draft 8-character cast, Stages 1-4 narrative arc, 1-pattern exclusive-choice wiring, and contract-dissolution ending."
-    },
-    {
       "id": "deferred-and-compat",
       "category": "gameplay",
       "date": "2026-12-30",
@@ -385,30 +457,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
       "summary": "Equipment that wears by part (haftandhelm). Built: tools, armour, wear, symptoms, mending bench, assembly from nested pieces, cloth linings and dyes."
-    },
-    {
-      "id": "hand-and-hearth",
-      "category": "gameplay",
-      "date": "2026-12-30",
-      "title": "Hand and Hearth (Planned Phase 3b/4 Mod)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
-      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client,..."
-    },
-    {
-      "id": "textiles",
-      "category": "gameplay",
-      "date": "2026-12-30",
-      "title": "Textiles (Fibre to Magical Cloth)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/textiles.md",
-      "summary": "Textiles: flax, wool and thistledown as built, from raw stuff to cloth, and the author's design for the rest: moon silk, sea silk, Jacquard loom, woad vat."
     },
     {
       "id": "builder-guidelines",
@@ -543,18 +591,6 @@
       "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts."
     },
     {
-      "id": "dimensions",
-      "category": "world",
-      "date": "2026-12-30",
-      "title": "Dimensions",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/worldgen/dimensions.md",
-      "summary": "Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest."
-    },
-    {
       "id": "tuning-ladder",
       "category": "world",
       "date": "2026-12-30",
@@ -661,18 +697,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/reusable-patterns.md",
       "summary": "How machines take over handwork (settled), and patterns from the 2026-11-21 design: shared cores and forks, signature processes, modulators, rewards,..."
-    },
-    {
-      "id": "choice-matrix",
-      "category": "gameplay",
-      "date": "2026-12-24",
-      "title": "Choice Matrix (C1-C10)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/story/choice-matrix.md",
-      "summary": "Complete C1-C10 exclusive choice pairs, recipe-graph lock-mode check results, removed-station flags (C5/C9/C2), and 4-choice MVP cut."
     },
     {
       "id": "cotter",

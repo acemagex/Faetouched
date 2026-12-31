@@ -78,7 +78,7 @@ final class Rows {
     /** A row still going: asked every tick until it says it is done. */
     private BooleanSupplier going = () -> true;
 
-    Rows(final Wearing wearing) {
+    Rows(final Wearing wearing, final FormRows forms) {
         this.wearing = wearing;
         rows = new HashMap<>(Map.ofEntries(
                 Map.entry("break", r -> {
@@ -121,6 +121,7 @@ final class Rows {
         rows.putAll(mends.rows());
         rows.putAll(new MakeRows(mends.sounds).rows());
         rows.putAll(new WornRows(mends.sounds).rows());
+        rows.putAll(forms.rows());
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> {
             if (going.getAsBoolean()) going = () -> true;
         });

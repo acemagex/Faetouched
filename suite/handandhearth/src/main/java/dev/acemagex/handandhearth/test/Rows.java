@@ -64,6 +64,7 @@ public final class Rows {
         StackRows.more(ROWS);
         SiteRows.more(ROWS);
         VesselRows.last(ROWS);
+        SurfaceRows.more(ROWS);
     }
 
     private Rows() {

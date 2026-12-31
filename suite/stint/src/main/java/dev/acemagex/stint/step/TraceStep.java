@@ -16,6 +16,7 @@ import dev.acemagex.stint.api.StrokeView;
 import dev.acemagex.stint.api.TracePathSource;
 import dev.acemagex.stint.api.TracePoint;
 import dev.acemagex.stint.api.TraceSurface;
+import dev.acemagex.stint.api.Traced;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.HashMap;
@@ -49,6 +50,8 @@ import org.slf4j.Logger;
  *
  * <p>0.16.0: with a {@code "stroke"} the first stroke is the only one. A fresh press begins it, and the server's ticks since then
  * bound it. However it ends ({@link StrokeEnd}), the step passes with what it covered.
+ *
+ * <p>0.30.0: it may begin part-way, with what its source says is traced already, and its view tells what is ({@link Traced}).
  */
 public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.State, TraceStep.Act> {
 
@@ -56,6 +59,8 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("stint", "trace");
     static final String WIDE = "wide";
     static final String HIGH = "high";
+    /** The share of the paths that was traced before this step began, told only when some was. */
+    public static final String GIVEN = "given";
     /** What Heddle, too, lets a pick lie past the reach. */
     private static final double SLACK = 1;
     private static final Set<String> KEYS = Set.of("path", "tolerance", "complete", "look", "stroke");
@@ -79,12 +84,18 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
     /**
      * The state: the paths as fixed when the step began (world points, flattened x, y, z; normals as a face byte each, 6
      * for none), each path's point count, the covered stations, samples and on-samples, and the last on-sample (stroke,
-     * path, distance along it, point) for joining; its one stroke, once begun, when it has only one (0.16.0); and the surface
-     * the source gave with the paths, if any (0.23.0).
+     * path, distance along it, point) for joining; its one stroke, once begun, when it has only one (0.16.0); the surface
+     * the source gave with the paths, if any (0.23.0); and the share that was traced before it began (0.30.0).
      */
     public record State(List<Double> points, List<Integer> counts, List<Byte> faces, long[] covered, int samples, int on,
                         int lastStroke, int lastPath, double lastAlong, List<Double> lastAt, int countedStroke, List<Double> countedAt,
-                        Optional<Stroke> stroke, Optional<TraceSurface> surface) implements HasPaths {
+                        Optional<Stroke> stroke, Optional<TraceSurface> surface, double given) implements HasPaths {
+        public State(final List<Double> points, final List<Integer> counts, final List<Byte> faces, final long[] covered, final int samples, final int on,
+                     final int lastStroke, final int lastPath, final double lastAlong, final List<Double> lastAt, final int countedStroke, final List<Double> countedAt,
+                     final Optional<Stroke> stroke, final Optional<TraceSurface> surface) {
+            this(points, counts, faces, covered, samples, on, lastStroke, lastPath, lastAlong, lastAt, countedStroke, countedAt, stroke, surface, 0);
+        }
+
         public State(final List<Double> points, final List<Integer> counts, final List<Byte> faces, final long[] covered, final int samples, final int on,
                      final int lastStroke, final int lastPath, final double lastAlong, final List<Double> lastAt, final int countedStroke, final List<Double> countedAt) {
             this(points, counts, faces, covered, samples, on, lastStroke, lastPath, lastAlong, lastAt, countedStroke, countedAt, Optional.empty(), Optional.empty());
@@ -105,7 +116,21 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
                 Codec.INT.optionalFieldOf("counted_stroke", -1).forGetter(State::countedStroke),
                 Codec.DOUBLE.listOf().optionalFieldOf("counted_at", List.of()).forGetter(State::countedAt),
                 Stroke.CODEC.optionalFieldOf("stroke").forGetter(State::stroke),
-                TraceSurface.CODEC.optionalFieldOf("surface").forGetter(State::surface)).apply(i, State::new));
+                TraceSurface.CODEC.optionalFieldOf("surface").forGetter(State::surface),
+                Codec.DOUBLE.optionalFieldOf("given", 0.0).forGetter(State::given)).apply(i, State::new));
+
+        /** 0.30.0: paths just laid, with what of them was traced before. */
+        static State laid(final Line.Flat f, final Optional<TraceSurface> surface, final Traced before, final double tolerance) {
+            final Tracing.Layout layout = Tracing.layout(Line.paths(f.points(), f.counts()), tolerance);
+            final BitSet covered = Tracing.covered(layout, before.stretches());
+            return new State(f.points(), f.counts(), f.faces(), covered.toLongArray(), before.samples(), before.on(), -1, -1, 0, List.of(), -1, List.of(),
+                    Optional.empty(), surface, Tracing.coverage(layout, covered));
+        }
+
+        /** 0.30.0: what of the paths is traced, wherever they lie. */
+        public Traced traced(final double tolerance) {
+            return counts.isEmpty() ? Traced.NONE : new Traced(Tracing.told(Tracing.layout(paths(), tolerance), BitSet.valueOf(covered)), samples, on);
+        }
 
         @Override
         public List<List<Vec3>> paths() {
@@ -115,11 +140,11 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
         /** 0.14.0: the same tracing, its workpiece put down elsewhere. */
         State moved(final net.minecraft.core.Vec3i by) {
             return new State(Line.moved(points, by), counts, faces, covered, samples, on, lastStroke, lastPath, lastAlong, Line.moved(lastAt, by),
-                    countedStroke, Line.moved(countedAt, by), stroke, surface.map(s -> s.moved(by)));
+                    countedStroke, Line.moved(countedAt, by), stroke, surface.map(s -> s.moved(by)), given);
         }
 
         State with(final Stroke s) {
-            return new State(points, counts, faces, covered, samples, on, lastStroke, lastPath, lastAlong, lastAt, countedStroke, countedAt, Optional.of(s), surface);
+            return new State(points, counts, faces, covered, samples, on, lastStroke, lastPath, lastAlong, lastAt, countedStroke, countedAt, Optional.of(s), surface, given);
         }
 
         /** What the api shows of its one stroke. */
@@ -263,9 +288,21 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
     }
 
     private void lay(final StepContext<Settings, State> ctx, final List<List<TracePoint>> paths) {
-        final Line.Flat f = Line.Flat.of(paths);
-        ctx.state(new State(f.points(), f.counts(), f.faces(), new long[0], 0, 0, -1, -1, 0, List.of(), -1, List.of(), Optional.empty(), surface(ctx)));
+        final double tolerance = ctx.settings().tolerance();
+        final State laid = State.laid(Line.Flat.of(paths), surface(ctx), before(ctx), tolerance);
+        ctx.state(laid);
         ctx.touch();
+        if (laid.given() >= ctx.settings().complete() - 1e-9) passSoFar(ctx);
+    }
+
+    /** 0.30.0: what its source says is traced already; nothing when it fails. */
+    private Traced before(final StepContext<Settings, State> ctx) {
+        try {
+            return sources.apply(ctx.settings().source()).map(s -> s.traced(ctx, ctx.settings().sourceSettings())).orElse(Traced.NONE);
+        } catch (final RuntimeException ex) {
+            LOG.error("Stint: the trace path source {} threw telling what is traced: {}", ctx.settings().source(), ex.toString());
+            return Traced.NONE;
+        }
     }
 
     /**
@@ -298,7 +335,8 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
 
     /**
      * 0.23.0: {@code face}, the side every path lies on (the game's 3D data value), when it is one side; {@code wide} and {@code high}, the size in blocks of a surface its source gave;
-     * {@code accuracy}, the share of the samples that kept to the paths, once there is one: those past what one pass along them brings do not count, or going over a line again would hide what went astray.
+     * {@code accuracy}, the share of the samples that kept to the paths, once there is one: those past what one pass along them brings do not count, or going over a line again would hide what went astray;
+     * {@code given} (0.30.0), the share that was traced before the step began, where some was.
      */
     @Override
     public Map<String, Double> numbers(final Settings settings, final State state) {
@@ -311,6 +349,7 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
             out.put(HIGH, s.height());
         });
         if (state.samples() > 0) out.put("accuracy", Tracing.accuracy(state.on(), state.samples(), state.counts().isEmpty() ? state.on() : Tracing.once(state.paths(), settings.tolerance())));
+        if (state.given() > 0) out.put(GIVEN, state.given());
         return Map.copyOf(out);
     }
 
@@ -419,7 +458,7 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
         ctx.state(new State(st.points(), st.counts(), st.faces(), covered.toLongArray(), samples, on,
                 nl == null ? -1 : sample.stroke(), nl == null ? -1 : nl.path(), nl == null ? 0 : nl.along(),
                 nl == null ? List.of() : List.of(nl.at().x, nl.at().y, nl.at().z),
-                sample.stroke(), List.of(sample.point().x, sample.point().y, sample.point().z), st.stroke(), st.surface()));
+                sample.stroke(), List.of(sample.point().x, sample.point().y, sample.point().z), st.stroke(), st.surface(), st.given()));
         ctx.touch();
         final double coverage = Tracing.coverage(layout, covered);
         if (coverage >= s.complete() - 1e-9) {

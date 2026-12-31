@@ -1,4 +1,4 @@
-// Flax and wool: how their stations are made, how wool is shorn and washed, and how cloth is woven (knowledge/gameplay/textiles.md). Everything between is worked at the
+// Flax, wool and moon silk: how their stations are made, how wool is shorn and washed, how cocoons are boiled, and how cloth is woven (knowledge/gameplay/textiles.md). Everything between is worked at the
 // stations themselves (data/faetouched/handandhearth/process/).
 ServerEvents.recipes(function (event) {
   // without them the startup script made nothing
@@ -21,6 +21,11 @@ ServerEvents.recipes(function (event) {
   }
   weave('faetouched:linen', 'faetouched:linen_thread', 'faetouched:linen_on_the_loom', 'faetouched:weave_linen')
   weave('faetouched:wool_cloth', 'faetouched:wool_thread', 'faetouched:wool_cloth_on_the_loom', 'faetouched:weave_wool_cloth')
+  weave('faetouched:moon_silk', 'faetouched:moon_silk_thread', 'faetouched:moon_silk_on_the_loom', 'faetouched:weave_moon_silk')
+
+  // Moon silk: the frame for the moths, and the cocoons boiled in hot water before they are reeled
+  event.shaped('faetouched:bamboo_frame', ['BTB', 'TBT', 'BTB'], { B: 'minecraft:bamboo', T: '#c:strings' }).id('faetouched:bamboo_frame')
+  event.recipes.create.mixing('faetouched:boiled_moon_cocoon', ['faetouched:moon_cocoon', Fluid.of('minecraft:water', 250)]).heated().id('faetouched:boil_moon_cocoon')
 
   // Create washes any wool white, white wool too. Here only dyed wool turns white, and white wool comes clean.
   event.remove({ id: 'create:splashing/wool' })

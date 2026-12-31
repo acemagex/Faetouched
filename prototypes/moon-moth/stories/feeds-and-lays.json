@@ -1,0 +1,17 @@
+{
+  "tree": "../../../minecraft/kubejs/data/faetouched/instinct/moon_moth.tree.json",
+  "says": "It passes a frame by while it is hungry, drinks, lays, and is hungry again after a while.",
+  "steps": [
+    { "at": 2, "facts": { "light": 4, "frame": "frame" }, "expect": "roam" },
+    { "at": 200, "expect": "roam" },
+    { "at": 201, "facts": { "flower": "lily" }, "expect": "to_flower" },
+    { "at": 240, "facts": { "going": "arrived" }, "expect": "eat" },
+    { "at": 241, "facts": { "going": "none" } },
+    { "at": 420, "expect": "to_frame" },
+    { "at": 440, "facts": { "going": "arrived" }, "expect": "lay" },
+    { "at": 441, "facts": { "going": "none", "flower": null } },
+    { "at": 600, "expect": "spent" },
+    { "at": 1900, "expect": "roam" }
+  ],
+  "end": 1950
+}

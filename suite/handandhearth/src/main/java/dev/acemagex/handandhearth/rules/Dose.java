@@ -22,6 +22,11 @@ public record Dose(String name, List<Gain> gains, Optional<String> eats, Span ri
         gains = List.copyOf(gains);
     }
 
+    /** The least it can gain in one tick, which is the least it can eat; 0 where it gains nothing. */
+    public long bite() {
+        return gains.stream().mapToLong(Gain::add).filter(a -> a > 0).min().orElse(0);
+    }
+
     /** Whether so much of it says that it is given off and finds no way out: over halfway through what may gather. */
     public boolean stuck(final long amount) {
         return airs.isPresent() && amount > right.middle();
