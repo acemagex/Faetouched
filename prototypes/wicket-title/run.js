@@ -216,7 +216,8 @@ function commandLine(part) {
 
 /** The mods Wicket chose for its castle, as links. No record marks one of them as the client's, so headless-test.js leaves out only what it knows itself. */
 function castleMods(test) {
-  const to = path.join(work, 'castlemods'), from = path.join(game, 'mods');
+  // headless-test.js takes the folder two above the jars for an instance, and that must not be the one that holds its own scratch folder
+  const to = path.join(work, 'castle/mods'), from = path.join(game, 'mods');
   const chosen = fs.readFileSync(path.join(shared, 'chosen.txt'), 'utf8').split(/\r?\n/).filter((f) => f && f !== path.basename(wicket) && f !== path.basename(test));
   fs.rmSync(to, { recursive: true, force: true });
   fs.mkdirSync(path.join(to, '.index'), { recursive: true });
