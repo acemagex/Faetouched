@@ -108,6 +108,8 @@ StartupEvents.registry('entity_type', event => {
     }
     let shines = global.sheerieGlow(entity) > 0
     if (entity.isSprinting() != shines) entity.setSprinting(shines)
+    // while it is dark it counts as invisible, so that JourneyMap does not mark it
+    if (entity.isInvisible() == shines) entity.setInvisible(!shines)
     global.sheerieOrb(entity)
     let mind = global.leshyMind(), told = mind == null ? '' : String(mind.clip(entity))
     if (told == '') return
