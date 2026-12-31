@@ -326,6 +326,16 @@
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wearing.java"
     },
     {
+      "name": "form-crash",
+      "says": "A piece laid on a form or taken off is in one place only, whichever of the two files a crash left behind.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/form/Forms.java"
+    },
+    {
+      "name": "seam-kept",
+      "says": "Half a seam goes with its piece off the form, through a restart and onto another form, and goes on there.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/form/HalfSeams.java"
+    },
+    {
       "name": "inline-tag",
       "says": "A tag named in a file's own predicate is known as a server starts.",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/HaftAndHelm.java"
