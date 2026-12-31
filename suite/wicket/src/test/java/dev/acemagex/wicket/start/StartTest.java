@@ -110,7 +110,11 @@ class StartTest {
 
     @Test
     void aGameStillLoadingKeepsRoomForItself() {
-        assertEquals(7700, Memory.toCome(5000, 800));
+        assertEquals(6700, Memory.toCome(5000, 800));
+        assertEquals(4700, Memory.toCome(2000, 800), "a small heap can fill no more than itself");
+        // the settings as shipped, and a heap that only a world would fill
+        assertTrue(14_000 - Memory.toCome(12_000, 800) >= 4500, "14 GB free: the castle starts early");
+        assertFalse(9_000 - Memory.toCome(12_000, 800) >= 4500, "9 GB free: it waits for the title");
         assertEquals(0, Memory.toCome(1000, 9000), "one that has taken more than was reckoned");
         assertTrue(Memory.toComeMb() > 0);
     }

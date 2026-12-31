@@ -12,7 +12,7 @@ Tries [Wicket](../../suite/wicket/docs/index.md) in a hidden, muted test client:
 
 1. `node tools/suite.js gradle :wicket:build`
 2. `node tools/line.js add --what "Wicket: the castle's Java settings" -- node tools/headless-test.js whole --what "Wicket: the castle's Java settings" --minutes 20 -- node prototypes/wicket-title/run.js server`
-3. The same with `--minutes 15` and `run.js`, or `--minutes 45` and `run.js pack` for a copy of the whole pack.
+3. The same with `--minutes 15` and `run.js`, or `--minutes 60` and `run.js pack` for a copy of the whole pack.
 
 **The trial sets Wicket's switch itself, both ways.** The pack's own `wicket-client.toml` holds whatever its player chose. Any other test client that copies the pack's config and waits for the title must write `castle = false` there, or it waits in front of the terms or the castle.
 
@@ -42,6 +42,8 @@ Wicket starts its castle only after a player has accepted Minecraft's terms on i
 - **Switched off while it starts:** the ordinary title, and no process is left.
 
 **Switched off** (only with `--press-accept`): nothing on the title, no process. It gives the time that the game's start takes alone.
+
+**As the launcher starts it** (only with `pack --press-accept`): the heap and the Java arguments of the instance, and `free_mb` as shipped, so it shows whether the castle really starts early there. The player stands in it for a minute, then opens the world from the list.
 
 **Every later launch** (only with `--press-accept`): the castle begins while the game loads. No title is drawn from the first picture to the castle, though the first one is opened and set up. Then a world that is there already: from the castle's menu through the game's list, a few seconds in it, out by the pause menu, and in again. At the end the game itself is killed while its castle stands, and nothing of the castle may be left.
 
