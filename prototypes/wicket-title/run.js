@@ -121,6 +121,8 @@ function prepare(test) {
   }
   // whatever a player has answered in their own game is not taken along
   fs.rmSync(path.join(game, 'wicket'), { recursive: true, force: true });
+  // the one that is installed comes along with the pack
+  for (const f of fs.readdirSync(path.join(game, 'mods'))) if (/^wicket-.*\.jar$/.test(f)) fs.rmSync(path.join(game, 'mods', f));
   for (const j of [wicket, test]) fs.copyFileSync(j, path.join(game, 'mods', path.basename(j)));
 }
 
