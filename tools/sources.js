@@ -77,6 +77,7 @@ const OWN = {
   pollard: 'own mod: suite/pollard/ in this repository',
   gobo: 'own mod: suite/gobo/ in this repository',
   dwindle: 'own mod: suite/dwindle/ in this repository',
+  wicket: 'own mod: suite/wicket/ in this repository',
 };
 
 // ---------- small helpers ----------

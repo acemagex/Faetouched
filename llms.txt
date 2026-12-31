@@ -65,6 +65,14 @@
 
 - [Processing — Shaping, Surfaces, Growth & Attunement (19)](knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md): Remaining 19 active processing techniques (Shaping, Surfaces, Growth, Attunement; Exaltation dropped), Shared Machines matrix, and open questions.
 
+- [Armour Making, the Build](knowledge/gameplay/professions/armour-making-build.md): What the suite already carries of armour making, what must change and where, the older rules it changes, and what could cost frames.
+
+- [Armour Making, the Slices](knowledge/gameplay/professions/armour-making-slices.md): The order to build armour making in: what each slice lets you play and proves, how large it is, what runs side by side, and the art and sound for each.
+
+- [Armour Making, Time, Mail Path and Worn Look](knowledge/gameplay/professions/armour-making-worked-out.md): Three things worked out for armour making: the seconds in one chest of each type, how a set order feels when you drag over mail, and drawing each part...
+
+- [Armour Making, How the Author's Text Is Read](knowledge/gameplay/professions/armour-making.md): The author's plan for making armour, sentence by sentence, with their answers of 2026-12-30, and the nine types by piece and segment.
+
 - [The Bloomery (First Act of Smithing)](knowledge/gameplay/professions/bloomery.md): Design of the bloomery, where ore becomes a hot raw lump by keeping a flame yellow with the bellows; fuel, purity, lost iron, leaving, data and tests.
 
 - [Bows by the Bend (Roughing, Tillering, Stringing)](knowledge/gameplay/professions/bows-by-the-bend.md): Short design for bow making read by how the limbs bend: carve the stave, tiller it even, string it, and feel the result in the shot.
@@ -332,6 +340,8 @@
 - [Tendon](suite/tendon/docs/index.md): Standalone client-side inverse kinematics mod fitting GeckoLib creatures to terrain height, steps, slopes, quadrupedal sprints, and arm clearance.
 
 - [Trellis Documentation](suite/trellis/docs/index.md): Canonical standalone technical documentation for Trellis (0.6.0), the Stint-based live-session gardening mod.
+
+- [Wicket Documentation](suite/wicket/docs/index.md): How Wicket (0.1.0) starts a castle beside the title menu: the server's process, its folder and mods, the terms, memory, settings, and what is not tried.
 
 - [Faetouched Fixes](fixes/docs/index.md): Router for Faetouched Fixes (1.37.0): 38 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.
 

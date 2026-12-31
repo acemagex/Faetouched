@@ -23,6 +23,7 @@
   {"id":"mind-baby","watches":["instinct/baby-pace"],"cmd":"instinct test baby","waitFor":"\\[instinct-test\\] baby ok","failOn":"\\[instinct-test\\] baby FAIL","timeoutMin":2},
   {"id":"mind-fresh","watches":["instinct/comes-back-fresh"],"cmd":"instinct test fresh","waitFor":"\\[instinct-test\\] fresh ok","failOn":"\\[instinct-test\\] fresh FAIL","timeoutMin":5},
   {"id":"mind-world","watches":["instinct/other-world"],"cmd":"instinct test world","waitFor":"\\[instinct-test\\] world ok","failOn":"\\[instinct-test\\] world FAIL","timeoutMin":2},
+  {"id":"mind-carried","watches":["instinct/carried"],"cmd":"instinct test carried","waitFor":"\\[instinct-test\\] carried ok","failOn":"\\[instinct-test\\] carried FAIL","timeoutMin":2},
   {"id":"mind-stroll","watches":["instinct/task-done"],"cmd":"instinct test stroll","waitFor":"\\[instinct-test\\] stroll ok","failOn":"\\[instinct-test\\] stroll FAIL","timeoutMin":2},
   {"id":"mind-called","watches":["instinct/called"],"cmd":"instinct test called","waitFor":"\\[instinct-test\\] called ok","failOn":"\\[instinct-test\\] called FAIL","timeoutMin":2},
   {"id":"mind-straight","watches":["instinct/straight"],"cmd":"instinct test straight","waitFor":"\\[instinct-test\\] straight ok","failOn":"\\[instinct-test\\] straight FAIL","timeoutMin":2},
