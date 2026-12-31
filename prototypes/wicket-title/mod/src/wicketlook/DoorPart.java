@@ -69,6 +69,13 @@ final class DoorPart {
         this.own = own;
         halves = new Halves(s, this);
         if (!doorway) set("Beside", "open", true);
+        // every picture that kept the player waiting, for run.js to lay beside the crossings
+        long[] last = {0};
+        NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> {
+            long now = System.nanoTime(), ms = (now - last[0]) / 1_000_000;
+            if (last[0] != 0 && ms > 100) Scene.line("slow", "ms", ms);
+            last[0] = now;
+        });
         // as the doorway does it: between two pictures
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> {
             if (!crossNow) return;
@@ -115,8 +122,10 @@ final class DoorPart {
 
     /** Chosen, waited for, looked at, gone through, played in, left, and in the castle again. */
     private void through(String save, boolean walks) {
+        s.act("the castle may sleep", () -> Scene.keep("ALWAYS"));
         choose(save);
         ready(save);
+        s.act("what was seen", () -> Scene.fact(save + ": none of the game's pages lay over the castle", !s.saw("GenericMessageScreen"), MC.screen));
         s.act("look", () -> {
             Beyond.View v = door.view();
             Scene.fact(save + ": the world is there beside the castle, with the player in it", v != null && v.level() != MC.level && v.player() != MC.player && door.inCastle(), v);
@@ -136,7 +145,7 @@ final class DoorPart {
         int[] played = {0};
         s.act("just after", () -> Scene.fact(save + ": through the door, in the world that was seen in it", MC.level == beyond && !door.inCastle() && door.state().stage() == Beyond.Stage.NOTHING && door.view() == null, MC.screen));
         s.until("the castle is closed behind them", 60, () -> field("Sessions", null, "front") == null && field("Sessions", null, "back") == null);
-        s.act("the castle", () -> Scene.fact(save + ": the castle was ended behind them", s.ended() && s.castle.state() == Castle.State.NONE, s.castle.state()));
+        s.act("the castle", () -> Scene.fact(save + ": the castle is kept behind them", !s.ended() && s.castle.rests() && s.castle.state() == Castle.State.STANDS, s.castle.state()));
         s.ticks(20);
         s.act("a picture", () -> Scene.shot("door-" + save + "-through"));
         if (own) s.ticks(1200);
@@ -145,8 +154,15 @@ final class DoorPart {
         s.ticks(5);
         s.act("look", () -> { Scene.fact(save + ": Escape opens the world's own menu", MC.level != null && MC.screen != null && !Scene.onMenu(), MC.screen); MC.setScreen(null); });
         s.ticks(5);
-        leave(save, true);
+        long[] left = {0};
+        s.act("time", () -> left[0] = System.nanoTime());
+        leave(save, false);
         s.in("after " + save);
+        s.act("time", () -> {
+            Scene.line("back", "save", save, "ms", (System.nanoTime() - left[0]) / 1_000_000);
+            Scene.fact(save + ": the same castle let them in again", !s.ended() && !s.castle.rests() && s.castle.state() == Castle.State.STANDS, s.castle.state());
+            Scene.keep("NEVER");
+        });
         halves.castleStill("back from " + save);
     }
 

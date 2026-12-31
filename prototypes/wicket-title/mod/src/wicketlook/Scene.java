@@ -433,6 +433,8 @@ final class Scene {
             fact("the switch is as this start wants it", on == wanted, on ? "on" : "off");
             // whatever came after would say nothing about Wicket
             if (on != wanted) { at = steps.size(); MC.stop(); }
+            // the parts that want one asleep say so themselves
+            keep("NEVER");
         });
         ticks(2);
     }
@@ -549,6 +551,13 @@ final class Scene {
     private static boolean config(String name) {
         try { return (Boolean) ((ModConfigSpec.ConfigValue<?>) get(Class.forName("dev.acemagex.wicket.client.WicketConfig"), null, name)).get(); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
+    /** What becomes of the castle while the player is in a world: AUTOMATIC, ALWAYS or NEVER. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static void keep(String how) {
+        try { config("KEEP", Enum.valueOf((Class) Class.forName("dev.acemagex.wicket.client.WicketConfig$Keep"), how)); } catch (ClassNotFoundException x) { throw new IllegalStateException(x); }
+    }
+    /** Whether this screen was opened since the last look. */
+    boolean saw(String screen) { return seen.contains(screen); }
     /** In memory alone: nothing is saved. */
     @SuppressWarnings("unchecked")
     static <T> void config(String name, T value) {

@@ -439,8 +439,11 @@ function judge({ part, out }) {
     // the figure that says whether the castle can hold beside a world on this computer
     const free = fs.readFileSync(path.join(out, 'free.txt'), 'utf8').split('\n').filter(Boolean).map((l) => l.split(' ').map(Number));
     const lowestIn = (a, b) => { const x = free.filter((l) => l[0] >= a && l[0] <= b).map((l) => l[1]); return x.length ? (Math.min(...x) / 2 ** 30).toFixed(2) : '?'; };
+    const slow = lines.filter((l) => l.kind === 'slow'), between = (a, b) => slow.filter((l) => l.at >= a && l.at <= b).map((l) => l.ms).join(', ') || 'none';
+    for (const b of lines.filter((l) => l.kind === 'back')) console.log(`time: from ${b.save} back into the castle ${s(b.ms)}, the trial's own look at the save and 1 s in the room among it`);
     for (const c of lines.filter((l) => l.kind === 'crossed')) {
-      const from = lines.filter((l) => l.kind === 'chosen' && l.save === c.save && l.at < c.at).at(-1);
+      const from = lines.filter((l) => l.kind === 'chosen' && l.save === c.save && l.at < c.at).at(-1), ready = lines.filter((l) => l.kind === 'ready' && l.save === c.save && l.at < c.at).at(-1);
+      console.log(`pictures over 100 ms, ${c.save}, in ms: until the door opened ${between(from.at, ready.at)}; at the step and 10 s after it ${between(c.at - 3000, c.at + 10000)}`);
       console.log(`free memory, ${c.save}: ${lowestIn(from.at - 1000, from.at)} GB when it was chosen, ${lowestIn(from.at, c.at)} at the lowest with both open, ${lowestIn(c.at, c.at + 60000)} in the minute after the crossing`);
     }
   }
