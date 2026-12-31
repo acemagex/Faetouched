@@ -1,6 +1,6 @@
 ---
 title: "Wicket Documentation"
-summary: "How Wicket (0.2.0) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is not tried."
+summary: "How Wicket (0.3.0) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is not tried."
 kind: router
 status: active
 updated: 2026-12-30
@@ -10,7 +10,7 @@ covers:
   - suite/wicket/src/**
 ---
 
-# Wicket (`0.2.0`)
+# Wicket (`0.3.0`)
 
 The game starts in a castle instead of the title menu: a small server in a process of its own, which the game starts, joins and ends. **It is off as shipped.** So far the castle is one plain room.
 
@@ -131,8 +131,8 @@ Four starts with the whole pack, 2026-12-30, on one computer:
 | `room` | The server's side: numbers and the room | Yes |
 | `client` | The early start, the page, the waking screen, the menu, the way in and out, the bare screen | Yes |
 | `picture` | What the waking screen and the menu look like: the castle by night, its windows, how it follows the progress ([page](screens.md)) | No: plain tests cover it |
-| `door`, `client.door` | A world open beside the castle, and what guards it ([page](door.md)). Nothing uses it yet | `door` no, `client.door` yes |
-| `doorway`, `client.doorway` | What is seen of the door, and the pictures beside it by which one chooses ([page](doorway.md)). Not connected yet | Yes; the walls and the light in the door have plain tests |
+| `door`, `client.door` | A world open beside the castle, and what guards it ([page](door.md)) | `door` no, `client.door` yes |
+| `doorway`, `client.doorway` | What is seen of the door, and the pictures beside it by which one chooses ([page](doorway.md)) | Yes; the walls and the light in the door have plain tests |
 | `boot` (its own jar) | NeoForge's server side from a player's files; ends with the game | NeoForge's loader; its watch over the game needs nothing |
 
 `CastleTest` plays the process with a small Java program: a killed castle, a world opened while it starts, a second start during the first, one that never stands. `WatchTest` ends one process by force and sees the other follow. `FolderTest` lays a link to a player's save into the castle's world and deletes that world.

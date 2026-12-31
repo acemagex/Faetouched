@@ -2,13 +2,26 @@
 
 What is waiting for you in the game, and nothing else. Say only what is wrong: "C ok" closes pass C, and a line you say nothing about worked. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.33.0, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.27.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.38.0, Haft and Helm 0.5.2, Anneal 0.1.2, Cantrip 0.26.0, Helve 0.7.1, Hand and Hearth 0.8.1, Pollard 0.8.0, Nock 0.7.1, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Faetouched Fixes 1.37.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.33.0, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.27.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.40.0, Haft and Helm 0.5.2, Anneal 0.1.2, Cantrip 0.26.0, Helve 0.7.1, Hand and Hearth 0.8.1, Pollard 0.8.0, Nock 0.7.1, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Wicket 0.2.0, Faetouched Fixes 1.37.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
 ## Ready now
 
-The five from this evening come first; the older ones follow.
+The eight from this evening come first; the older ones follow.
+
+### OOO. The castle in place of the title (Wicket 0.2.0)
+
+You have accepted the terms already, so it begins by itself.
+
+1. **Start the game and touch nothing.** After the loading bar comes a dark castle by a lake. Its windows light up one by one, and then you stand in the room. The title menu should never show. Choose: does the picture feel right as a stand-in, and is the wait bearable?
+2. **The room.** No hearts, hotbar, minimap or greetings. Escape opens a plain menu: Worlds, Multiplayer, Options, Mods, Quit.
+3. **Open a world from there, look round, leave it.** The castle wakes again and you are back in the room, again without the title.
+4. **Escape while the castle wakes.** It leads to the ordinary main menu, with "To the castle" beside Multiplayer.
+
+If a line on the main menu says why there is no castle, tell us that line.
+
+Known: the room is a placeholder for your castle, and its door comes next. As you enter, the castle stands still for about two seconds. To switch it off: Mods, Wicket, Config.
 
 ### FFF. The first factory (the Bone Works; Heddle 0.33.0)
 
@@ -35,9 +48,24 @@ A world with real land, not a flat one, commands allowed, and **with sound on**.
 - The minimap marks a Sheerie while it shines, as it marks every creature, and leaves it out while it is dark. **a)** Keep that, **b)** never mark one. We would pick b: you should find it by its light, not on the map.
 - Is anything too fast, too bright, or are there too many? Each is one number.
 
-Known: the look, the sound and all numbers are placeholders. It can't be caught in a jar yet; that comes next. It never hurts anybody. If they get in the way, set `"appears": false` in `kubejs/data/faetouched/sheerie.json` and run `/reload`; `/sheerie remove` takes away those within 64 blocks.
+Known: the look, the sound and all numbers are placeholders. It never hurts anybody. If they get in the way, set `"appears": false` in `kubejs/data/faetouched/sheerie.json` and run `/reload`; `/sheerie remove` takes away those within 64 blocks.
 
-### HHH. Tuning a creature (Instinct 0.38.0)
+### MMM. The Sheerie in a jar (Instinct 0.40.0)
+
+Commands allowed, in **survival**: in creative the full jar lands in another slot. Take a jar with `/give @s supplementaries:jar`, then run `/time set midnight`, stand on open ground away from lamps, and run `/sheerie spawn`.
+
+1. **Catch it.** Crouch, creep right up to it and click it with the jar. It should hang still and let you. If you walk up to it, it should go out.
+2. **Put the jar down.** Sneak and click the ground. The jar should light up in the Sheerie's colour, by day too (`/time set noon`).
+3. **Let it out somewhere else.** Take the jar up again and click a block with it. It should drift there, and still be about there the next night.
+
+**Choose:**
+- One that is leading you waits when you crouch near it, for up to 15 seconds, and then goes on. Is that **a)** right, **b)** too long, **c)** too short?
+- A jar in the hand shows a small glowing cube, not the orb, and lights no ground. **a)** Fine as a placeholder, **b)** the jar in the hand should light the ground too.
+- Is the light of a jar on the ground **a)** right, **b)** too bright, **c)** too weak? It is 12; a torch is 14.
+
+Known: every look is a placeholder.
+
+### HHH. Tuning a creature (Instinct 0.40.0)
 
 In creative, on open ground of a test world. Run `/leshy spawn`, look at it and press F7. **F6** goes from the panel to the full screen to off, **F4** gives you the mouse for the panel and takes it back.
 
@@ -45,6 +73,7 @@ In creative, on open ground of a test world. Run `/leshy spawn`, look at it and 
 2. Drag `sneak_range` under "Whom it notices". Does the amber ring on the ground help you to judge the distance?
 3. Press F6 for the full screen and choose "howl", then "Now": it howls. Under "grab" switch the green box off: it grabs you no more. "All back" undoes all of it.
 4. While you play with the panel open, Choices is hidden, and it is back with the mouse. Which do you want: **a)** as it is, **b)** Choices always there?
+5. Turn "gravity" under "leap", then run `/leshy course` and let it leap: more has it jump higher and come down harder, less keeps it flat.
 
 Save only what you like better than before: it is written into the creature's file. Without Save it is gone when you leave the world.
 
@@ -82,6 +111,21 @@ Any world, open and even ground. Run `/function faetouched:try/textiles`: it tur
 - Wild sheep are all plain, and one lamb in five is a step finer than its parent. Should a few wild sheep have a fine fleece as well?
 
 Known: shapes and pictures are placeholders. Retting to the end takes half a day in the vat and a day in a pond. Lanolin, which washing wool gives now and then, has no use yet.
+
+### NNN. Thistledown, from the bed to the gas
+
+Any world, open and even ground. Run `/function faetouched:try/thistledown`: it turns you south and sets out a bed of three thistles before a fan that stands still: a ripe one, a silvered one and a growing one. Above the first two, on your side of the bed, hangs a gas collector each.
+
+1. Pull the lever: the ripe and the silvered thistle let their down go into the collectors and are young again.
+2. Look at the two collectors with Jade's overlay on (it is off in the pack; numpad 1 turns it on, unless you changed the key): both hold thistledown, the silvered one's says "Grade: fine", and the other's has no grade line, since it is plain.
+3. Give the growing thistle bone meal while the fan blows: it withers.
+4. In EMI, look up how thistledown silk is made, then open the page of the thistle seeds: between them they say how to get from the grass to the cloth.
+
+**Choose:**
+- Thistle seeds come out of short grass, one tuft in 40. Keep that, or should thistles grow wild in the world?
+- Fine down comes from leaving a ripe thistle to stand until it turns silver. Keep that, or should the grade come from somewhere else?
+
+Known: shapes and pictures are placeholders. The silk softens a fall as a lining; the number is a placeholder too.
 
 ### II. The morning's install (Faetouched Fixes 1.26.0, Snag, and our display by the crosshair)
 

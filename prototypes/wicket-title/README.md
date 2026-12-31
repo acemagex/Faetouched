@@ -26,6 +26,12 @@ Wicket starts its castle only after a player has accepted Minecraft's terms on i
 
 **With `--press-accept` the test game presses "I accept the terms".** The author allowed that on 2026-12-30, for a hidden test game on their own PC and in its own test folder, and for nothing else. The button is pressed as a player would; no file is written by hand. `run.js` refuses the switch in the launcher's folder and in any instance. Don't use it unless the author has told you yourself that you may: a yes that somebody passes on is none. No player is answered for: the page stays, and nothing that ships holds an `eula.txt`.
 
+## The door
+
+`run.js door` tries [a world beside the castle](../../suite/wicket/docs/door.md) with Immersive Portals and Sodium, `run.js pack door` in the whole pack. It makes a world, copies it, and opens the copies: three as always, one through the door, one that is given up, one that is changed for another, and two with too little memory. After each it writes down the running world's ids, tags, recipes and settings, the save on the disk and the chat (`Digest`).
+
+`saves.js` lays them beside one another. What three ordinary openings of the pack differ in isn't held against the door; in the small client they may not differ. `node saves.js --self-test` plants each kind of fault and must find it.
+
 ## The starts and their parts
 
 **Without `--press-accept` the game starts once**, with a lent server, and plays the first list.

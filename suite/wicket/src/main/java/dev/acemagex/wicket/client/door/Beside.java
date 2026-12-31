@@ -4,11 +4,15 @@ import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import dev.acemagex.wicket.door.Hooks;
 import java.lang.reflect.Field;
 import java.net.SocketAddress;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ReceivingLevelScreen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientHandshakePacketListenerImpl;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -19,6 +23,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetExperiencePacket;
+import net.minecraft.network.protocol.game.ClientboundSetHealthPacket;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.Services;
@@ -29,11 +35,14 @@ import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.world.level.storage.LevelStorageSource;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityInvulnerabilityCheckEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
@@ -57,6 +66,10 @@ public final class Beside {
     private static int chunks;
     private static int steady;
     private static boolean told;
+    /** How far its server is with the land about the spawn. */
+    private static volatile LoggerChunkProgressListener spawn;
+    /** The folder of the save that is open beside the castle, until it is closed. */
+    private static volatile Path held;
 
     private Beside() {
     }
@@ -70,9 +83,15 @@ public final class Beside {
         Sessions.LOG.info("Wicket: the world beside the castle: {}, after {} ms", s, (System.nanoTime() - since) / 1_000_000);
     }
 
-    /** Asked for once. With the switch off nothing here is ever called. */
-    public static void listen(final IEventBus modBus) {
-        if (!Hooks.hold()) return;
+    /**
+     * Asked for once. With the switch off nothing here is ever called.
+     *
+     * @param inCastle whether the player walks in the castle
+     * @return what the doorway asks
+     */
+    public static Beyond listen(final IEventBus modBus, final BooleanSupplier inCastle) {
+        final Beyond beyond = Choosing.listen(inCastle);
+        if (!Hooks.hold()) return beyond;
         modBus.addListener(RegisterClientReloadListenersEvent.class, e -> e.registerReloadListener((ResourceManagerReloadListener) Sessions::reloaded));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> tick());
         // the player of the world stands still on both sides until they are there: gravity, water and hunger would change the save
@@ -83,6 +102,42 @@ public final class Beside {
         NeoForge.EVENT_BUS.addListener(EntityInvulnerabilityCheckEvent.class, e -> {
             if (Sessions.back != null && e.getEntity() instanceof ServerPlayer p && Sessions.isBeside(p.server)) e.setInvulnerable(true);
         });
+        // a player who stands still is never told these, and the first picture after the crossing shows them
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, e -> {
+            if (!(e.getEntity() instanceof ServerPlayer p) || !Sessions.isBeside(p.server)) return;
+            p.connection.send(new ClientboundSetHealthPacket(p.getHealth(), p.getFoodData().getFoodLevel(), p.getFoodData().getSaturationLevel()));
+            p.connection.send(new ClientboundSetExperiencePacket(p.experienceProgress, p.totalExperience, p.experienceLevel));
+        });
+        return beyond;
+    }
+
+    /** There is a doorway to go through: worlds open beside the castle. */
+    public static void openFromNowOn() {
+        open = true;
+    }
+
+    /** Whether this is the save that is open beside the castle. Any thread may ask. */
+    public static boolean holds(final Path save) {
+        final Path h = held;
+        return h != null && h.toAbsolutePath().normalize().equals(save.toAbsolutePath().normalize());
+    }
+
+    /** How far the world is, 0 to 1. */
+    static double progress() {
+        final LoggerChunkProgressListener l = spawn;
+        return switch (stage) {
+            case NONE, CLOSING -> 0;
+            case STARTING -> 0.05 + (l == null ? 0 : 0.004 * Math.clamp(l.getProgress(), 0, 100));
+            case JOINING -> 0.5;
+            case JOINED -> 0.55 + 0.4 * Math.min(1, chunks / awaited());
+            case READY -> 1;
+        };
+    }
+
+    /** Immersive Portals sends another shape than the game does, so no exact count is awaited but most of the square. */
+    private static double awaited() {
+        final int side = 2 * Minecraft.getInstance().options.getEffectiveRenderDistance() + 1;
+        return 0.75 * side * side;
     }
 
     /** The way into the castle has begun. */
@@ -99,9 +154,13 @@ public final class Beside {
      */
     public static boolean take(final LevelStorageSource.LevelStorageAccess access, final PackRepository packs, final WorldStem stem, final boolean created) {
         final Minecraft mc = Minecraft.getInstance();
-        if (!open || Sessions.front == null || Sessions.back != null || mc.level == null || mc.getConnection() == null) return false;
+        if (!open || Sessions.front == null || !Sessions.front.isCastle() || Sessions.inBack() || mc.level == null || mc.getConnection() == null || !Choosing.IT.mayOpen()) return false;
+        // chosen on one of the game's own screens while another one stands beside the castle
+        if (Sessions.back != null) closeNow();
         since = System.nanoTime();
         told = false;
+        spawn = null;
+        chunks = 0;
         final Session s;
         try {
             Sessions.front.connection = mc.getConnection().getConnection();
@@ -114,7 +173,7 @@ public final class Beside {
             GameProfileCache.setUsesAuthentication(false);
             s = Sessions.openBack();
             // known before its thread runs: whoever asks from there gets the right session
-            final IntegratedServer server = MinecraftServer.spin(thread -> s.server = new IntegratedServer(thread, mc, access, packs, stem, services, LoggerChunkProgressListener::createFromGameruleRadius));
+            final IntegratedServer server = MinecraftServer.spin(thread -> s.server = new IntegratedServer(thread, mc, access, packs, stem, services, radius -> spawn = LoggerChunkProgressListener.createFromGameruleRadius(radius)));
             Sessions.in(s, () -> Sessions.useServer(server));
         } catch (final Exception e) {
             Sessions.LOG.error("Wicket: the world could not be opened beside the castle, so it opens in the game's own way", e);
@@ -122,6 +181,8 @@ public final class Beside {
             return false;
         }
         newWorld = created;
+        held = access.getLevelDirectory().path();
+        Choosing.IT.opens(access.getLevelId());
         stage(Stage.STARTING);
         // the game's page "reading world data"
         mc.setScreen(null);
@@ -145,6 +206,7 @@ public final class Beside {
 
     /** After the game's own tick, with the castle's values in place. */
     private static void tick() {
+        Choosing.IT.tick();
         final Session s = Sessions.back;
         if (s == null) return;
         try {
@@ -207,11 +269,51 @@ public final class Beside {
         } catch (final ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
-        // Immersive Portals sends another shape than the game does, so no exact count is awaited: most of the square, and nothing new for half a second
-        final int now = mc.level.getChunkSource().getLoadedChunksCount(), side = 2 * mc.options.getEffectiveRenderDistance() + 1;
+        // and nothing new for half a second
+        final int now = mc.level.getChunkSource().getLoadedChunksCount();
         steady = now == chunks ? steady + 1 : 0;
         chunks = now;
-        return now >= 0.75 * side * side && steady >= 10 && mc.levelRenderer.hasRenderedAllSections() || System.nanoTime() - joined > LONGEST_WAIT_NS;
+        return now >= awaited() && steady >= 10 && mc.levelRenderer.hasRenderedAllSections() || System.nanoTime() - joined > LONGEST_WAIT_NS;
+    }
+
+    // ---------------------------------------------------------------- the crossing
+
+    /**
+     * The player goes through. Mods hear of one session at a time, so in this order: farewell to the castle, the two change
+     * places, the player's step, and then all that has waited for them in the world. The castle is closed in the ticks after.
+     */
+    static void cross(final Beyond.Step step) {
+        final Session world = Sessions.back;
+        if (stage != Stage.READY || world == null || world.isCastle()) return;
+        final Minecraft mc = Minecraft.getInstance();
+        final long begun = System.nanoTime();
+        final LocalPlayer here = mc.player;
+        ClientHooks.firePlayerLogout(mc.gameMode, here);
+        NeoForge.EVENT_BUS.post(new LevelEvent.Unload(mc.level));
+        mc.getSoundManager().stop();
+        Sessions.cross();
+        told = true;
+        since = begun;
+        stage(Stage.CLOSING);
+        final LocalPlayer there = mc.player;
+        final Vec3 at = there.position();
+        final float yaw = there.getYRot(), pitch = there.getXRot();
+        try {
+            step.take(here, there);
+        } catch (final RuntimeException e) {
+            Sessions.LOG.error("Wicket: the step through the door failed, so the player stands where they had waited", e);
+            there.moveTo(at.x, at.y, at.z, yaw, pitch);
+            there.setDeltaMovement(Vec3.ZERO);
+        }
+        // what the world wanted to show meanwhile, but not its loading screen
+        final Screen waited = mc.screen;
+        mc.screen = null;
+        if (waited != null && !(waited instanceof ReceivingLevelScreen)) mc.setScreen(waited);
+        world.in.letGo(Runnable::run, e -> Sessions.LOG.error("Wicket: a mod failed on what had waited for the player", e));
+        world.out.letGo(world.connection::send, e -> Sessions.LOG.error("Wicket: a message that had waited for the player could not be sent", e));
+        hangUp(Sessions.back);
+        mc.updateTitle();
+        Sessions.LOG.info("Wicket: the player went through the door, in {} ms", (System.nanoTime() - begun) / 1_000_000);
     }
 
     // ---------------------------------------------------------------- closing
@@ -220,28 +322,34 @@ public final class Beside {
     static void lost(final String why, final Throwable cause) {
         if (!told) Sessions.LOG.error("Wicket: the world beside the castle is lost: {}", why, cause);
         told = true;
+        Choosing.IT.lost();
         close();
     }
 
-    /** The world beside the castle is saved and closed, as after playing. It takes some ticks. */
+    /** The one beside is closed; a world is saved, as after playing. It takes some ticks. */
     static void close() {
         final Session s = Sessions.back;
         if (s == null || stage == Stage.CLOSING) return;
         since = System.nanoTime();
         stage(Stage.CLOSING);
-        // never through Minecraft.disconnect: that one ends the session in front
+        hangUp(s);
+        halted = false;
+    }
+
+    /** Never through {@code Minecraft.disconnect}: that one ends the session in front. */
+    private static void hangUp(final Session s) {
         Sessions.in(s, () -> {
             final ClientPacketListener l = Minecraft.getInstance().getConnection();
             if (s.connection != null) s.connection.disconnect(Component.translatable("multiplayer.disconnect.generic"));
             if (l != null) l.close();
         });
-        halted = false;
     }
 
     private static boolean halted;
 
     /** Asked again and again. A server is told to end only once it runs: before that it waits for the game, and the game would wait for it. */
     private static boolean ended(final Session s) {
+        if (s.server == null) return true;
         if (!halted && s.server.isReady() && !s.server.isShutdown()) {
             halted = true;
             s.server.halt(false);
@@ -264,17 +372,24 @@ public final class Beside {
             final Minecraft mc = Minecraft.getInstance();
             try {
                 if (mc.level != null) {
-                    NeoForge.EVENT_BUS.post(new LevelEvent.Unload(mc.level));
+                    // of the castle's end mods were told at the crossing
+                    if (!s.isCastle()) NeoForge.EVENT_BUS.post(new LevelEvent.Unload(mc.level));
                     forgetParticles(mc);
                 }
                 OtherMods.forgetWorlds();
             } catch (final ReflectiveOperationException | RuntimeException e) {
                 Sessions.LOG.error("Wicket: not all of the closed world could be cleaned up", e);
             }
+            if (s.isCastle()) {
+                Sessions.disposeGuests();
+                return;
+            }
             mc.levelRenderer.setLevel(null);
             mc.gui.getChat().clearMessages(true);
         });
-        Sessions.dropBack();
+        if (s.isCastle()) Sessions.dropCastle();
+        else Sessions.dropBack();
+        held = null;
         stage(Stage.NONE);
     }
 

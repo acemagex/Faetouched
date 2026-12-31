@@ -17,7 +17,6 @@ depends_on:
 
 One great door in the castle's wall, and beside it every world and server of the player as a framed picture (the author's choice, 2026-12-30). A click on a picture chooses it, and the door begins to open to it. This half of the door shows and asks; [the other half](door.md) opens worlds. All that the two know of each other is `client.door.Beyond`.
 
-**Not connected yet:** Wicket names neither `Doorstep.listen`, `Frame.build` nor `wicket.doorway.mixins.json`, since the other half doesn't answer `Beyond` yet.
 
 ## What the Player Does
 

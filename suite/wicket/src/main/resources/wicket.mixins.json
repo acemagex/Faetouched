@@ -8,6 +8,7 @@
     "ClientCommonPacketListenerImplMixin",
     "ClientPacketListenerMixin",
     "ConnectionMixin",
+    "DirectoryLockMixin",
     "MinecraftMixin",
     "PlayerMixin",
     "ServerLifecycleHooksMixin",

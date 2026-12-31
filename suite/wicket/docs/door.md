@@ -14,9 +14,9 @@ depends_on:
 
 # A World Beside the Castle
 
-The base of the door: the game holds the castle and a world at once. **Nothing uses it yet.** There is no way through, so `Beside.open` is off and a world opens as it always did, with the castle ended first.
+The unseen half of the door: the game holds the castle and a world at once, and the player changes from one to the other without a loading screen.
 
-The door has two halves, and `client.door.Beyond` is all that they know of each other: this one opens the world, guards it and changes places with it, `client.doorway` shows it and says what is chosen and when somebody steps through. Neither half changes that file alone. This half doesn't answer it yet.
+The door has two halves, and `client.door.Beyond` is all that they know of each other: this one opens the world, guards it and changes places with it, [`client.doorway`](doorway.md) shows it and says what is chosen and when somebody steps through. Neither half changes that file alone.
 
 ## How Two Sessions Fit Into One Game
 
@@ -30,7 +30,15 @@ The game keeps every value of "the" session in one field each: the world, the pl
 2. Its server starts in the game, and the game joins it unseen. The world ticks and its land is drawn in the background (`Beside`).
 3. It is `READY` when most of the land in view is there, nothing new has come for half a second and all of it is drawn, or after a minute.
 
+**The player steps through** (`Beside.cross`): between two pictures the castle says goodbye, the two change places, what has waited for the world is let go in its order, and the castle ends in the ticks after. Leaving the world leads to the castle again, as after any world.
+
+**A server is joined in the game's own way** when the player steps through, with the joining screen. Nothing of it is seen in the door before.
+
 If something fails before the world's server exists, the world opens in the game's own way. If the world is lost later, it is closed and the castle goes on.
+
+## With Too Little Memory
+
+In the whole pack a world beside the castle takes nearly 3 GB more of the computer's memory, and 1 GB more of the game's own. With less than `Choosing.A_WORLD_WANTS_MB` free the castle ends, and the world opens as it always did, with the loading screen. The same happens if less than `LEAST_MB` is left while the world waits.
 
 ## What Guards the Save
 
@@ -39,8 +47,11 @@ If something fails before the world's server exists, the world opens in the game
 | Something done in the castle reaches the world | `Guard` lets only what keeps the line alive go out (`door.Passes`). What another session sends there is stopped and named in the log |
 | Mods take the world's messages for the castle's | The world's join, recipes and messages to mods wait, in their order, until the player is there. So does what mods want to tell the world |
 | The waiting player starves, falls or is hunted | On their world's server they don't tick, can't be hurt and aren't seen as prey. Nothing of that is stored |
+| The game's list of worlds takes the open one for broken, and leaves it out | It counts as taken, as one that another game has open |
 | The castle or the game ends meanwhile | The world is closed first, as after playing, and the game waits until its server is gone |
 | The settings of the castle's server are thrown away as the world closes | They are kept |
+
+**With ModernFix the world stands quite still until the player is there.** It stops a world of one's own until the game has told it that all has come, and that word waits with the others. Without it the world ticks on beside the castle.
 
 **Two other mods are helped by name:** Immersive Portals keeps the worlds of the client by dimension, and SpectreLib a server's settings once for the whole game.
 
@@ -53,8 +64,7 @@ The ten or so places in the game are changed by mixins (`wicket.mixins.json`), a
 
 ## Not Tried Yet
 
-This code, in any game. [The trial it comes from](../../../knowledge/gameplay/lobby-trials.md) held with five mods.
+[The trial it comes from](../../../knowledge/gameplay/lobby-trials.md) crossed twice in the whole pack, and its shader part was broken off. Of this code only the build and the plain tests: `prototypes/wicket-title/run.js door` plays it.
 
-- A world opened and closed beside the castle, compared with one that was opened as usual.
 - Quitting while a world loads, and a castle that dies meanwhile.
-- The whole pack, with both open.
+- A server, chosen in the castle.

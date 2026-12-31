@@ -53,6 +53,14 @@ const GAMES = [GAME.toLowerCase(), 'shipbreaker.exe'];
 /** The author's game that is open, or ''. It throws when Windows gives no list, so a failed look never reads as "none". */
 const gameOpen = (list = others.processes()) => GAMES.find((g) => list.some((p) => p.name.toLowerCase() + '.exe' === g)) || '';
 
+/** The lobby would start a second server beside the run and stand before its scene: a copy starts without it. A scene that wants it brings its own file with --overlay. */
+function withoutCastle(file) {
+  if (!fs.existsSync(file)) return;
+  const text = fs.readFileSync(file, 'utf8'), off = text.replace(/^(\s*castle\s*=\s*)true\b/m, '$1false');
+  if (!/^\s*castle\s*=\s*false\b/m.test(off)) env.fail(`${file} has no castle setting: the lobby may start beside the run`);
+  fs.writeFileSync(file, off);
+}
+
 function copy() {
   if (listJavaProcesses().some(mine)) env.fail('one of our clients is running');
   const game = path.join(env.main, 'minecraft');
@@ -73,6 +81,7 @@ function copy() {
     if (fs.existsSync(from)) fs.cpSync(from, path.join(pristine, d), { recursive: true, filter: (s) => !NEVER.test(s) });
   }
   mute(path.join(pristine, 'options.txt'));
+  withoutCastle(path.join(pristine, 'config', 'wicket-client.toml'));
   fs.writeFileSync(path.join(work, 'mods.txt'), want.join('\n') + '\n');
   console.log(`copied: ${want.length} mods, configs and scripts as they are on disk (${new Date().toISOString()})`);
 }

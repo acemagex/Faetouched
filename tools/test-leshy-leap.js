@@ -109,6 +109,19 @@ test('it leaps a gap, up a ledge, down a terrace and over lava: through clear ai
   }
 });
 
+test('under another gravity it leaps higher or flatter, comes down where it chose, and the plan both sides play says so', () => {
+  const high = (leap) => { const p = PLAN.read(leap.plan); let top = -99; for (let t = p.off; t <= p.touch; t++) top = Math.max(top, PLAN.place(p, t).y); return top; };
+  const c = CASES['terrace down'], tops = [0.035, LESHY_LEAP.gravity, 0.09].map((gravity) => {
+    const leap = leshyLeap(c.world, at(0.5, 0, 0.5, { gravity }), c.goal);
+    assert.ok(leap.ok, `${gravity}: ${leap.why}`);
+    assert.deepStrictEqual(faults(c.world, leap), [], `${gravity}`);
+    assert.strictEqual(PLAN.read(leap.plan).gravity, gravity);
+    return high(leap);
+  });
+  assert.ok(tops[0] + 0.3 < tops[1] && tops[1] + 0.3 < tops[2], `${tops}`);
+  assert.strictEqual(JSON.parse(read('data/faetouched/instinct/leshy.body.json')).way.leap.gravity, LESHY_LEAP.gravity, 'its body file and its script name another gravity to begin with');
+});
+
 test('from standing it needs no run-up, and the same land gives another take-off', () => {
   const w = CASES.gap.world, near = at(5, 0, 0.5, { moving: false }), leap = leshyLeap(w, near, CASES.gap.goal);
   assert.ok(leap.ok, leap.why);
@@ -443,8 +456,8 @@ const poser = paces.poser(model, model.map((b) => b.name), mobx.channelAt), { re
 // plan's text, 2 in single player, where both are there at once; phase: ticks of sprint before it; before and after it the creature
 // runs (or stands). again: a second leap, 6 ticks after the first has ended. Gives what was drawn in each frame.
 function see(scripts, spec1, { late = 1, with: w = 2, phase = 0, fps = 40, broken = null, again = null } = {}) {
-  const P = scripts.global.leshyPlan, run = spec1.kind === 'run', t0 = 40 + phase, text = P.begin(P.write({ x: 0, y: 0, z: 0, dx: 1, dz: 0, ...spec1 }), t0), p = P.read(text);
-  const t1 = t0 + p.end + 6, end = P.place(p, p.end), text2 = again && P.begin(P.write({ x: end.x, y: end.y, z: 0, dx: 1, dz: 0, ...again }), t1), p2 = again && P.read(text2);
+  const P = scripts.global.leshyPlan, run = spec1.kind === 'run', t0 = 40 + phase, text = P.begin(P.write({ x: 0, y: 0, z: 0, dx: 1, dz: 0, gravity: 0.055, ...spec1 }), t0), p = P.read(text);
+  const t1 = t0 + p.end + 6, end = P.place(p, p.end), text2 = again && P.begin(P.write({ x: end.x, y: end.y, z: 0, dx: 1, dz: 0, gravity: 0.055, ...again }), t1), p2 = again && P.read(text2);
   const server = (n) => { // the creature's place once tick n of the server is over
     if (again && n > t1) { const q = P.place(p2, Math.min(n - t1, p2.end)); return [q.x + (p2.land === 'hands' ? V * Math.max(0, n - t1 - p2.end) : 0), q.y]; }
     if (n <= t0) return [run ? V * (n - t0) : 0, 0];
@@ -599,7 +612,7 @@ test('a leap broken off in the air lets go: the paces choose the clip again', ()
 });
 
 test('come into view in mid-leap it is where the leap is by then; a clock that runs ahead does not throw an old one forward', () => {
-  const s = startup(), P = s.global.leshyPlan, text = P.begin(P.write({ x: 0, y: 0, z: 0, dx: 1, dz: 0, ...PLANS['far down'] }), 1000), p = P.read(text);
+  const s = startup(), P = s.global.leshyPlan, text = P.begin(P.write({ x: 0, y: 0, z: 0, dx: 1, dz: 0, gravity: 0.055, ...PLANS['far down'] }), 1000), p = P.read(text);
   let put = null;
   const mob = { tickCount: 2, setSyncedData() {}, getStringUuid: () => 'v', getYaw: () => 0, setBodyYaw() {}, getX: () => (put ? put[0] : 0), getY: () => (put ? put[1] : 0), getZ: () => 0, getBbWidth: () => 1.9, getAttributeValue: () => gait.paces.walk.movementSpeed,
     setPos(...a) { put = a; }, setBoundingBox() {}, getSyncedData: (key) => (key === 'leshy_plan' ? text : null), level: { isClientSide: () => true, getTime: () => 1040, noCollision: () => true } };
@@ -611,7 +624,7 @@ test('come into view in mid-leap it is where the leap is by then; a clock that r
 });
 
 test('its box is low on all fours and in the air, high when it rears, and never grows into a block', () => {
-  const told = [], s = startup(), P = s.global.leshyPlan, p = P.read(P.write({ x: 0, y: 0, z: 0, dx: 1, dz: 0, ...PLANS['up a ledge'] }));
+  const told = [], s = startup(), P = s.global.leshyPlan, p = P.read(P.write({ x: 0, y: 0, z: 0, dx: 1, dz: 0, gravity: 0.055, ...PLANS['up a ledge'] }));
   assert.deepStrictEqual([0, p.lead + 5, p.off + 5, p.touch + 2, p.touch + 20].map((t) => P.high(p, t)), [3.4, 4.95, 3.4, 3.4, 4.95]);
   let roof = false, box = null;
   const forgot = [], mob = { tickCount: 1, isAlive() { return !this.dead; }, persistentData: { remove: (n) => forgot.push(n) }, setSyncedData: (n, v) => told.push(`${n}=${v}`), getStringUuid: () => 'b', getYaw: () => 0, setBodyYaw() {}, getX: () => 0, getY: () => 0, getZ: () => 0, getBbWidth: () => 1.9, speed: gait.paces.sprint.movementSpeed,

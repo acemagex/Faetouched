@@ -1,6 +1,7 @@
 package dev.acemagex.wicket.room;
 
 import com.mojang.logging.LogUtils;
+import dev.acemagex.wicket.doorway.Frame;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -119,6 +120,7 @@ public final class Room {
         fill(l, -4, FLOOR - 1, 0, 4, FLOOR - 1, 9, Blocks.DEEPSLATE_TILES);
         fill(l, -4, FLOOR + 5, 0, 4, FLOOR + 5, 9, Blocks.SPRUCE_PLANKS);
         for (final int x : new int[] {-4, 4}) for (final int z : new int[] {0, 4, 9}) fill(l, x, FLOOR + 4, z, x, FLOOR + 4, z, Blocks.SEA_LANTERN);
+        Frame.build(l);
     }
 
     private static void fill(final ServerLevel l, final int x, final int y, final int z, final int u, final int v, final int w, final Block b) {
