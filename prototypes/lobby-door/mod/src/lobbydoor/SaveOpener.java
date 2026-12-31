@@ -55,6 +55,7 @@ final class SaveOpener {
         Minecraft mc = Sessions.mc;
         chosenAt = System.nanoTime();
         lost = null;
+        OtherMods.forgetTheLobbysSettings();
         access = mc.getLevelSource().validateAndCreateAccess(name);
         packs = ServerPacksSource.createPackRepository(access);
         Dynamic<?> tag = access.getDataTag();
@@ -145,7 +146,7 @@ final class SaveOpener {
         if (stage == Stage.JOINED && landIsThere()) stage(Stage.READY);
     }
 
-    /** The game's own sign that it may show the world, then the rest of the land in view, for ten seconds at most. */
+    /** The game's own sign that it may show the world, then the rest of the land in view, for ten seconds at most (a minute with the whole pack, whose land in view is larger). */
     private static boolean landIsThere() {
         Minecraft mc = Sessions.mc;
         try {
@@ -157,7 +158,7 @@ final class SaveOpener {
         int now = mc.level.getChunkSource().getLoadedChunksCount(), side = 2 * mc.options.getEffectiveRenderDistance() + 1;
         steady = now == chunks ? steady + 1 : 0;
         chunks = now;
-        boolean built = mc.levelRenderer.hasRenderedAllSections(), late = System.nanoTime() - joinedAt > 10_000_000_000L;
+        boolean built = mc.levelRenderer.hasRenderedAllSections(), late = System.nanoTime() - joinedAt > (LobbyDoor.pack() ? 60_000_000_000L : 10_000_000_000L);
         boolean all = now >= 0.75 * side * side && steady >= 10 && built;
         if (all || late) Out.line("land", "chunks", now, "steadyTicks", steady, "built", built, "gaveUp", !all);
         return all || late;

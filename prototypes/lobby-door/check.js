@@ -1,4 +1,4 @@
-// Judges a run of run.js.
+// Judges a run of run.js: the small one, or the pack's (which has a third way through the door, with shaders, and no control for the pause).
 //   node check.js <run folder>
 //   node check.js --self-test      each kind of fault planted in good results must be found, alone
 'use strict';
@@ -18,6 +18,9 @@ const FOR_CLOCKS = (l) => CLOCKS.some((r) => r.test(l));
 const OWN_CLOCK = /^((?:level\/Data\/Player|player)\/warden_spawn_tracker\/ticks_since_last_warning) = (\d+)$/;
 const closeTo = (l, others) => { const m = OWN_CLOCK.exec(l); return !!m && others.some((o) => { const n = OWN_CLOCK.exec(o); return n && n[1] === m[1] && Math.abs(n[2] - m[2]) <= 10; }); };
 
+/** What a line is about, without its value. */
+const about = (l) => l.slice(2).split(' = ')[0];
+
 function differences(a, b, ignore = () => false) {
   const A = new Set(a), B = new Set(b);
   return [...a.filter((l) => !B.has(l) && !ignore(l) && !closeTo(l, b)).map((l) => '- ' + l), ...b.filter((l) => !A.has(l) && !ignore(l) && !closeTo(l, a)).map((l) => '+ ' + l)];
@@ -25,7 +28,8 @@ function differences(a, b, ignore = () => false) {
 
 /** r: { lines: [row], texts: { name: [line] }, log: text } */
 function judge(r) {
-  const out = [];
+  const out = [], scene = (r.lines.find((l) => l.kind === 'scene') || {}).name, pack = scene === 'pack', doors = 3;
+  const saves = pack ? [...SAVES, 'shade'] : SAVES;
   const say = (ok, name, more) => out.push({ ok: !!ok, name, more: more === undefined ? 'missing' : typeof more === 'string' ? more : JSON.stringify(more) });
   const all = (kind) => r.lines.filter((l) => l.kind === kind);
   const one = (kind, key, value) => all(kind).find((l) => l[key] === value) || {};
@@ -33,7 +37,7 @@ function judge(r) {
   const bad = [...all('failed'), ...all('lost')];
   say(!bad.length && all('end').length === 1 && !r.crashed, 'the scene was played to its end', bad.length ? bad : r.crashed ? 'a crash report' : 'no last line');
   const land = all('land');
-  say(land.length === 3 && land.every((l) => l.gaveUp === false), 'the door opens because the land is there, not because time ran out', land);
+  say(land.length === doors && land.every((l) => l.gaveUp === false), 'the door opens because the land is there, not because time ran out', land);
   const wrong = r.log.match(/.*(moved wrongly|moved too quickly|Reference map|LEAK CAUGHT|A mod failed on what had waited).*/g) || [];
   say(wrong.filter((l) => /LEAK CAUGHT/.test(l)).length === 2 && wrong.length === 2, 'the log holds no other complaint than the two planted leaks', wrong.slice(0, 6));
 
@@ -48,7 +52,7 @@ function judge(r) {
   say(['lobbyTicksPerSecond', 'saveTicksPerSecond', 'saveTimeOnClientPerSecond', 'saveClientTicksPerSecond'].every((k) => steady(w[k])), 'both sessions live, 20 ticks a second each', w);
   say(w.sameLevel === false && w.health === w.healthBefore && w.luck === w.luckBefore && w.mobs >= 1 && w.hunting === 0 && w.clientApart < 0.01, 'the one who waits is not hunted, hurt or aged', w);
   const t = all('thawed')[0] || {};
-  say(t.luckBefore - t.luck > 100, 'control: without the pause their effect runs out', t);
+  if (!pack) say(t.luckBefore - t.luck > 100, 'control: without the pause their effect runs out', t);
 
   for (const n of ['door-far', 'door-from-the-right', 'door-near', 'door-slanting']) {
     const p = one('picture', 'name', n);
@@ -60,17 +64,24 @@ function judge(r) {
   const s = all('still')[0] || {};
   say(s.crossed === 1 && s.over <= s.before + 1, 'the last picture in the lobby and the first in the save are the same', s);
   const c = all('crossing');
-  say(c.length === 2 && c.every((x) => x.missing < 0.05), 'both crossings put the player where the door leads', c);
-  for (const n of SAVES) {
+  say(c.length === (pack ? 3 : 2) && c.every((x) => x.missing < 0.05), 'every crossing puts the player where the door leads', c);
+  // mods of the pack may give a new player something, so what a normal opening shows is the measure
+  const items = pack ? one('standing', 'save', 'normal1').items : 3;
+  if (pack) say(items >= 3, 'the save holds what the trial put into it', one('standing', 'save', 'normal1'));
+  for (const n of saves) {
     const p = one('standing', 'save', n);
-    say(p.apart < 0.05 && p.health === p.serverHealth && p.sessionsOpen === 0 && p.items === 3 && p.level === 7, `${n}: client and server agree about the player, and one session is left`, p);
+    say(p.apart < 0.05 && p.health === p.serverHealth && p.sessionsOpen === 0 && p.items === items && p.level === 7, `${n}: client and server agree about the player, and one session is left`, p);
   }
 
   const T = (n) => r.texts['tables-' + n] || [], S = (n) => r.texts['saved-' + n] || [];
   const planted = differences(T('normal1'), T('planted-setting'));
   say(T('normal1').length > 1000 && planted.length === 2, 'control: one setting changed on purpose is found, and nothing else while the lobby lives', planted.slice(0, 8));
-  for (const n of SAVES.slice(1)) {
-    const a = differences(T('normal1'), T(n)), b = differences(S('normal1'), S(n), FOR_CLOCKS);
+  // with the pack, what two normal openings differ in by themselves belongs to its mods' own clocks: it is shown, and not held against the others
+  const own = new Set(pack ? [...differences(T('normal1'), T('normal2')), ...differences(S('normal1'), S('normal2'), FOR_CLOCKS)].map(about) : []);
+  if (pack) say(own.size < 60, 'two normal openings of the pack are nearly alike', `${own.size}: ${[...own].slice(0, 60).join('; ')}`);
+  r.own = [...own];
+  for (const n of saves.filter((x) => x !== 'normal1')) {
+    const a = differences(T('normal1'), T(n)).filter((l) => !own.has(about(l))), b = differences(S('normal1'), S(n), FOR_CLOCKS).filter((l) => !own.has(about(l)));
     say(T(n).length > 1000 && !a.length, `${n}: ids, tags, recipes and settings as in a normal opening`, a.slice(0, 8));
     say(S(n).length > 100 && !b.length, `${n}: the save on the disk as after a normal opening`, b.slice(0, 12));
   }
@@ -104,6 +115,8 @@ function read(dir) {
 function figures(dir, r) {
   const of = (k) => r.lines.filter((l) => l.kind === k), n = (x) => (typeof x === 'number' ? Math.round(x * 100) / 100 : x);
   console.log('\nTimes');
+  const first = r.lines[0] || {}, since = (l, from) => n((l.clock - from.clock) / 1000), numbers = of('numbers')[0], stands = of('lobbyStands')[0];
+  if (numbers && stands) console.log(`  the lobby stood ${since(stands, numbers)} s after the title gave its numbers, the title came ${since(numbers, first)} s after the mods were made`);
   for (const l of of('normalOpening')) console.log(`  normal opening of ${l.save}: ${l.ms} ms`);
   for (const l of of('stage')) console.log(`  ${l.stage}: ${l.ms} ms after the choice`);
   for (const l of of('crossing')) console.log(`  crossing: ${l.ms} ms (farewell ${l.goodbyeMs}, change of places ${l.swapAndPlaceMs}, welcome ${l.helloMs})`);
@@ -112,11 +125,17 @@ function figures(dir, r) {
   console.log('Pictures a second');
   for (const l of of('frames')) console.log(`  ${l.name}: ${n(l.fps)} fps, half under ${n(l.p50)} ms, 99 of 100 under ${n(l.p99)} ms${l.doorDrawn ? `, the save's picture took the processor ${n(l.doorCpuMs)} ms` : ''}`);
   const m = path.join(dir, 'memory.txt'), pids = path.join(dir, 'pids.json');
+  for (const l of of('heap')) console.log(`  ${l.at}: ${n(l.neededMb / 1024)} GB needed of a heap of ${n(l.mostMb / 1024)} (${n(l.beforeMb / 1024)} before the clean-up, ${n(l.takenMb / 1024)} taken), ${n(l.besideMb / 1024)} beside it, ${n(l.buffersMb / 1024)} in buffers`);
+  if (r.own && r.own.length) console.log('Two normal openings differ in: ' + r.own.join('; '));
   if (!fs.existsSync(m) || !fs.existsSync(pids)) return;
   console.log('Memory');
   const rows = fs.readFileSync(m, 'utf8').replace(/[^\d\s]/g, '').split(/\r?\n/).map((l) => l.trim().split(' ').map(Number)).filter((x) => x.length === 4);
   for (const [who, pid] of Object.entries(JSON.parse(fs.readFileSync(pids, 'utf8')))) {
     const own = rows.filter((x) => x[1] === pid);
+    if (who === 'free') {
+      if (own.length) console.log(`  free on the computer: at least ${n(Math.min(...own.map((x) => x[2])) / 2 ** 30)} GB, ${n(Math.min(...own.map((x) => x[3])) / 2 ** 30)} GB that Windows could still promise`);
+      continue;
+    }
     if (own.length) console.log(`  ${who}: at most ${n(Math.max(...own.map((x) => x[2])) / 2 ** 30)} GB in use, ${n(Math.max(...own.map((x) => x[3])) / 2 ** 30)} GB asked for`);
   }
 }
@@ -135,8 +154,19 @@ function good() {
   const table = Array.from({ length: 1200 }, (_, i) => `id block a:${i} ${i}`).concat('config x y = true');
   const saved = Array.from({ length: 120 }, (_, i) => `player/Inventory/${i} = ${i}`).concat('level/Data/Time = 5', 'player/warden_spawn_tracker/ticks_since_last_warning = 463');
   const texts = { 'tables-planted-setting': table.map((l) => l.replace('y = true', 'y = false')) };
-  for (const s of SAVES) { texts['tables-' + s] = [...table]; texts['saved-' + s] = [...saved]; }
+  for (const s of [...SAVES, 'shade']) { texts['tables-' + s] = [...table]; texts['saved-' + s] = [...saved]; }
   return { lines, texts, log: 'LEAK CAUGHT\nLEAK CAUGHT\n' };
+}
+
+/** The same with the pack: one more save, one more item from a mod, and a mod's clock that no two openings agree on. */
+function goodPack() {
+  const r = good();
+  r.lines.unshift({ kind: 'scene', name: 'pack' });
+  r.lines.push({ kind: 'crossing', missing: 0 }, { ...r.lines.find((l) => l.kind === 'standing'), save: 'shade' });
+  r.lines.forEach((l) => { if (l.kind === 'standing') l.items = 4; });
+  r.lines = r.lines.filter((l) => l.kind !== 'thawed');
+  Object.keys(r.texts).filter((k) => k.startsWith('saved-')).forEach((k, i) => r.texts[k].push('player/somemod/clock = ' + i));
+  return r;
 }
 
 function selfTest() {
@@ -171,21 +201,31 @@ function selfTest() {
     'a record that was not written': (r) => { delete r.texts['saved-still']; },
     'the planted setting is not found': (r) => { r.texts['tables-planted-setting'] = r.texts['tables-normal1']; },
   };
-  let failed = judge(good()).filter((x) => !x.ok).length;
-  if (failed) console.log('FAILED: good results are refused\n' + judge(good()).filter((x) => !x.ok).map((x) => `  ${x.name}: ${x.more}`).join('\n'));
-  for (const [name, plant] of Object.entries(faults)) {
-    const r = good();
+  const inThePack = {
+    'a third crossing that never came': (r) => { r.lines.splice(r.lines.findIndex((l) => l.kind === 'crossing'), 1); },
+    'a changed id behind the shaders': (r) => { r.texts['tables-shade'][3] = 'id block a:3 77'; },
+    "a lost item beside a mod's clock": (r) => { r.texts['saved-shade'].splice(4, 1); },
+    'a gift that came twice': (r) => { row(r, 'standing', 'save', 'walk').items = 5; },
+  };
+  let failed = 0;
+  for (const g of [good, goodPack]) {
+    const bad = judge(g()).filter((x) => !x.ok);
+    failed += bad.length;
+    if (bad.length) console.log('FAILED: good results are refused\n' + bad.map((x) => `  ${x.name}: ${x.more}`).join('\n'));
+  }
+  for (const [name, plant] of [...Object.entries(faults), ...Object.entries(inThePack)]) {
+    const r = name in inThePack ? goodPack() : good();
     plant(r);
     const found = judge(r).filter((x) => !x.ok);
     if (found.length !== 1) { failed++; console.log(`FAILED: "${name}" was found ${found.length} times: ${found.map((x) => x.name).join('; ')}`); }
   }
-  console.log(failed ? `${failed} failed` : `ok: good results pass, and each of ${Object.keys(faults).length} planted faults is found, alone`);
+  console.log(failed ? `${failed} failed` : `ok: good results pass, and each of ${Object.keys(faults).length + Object.keys(inThePack).length} planted faults is found, alone`);
   return failed ? 1 : 0;
 }
 
 if (process.argv[2] === '--self-test') process.exitCode = selfTest();
 else if (!process.argv[2]) { console.error('node check.js <run folder> | --self-test'); process.exitCode = 2; } else {
-  const r = read(path.resolve(process.argv[2])), rows = judge(r);
+  const r = read(path.resolve(process.argv[2])), rows = r.lines.some((l) => l.kind === 'scene' && l.name === 'cold') ? [] : judge(r);
   for (const x of rows) console.log(`${x.ok ? 'ok    ' : 'FAILED'} ${x.name}${x.ok ? '' : ': ' + x.more}`);
   figures(path.resolve(process.argv[2]), r);
   const bad = rows.filter((x) => !x.ok).length;

@@ -50,10 +50,76 @@ final class Scene {
     private String gapsOf = "";
     private int stillShots;
     private NativeImage first, second;
-    private boolean walking;
+    private boolean walking, watched;
 
-    Scene() {
+    /** which: "true" is the small run; "prepare", "cold" and "pack" are three starts of the whole pack. */
+    Scene(String which) {
+        Out.line("scene", "name", which);
+        switch (which) {
+            case "true" -> small();
+            case "prepare" -> { source(); landMade(); leave(); }
+            case "cold" -> {
+                title();
+                heap("title");
+                act("watch", () -> gapsOf = "cold, alone");
+                normal("cold");
+            }
+            case "pack" -> pack();
+            default -> throw new IllegalStateException(which);
+        }
+        add("quit", () -> { Out.line("end"); MC.stop(); return true; });
+    }
+
+    /** As a player would come: the title, the lobby, and through the door into the first save of the session. The normal openings follow. */
+    private void pack() {
+        title();
+        heap("title");
+        act("numbers", () -> { try { Out.line("numbers", "names", Numbers.give()); } catch (IOException x) { throw new IllegalStateException(x); } });
+        until("the lobby stands", 400, () -> Files.exists(LobbyDoor.shared("port.txt")));
+        act("the lobby stands", () -> Out.line("lobbyStands"));
+        lobby();
+        ticks(100);
+        heap("in the lobby");
+        beside("still");
+        ticks(40);
+        heap("both open");
+        looks();
+        waits();
+        faults();
+        stillCrossing();
+        ticks(100);
+        heap("in the save, the lobby closed");
+        leaveSave("still");
+        lobby();
+        beside("walk");
+        walk();
+        leaveSave("walk");
+        normal("normal1");
+        normal("normal2");
+        act("shaders on", () -> { try { Out.line("shaders", "inUse", OtherMods.shaders(true)); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); } });
+        ticks(100);
+        lobby();
+        beside("shade");
+        ticks(100);
+        heap("both open, shaders");
+        shot("shaders-door-far");
+        time("shaders, the door in view, far", 300);
+        spot(2.6, 3, 135, 0);
+        shot("shaders-door-from-the-right");
+        spot(0, 1.4, 180, 0);
+        ticks(40);
+        shot("shaders-door-near");
+        time("shaders, the door in view, near", 300);
+        spot(0, 6, 0, 0);
+        time("shaders, the door behind the back", 300);
+        walk("shaders-");
+        leaveSave("shade");
+    }
+
+    private void small() {
         source();
+        leave();
+        act("copies", () -> { for (String n : new String[] {"normal1", "still", "walk", "thaw", "normal2"}) copy(Path.of("saves/source"), Path.of("saves", n)); });
         normal("normal1");
         lobby();
         beside("still");
@@ -70,7 +136,6 @@ final class Scene {
         beside("thaw");
         thaw();
         normal("normal2");
-        add("quit", () -> { Out.line("end"); MC.stop(); return true; });
     }
 
     private void add(String name, BooleanSupplier s) { steps.add(new Step(name, s)); }
@@ -87,6 +152,7 @@ final class Scene {
 
     void tick(ClientTickEvent.Post e) {
         if (MC.getOverlay() != null || at >= steps.size() || timingLeft > 0) return;
+        if (!watched) { watched = true; Late.watch(Thread.currentThread()); }
         Step s = steps.get(at);
         if (waited == 0) Sessions.LOG.info("STEP {} {}", at, s.name);
         try {
@@ -103,8 +169,36 @@ final class Scene {
 
     // ---------------------------------------------------------------- the save
 
+    private void title() { until("title", 240, () -> MC.screen instanceof TitleScreen); }
+
+    /** What is left after a clean-up is what the game needs; what Windows gave it is measured from outside. */
+    private void heap(String at) {
+        act("heap " + at, () -> {
+            Runtime r = Runtime.getRuntime();
+            long before = r.totalMemory() - r.freeMemory();
+            System.gc();
+            long direct = 0;
+            for (var p : java.lang.management.ManagementFactory.getPlatformMXBeans(java.lang.management.BufferPoolMXBean.class)) direct += p.getMemoryUsed();
+            Out.line("heap", "at", at, "neededMb", (r.totalMemory() - r.freeMemory()) >> 20, "beforeMb", before >> 20, "takenMb", r.totalMemory() >> 20, "mostMb", r.maxMemory() >> 20,
+                    "besideMb", java.lang.management.ManagementFactory.getMemoryMXBean().getNonHeapMemoryUsage().getUsed() >> 20, "buffersMb", direct >> 20);
+        });
+        ticks(20);
+    }
+
+    /** A save somebody has lived in has its land; this one gets it before it is copied. */
+    private void landMade() {
+        int[] seen = {0, 0};
+        until("the land is made", 400, () -> {
+            int now = MC.level.getChunkSource().getLoadedChunksCount();
+            seen[1] = now == seen[0] ? seen[1] + 1 : 0;
+            seen[0] = now;
+            return seen[1] > 200;
+        });
+        act("land", () -> Out.line("made", "chunks", seen[0]));
+    }
+
     private void source() {
-        until("title", 120, () -> MC.screen instanceof TitleScreen);
+        title();
         act("make the save", () -> {
             LevelSettings s = new LevelSettings("source", GameType.CREATIVE, false, Difficulty.EASY, true, new GameRules(), WorldDataConfiguration.DEFAULT);
             MC.createWorldOpenFlows().createFreshLevel("source", s, new WorldOptions(4242, true, false), WorldPresets::createNormalWorldDimensions, MC.screen);
@@ -123,8 +217,6 @@ final class Scene {
         ticks(60);
         act("hunger", () -> onServer(MC.getSingleplayerServer(), p -> p.getFoodData().setFoodLevel(11)));
         ticks(20);
-        leave();
-        act("copies", () -> { for (String n : new String[] {"normal1", "still", "walk", "thaw", "normal2"}) copy(Path.of("saves/source"), Path.of("saves", n)); });
     }
 
     private void command(String c) {
@@ -143,7 +235,7 @@ final class Scene {
     }
 
     private void inSave() {
-        until("in the save", 240, () -> MC.level != null && MC.player != null && MC.getSingleplayerServer() != null && !MC.getSingleplayerServer().getPlayerList().getPlayers().isEmpty() && MC.screen == null);
+        until("in the save", 420, () -> MC.level != null && MC.player != null && MC.getSingleplayerServer() != null && !MC.getSingleplayerServer().getPlayerList().getPlayers().isEmpty() && MC.screen == null);
     }
     private void leave() {
         act("leave", () -> { MC.level.disconnect(); MC.disconnect(new TitleScreen()); });
@@ -156,6 +248,7 @@ final class Scene {
         inSave();
         act("times", () -> Out.line("normalOpening", "save", name, "ms", (System.nanoTime() - t[0]) / 1_000_000));
         ticks(PLAYED);
+        act("no gaps", () -> gapsOf = "");
         leaveSave(name);
     }
 
@@ -183,7 +276,7 @@ final class Scene {
                 done[0] = true;
             });
         });
-        until("digest " + label + " written", 60, () -> done[0]);
+        until("digest " + label + " written", 240, () -> done[0]);
     }
 
     // ---------------------------------------------------------------- the lobby
@@ -196,7 +289,7 @@ final class Scene {
                 ConnectScreen.startConnecting(new TitleScreen(), MC, ServerAddress.parseString(a), new ServerData("lobby", a, ServerData.Type.OTHER), false, null);
             } catch (Exception x) { throw new IllegalStateException(x); }
         });
-        until("in the lobby", 60, () -> MC.level != null && MC.player != null && MC.screen == null && MC.player.getY() > 100);
+        until("in the lobby", 240, () -> MC.level != null && MC.player != null && MC.screen == null && MC.player.getY() > 100);
         spot(0, 6, 180, 0);
         ticks(40);
     }
@@ -209,7 +302,7 @@ final class Scene {
     private void beside(String name) {
         time("lobby alone, before " + name, 300);
         act("choose " + name, () -> { gapsOf = "loading " + name; try { SaveOpener.open(name); } catch (Exception x) { throw new IllegalStateException(x); } });
-        until(name + " in the door", 60, () -> { sound(); return Door.passable(); });
+        until(name + " in the door", 240, () -> { sound(); return Door.passable(); });
         act("loaded", () -> { gapsOf = ""; });
     }
     private static void sound() { if (SaveOpener.lost != null) throw new IllegalStateException("the save was lost: " + SaveOpener.lost); }
@@ -295,22 +388,23 @@ final class Scene {
         act("no hud", () -> MC.options.hideGui = true); // gaps are not taken here: writing the pictures makes some
         ticks(20);
         act("pictures", () -> stillShots = 1);
-        until("crossed", 20, () -> stillShots == 0);
+        until("crossed", 60, () -> stillShots == 0);
         act("hud", () -> { MC.options.hideGui = false; });
         ticks(PLAYED);
         shot("after-the-still-crossing");
     }
 
-    private void walk() {
+    private void walk() { walk(""); }
+    private void walk(String with) {
         spot(0.35, 5.5, 180, 0);
-        act("walk", () -> { gapsOf = "crossing walk"; walking = true; times.clear(); MC.options.keyUp.setDown(true); });
-        until("crossed", 20, () -> { sound(); return Sessions.front != null && Sessions.front.server != null || Sessions.front == null; });
+        act("walk", () -> { gapsOf = with + "crossing walk"; walking = true; times.clear(); MC.options.keyUp.setDown(true); });
+        until("crossed", 60, () -> { sound(); return Sessions.front != null && Sessions.front.server != null || Sessions.front == null; });
         act("walked", () -> { });
         ticks(8);
-        act("stop", () -> { MC.options.keyUp.setDown(false); walking = false; frames("walking through", times); });
+        act("stop", () -> { MC.options.keyUp.setDown(false); walking = false; frames(with + "walking through", times); });
         ticks(PLAYED - 8);
         act("gaps", () -> gapsOf = "");
-        shot("after-the-walk");
+        shot(with + "after-the-walk");
     }
 
     private void thaw() {
@@ -351,6 +445,7 @@ final class Scene {
     void frame(RenderFrameEvent.Post e) {
         long now = System.nanoTime(), gap = now - lastFrame;
         lastFrame = now;
+        Late.picture(now, !gapsOf.isEmpty(), gapsOf + ", " + SaveOpener.stage + ", " + SaveOpener.sinceChoice());
         if (!gapsOf.isEmpty() && gap > 50_000_000L) Out.line("gap", "in", gapsOf, "ms", gap / 1_000_000, "stage", SaveOpener.stage, "at", SaveOpener.sinceChoice());
         if (timingLeft > 0 || walking) {
             times.add(gap);

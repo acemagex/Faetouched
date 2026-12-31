@@ -27,7 +27,7 @@ final class LobbyDoorClient {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (RenderFrameEvent.Pre e) -> Door.beforeFrame(e.getPartialTick()));
         NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent e) -> Door.drawInLobby(e));
         if (System.getProperty("lobbydoor.scene") == null) return;
-        Scene scene = new Scene();
+        Scene scene = new Scene(System.getProperty("lobbydoor.scene"));
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, scene::tick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, scene::frame);
     }

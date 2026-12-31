@@ -45,6 +45,7 @@ final class Digest {
                 o.add("config " + c.getFileName() + " loaded " + (c.getLoadedConfig() != null));
                 if (c.getSpec() instanceof ModConfigSpec m) values(c.getFileName(), m.getValues(), o);
             }
+            OtherMods.settings(o);
             write("tables-" + label, o);
         } finally { if (planted != null) planted.set(!planted.get()); }
     }

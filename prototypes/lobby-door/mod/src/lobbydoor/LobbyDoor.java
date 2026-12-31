@@ -15,7 +15,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 @Mod("lobbydoor")
 public final class LobbyDoor {
     public LobbyDoor(IEventBus bus, Dist dist) {
-        if (dist == Dist.DEDICATED_SERVER) { LobbyRoom.listen(); return; }
+        if (dist == Dist.DEDICATED_SERVER) { LobbyRoom.listen(bus); return; }
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
             // the first picture after the crossing shows these before the player's first tick would send them
             if (!(e.getEntity() instanceof ServerPlayer p) || !Sessions.isWaiting(p.server)) return;
@@ -27,5 +27,7 @@ public final class LobbyDoor {
         LobbyDoorClient.listen(bus);
     }
 
+    /** The run with the whole pack, on both sides. */
+    static boolean pack() { return "yes".equals(System.getenv("LOBBYDOOR_PACK")); }
     static java.nio.file.Path shared(String file) { return java.nio.file.Path.of(System.getenv("LOBBYDOOR_DIR"), file); }
 }

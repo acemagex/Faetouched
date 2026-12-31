@@ -7,18 +7,25 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -30,9 +37,19 @@ final class LobbyRoom {
 
     private LobbyRoom() {}
 
-    static void listen() {
+    static void listen(IEventBus bus) {
+        // JEI registers two kinds of recipes in the game alone; a stand-in keeps their numbers
+        if (LobbyDoor.pack()) bus.addListener(EventPriority.LOWEST, (RegisterEvent e) -> e.register(Registries.RECIPE_SERIALIZER, h -> {
+            for (String n : new String[] {"jei_shaped", "jei_smelting"}) {
+                ResourceLocation id = ResourceLocation.fromNamespaceAndPath("jei", n);
+                if (!BuiltInRegistries.RECIPE_SERIALIZER.containsKey(id)) h.register(id, new ShapedRecipe.Serializer());
+            }
+        }));
         // the test client has an offline name, and headless-test.js binds this server to 127.0.0.1
-        NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> e.getServer().setUsesAuthentication(false));
+        NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> {
+            e.getServer().setUsesAuthentication(false);
+            try { if (LobbyDoor.pack()) Numbers.take(); } catch (Exception x) { throw new IllegalStateException("NUMBERS NOT TAKEN", x); }
+        });
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> {
             MinecraftServer s = e.getServer();
             s.getPlayerList().setUsingWhiteList(false);

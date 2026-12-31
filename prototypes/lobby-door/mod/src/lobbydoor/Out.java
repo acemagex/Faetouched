@@ -19,6 +19,7 @@ final class Out {
     static synchronized void line(String kind, Object... pairs) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("kind", kind);
+        m.put("clock", System.currentTimeMillis());
         for (int i = 0; i < pairs.length; i += 2) {
             Object v = pairs[i + 1];
             m.put((String) pairs[i], v == null || v instanceof Number || v instanceof Boolean || v instanceof Map ? v : v.toString());
