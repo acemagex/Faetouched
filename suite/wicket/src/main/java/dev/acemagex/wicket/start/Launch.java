@@ -9,6 +9,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Properties;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * The command that starts the castle's server, read off the running game: its launcher has already put the class path, the
@@ -33,7 +34,7 @@ public final class Launch {
         final Set<String> all = new LinkedHashSet<>(), classes = new LinkedHashSet<>();
         final String between = System.getProperty("path.separator");
         for (final String key : new String[] {"jdk.module.path", "legacyClassPath", "java.class.path"}) {
-            for (final String p : game.getProperty(key, "").split(java.util.regex.Pattern.quote(between))) {
+            for (final String p : game.getProperty(key, "").split(Pattern.quote(between))) {
                 if (p.isBlank()) continue;
                 final String full = Path.of(p).toAbsolutePath().toString();
                 all.add(full);
