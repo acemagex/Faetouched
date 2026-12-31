@@ -86,12 +86,13 @@ The item and its looks need a restart, the data files `/reload`.
 | `faetouched:haft_doublet` | cloth, lining, points, damp, and those of the plate or the mail on it | torn cloth, a packed lining, a dented plate and rust protect less; a staved-in plate and a soaked doublet slow its wearer; slack points rattle, then come undone, and torn mail opens: both let some blows through |
 | `faetouched:haft_cap` | cloth, damp | the same |
 
-The doublet is put together on the bench: `haft_doublet_cloth`, a lining (wool, rabbit hide, `haft_sea_silk` or `haft_moon_silk`), and string or iron nuggets to fasten it. It can have a `haft_plate` or `haft_mail` over it, which bring the armour of their own. A stick takes the lining out, flint the plate or the mail, shears the string. Nuggets are riveted for good. Bare, both garments protect as the game's leather does.
+The doublet is put together on the bench: `haft_doublet_cloth`, a lining (wool, [wool cloth](../../gameplay/textiles.md#wool-built), rabbit hide, [linen](../../gameplay/textiles.md#flax-by-hand-built), `haft_sea_silk` or `haft_moon_silk`), and string or iron nuggets to fasten it. It can have a `haft_plate` or `haft_mail` over it, which bring the armour of their own. A stick takes the lining out, flint the plate or the mail, shears the string. Nuggets are riveted for good. Bare, both garments protect as the game's leather does.
 
 | Piece | Stops |
 |---|---|
-| wool | some of what is blunt (falls, falling blocks, creatures' blows: the tag `#faetouched:blunt`), half of the frost |
+| wool, wool cloth | some of what is blunt (falls, falling blocks, creatures' blows: the tag `#faetouched:blunt`), half of the frost |
 | rabbit hide | some of an arrow, most of the frost, and packs down sooner |
+| `faetouched:linen` | nothing, but a doublet lined with it dries three times as fast (the item tag `faetouched:haft_dries_fast`). The number is a placeholder that the author has not settled yet; it stands in `worn_dry_fast.json` |
 | `haft_sea_silk` | nothing, but a doublet lined with it never soaks (the item tag `faetouched:haft_never_soaks`). Its iron rusts as before |
 | `haft_moon_silk` | some of magic (`#neoforge:is_magic`: potions, poison, wither, dragon's breath) |
 | `haft_mail` | some of an arrow |
@@ -100,12 +101,14 @@ A blow wears every part a little, the lining most. Over a packed lining plate an
 
 ### How fine a lining is, and its dye
 
-Two qualia sit on the cloth itself, whichever it is, and stay with it as it goes in and comes out. Nothing makes them yet but `/haftandhelm kit cloth` and a command: `/give @s faetouched:haft_moon_silk[qualia:values={format:1,values:{"faetouched:haft_cloth":3,"faetouched:haft_dye":2}}]` is the finest, dyed blue. A cloth counts from 1; a dye is 1 red, 2 blue, 4 green, or their sum.
+Two qualia sit on the cloth itself, whichever it is, and stay with it as it goes in and comes out. Nothing makes them yet but `/haftandhelm kit cloth` and a command (cloth of the textile craft has its own scales, below): `/give @s faetouched:haft_moon_silk[qualia:values={format:1,values:{"faetouched:haft_cloth":3,"faetouched:haft_dye":2}}]` is the finest, dyed blue. A cloth counts from 1; a dye is 1 red, 2 blue, 4 green, or their sum.
 
 | Quale | Values | What it does |
 |---|---|---|
 | `faetouched:haft_cloth` | plain, fine, finest | a blow wears a finer lining less, down to half, and the plate or mail over it too; a dye takes better on it |
 | `faetouched:haft_dye` | red, blue, green, or several | red takes some of fire and blasts off, blue gives breath and speed under water, green pricks whoever strikes from close by |
+
+**Cloth of the textile craft** (the item tag `faetouched:textile_cloth`, linen so far) counts by its own grade and quality in place of `haft_cloth`: the weaker of the two, poor as plain, plain as fine, fine as finest.
 
 The dyes are [trait files](../../../suite/haftandhelm/docs/traits.md). Red and green hold at a garment's places alone, as nothing else stops or answers a blow; blue holds for a tool's wrap too. The cap is not put together, so it can have neither.
 
@@ -126,7 +129,7 @@ One new file, `minecraft/kubejs/data/faetouched/haftandhelm/piece/lining_<name>.
 }
 ```
 
-The dyes and the fineness then work on it with no further file, since both sit on the stack. No file makes every stack of an item fine: each stack is given its `faetouched:haft_cloth`.
+The dyes and the fineness then work on it with no further file, since both sit on the stack. No file makes every stack of an item fine: each stack is given its `faetouched:haft_cloth`. A new cloth of the textile craft joins the tag `faetouched:textile_cloth` instead.
 
 ### What stands in for armour's enchantments
 
@@ -160,7 +163,7 @@ The [Enchantment Ledger](../../gameplay/enchantment-ledger.md) hands five enchan
 
 ## Testing
 
-`prototypes/haft/commands.json` asks a server with the pack's `test` tier of mods for the files, the tools, the mends, the bench and what the kits give, has an arrow strike a husk that wears a doublet, and asks what a fine blue lining gives another:
+`prototypes/haft/commands.json` asks a server with the pack's `test` tier of mods for the files, the tools, the mends, the bench and what the kits give, has an arrow strike a husk that wears a doublet, and asks what a fine blue lining gives another, and how a linen one wears by its weaker scale. (That linen dries a doublet faster is not asked: a creature's garments do not age.)
 
 ```bash
 node tools/headless-test.js run --tier test --drop-mod immersive_portals_core --commands prototypes/haft/commands.json --wait 60
