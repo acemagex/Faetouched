@@ -116,18 +116,22 @@ class FolderTest {
     }
 
     @Test
-    void twoSwitchesAreOffInTheCastleAndThePlayersStayAsTheyAre() throws IOException {
+    void switchesAreOffInTheCastleAndThePlayersStayAsTheyAre() throws IOException {
         Folder.switches(castle);
         final String asked = "{\n  \"enableWarning\": true,\n  \"enableMirrorCreation\": true\n}";
         final String world = "{\n  \"server\": {\n    \"force_default_world_preset\": true\n  }\n}";
         put("config/immersive_portals.json", asked);
         put("config/wover/main.json", world);
+        final String rivers = "# generateStreams=true is a comment\ngenerateStreams=true\ngenerateLakes=true\nplayersHelpServer=true\nlargeRivers=true\nlargeRiverInTerrain=true\n";
+        put("config/reflowing.properties", rivers);
         for (int start = 1; start <= 2; start++) {
             copy("config");
             Folder.switches(castle);
             assertEquals("{\n  \"server\": {\n    \"force_default_world_preset\": false\n  }\n}", text(castle.resolve("config/wover/main.json")));
             assertEquals("{\n  \"enableWarning\": false,\n  \"enableMirrorCreation\": true\n}", text(castle.resolve("config/immersive_portals.json")));
+            assertEquals("# generateStreams=true is a comment\ngenerateStreams=false\ngenerateLakes=false\nplayersHelpServer=false\nlargeRivers=false\nlargeRiverInTerrain=true\n", text(castle.resolve("config/reflowing.properties")));
         }
+        assertEquals(rivers, text(game.resolve("config/reflowing.properties")));
         assertEquals(asked, text(game.resolve("config/immersive_portals.json")));
         assertEquals(world, text(game.resolve("config/wover/main.json")));
     }

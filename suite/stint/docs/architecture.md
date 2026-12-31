@@ -98,4 +98,4 @@ System mods that declare `stint` as a required dependency may import **`dev.acem
 
 **Versioning discipline (`0.x`):** Patch releases (`0.y.z`) never break public signatures, wire payloads, or data/record formats. Minor releases (`0.y`) may add API or make documented breaking changes (with format migration or network version bump and simultaneous rebuild of dependent suite mods). Some breaks compile everywhere and still count: a data field that means something else, an event posted at another moment, a new abstract method on an interface other mods implement.
 
-**Dependencies:** Requires Heddle `>= 0.21.0` (loaded first), NeoForge, and Minecraft. Uses only `dev.acemagex.heddle.api` (and `api.client` on clients). KubeJS integration is optional.
+**Dependencies:** Requires Heddle `>= 0.34.0` (loaded first), NeoForge, and Minecraft. Uses only `dev.acemagex.heddle.api` (and `api.client` on clients). KubeJS integration is optional.

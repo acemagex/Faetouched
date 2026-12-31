@@ -123,7 +123,10 @@ public final class HeddleClient {
         modBus.addListener(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent.class, e -> e.registerReloadListener(effects));
         // 0.13.0: a resource reload moves the atlas, whose coordinates a body's buffer has baked in
         modBus.addListener(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent.class,
-                e -> e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> draw.bodies.invalidate()));
+                e -> e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> {
+                    draw.bodies.invalidate();
+                    draw.weaves.invalidate();
+                }));
         // 0.26.1: and may bring other fonts, whose widths the kept layouts of texts were made with
         modBus.addListener(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent.class,
                 e -> e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> scenes.resourcesReloaded()));

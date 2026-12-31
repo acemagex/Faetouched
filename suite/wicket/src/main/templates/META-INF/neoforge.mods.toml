@@ -10,6 +10,13 @@ authors="${mod_authors}"
 description='''${mod_description}'''
 # It registers nothing and sends nothing: a server with it, or without it, takes players either way.
 
+# The door's hooks. None of them is put in while the castle's switch is off (suite/wicket/docs/door.md).
+[[mixins]]
+config="wicket.mixins.json"
+
+[[mixins]]
+config="wicket.doorway.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"

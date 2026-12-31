@@ -262,6 +262,18 @@
       "from": "        final List<ItemStack> out = new ArrayList<>(held);\n        held.clear();\n        return out;", "to": "        held.clear();\n        return new ArrayList<>(held);" },
     { "name": "golem: switched off the hearth burns on", "key": "stint/golem-switched-off", "row": "golem-off", "commands": "golems.json",
       "file": "stint/src/main/java/dev/acemagex/stint/golem/HearthEntity.java",
-      "from": "!hearth.lit() || !Switch.on(level) ||", "to": "!hearth.lit() ||" }
+      "from": "!hearth.lit() || !Switch.on(level) ||", "to": "!hearth.lit() ||" },
+    { "name": "linking: a sheet goes back to fewer links", "key": "stint/link-in-order", "row": "link-sheet",
+      "file": "stint/src/main/java/dev/acemagex/stint/link/LinkStep.java",
+      "from": "now <= board.done() || ", "to": "" },
+    { "name": "linking: a lifted sheet has lost its links", "key": "stint/link-keeps", "row": "link-kept",
+      "file": "stint/src/main/java/dev/acemagex/stint/link/LinkBoards.java",
+      "from": "        final ItemStack out = board.held();\n        board.lay(ItemStack.EMPTY);\n        engine.lifted(", "to": "        final ItemStack out = new ItemStack(board.held().getItem());\n        board.lay(ItemStack.EMPTY);\n        engine.lifted(" },
+    { "name": "linking: a sheet is lifted from under somebody", "key": "stint/link-one-at-a-time", "row": "link-shared",
+      "file": "stint/src/main/java/dev/acemagex/stint/link/LinkBoards.java",
+      "from": "        if (!may(player, pos, TouchKind.EXTRACT)) return false;\n", "to": "" },
+    { "name": "linking: a visit left for creative costs the next one a press", "key": "stint/link-one-at-a-time", "row": "link-shared",
+      "file": "stint/src/main/java/dev/acemagex/stint/link/LinkPicks.java",
+      "from": "        if (Stint.engine().at(player.serverLevel().dimension(), at.pos()).isEmpty()) begun(player, board);\n", "to": "" }
   ]
 }

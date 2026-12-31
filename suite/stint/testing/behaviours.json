@@ -575,6 +575,12 @@
     { "name": "golem-refuses-changed", "says": "for a craft that changed since, or a recording that is gone, nothing is taken",
       "file": "stint/src/main/java/dev/acemagex/stint/golem/Work.java" },
     { "name": "golem-switched-off", "says": "switched off, nothing of golems moves or can be used, and nothing is lost",
-      "file": "stint/src/main/java/dev/acemagex/stint/golem/Switch.java" }
+      "file": "stint/src/main/java/dev/acemagex/stint/golem/Switch.java" },
+    { "name": "link-in-order", "says": "a sheet's links close in their order, never fewer than before nor more than a player can drag at once",
+      "file": "stint/src/main/java/dev/acemagex/stint/link/LinkStep.java" },
+    { "name": "link-keeps", "says": "a sheet linked in part keeps its links when it is lifted, laid again, saved or its board is broken",
+      "file": "stint/src/main/java/dev/acemagex/stint/link/LinkBoardEntity.java" },
+    { "name": "link-one-at-a-time", "says": "whoever links a sheet has it alone, and once they leave anyone goes on with it",
+      "file": "stint/src/main/java/dev/acemagex/stint/link/LinkBoards.java" }
   ]
 }

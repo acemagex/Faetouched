@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "platelook"
+version = "1"
+displayName = "A look at a plate on an anvil (a test, not for play)"
+
+[[dependencies.platelook]]
+modId = "anneal"
+type = "required"
+versionRange = "[0.2,)"
+ordering = "AFTER"
+side = "BOTH"

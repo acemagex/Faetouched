@@ -3,7 +3,7 @@ title: "Lessons: Client Drawing & Hidden-Client Trials"
 summary: "Path-scoped traps in drawing blocks under Sodium and Iris, and in trials that drive a hidden client and take pictures."
 kind: reference
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - suite/**/client/**
 relates_to:
@@ -47,3 +47,7 @@ Loaded on demand when working on matching paths (mirrored to `.claude/rules/` an
 - **What somebody is typing must end with its screen:** a search field that kept the keys after its screen was gone took the next Escape for itself, and a hidden client's later steps all measured the wrong screen without failing. (2026-12-30)
 - **Under a shader pack the game sorts see-through faces of entities by the wrong places:** `MeshData.unpackQuadCentroids` steps through a mesh in `getVertexSize() / 4` floats, and Iris 1.8.14 makes a corner of the entity format 54 bytes long, so from the second face on it reads 2 bytes beside the place for each corner before. The nearest ghost was drawn first and hid all behind it, which looked like a missing side; the same view with shaders off was right. Sort such faces yourself and draw them in a type whose `sortOnUpload` is false (Heddle's `FaceSort`). (2026-12-30)
 - **What hides a creature has to hide it from the minimap too:** JourneyMap marks every living creature near by, whatever its model or its effects show, so a Sheerie that had gone dark was still on the map. It leaves out what is invisible to the player (`isInvisibleTo`): set that flag on the player's own computer while the creature is hidden. Look at the map in every picture of a hidden creature, with one of a visible creature beside it as the control. (2026-12-30)
+- **The game throws away every point of a drawn picture that is under a tenth opaque** (`position_tex_color` drops alpha below 0.1; `position_color` only 0): mist and glow drawn with soft alpha end in hard edges. Keep the texture's alpha full, put the strength in its colour, and blend it as light (`ONE`, `ONE_MINUS_SRC_COLOR`), as Wicket's `Backdrop` does. (read in the game's shaders, 2026-12-30)
+- **With a shader pack a shader of our own draws nothing while the world is drawn:** Iris masks it until its last pass. Draw at `AFTER_LEVEL` and set `depthMask(true)`, which Iris leaves off. `RenderType.textBackground()` is not seen there (cause unknown): take `RenderType.text` with `textures/misc/white.png`. Pull what lies on stones 2% nearer: the pack's jitter lets them flicker through. (2026-12-31)
+- **Never move or slant the near plane under a shader pack:** packs work out places from the depth, and Complementary takes all below 0.56 for the hand. Cut with a plane in the shaders (Immersive Portals' `FrontClipping`, see Wicket's `Cut`). (2026-12-31)
+- **The pack plays with a shader pack on, so whatever draws with a shader of its own is tried with it:** the open door of Wicket's castle was plain black in the whole pack, while all 69 checks held and the small game, without Iris, showed the world in it. A trial compares the brightness of what must be seen with a known picture, and its pictures are looked at before anyone is told that it passed. (2026-12-31)

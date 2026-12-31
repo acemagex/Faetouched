@@ -108,6 +108,26 @@ class StartTest {
         assertTrue(Memory.freeMb() > 0);
     }
 
+    @Test
+    void aGameStillLoadingKeepsRoomForItself() {
+        assertEquals(6700, Memory.toCome(5000, 800));
+        assertEquals(4700, Memory.toCome(2000, 800), "a small heap can fill no more than itself");
+        // the settings as shipped, and a heap that only a world would fill
+        assertTrue(14_000 - Memory.toCome(12_000, 800) >= 4500, "14 GB free: the castle starts early");
+        assertFalse(9_000 - Memory.toCome(12_000, 800) >= 4500, "9 GB free: it waits for the title");
+        assertEquals(0, Memory.toCome(1000, 9000), "one that has taken more than was reckoned");
+        assertTrue(Memory.toComeMb() > 0);
+    }
+
+    @Test
+    void aWorldBesideTheCastleIsReckonedWithTheHeapItFills() {
+        assertEquals(3000, Memory.aWorldTakes(6000, 4000));
+        assertEquals(3000, Memory.aWorldTakes(12_000, 4000), "what a larger heap fills until the crossing");
+        assertEquals(1500, Memory.aWorldTakes(3000, 2500), "a small heap can fill no more than itself");
+        assertEquals(1000, Memory.aWorldTakes(12_000, 7000), "one that has taken more than was reckoned");
+        assertTrue(Memory.aWorldTakesMb() >= 1000);
+    }
+
     private static Mods.Jar jar(final String id, final boolean client) {
         return new Mods.Jar(id + ".jar", Set.of(id), Set.of(), client);
     }

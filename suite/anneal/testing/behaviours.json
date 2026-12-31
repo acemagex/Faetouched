@@ -316,6 +316,11 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java"
     },
     {
+      "name": "a-plate-keeps-its-marks",
+      "says": "a plate lifted half way goes on with the mark it had come to, after a save too",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/piece/PieceState.java"
+    },
+    {
       "name": "inline-tag",
       "says": "a tag named in a file's own predicate is known as a server starts",
       "file": "anneal/src/main/java/dev/acemagex/anneal/data/AnnealData.java"

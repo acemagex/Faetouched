@@ -16,6 +16,8 @@ public interface ClientSink {
 
     void live(Payloads.Live live);
 
+    void linked(Payloads.Linked linked);
+
     /** The sink installed by the client, or null. */
     final class Holder {
         public static volatile ClientSink sink;

@@ -100,5 +100,8 @@
   { "id": "ear-leave", "watches": ["stint/flaws-differ"], "cmd": "stint test row ear-leave", "waitFor": "\\[stint-test\\] ear-leave ok", "failOn": "\\[stint-test\\] ear-leave FAIL", "timeoutMin": 2 },
   { "id": "sound-strike", "watches": ["stint_sequence.$defs.sound_step.radius", "stint_sequence.$defs.sound_step.sounding", "stint/sound-flaw-secret", "stint/sound-blow-after-a-tap", "stint/sound-blow-on-an-open-face"], "cmd": "stint test row sound-strike", "waitFor": "\\[stint-test\\] sound-strike ok", "failOn": "\\[stint-test\\] sound-strike FAIL", "timeoutMin": 2 },
   { "id": "sound-leave", "watches": ["stint/sound-flaws-differ", "stint/sound-blow-after-a-tap"], "cmd": "stint test row sound-leave", "waitFor": "\\[stint-test\\] sound-leave ok", "failOn": "\\[stint-test\\] sound-leave FAIL", "timeoutMin": 2 },
-  { "id": "inline-tag", "watches": ["stint/inline-tag"], "cmd": "stint test row inline-tag", "waitFor": "\\[stint-test\\] inline-tag ok", "failOn": "\\[stint-test\\] inline-tag FAIL", "timeoutMin": 2 }
+  { "id": "inline-tag", "watches": ["stint/inline-tag"], "cmd": "stint test row inline-tag", "waitFor": "\\[stint-test\\] inline-tag ok", "failOn": "\\[stint-test\\] inline-tag FAIL", "timeoutMin": 2 },
+  { "id": "link-sheet", "watches": ["stint/link-in-order"], "cmd": "stint test row link-sheet", "waitFor": "\\[stint-test\\] link-sheet ok", "failOn": "\\[stint-test\\] link-sheet FAIL", "timeoutMin": 2 },
+  { "id": "link-kept", "watches": ["stint/link-keeps"], "cmd": "stint test row link-kept", "waitFor": "\\[stint-test\\] link-kept ok", "failOn": "\\[stint-test\\] link-kept FAIL", "timeoutMin": 2 },
+  { "id": "link-shared", "watches": ["stint/link-one-at-a-time"], "cmd": "stint test row link-shared", "waitFor": "\\[stint-test\\] link-shared ok", "failOn": "\\[stint-test\\] link-shared FAIL", "timeoutMin": 2 }
 ]

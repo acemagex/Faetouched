@@ -25,7 +25,7 @@ Every test client runs on a Windows desktop of its own (the author, 2026-12-30).
 | Client | Command |
 |---|---|
 | The full pack, with a scene | `node prototypes/performance/run.js <name> <scene>` |
-| The runners of `truly-tiny`, `photon-effects`, `portal-crossing`, `workshop-look` and `guardian-edge` | `node prototypes/<name>/run.js ...` |
+| The runners of `truly-tiny`, `photon-effects`, `portal-crossing`, `workshop-look`, `plate-look` and `guardian-edge` | `node prototypes/<name>/run.js ...` |
 | A mod's own client through Gradle | `node tools/suite.js gradle :<mod>:run<Name>` |
 | Anything else that starts a client | `node tools/hidden-desktop.js -- <command>` |
 
@@ -70,6 +70,8 @@ The full pack (288 mods), the same scene both ways, with a separate program that
 No Java program of ours was left after any of them.
 
 **Pictures** are the same: between visible and hidden 0.11% of the pixels differ in a landscape and 0.03% in the inventory, nearly all by a shade or two. With shaders two pictures of one run already differ in up to 31% of the pixels by a trace, and so do visible and hidden.
+
+**A world made by a script is met by BCLib's `ConfirmFixScreen` when it is opened again.** A scene may answer it (`resolve(false, true)`, as `prototypes/wicket-title` does) and open the world once more before it is copied: the world counts as repaired only then.
 
 **Leave the minimap out of a comparison.** In a world that is new to JourneyMap up to three of the four map tiles around the player can stay dark grey for minutes: in 6 of 11 hidden openings and 3 of 10 visible ones, so it isn't the hidden desktop. The cause is unknown.
 
