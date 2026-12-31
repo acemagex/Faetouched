@@ -1,0 +1,17 @@
+{
+  "ignoreIds": {
+    "faetouched:sheet_iron": "the knee plate's metal, a file of Anneal's (kubejs/data/faetouched/anneal/metal/sheet_iron.json) that its work file names. No registry holds one, and Anneal refuses a work whose metal has no file",
+    "faetouched:heddle_prop/armour_stake_ball": "a client model of the armour's (kubejs/assets/faetouched/models/heddle_prop/armour_stake_ball.json), named by the plate's work file; a server holds no models",
+    "faetouched:heddle_prop/armour_ring_open": "a client model, as faetouched:heddle_prop/armour_stake_ball, named by the sheet of mail's sequence",
+    "faetouched:heddle_prop/armour_ring_closed": "as faetouched:heddle_prop/armour_ring_open",
+    "faetouched:block/armour_sheet_metal": "a client texture (kubejs/assets/faetouched/textures/block/armour_sheet_metal.png), named by the plate's work file; a server holds no textures",
+    "faetouched:block/armour_hit_ring": "as faetouched:block/armour_sheet_metal",
+    "faetouched:block/armour_dent": "as faetouched:block/armour_sheet_metal",
+    "faetouched:block/armour_turn_arrow": "as faetouched:block/armour_sheet_metal",
+    "stint:link": "Stint 0.29.0's linking step type (suite/stint, link/LinkStep.java), named by the sheet of mail's sequence; held by no registry",
+    "faetouched:armour.ring_link": "a sound of kubejs/assets/faetouched/sounds.json, played by its name when a ring is linked; no registry holds it",
+    "faetouched:armour.sheet_done": "as faetouched:armour.ring_link, when the sheet is whole",
+    "faetouched:armour/ring_sheet": "the sheet of mail's sequence, a file of Stint's (kubejs/data/faetouched/stint/sequence/armour/ring_sheet.json) that its target names. No registry holds one",
+    "faetouched:armour/ring_board": "the board's target, a file of Stint's (kubejs/data/faetouched/stint/target/armour/ring_board.json) that startup_scripts/faetouched_armour_mail.js hands the block. No registry holds one"
+  }
+}
