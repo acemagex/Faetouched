@@ -76,7 +76,7 @@ It finds its way by [Instinct's own way-finding](../../../suite/instinct/docs/wa
 
 - **It jogs and sprints along a bend.** On a way of its own it faces along the way, not at whom it goes to. So it takes a faster pace while they are less than 90 degrees off, and falls back to a walk beyond 100. Straight at them within 3 degrees (called) or 15 (hunting) was the rule before, and kept it at a walk.
 - **It steps down two blocks at the most.** From three it lands hard, in a clip of 32 ticks, and sets off anew.
-- **Its leap and its climb** stand in `way` of its body file, with the numbers of what `faetouched_leshy_leap.js` offers. Change both together, or its way has leaps in it that nobody plays.
+- **Its leap and its climb** stand in `way` of its body file, with the numbers of what `faetouched_leshy_leap.js` offers. Change both together, or its way has leaps in it that nobody plays. Its `gravity` stands in the body file alone and can be turned in the game.
 
 Measured on 2026-12-27 on the author's stored test land (`prototypes/way-finding/real-land`), the same trips each time, Instinct 0.26.0, one run each:
 

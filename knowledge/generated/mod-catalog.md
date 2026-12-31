@@ -10,7 +10,7 @@ updated: 2026-12-30
 
 # Mod Catalog
 
-Enabled mods: **286** | Disabled mods: **11** | Curated third-party notes: **51**
+Enabled mods: **287** | Disabled mods: **11** | Curated third-party notes: **51**
 
 Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to `fixes/docs/index.md`, and curated third-party mods link to `knowledge/technical/mods/`.
 
@@ -177,7 +177,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Immersive Paintings | `immersive_paintings` | 0.8.3 | modrinth |
 | Immersive Portals for (Neo)Forge | `immersive_portals_core`, `q_misc_util`, `imm_ptl` | 6.0.7 | modrinth |
 | [InControl](../technical/mods/core-and-tooling/incontrol.md) | `incontrol` | 1.21-10.5.0 | modrinth |
-| [Instinct](../../suite/instinct/docs/index.md) | `instinct` | 0.38.0 | manual |
+| [Instinct](../../suite/instinct/docs/index.md) | `instinct` | 0.40.0 | manual |
 | Inventory Essentials | `inventoryessentials` | 21.1.20 | modrinth |
 | [Iris](../technical/mods/performance/iris.md) | `iris` | 1.8.14-beta.1+mc1.21.1 | modrinth |
 | Item Obliterator | `item_obliterator` | 2.3.0 | modrinth |
@@ -292,6 +292,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Wall-Jump TXF | `walljump` | 1.21.1-1.3.8-neoforge | modrinth |
 | Waystones | `waystones` | 21.1.48 | modrinth |
 | What Are They Up To (Watut) | `watut` | 1.21.0-1.2.7 | modrinth |
+| [Wicket](../../suite/wicket/docs/index.md) | `wicket` | 0.2.0 | manual |
 | WITS | `wits` | 1.3.1 | modrinth |
 | World Preview NeoForged | `world_preview` | 1.3.1 | modrinth |
 | WorldWeaver | `wover` | 21.0.37 | modrinth |

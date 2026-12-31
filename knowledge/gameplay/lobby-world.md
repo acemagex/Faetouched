@@ -7,13 +7,14 @@ date: 2026-12-22
 updated: 2026-12-30
 relates_to:
   - knowledge/gameplay/lobby-trials.md
+  - knowledge/gameplay/lobby-wheel.md
   - suite/wicket/docs/index.md
   - knowledge/ideas.md
 ---
 
 # The Lobby World
 
-**The lobby and the chosen world run at the same time, and the door between them shows the chosen world's chunks as they load.** The author chose idea 1 (2026-12-23): the lobby's server in a process of its own. The mod's name is **Wicket** (`wicket`; the author's choice, 2026-12-30). Its first stage is written, [Wicket 0.1.0](../../suite/wicket/docs/index.md), switched off as shipped; it works in a small test game. The heart of the lobby works in a trial with few mods: a lobby and a save alive at once, the save live in the door, and a crossing that can't be seen and leaves the save as a normal opening does ([what the trials showed](lobby-trials.md)). The full pack is still to be tried.
+**The lobby and the chosen world run at the same time, and the door between them shows the chosen world's chunks as they load.** The author chose idea 1 (2026-12-23): the lobby's server in a process of its own. The mod's name is **Wicket** (`wicket`; the author's choice, 2026-12-30). Its first stage is written, [Wicket 0.2.0](../../suite/wicket/docs/index.md), switched off as shipped: the game starts in the castle instead of the title. The heart of the lobby works in a trial with few mods: a lobby and a save alive at once, the save live in the door, and a crossing that can't be seen and leaves the save as a normal opening does ([what the trials showed](lobby-trials.md)). That door is still to be tried with the full pack.
 
 ## What the Author Wants
 
@@ -26,6 +27,8 @@ relates_to:
 2026-12-23, on a lobby that ends in a short passage while the world loads (route 6, **not wanted**): "Choosing a world should immediately load the world in tandem with the lobby continuing to run. That is the only way it is seamless. Yes the lobby will lag while the world loads, as expected, but the player should be able to look in and see the loaded chunks of the selected world, with the lobby still running, and the world running in tandem. Yes I know this is a big ask, and there are multiple approaches to tackle this problem. Get back to me with the best ideas."
 
 2026-12-23, the choice: "A is fine for the lobby, since it accomplishes the goal, and the only cost is the performance overhead of the lobby itself. We'll also allow players to switch off the custom lobby." (A is idea 1.)
+
+2026-12-30, after a first walk in the castle: "The player castle should load as much as it can prior to reaching the main menu. If that has to wait til after the player has accepted the eula after first launch, that's fine." "If the player accepts the castle, the main menu should not exist at all. When we get past the loading phase, the castle waking message should appear with a fancy animated loading background, then the player should load straight to the castle, no additional button presses." After a world: "Waking screen, then castle. Also, both waking screens should have something that informs the player that they can press escape to go to the normal main menu instead."
 
 Also decided: options, the mod list and world creation may open their normal screens from an object in the castle. The real lobby is built after the workshop's in-world parts.
 
@@ -58,7 +61,7 @@ The lobby's server starts beside the game and holds only the lobby. The game joi
 | A little later | The door opens when the ground at the arrival point is there |
 | Any time after | The player walks through and stands at their last place. The lobby's process ends |
 
-These are the times of a session's first world, measured without a lobby beside it; with both at work it may be 30 s (guess). A second world takes about 8 s. Later the world played last could start loading as soon as the castle stands.
+These are a first world's times without a lobby beside it; with both at work it may be 30 s (guess). A second world takes about 8 s.
 
 **How A is solved:** the two servers share nothing. The lobby's process never gets the save's folder.
 
@@ -76,9 +79,9 @@ These are the times of a session's first world, measured without a lobby beside 
 - **The player already stands in the save.** They must be unhurtable and unseen by monsters, without the game's own flag for it, which would be stored in the save.
 - **Changing one's mind** stops the loaded save, which unloads configs the castle still reads (`ServerLifecycleHooks`, line 134). It needs its own handling.
 
-**Coming back** (the author's choice, 2026-12-30): on leaving a world the ordinary title menu is there at once, and the lobby's server starts again behind it. A button to the castle lights up when it stands; another world can be opened straight from the title. While the player is in a world, the lobby takes no memory.
+**Coming back:** on leaving a world the waking screen is there at once, and the lobby's server starts again behind it. Escape leads to the ordinary title. While the player is in a world, the lobby takes no memory.
 
-**Memory and time:** a second modded process beside the game, 3.2 GB. With both worlds open the two take 12 GB with a heap of 6 GB for the game; [with 12 GB of heap the author's computer has none left](lobby-trials.md#memory). The process starts together with the game and stands 23 s after the game has loaded, so the title moment comes later than today. In play it is gone.
+**Memory and time:** a second modded process beside the game, 3.2 GB. With both worlds open the two take 12 GB with a heap of 6 GB for the game; [with 12 GB of heap the author's computer has none left](lobby-trials.md#memory). The process starts while the game loads, and the waking screen fills the rest. In play it is gone.
 
 **Two points about the second process:**
 
@@ -87,8 +90,8 @@ These are the times of a session's first world, measured without a lobby beside 
 
 **Stages:**
 
-1. **A lobby to walk in.** The second process, started and ended with the game, beside the ordinary title and one plain room. Written; [Wicket's page](../../suite/wicket/docs/index.md) says how it works.
-2. **The world in the door.** Two sessions, the live view, the crossing, and a choice of saves in the lobby. Large; this is the heart. After it the game starts in the lobby instead of the title.
+1. **A lobby to walk in.** The second process, started and ended with the game, in the title's place, with one plain room. Written; [Wicket's page](../../suite/wicket/docs/index.md) says how it works.
+2. **The world in the door.** Two sessions, the live view, the crossing, and a choice of saves in the lobby. Large; this is the heart.
 3. **Multiplayer, shaders, sounds, HUD, a crash of either side.** Medium.
 
 **The next trial is the same door in the full pack,** with the mods whose messages wait at the guard. Distant Horizons is switched off in the pack; it needs a trial of its own if it comes back.
@@ -133,19 +136,19 @@ Objects are examples; the castle is the author's to design.
 
 | Menu item | In the castle |
 |---|---|
-| Continue the last world | A door already showing it, nearest the start |
-| Singleplayer | A gallery of doors, one per world, with paging |
-| Create a world | An empty frame. Name, seed and other choices use the normal screen |
-| Delete, rename, back up | Look closer at a door; deleting is a long hold |
-| Multiplayer | A second gallery; the door says who is online |
-| Add a server | An address must be typed: one plain text box |
+| Continue the last world | The world in the centre when the [wheel](lobby-wheel.md) opens |
+| Singleplayer | An orb beside the door, which opens into a [wheel](lobby-wheel.md) of worlds (the author's design) |
+| Create a world | A small plus beside the wheel. Name, seed and other choices use the normal screen |
+| Delete | A small minus beside the wheel, with the game's own question first. Renaming and backups stay in the normal list |
+| Multiplayer | The orb on the door's other side, with a wheel of servers |
+| Add a server | The same small plus. An address must be typed, on the normal screen |
 | Options, mods, language | A desk or book that opens the normal screens |
 | Accessibility | On a key, and by an object at the start |
 | Quit | The castle's outer door, held |
 
 **A key always opens the plain menu.** It is needed if the castle fails to draw, for accessibility, and on slow computers.
 
-**The lobby's world is not a save in the list.** It is put back to its clean state at every launch. The HUD and inventory can be hidden without a patch. FancyMenu and Drippy Loading Screen must stand aside. Helve's captions, pages and controls work in it unchanged, because it is a real server.
+**The lobby's world is not a save in the list.** It is put back to its clean state at every launch. The HUD and inventory are hidden without a patch. Helve's captions, pages and controls work in it unchanged, because it is a real server.
 
 ## Sources
 

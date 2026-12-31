@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
@@ -257,6 +258,12 @@ public final class Minds {
             public String leader(final Entity creature) {
                 final Life life = of(creature);
                 return life == null || life.member == null ? null : life.member.leader();
+            }
+
+            @Override
+            public double crossing(final Entity e, final String way, final String number, final double otherwise) {
+                final Life life = of(e);
+                return life == null ? otherwise : life.grown.tree().body.moves.getOrDefault(way, Map.of()).getOrDefault(number, otherwise);
             }
 
             @Override

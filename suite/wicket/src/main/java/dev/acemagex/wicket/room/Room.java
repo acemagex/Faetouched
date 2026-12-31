@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.OptionalInt;
+import dev.acemagex.wicket.start.Progress;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -26,6 +27,7 @@ import net.neoforged.neoforge.common.NeoForgeConfig;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.slf4j.Logger;
 
@@ -43,8 +45,10 @@ public final class Room {
     }
 
     public static void listen(final IEventBus modBus, final Path castle) {
+        Progress.reach(castle, Progress.Step.MODS);
         modBus.addListener(EventPriority.LOWEST, RegisterEvent.class, e -> e.register(Registries.RECIPE_SERIALIZER, h -> standIns(castle, h)));
         NeoForge.EVENT_BUS.addListener(ServerAboutToStartEvent.class, e -> {
+            Progress.reach(castle, Progress.Step.ROOM);
             // or every computer in the house would see it in its list of worlds
             NeoForgeConfig.SERVER.advertiseDedicatedServerToLan.set(false);
             try {
@@ -70,9 +74,15 @@ public final class Room {
             p.teleportTo(p.server.overworld(), 0.5, FLOOR, 4.5, 180, 0);
             p.displayClientMessage(Component.translatable("wicket.castle.way_back"), true);
         });
+        // nobody sees a bag here, so a mod's gift to a new player would only lie in the hand
+        NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, e -> {
+            if (e.getEntity() instanceof ServerPlayer p && !p.getInventory().isEmpty()) p.getInventory().clearContent();
+        });
     }
 
+    /** The first place that needs the game's numbers: a castle that is quicker than the game waits here. */
     private static void standIns(final Path castle, final RegisterEvent.RegisterHelper<net.minecraft.world.item.crafting.RecipeSerializer<?>> h) {
+        Progress.reach(castle, Progress.Step.NAMES);
         try {
             final var game = Numbers.read(castle).get(Registries.RECIPE_SERIALIZER.location());
             for (final String n : JEI_ALONE) {
