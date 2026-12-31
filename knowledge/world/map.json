@@ -2864,6 +2864,7 @@
         "tools/stale-pages*",
         "tools/check-mods.js",
         "tools/id-check.js",
+        "tools/server-names.js",
         "tools/where-said.js",
         "tools/open-items.js",
         "tools/mods-guard.js",
