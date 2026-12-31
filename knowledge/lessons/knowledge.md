@@ -3,7 +3,7 @@ title: "Lessons: Knowledge Base & Verification"
 summary: "Path-scoped knowledge authoring, date/clock, rendered-index, link-safety, and author-verification traps."
 kind: reference
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - "knowledge/**"
   - "tools/check-docs.js"
@@ -37,3 +37,4 @@ Loaded on demand when working on matching paths (mirrored to `.claude/rules/` an
 - When code does less than a line marked "author call" says, change the code or ask: never reword the line to fit the code, and cite a page for support only after reading that it says so. EFF-7 made gas from a reaction plain, reworded the roadmap's "through every ... reaction" and named a Qualia page that says nothing of reactions; a reviewer caught it. (2026-12-24)
 - `verify.js` prints at most 25 lines of a failed check, the errors first and the warnings last, and then the command that prints all of it: the one error of `knowledge-v2` (a page 12 bytes over its cap) once stood behind 43 warnings, unseen. (2026-12-30)
 - Every page under `knowledge/technical/mods/` counts as a mod's note in `knowledge/generated/mod-catalog.md`, and no check complains: a page about several mods or the pack as a whole (`technical/hitches.md`) belongs one level up. (2026-12-24)
+- **While nothing heavy may run (the game is open), `node tools/check-knowledge-v2.js` still may:** it takes a second. `verify.js` was left out for that reason after a page was edited, and GitHub was the first to say that the page's summary had 179 characters (the limit is 165). (2026-12-31)

@@ -1,6 +1,6 @@
 ---
 title: "The Lobby World: Choosing a World by the Door"
-summary: "How a player picks a world or server in the castle: two floating orbs beside the door, each opening into a wheel of thumbnails that faces them and is grabbed, flicked and clicked."
+summary: "How a player picks a world or server in the castle: two orbs beside the door, each opening into a wheel of thumbnails that is turned by hand."
 kind: proposal
 status: draft
 date: 2026-12-30
