@@ -108,7 +108,7 @@ Two qualia sit on the cloth itself, whichever it is, and stay with it as it goes
 | `faetouched:haft_cloth` | plain, fine, finest | a blow wears a finer lining less, down to half, and the plate or mail over it too; a dye takes better on it |
 | `faetouched:haft_dye` | red, blue, green, or several | red takes some of fire and blasts off, blue gives breath and speed under water, green pricks whoever strikes from close by |
 
-**Cloth of the textile craft** (the item tag `faetouched:textile_cloth`, linen so far) counts by its own grade and quality in place of `haft_cloth`: the weaker of the two, poor as plain, plain as fine, fine as finest.
+**Cloth of the textile craft** (the item tag `faetouched:textile_cloth`: linen, wool cloth and thistledown silk, which as a lining softens a fall) counts by its own grade and quality in place of `haft_cloth`: the weaker of the two, poor as plain, plain as fine, fine as finest.
 
 The dyes are [trait files](../../../suite/haftandhelm/docs/traits.md). Red and green hold at a garment's places alone, as nothing else stops or answers a blow; blue holds for a tool's wrap too. The cap is not put together, so it can have neither.
 

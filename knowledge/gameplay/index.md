@@ -19,7 +19,7 @@ Canonical domain for how Faetouched plays — both live implemented mechanics (`
 | [Materials & Ores](materials/index.md) | router | active | Cold-iron spine, live 15-metal / 13-ore B-017 slice, coal-less overworld, Lode/Stint veins, and 8 backbone chains |
 | [Processing Techniques](processing/index.md) | router | draft | Author rules and complete catalogue of 43 active processing techniques across Create, MBD2, Hand & Hearth, Gases, and Qualia |
 | [Factories](factories.md) | spec | draft | Factorio-scale schematic frames, tiered fillers, real core machines, MBD2 architecture, and the ADR 0013 `Hand and Hearth` boundary |
-| [Gases](gases/index.md) | router | active | Live dual-form KubeJS gas engine (17 gases, 40 reactions, vent/collector/fans/mask/lamp, Heddle bridge, test rig) |
+| [Gases](gases/index.md) | router | active | Live dual-form KubeJS gas engine (18 gases, 40 reactions, vent/collector/fans/mask/lamp, Heddle bridge, test rig) |
 | [Textiles](textiles.md) | proposal | draft | Author textile craft design (6 fibre chains, Jacquard loom, grass bleaching, woad vat) reconciled with Systems Suite |
 | [Professions](professions/index.md) | router | draft | 10-profession incremental direction (+ Carpenter), reusable structural patterns, and pack craft designs (Smithing, Equipment, Carpentry, Alchemy) |
 | [Magic (Pack Design)](magic.md) | proposal | draft | Faetouched's 4 magic schools, what may be taken from Rift Wizard 3, four-face staff alignment with Cantrip, dungeons, solo towers, and Segments 5–7 |
