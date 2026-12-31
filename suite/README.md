@@ -26,6 +26,7 @@ A multi-project Gradle build (NeoForge `21.1.268`, Minecraft `1.21.1`, Gradle `9
 | [Snag](snag/README.md) | `snag` | `0.1.1` | Standalone | [snag/docs/](snag/docs/index.md) | Client-side hitch recorder: says afterwards in plain words what stuttered and which mod caused it, and makes a table of what each mod costs |
 | [Gobo](gobo/README.md) | `gobo` | `0.1.0` | Heddle, Photon, LDLib2 | [gobo/docs/](gobo/docs/index.md) | The spell editor, client only, **GPL-3.0**: Photon's own editor with a cast's moments, its gem and wood colours, and files as text that Heddle plays |
 | [Dwindle](dwindle/README.md) | `dwindle` | `0.6.1` | Heddle | [dwindle/docs/](dwindle/docs/index.md) | Makes a player truly small, down to 1/32, anywhere: how a body walks, jumps, glides, climbs, reaches and sees follows its size, and every number can be tried while playing. In by a drink, back by a key from wherever one is; what a tiny body can't do is refused, creatures don't notice it, and it harms nobody larger. |
+| [Wicket](wicket/README.md) | `wicket` | `0.1.0` | Standalone | [wicket/docs/](wicket/docs/index.md) | Being built, off as shipped: a castle to walk in beside the title menu, on a server of its own that starts and ends with the game. So far one plain room |
 
 *(Retired `knack:timed_strike` / Tempo code lives in `suite/archive/tempo/`.)*
 

@@ -2185,6 +2185,12 @@
       ],
       "reason": "`test`: adds 55 items, 44 blocks, worldgen, no recipe types."
     },
+    "wicket": {
+      "title": "Wicket",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: a castle beside the title menu, adds no blocks, items, fluids, entities or worldgen."
+    },
     "wits": {
       "title": "WITS",
       "tier": "full",
