@@ -4,10 +4,12 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2026-12-31
 
+- **A first garden without commands, as a placeholder (the author's yes):** the gardening tool from two sticks, a flint and a string, and one of the first four seeds in one tuft of short grass in 20 ([how to take it out](technical/suite-bridges/suite-trellis.md)). The real way in belongs to the progression.
+- **Six new jars in the game (the author's yes):** Faetouched Fixes 1.40.0, Wicket 0.3.1, Stint 0.30.0, Anneal 0.2.1, Haft and Helm 0.6.0, and Hand and Hearth 0.9.0 with [moon silk](gameplay/textiles-moon-silk.md). All six went through the castle's door together in the whole pack first: 119 of 119 facts, and every save as after an ordinary opening.
+- **What the fixes mend:** after a failed opening every world stayed locked until a restart; a failed join could end the game; a closed world left about 490 MB in memory, and leaves about 190 MB now. What is left is held by Streams Reflowing, whose code may not be read. **The author's call: leave it.**
 - **The machines of BetterEnd and BetterNether are out of the pack (the author's call, 2026-11-18):** none can be made, EMI hides them, and placed ones stay with what they hold. What lost its last recipe is listed for the later recipe task ([dimensions](world/worldgen/dimensions.md)).
 - **Armour making's first two pieces are in the game (the author's yes):** a knee plate hammered mark by mark on the anvil, and a sheet of mail linked along a lit path (Anneal 0.2.0, Stint 0.29.0, Heddle 0.35.0). In a copy of the author's world both stood as they were after leaving it and coming back. The form, leather, cloth and whole pieces wait until the author has played these two ([slices](gameplay/professions/armour-making-slices.md)).
 - **The castle's door is in the game (Wicket 0.3.0, the author's yes):** a world chosen on the wheel loads beside the castle, shows live in the doorway, and the player walks into it without a loading screen. In the whole pack a copy of the author's world was the same after the door as after an ordinary opening, and 7.7 GB of memory stayed free at the lowest ([how it works](../suite/wicket/docs/door.md)).
-- **Closed worlds stay in memory, with or without the door:** each one's server is kept, about 115 MB in this pack, 12 of 12 in one sitting. Some mod holds them; which one is not known yet.
 
 ## 2026-12-30
 

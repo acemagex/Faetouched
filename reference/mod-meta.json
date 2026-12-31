@@ -651,13 +651,13 @@
         "mod_ids":  [
                         "anneal"
                     ],
-        "version":  "0.2.0",
+        "version":  "0.2.1",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "anneal-0.2.0.jar",
+        "file":  "anneal-0.2.1.jar",
         "description":  "Smithing by colour: a heated piece worked by hand at the forge and the anvil.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -8788,13 +8788,13 @@
         "mod_ids":  [
                         "faetouched_fixes"
                     ],
-        "version":  "1.37.0",
+        "version":  "1.40.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "faetouched_fixes-1.37.0.jar",
+        "file":  "faetouched_fixes-1.40.0.jar",
         "description":  "The Faetouched modpack's own compatibility fixes. Each fix applies only when the mods it patches are loaded at the versions it was tested with, and can be turned off in config/faetouched_fixes.properties.",
         "authors":  "acemagex",
         "license":  "MIT AND Apache-2.0",
@@ -10598,20 +10598,22 @@
         "mod_ids":  [
                         "haftandhelm"
                     ],
-        "version":  "0.5.2",
+        "version":  "0.6.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "haftandhelm-0.5.2.jar",
+        "file":  "haftandhelm-0.6.0.jar",
         "description":  "Tools and armour made of parts, where each part wears in its own visible way and is mended rather than replaced.",
         "authors":  "acemagex",
         "license":  "MIT",
         "display_url":  "",
         "issues_url":  "",
         "requires":  [
-                         "heddle"
+                         "heddle",
+                         "helve",
+                         "stint"
                      ],
         "optional":  [
 
@@ -10653,13 +10655,13 @@
         "mod_ids":  [
                         "handandhearth"
                     ],
-        "version":  "0.8.1",
+        "version":  "0.9.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "handandhearth-0.8.1.jar",
+        "file":  "handandhearth-0.9.0.jar",
         "description":  "Blocks worked by hand and left to go on alone: stacks, slotted surfaces, vessels and process sites that keep going while nobody is near.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -10954,6 +10956,7 @@
                      ],
         "required_by":  [
                             "cantrip",
+                            "haftandhelm",
                             "handandhearth",
                             "trellis"
                         ],
@@ -18395,13 +18398,13 @@
         "mod_ids":  [
                         "stint"
                     ],
-        "version":  "0.29.0",
+        "version":  "0.30.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "stint-0.29.0.jar",
+        "file":  "stint-0.30.0.jar",
         "description":  "A library for stints: sequences of physical actions a player takes on a target in the world to obtain a resource. Records kept for the world and sent to every watching player, steps and sessions on the world's clock, failing, yields, and a public api system mods build on.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -18415,6 +18418,7 @@
                      ],
         "required_by":  [
                             "anneal",
+                            "haftandhelm",
                             "nock",
                             "pollard",
                             "trellis"
@@ -20047,13 +20051,13 @@
         "mod_ids":  [
                         "wicket"
                     ],
-        "version":  "0.3.0",
+        "version":  "0.3.1",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "wicket-0.3.0.jar",
+        "file":  "wicket-0.3.1.jar",
         "description":  "The game starts in a castle to walk in instead of the title menu, on a server of its own that starts and ends with the game.",
         "authors":  "acemagex",
         "license":  "MIT",

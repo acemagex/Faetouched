@@ -2,7 +2,7 @@
 
 What is waiting for you in the game, and nothing else. Say only what is wrong: "C ok" closes pass C, and a line you say nothing about worked. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.35.0, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.29.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.40.0, Haft and Helm 0.5.2, Anneal 0.2.0, Cantrip 0.26.0, Helve 0.7.1, Hand and Hearth 0.8.1, Pollard 0.8.0, Nock 0.7.1, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Wicket 0.3.0, Faetouched Fixes 1.37.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.35.0, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.30.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.40.0, Haft and Helm 0.6.0, Anneal 0.2.1, Cantrip 0.26.0, Helve 0.7.1, Hand and Hearth 0.9.0, Pollard 0.8.0, Nock 0.7.1, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Wicket 0.3.1, Faetouched Fixes 1.40.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
@@ -10,7 +10,7 @@ In your game: Heddle 0.35.0, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.
 
 The newest come first; the older ones follow.
 
-### PPP. The castle's door (Wicket 0.3.0)
+### PPP. The castle's door (Wicket 0.3.1)
 
 Start the game and touch nothing until you stand in the room. The title menu should never show.
 
@@ -27,9 +27,9 @@ If something else comes, tell us what you see:
 - **"No world yet" over the wheel although you have worlds:** press Escape and choose "Worlds". The game's own list opens from there.
 - **The ordinary loading screen instead of the door:** the computer was short of memory. Your world opens as always.
 
-Known: the room, the door's stones and the orbs are placeholders. The picture stands still for one to three seconds as the world is read and as you step through. With shaders the world in the doorway shimmers a little, and if you switch shaders while it stands there, it keeps its old light until you open it again. A server shows only mist in the door and is joined with the ordinary screen. To switch the castle off: Mods, Wicket, Config.
+Known: the room, the door's stones and the orbs are placeholders. The picture stands still for one to three seconds as the world is read and as you step through. With shaders the world in the doorway shimmers a little. On coming back from a world the castle may stop once for about two seconds. A server shows only mist in the door and is joined with the ordinary screen. To switch the castle off: Mods, Wicket, Config.
 
-### QQQ. Armour: the knee plate and the sheet of mail (Anneal 0.2.0, Stint 0.29.0)
+### QQQ. Armour: the knee plate and the sheet of mail (Anneal 0.2.1, Stint 0.30.0)
 
 Any world with commands allowed. Stand on flat, open ground and look level. Paste:
 
@@ -68,6 +68,26 @@ If it gets too cold, the rings disappear and a blow would crack it. Tap use to l
 
 Known: every look and sound is a placeholder. If something can't be seen, look at it and run `/anneal look` for the plate or `/stint client` for the mail, and send what it prints.
 
+### RRR. Moon silk, from the moth to the cocoon (Hand and Hearth 0.9.0)
+
+Any world, open and even ground. Run `/function faetouched:try/moon_moths`: it turns you south, makes it a night of full moon, and sets out two bare bamboo frames, two lilies of the valley and two moon moths. You get silver birch leaves and eight eggs.
+
+1. Click a frame with a silver birch leaf: it becomes a lined one, with a rustle, and no block of leaves is placed.
+2. Watch the moths: each flies to a lily, drinks, then flies to the lined frame and lays eggs on it. Eggs can lie there after half a minute or only after three, since they search by chance. None after five minutes is a fault.
+3. Lay a few of your own eggs on it too, and click it with leaves until it takes no more (each worm eats one). Run `/tick sprint 6200`: silkworms lie there. Try to pick one up: it stays.
+4. Run `/tick sprint 12200`: they have spun themselves in. Take a cocoon off by hand.
+5. In EMI, look up how moon silk is made, then open the page of the leaf-lined frame: between them they say how to get from the moth to the cloth.
+
+**Choose:**
+- The worms eat silver birch leaves, and the moths drink from lily of the valley or glowflowers. Keep those, or others?
+- The moon sets the grade: fine under a full moon, poor under a new one, plain on all other nights. Keep that?
+- Moths come by themselves at night in birch and flower forests, three round a player at most. Keep that, or should they be found some other way?
+- Each cocoon gives one thread, and a cloth takes four. More?
+- "Boiled Moon Cocoon": keep the name, or another?
+- It takes a moth up to three minutes to find a flower and a frame and lay. Is that wait fine, or should moths find things sooner?
+
+Known: shapes, pictures and movements are placeholders. Steam has no easy source yet, so cocoons that fall by themselves are for later; by hand none is needed. A hopper takes only cocoons that steam has loosened.
+
 ### FFF. The first factory (the Bone Works; Heddle 0.33.0)
 
 In creative, on open ground of a test world with commands allowed.
@@ -75,10 +95,11 @@ In creative, on open ground of a test world with commands allowed.
 1. Run `/faetouched_factory kit`. Hold the schematic, right-click the ground to set its outline, hold Alt and scroll to "Print", and right-click. The frame stands, with eight places left open.
 2. Sneak and right-click the block with the grate (the controller) with an empty hand. Every open place shows a blue ghost, and all of them brighten and dim together. Put bricks into two of them: those ghosts go.
 3. Walk more than 16 blocks away. The other ghosts shrink and fade, and a chime sounds.
+4. Hold the mouse over the controller (the block with the grate) in your inventory and press R. EMI shows three short pages: what the factory makes, how to build it, and how it runs.
 
-**Choose:** are the blue, the pulse and the chime right, or should they be stronger, weaker or slower?
+**Choose:** are the blue, the pulse and the chime right, or should they be stronger, weaker or slower? And is anything on the pages missing, too long or unclear?
 
-Known: the blocks, goods, numbers and the chime are placeholders, and the guide page is still to come. To see it work: fill the last places, put the cogwheel behind the factory against the middle of its second layer, the motor under it facing up, and click the block on top with the bones. If step 1 says the command is unknown, the factory's switch is off (`minecraft/local/first-factory.json`).
+Known: the blocks, goods, numbers and the chime are placeholders, and so are the words of the guide pages. To see it work: fill the last places, put the cogwheel behind the factory against the middle of its second layer, the motor under it facing up, and click the block on top with the bones. If step 1 says the command is unknown, the factory's switch is off (`minecraft/local/first-factory.json`).
 
 ### GGG. The Sheerie, a light over the bog (Instinct 0.35.0 or later)
 
