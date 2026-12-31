@@ -3,10 +3,11 @@ title: Supplementaries
 summary: "Vanilla+ blocks and items such as jars, signposts, faucets, weather vanes, spring launchers and sconces."
 kind: reference
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - minecraft/config/supplementaries-client.toml
   - minecraft/config/supplementaries-common.toml
+  - minecraft/kubejs/assets/supplementaries/sounds.json
 ---
 
 # Supplementaries
@@ -23,6 +24,8 @@ covers:
 ## Role in the pack
 
 No pack-specific role decided yet.
+
+**A parrot near a Plunderer** imitates it. The mod's `sounds.json` names the sound without `supplementaries:`, so nothing was heard; the pack's `minecraft/kubejs/assets/supplementaries/sounds.json` repeats that one entry with the whole name. **When the mod is updated:** if its own entry `entity.parrot.imitate.plunderer` has the whole name, recycle ours.
 
 ## Dependencies
 

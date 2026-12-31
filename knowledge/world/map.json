@@ -3095,7 +3095,7 @@
       "summary": "Missing models, textures and names in other mods that the pack repairs with small JSON files, and the launch warnings that are harmless.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/assets/create_power_loader/**",
@@ -3208,11 +3208,12 @@
       "summary": "Vanilla+ blocks and items such as jars, signposts, faucets, weather vanes, spring launchers and sconces.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
         "minecraft/config/supplementaries-client.toml",
-        "minecraft/config/supplementaries-common.toml"
+        "minecraft/config/supplementaries-common.toml",
+        "minecraft/kubejs/assets/supplementaries/sounds.json"
       ],
       "depends_on": [],
       "relates_to": []
@@ -3558,7 +3559,7 @@
       "summary": "See-through portals between dimensions (6.0.7). Needs Faetouched Fixes 1.18.0; 1.20.0 for far land, 1.26.0 for crossing events, 1.30.0 for Photon.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3760,10 +3761,11 @@
       "summary": "Dynamic Trees compat for Regions Unexplored.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
-        "minecraft/kubejs/assets/dtru/models/block/mushroom/**"
+        "minecraft/kubejs/assets/dtru/models/block/mushroom/**",
+        "minecraft/trees/dtru/families/**"
       ],
       "depends_on": [],
       "relates_to": []
@@ -3788,11 +3790,12 @@
       "summary": "Trees that grow over time and forests that spread.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
         "minecraft/config/dynamictrees-common.toml",
-        "minecraft/config/dynamictrees-server.toml"
+        "minecraft/config/dynamictrees-server.toml",
+        "minecraft/kubejs/assets/dynamictrees/patchouli_books/**"
       ],
       "depends_on": [],
       "relates_to": []
