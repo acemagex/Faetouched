@@ -39,7 +39,7 @@ The castle starts when NeoForge makes the mods, in Wicket's own constructor (`Wi
 - **The numbers.** They are complete once every mod has registered what it has. The castle's server starts without them, and waits for the file when it needs it (`room.Numbers`). At the first screen they are compared once more; if a mod changed them after that, the castle starts again.
 - **Which mods registered something,** and so must come along. Wicket goes by the last start (`registered.txt`). If that was wrong, the castle's process starts once more.
 
-The game still has most of its own memory to take then. So the early start needs `free_mb` on top of what the game will take: its heap and about 3.5 GB. With less, the castle waits until the game is loaded and only needs `free_mb`.
+The game still has most of its own memory to take then. So the early start needs `free_mb` on top of what the game will take until the player stands in the castle: about 3.5 GB, and of its heap 4000 MB at most, since it fills a larger one only in a world. With less, the castle waits until the game is loaded and only needs `free_mb`. The log names both figures.
 
 **The waking screen shows how far it really is** (`start.Progress`): the server writes down each step it reaches (server, mods, names, room), and between two of them the times of the last start fill in (`took.txt`).
 

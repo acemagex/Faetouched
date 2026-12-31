@@ -61,7 +61,7 @@ final class Scene {
     /** run.js --press-accept: this test game may say yes to Minecraft's terms, for its own folder. README.md says who allowed it. */
     private static final boolean ACCEPT = "yes".equals(System.getenv("WICKETLOOK_ACCEPT"));
     private static final boolean PACK = "yes".equals(System.getenv("WICKETLOOK_PACK"));
-    /** Which start of the game this is: "first" (nobody has answered the terms yet), "off" or "early". */
+    /** Which start of the game this is: "first" (nobody has answered the terms yet), "own" (the launcher's heap, Wicket as shipped), "off" or "early". */
     private static final String PART = System.getenv().getOrDefault("WICKETLOOK_PART", "first");
     private record Step(int section, String name, BooleanSupplier run) {}
 
@@ -95,6 +95,7 @@ final class Scene {
     private Scene() {
         switch (PART) {
             case "off" -> { switchedOff(); quit(); }
+            case "own" -> { early(); stay(); aWorldFromTheList(); quit(); }
             case "early" -> { early(); aWorldFromTheList(); killedGame(); }
             default -> {
                 terms();
@@ -198,7 +199,7 @@ final class Scene {
         act("look at it small, a few seconds later", () -> { shot("3-waking-smallest"); small(false); fact("waking: no title came by itself", titles == 0, seen); key(256); });
         ticks(20);
         act("look at the title", () -> {
-            fact("waking: Escape leads to the ordinary title, with the way to the castle on it, and the castle goes on", MC.screen instanceof TitleScreen && button() != null && reason() == null && !ended(), MC.screen + ", " + castle.state());
+            fact("waking: Escape leads to the ordinary title, with the way to the castle on it, and the castle goes on", MC.screen instanceof TitleScreen && button() != null && reason() == null && goesOn(), MC.screen + ", " + castle.state());
             free("the title by Escape");
             shot("4-title-by-escape");
         });
@@ -336,7 +337,7 @@ final class Scene {
         act("look at the waking screen", () -> { fact("after " + which + ": the castle wakes again, and no title was seen", onWaking() && titles == 0, seen); shot("12-waking-after-a-world"); key(256); });
         ticks(20);
         act("look at the title", () -> {
-            fact("after " + which + ": Escape leads to the ordinary title, with the way to the castle on it", MC.screen instanceof TitleScreen && button() != null && reason() == null && !ended(), MC.screen + ", " + castle.state());
+            fact("after " + which + ": Escape leads to the ordinary title, with the way to the castle on it", MC.screen instanceof TitleScreen && button() != null && reason() == null && goesOn(), MC.screen + ", " + castle.state());
             shot("13-title-after-a-world");
             clear();
             button().onPress();
@@ -401,6 +402,12 @@ final class Scene {
         act("and no title", () -> { fact("an early start: from the first picture to the castle no title was seen, not for one picture", titles == 0, seen); shot("9-inside"); });
     }
 
+    /** A player who looks around: a large heap has time to fill beside the castle. run.js notes the least memory that was free. */
+    private void stay() {
+        ticks(1200);
+        act("look", () -> { fact("a minute in the castle: it still stands, and the player in it", castle.state() == Castle.State.STANDS && inside(), castle.state()); line("inside"); });
+    }
+
     /** The last one: run.js ends this game by force while its castle stands, and looks for what is left. */
     private void killedGame() {
         section++;
@@ -414,6 +421,12 @@ final class Scene {
         section++;
         until("the first screen", 300, () -> MC.level == null && MC.screen != null);
         act("time", () -> line("first", "screen", MC.screen.getClass().getSimpleName(), "ms", System.currentTimeMillis() - ManagementFactory.getRuntimeMXBean().getStartTime()));
+        act("the switch", () -> {
+            final boolean on = config("CASTLE"), wanted = !PART.equals("off");
+            fact("the switch is as this start wants it", on == wanted, on ? "on" : "off");
+            // whatever came after would say nothing about Wicket
+            if (on != wanted) { at = steps.size(); MC.stop(); }
+        });
         ticks(2);
     }
 
@@ -465,6 +478,8 @@ final class Scene {
 
     private Process process() { try { return (Process) get(Castle.class, castle, "process"); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); } }
     private boolean ended() { return ACCEPT ? !real.isAlive() : lent.process.ended; }
+    /** It starts or stands, whichever process it is by now. Its folder is made ready before there is one. */
+    private boolean goesOn() { return (castle.state() == Castle.State.STARTING || castle.state() == Castle.State.STANDS) && (ACCEPT ? process() == null || process().isAlive() : !lent.process.ended); }
 
     private static boolean inside() { return MC.level != null && MC.player != null && MC.screen == null; }
     private static void title() { MC.setScreen(new TitleScreen()); }
@@ -515,6 +530,9 @@ final class Scene {
         Method m = server.getClass().getDeclaredMethod(name);
         m.setAccessible(true);
         return (Collection<T>) m.invoke(server);
+    }
+    private static boolean config(String name) {
+        try { return (Boolean) ((ModConfigSpec.ConfigValue<?>) get(Class.forName("dev.acemagex.wicket.client.WicketConfig"), null, name)).get(); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
     /** In memory alone: nothing is saved. */
     @SuppressWarnings("unchecked")

@@ -4,8 +4,8 @@
 //   node run.js          Wicket alone with the game: every section. With --press-accept the game starts three times: as on a first
 //                        launch, with the switch off (for the times alone), and as ever after, with the castle begun early
 //   node run.js server   the pack's server twice, with Java's usual settings and with the castle's: memory and time to start
-//   node run.js pack     in a copy of the whole pack: the same, the castle's memory, and how long the game's start takes with the
-//                        castle beside it and without
+//   node run.js pack     in a copy of the whole pack: the same, and a start with the launcher's heap and free_mb as shipped. The
+//                        castle's memory, and how long the game's start takes with the castle beside it and without
 //
 //   --press-accept       the test game presses "I accept the terms" on Wicket's page, so that Wicket starts its own castle and a
 //                        game can be killed beside it. Only by somebody to whom the author said yes; README.md, "The terms"
@@ -127,10 +127,10 @@ function prepare(test) {
 }
 
 /** What Prism's launcher hands to Java. No account is read: an offline test name. */
-function commandLine() {
+function commandLine(part) {
   const { v, base, jars } = classPath();
   const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
-  return ['-Xms512m', `-Xmx${HEAP_MB}m`, ...(PACK ? env.jvmArgs : []), ...v.arguments.jvm.map(sub), '-cp', jars.join(';'), v.mainClass, ...v.arguments.game,
+  return ['-Xms512m', `-Xmx${part === 'own' ? env.heapMax : HEAP_MB}m`, ...(PACK ? env.jvmArgs : []), ...v.arguments.jvm.map(sub), '-cp', jars.join(';'), v.mainClass, ...v.arguments.game,
     '--username', 'LobbyTest', '--version', '1.21.1', '--gameDir', game, '--assetsDir', path.join(env.prism, 'assets'), '--assetIndex', '17', '--uuid', '00000000000040008000000000000001',
     '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1280', '--height', '720'];
 }
@@ -201,14 +201,16 @@ const otherClient = () => listJavaProcesses().some((p) => /assetIndex|org\.prism
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } }; // 0 ends nothing, it only asks
 const fact = (name, ok, detail) => fs.appendFileSync(path.join(game, 'wicketlook/results.jsonl'), JSON.stringify({ kind: 'fact', at: Date.now(), name, ok, detail: String(detail) }) + '\n');
 
-/** The switch as this start wants it. The pack's own file may hold whatever its player chose, so it is set both ways. */
-function castleSwitch(on) {
+/** The switch as this start wants it, and how much memory must be free. The pack's own file may hold whatever its player chose, so it is set both ways. */
+function castleSwitch(on, freeMb) {
   const file = path.join(game, 'config/wicket-client.toml');
   let text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
-  for (const [key, value] of [['castle', on], ['free_mb', 500]]) {
-    const line = new RegExp(`^\\s*${key}\\s*=.*$`, 'm');
+  for (const [key, value] of [['castle', on], ['free_mb', freeMb]]) {
+    const line = new RegExp(`^${key} *=.*$`, 'm');
     text = line.test(text) ? text.replace(line, `${key} = ${value}`) : `${key} = ${value}\n${text}`;
   }
+  // the game can't read a file with half a line end: it writes its defaults over it, and plays with the castle off
+  if (/\r(?!\n)/.test(text)) env.fail('the switch was not set cleanly');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, text);
 }
@@ -221,13 +223,13 @@ async function play(test, part, all) {
   for (const f of ['pid.txt', 'stop.txt', 'go.txt', 'kill-game.txt', 'stands.txt']) fs.rmSync(path.join(shared, f), { force: true });
   for (const f of ['wicketlook', 'crash-reports']) fs.rmSync(path.join(game, f), { recursive: true, force: true });
   fs.mkdirSync(path.join(game, 'wicketlook'), { recursive: true });
-  castleSwitch(part !== 'off');
+  castleSwitch(part !== 'off', part === 'own' ? 4500 : 500);
   const out = path.join(all, part), begun = Date.now();
   fs.mkdirSync(out, { recursive: true });
   const log = (n) => fs.openSync(path.join(out, n), 'w');
   const kids = [];
   process.on('exit', () => kids.forEach((k) => k.exitCode === null && k.kill()));
-  const java = spawn(path.join(env.jdk, 'bin/java.exe'), commandLine(), { cwd: game, env: { ...process.env, JAVA_TOOL_OPTIONS: '-Xlog:gc,codecache:file=gc-%p.txt', WICKETLOOK_DIR: shared, WICKETLOOK_PACK: PACK ? 'yes' : 'no', WICKETLOOK_ACCEPT: ACCEPT ? 'yes' : 'no', WICKETLOOK_PART: part }, stdio: ['ignore', log('console.log'), log('stderr.log')] });
+  const java = spawn(path.join(env.jdk, 'bin/java.exe'), commandLine(part), { cwd: game, env: { ...process.env, JAVA_TOOL_OPTIONS: '-Xlog:gc,codecache:file=gc-%p.txt', WICKETLOOK_DIR: shared, WICKETLOOK_PACK: PACK ? 'yes' : 'no', WICKETLOOK_ACCEPT: ACCEPT ? 'yes' : 'no', WICKETLOOK_PART: part }, stdio: ['ignore', log('console.log'), log('stderr.log')] });
   kids.push(java);
   testGame = java.pid;
   let seen = '', killed = 0, server = null, serverEnded = false, metered = false, why = '', tight = 0;
@@ -277,7 +279,9 @@ async function play(test, part, all) {
   const idle = () => {
     if (!ACCEPT || part === 'off' || !fs.existsSync(said)) return;
     const text = fs.readFileSync(said, 'utf8'), n = (r) => (text.match(r) || []).length;
-    fact('the castle plans no rivers and reads no loot', !n(/SR-PLANTIME/g) && !n(/Found mod file "JustEnoughStructures/g), `${n(/SR-PLANTIME/g)} rivers planned, Just Enough Structures loaded ${n(/Found mod file "JustEnoughStructures/g)} times`);
+    // with its switches off Streams Reflowing still notes a plan for every region, an empty one
+    const plans = text.split('\n').filter((l) => l.includes('SR-PLANTIME')), rivers = plans.filter((l) => !/ total, 0 segs, 0 lakes,/.test(l)).length;
+    fact('the castle plans no rivers and reads no loot', !rivers && !n(/Found mod file "JustEnoughStructures/g), `${rivers} of ${plans.length} regions with a river or lake, Just Enough Structures loaded ${n(/Found mod file "JustEnoughStructures/g)} times`);
   };
   const code = await new Promise((r) => java.on('exit', r));
   clearInterval(poll); clearInterval(guard); clearInterval(lowest); clearInterval(look); clearTimeout(limit);
@@ -349,9 +353,10 @@ function judge({ part, out }) {
   const all = path.join(work, PACK ? 'run-pack' : 'run'), played = [];
   fs.rmSync(all, { recursive: true, force: true });
   // the first start finds nothing in the computer's memory yet, so the two whose times are compared come after it
-  for (const part of ACCEPT ? ['first', 'off', 'early'] : ['first']) {
+  const parts = !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
+  for (const part of parts) {
     played.push(await play(test, part, all));
     if (played.at(-1).why) break; // stopped from outside: the next would fare no better
   }
-  process.exit(played.map(judge).some(Boolean) || (ACCEPT && played.length < 3) ? 1 : 0); // the meter runs for ever, and would keep this open with the whole computer held
+  process.exit(played.map(judge).some(Boolean) || played.length < parts.length ? 1 : 0); // the meter runs for ever, and would keep this open with the whole computer held
 })();

@@ -160,8 +160,10 @@ public final class WicketClient {
         });
         // The earliest moment at which all is known that the castle's server is made of: the player's mods, the switch and
         // the yes to the terms. The game has most of its memory yet to take, so with little room it waits for the title
-        if (WicketConfig.on() && Terms.accepted(Folder.of(game)) && Memory.freeMb() - Memory.toComeMb() >= WicketConfig.FREE_MB.get()) {
-            begin();
+        if (WicketConfig.on() && Terms.accepted(Folder.of(game))) {
+            final long free = Memory.freeMb(), wanted = Memory.toComeMb() + WicketConfig.FREE_MB.get();
+            if (free >= wanted) begin();
+            LOG.info("Wicket: {} MB are free and an early start wants {}, so the castle starts {}", free, wanted, free >= wanted ? "now" : "once the game is loaded");
         }
     }
 
