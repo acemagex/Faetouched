@@ -248,10 +248,14 @@ Known: shapes, recipes and the spell are placeholders. Every chip now needs the 
 
 On flat, open grass. Run `/function faetouched:try/garden`.
 
-1. Right-click two opposite corners with the gardening tool, about 10 blocks apart: four pots and a tool hang in the air before you.
-2. Click each pot with another seed in hand, then hold on the tool for a second: the garden begins.
-3. Click an empty tilled tile: the ring of seeds opens in the world, in front of everything, and stays steady as you move. Two quick clicks plant the last kind again.
-4. Hold the button for a moment instead: the ring of what mana buys opens.
+1. **Stake.** Right-click two opposite corners with the gardening tool, about 10 blocks apart: four pots and a tool hang in the air before you.
+2. **Begin.** Click each pot with another seed in hand, then hold on the tool for a second. You have nine minutes.
+3. **Plant.** Sneak and right-click the air to change the tool's mode. Till soil with the mattock, then click an empty tilled tile: the ring of seeds opens in the world, in front of everything, and stays steady as you move. Set a Dewcap and a Glimmerbean side by side. Two quick clicks plant the last kind again.
+4. **Water and harvest.** Water what looks dry. Right-click full-grown plants with the fist: they give mana and grow again. Hold the button on a tile for a moment instead: the ring of what mana buys opens.
+5. **Breed.** With 30 mana, and the Dewcap and the Glimmerbean both full grown, click one and then the other with the brush. In time you hold a Moonbell seed.
+6. **Win.** Plant the Moonbell and water it. Once it is full grown the garden is won, and what stands there is yours to break for seeds.
+
+Known: the plants, their looks and all numbers are placeholders.
 
 ### OO. Stations (Hand and Hearth)
 
