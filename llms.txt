@@ -43,7 +43,7 @@
 
 - [Factories](knowledge/gameplay/factories.md): Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open...
 
-- [Gases — Catalog & Simulation](knowledge/gameplay/gases/catalog-and-simulation.md): Dual-form fluid/cloud contract, 17-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks.
+- [Gases — Catalog & Simulation](knowledge/gameplay/gases/catalog-and-simulation.md): Dual-form fluid/cloud contract, 18-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks.
 
 - [Gases — Machines, Airflow, Gear & Heddle Bridge](knowledge/gameplay/gases/machines-and-gear.md): Create pipes, the kinetic Gas Vent and its screen, the Collector, fans, nozzles and filters, rime intake, sensors, mask, lamp, crops, Heddle, art.
 
@@ -117,7 +117,7 @@
 
 - [Station Contract](knowledge/gameplay/suite-roadmap/station-contract.md): Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, lifting off, breaking and crashes.
 
-- [Textiles (Fibre to Magical Cloth)](knowledge/gameplay/textiles.md): Author textile craft design (8-layer principle, 6 fibre chains, Jacquard loom, grass bleaching, magical woad vat) reconciled with Systems Suite.
+- [Textiles (Fibre to Magical Cloth)](knowledge/gameplay/textiles.md): Textiles: flax, wool and thistledown as built, from raw stuff to cloth, and the author's design for the rest: moon silk, sea silk, Jacquard loom, woad vat.
 
 ## World Domain (v2)
 
@@ -134,6 +134,8 @@
 - [The Leshy: Skeleton, Tendon IK & Tests](knowledge/world/creatures/leshy-rig-and-ik.md): Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for...
 
 - [Mob Roster & Spawns](knowledge/world/creatures/roster-and-spawns.md): Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022).
+
+- [The Sheerie in a Jar](knowledge/world/creatures/sheerie-jar.md): Catching a Sheerie in the glass jar of Supplementaries: what the jar does by itself, what the pack adds, how it looks, what the author decided, and its...
 
 - [The Sheerie: a Light in the Bog](knowledge/world/creatures/sheerie.md): The second creature on Instinct: a floating marsh light that leads travellers to a find or into mud, its files, its command, what it needs, tests and art.
 

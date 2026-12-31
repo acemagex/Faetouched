@@ -1,6 +1,6 @@
 ---
 title: Gases
-summary: The pack's 17 gases on the mod Effluvia: fluids and replaceable cloud blocks, 40 reactions as data, and thin scripts for vent, pipes and fans.
+summary: The pack's 18 gases on the mod Effluvia: fluids and replaceable cloud blocks, 40 reactions as data, and thin scripts for vent, pipes and fans.
 kind: router
 status: active
 updated: 2026-12-30
@@ -20,7 +20,7 @@ Faetouched's gases are KubeJS fluids and layered cloud blocks, moved and reacted
 
 | Doc | Kind | Read when you need... |
 |---|---|---|
-| [Catalog & Simulation](catalog-and-simulation.md) | spec | Dual-form contract, 17-gas table, density order, settling condensates, ceilings, sim loop, drift, pressure BFS, permeable runs |
+| [Catalog & Simulation](catalog-and-simulation.md) | spec | Dual-form contract, 18-gas table, density order, settling condensates, ceilings, sim loop, drift, pressure BFS, permeable runs |
 | [Reactions, Bleaching & Vibrations](reactions.md) | spec | Rule schema, 7 conditions, block results, all 40 rules (`R1`–`R40`), explosions, `R24` bleaching, sculk frequencies, reaction fluids |
 | [Machines, Airflow, Gear & Heddle Bridge](machines-and-gear.md) | spec | Open pipes, kinetic Gas Vent (MBD2), Collector, Tank View UI, fans/nozzles/filters, rime intake, sensors, Mask, Lamp, AgriCraft crops, Heddle bridge, art |
 | [Testing & Open Items](testing-and-open-items.md) | guide | `/effluvia put` and the test rig, the recordings of the script engine, remaining in-game checks, open tuning questions |
@@ -52,7 +52,7 @@ Faetouched's gases are KubeJS fluids and layered cloud blocks, moved and reacted
 | Quantity | Value |
 |---|---|
 | Layer / full cloud block | `125 mB` / `8 layers` (`1,000 mB`) |
-| Registered gases / reactions | `17` gases (`6` rising, `11` sinking incl. `5` condensates) · `40` rules (`R1`–`R40`) |
+| Registered gases / reactions | `18` gases (`7` rising, `11` sinking incl. `5` condensates) · `40` rules (`R1`–`R40`) |
 | Simulation tick budget | `64` cell updates/tick · `192` pressure BFS visits/tick (`48`/search) · `2` ignitions/tick |
 | Airflow tick budget | `512` cell reads/tick · fan pace `12`→`2` ticks (`1`→`256` RPM) · nozzle search `256` cells |
 | Ceilings | Rising: `level.getMaxBuildHeight() - 1` (Overworld `Y 319`, End `Y 255`); Nether override `Y 245` |

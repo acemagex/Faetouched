@@ -79,7 +79,7 @@
 
 - `knowledge/gameplay/index.md` (router, 4 KB): Router for Faetouched gameplay: progression, story, materials, processing, factories, gases, textiles, professions, magic, economy, and suite roadmap.
 
-- `knowledge/gameplay/gases/index.md` (router, 6 KB): The pack's 17 gases on the mod Effluvia: fluids and replaceable cloud blocks, 40 reactions as data, and thin scripts for vent, pipes and fans. [covers: minecraft/kubejs/startup_scripts/faetouched_gases.js, minecraft/kubejs/server_scripts/faetouched_gases.js, ...]
+- `knowledge/gameplay/gases/index.md` (router, 6 KB): The pack's 18 gases on the mod Effluvia: fluids and replaceable cloud blocks, 40 reactions as data, and thin scripts for vent, pipes and fans. [covers: minecraft/kubejs/startup_scripts/faetouched_gases.js, minecraft/kubejs/server_scripts/faetouched_gases.js, ...]
 
 - `knowledge/gameplay/diegetic-ui/index.md` (router, 3 KB): Router and author's rule for in-world interfaces across our own systems, with the staff workshop and the shared library.
 
@@ -144,6 +144,8 @@
 - `knowledge/world/creatures/leshy-rig-and-ik.md` (reference, 7 KB): Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for faetouched:leshy. [covers: minecraft/kubejs/assets/faetouched/tendon/leshy.json, minecraft/kubejs/assets/faetouched/gait/leshy.json, ...]
 
 - `knowledge/world/creatures/roster-and-spawns.md` (spec, 6 KB): Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022). [covers: minecraft/config/incontrol/**]
+
+- `knowledge/world/creatures/sheerie-jar.md` (proposal, 4 KB): Catching a Sheerie in the glass jar of Supplementaries: what the jar does by itself, what the pack adds, how it looks, what the author decided, and its test. [covers: minecraft/kubejs/client_scripts/faetouched_sheerie_jar.js, minecraft/kubejs/data/faetouched/catchable_mobs_properties/sheerie.json, ...]
 
 - `knowledge/world/creatures/sheerie.md` (proposal, 16 KB): The second creature on Instinct: a floating marsh light that leads travellers to a find or into mud, its files, its command, what it needs, tests and art. [covers: minecraft/kubejs/startup_scripts/faetouched_sheerie.js, minecraft/kubejs/server_scripts/faetouched_sheerie.js, ...]
 

@@ -8,6 +8,10 @@
     {
       "id": "faetouched:wool_cloth",
       "required": false
+    },
+    {
+      "id": "faetouched:thistledown_silk",
+      "required": false
     }
   ]
 }
