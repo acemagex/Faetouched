@@ -33,6 +33,8 @@ class HauntTest {
         final Haunt h = r.haunt();
         assertEquals("examplemod:warden", h.creature);
         assertFalse(h.appears);
+        assertFalse(h.wards, "who says nothing of wards is not kept away by one");
+        assertTrue(Haunt.check(text().replace("\"appears\": false,", "\"appears\": false, \"wards\": true,")).haunt().wards);
         assertEquals(List.of("#minecraft:is_forest"), h.biomes);
         assertEquals(1024, h.square);
         assertEquals(16, h.tries);
@@ -43,6 +45,7 @@ class HauntTest {
     @Test
     void aFaultRefusesIt() {
         refused("\"appears\": false,", "", "appears: must be true or false");
+        refused("\"appears\": false,", "\"appears\": false, \"wards\": \"no\",", "wards: must be true or false");
         refused("\"square\"", "\"squares\": 5, \"square\"", "there is no \"squares\"");
         refused("\"tries\": 16", "\"tries\": 1.5", "tries: must be a whole number");
         refused("\"ground\": 0.6", "\"ground\": 60", "ground: must be a number from 0 to 1");

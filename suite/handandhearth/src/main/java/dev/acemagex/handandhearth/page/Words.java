@@ -69,9 +69,9 @@ public final class Words {
         return Component.translatable("handandhearth.page.within", name, Telling.number(in.min()), Telling.number(in.max()));
     }
 
-    /** What a thing that comes off a stage was: how that stood, where it can stand one way or another. */
+    /** What a thing that comes off a stage was: how that stood, where it can stand one way or another. What comes off early is done, not short of anything. */
     public static MutableComponent off(final ResourceLocation process, final Step<?> step, final Fit fit) {
-        return step.measured() ? Telling.stands(process.toString(), step.name(), fit) : Telling.stage(process.toString(), step.name());
+        return step.measured() && fit != Fit.TOO_LITTLE ? Telling.stands(process.toString(), step.name(), fit) : Telling.stage(process.toString(), step.name());
     }
 
     /** What a stage gives off, and that it has to get out where it spoils the work. */

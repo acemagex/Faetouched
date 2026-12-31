@@ -115,8 +115,8 @@ public class SurfaceEntity extends SlotsEntity {
     /** A flat thing lies on its back with its top away from the front; a block and a model of its own stand on the surface. An empty place is posed as for a flat thing. */
     private PropPose pose(final PropModel model, final Vec3 at, final double size) {
         final float yaw = -front().toYRot();
-        if (model instanceof PropModel.Item i && i.stack().getItem() instanceof BlockItem) return new PropPose(at.add(0, size / 4, 0), new Vector3f(0, yaw, 0), (float) size / 2, Vec3.ZERO);
-        if (model == null || model instanceof PropModel.Item) return new PropPose(at.add(0, size / 32, 0), new Vector3f(-90, yaw, 0), (float) size, Vec3.ZERO);
+        if (model instanceof PropModel.Item i && i.stack().getItem() instanceof BlockItem) return new PropPose(at.add(0, size / 4, 0), new Vector3f(0, yaw, 0), (float) size / 2, SlotsParts.MIDDLE);
+        if (model == null || model instanceof PropModel.Item) return new PropPose(at.add(0, size / 32, 0), new Vector3f(-90, yaw, 0), (float) size, SlotsParts.MIDDLE);
         return PropPose.DEFAULT.withOffset(at).withTurn(new Vector3f(0, yaw, 0)).withScale((float) size);
     }
 
