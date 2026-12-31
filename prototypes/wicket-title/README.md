@@ -40,7 +40,7 @@ Wicket starts its castle only after a player has accepted Minecraft's terms on i
 | "Games Quit" of the world that ran short of memory | It may have been left once more. No other world, and not another player's |
 | Up to a block flown by who went through | They walk on beside their last place, and the first bit counts before their feet are down |
 
-**The log** may hold no complaint about the two worlds but one that is known ([the door's page](../../suite/wicket/docs/door.md)), and EMI must hold as many recipes and things after the door as after an ordinary opening.
+**The log** may hold no complaint about the two worlds but one that is known ([the door's page](../../suite/wicket/docs/door.md)), and EMI must hold as many recipes and things after the door as after an ordinary opening. Immersive Portals' "Memory seems not enough" in the chat comes from the trial's small heap.
 
 The doorway's picture must be at least a third as bright as the world is after the step. And after each world that was closed the trial writes down how many worlds the game still holds (`kept-*.txt`).
 
