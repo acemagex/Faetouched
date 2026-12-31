@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
  * area, and what its land must be like. A file with a fault gives none, as with a tree.
  */
 public final class Haunt {
-    private static final List<String> TOP = List.of("format", "says", "creature", "appears", "dimension", "biomes", "biome_share", "square", "tries", "from_spawn", "lived_in", "not_with", "reach", "ground", "perches", "treetops", "holes", "pits");
+    private static final List<String> TOP = List.of("format", "says", "creature", "appears", "wards", "dimension", "biomes", "biome_share", "square", "tries", "from_spawn", "lived_in", "not_with", "reach", "ground", "perches", "treetops", "holes", "pits");
     private static final Pattern ID = Pattern.compile("^[a-z0-9_.-]+:[a-z0-9_./-]+$");
 
     /** What a check gives: the haunt, null when there is a fault, and its faults. */
@@ -23,6 +23,8 @@ public final class Haunt {
     public String dimension;
     /** Whether it appears by itself at all. */
     public boolean appears;
+    /** Whether a ward keeps it away, as {@code InstinctApi.keepsAway} says. False where the file says nothing of it. */
+    public boolean wards;
     /** Biomes, and tags of them after a #; and which share of its land must lie in one of those. */
     public final List<String> biomes = new ArrayList<>();
     public double biomeShare;
@@ -96,6 +98,8 @@ public final class Haunt {
         dimension = id(raw, "dimension");
         if (raw.get("appears") instanceof Boolean b) appears = b;
         else errors.add("appears: must be true or false: whether it appears by itself");
+        if (raw.get("wards") instanceof Boolean b) wards = b;
+        else if (raw.containsKey("wards")) errors.add("wards: must be true or false: whether a ward keeps it away");
         ids(raw, "biomes", biomes, true);
         ids(raw, "not_with", notWith, false);
         biomeShare = number(raw, "biome_share", 0, 1);

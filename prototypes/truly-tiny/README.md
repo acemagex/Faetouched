@@ -5,7 +5,7 @@ A small hidden, muted client plays one scene as a player of 1/32 and writes down
 | File | What it is |
 |---|---|
 | `run.js` | Compiles the test mod, prepares a game folder of its own, plays, judges. Its head says how to call it |
-| `check.js` | Judges the results; `--self-test` plants 72 faults in good results and must find each |
+| `check.js` | Judges the results; `--self-test` plants 80 faults in good results and must find each |
 | `needs.js` | Names what the mods need and the list lacks. `run.js` asks it first, `run.js build` too: do that before joining the line |
 | `mod/` | The scene. `UnmendedMixin` puts the picture's beginning back to 0.05 blocks for the control pictures |
 
@@ -38,7 +38,9 @@ It is played in sections, once full-size and once tiny. A step that fails ends i
 
 **`--spells` casts with the real key** at full size and then tiny, with the test spells of Cantrip: a bolt, a line looked at from aside, and a wind-up held for 24 ticks. It measures the sparks at the hand, the size of the bolt's gem and where the wind-up is. The line is judged by its picture alone.
 
-**Needs:** `node tools/suite.js gradle :dwindle:build` first, and Faetouched Fixes 1.31.0 (`--fixes <jar>`); `--held` needs Anneal and Stint built too; `--spells` needs Heddle, Cantrip and Helve built, and takes LDLib2 and Photon from the pack; `--among` needs Instinct built, and Fixes 1.32.0; `--moves` and `--houses` need Fixes 1.36.0, and `--flight` needs 1.37.0. It takes a turn of the whole computer and stops when the author opens a game. Pictures and results land in `~/faetouched-truly-tiny/runs/`, never in git.
+**`--golem` shows Stint's golem** at a fletching table: the player trues one sheaf of arrows with the charm in the other hand, a golem is woken and makes one after another, with pictures from three sides. All must be alike.
+
+**Needs:** `node tools/suite.js gradle :dwindle:build` first, and Faetouched Fixes 1.31.0 (`--fixes <jar>`); `--held` needs Anneal and Stint built too; `--golem` needs Nock and Stint built; `--spells` needs Heddle, Cantrip and Helve built, and takes LDLib2 and Photon from the pack; `--among` needs Instinct built, and Fixes 1.32.0; `--moves` and `--houses` need Fixes 1.36.0, and `--flight` needs 1.37.0. It takes a turn of the whole computer and stops when the author opens a game. Pictures and results land in `~/faetouched-truly-tiny/runs/`, never in git.
 
 **Played on 2026-12-28,** at 1/16, twice, 1.7 and 3.7 minutes. The first run found that the camera from behind saw through a wall at a view of 110, mended since. In the second every picture was clean and everything else held. Two of its lines failed by the scene's own fault, both mended here and not played again: a shader made the skin's purple eyes count as magenta (counted again with the stricter rule, every picture has none), and the lift came to its top after 14 blocks up.
 
@@ -53,6 +55,13 @@ It is played in sections, once full-size and once tiny. A step that fails ends i
 **`--houses` played on 2026-12-30,** twice, 9 and 12 minutes: every picture is right, and the two runs agree on the costs. Up the ladder and onto the loft failed in the 1/16 house both times, and once more in `--rooms`. The house was at fault, not the scene: beside a ladder on the far wall, a body half a block tall drops into the hole. The ladder stands at the loft's front edge now. `--rooms` played with it holds whole, in 3.6 minutes: forward alone brings one up and onto the loft, in both houses and at every pace.
 
 **`--held` played on 2026-12-30,** twice, under a minute each. Before Dwindle 0.6.1 the sparks were small in a tiny hand, but the smoke that they left behind was as wide as at full size, and so were the puffs. Since then all three are 1/32 as wide, and the smoke flies 3.7 of their body's lengths, 3.8 at full size.
+
+**`--golem` played on 2026-12-30,** five times, under a minute each; the last holds whole. The sheaf by hand took 7 taps and came out fully true, and the golem's two were like it. The four runs before broke on the scene's own faults, never on the golem's:
+
+- The first didn't compile, and that was seen only after the wait for the computer: `run.js build` with the same options finds it before.
+- **A click made on the server alone begins no stint.** A client sends that click when nothing else has used it, so a scene calls `StintApi.stints().touch`. A tap works the same way: the client names the part, and the server makes the act.
+- Compiled against every version of a library in Prism's folder, it broke in the game ("Found interface ..., but class was expected"). `run.js` compiles against the game's own list now.
+- What is given to a player fills the chosen slot first, so putting something in the hand overwrote it. The scene puts away what the hand holds.
 
 **`--spells` played on 2026-12-30,** six times, under a minute each; the last holds whole. At 1/32 the sparks of a cast, the gem and the wind-up are 1/32 as large and as near, and nothing begins in the floor. It found two faults of ours, both mended: Heddle lifted every speck 5 cm, above a tiny body's head, and a trail and a line made as small as the caster could not be seen. The rest were the scene's own: the staff's ID, a staff never attuned, one without a model that hid the picture, and a window without the focus, in which Cantrip takes a held key as let go.
 

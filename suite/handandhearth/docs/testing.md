@@ -25,6 +25,7 @@ They run in every build (`node tools/suite.js check`), with no game. A test that
 | `HandsTest` | Laying down, lifting, filling a pool, taking from a dose |
 | `SlotsTest` | A station that gains and loses slots at the top, and what a stage shows |
 | `AboutTest` | How roughly a player is told of a time, by each clock |
+| `TellingTest` | That work which may be taken already is not called "not enough yet" |
 | `GridTest` | Where a surface's places are, from every side; none meet, and all lie on the block |
 | `BatchTest` | When things in many lots are a batch, how many times over, and when they may still become one, held against trying every way to share them out; what adding does to the doses |
 | `BodyTest` | Where a vessel's mouth, lid and arrow are, from every side |
@@ -110,7 +111,7 @@ Each row in `testing/world.json` runs `/handandhearth test row <name>`, which ex
 | `shuns-stack`, `shuns-site`, `shuns-vessel` | Files that say `"machines": false`: hoppers, pipes and a stand-in's clicks move nothing, begin no heap and turn neither handle nor lid; a real player's hand does it all; with the word taken back they work at once |
 | `stores` | What Jade is told of a station: its pools and levels by name, what they hold, and of how much |
 | `unloads` | A rack whose chunk was really unloaded has all of that time behind it, and what waits has the time it was watched, though nothing had marked the chunk |
-| `restart-before`, `restart-after` | A rack saved by a stopped server goes on in the next one, the time since its last save included. No planted fault runs these two |
+| `restart-before`, `restart-after` | A rack saved by a stopped server goes on in the next one, the time since its last save included. It stands after every row with files of its own, which take away the process the rack goes by. No planted fault runs these two |
 
 - `node tools/suite.js server --bare` runs the bare server.
 - `node tools/headless-test.js run --bare` with the Heddle, Helve and Hand and Hearth jars, `--jvm-prop heddle.test=true` and `--commands suite/handandhearth/testing/world.json --then suite/handandhearth/testing/world-again.json` runs every row, the last on the same world started again.

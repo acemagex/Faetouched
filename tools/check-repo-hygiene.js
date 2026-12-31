@@ -33,7 +33,7 @@ const PORTABLE_PREFIXES = [
   'knowledge/maintainer/',
 ];
 
-const PERSONAL_PATH_RE = /(?:[A-Za-z]:[\\/]+Users[\\/]+Ace\b|[A-Za-z]:[\\/]+Modding[\\/]+claude-mods\b|(?:AppData[\\/]+Roaming|[A-Za-z]:[\\/]+Modding)[\\/]+PrismLauncher[\\/]+instances[\\/]+Faetouched)/i;
+const PERSONAL_PATH_RE = /(?:[A-Za-z]:[\\/]+Users[\\/]+Ace\b|[A-Za-z]:[\\/]+(?:Modding|Programming)[\\/]+claude-mods\b|(?:AppData[\\/]+Roaming|[A-Za-z]:[\\/]+Modding)[\\/]+PrismLauncher[\\/]+instances[\\/]+Faetouched)/i;
 
 // The secret rules of tools/secret-scan.ps1, which is the commit hook on Windows. This check runs on GitHub, so what it
 // lets through reaches main and then blocks every commit there: it must flag at least everything the script flags.

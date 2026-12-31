@@ -49,6 +49,11 @@ public record Stage<R>(String name, List<Dose> doses, Map<Fit, String> goes, Map
         return doses.stream().anyMatch(d -> !d.right().equals(Span.ALL));
     }
 
+    /** Whether a hand gets the finished thing before the measure is full: then the stage is as good as it gets, and what goes on may spoil it. */
+    public boolean readyEarly() {
+        return lifted(Fit.TOO_LITTLE) instanceof Lift.Gives<R>;
+    }
+
     /** Whether something it gives off finds no way out. */
     public boolean stuck(final Work work) {
         return doses.stream().anyMatch(d -> d.stuck(work.dose(d.name())));

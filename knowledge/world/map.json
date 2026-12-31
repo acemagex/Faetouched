@@ -1184,7 +1184,7 @@
     "knowledge/gameplay/professions/golems.md": {
       "id": "knowledge/gameplay/professions/golems.md",
       "title": "Golems That Repeat a Stint",
-      "summary": "Design of golems: a player's recorded stint repeated at one station; recording, luck, items, hearth, interruptions, and what is asked of the author.",
+      "summary": "Design of golems: a player's recorded stint repeated at one station; what the author settled, recording, luck, items, hearth, and work done by handles.",
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-30",
@@ -1192,6 +1192,7 @@
       "covers": [],
       "depends_on": [
         "suite/stint/docs/acts-and-replay.md",
+        "suite/stint/docs/golems.md",
         "suite/heddle/docs/activities.md"
       ],
       "relates_to": [
@@ -2291,7 +2292,7 @@
       "summary": "Path-scoped traps in drawing blocks under Sodium and Iris, and in trials that drive a hidden client and take pictures.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "suite/**/client/**"
@@ -2482,7 +2483,7 @@
       "summary": "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults and shipped data files.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-26",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "suite/*/testing/**",
@@ -6256,10 +6257,30 @@
       ],
       "relates_to": []
     },
+    "suite/stint/docs/golems.md": {
+      "id": "suite/stint/docs/golems.md",
+      "title": "Stint's Golems and Their Switch",
+      "summary": "A part of Stint that ships switched off: the charm, recordings, the hearth, what a golem does each second, where every item is, and the files to replace.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 3,
+      "covers": [
+        "suite/stint/src/main/java/dev/acemagex/stint/golem/**",
+        "suite/stint/src/main/java/dev/acemagex/stint/client/golem/**",
+        "suite/stint/testing/golems.json"
+      ],
+      "depends_on": [
+        "suite/stint/docs/acts-and-replay.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/golems.md"
+      ]
+    },
     "suite/stint/docs/index.md": {
       "id": "suite/stint/docs/index.md",
       "title": "Stint Documentation",
-      "summary": "Canonical standalone technical documentation for Stint (0.25.0), the library for in-world physical crafting and gathering stints.",
+      "summary": "Canonical standalone technical documentation for Stint (0.26.0), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-30",

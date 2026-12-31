@@ -17,3 +17,12 @@ stint:carve
 stint:points
 # A step: suite/stint, step/TraceStep.java
 stint:trace
+# Stint 0.26.0: golems, registered whether they are switched on or not (suite/stint, golem/GolemThings.java); the last two are data component types
+stint:golem_hearth
+stint:golem_charm
+stint:blank_recording
+stint:recording
+stint:golem_body
+stint:golem
+stint:recorded_craft
+stint:remembered_crafts
