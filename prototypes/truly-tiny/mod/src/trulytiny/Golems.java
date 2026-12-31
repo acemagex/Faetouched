@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import dev.acemagex.nock.arrow.TrueStep;
 import dev.acemagex.nock.rules.Truing;
 import dev.acemagex.stint.golem.GolemThings;
+import dev.acemagex.stint.golem.Fares.Stance;
 import dev.acemagex.stint.golem.Golem;
 import dev.acemagex.stint.api.ActResult;
 import dev.acemagex.stint.api.StepState;
@@ -13,7 +14,9 @@ import dev.acemagex.heddle.api.Touched;
 import dev.acemagex.stint.api.client.ClientRecord;
 import dev.acemagex.stint.api.client.ClientStep;
 import dev.acemagex.stint.api.client.StintClientApi;
+import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -48,6 +51,9 @@ final class Golems implements Runnable {
     private boolean done;
     /** So many taps the sheaf by hand took. */
     private int taps;
+    /** The world's time at which the word beside the player's first tap is photographed. */
+    private long wordAt = Long.MAX_VALUE;
+    private ItemStack recording = ItemStack.EMPTY;
 
     Golems(final Driver d, final Scene scene) {
         this.d = d;
@@ -77,6 +83,11 @@ final class Golems implements Runnable {
         final boolean[] over = new boolean[1];
         final int[] waited = {0};
         d.until(() -> {
+            if (mc.level.getGameTime() >= wordAt) {
+                Driver.shot("golem-0-word");
+                told("by hand");
+                wordAt = Long.MAX_VALUE;
+            }
             // a tap takes a moment to the server and back
             if (--waited[0] > 0) return false;
             waited[0] = tap() ? 6 : 1;
@@ -89,14 +100,11 @@ final class Golems implements Runnable {
             hold(p, blank);
             p.gameMode.useItem(p, p.level(), blank, InteractionHand.MAIN_HAND);
             if (!p.getMainHandItem().is(GolemThings.RECORDING)) throw new IllegalStateException("the blank did not become a recording: " + p.getMainHandItem());
-            final ItemStack recording = p.getMainHandItem();
+            recording = p.getMainHandItem().copy();
             p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             use(p, Items.COAL, 4, HEARTH, Direction.UP);
             use(p, GolemThings.BODY.get(), 1, PLACE.below(), Direction.UP);
-            hold(p, recording);
-            golem().interact(p, InteractionHand.MAIN_HAND);
-            if (golem().work().craft() == null) throw new IllegalStateException("the golem did not learn");
-            p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            teach(p);
         });
         d.section("it works");
         // from aside and behind, so that chest, golem, table and hearth are all seen
@@ -104,10 +112,12 @@ final class Golems implements Runnable {
         working(0.4, "golem-1-at-work");
         stand(-2.2, -3.6, -48, 16);
         working(0.7, "golem-2-from-before");
-        // looked at, it says what it makes
+        d.client(() -> told("a golem"));
+        // looked at, it says nothing
         d.client(() -> mc.options.hideGui = false);
         stand(0.5, 1.8, 180, 2);
-        working(0.3, "golem-3-says");
+        working(0.3, "golem-3-looked-at");
+        d.client(() -> mc.options.hideGui = true);
         final int[] at = {0};
         d.until(() -> {
             if (++at[0] % 20 == 0) Driver.server().submit(() -> over[0] = sheaves() >= 2).join();
@@ -124,6 +134,76 @@ final class Golems implements Runnable {
             o.addProperty("arrows", made.toString() + made.getComponentsPatch());
             Driver.say(o);
         });
+        stances();
+    }
+
+    /** One golem brought into everything that makes it stand still, one after another, and seen from before and from where a player stands. */
+    private void stances() {
+        d.section("stances");
+        stands("1-works", Stance.WORKS, p -> { });
+        stands("2-seeks", Stance.SEEKS, p -> chest().setItem(0, ItemStack.EMPTY));
+        stands("3-holds", Stance.HOLDS, p -> {
+            stock();
+            for (int i = 3; i < chest().getContainerSize(); i++) chest().setItem(i, new ItemStack(Items.DIRT, 64));
+        });
+        stands("4-slumps", Stance.SLUMPS, p -> {
+            stock();
+            click(p, HEARTH);
+        });
+        stands("5-asks", Stance.ASKS, p -> {
+            click(p, HEARTH);
+            golem().work().forget();
+        });
+        stands("6-shrugs", Stance.SHRUGS, p -> {
+            chest().clearContent();
+            Scene.level().setBlockAndUpdate(CHEST, Blocks.AIR.defaultBlockState());
+            teach(p);
+        });
+        stands("7-puzzles", Stance.PUZZLES, p -> {
+            Scene.level().setBlockAndUpdate(TABLE, Blocks.AIR.defaultBlockState());
+            Scene.level().setBlockAndUpdate(CHEST, Blocks.CHEST.defaultBlockState());
+            stock();
+        });
+        stands("8-waits", Stance.WAITS, p -> {
+            click(p, HEARTH);
+            Scene.level().setBlockAndUpdate(TABLE, Blocks.FLETCHING_TABLE.defaultBlockState());
+            hold(p, take(p, Items.FLINT, 1));
+            final StintStart start = StintApi.stints().touch(p, new Touched.Block(TABLE, Direction.UP, Vec3.atCenterOf(TABLE)));
+            if (!(start instanceof StintStart.Begun)) throw new IllegalStateException("the player begins no sheaf: " + start);
+            click(p, HEARTH);
+        });
+    }
+
+    private void stands(final String name, final Stance want, final Consumer<ServerPlayer> how) {
+        d.server(() -> how.accept(Driver.player()));
+        final boolean[] so = new boolean[1];
+        d.until(() -> {
+            Driver.server().submit(() -> so[0] = golem().stance() == want).join();
+            return so[0];
+        });
+        d.section("stance " + name);
+        stand(-1.7, -3.9, -36, 16);
+        d.ticks(24);
+        d.client(() -> {
+            Driver.shot("stance-" + name);
+            final JsonObject o = Driver.part("stance");
+            o.addProperty("want", want.name());
+            final Golem g = mc.level.getEntitiesOfClass(Golem.class, new AABB(PLACE).inflate(2)).getFirst();
+            o.addProperty("seen", g.stance().name());
+            o.addProperty("shown", g.shown().toString());
+            Driver.say(o);
+        });
+        stand(-1.4, 2.2, 214, 16);
+        d.ticks(16);
+        d.client(() -> Driver.shot("stance-" + name + "-behind"));
+    }
+
+    /** What this client knows of who works at the table: a station says no words where it is a golem. */
+    private void told(final String who) {
+        final JsonObject o = Driver.part("replayed");
+        o.addProperty("who", who);
+        o.addProperty("replayed", StintClientApi.records().at(TABLE).map(ClientRecord::replayed).orElse(null));
+        Driver.say(o);
     }
 
     /** Waits until so much of a piece is made, and takes the picture. */
@@ -144,6 +224,31 @@ final class Golems implements Runnable {
     }
 
     // ---- on the server's thread -----------------------------------------------------------------------------------
+
+    private void teach(final ServerPlayer p) {
+        hold(p, recording.copy());
+        golem().interact(p, InteractionHand.MAIN_HAND);
+        if (golem().work().craft() == null) throw new IllegalStateException("the golem did not learn");
+        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+    }
+
+    private static Container chest() {
+        return (Container) Scene.level().getBlockEntity(CHEST);
+    }
+
+    /** All that sheaves take, and else nothing. */
+    private static void stock() {
+        chest().clearContent();
+        int slot = 0;
+        for (final Item part : List.of(Items.FLINT, Items.STICK, Items.FEATHER)) chest().setItem(slot++, new ItemStack(part, 64));
+    }
+
+    /** A right click with an empty hand. */
+    private static void click(final ServerPlayer p, final BlockPos at) {
+        hold(p, ItemStack.EMPTY);
+        final InteractionResult said = p.gameMode.useItemOn(p, p.level(), ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at).relative(Direction.UP, 0.5), Direction.UP, at, false));
+        if (!said.consumesAction()) throw new IllegalStateException("an empty hand did nothing at " + Scene.level().getBlockState(at) + ": " + said);
+    }
 
     private static ItemStack take(final ServerPlayer p, final Item what, final int count) {
         for (final ItemStack s : p.getInventory().items) if (s.is(what)) return s.split(count);
@@ -183,7 +288,7 @@ final class Golems implements Runnable {
             Driver.server().submit(() -> {
                 if (StintApi.stints().act(Driver.player(), r.get().identity(), step.get().id(), new TrueStep.Act.Tap(part, angle)) instanceof ActResult.Refused no) throw new IllegalStateException(no.reason().getString());
             }).join();
-            taps++;
+            if (++taps == 1) wordAt = mc.level.getGameTime() + 5;
             score = Driver.round(shown.get().tapped(part, angle).score());
             return true;
         }

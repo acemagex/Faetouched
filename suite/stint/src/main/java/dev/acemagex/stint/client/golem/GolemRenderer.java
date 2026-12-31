@@ -1,37 +1,66 @@
 package dev.acemagex.stint.client.golem;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import dev.acemagex.stint.Stint;
+import dev.acemagex.stint.golem.Fares.Stance;
 import dev.acemagex.stint.golem.Golem;
-import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemDisplayContext;
 
-/** A placeholder: the game's own body in clay. Who looks at it reads how its work goes. */
-final class GolemRenderer extends HumanoidMobRenderer<Golem, HumanoidModel<Golem>> {
+/** A placeholder: the game's own body in clay. It says nothing: how its work goes is read off its stance. */
+final class GolemRenderer extends HumanoidMobRenderer<Golem, GolemModel> {
 
     private static final ResourceLocation CLAY = Stint.id("textures/entity/golem.png");
+    /** Its eyes dark. */
+    private static final ResourceLocation COLD = Stint.id("textures/entity/golem_cold.png");
+
+    private final ItemRenderer items;
 
     GolemRenderer(final EntityRendererProvider.Context context) {
-        super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.4F);
+        super(context, new GolemModel(context.bakeLayer(ModelLayers.PLAYER)), 0.4F);
+        items = context.getItemRenderer();
     }
 
     @Override
     public ResourceLocation getTextureLocation(final Golem golem) {
-        return CLAY;
+        return golem.stance() == Stance.SLUMPS ? COLD : CLAY;
     }
 
     @Override
-    protected boolean shouldShowName(final Golem golem) {
-        return golem == entityRenderDispatcher.crosshairPickEntity;
+    protected void setupRotations(final Golem golem, final PoseStack pose, final float bob, final float yaw, final float partial, final float scale) {
+        super.setupRotations(golem, pose, bob, yaw + golem.turned(partial), partial, scale);
     }
 
     @Override
-    protected void renderNameTag(final Golem golem, final Component name, final PoseStack pose, final MultiBufferSource buffers, final int light, final float partial) {
-        super.renderNameTag(golem, golem.says().getString().isEmpty() ? name : golem.says(), pose, buffers, light, partial);
+    public void render(final Golem golem, final float yaw, final float partial, final PoseStack pose, final MultiBufferSource buffers, final int light) {
+        super.render(golem, yaw, partial, pose, buffers, light);
+        if (golem.shown().isEmpty()) return;
+        final float age = golem.tickCount + partial;
+        if (golem.stance() == Stance.SEEKS) {
+            // faint over the chest, clear of its head
+            item(golem, golem.towards().getStepX(), 1.95 + 0.04 * Mth.sin(age * 0.1F), golem.towards().getStepZ(), pose, Faint.through(buffers, 0.6F), light);
+        } else if (golem.stance() == Stance.HOLDS) {
+            // on both its hands
+            final float faces = (golem.getYRot() + golem.turned(partial)) * Mth.DEG_TO_RAD;
+            item(golem, -0.65 * Mth.sin(faces), 1.4, 0.65 * Mth.cos(faces), pose, buffers, light);
+        }
+    }
+
+    /** What is missing or was made, turned to whoever looks: seen from its edge nobody could tell it. */
+    private void item(final Golem golem, final double x, final double y, final double z, final PoseStack pose, final MultiBufferSource buffers, final int light) {
+        pose.pushPose();
+        pose.translate(x, y, z);
+        pose.mulPose(Axis.YP.rotationDegrees(180 - entityRenderDispatcher.camera.getYRot()));
+        pose.scale(0.65F, 0.65F, 0.65F);
+        items.renderStatic(golem.shown(), ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, pose, buffers, golem.level(), golem.getId());
+        pose.popPose();
     }
 }

@@ -1,6 +1,6 @@
 # Nock
 
-Bows carved from a stave and made by the bend, and arrows put together from three parts. NeoForge 1.21.1 (`nock`, package `dev.acemagex.nock`, version `0.7.0`, MIT).
+Bows carved from a stave and made by the bend, and arrows put together from three parts. NeoForge 1.21.1 (`nock`, package `dev.acemagex.nock`, version `0.7.1`, MIT).
 
 **Status:** carving a stave, tillering, stringing, the longbow and the arrows work, with placeholder numbers, materials, models and sounds.
 
