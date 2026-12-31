@@ -15,7 +15,8 @@
     "curious_share": { "value": 0.33, "says": "the share of nights on which one takes notice of travellers at all" },
     "see_range": { "value": 16, "says": "blocks at which it takes notice of a traveller" },
     "keep_range": { "value": 32, "says": "blocks at which it forgets one it has noticed" },
-    "too_near": { "value": 2.5, "says": "blocks at which it winks out" },
+    "too_near": { "value": 2.5, "says": "blocks at which it winks out for one who walks up to it; one who crouches may come right up" },
+    "calm_range": { "value": 5.2, "says": "blocks within which it hangs still for one who creeps up crouching" },
     "find_near": { "value": 16, "says": "blocks off that both ends lie at the least" },
     "find_within": { "value": 48, "says": "and at the most" },
     "ahead": { "value": 6, "says": "blocks it goes ahead of them at the most" },
@@ -31,6 +32,8 @@
   "facts": {
     "traveller": { "type": "player_near", "stands": "see_range", "crouches": "see_range", "behind": "see_range", "keeps_within": "keep_range" },
     "gap": { "type": "distance", "to": "traveller" },
+    "walker": { "type": "player_near", "stands": "too_near", "crouches": 0 },
+    "creeper": { "type": "player_near", "stands": 0, "crouches": "calm_range", "behind": "calm_range" },
     "light": { "type": "light" },
     "treasure": { "type": "find", "within": "find_within", "near": "find_near", "structures": "faetouched:sheerie_finds" },
     "bog": { "type": "spot", "where": { "type": "predicate", "predicate": "faetouched:deep_mud" }, "within": "find_within", "near": "find_near" },
@@ -68,8 +71,19 @@
       "stays": true,
       "go": [
         { "to": "asleep", "when": "light >= sleeps_at" },
-        { "to": "wink", "when": "gap < too_near and time_here >= 20" },
-        { "to": "beckon", "when": "(curious or told_kind or told_sly or told_belongs) and has(treasure) and (has(bog) or told_belongs and time_here >= mud_after) and has(traveller) and gap < see_range and time_here >= 40" }
+        { "to": "wink", "when": "has(walker) and time_here >= 20" },
+        { "to": "beckon", "when": "(curious or told_kind or told_sly or told_belongs) and has(treasure) and (has(bog) or told_belongs and time_here >= mud_after) and has(traveller) and gap < see_range and time_here >= 40" },
+        { "to": "still", "when": "has(creeper) and time_here >= 20" }
+      ]
+    },
+    "still": {
+      "says": "Somebody creeps up crouching: it hangs where it is, and can be caught in a jar. Once they stand up near it, it winks out.",
+      "while": { "pace": "still", "glow": 7 },
+      "stays": true,
+      "go": [
+        { "to": "asleep", "when": "light >= sleeps_at" },
+        { "to": "wink", "when": "has(walker)" },
+        { "to": "drift", "when": "not has(creeper)" }
       ]
     },
     "beckon": {
@@ -108,7 +122,7 @@
         { "to": "asleep", "when": "light >= day_at" },
         { "to": "there", "when": "kindly and (left_to_go < 4 or going == 'no_way' and left_to_go < 12)" },
         { "to": "wink", "when": "left_to_go < 4 or going == 'no_way' and time_here >= 20" },
-        { "to": "wink", "when": "gap < too_near" },
+        { "to": "wink", "when": "has(walker)" },
         { "to": "drift", "when": "not has(traveller)" }
       ]
     },
@@ -118,17 +132,17 @@
       "do": [{ "type": "float_ahead", "of": "traveller", "toward": "lead_to", "by": "ahead" }],
       "stays": true,
       "go": [
-        { "to": "lead.wait", "when": "gap > lost_at" },
+        { "to": "lead.wait", "when": "gap > lost_at or has(creeper)" },
         { "to": "lead.wait", "when": "speed < 0.02 and time_here >= 40 and gap > come_up + 0.4" }
       ]
     },
     "lead.wait": {
-      "says": "Waits, flickering, for one who stands still or has fallen behind. In the end it gives up.",
+      "says": "Waits, flickering, for one who stands still, has fallen behind or creeps up crouching. In the end it gives up.",
       "do": [{ "type": "face", "to": "traveller" }],
       "start": "lead.wait.dim",
       "most": "patience",
       "otherwise": "drift",
-      "go": [{ "to": "lead.on", "when": "gap < come_up" }]
+      "go": [{ "to": "lead.on", "when": "gap < come_up and not has(creeper)" }]
     },
     "lead.wait.dim": {
       "says": "The dark half of its flicker.",

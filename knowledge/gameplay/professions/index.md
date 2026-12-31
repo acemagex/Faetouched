@@ -3,7 +3,7 @@ title: Professions
 summary: Current 10-profession incremental direction (+ Carpenter), Systems Suite engine framing, Textiles complexity baseline, and links to reusable patterns and archives.
 kind: router
 status: draft
-updated: 2026-12-26
+updated: 2026-12-30
 relates_to:
   - knowledge/gameplay/textiles.md
   - knowledge/gameplay/suite-roadmap/index.md
@@ -20,13 +20,15 @@ Direction for Faetouched's craft professions, reusable questline patterns, and c
 | [Pack Craft Designs](craft-designs.md) | proposal | draft | Pack-level craft gameplay designs at Textiles' complexity baseline: Metallurgy/Smithing (Iron Shadow, `B-238`), Equipment Care & Cloth Lining, Carpenter (`B-237`/`B-240`), and Alchemy Great Work |
 | [Vein by Ear](vein-by-ear.md) | proposal | draft | Sounding a vein for its flaws and driving wedges evenly by their ring, in place of the memory flashes (issue 51) |
 | [Smithing by Colour](smithing-by-colour.md) | proposal | draft | Bloomery, anvil, quench and tempering read by the metal's glow, with stations and first build (issue 53) |
-| [The Bloomery](bloomery.md) | proposal | draft | The first act of smithing in full: charge, flame, Purity, lost iron, fuel, leaving, data files and tests |
+| [The Bloomery](bloomery.md) | proposal | draft | The first act of smithing in full |
 | [Bows by the Bend](bows-by-the-bend.md) | proposal | draft | Roughing out, tillering and stringing a bow whose making shows in the shot (issue 55) |
-| [Felling by the Lean](felling-by-the-lean.md) | proposal | draft | Felling a Dynamic Trees tree by hand: its lean, the notch, the back cut, the wedges, and what breaks (issue 52) |
+| [Felling by the Lean](felling-by-the-lean.md) | proposal | draft | Felling a Dynamic Trees tree by hand, from its lean to the wedges (issue 52) |
 | [Grades in Use](grades-in-use.md) | proposal | draft | What a grade does once an item has it: a vein's Cut first |
 | [Grades by Craft](grades-by-craft.md) | proposal | draft | What a grade does in use for the bow and arrow, blade, tool head and felled log; what the first machines may make |
-| [Golems That Repeat a Stint](golems.md) | proposal | draft | A player's recorded stint repeated at one station: recording, luck, items, hearth, interruptions, questions (issue 54) |
-| [Teaching without text](../../../reference/research/2026-12-24-teaching-without-text.md) | research | | How games teach without words, worked through for the first carving, the first blade and the first garden |
+| [Armour Making](armour-making.md) | proposal | draft | The author's plan; nine types |
+| [Its Build](armour-making-build.md), [Slices](armour-making-slices.md), [Time and Looks](armour-making-worked-out.md) | proposal | draft | The plan to build it |
+| [Golems That Repeat a Stint](golems.md) | proposal | draft | A player's recorded stint repeated at one station (issue 54) |
+| [Teaching without text](../../../reference/research/2026-12-24-teaching-without-text.md) | research | | How games teach without words, for carving, blade and garden |
 
 Research behind them, no decisions: [what makes hand crafting satisfying, and when it turns tedious](../../../reference/research/2026-12-24-hand-crafting.md), with one proposed change for each craft.
 

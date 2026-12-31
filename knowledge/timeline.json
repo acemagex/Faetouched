@@ -132,7 +132,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/gases/catalog-and-simulation.md",
-      "summary": "Dual-form fluid/cloud contract, 17-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks."
+      "summary": "Dual-form fluid/cloud contract, 18-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks."
     },
     {
       "id": "magic",
@@ -181,6 +181,54 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md",
       "summary": "Remaining 19 active processing techniques (Shaping, Surfaces, Growth, Attunement; Exaltation dropped), Shared Machines matrix, and open questions."
+    },
+    {
+      "id": "armour-making-build",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Armour Making, the Build",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/armour-making-build.md",
+      "summary": "What the suite already carries of armour making, what must change and where, the older rules it changes, and what could cost frames."
+    },
+    {
+      "id": "armour-making-slices",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Armour Making, the Slices",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/armour-making-slices.md",
+      "summary": "The order to build armour making in: what each slice lets you play and proves, how large it is, what runs side by side, and the art and sound for each."
+    },
+    {
+      "id": "armour-making-worked-out",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Armour Making, Time, Mail Path and Worn Look",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/armour-making-worked-out.md",
+      "summary": "Three things worked out for armour making: the seconds in one chest of each type, how a set order feels when you drag over mail, and drawing each part..."
+    },
+    {
+      "id": "armour-making",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Armour Making, How the Author's Text Is Read",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/armour-making.md",
+      "summary": "The author's plan for making armour, sentence by sentence, with their answers of 2026-12-30, and the nine types by piece and segment."
     },
     {
       "id": "craft-designs",
@@ -288,7 +336,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/textiles.md",
-      "summary": "Author textile craft design (8-layer principle, 6 fibre chains, Jacquard loom, grass bleaching, magical woad vat) reconciled with Systems Suite."
+      "summary": "Textiles: flax, wool and thistledown as built, from raw stuff to cloth, and the author's design for the rest: moon silk, sea silk, Jacquard loom, woad vat."
     },
     {
       "id": "builder-guidelines",
@@ -373,6 +421,18 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/roster-and-spawns.md",
       "summary": "Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022)."
+    },
+    {
+      "id": "sheerie-jar",
+      "category": "world",
+      "date": "2026-12-30",
+      "title": "The Sheerie in a Jar",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/sheerie-jar.md",
+      "summary": "Catching a Sheerie in the glass jar of Supplementaries: what the jar does by itself, what the pack adds, how it looks, what the author decided, and its..."
     },
     {
       "id": "sheerie",

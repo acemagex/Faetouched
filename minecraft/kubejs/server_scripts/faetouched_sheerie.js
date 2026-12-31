@@ -3,6 +3,7 @@
 //   /sheerie kind|sly     the nearest one within 64 blocks takes notice of the next traveller, and means well, or does not. It still
 //                         needs both a find and deep mud 16 to 48 blocks off, and night
 //   /sheerie auto         it does as it likes again: takes notice on some nights only, and picks by chance
+//   /sheerie jar          the nearest one that shines is caught in the empty glass jar in your hand, from where you stand
 //   /sheerie info         its state, its colour, how brightly it shines
 //   /sheerie remove       every one within 64 blocks
 // Operators only (permission 2). Those that come by themselves: faetouched_sheerie_appears.js.
@@ -44,6 +45,13 @@ ServerEvents.commandRegistry(function (event) {
     .then(Commands.literal('kind').executes(tell(true, false, 'It will lead the next traveller kindly')))
     .then(Commands.literal('sly').executes(tell(false, true, 'It will lead the next traveller into the mud')))
     .then(Commands.literal('auto').executes(tell(false, false, 'It does as it likes again')))
+    .then(Commands.literal('jar').executes(nearest(function (ctx, mob) {
+      var me = ctx.source.getPlayer(), jar = me == null ? null : me.getMainHandItem()
+      if (jar == null || String(jar.getId()) != 'supplementaries:jar') return fail(ctx, 'Hold an empty glass jar in your main hand')
+      if (global.sheerieGlow(mob) <= 0) return fail(ctx, 'The nearest one does not shine, so it can not be caught')
+      jar.getItem().doInteract(jar, me, mob, 'main_hand')
+      return mob.isAlive() ? fail(ctx, 'The jar did not take it') : say(ctx, 'Caught a ' + global.sheerieColour(mob) + ' Sheerie')
+    })))
     .then(Commands.literal('info').executes(nearest(function (ctx, mob) {
       var off = Math.sqrt(Number(mob.position().distanceToSqr(ctx.source.getPosition()))) // kubejs-lint-ignore distanceToSqr: a place, not an entity
       return say(ctx, 'A ' + global.sheerieColour(mob) + ' Sheerie, ' + off.toFixed(1) + ' blocks off. Its state is '

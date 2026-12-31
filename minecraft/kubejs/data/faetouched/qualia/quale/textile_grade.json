@@ -11,8 +11,11 @@
   "default": "plain",
   "carriers": [
     "item",
-    "entity"
+    "entity",
+    "fluid",
+    "gas"
   ],
+  "combine": "weighted",
   "bands": [
     {
       "to": "poor",
