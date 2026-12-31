@@ -13,7 +13,8 @@ import net.neoforged.fml.ModList;
  */
 final class Portals {
 
-    private static final String MOD = "immersive_portals_core", CORE = "qouteall.imm_ptl.core.";
+    static final String MOD = "immersive_portals_core";
+    private static final String CORE = "qouteall.imm_ptl.core.";
 
     /** Null without the mod. */
     private MethodHandle preparePicture, chooseRenderer, renderer, prepare, finish, endPicture, inside, lastEye;
@@ -41,7 +42,7 @@ final class Portals {
     }
 
     /** Not started by looking at it: the game is still loading. */
-    private static Class<?> named(final String name) throws ClassNotFoundException {
+    static Class<?> named(final String name) throws ClassNotFoundException {
         return Class.forName(CORE + name, false, Portals.class.getClassLoader());
     }
 
@@ -87,7 +88,7 @@ final class Portals {
         }
     }
 
-    private static RuntimeException failed(final Throwable t) {
+    static RuntimeException failed(final Throwable t) {
         if (t instanceof RuntimeException r) return r;
         if (t instanceof Error e) throw e;
         return new IllegalStateException(t);

@@ -52,6 +52,11 @@ public final class Doorstep {
     private static final Logger LOG = LogUtils.getLogger();
     /** The walls of the opening, drawn a little before the stones they lie on. */
     private static final float NEARER = -1, NEARER_STILL = -10;
+    /**
+     * With a shader pack, the share of the way to the eye by which they are nearer. A pack moves its picture by a part of a point
+     * from frame to frame to smooth it, and the stones in the corners would come through as thin lines that flicker.
+     */
+    private static final float NEARER_IN_A_PACK = 0.02F;
 
     private final Beyond beyond;
     private final Orbs orbs;
@@ -59,6 +64,7 @@ public final class Doorstep {
     private Portals portals;
     private Sight sight;
     private final Doorway door = Doorway.CASTLE;
+    private final ShaderPacks packs = ShaderPacks.find();
     private Opening opening = new Opening();
     private Beyond.State state = Beyond.State.NOTHING;
     private ShaderInstance shader;
@@ -84,7 +90,7 @@ public final class Doorstep {
         final Doorstep d = new Doorstep(beyond);
         try {
             final Portals p = Portals.find();
-            d.sight = new Sight(d.door, p);
+            d.sight = new Sight(d.door, p, d.packs);
             d.portals = p;
         } catch (final ReflectiveOperationException e) {
             LOG.error("Wicket: no world can be seen through the doorway in this run", e);
@@ -196,7 +202,8 @@ public final class Doorstep {
     // ---------------------------------------------------------------- in the castle's picture
 
     private void draw(final RenderLevelStageEvent e) {
-        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || last == 0 || Sight.isDrawing() || portals != null && portals.insideAPortal()) return;
+        // with a shader pack the castle's own picture is done only at the very end, and what is drawn before that is lost
+        if (e.getStage() != (packs.inUse() ? RenderLevelStageEvent.Stage.AFTER_LEVEL : RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) || last == 0 || Sight.isDrawing() || portals != null && portals.insideAPortal()) return;
         final Vec3 at = e.getCamera().getPosition();
         if (door.place(at).ahead() > door.deep()) return;
         final Matrix4fStack stack = RenderSystem.getModelViewStack();
@@ -205,6 +212,8 @@ public final class Doorstep {
         RenderSystem.applyModelViewMatrix();
         RenderSystem.backupProjectionMatrix();
         RenderSystem.setProjectionMatrix(e.getProjectionMatrix(), VertexSorting.DISTANCE_TO_ORIGIN);
+        // the pack's last picture leaves it off
+        RenderSystem.depthMask(true);
         if (shader != null) opening(e.getModelViewMatrix(), at);
         final Ink ink = new Ink(e.getModelViewMatrix(), at);
         orbs.draw(ink, at);
@@ -242,6 +251,7 @@ public final class Doorstep {
     private BufferBuilder walls(final Matrix4f view, final Vec3 at) {
         final BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
         final double l = -door.wide() / 2, r = door.wide() / 2, u = door.high(), k = door.deep();
+        final float nearer = packs.inUse() ? 1 - NEARER_IN_A_PACK : 1;
         final double[][] corners = {
                 {l, 0, k}, {r, 0, k}, {r, u, k}, {l, u, k},
                 {l, 0, 0}, {r, 0, 0}, {r, 0, k}, {l, 0, k},
@@ -249,7 +259,7 @@ public final class Doorstep {
                 {l, 0, 0}, {l, 0, k}, {l, u, k}, {l, u, 0},
                 {r, 0, 0}, {r, 0, k}, {r, u, k}, {r, u, 0}};
         for (final double[] c : corners) {
-            final Vector3f p = view.transformPosition(door.point(c[0], c[1], c[2]).subtract(at).toVector3f());
+            final Vector3f p = view.transformPosition(door.point(c[0], c[1], c[2]).subtract(at).toVector3f()).mul(nearer);
             b.addVertex(p.x, p.y, p.z).setUv((float) (c[0] / door.wide() + 0.5), (float) (c[1] / u));
         }
         return b;

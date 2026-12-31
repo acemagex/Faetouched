@@ -25,6 +25,12 @@ public record Doorway(Vec3 sill, float yaw, double wide, double high, double dee
 
     /** The other side: where one comes out, and which way one looks then. */
     public record Arrival(Vec3 at, float yaw) {
+
+        /** Whether all of the box lies before the door over there, where one who comes out has it behind them. */
+        public boolean isBefore(final AABB box) {
+            final Vec3 n = ahead(yaw);
+            return box.getCenter().subtract(at).dot(n) + (Math.abs(n.x) * box.getXsize() + Math.abs(n.z) * box.getZsize()) / 2 <= 0;
+        }
     }
 
     public static Vec3 ahead(final float yaw) {

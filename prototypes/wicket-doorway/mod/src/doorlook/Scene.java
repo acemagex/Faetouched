@@ -53,6 +53,7 @@ import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -60,6 +61,7 @@ import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -79,8 +81,8 @@ public final class Scene {
     private static final String[] NAMES = {"Hill of Larks", "Rain on the Moor", "The Very Long Road Down to the Lighthouse by the Sea", "Oakhollow", "Nine Wells", "Second Page", "Brambles"};
     /** On the wheel: those, the one they are copies of, and a damaged one. */
     private static final int WORLDS = NAMES.length + 2;
-    /** Which of the two plays: the door, or what lies behind an open screen while JourneyMap is there. */
-    private static final boolean MENUS = "menus".equals(System.getenv("DOORLOOK_PART")), STEP = "step".equals(System.getenv("DOORLOOK_PART"));
+    /** Which one plays: the door, what lies behind an open screen while JourneyMap is there, or how the door looks with a shader pack. */
+    private static final boolean MENUS = "menus".equals(System.getenv("DOORLOOK_PART")), STEP = "step".equals(System.getenv("DOORLOOK_PART")), SHADERS = "shaders".equals(System.getenv("DOORLOOK_PART"));
     /** One picture of a film to the next, in the game's own time. */
     private static final long FRAME = 20_000_000;
     private static final int LEFT = 0, RIGHT = 1;
@@ -117,6 +119,7 @@ public final class Scene {
         intoTheCastle();
         if (MENUS) menus();
         else if (STEP) step();
+        else if (SHADERS) shaders();
         else {
             shut();
             hovered();
@@ -162,7 +165,9 @@ public final class Scene {
                 "gamerule doMobSpawning false", "gamerule doWeatherCycle false", "weather clear", "time set 3000", "tp @s 0.5 150 0.5",
                 "execute positioned over motion_blocking_no_leaves run tp @s ~ ~1 ~ 37 0"}) command(c);
         ticks(100);
-        for (String c : new String[] {"fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 polished_andesite", "fill ~-9 ~ ~-9 ~9 ~5 ~9 air", "fill ~-3 ~ ~-3 ~4 ~4 ~-2 magenta_concrete", "fill ~-5 ~-6 ~6 ~-5 ~4 ~6 gold_block", "kill @e[type=!player]"}) command(c);
+        for (String c : new String[] {"fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 polished_andesite", "fill ~-9 ~ ~-9 ~9 ~5 ~9 air", "fill ~-3 ~ ~-3 ~4 ~4 ~-2 magenta_concrete", "fill ~-5 ~-6 ~6 ~-5 ~4 ~6 gold_block", "kill @e[type=!player]",
+                // before the door as well, but not part of the land
+                "setblock ~ ~2 ~-1 magenta_shulker_box", "summon sheep ~ ~ ~-1.4 {Color:2b,NoAI:1b,Silent:1b,Invulnerable:1b}"}) command(c);
         ticks(60);
         act("leave", () -> { MC.level.disconnect(); MC.disconnect(new TitleScreen()); });
         ticks(20);
@@ -395,8 +400,9 @@ public final class Scene {
             if (waited % 12 == 0 && n[0] < 12) picture(String.format(Locale.ROOT, "07-loading-%02d", n[0]++));
             return isReady();
         });
-        for (int i = 0; i < 6; i++) { shot("08-opens-" + i); ticks(6); }
+        for (int i = 0; i < 6; i++) { shot("08-opens-" + i); if (i == 1) bright("the light fills the door before the world is seen"); ticks(6); }
         ticks(30);
+        bright("and then the world is seen in it by day, not darkness");
         look("the centre", () -> tile(worlds(), 0));
         shot("08-ready-wheel");
     }
@@ -409,6 +415,9 @@ public final class Scene {
             int walls = 0;
             for (BlockPos b : BlockPos.betweenClosed(p.offset(-4, 0, -4), p.offset(5, 5, 0))) if (v.level().getBlockState(b).is(Blocks.MAGENTA_CONCRETE)) walls++;
             fact("a magenta wall stands between the eye and the door over there", walls > 50, walls + " blocks");
+            int sheep = v.level().getEntitiesOfClass(Sheep.class, new AABB(p).inflate(4)).size(), boxes = 0;
+            for (BlockPos b : BlockPos.betweenClosed(p.offset(-2, 0, -2), p.offset(2, 4, 2))) if (v.level().getBlockEntity(b) != null) boxes++;
+            fact("and a magenta sheep and a magenta box", sheep == 1 && boxes == 1, sheep + ", " + boxes);
         });
         view("09-far", 0.5, 4.5, 180, 0);
         view("09-farther", 0.5, 8.5, 180, 0);
@@ -590,6 +599,72 @@ public final class Scene {
         ticks(20);
         time("a world behind the back", 400);
         spot(0.5, 4.5, 180, 0);
+    }
+
+    /** With Iris and the pack's own shaders and settings. What the player does is the same, so this looks at the pictures. */
+    private void shaders() {
+        section++;
+        // the pack's shaders are made while the first pictures are drawn
+        ticks(100);
+        act("with shaders", () -> fact("control: a shader pack draws the castle", packInUse(), ""));
+        // the stones behind it are red rather than green
+        green("control: the wall beside the orb is not green", 0.7, false);
+        green("an orb is seen, and green when it is looked at", 0, true);
+        spot(0.5, 4.5, 180, 0);
+        film("20-still-alone", 8, 1, n -> { });
+        shut();
+        loaded();
+        spot(0.5, 4.5, 180, 0);
+        ticks(20);
+        film("20-still-with-a-world", 8, 1, n -> { });
+        seen();
+        act("shut the wheel", () -> call(worlds(), "close"));
+        ticks(20);
+        // from farther aside the end of the wall is rightly seen: it reaches beyond the plane
+        view("19-beside-an-orb", -3, 2, 243, 0);
+        spot(0.5, 4.5, 180, 0);
+        frames();
+        through();
+        act("turn round", () -> MC.player.setYRot(MC.player.getYRot() + 180));
+        ticks(10);
+        act("behind", () -> {
+            picture("16-behind");
+            try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) { fact("control: the wall, the sheep and the box behind the player are magenta in these colours too", magenta(i) > 5000, magenta(i) + " points"); }
+        });
+    }
+
+    /** Looks at the left orb, or so far below its middle. */
+    private void green(String what, double below, boolean is) {
+        look("the left orb", () -> stand(worlds()).middle().add(0, -below, 0));
+        ticks(15);
+        act(what, () -> {
+            picture(is ? "20-orb" : "20-beside-the-orb");
+            try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) {
+                long r = 0, g = 0;
+                for (int px = -20; px < 20; px++) for (int py = 10; py < 30; py++) {
+                    int p = i.getPixelRGBA(i.getWidth() / 2 + px, i.getHeight() / 2 + py);
+                    r += p & 255;
+                    g += p >> 8 & 255;
+                }
+                fact(what, is == g / 800 > r / 800 + 10, "red " + r / 800 + ", green " + g / 800);
+            }
+        });
+    }
+
+    private static int magenta(NativeImage i) {
+        int n = 0;
+        for (int px = 0; px < i.getWidth(); px++) for (int py = 0; py < i.getHeight(); py++) {
+            int p = i.getPixelRGBA(px, py), r = p & 255, g = p >> 8 & 255, b = p >> 16 & 255;
+            if (r > 70 && b > 60 && Math.abs(r - b) < 45 && g < 0.5 * Math.min(r, b)) n++;
+        }
+        return n;
+    }
+
+    private static boolean packInUse() {
+        try {
+            Class<?> c = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+            return (boolean) c.getMethod("isShaderPackInUse").invoke(c.getMethod("getInstance").invoke(null));
+        } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
 
     private void step() {
@@ -952,17 +1027,31 @@ public final class Scene {
         } catch (IOException x) { throw new IllegalStateException(x); }
     }
 
+    /** The middle of the view lies in the doorway. */
+    private void bright(String what) {
+        act(what, () -> {
+            try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) {
+                long sum = 0;
+                int n = 0;
+                for (int px = i.getWidth() / 2 - 60; px < i.getWidth() / 2 + 60; px++) for (int py = i.getHeight() / 2 - 60; py < i.getHeight() / 2 + 60; py++, n++) {
+                    int p = i.getPixelRGBA(px, py);
+                    sum += (p & 255) + (p >> 8 & 255) + (p >> 16 & 255);
+                }
+                fact(what, sum / 3 / n > 60, sum / 3 / n + " of 255");
+            }
+        });
+    }
+
     /** The door from another place, and that nothing of what lies before its plane over there is seen. */
     private void view(String name, double x, double z, float yaw, float pitch) {
         spot(x, z, yaw, pitch);
         act("look at " + name, () -> {
             picture(name);
             try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) {
-                int magenta = 0;
+                int magenta = magenta(i);
                 Set<Integer> colours = new HashSet<>();
                 for (int px = 0; px < i.getWidth(); px++) for (int py = 0; py < i.getHeight(); py++) {
-                    int p = i.getPixelRGBA(px, py), r = p & 255, g = p >> 8 & 255, b = p >> 16 & 255;
-                    if (r > 70 && b > 60 && Math.abs(r - b) < 45 && g < 0.5 * Math.min(r, b)) magenta++;
+                    int p = i.getPixelRGBA(px, py);
                     if (Math.abs(px - i.getWidth() / 2) < 60 && Math.abs(py - i.getHeight() / 2) < 60) colours.add(p);
                 }
                 fact(name + ": nothing before the door's plane is seen", magenta < 20, magenta + " points of magenta, " + colours.size() + " colours in the middle");

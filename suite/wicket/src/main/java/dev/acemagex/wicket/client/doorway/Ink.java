@@ -29,6 +29,11 @@ final class Ink {
 
     /** The game's shaders throw away whatever is less than a tenth there. */
     private static final double LEAST = 0.1;
+    /**
+     * What plain colours are drawn with. The game has a kind of its own for them, but with a shader pack nothing of that kind is
+     * seen once the pack's picture is done, while pictures and words are.
+     */
+    private static final ResourceLocation PLAIN = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
     /** A ball's rings from top to bottom, and its pieces round. */
     private static final int RINGS = 14, ROUND = 28;
 
@@ -73,7 +78,7 @@ final class Ink {
     /** See-through in its middle and denser towards its rim, like a bubble of glass, with a shine where the light comes from. */
     void ball(final Vec3 middle, final double radius, final int core, final int rim, final int shine) {
         if (radius < 1e-3) return;
-        final VertexConsumer c = out.getBuffer(RenderType.textBackground());
+        final VertexConsumer c = out.getBuffer(RenderType.text(PLAIN));
         for (int i = 0; i < RINGS; i++) {
             for (int j = 0; j < ROUND; j++) {
                 final Vec3 tl = onBall(i, j + 1), bl = onBall(i + 1, j + 1), br = onBall(i + 1, j), tr = onBall(i, j);
@@ -84,7 +89,7 @@ final class Ink {
                     final Vec3 p = middle.add(n.scale(radius)).subtract(eye);
                     final double facing = Math.clamp(-n.dot(p.normalize()), 0, 1), light = Math.max(0, n.dot(LIGHT));
                     final int colour = between(Math.pow(light, 24), between((1 - facing) * (1 - facing), core, rim), shine);
-                    c.addVertex(pose.last(), (float) p.x, (float) p.y, (float) p.z).setColor(colour).setLight(LightTexture.FULL_BRIGHT);
+                    c.addVertex(pose.last(), (float) p.x, (float) p.y, (float) p.z).setColor(colour).setUv(0.5F, 0.5F).setLight(LightTexture.FULL_BRIGHT);
                 }
             }
         }
@@ -110,11 +115,11 @@ final class Ink {
 
     private void four(final double x, final double y, final double x1, final double y1, final double x2, final double y2, final double x3, final double y3, final double near, final int colour) {
         if (FastColor.ARGB32.alpha(colour) < LEAST * 255) return;
-        final VertexConsumer c = out.getBuffer(RenderType.textBackground());
-        corner(c, x, y, near, colour).setLight(LightTexture.FULL_BRIGHT);
-        corner(c, x1, y1, near, colour).setLight(LightTexture.FULL_BRIGHT);
-        corner(c, x2, y2, near, colour).setLight(LightTexture.FULL_BRIGHT);
-        corner(c, x3, y3, near, colour).setLight(LightTexture.FULL_BRIGHT);
+        final VertexConsumer c = out.getBuffer(RenderType.text(PLAIN));
+        corner(c, x, y, near, colour).setUv(0.5F, 0.5F).setLight(LightTexture.FULL_BRIGHT);
+        corner(c, x1, y1, near, colour).setUv(0.5F, 0.5F).setLight(LightTexture.FULL_BRIGHT);
+        corner(c, x2, y2, near, colour).setUv(0.5F, 0.5F).setLight(LightTexture.FULL_BRIGHT);
+        corner(c, x3, y3, near, colour).setUv(0.5F, 0.5F).setLight(LightTexture.FULL_BRIGHT);
     }
 
     void image(final ResourceLocation of, final double x, final double y, final double u, final double v, final double near, final int colour) {

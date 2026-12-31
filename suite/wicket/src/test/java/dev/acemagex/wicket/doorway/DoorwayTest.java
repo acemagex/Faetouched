@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.wicket.doorway.Doorway.Arrival;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
@@ -42,6 +43,20 @@ class DoorwayTest {
             final Vec3 step = Doorway.ahead(200).scale(0.2).add(0, -0.1, 0);
             same(Doorway.ahead(DOOR.through(200F, to)).scale(0.2).add(0, -0.1, 0), DOOR.throughTurned(step, to));
         }
+    }
+
+    @Test
+    void whatStandsWhollyBeforeTheDoorOverThereIsTold() {
+        // looks along +z
+        final Arrival south = new Arrival(new Vec3(10.5, 64, 10.5), 0);
+        assertTrue(south.isBefore(new AABB(10, 64, 9, 11, 65, 10)));
+        assertTrue(south.isBefore(new AABB(0, 64, 9.5, 21, 65, 10.5)), "up to the plane, however wide");
+        assertFalse(south.isBefore(new AABB(10, 64, 10, 11, 65, 11)), "the plane goes through it");
+        assertFalse(south.isBefore(new AABB(10, 64, 12, 11, 65, 13)));
+        // looks along -x and +z: a corner that reaches over the plane counts
+        final Arrival aslant = new Arrival(new Vec3(0, 64, 0), 45);
+        assertTrue(aslant.isBefore(new AABB(1, 64, -1, 2, 65, 0)));
+        assertFalse(aslant.isBefore(new AABB(0, 64, -1, 1, 65, 0.5)));
     }
 
     @Test

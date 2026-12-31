@@ -5,7 +5,7 @@ Tries [the doorway and the orbs beside it](../../suite/wicket/docs/doorway.md) i
 | File | What it does |
 |---|---|
 | `mod/` | The test mod. `Scene` plays the trial and takes the pictures. `Lent` hands Wicket a server that is already allowed to run. |
-| `run.js` | Compiles the mod, then plays two parts one after the other, each with its own client and castle: the door, and the menus with JourneyMap beside them. `--part door` or `--part menus` plays one, and `--part step` only the ways through the door into a world. |
+| `run.js` | Compiles the mod, then plays three parts one after the other, each with its own client and castle: the door, the menus with JourneyMap beside them, and how the door looks with Iris and the pack's own shaders. `--part door`, `--part menus` or `--part shaders` plays one, and `--part step` only the ways through the door into a world. |
 
 ## Steps
 
@@ -20,13 +20,13 @@ Results and pictures go to `~/faetouched-wicket-doorway/run`, or into the folder
 
 ## What It Plays
 
-- **Saves:** one world is made, with a magenta wall right behind the place where its player stands, and copied seven times with other names and pictures. One name is far too long, one world has no picture.
+- **Saves:** one world is made, with a magenta wall, sheep and box right behind the place where its player stands, and copied seven times with other names and pictures. One name is far too long, one world has no picture.
 - **Shut:** the dark door. Standing in it leads nowhere.
 - **Orbs:** the one that is looked at turns green and grows. A left click opens nothing, a right click opens the wheel (a film).
 - **The wheel in the hand:** held it follows the hand while the view stands still, with a control without the button. Let go at rest, and flicked up and down (films): it settles dead in the centre, and each world that came there was heard once.
 - **Arrows and other worlds:** both buttons on both arrows, a button held down, a left click on worlds one and two places away.
 - **Loading:** a left click on the world in the centre, then a picture of the door every 0.6 seconds until it is open.
-- **Open:** the door from seven places. The magenta wall lies between the eye and the door over there, so none of it may be seen.
+- **Open:** the door from seven places. All that is magenta lies between the eye and the door over there, so none of it may be seen.
 - **Another world** chosen while one is open.
 - **Minus and plus:** the question with the name, no, yes, and the world that is in use. The game's screens for a new world and a new server.
 - **Closing:** a punch among the words closes nothing, one beside the menu does (a film), and so does the other orb.
@@ -34,5 +34,7 @@ Results and pictures go to `~/faetouched-wicket-doorway/run`, or into the folder
 - **Words:** a world that was lost, and no way at all. Both are put there by hand.
 - **Times:** from one picture to the next with a wheel open, with nothing, with a world in view and with one behind the back.
 - **Through:** on foot into the world that was seen (a film), then onto a pillar and onto a ledge with the keys held all the way, onto a pillar once more while the world opens a screen as a greeting, and on foot to a server, first with a menu open.
+
+**The part with shaders** plays the light, the seven views, an orb beside the open door, the costs and the step once more. The middle of the open door may not be dark, and an orb that is looked at must be green on the screen, not only in the menu's own words. At the end the player turns round: what is magenta must count as magenta in the pack's colours too. Two short films of a still view show whether the picture flickers. A world is open in all of its times but the last. Each start of `run.js` empties the folder of the start before, so keep the pictures you want. With a shader pack the door is drawn at another moment, so no other part says anything about it.
 
 The second part looks at what lies behind an open screen: the castle's menu and the settings of three mods, each with Wicket's cover (`client.Cover`) and without it. **JourneyMap's round map must show in the pictures without it, and in none with it.** It gets the player's settings of the map, but asks nobody on the internet.

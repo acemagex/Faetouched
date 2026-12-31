@@ -5,8 +5,11 @@
   "plugin": "dev.acemagex.wicket.door.Hooks",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "BlockEntityRenderDispatcherMixin",
     "CameraMixin",
-    "GameRendererMixin"
+    "EntityRenderDispatcherMixin",
+    "GameRendererMixin",
+    "LevelRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 0

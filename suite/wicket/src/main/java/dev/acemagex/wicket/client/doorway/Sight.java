@@ -14,6 +14,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -26,11 +27,16 @@ import org.joml.Vector4f;
  */
 public final class Sight {
 
+    /** An eye this near to the plane has nothing before it that could be in the way. */
+    private static final double AT_THE_DOOR = 0.1;
+
     /** While the world beyond is being drawn; the game's hooks ask for it. */
     private static Sight drawing;
 
     private final Doorway door;
     private final Portals portals;
+    private final ShaderPacks packs;
+    private final Cut cut = Cut.find();
     /** The game draws every world into one picture, and names it once and for all. */
     private final MethodHandle drawInto;
     private RenderTarget picture;
@@ -40,11 +46,14 @@ public final class Sight {
     private float yaw, pitch, roll;
     /** From the eye to the door's plane. */
     private double distance;
+    /** The land before the door is left out by {@link #cut} and not by the near plane. */
+    private boolean cutting;
     private boolean askingForWater;
 
-    Sight(final Doorway door, final Portals portals) throws ReflectiveOperationException {
+    Sight(final Doorway door, final Portals portals, final ShaderPacks packs) throws ReflectiveOperationException {
         this.door = door;
         this.portals = portals;
+        this.packs = packs;
         final Field f = Minecraft.class.getDeclaredField("mainRenderTarget");
         f.setAccessible(true);
         drawInto = MethodHandles.lookup().unreflectSetter(f).asType(MethodType.methodType(void.class, Minecraft.class, RenderTarget.class));
@@ -79,6 +88,7 @@ public final class Sight {
         pitch = c.getXRot();
         roll = c.getRoll();
         distance = -door.place(at).ahead();
+        cutting = distance >= AT_THE_DOOR && packs.inUse() && cut.isThere();
         final LocalPlayer here = mc.player;
         final RenderTarget own = mc.getMainRenderTarget();
         final int wide = Math.max(1, Math.round(own.width * beyond.fineness())), high = Math.max(1, Math.round(own.height * beyond.fineness()));
@@ -149,13 +159,32 @@ public final class Sight {
         return drawing.sill;
     }
 
+    /** Whether this is the picture itself, and not one inside a portal that is seen in it. */
+    private static boolean cuts() {
+        return drawing != null && drawing.cutting && !drawing.portals.insideAPortal();
+    }
+
+    /** Round each layer of the land. {@code view} turns places about the camera into the picture's. */
+    public static void beforeLand(final Matrix4f view) {
+        if (cuts()) drawing.cut.begin(drawing.to.at(), Doorway.ahead(drawing.to.yaw()), view);
+    }
+
+    public static void afterLand() {
+        if (cuts()) drawing.cut.end();
+    }
+
+    /** Only land is cut, so what else stands wholly before the door over there is left out. It keeps its shadow. */
+    public static boolean leavesOut(final AABB box) {
+        return cuts() && drawing.to.isBefore(box) && !drawing.packs.inShadow();
+    }
+
     /**
      * What lies between the eye and the door over there must not be drawn, so the near plane is laid into the door (Lengyel's
      * oblique near plane). The matrix may hold the sway of the view, hence the general form. It is changed in place.
      */
     public static Matrix4f clip(final Matrix4f p, final Camera c) {
         final Sight s = drawing;
-        if (s == null || s.distance < 0.1) return p;
+        if (s == null || s.distance < AT_THE_DOOR || s.cutting) return p;
         final Vector3f n = Doorway.ahead(s.to.yaw()).toVector3f();
         c.rotation().conjugate(new Quaternionf()).transform(n);
         final Vector4f plane = new Vector4f(n.x, n.y, n.z, (float) -s.distance);
