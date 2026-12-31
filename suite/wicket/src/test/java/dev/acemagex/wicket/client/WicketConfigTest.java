@@ -10,6 +10,7 @@ import com.electronwill.nightconfig.toml.TomlFormat;
 import com.electronwill.nightconfig.toml.TomlWriter;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.acemagex.wicket.door.Word;
 import dev.acemagex.wicket.start.Castle;
 import dev.acemagex.wicket.start.Progress;
 import java.io.InputStream;
@@ -58,6 +59,7 @@ class WicketConfigTest {
         assertEquals(words.size(), text.lines().filter(l -> l.startsWith("  \"")).count(), "a word that stands twice");
         for (final String s : List.of("wicket.button.to", "wicket.button.again", "wicket.button.again.tip", "wicket.waking.title", "wicket.waking.gate", "wicket.waking.escape", "wicket.menu.title", "wicket.menu.worlds")) assertTrue(words.has(s), s);
         for (final Progress.Step s : Progress.Step.values()) assertTrue(words.has("wicket.waking." + s.name().toLowerCase(Locale.ROOT)), s.name());
+        for (final Word w : Word.values()) assertTrue(words.has(w.key()), w.name());
         for (final Castle.Why w : Castle.Why.values()) assertTrue(words.has("wicket.why." + w.name().toLowerCase(Locale.ROOT)), w.name());
         for (final var e : WicketConfig.SPEC.getSpec().valueMap().keySet()) assertTrue(words.has("wicket.configuration." + e), e);
     }

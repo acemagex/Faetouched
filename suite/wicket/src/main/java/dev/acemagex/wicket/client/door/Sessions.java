@@ -1,0 +1,368 @@
+package dev.acemagex.wicket.client.door;
+
+import com.mojang.logging.LogUtils;
+import dev.acemagex.wicket.door.Hooks;
+import dev.acemagex.wicket.door.Slots;
+import java.lang.reflect.Field;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.components.BossHealthOverlay;
+import net.minecraft.client.gui.components.ChatComponent;
+import net.minecraft.client.gui.components.PlayerTabOverlay;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.particle.ParticleEngine;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.world.item.ItemStack;
+import org.slf4j.Logger;
+
+/**
+ * Two sessions in one game: the castle the player stands in, and beside it the world they chose. The game keeps every value of
+ * "the" session in one field each, so the two take turns in those fields: for every message, task, tick and picture the values
+ * of the session it belongs to are put in, and afterwards back.
+ *
+ * <p>The castle is the guest. It gets a newly made renderer, light and chat, the world the game's own: once the player has gone
+ * through and the castle is closed, the game holds what it held at its start, and whatever other mods keep of it still counts.
+ *
+ * <p>With no castle, or no world beside it, every question here is answered by one look at {@link #back}.
+ */
+public final class Sessions {
+
+    static final Logger LOG = LogUtils.getLogger();
+
+    /** The one the player is in, and the one beside it. {@code back} is null unless two are open. */
+    static volatile Session front;
+    static volatile Session back;
+    /** The world the player steps into, while what has waited for them there is let go. */
+    static volatile Session arriving;
+    /** The one whose values lie in the game's fields now. Written by the game's own thread only. */
+    private static volatile Session current;
+    /** The world's session before a world is chosen: it only keeps the game's own objects. */
+    private static Session waiting;
+    /** Held while the two change places: a thread that asks in between would get the other session's connection. */
+    private static final Object GATE = new Object();
+    /** Which session a network thread is reading for. */
+    private static final ThreadLocal<Session> READING = new ThreadLocal<>();
+
+    private static Minecraft mc;
+    private static Slots slots;
+    private static int level;
+    private static int player;
+    private static int server;
+    private static int local;
+    private static int particles;
+    private static int renderer;
+    private static int light;
+    private static int chat;
+    private static int tab;
+    private static int boss;
+
+    private Sessions() {
+    }
+
+    // ---------------------------------------------------------------- what is swapped
+
+    private static void collect() throws ReflectiveOperationException {
+        if (slots != null) return;
+        mc = Minecraft.getInstance();
+        final Slots s = new Slots();
+        final Class<?> m = Minecraft.class;
+        level = s.field(mc, m, "level", null);
+        renderer = s.field(mc, m, "levelRenderer", null);
+        player = s.field(mc, m, "player", null);
+        server = s.field(mc, m, "singleplayerServer", null);
+        local = s.field(mc, m, "isLocalServer", false);
+        for (final String n : List.of("screen", "gameMode", "pendingConnection", "cameraEntity", "crosshairPickEntity", "hitResult")) s.field(mc, m, n, null);
+        particles = s.field(mc.particleEngine, ParticleEngine.class, "level", null);
+        s.field(mc.getBlockEntityRenderDispatcher(), BlockEntityRenderDispatcher.class, "level", null);
+        s.field(mc.getEntityRenderDispatcher(), EntityRenderDispatcher.class, "level", null);
+        s.field(mc.options, Options.class, "serverRenderDistance", 0);
+        light = s.field(mc.gameRenderer, GameRenderer.class, "lightTexture", null);
+        // the slow change of the fog's colour between biomes
+        for (final String n : List.of("fogRed", "fogGreen", "fogBlue")) s.field(null, FogRenderer.class, n, 0F);
+        s.field(null, FogRenderer.class, "targetBiomeFog", -1);
+        s.field(null, FogRenderer.class, "previousBiomeFog", -1);
+        s.field(null, FogRenderer.class, "biomeChangedTime", -1L);
+        // what a server writes on the screen
+        final Class<?> g = Gui.class;
+        chat = s.field(mc.gui, g, "chat", null);
+        tab = s.field(mc.gui, g, "tabList", null);
+        boss = s.field(mc.gui, g, "bossOverlay", null);
+        for (final String n : List.of("overlayMessageString", "title", "subtitle")) s.field(mc.gui, g, n, null);
+        for (final String n : List.of("overlayMessageTime", "titleTime", "toolHighlightTimer", "lastHealth", "displayHealth")) s.field(mc.gui, g, n, 0);
+        for (final String n : List.of("lastHealthTime", "healthBlinkTime")) s.field(mc.gui, g, n, 0L);
+        s.field(mc.gui, g, "lastToolHighlight", ItemStack.EMPTY);
+        OtherMods.collect(s);
+        slots = s;
+    }
+
+    private static int[] own() {
+        return new int[] {renderer, light, chat, tab, boss};
+    }
+
+    // ---------------------------------------------------------------- the castle comes and goes
+
+    /**
+     * The way into the castle has begun, and nothing of the last session is left. From here on the game's fields hold the
+     * castle's values, and its own objects wait for the world. False: no door in this run, and the castle is as it always was.
+     */
+    public static boolean enter() {
+        if (!Hooks.hold() || front != null) return false;
+        try {
+            collect();
+            final LevelRenderer r = new LevelRenderer(mc, mc.getEntityRenderDispatcher(), mc.getBlockEntityRenderDispatcher(), mc.renderBuffers());
+            r.onResourceManagerReload(mc.getResourceManager());
+            final Object[] guests = {r, new LightTexture(mc.gameRenderer, mc), new ChatComponent(mc), new PlayerTabOverlay(mc, mc.gui), new BossHealthOverlay(mc)};
+            final Session castle = new Session(Session.CASTLE, slots.fresh()), world = new Session("world", slots.fresh());
+            final int[] own = own();
+            for (int i = 0; i < own.length; i++) {
+                world.kept.put(own[i], slots.live(own[i]));
+                slots.put(own[i], guests[i]);
+            }
+            waiting = world;
+            current = castle;
+            front = castle;
+            return true;
+        } catch (final ReflectiveOperationException | RuntimeException e) {
+            LOG.error("Wicket: the game can't hold two sessions, so there is no door", e);
+            return false;
+        }
+    }
+
+    /** The player has left the castle, and no world is open beside it: the game gets its own objects back. */
+    private static void leave() {
+        disposeGuests();
+        for (final int i : own()) slots.put(i, waiting.kept.get(i));
+        front.closed = true;
+        over();
+    }
+
+    private static void over() {
+        front = null;
+        current = null;
+        waiting = null;
+    }
+
+    /** Frees what {@link #enter} made. The castle's values lie in the fields. */
+    static void disposeGuests() {
+        final LevelRenderer r = (LevelRenderer) slots.live(renderer);
+        r.setLevel(null);
+        r.close();
+        final LightTexture l = (LightTexture) slots.live(light);
+        try {
+            final Field f = LightTexture.class.getDeclaredField("lightTextureLocation");
+            f.setAccessible(true);
+            // closed alone it would stay on the game's list of pictures, one more with each visit
+            mc.getTextureManager().release((ResourceLocation) f.get(l));
+        } catch (final ReflectiveOperationException e) {
+            l.close();
+        }
+    }
+
+    /** Resource packs were loaded anew. The game tells its own renderer; the castle's has nobody else to tell it. */
+    static void reloaded(final ResourceManager m) {
+        if (front != null && current == front && waiting != null) ((LevelRenderer) slots.live(renderer)).onResourceManagerReload(m);
+    }
+
+    // ---------------------------------------------------------------- the world beside it
+
+    static Session openBack() {
+        if (back != null || waiting == null) throw new IllegalStateException("no room for another session");
+        final Session s = new Session("world", slots.fresh());
+        for (final int i : own()) s.kept.put(i, waiting.kept.get(i));
+        back = s;
+        return s;
+    }
+
+    /** The world was closed and the castle goes on: the game's own objects wait again. */
+    static void dropBack() {
+        final Session s = back;
+        if (s == null || current == s) throw new IllegalStateException("the session is in use");
+        s.closed = true;
+        back = null;
+    }
+
+    /** The player has gone through the door: the two change places for good, and from here on the castle is the one beside. */
+    static void cross() {
+        final Session world = back, castle = front;
+        if (world == null || current != castle || !castle.isCastle()) throw new IllegalStateException("nobody stands in the castle beside a world");
+        change(world);
+        front = world;
+        back = castle;
+    }
+
+    /** The castle was closed behind the player: there is one session again, with the game's own objects in it. */
+    static void dropCastle() {
+        final Session s = back;
+        if (s == null || current == s || !s.isCastle()) throw new IllegalStateException("the castle is in use");
+        s.closed = true;
+        back = null;
+        over();
+    }
+
+    /** The world beside the castle and the player who waits in it; null until both are there. */
+    static Beyond.View view() {
+        final Session s = back;
+        if (s == null || s.isCastle()) return null;
+        final boolean live = s == current;
+        final ClientLevel l = (ClientLevel) (live ? slots.live(level) : s.kept.get(level));
+        final LocalPlayer p = (LocalPlayer) (live ? slots.live(player) : s.kept.get(player));
+        return l == null || p == null ? null : new Beyond.View(l, p);
+    }
+
+    static void useServer(final IntegratedServer s) {
+        slots.put(server, s);
+        slots.put(local, true);
+    }
+
+    // ---------------------------------------------------------------- taking turns
+
+    private static void change(final Session to) {
+        synchronized (GATE) {
+            slots.change(current.kept, to.kept);
+            current = to;
+        }
+    }
+
+    static void in(final Session s, final Runnable r) {
+        if (back == null) {
+            r.run();
+            return;
+        }
+        if (!mc.isSameThread()) {
+            final Session old = READING.get();
+            READING.set(s);
+            try {
+                r.run();
+            } finally {
+                READING.set(old);
+            }
+            return;
+        }
+        final Session was = current;
+        if (was == s) {
+            r.run();
+            return;
+        }
+        change(s);
+        try {
+            r.run();
+        } finally {
+            // the step through the door changes places for good, and nothing else may
+            if (current == s) change(was);
+        }
+    }
+
+    /** The session the asking thread works for; null when only one is open. */
+    static Session of() {
+        final Session b = back, f = front;
+        if (b == null) return null;
+        if (mc.isSameThread()) return current;
+        final Session r = READING.get();
+        if (r != null) return r;
+        return b.server != null && Thread.currentThread() == b.server.getRunningThread() ? b : f;
+    }
+
+    static void reading(final Session s) {
+        READING.set(s);
+    }
+
+    /** The game works for the session the player isn't in: it makes no sound, and nothing it shows is theirs. */
+    public static boolean inBack() {
+        final Session b = back;
+        return b != null && of() == b;
+    }
+
+    /** A task put on the game's list runs in the session that put it there, or not at all once that one is closed. */
+    public static Runnable tag(final Runnable r) {
+        final Session s = of();
+        if (s == null) return r;
+        return () -> {
+            if (s.closed) return;
+            in(s, r);
+        };
+    }
+
+    // ---------------------------------------------------------------- the world while nobody is in it
+
+    /** The server of a world whose player still stands in the castle. */
+    public static boolean isBeside(final MinecraftServer s) {
+        final Session b = back;
+        return b != null && b.server == s;
+    }
+
+    // ---------------------------------------------------------------- for threads that aren't the game's own
+
+    private static Object seen(final int slot) {
+        synchronized (GATE) {
+            final Session s = of();
+            return s == null || s == current ? slots.live(slot) : s.kept.get(slot);
+        }
+    }
+
+    public static boolean askedFromElsewhere() {
+        return back != null && !mc.isSameThread();
+    }
+
+    public static IntegratedServer seenServer() {
+        return (IntegratedServer) seen(server);
+    }
+
+    public static boolean seenLocal() {
+        return (Boolean) seen(local);
+    }
+
+    public static ClientPacketListener seenConnection() {
+        final LocalPlayer p = (LocalPlayer) seen(player);
+        return p == null ? null : p.connection;
+    }
+
+    // ---------------------------------------------------------------- pieces of the game that would touch the session in front
+
+    /** {@code Minecraft.setLevel} shows a screen, runs a whole frame and cleans up after "the" old world: none of it is right for the one beside. */
+    public static boolean setLevel(final ClientLevel l) {
+        if (back == null || !mc.isSameThread() || !inBack()) return false;
+        slots.put(level, l);
+        mc.levelRenderer.setLevel(l);
+        mc.getBlockEntityRenderDispatcher().setLevel(l);
+        // its own setter would throw away the castle's
+        slots.put(particles, l);
+        return true;
+    }
+
+    public static boolean setScreen(final Screen s) {
+        if (back == null || !mc.isSameThread() || !inBack()) return false;
+        mc.screen = s;
+        return true;
+    }
+
+    /** The session in the fields is to end. True: it is the world's, which ends in its own way. */
+    public static boolean ends() {
+        if (front == null || !mc.isSameThread()) return false;
+        if (inBack()) {
+            Beside.lost("its server sent the player away", null);
+            return true;
+        }
+        // the castle goes, or the whole game: the world beside it is saved first, as it would be after playing
+        Beside.closeNow();
+        return false;
+    }
+
+    /** It has ended. */
+    public static void ended() {
+        if (front != null && back == null) leave();
+    }
+}

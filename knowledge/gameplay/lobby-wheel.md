@@ -14,7 +14,7 @@ relates_to:
 
 # The Lobby World: Choosing a World by the Door
 
-One great door stands in the castle ([the lobby](lobby-world.md)). What it opens to is chosen on a wheel in the air beside it. The design is the author's (2026-12-30), and nothing of it is built yet.
+One great door stands in the castle ([the lobby](lobby-world.md)). What it opens to is chosen on a wheel in the air beside it. The design is the author's (2026-12-30). Wicket builds it ([how](../../suite/wicket/docs/doorway.md)).
 
 ## In the Author's Words
 
@@ -51,4 +51,13 @@ These follow from the design without being said in it. The author can overrule e
 - The wheel stays open while a world loads. Choosing another one takes the first one's place.
 - Renaming, editing and backing up stay in the normal lists, which Escape reaches.
 - A server's name comes with what the normal list says about it: who is online, or that it can't be reached.
+- The Singleplayer orb floats to the left of the door, the Multiplayer orb to the right. Plus and minus stand on the side of the wheel away from the door.
+- Orbs, arrows, plus and minus all turn green and grow a little under the crosshair, and each word moves, grows and fades with its own part.
+- The words of the world in the centre stand over the upper arrow.
+- A left click on an orb doesn't open it. With the other wheel open it is a punch outside, which closes that one. Plus and minus take either button.
+- A left click on a world that is still passing through the centre brings it to rest there, and only the next click loads it.
+- A click on the world that is loading already does nothing, so a double click can't undo it.
+- A click among the words or between the parts of the menu does nothing either; only one beside all of it closes it.
+- Minus says no to the world that is open behind the door. A server that is chosen is given up first.
+- The wheel has seven places at least, and shows about five at once.
 - All movement goes by time, not by the game's ticks, so it is equally smooth at any frame rate. The speeds and sizes stand together in one place, to be tuned by feel.

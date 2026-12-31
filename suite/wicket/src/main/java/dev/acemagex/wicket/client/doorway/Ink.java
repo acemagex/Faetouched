@@ -1,0 +1,173 @@
+package dev.acemagex.wicket.client.doorway;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+
+/**
+ * Draws see-through things in the air, in full light: balls, plates, pictures and words. A sheet has its middle at a point; from
+ * there it goes to the right and down in metres, as a page does, and nearer to the reader. What is drawn later lies on top, so
+ * the far things come first.
+ */
+final class Ink {
+
+    /** The game's shaders throw away whatever is less than a tenth there. */
+    private static final double LEAST = 0.1;
+    /**
+     * What plain colours are drawn with. The game has a kind of its own for them, but with a shader pack nothing of that kind is
+     * seen once the pack's picture is done, while pictures and words are.
+     */
+    private static final ResourceLocation PLAIN = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
+    /** A ball's rings from top to bottom, and its pieces round. */
+    private static final int RINGS = 14, ROUND = 28;
+
+    final Font font = Minecraft.getInstance().font;
+    private final MultiBufferSource.BufferSource out = Minecraft.getInstance().renderBuffers().bufferSource();
+    private final PoseStack pose = new PoseStack();
+    final Vec3 eye;
+
+    Ink(final Matrix4f view, final Vec3 eye) {
+        this.eye = eye;
+        pose.mulPose(view);
+    }
+
+    /** A colour with so much of its strength, 0 to 1. */
+    static int faint(final int colour, final double there) {
+        return FastColor.ARGB32.color((int) Math.round(FastColor.ARGB32.alpha(colour) * Math.clamp(there, 0, 1)), colour);
+    }
+
+    static int between(final double k, final int from, final int to) {
+        return FastColor.ARGB32.lerp((float) Math.clamp(k, 0, 1), from, to);
+    }
+
+    /** What {@code drawing} draws lies about {@code middle}, for a reader who looks along {@code yaw}. */
+    void sheet(final Vec3 middle, final float yaw, final Runnable drawing) {
+        sheet(middle, yaw, 0, 1, drawing);
+    }
+
+    /** The same, larger or smaller, and turned about its level middle line by {@code lean} degrees: above 0 it faces the floor. */
+    void sheet(final Vec3 middle, final float yaw, final double lean, final double size, final Runnable drawing) {
+        if (size < 1e-3) return;
+        final Vec3 p = middle.subtract(eye);
+        pose.pushPose();
+        pose.translate(p.x, p.y, p.z);
+        pose.mulPose(Axis.YP.rotationDegrees(180 - yaw));
+        pose.mulPose(Axis.XP.rotationDegrees((float) lean));
+        final float s = (float) size;
+        pose.scale(s, -s, s);
+        drawing.run();
+        pose.popPose();
+    }
+
+    /** See-through in its middle and denser towards its rim, like a bubble of glass, with a shine where the light comes from. */
+    void ball(final Vec3 middle, final double radius, final int core, final int rim, final int shine) {
+        if (radius < 1e-3) return;
+        final VertexConsumer c = out.getBuffer(RenderType.text(PLAIN));
+        for (int i = 0; i < RINGS; i++) {
+            for (int j = 0; j < ROUND; j++) {
+                final Vec3 tl = onBall(i, j + 1), bl = onBall(i + 1, j + 1), br = onBall(i + 1, j), tr = onBall(i, j);
+                // the half that faces away would only be seen through the other
+                final Vec3 to = eye.subtract(middle.add(tl.add(br).scale(radius / 2)));
+                if (tl.add(br).dot(to) <= 0) continue;
+                for (final Vec3 n : new Vec3[] {tl, bl, br, tr}) {
+                    final Vec3 p = middle.add(n.scale(radius)).subtract(eye);
+                    final double facing = Math.clamp(-n.dot(p.normalize()), 0, 1), light = Math.max(0, n.dot(LIGHT));
+                    final int colour = between(Math.pow(light, 24), between((1 - facing) * (1 - facing), core, rim), shine);
+                    c.addVertex(pose.last(), (float) p.x, (float) p.y, (float) p.z).setColor(colour).setUv(0.5F, 0.5F).setLight(LightTexture.FULL_BRIGHT);
+                }
+            }
+        }
+    }
+
+    private static final Vec3 LIGHT = new Vec3(-0.35, 0.65, 0.65).normalize();
+
+    private static Vec3 onBall(final int ring, final int round) {
+        final double down = Math.PI * ring / RINGS, about = 2 * Math.PI * round / ROUND;
+        return new Vec3(Math.sin(down) * Math.cos(about), Math.cos(down), Math.sin(down) * Math.sin(about));
+    }
+
+    void plate(final double x, final double y, final double u, final double v, final double near, final int colour) {
+        four(x, y, x, v, u, v, u, y, near, colour);
+    }
+
+    /** Its corners against the clock: the point, then the foot from left to right. {@code up} is -1 for one that points down. */
+    void arrow(final double half, final int up, final double near, final int colour) {
+        final double tip = -half * 0.8 * up, foot = -tip;
+        if (up > 0) four(0, tip, -half, foot, half, foot, 0, tip, near, colour);
+        else four(0, tip, half, foot, -half, foot, 0, tip, near, colour);
+    }
+
+    private void four(final double x, final double y, final double x1, final double y1, final double x2, final double y2, final double x3, final double y3, final double near, final int colour) {
+        if (FastColor.ARGB32.alpha(colour) < LEAST * 255) return;
+        final VertexConsumer c = out.getBuffer(RenderType.text(PLAIN));
+        corner(c, x, y, near, colour).setUv(0.5F, 0.5F).setLight(LightTexture.FULL_BRIGHT);
+        corner(c, x1, y1, near, colour).setUv(0.5F, 0.5F).setLight(LightTexture.FULL_BRIGHT);
+        corner(c, x2, y2, near, colour).setUv(0.5F, 0.5F).setLight(LightTexture.FULL_BRIGHT);
+        corner(c, x3, y3, near, colour).setUv(0.5F, 0.5F).setLight(LightTexture.FULL_BRIGHT);
+    }
+
+    void image(final ResourceLocation of, final double x, final double y, final double u, final double v, final double near, final int colour) {
+        if (FastColor.ARGB32.alpha(colour) < LEAST * 255) return;
+        final VertexConsumer c = out.getBuffer(RenderType.text(of));
+        corner(c, x, y, near, colour).setUv(0, 0).setLight(LightTexture.FULL_BRIGHT);
+        corner(c, x, v, near, colour).setUv(0, 1).setLight(LightTexture.FULL_BRIGHT);
+        corner(c, u, v, near, colour).setUv(1, 1).setLight(LightTexture.FULL_BRIGHT);
+        corner(c, u, y, near, colour).setUv(1, 0).setLight(LightTexture.FULL_BRIGHT);
+    }
+
+    private VertexConsumer corner(final VertexConsumer c, final double x, final double y, final double near, final int colour) {
+        return c.addVertex(pose.last(), (float) x, (float) y, (float) near).setColor(colour);
+    }
+
+    /** How high so many lines are. */
+    double high(final int lines, final double size) {
+        return lines * (font.lineHeight + 1) * size;
+    }
+
+    /**
+     * Lines under one another from {@code y} down. {@code size} is that of one of the letters' points.
+     *
+     * @param side where they stand to {@code x}: 1 right of it, -1 left of it, 0 about it
+     */
+    void words(final List<FormattedCharSequence> lines, final double x, final double y, final double near, final double size, final int colour, final int side) {
+        if (FastColor.ARGB32.alpha(colour) < LEAST * 255) return;
+        pose.pushPose();
+        pose.translate(x, y, near);
+        pose.scale((float) size, (float) size, (float) size);
+        for (int i = 0; i < lines.size(); i++) {
+            final FormattedCharSequence l = lines.get(i);
+            font.drawInBatch(l, font.width(l) * (side - 1) / 2F, i * (font.lineHeight + 1), colour, false, pose.last().pose(), out, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+        }
+        pose.popPose();
+    }
+
+    /** At most so many lines; what doesn't fit ends in three points. */
+    List<FormattedCharSequence> cut(final Component c, final int wide, final int most) {
+        final List<FormattedText> l = font.getSplitter().splitLines(c, wide, Style.EMPTY);
+        if (l.size() <= most) return font.split(c, wide);
+        final List<FormattedText> r = new ArrayList<>(l.subList(0, most));
+        final String points = "...", last = r.removeLast().getString();
+        r.add(FormattedText.of(font.plainSubstrByWidth(last, wide - font.width(points)).stripTrailing() + points));
+        return Language.getInstance().getVisualOrder(r);
+    }
+
+    void dry() {
+        out.endBatch();
+    }
+}
