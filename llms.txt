@@ -135,6 +135,8 @@
 
 - [Mob Roster & Spawns](knowledge/world/creatures/roster-and-spawns.md): Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022).
 
+- [The Sheerie in a Jar](knowledge/world/creatures/sheerie-jar.md): Catching a Sheerie in the glass jar of Supplementaries: what the jar does by itself, what the pack adds, how it looks, what the author decided, and its...
+
 - [The Sheerie: a Light in the Bog](knowledge/world/creatures/sheerie.md): The second creature on Instinct: a floating marsh light that leads travellers to a find or into mud, its files, its command, what it needs, tests and art.
 
 - [Wards](knowledge/world/creatures/wards.md): The ward block — tokens that imprint kinds of creature on it, which spawns it refuses, where it keeps what it knows, and what one spawn costs.
@@ -340,6 +342,8 @@
 - [Tendon](suite/tendon/docs/index.md): Standalone client-side inverse kinematics mod fitting GeckoLib creatures to terrain height, steps, slopes, quadrupedal sprints, and arm clearance.
 
 - [Trellis Documentation](suite/trellis/docs/index.md): Canonical standalone technical documentation for Trellis (0.6.0), the Stint-based live-session gardening mod.
+
+- [Wicket Documentation](suite/wicket/docs/index.md): How Wicket (0.1.0) starts a castle beside the title menu: the server's process, its folder and mods, the terms, memory, settings, and what is not tried.
 
 - [Faetouched Fixes](fixes/docs/index.md): Router for Faetouched Fixes (1.37.0): 38 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.
 

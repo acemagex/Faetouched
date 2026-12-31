@@ -1,6 +1,8 @@
 {
   "ignoreIds": {
     "faetouched:textures/particle/sheerie_glow.png": "a client texture that startup_scripts/faetouched_sheerie.js names for its empty model; a server holds no textures (reference/dumps/extra-ids-instinct.txt names it)",
-    "faetouched:sheerie/linger": "the Sheerie's orb, an effect of Photon's in assets/faetouched/heddle_effects/sheerie.spellfx that only a client loads"
+    "faetouched:sheerie/linger": "the Sheerie's orb, an effect of Photon's in assets/faetouched/heddle_effects/sheerie.spellfx that only a client loads",
+    "faetouched:geo/entity/": "the first half of a client model's path that startup_scripts/faetouched_sheerie.js puts together (the jar's model or the empty one); a server holds no models",
+    "faetouched:textures/entity/sheerie_": "the first half of the four client textures that startup_scripts/faetouched_sheerie.js picks from for one in a jar: assets/faetouched/textures/entity/sheerie_<colour>.png"
   }
 }

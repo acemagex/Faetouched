@@ -97,7 +97,10 @@ public final class Minds {
             e.setCanceled(true);
         });
         bus.addListener(EventPriority.LOWEST, false, EntityJoinLevelEvent.class, e -> {
-            if (e.getEntity() instanceof Mob mob && !e.getLevel().isClientSide()) join(mob);
+            if (!(e.getEntity() instanceof Mob mob) || e.getLevel().isClientSide()) return;
+            final Kept k = mob.hasData(kept) ? mob.getData(kept) : null;
+            if (k != null && k.life == null) k.carried = !e.loadedFromDisk() && k.mind != null;
+            join(mob);
         });
         bus.addListener(EntityLeaveLevelEvent.class, e -> {
             if (e.getEntity() instanceof Mob mob && !e.getLevel().isClientSide()) leave(mob);

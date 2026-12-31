@@ -37,7 +37,7 @@ Read when a door asks, and at most every so many ticks; between readings the las
 |---|---|---|
 | `player_near` | 4 | the nearest whom it may sense; it keeps the one it has while they are within `keeps_within`. Nobody in creative, watching or invulnerable, and nobody [tiny](../../heddle/docs/body-size.md#between-the-tiny-and-the-large) unless the creature's type is in `heddle:notices_tiny`. Walls do not hide |
 | `light` | 10 | |
-| `home` | 20 | where it first joined this world: another one has a home of its own |
+| `home` | 20 | where it first joined this world: another one has a home of its own, and [one that was carried](area.md#one-that-was-carried) |
 | `depth`, `rule` | 2 | a `rule` is read by Heddle as the file loads, so one written wrongly refuses the file |
 | `distance`, `closing`, `rise`, `facing_off`, `told`, `caller`, `airborne`, `fell`, `own_speed`, `health_share`, `since_hurt`, `since_struck`, `since_hunted`, `going` | 1 | |
 
@@ -94,7 +94,7 @@ Each tick. With no player within 64 blocks, every tenth, unless it is in a state
 
 ## Saving
 
-The attachment `instinct:mind` holds the mind as the engine saves it, its world and home, what it was told and who called it. One that `comes_back: fresh` also keeps where it last stood well, and one with an area that place and the heights of its land. The first is healed and [put back](area.md#where-it-stands-when-it-comes-back) as its land loads. In another world it forgets every place it remembered.
+The attachment `instinct:mind` holds the mind as the engine saves it, its world and home, what it was told and who called it. One that `comes_back: fresh` also keeps where it last stood well, and one with an area that place and the heights of its land. The first is healed and [put back](area.md#where-it-stands-when-it-comes-back) as its land loads. In another world it forgets every place.
 
 ## When something goes wrong
 

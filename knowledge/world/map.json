@@ -968,6 +968,7 @@
       "depends_on": [],
       "relates_to": [
         "knowledge/gameplay/lobby-trials.md",
+        "suite/wicket/docs/index.md",
         "knowledge/ideas.md"
       ]
     },
@@ -4377,6 +4378,27 @@
       "relates_to": [
         "knowledge/world/worldgen/dimensions.md",
         "knowledge/guides/custom-npcs/index.md"
+      ]
+    },
+    "knowledge/world/creatures/sheerie-jar.md": {
+      "id": "knowledge/world/creatures/sheerie-jar.md",
+      "title": "The Sheerie in a Jar",
+      "summary": "Catching a Sheerie in the glass jar of Supplementaries: what the jar does by itself, what the pack adds, how it looks, what the author decided, and its test.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-30",
+      "depth": 2,
+      "covers": [
+        "minecraft/kubejs/client_scripts/faetouched_sheerie_jar.js",
+        "minecraft/kubejs/data/faetouched/catchable_mobs_properties/sheerie.json",
+        "minecraft/kubejs/data/supplementaries/tags/entity_type/jar_catchable.json"
+      ],
+      "depends_on": [
+        "knowledge/world/creatures/sheerie.md",
+        "suite/instinct/docs/area.md"
+      ],
+      "relates_to": [
+        "knowledge/technical/mods/content-and-qol/supplementaries.md"
       ]
     },
     "knowledge/world/creatures/sheerie.md": {
