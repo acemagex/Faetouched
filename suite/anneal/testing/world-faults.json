@@ -1069,6 +1069,14 @@
       "to": "Component.translatable(key, name)"
     },
     {
+      "name": "a plate's mark is no longer for one who sees it from low down",
+      "key": "anneal_work.plate",
+      "row": "anneal-plate",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java",
+      "from": ", a, onPlate(p, player.getEyePosition(), turn))",
+      "to": ", a)"
+    },
+    {
       "name": "a plate takes a good blow on any mark",
       "key": "anneal_work.plate",
       "row": "anneal-plate",

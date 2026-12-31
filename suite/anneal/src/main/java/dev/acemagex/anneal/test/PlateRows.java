@@ -16,11 +16,13 @@ import dev.acemagex.heddle.api.PickEvent;
 import dev.acemagex.heddle.api.PickPhase;
 import dev.acemagex.heddle.api.PickReport;
 import dev.acemagex.heddle.api.PickSample;
+import dev.acemagex.stint.api.marks.MarkPlan;
 import dev.acemagex.stint.api.marks.MarkState;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
@@ -104,7 +106,12 @@ final class PlateRows {
         hit(p, anvil, 0);
         s.check(blows(anvil) == 0, "a bare hand struck it");
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AnnealItems.SMITHS_HAMMER.get()));
-        good(s, p, 4, () -> s.later(6, () -> {
+        s.later(6, () -> {
+            final MarkPlan.Area seen = area(p, anvil, 0);
+            click(p, anvil, seen.middle().add(seen.along().scale(0.9)));
+            s.check(seen.longer() > 1.3 && blows(anvil) == 1, "a blow that looks as if it is on the mark missed it: " + seen + ", " + Scene.at(anvil));
+        });
+        s.later(6, () -> good(s, p, 3, () -> s.later(6, () -> {
             final double was = Rows.stored(anvil).degrees();
             hit(p, anvil, 4);
             s.check(blows(anvil) == 4 && marks(anvil).dents().isEmpty(), "a mark out of turn took the blow: " + Scene.at(anvil));
@@ -124,7 +131,22 @@ final class PlateRows {
                 s.check(!s.visited(s.anvilPos()), "the visit outlived the plate");
                 s.ok("");
             });
-        }));
+        })));
+    }
+
+    /** What counts as on a mark for this smith, where they stand. */
+    private static MarkPlan.Area area(final FakePlayer p, final AnvilEntity anvil, final int k) {
+        return work().plan().area(marks(anvil), k, anvil.onPlate(work(), p.getEyePosition(), anvil.turn()));
+    }
+
+    /** A place near the edge that this smith sees on no mark. */
+    private static Vec3 beside(final FakePlayer p, final AnvilEntity anvil) {
+        for (int i = 0; i < 72; i++) {
+            final double a = Math.toRadians(5 * i);
+            final Vec3 at = work().plan().bent(marks(anvil), 0.225 * Math.cos(a), 0.25 * Math.sin(a));
+            if (IntStream.range(0, work().plan().marks().size()).noneMatch(k -> area(p, anvil, k).has(at))) return at;
+        }
+        throw new IllegalStateException("the marks cover the whole edge");
     }
 
     /** A blow beside every mark leaves a dent, which wants a blow of its own once the marks are done. */
@@ -133,7 +155,7 @@ final class PlateRows {
         final FakePlayer p = s.smith("anneal_a");
         anvil.lay(piece(s, HOT));
         good(s, p, 3, () -> s.later(6, () -> {
-            click(p, anvil, work().plan().bent(marks(anvil), 0.09, -0.02));
+            click(p, anvil, beside(p, anvil));
             s.check(blows(anvil) == 3 && marks(anvil).dents().size() == 1, "no dent: " + marks(anvil));
             good(s, p, BLOWS - 3, () -> {
                 s.check(anvil.held().is(AnnealItems.PIECE.get()) && due(anvil) == work().plan().marks().size(), "the dent was forgotten: " + Scene.at(anvil));

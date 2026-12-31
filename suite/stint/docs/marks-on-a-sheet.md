@@ -22,7 +22,9 @@ The sheet's frame has its middle at the origin, `x` across, `z` along and `y` up
 
 ## What a Blow Does
 
-`plan.strike(state, at)` takes the point the blow met on the bent sheet and gives back what it did and the new state.
+`plan.strike(state, at, eye)` takes the point the blow met on the bent sheet and the smith's eye, both in the sheet's frame, and gives back what it did and the new state.
+
+**A blow counts where it looks to be on the mark.** A player at an anvil sees a flat ring a third as high as it is wide. So `plan.area(state, k, eye)`, the oval within which a blow is on a mark, is longer along the line of sight: as much as the metal is seen slanted, and at most twice as long as wide. From straight above it is a circle of `reach`. `strike(state, at)` without an eye takes that circle everywhere.
 
 | `Did` | When | The state |
 |---|---|---|
@@ -41,4 +43,4 @@ The due mark counts first where two overlap. **A dent becomes a mark of its own:
 
 ## What Is Shown
 
-`MarkRings.of(plan, state, mesh)` lays the pictures on the sheet once for each state. `draw` shows bright rings that beat slowly about the due mark and dim ones about the next: one inside the other for each blow the mark still wants, at most four, and the inner ones go first. The outer ring lies a little inside what still counts. If the due mark can't be seen from the eye, an arrow on the near edge shows which way to turn the sheet. `drawDents` draws the dents alone. The three pictures are the calling mod's.
+`MarkRings.of(plan, state, mesh)` holds the pictures for one state. `draw` shows bright rings that beat slowly about the due mark and dim ones about the next: one inside the other for each blow the mark still wants, at most four, and the inner ones go first. The outer ring lies a little inside what still counts and is as long toward the eye, but stays on the metal near an edge. The rings are laid anew as the eye goes round the sheet, every 5 degrees. If the due mark can't be seen from the eye, an arrow on the near edge shows which way to turn the sheet. `drawDents` draws the dents alone. The three pictures are the calling mod's.

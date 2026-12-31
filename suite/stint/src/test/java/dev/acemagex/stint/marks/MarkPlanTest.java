@@ -82,6 +82,39 @@ class MarkPlanTest {
         assertEquals(KNEE.sheet(play(MarkState.START, 12)), KNEE.sheet(last.after()), "raised again, nothing of it is left");
     }
 
+    /** A smith of the game's height a block away sees a ring on the flat sheet a third as high as wide. */
+    @Test
+    void aBlowCountsWhereItLooksToBeOnTheMark() {
+        final Vec3 low = new Vec3(0, 0.42, 1.1);
+        assertEquals(Did.GOOD, KNEE.strike(MarkState.START, new Vec3(0, 0, 0.13), low).did(), "longer toward the eye");
+        assertEquals(Did.GOOD, KNEE.strike(MarkState.START, new Vec3(0, 0, -0.13), low).did(), "and away from it");
+        assertEquals(Did.NOT_ITS_TURN, KNEE.strike(MarkState.START, new Vec3(0, 0, 0.13)).did(), "that is the next mark's place");
+        assertEquals(Did.DENT, KNEE.strike(MarkState.START, new Vec3(0.08, 0, 0.02), low).did(), "as wide as it was");
+        final MarkPlan.Area area = KNEE.area(MarkState.START, 0, low);
+        assertEquals(0.07, area.across().length(), 1e-9);
+        assertTrue(area.longer() * 0.42 / low.length() > 0.65, "at least two thirds as high as wide to the eye: " + area);
+        assertEquals(1, KNEE.area(MarkState.START, 0, new Vec3(0, 1, 0)).longer(), 1e-9, "round from above");
+    }
+
+    /** Bent metal faces the eye by itself, and a mark is never more than twice as long, whatever the eye. */
+    @Test
+    void anAreaLiesOnTheMetalAsItIsBent() {
+        for (int blows = 0; blows < 12; blows++) {
+            final MarkState s = play(MarkState.START, blows);
+            for (int k = 0; k < 6; k++) {
+                for (int i = 0; i < 12; i++) {
+                    final double a = Math.toRadians(30 * i);
+                    final MarkPlan.Area area = KNEE.area(s, k, new Vec3(1.1 * Math.cos(a), 0.42, 1.1 * Math.sin(a)));
+                    assertTrue(area.longer() >= 1 - 1e-9 && area.longer() <= MarkPlan.LONGEST + 1e-9, area.toString());
+                    assertEquals(0, area.along().dot(area.across()), 1e-9);
+                    assertTrue(area.has(area.middle()) && area.has(area.middle().add(area.along().scale(0.99))) && !area.has(area.middle().add(area.across().scale(1.01))), area.toString());
+                    final Vec3 on = KNEE.sheet(s).at(area.middle().x + area.across().x * 0.5, area.middle().z + area.across().z * 0.5).orElseThrow().point();
+                    assertTrue(area.has(on), "half way to its side the bent metal is still in it: " + on + ", " + area);
+                }
+            }
+        }
+    }
+
     /** Whatever a client says: a dent off the sheet would be due for ever, with no place to strike it. */
     @Test
     void aBlowOffTheSheetLeavesNothing() {

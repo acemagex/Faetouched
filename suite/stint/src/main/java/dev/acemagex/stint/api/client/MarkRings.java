@@ -21,8 +21,9 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * What a smith is shown on a sheet with marks (suite/stint/docs/marks-on-a-sheet.md): the dents, bright rings about the mark that is
- * due, dim ones about the next, one inside the other for each blow it still wants, and an arrow on the near side when the sheet must be turned to reach the due mark. Laid on the
- * sheet once; keep it with the mesh for as long as the state is the same. Client thread. Implemented by Stint only.
+ * due, dim ones about the next, one inside the other for each blow it still wants, and an arrow on the near side when the sheet must be turned to reach the due mark. The
+ * rings are longer toward the eye, as what counts is ({@link MarkPlan#area}), and laid anew only as the eye goes round the sheet. Keep it with the mesh for as long as the state
+ * is the same. Client thread. Implemented by Stint only.
  *
  * <p>Since 0.28.0.
  */
@@ -47,13 +48,28 @@ public final class MarkRings {
     private static final int DIM = 0x80FFFFFF;
     /** How many places round the sheet the arrow has. */
     private static final int WAYS = 24;
+    /** And how many the rings have: they are laid again when the eye has gone 5 degrees round their mark. */
+    private static final int RING_WAYS = 72;
+
+    /** One mark's rings, as they were laid for an eye. */
+    private static final class Rings {
+        private final OptionalInt mark;
+        private final double lift;
+        private List<SheetMesh.Patch> laid = List.of();
+        private int laidFor = -1;
+
+        private Rings(final OptionalInt mark, final double lift) {
+            this.mark = mark;
+            this.lift = lift;
+        }
+    }
 
     private final MarkPlan plan;
     private final MarkState state;
     private final SheetMesh mesh;
     private final List<SheetMesh.Patch> dents = new ArrayList<>();
-    private final List<SheetMesh.Patch> due;
-    private final List<SheetMesh.Patch> next;
+    private final Rings due;
+    private final Rings next;
     private SheetMesh.Patch arrow;
     private int arrowAt = -1;
 
@@ -62,21 +78,49 @@ public final class MarkRings {
         this.state = state;
         this.mesh = mesh;
         for (int k = plan.marks().size(); k < plan.marks().size() + state.dents().size(); k++) if (plan.left(state, k) > 0) dents.add(patch(k, 0.8, 0.0015));
-        this.due = rings(plan.due(state), 0.003);
-        this.next = rings(plan.next(state), 0.0025);
+        this.due = new Rings(plan.due(state), 0.003);
+        this.next = new Rings(plan.next(state), 0.0025);
     }
 
     public static MarkRings of(final MarkPlan plan, final MarkState state, final SheetMesh mesh) {
         return new MarkRings(plan, state, mesh);
     }
 
-    /** One ring for each blow the mark still wants. */
-    private List<SheetMesh.Patch> rings(final OptionalInt mark, final double lift) {
+    /** One ring for each blow the mark still wants, for an eye in the sheet's own frame. */
+    private List<SheetMesh.Patch> rings(final Rings of, final Vec3 eye) {
+        if (of.mark.isEmpty()) return List.of();
+        final MarkPlan.Area area = plan.area(state, of.mark.getAsInt(), eye);
+        final int way = Math.floorMod((int) Math.round(Math.atan2(area.along().z, area.along().x) / (2 * Math.PI) * RING_WAYS), RING_WAYS);
+        final int now = way * 100 + (int) Math.round(area.longer() * 10);
+        if (now == of.laidFor) return of.laid;
+        final double share = onSheet(area);
         final List<SheetMesh.Patch> out = new ArrayList<>();
-        if (mark.isEmpty()) return out;
-        final int shown = Math.min(MOST, plan.left(state, mark.getAsInt()));
-        for (int k = 0; k < shown; k++) out.add(patch(mark.getAsInt(), RING * (1 - k * INWARD), lift));
+        final int shown = Math.min(MOST, plan.left(state, of.mark.getAsInt()));
+        for (int k = 0; k < shown; k++) {
+            final double size = RING * (1 - k * INWARD);
+            out.add(mesh.patch(area.middle().x, area.middle().z, area.across().scale(size), area.along().scale(size * share), of.lift));
+        }
+        of.laid = out;
+        of.laidFor = now;
         return out;
+    }
+
+    /** How much of its length the outer ring can have before an end of it hangs over the edge; never less than makes it round. */
+    private double onSheet(final MarkPlan.Area area) {
+        final double least = 1 / area.longer();
+        for (double share = 1; share > least; share -= 0.1) if (whole(area, RING * share)) return share;
+        return least;
+    }
+
+    /** Whether the metal reaches under all of a ring: a patch leaves out each of its squares that hangs over, and these are the ring's outermost corners. */
+    private boolean whole(final MarkPlan.Area area, final double length) {
+        for (final int end : new int[] {-1, 1}) {
+            for (final int side : new int[] {-1, 1}) {
+                final Vec3 at = area.middle().add(area.along().scale(end * length)).add(area.across().scale(side * RING * 2 / 3));
+                if (mesh.sheet().at(at.x, at.z).isEmpty()) return false;
+            }
+        }
+        return true;
     }
 
     private SheetMesh.Patch patch(final int mark, final double size, final double lift) {
@@ -103,9 +147,9 @@ public final class MarkRings {
         if (mark.isEmpty()) return;
         final VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS));
         final TextureAtlasSprite ring = sprite(look.ring());
-        for (final SheetMesh.Patch r : next) r.draw(pose, out, ring, DIM, LightTexture.FULL_BRIGHT);
+        for (final SheetMesh.Patch r : rings(next, eye)) r.draw(pose, out, ring, DIM, LightTexture.FULL_BRIGHT);
         final int beat = 0xE0 + (int) (0x1F * Math.sin(ticks / 5));
-        for (final SheetMesh.Patch r : due) r.draw(pose, out, ring, beat << 24 | 0xFFFFFF, LightTexture.FULL_BRIGHT);
+        for (final SheetMesh.Patch r : rings(due, eye)) r.draw(pose, out, ring, beat << 24 | 0xFFFFFF, LightTexture.FULL_BRIGHT);
         final MarkPlan.Side side = plan.side(mesh.sheet(), state, mark.getAsInt(), eye);
         if (side != MarkPlan.Side.SEEN) arrow(side, eye).draw(pose, out, sprite(look.arrow()), beat << 24 | 0xFFFFFF, LightTexture.FULL_BRIGHT);
     }
