@@ -38,13 +38,14 @@ The fourth fibre of the [textile craft](textiles.md), from the moth to the cloth
 - **It is fed first:** it looks for a lily of the valley or a glowflower within 32 blocks and drinks; the flower stays. Then it looks for a lined frame with a leaf and a free place, and lays. A minute later it is hungry again.
 - **It lays on nothing else,** neither on a bare bamboo frame nor on a tree, and it sees no frame or flower under a roof.
 - **Its wits** are an [Instinct](../../suite/instinct/README.md) tree. The frame is found by Hand and Hearth's rule `handandhearth:station`.
+- **What many cost:** 48 in one view take 0.37 ms of a frame on the maintainer's PC; three round a player are a fortieth of a millisecond.
 
 ## The Frame
 
 - **Time away spoils nothing.** Worms with no leaves wait, and so does a cocoon that nobody takes. A worm can't be lifted.
 - **Eggs can be moved** to another lined frame by hand, and keep their grade.
 - **A broken frame** drops what lay on it. A half-grown worm goes on where it was on the next frame.
-- **Steam** is the gas steam or scalding steam, in the block right under the frame. A hopper takes no cocoon that steam has not loosened. No recipe makes steam: it comes from [reactions of gases](gases/reactions.md). By hand no steam is needed.
+- **Steam** is the gas steam or scalding steam, in the block right under the frame. No hopper or deployer takes a cocoon that steam has not loosened. No recipe makes steam: it comes from [reactions of gases](gases/reactions.md). By hand no steam is needed.
 
 ## The Reeler
 

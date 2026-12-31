@@ -13,11 +13,12 @@ import java.util.function.IntToLongFunction;
  * @param shows as what it is seen whatever its doses; as it stands where nothing is said
  * @param falls what is left of work that is not done when its station is broken; the half-worked piece where nothing is said
  * @param drops whether what is done falls out beneath the station by itself
+ * @param machines whether a machine may lift in it, or hands alone
  */
-public record Stage<R>(String name, List<Dose> doses, Map<Fit, String> goes, Map<Fit, Lift<R>> lift, Optional<Fit> shows, Optional<R> falls, boolean drops) {
+public record Stage<R>(String name, List<Dose> doses, Map<Fit, String> goes, Map<Fit, Lift<R>> lift, Optional<Fit> shows, Optional<R> falls, boolean drops, boolean machines) {
 
     public Stage(final String name, final List<Dose> doses, final Map<Fit, String> goes, final Map<Fit, Lift<R>> lift, final Optional<Fit> shows) {
-        this(name, doses, goes, lift, shows, Optional.empty(), false);
+        this(name, doses, goes, lift, shows, Optional.empty(), false, true);
     }
 
     public Stage(final String name, final List<Dose> doses, final Map<Fit, String> goes, final Map<Fit, Lift<R>> lift) {

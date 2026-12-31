@@ -25,10 +25,10 @@
       "doses": [
         {
           "name": "fed",
-          "gains": 1,
+          "gains": 0.001,
           "eats": "leaves",
           "right": {
-            "min": 12000
+            "min": 12
           }
         }
       ],
@@ -44,6 +44,7 @@
     },
     {
       "name": "cocoon",
+      "machines": false,
       "doses": [
         {
           "name": "steamed",

@@ -17,6 +17,9 @@ var MoonHeights = Java.loadClass('net.minecraft.world.level.levelgen.Heightmap$T
 var MoonItemCaps = Java.loadClass('net.neoforged.neoforge.capabilities.Capabilities$ItemHandler')
 var MoonItems = Java.loadClass('net.neoforged.neoforge.items.ItemHandlerHelper')
 
+// With nobody to leave out three forms of it fit, which Rhino refuses, so this one is named.
+var MOON_SOUND = 'playSound(net.minecraft.world.entity.player.Player,net.minecraft.core.BlockPos,net.minecraft.sounds.SoundEvent,net.minecraft.sounds.SoundSource,float,float)'
+
 function moonItemsOf(level, pos) { return level.getCapability(MoonItemCaps.BLOCK, pos, MoonSides.UP) }
 
 // ---- a click with the leaves on a bamboo frame lines it, its front to whoever clicked, and the leaf used is its first
@@ -27,7 +30,7 @@ BlockEvents.rightClicked('faetouched:bamboo_frame', function (event) {
   var frame = moonItemsOf(event.level, event.block.getPos())
   if (frame != null) MoonItems.insertItemStacked(frame, leaf.copyWithCount(1), false)
   if (!player.isCreative()) leaf.shrink(1)
-  event.level.playSound(null, event.block.getPos(), 'minecraft:block.azalea_leaves.place', 'blocks', 1, 1)
+  event.level[MOON_SOUND](null, event.block.getPos(), 'minecraft:block.azalea_leaves.place', 'blocks', 1, 1)
   event.cancel() // last: it ends the handler
 })
 
@@ -53,7 +56,7 @@ function moonMothLays(level, mob, count) {
   var eggs = Item.of('faetouched:moon_moth_egg', count)
   if (typeof Qualia !== 'undefined') Qualia.set(eggs, 'faetouched:textile_grade', MoonMoths.moon[Number(level.getMoonPhase())])
   var laid = count - Number(MoonItems.insertItemStacked(frame, eggs, false).getCount())
-  if (laid > 0) level.playSound(null, pos, 'minecraft:entity.turtle.lay_egg', 'neutral', 0.5, 1.4)
+  if (laid > 0) level[MOON_SOUND](null, pos, 'minecraft:entity.turtle.lay_egg', 'neutral', 0.5, 1.4)
   return laid
 }
 

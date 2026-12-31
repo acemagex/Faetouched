@@ -191,6 +191,7 @@ It takes `items`, a `fluid` or both. `most` times over it has to find room in ev
 | `shows` | As what its block shows it, however its doses stand: `too_much` for a stage in which it is spoilt | `too_little`, `right`, `too_much`; default: as it stands |
 | `falls` | What is left of work that is not done, if its block is broken during this stage: a list of `item` and `count`, for each time over. It keeps a `refused` stage from being got round with an axe | Default: the half-worked piece. Not for what starts by itself |
 | `drops` | What is done in it falls out beneath by itself, at the block's next tick (they are 100 game ticks apart), unless a whole block lies there: then it stays for a hand or a hopper | Default false; only where `lift` gives a thing, not at a vessel |
+| `machines` | `false`: only hands lift in it, no hopper and no deployer | Default `true`; only where `lift` gives a thing, not at a vessel |
 | `look` | What is drawn in its place during this stage, where a station draws its work: exactly one of `{ "item": { "id": ... } }`, `{ "block": { "Name": ... } }` and `{ "model": "<namespace>:heddle_prop/<path>" }` | Default: what a hand would get |
 | `colour` | What the contents of a vessel are drawn in during this stage | `#rrggbb`; default: the station's |
 | `lift` | What a hand gets, by how the stage stands: `too_little`, `right`, `too_much` | Default `piece`; for a process that starts by itself, `refused`, and `piece` cannot be asked for |

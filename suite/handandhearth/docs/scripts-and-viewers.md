@@ -54,7 +54,7 @@ Each station that a process names is a category, with its block as the icon and 
 A page shows what goes in, or that it begins by itself; then a row for each pool the process goes by, with what fills it and the tools of its handles; then each stage in order:
 
 - its name, and how long each dose wants when it is right: "10 to 30 min with Heat at least 80";
-- what is used up: "3 of Salt"; what must not be missing for long: "at most 4 min without Mulberry leaves or Water";
+- what is used up: "3 of Salt", and over how long where that takes a minute or more: "12 of Leaves over 10 min"; what must not be missing for long: "at most 4 min without Mulberry leaves or Water";
 - "stages before included" where the dose `carries` on what it had in a stage that turns into this one: the time is the one it takes in all, as fast as it gains now;
 - what right and too much become, and whether what is done falls out by itself;
 - the things that come off, as items that EMI can look up, each with how the work must stand for it.

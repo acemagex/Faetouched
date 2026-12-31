@@ -26,11 +26,11 @@
   },
   "pools": {
     "leaves": {
-      "holds": 96000,
+      "holds": 96,
       "fills": [
         {
           "item": "#faetouched:moon_moth_leaves",
-          "gives": 6000
+          "gives": 6
         }
       ]
     }

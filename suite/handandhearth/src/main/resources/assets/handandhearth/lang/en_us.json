@@ -41,6 +41,7 @@
   "handandhearth.page.most": "%s at most %s",
   "handandhearth.page.none": "no %s",
   "handandhearth.page.or": "%s or %s",
+  "handandhearth.page.over": "%s over %s",
   "handandhearth.page.past": "Too much: becomes %s",
   "handandhearth.page.then": "Then starts over as %s",
   "handandhearth.page.time.days": "%s day(s)",

@@ -50,7 +50,7 @@ A station file says what fills each pool ([data formats](data-formats.md)). One 
 NeoForge's item handler on every side: a slot for each place, and after those one for each pool that something fills, in the order of the pools' names.
 
 - **In:** one thing to a free place; to a pool as many as there is room for. A thing that `leaves` something is for hands alone, since a hopper would lose the empty bucket.
-- **Out:** only what is finished, from any place.
+- **Out:** only what is finished, from any place, and nothing in a stage that says `"machines": false`.
 - **Out by itself:** what is done in a stage that `drops` falls beneath the block, for a belt or a hand.
 - **Neither** where the [station file](data-formats.md) says `"machines": false`.
 

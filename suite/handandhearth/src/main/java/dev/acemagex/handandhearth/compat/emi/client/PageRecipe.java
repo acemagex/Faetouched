@@ -208,6 +208,7 @@ final class PageRecipe implements EmiRecipe {
         step.airs().forEach(a -> all.add(Words.air(gas(a).getName(), a.spoils())));
         step.falls().ifPresent(f -> made(f).forEach(one -> all.add(Component.translatable("handandhearth.page.falls", one.getName()))));
         if (step.drops()) all.add(Component.translatable("handandhearth.page.drops"));
+        if (!step.machines()) all.add(Component.translatable("handandhearth.page.by_hand"));
         final int wide = WIDE - across * SLOT - GAP;
         text(widgets, all.getFirst(), 0, y, wide, PLAIN);
         if (!step.wants().isEmpty()) text(widgets, all.get(1), 0, y + LINE, wide, FAINT);

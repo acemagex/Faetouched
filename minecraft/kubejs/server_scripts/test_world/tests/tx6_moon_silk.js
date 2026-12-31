@@ -101,7 +101,7 @@ TEST_WORLD_TESTS['TX6'] = {
       var oak = click('minecraft:oak_leaves')
       ok(oak == 3 && t.blockId(X + 1, Y + 2, Z + 1) == 'faetouched:bamboo_frame', 'oak leaves: ' + oak + ' left, it is ' + t.blockId(X + 1, Y + 2, Z + 1))
       var birch = click('regions_unexplored:silver_birch_leaves'), be = t.be(X + 1, Y + 2, Z + 1)
-      ok(birch == 2 && be != null && Number(be['in']('leaves')) == 6000, 'silver birch leaves: ' + birch + ' left, it is ' + t.blockId(X + 1, Y + 2, Z + 1) + (be == null ? '' : ' with ' + be['in']('leaves')))
+      ok(birch == 2 && be != null && Number(be['in']('leaves')) == 6000 /* thousandths */, 'silver birch leaves: ' + birch + ' left, it is ' + t.blockId(X + 1, Y + 2, Z + 1) + (be == null ? '' : ' with ' + be['in']('leaves')))
       player.getInventory().clearContent()
       t.setblock(X + 1, Y + 3, Z + 1, 'minecraft:air')
     })
@@ -124,7 +124,8 @@ TEST_WORLD_TESTS['TX6'] = {
 
     check('lays', 'the grade is the moon\'s, and no more eggs than there is room for', function (ok) {
       var be = frame(t.level, X + 7, Y + 2, Z + 1, 1), phase = 0
-      var under = { getMoonPhase: function () { return phase }, getBlock: function (pos) { return t.level.getBlock(pos) }, getCapability: function (a, b, c) { return t.level.getCapability(a, b, c) }, playSound: function () { } }
+      var under = { getMoonPhase: function () { return phase }, getBlock: function (pos) { return t.level.getBlock(pos) }, getCapability: function (a, b, c) { return t.level.getCapability(a, b, c) } }
+      under[MOON_SOUND] = function () { } // the row moth has the real one
       var moth = { blockPosition: function () { return t.pos(X + 7, Y + 4, Z + 1) } }
       for (; phase < 8; phase++) moonMothLays(under, moth, 1)
       for (var i = 0; i < 8; i++) {
@@ -258,8 +259,8 @@ TEST_WORLD_TESTS['TX6'] = {
         ;[0, 1].forEach(function (a) { ;[0, 1].forEach(function (b) { eggs += lying(night.getBlockEntity(t.pos(EX + 9 + a, EY + 1, EZ + b))) }) })
         if (eggs == 0 && moth.isAlive() && (waited += 5) < 20 * 150) return false
         var way = states.join(' ')
-        t.row('moth', eggs >= MoonMoths.eggs[0] && eggs <= MoonMoths.eggs[1] && way.indexOf('eat') > 0 && way.indexOf('eat') < way.indexOf('lay') ? 'pass' : 'fail',
-          'after ' + waited + ' ticks ' + eggs + ' eggs lie there; its states: ' + way)
+        t.row('moth', MoonMoths.appears && eggs >= MoonMoths.eggs[0] && eggs <= MoonMoths.eggs[1] && way.indexOf('eat') > 0 && way.indexOf('eat') < way.indexOf('lay') ? 'pass' : 'fail',
+          'after ' + waited + ' ticks ' + eggs + ' eggs lie there' + (MoonMoths.appears ? '' : ', and a fault stopped all moths') + '; its states: ' + way)
         leave()
         return true
       })

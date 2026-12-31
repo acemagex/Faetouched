@@ -81,7 +81,9 @@ public final class Checks {
 
     private static <R> Optional<String> ways(final Process<R> p, final Stage<R> stage, final List<String> names, final int place) {
         if (p.byItself() && stage.falls().isPresent()) return Optional.of("falls: what starts by itself was never laid down, so nothing is left of it");
-        if (stage.drops() && stage.lift().values().stream().noneMatch(l -> l instanceof Lift.Gives<R>)) return Optional.of("drops: lifting gives no finished thing in this stage, so nothing would ever fall out");
+        final boolean gives = stage.lift().values().stream().anyMatch(l -> l instanceof Lift.Gives<R>);
+        if (stage.drops() && !gives) return Optional.of("drops: lifting gives no finished thing in this stage, so nothing would ever fall out");
+        if (!stage.machines() && !gives) return Optional.of("machines: lifting gives no finished thing in this stage, so no machine takes anything as it is");
         final boolean little = stage.doses().stream().anyMatch(d -> d.right().min() > 0);
         final boolean much = stage.doses().stream().anyMatch(d -> d.right().max() < d.most());
         // what it brings along may be too much at first, and lose it

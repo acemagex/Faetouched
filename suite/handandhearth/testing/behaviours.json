@@ -314,6 +314,11 @@
       "name": "station-rule",
       "says": "a rule finds a station by its ID, so far below the place asked about, by what a pool holds and by whether a place is free",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/StationRule.java"
+    },
+    {
+      "name": "stage-by-hand",
+      "says": "in a stage that is for hands alone no machine and nothing that clicks for one takes anything out; a player does",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java"
     }
   ]
 }

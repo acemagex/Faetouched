@@ -587,6 +587,18 @@ class DefinitionsTest {
         bath("{ \"name\": \"two\" }", "{ \"name\": \"two\", \"drops\": true }", "drops: a batch stays in its vessel");
     }
 
+    /** A stage may be for hands alone, if there is a finished thing to take, and a client has to know of it. */
+    @Test
+    void whatIsForHandsAloneIsReadAndSent() {
+        final Read read = Read.of("{ \"format\": 1 }", plain("{ \"name\": \"one\", \"machines\": false, \"lift\": { \"right\": { \"item\": \"silk\" } } }, { \"name\": \"two\" }"));
+        assertEquals(List.of(), read.errors);
+        assertEquals(List.of(false, true), read.data().processes().get(P0).process().stages().stream().map(s -> s.machines()).toList());
+        final var codec = Definitions.codec(Codec.STRING);
+        assertEquals(read.data().processes(), codec.parse(JsonOps.INSTANCE, codec.encodeStart(JsonOps.INSTANCE, read.data()).getOrThrow()).getOrThrow().processes(), "a client is sent another");
+        refused(Read.of("{ \"format\": 1 }", plain("{ \"name\": \"one\", \"machines\": false }")), "process file test:p0", "machines: lifting gives no finished thing in this stage");
+        bath("{ \"name\": \"two\" }", "{ \"name\": \"two\", \"machines\": false }", "machines: a vessel is shut to them by its station's file");
+    }
+
     @Test
     void aFileThatIsTooLongIsRefused() {
         final UnaryOperator<String> all = one -> IntStream.range(0, 17).mapToObj(i -> one.replace("N", "n" + i)).collect(Collectors.joining(", "));

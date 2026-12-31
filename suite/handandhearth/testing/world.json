@@ -61,6 +61,7 @@
   { "id": "handandhearth-ruins", "watches": ["handandhearth/vessel-ruined"], "cmd": "handandhearth test row ruins", "waitFor": "\\[handandhearth-test\\] ruins ok", "failOn": "\\[handandhearth-test\\] ruins FAIL", "timeoutMin": 2 },
   { "id": "handandhearth-sheds", "watches": ["handandhearth/surface-sheds"], "cmd": "handandhearth test row sheds", "waitFor": "\\[handandhearth-test\\] sheds ok", "failOn": "\\[handandhearth-test\\] sheds FAIL", "timeoutMin": 2 },
   { "id": "handandhearth-seeks", "watches": ["handandhearth/station-rule"], "cmd": "handandhearth test row seeks", "waitFor": "\\[handandhearth-test\\] seeks ok", "failOn": "\\[handandhearth-test\\] seeks FAIL", "timeoutMin": 2 },
+  { "id": "handandhearth-spares", "watches": ["handandhearth/stage-by-hand"], "cmd": "handandhearth test row spares", "waitFor": "\\[handandhearth-test\\] spares ok", "failOn": "\\[handandhearth-test\\] spares FAIL", "timeoutMin": 2 },
   { "id": "handandhearth-restart-before", "cmd": "handandhearth test row restart-before", "waitFor": "\\[handandhearth-test\\] restart-before ok", "failOn": "\\[handandhearth-test\\] restart-before FAIL", "timeoutMin": 3 },
   { "id": "handandhearth-list", "cmd": "handandhearth list", "waitFor": "7 station\\(s\\), 12 process\\(es\\), 0 file\\(s\\) refused", "timeoutMin": 1 }
 ]

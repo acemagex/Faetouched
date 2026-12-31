@@ -205,6 +205,7 @@ public abstract class SlotsEntity extends HostEntity {
     public final Optional<ItemStack> lift(final int slot, @Nullable final ServerPlayer by) {
         settle();
         if (state == null || slot < 0 || slot >= count() || free(slot) || !reaches(slot)) return Optional.empty();
+        if (by != null && by.isFakePlayer() && !forMachines(slot)) return Optional.empty();
         final Optional<ItemStack> stack = switch (Hands.lift(engine(), state, slot)) {
             case Lifted.Nothing<Yield<Item>> n -> n.refused() ? Optional.empty() : Optional.of(slots.get(slot).thing());
             case Lifted.Piece<Yield<Item>> p -> Optional.of(Pieces.half(HearthData.of(level), slots.get(slot).thing(), p.piece()));
@@ -313,7 +314,12 @@ public abstract class SlotsEntity extends HostEntity {
         if (tooled() || state == null || slot < 0 || slot >= count() || free(slot) || !reaches(slot)) return false;
         if (level.getGameTime() - state.looked() < GLANCE && !gives(slot)) return false;
         settle();
-        return gives(slot);
+        return gives(slot) && forMachines(slot);
+    }
+
+    /** Whether a machine may lift in the stage that a slot is in. */
+    private boolean forMachines(final int slot) {
+        return work(slot).flatMap(engine()::stage).map(Stage::machines).orElse(true);
     }
 
     /** Whether what lies in a slot is done: not a half-worked piece, nor one that cannot be taken yet. */

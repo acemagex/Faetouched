@@ -7,6 +7,7 @@ import static dev.acemagex.handandhearth.test.Acts.handler;
 import static dev.acemagex.handandhearth.test.Acts.hopper;
 import static dev.acemagex.handandhearth.test.Acts.of;
 import static dev.acemagex.handandhearth.test.Acts.pass;
+import static dev.acemagex.handandhearth.test.Acts.person;
 import static dev.acemagex.handandhearth.test.Acts.sneaking;
 import static dev.acemagex.handandhearth.test.Acts.sweep;
 import static dev.acemagex.handandhearth.test.Acts.use;
@@ -82,6 +83,7 @@ public final class SurfaceRows {
     public static void more(final Map<String, Consumer<Scene>> rows) {
         rows.put("sheds", SurfaceRows::sheds);
         rows.put("seeks", SurfaceRows::seeks);
+        rows.put("spares", SurfaceRows::spares);
     }
 
     // ---- the place -----------------------------------------------------------------------------------------------------
@@ -391,6 +393,27 @@ public final class SurfaceRows {
             tick(s);
             lies(s, here, "with nothing beneath", 1);
             s.check(fallen(s, i -> i.is(Items.FLOWER_POT)) == 1 && fallen(s, i -> true) == 1, fallen(s, i -> true) + " fell, " + fallen(s, i -> i.is(Items.FLOWER_POT)) + " of them what the brick became");
+            s.ok("");
+        });
+    }
+
+    private static final String SPARES = """
+            { "format": 1, "at": ["handandhearth:trial_table"], "takes": "minecraft:brick", "stages": [
+              { "name": "one", "machines": false, "doses": [{ "name": "time", "gains": 1, "right": { "min": 100 } }], "goes": { "right": "two" }, "lift": { "too_little": { "item": "minecraft:flower_pot" } } },
+              { "name": "two", "lift": { "right": { "item": "minecraft:flower_pot" } } }] }""";
+
+    /** A stage for hands alone: neither a machine's side nor what clicks for one takes anything out, a player does; in the next stage every one may. */
+    private static void spares(final Scene s) {
+        table(s, here -> {
+            Acts.files(s, Map.of(), Map.of(BOTH, SPARES), json -> DataResult.error(() -> "nothing runs here"));
+            for (int k = 0; k < 3; k++) press(here, hand(s, of(Items.BRICK)), k);
+            final IItemHandler h = handler(s, s.at);
+            s.check(h.extractItem(0, 1, true).isEmpty() && h.extractItem(0, 1, false).isEmpty(), "a machine's side took what is for hands alone");
+            s.check(here.lift(1, hand(s, ItemStack.EMPTY)).isEmpty(), "what clicks for a machine took what is for hands alone");
+            s.check(here.lift(2, person(s, ItemStack.EMPTY)).filter(i -> i.is(Items.FLOWER_POT)).isPresent(), "a player gets nothing");
+            lies(s, here, "for hands alone", 0, 1);
+            pass(here, 200);
+            s.check(h.extractItem(0, 1, false).is(Items.FLOWER_POT) && here.lift(1, hand(s, ItemStack.EMPTY)).isPresent(), "in the next stage a machine gets nothing");
             s.ok("");
         });
     }

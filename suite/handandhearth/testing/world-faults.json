@@ -1579,6 +1579,22 @@
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/StationRule.java",
       "from": "!asks.free() || here.anyFree()",
       "to": "true"
+    },
+    {
+      "name": "moths: a hopper takes what is for hands alone",
+      "key": "handandhearth/stage-by-hand",
+      "row": "handandhearth-spares",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "from": "gives(slot) && forMachines(slot)",
+      "to": "gives(slot)"
+    },
+    {
+      "name": "moths: a deployer takes what is for hands alone",
+      "key": "handandhearth/stage-by-hand",
+      "row": "handandhearth-spares",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "from": "by.isFakePlayer() && !forMachines(slot)",
+      "to": "false"
     }
   ]
 }

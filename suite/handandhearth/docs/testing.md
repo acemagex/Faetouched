@@ -112,6 +112,7 @@ Each row in `testing/world.json` runs `/handandhearth test row <name>`, which ex
 | `stores` | What Jade is told of a station: its pools and levels by name, what they hold, and of how much |
 | `sheds` | What is done in a stage that `drops` falls out with the block's tick, not into stone and not by a look; what is done without it stays |
 | `seeks` | The rule `handandhearth:station`: by its ID, so far below, with so much in a pool, with a place free |
+| `spares` | In a stage that says `"machines": false` neither a machine's side nor a stand-in's click takes anything, a player does; in the next stage all may |
 | `unloads` | A rack whose chunk was really unloaded has all of that time behind it, and what waits has the time it was watched, though nothing had marked the chunk |
 | `restart-before`, `restart-after` | A rack saved by a stopped server goes on in the next one, the time since its last save included. It stands after every row with files of its own, which take away the process the rack goes by. No planted fault runs these two |
 

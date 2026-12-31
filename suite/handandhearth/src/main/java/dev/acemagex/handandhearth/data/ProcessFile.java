@@ -169,10 +169,11 @@ public record ProcessFile<I>(List<ResourceLocation> at, Optional<What<I>> takes,
                 Strict.optional("shows", SHOWS).forGetter(t -> t.stage().shows()),
                 Strict.optional("falls", things(items)).forGetter(t -> t.stage().falls().map(Yield::things)),
                 Strict.field("drops", Codec.BOOL, false).forGetter(t -> t.stage().drops()),
+                Strict.field("machines", Codec.BOOL, true).forGetter(t -> t.stage().machines()),
                 Strict.unsent("look", Strict.JSON).forGetter(Told::look),
                 Strict.unsent("colour", Strict.COLOUR).forGetter(Told::colour)
-        ).apply(i, (name, doses, goes, lifted, shows, falls, drops, look, colour) -> new Told<>(new Stage<>(name, doses, goes, lifted, shows, falls.map(t -> new Yield<>(t, Optional.empty(), Optional.empty())), drops), look, colour))),
-                "name", "doses", "goes", "lift", "shows", "falls", "drops", "look", "colour");
+        ).apply(i, (name, doses, goes, lifted, shows, falls, drops, machines, look, colour) -> new Told<>(new Stage<>(name, doses, goes, lifted, shows, falls.map(t -> new Yield<>(t, Optional.empty(), Optional.empty())), drops, machines), look, colour))),
+                "name", "doses", "goes", "lift", "shows", "falls", "drops", "machines", "look", "colour");
     }
 
     public static <I> Codec<ProcessFile<I>> codec(final Codec<I> items) {
@@ -193,6 +194,7 @@ public record ProcessFile<I>(List<ResourceLocation> at, Optional<What<I>> takes,
     private static <I> Optional<String> wrong(final ProcessFile<I> p) {
         for (final Stage<Yield<I>> s : p.process().stages()) {
             if (s.drops() && p.mix().isPresent()) return Optional.of("stage " + s.name() + ": drops: a batch stays in its vessel");
+            if (!s.machines() && p.mix().isPresent()) return Optional.of("stage " + s.name() + ": machines: a vessel is shut to them by its station's file");
             for (final Lift<Yield<I>> l : s.lift().values()) {
                 if (!(l instanceof final Lift.Gives<Yield<I>> g)) continue;
                 if (p.mix().isEmpty() && g.thing().batch()) return Optional.of("stage " + s.name() + ": lift: only what takes a batch gives a list of things, or a fluid");
@@ -223,7 +225,7 @@ public record ProcessFile<I>(List<ResourceLocation> at, Optional<What<I>> takes,
             lift.put(Fit.RIGHT, new Lift.Refused<>());
             if (much) lift.put(Fit.TOO_MUCH, new Lift.Refused<>());
             lift.putAll(s.lift());
-            return new Stage<>(s.name(), s.doses(), s.goes(), lift, s.shows(), s.falls(), s.drops());
+            return new Stage<>(s.name(), s.doses(), s.goes(), lift, s.shows(), s.falls(), s.drops(), s.machines());
         }).toList();
     }
 
