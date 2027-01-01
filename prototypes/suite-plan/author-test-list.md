@@ -2,15 +2,15 @@
 
 What is waiting for you in the game, and nothing else. Say only what is wrong: "A2 ok" closes A2, and a line you say nothing about worked. **A2.3** is step 3 of A2. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.36.1, Dwindle 0.6.1, Qualia 0.12.0, Knack 0.4.4, Stint 0.31.0, Lode 0.2.3, Trellis 0.7.0, Instinct 0.40.0, Haft and Helm 0.7.0, Anneal 0.2.1, Cantrip 0.27.0, Helve 0.7.1, Hand and Hearth 0.9.0, Pollard 0.8.0, Nock 0.7.1, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Wicket 0.10.1, Faetouched Fixes 1.41.3, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.36.1, Dwindle 0.7.0, Qualia 0.13.0, Knack 0.4.4, Stint 0.32.0, Lode 0.2.3, Trellis 0.7.0, Instinct 0.40.0, Haft and Helm 0.7.0, Anneal 0.2.1, Cantrip 0.27.0, Helve 0.7.1, Hand and Hearth 0.9.0, Pollard 0.8.0, Nock 0.7.2, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Wicket 0.10.1, Faetouched Fixes 1.42.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
 ## Ready now
 
-Every test has a number, A for author test, and keeps it: a new one goes to the end and takes the next. Next free: **A44**.
+Every test has a number, A for author test, and keeps it: a new one goes to the end and takes the next. Next free: **A46**.
 
-**Play first:** A39 (the castle's door, both ways) and A38 (its last step), then A42 (the tracing table), A41 (good metal and wood), A2 (armour) and A3 (moon silk).
+**Play first:** A39 (the castle's door, both ways) and A38 (its last step), then A44 (the tiny house), A42 (the tracing table), A41 (good metal and wood), A2 (armour) and A3 (moon silk).
 
 ### A2. Armour: the knee plate and the sheet of mail (Anneal 0.2.1, Stint 0.30.0)
 
@@ -120,16 +120,16 @@ Save only what you like better than before: it is written into the creature's fi
 
 Known: a pace other than the file's makes its feet slide, since its clips belong to the pace. The numbers have the names from the files; plain names come later.
 
-### A8. The first golem (Stint 0.27.0, Nock 0.7.1)
+### A8. The first golem (Stint 0.32.0, Nock 0.7.2)
 
 Any world with a bit of flat open ground, in creative, your off hand empty. Golems ship switched off, so: `/stint golem on`, then stand still, look ahead and run `/stint golem setup`. A fletching table stands two blocks before you, a chest and a hearth beside the block between you and it, and all you need is in your bag. Then `/gamemode survival`.
 
 1. **Teach it.** With the Remembering Charm in your off hand (F), click the table with a flint and tap the arrow true. Then right-click with a blank recording: it now holds your sheaf.
-2. **Wake it.** Click the hearth with the coal, set the golem body on the ground between chest and hearth, and right-click the golem with the recording: it nods, and makes the same sheaf again, with your taps, into the chest. No words stand beside its taps.
+2. **Wake it.** Click the hearth with the coal, set the golem body on the ground between chest and hearth, and right-click the golem with the recording: it nods, and makes the same sheaf again into the chest, each tap the same short time after the last, however long you paused. No words stand beside its taps.
 3. **Read its body.** Take the flint out of the chest and wait for the sheaf in hand to be done: from a few blocks off, can you tell what it lacks? Put the flint back.
 4. **Put its fire out.** In the middle of a sheaf click the hearth with an empty hand: it slumps, its eyes dark. Click again: it goes on with the same sheaf.
 
-Known: it still keeps your pauses; at a steady pace of its own, as you want it, it comes later. Body, stances, hearth, items, sounds and names are placeholders, and nothing has a recipe. It works at one station and never walks. Crafts that need a tool in the hand, and carving, can't be handed to it yet. If its stance leaves you guessing, `/stint golem look` says the reason in words. When you're done: `/stint golem off`.
+Known: how fast it taps is a placeholder. Body, stances, hearth, items, sounds and names are placeholders, and nothing has a recipe. It works at one station and never walks. Crafts that need a tool in the hand, and carving, can't be handed to it yet. If its stance leaves you guessing, `/stint golem look` says the reason in words. When you're done: `/stint golem off`.
 
 ### A9. Flax and wool, by hand and by machine (Hand and Hearth 0.8.1)
 
@@ -434,7 +434,7 @@ Any world of your own. Stay in the hall at first.
 3. Walk more than two blocks away from it: it shrinks to a point and is gone.
 4. Escape, "Save and Quit to Title". Back in the hall, step into the door while the land is still in it: you go on where you were, and nothing loads. It waits while you are within two blocks of it.
 
-Known: the game still freezes for up to a second shortly after the first step into a world. Other players only see mist in your door, and a server can't be walked back out of yet.
+Known: the game still freezes for up to a second shortly after the first step into a world. Right after you arrive in the hall, the wheel of servers can be empty for once; wait a few seconds before you add or delete a server at the wheel. Other players only see mist in your door, and a server can't be walked back out of yet.
 
 ### A40. The castle to build on (Wicket 0.10.0)
 
@@ -483,6 +483,40 @@ It sets you to survival, turns you south and gives you shears. The white sheep o
 
 Known: only the block itself gives its grade back. If breaking it drops something else, as ore does, the grade is lost. Stripped, waxed and weathered blocks keep theirs. Looking at a placed block doesn't show its grade yet. Sand, gravel and other falling blocks lose theirs, and so do blocks moved by a Create contraption.
 
+### A44. The tiny house with small furniture (Dwindle 0.7.0)
+
+Flat, open ground in a world with commands allowed. If a trial house still stands there, stand beside it and run `/dwindle house away`. Then:
+
+```
+/dwindle house
+```
+
+You are tiny and stand in the garden, before the door.
+
+1. Right-click the door: both leaves open at once. Walk in.
+2. Turn round. Right-click the lever on the wall beside the door: the lamp in the ceiling goes on and off.
+3. Right-click the candle on the table at the right-hand wall: it burns with a small flame, and another click puts it out.
+4. Right-click the chest at the back wall, right of the workbench: it opens.
+5. Walk to the ladder at the post on the left and hold forward only: it brings you up and onto the loft.
+
+**Choose:** you walk over fences, tables and chests without a jump, because Steppy raises the step. Does stepping over fences annoy you?
+- **a)** no, leave it (my pick)
+- **b)** yes. `/dwindle try step 0.03` shows it: fences stop you, and you still walk onto slabs and chests. `/dwindle try step back` undoes it
+
+When done, `/dwindle house away` clears the house and makes you big.
+
+Known: nobody can build with tiny blocks yet, and a large hand breaks the whole house at once.
+
+### A45. The guide book (Faetouched Fixes 1.42.0)
+
+In any world, in creative, with an empty inventory. Run `/faetouched_factory kit` once.
+
+1. Open your inventory: a brown "Guide Book" lies among the factory's blocks. Hold it and right-click. Its first page says "The crafts of this world" and has a picture of the factory on the right.
+2. Click that picture, then "Bone Works". The factory turns slowly on the left page, all its blocks drawn, and nothing covers the words below it.
+3. Turn the page with the arrow at the bottom right. The right page says how to build it. Do what its first sentence says: an outline of the factory stands on the ground.
+
+Known: the words, the look of the book and its cover are placeholders. A red "!" marks what you haven't read yet, and the book icon beside the factory is Patchouli's own index.
+
 ## Your own reminders
 
 None now. (Java 25's smaller object headers are on in your instance, and on 2026-12-22 you chose to keep them.)
@@ -491,10 +525,10 @@ None now. (Java 25's smaller object headers are on in your instance, and on 2026
 
 Each arrives as one test.
 
-- **Golems at a steady pace.** (Stint)
-- **Tiny blocks of sixteenths, with small furniture.** (Dwindle)
-- **Linen that bleaches for about one bucket, thistles that grow wild, and a few wild sheep with a finer fleece.**
-- **A guide book for the factories.**
+- **A tiny house you can carry, then building and carving with tiny blocks.** (Dwindle)
+- **Thistles that grow wild, and a few wild sheep with a finer, thicker fleece.**
+- **Words at a station only while you use it.**
+- **A new world's page whose picture no longer stops while its map is made.** (Faetouched Fixes)
 - **Sea silk, from clams over methane.**
 - **No freeze after the step through the door.**
 - **The workshop's two drawing faults, mended:** a gem on the cutting block that jumps as you move, and the glass drawn over the words. (Helve)

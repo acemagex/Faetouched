@@ -47,7 +47,7 @@ Work that must run with nothing beside it (a timed run, a quiet gap) takes every
 - **It ends** as a whole turn does; the stop file is `<scratch>/slots/client-<pid>.stop`. The author's game and another heavy game stop both clients.
 - **Runners** let exactly this neighbour pass: `neighbours()` in `tools/headless-slots.js` knows it by its process. A runner from a branch without that is refused before it waits.
 
-**Switches:** `slots --clients 1` puts one client at a time back, `slots --clients 2` allows two (the default). `slots --client-builds on` lets builds start beside clients; it is off until somebody has measured it.
+**Switches:** `slots --clients 1` puts one client at a time back, `slots --clients 2` allows two (the default). `slots --client-builds on` lets builds start beside clients; it is off, [for a reason](#builds-beside-a-client).
 
 **What `slots` shows:** `client by pid ...` in the rows, `waiting as a test client: ...`, and `a new test client may start now, with up to <n> GB`. `whole by pid ...` means a whole turn alone.
 
@@ -66,6 +66,20 @@ Tests, with planted faults and real older copies: `node tools/test-two-clients.j
 - **A pack run beside a small client only for tests that pass or fail.** That scene was played beside `flight plain` and beside `door`, once each. Every verdict was as alone, the pair took 1.1 times as long as the scene alone, and at least 7.7 GB stayed free. But beside `door` its slowest 1% of frames over new land was a quarter slower, with one frame of 273 ms: whatever measures takes `whole`.
 - **The whole pack with a castle** (`pack door`) takes `whole`: the two together need more than a pair can have.
 - **Measure** with `prototypes/two-clients/`: it notes the free memory twice a second. A size counts from the free memory before the start down to the least.
+
+### Builds Beside a Client
+
+They stay off. Wicket's `door` was played twice beside a build of the whole suite from scratch, which ran through every scene (2027-01-01, Wicket 0.10.1):
+
+- **One run passed and one failed,** each with 170 of 170 facts. The error was a race in Wicket itself: it read `servers.dat` in the instant in which Minecraft replaced it. A busy computer makes such races likelier, and each costs a run and somebody's time to read it.
+- **Pictures get slow:** those over 100 ms took 20 and 27 seconds together, with 8 in a run without a build (the trial of Wicket 0.8.1). A trial that judges by time, such as `flight`, can't be trusted there.
+- **Memory is no obstacle:** at least 10.7 GB stayed free.
+
+The switch goes on only when all of this holds; until then nobody needs to ask anew:
+
+1. Wicket no longer reads `servers.dat` while it is replaced.
+2. Two runs of `door` in a row are clean, each beside a build that runs until the trial's last scene has begun. An earlier run was clean and proved nothing, since its build was over after 25 seconds, and the player goes through the door only after more than two minutes.
+3. Trials that judge by time still take their turn without a build.
 
 ## A Place for Another Program (`headless-test.js place`)
 

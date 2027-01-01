@@ -155,6 +155,23 @@ public final class LookPlan {
     }
 
     /**
+     * The texture of the first fleece entry that holds across the files, or null when none does: asked while a sheep's wool
+     * is drawn, so nothing else is worked out and no list is made.
+     */
+    @Nullable
+    public static ResourceLocation fleece(final List<LookFile> files, final Function<ResourceLocation, Optional<Quale>> qualia, @Nullable final QualiaValues values) {
+        for (final LookFile f : files) {
+            if (f.fleeces().isEmpty()) continue;
+            final Optional<Quale> q = qualia.apply(f.quale());
+            if (q.isEmpty()) continue;
+            final boolean stored = Values.isStored(values, q.get());
+            final int value = Values.read(values, q.get());
+            for (final LookFile.Fleece w : f.fleeces()) if (EffectPlan.applies(w.when(), stored, value)) return w.texture();
+        }
+        return null;
+    }
+
+    /**
      * The glow snapshot: for each entity a glow entry holds for, its id and colour ({@link #NO_COLOUR} for
      * none). Built on the render thread each client tick and published whole; the result is immutable, so the glow hooks
      * read it from any thread.
