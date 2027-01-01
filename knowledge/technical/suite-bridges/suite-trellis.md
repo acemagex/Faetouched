@@ -69,7 +69,7 @@ The visualizer's Garden tab does all of this from a form, with a plot to try a p
 How a survival player really comes to a first garden belongs to the progression, which isn't designed. Until then `minecraft/kubejs/server_scripts/faetouched_garden_start.js` stands in for it:
 
 - **The gardening tool:** two sticks, a flint and a string, in any order. Only the game's own things, so changes to the pack's materials don't reach it.
-- **The four first seeds** (Dewcap, Glimmerbean, Hushmoss, Thimbleroot): one tuft of short grass in 20 gives one of them, never to shears. Thistle seeds (one in 40) and AgriCraft's seeds (one in 5) come from the same tufts as before.
+- **The four first seeds** (Dewcap, Glimmerbean, Hushmoss, Thimbleroot): one tuft of short grass in 20 gives one of them, never to shears. AgriCraft's seeds (one in 5) come from the same tufts as before.
 
 **What wins that first garden:** these four make two pairs, Dewcap with Glimmerbean (Moonbell) and Thimbleroot with Hushmoss (Fernwhistle). Either child, planted and kept alive until it is grown, wins it, though both are of a higher tier than the garden. Harvesting in a running garden gives mana only; seeds come from the plants that are left once it has ended.
 

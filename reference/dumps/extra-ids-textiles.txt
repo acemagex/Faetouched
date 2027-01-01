@@ -60,8 +60,17 @@ faetouched:thistledown_cloud
 faetouched:thistledown_silk
 faetouched:thistledown_silk_on_the_loom
 faetouched:weave_thistledown_silk
-# Its loot table and loot modifier of the same name, by file name (data/faetouched/loot_table/, loot_modifiers/)
-faetouched:thistle_seeds_in_grass
+# The one that grows wild: its block, feature and biome tag (startup_scripts/faetouched_textiles.js, data/faetouched/worldgen/, tags/worldgen/biome/)
+faetouched:wild_thistle
+faetouched:add_wild_thistle
+faetouched:wild_thistle_lands
+# Types of features, placements and block predicates: Feature, PlacementModifierType and BlockPredicateType in the 1.21.1 source of the game
+minecraft:random_patch
+minecraft:simple_block
+minecraft:block_predicate_filter
+minecraft:rarity_filter
+minecraft:heightmap
+minecraft:matching_blocks
 # NeoForge's loot modifier that adds a table, and its condition: NeoForgeMod and LootTableIdCondition in neoforge-21.1.268-universal.jar
 neoforge:add_table
 neoforge:loot_table_id
