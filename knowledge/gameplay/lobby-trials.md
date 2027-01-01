@@ -31,6 +31,34 @@ The marks set from it: no picture over 100 ms at the step through the door, and 
 
 **Chosen the same day:** the castle sleeps during play while there is room in memory, and ends by itself when it gets short. A world seen in the door lives on for as long as the player looks. The flight into the castle is long at the start of the game and short after a world.
 
+**Later the same day,** after playing Wicket 0.6.0 ("Everything looks great"), word for word:
+
+> Changes: When the player exits to the main menu, I want it to zoom them back out through the door they entered, with the world view remaining loaded on the other side of the door, just like if they had loaded that world the normal way, then fading it out as it closes the world.
+>
+> When a world is loaded and the player is technically started on the other side, which is prior to when the player steps through, the player should still be vulnerable. If they take damage, it quickly rushes the player by force through the door and into the world.
+
+This overrules two earlier rules: "waking screen, then castle" after a world, and that the one who waits in the save is safe.
+
+## The Way Out and the One Who Waits (planned, not built)
+
+**The way out.** The world is saved and its server ends first, as after any world. Only its land stays in the game, standing still, and the player goes on seeing it through their own eyes. The castle wakes, the view draws back through the door into the hall, and the land behind the door fades and is let go.
+
+- **The save is on the disk before the game joins the castle,** so nothing of the castle can reach it. Two servers never run side by side here, and mods hear farewell and greeting in the order they know.
+- **From a server** it goes the same way: its land is in the game too. If that server numbers blocks in another way, or brought a resource pack, the land can't be drawn rightly any more, and the short flight comes instead.
+- **What a mod draws may vanish from the land that stays.** 45 of the pack's jars listen for the farewell (searched on 2026-12-31, two closed ones left out), and some may let go then of what they draw with. To be looked at in the whole pack.
+- **The short flight stays** for a castle that isn't there, for too little memory, and for a server's own page that says why the line ended.
+
+**The one who waits** ticks, is prey, starves, burns and drowns like anybody, and is pushed and carried along. Their keys stay in the castle. Any real loss of health brings them through the door from wherever they stand in the castle, and a hit that kills them ends at the world's own death screen. In a hardcore world that is the end of it.
+
+| Step | Seconds on the first evening with Wicket 0.6.0 |
+|---|---|
+| From "Save and Quit" until the save is on the disk | 0.2 to 0.5 |
+| The castle is joined | 1.3 to 1.9 |
+| Its land is there | 0 to 0.6 |
+| Until the player can walk, with the flight of 3.3 s | 6.6 to 7.1 |
+| The change of places at the door | 0.11 to 0.28 |
+| The longest picture after it, while mods hear what had waited | 0.4 to 1.2 |
+
 ## The Door Between Two Living Sessions
 
 ![Two looks through the door from the lobby; below, the last picture in the lobby and the first in the save](lobby-door-two-sessions.jpg)
@@ -41,7 +69,7 @@ The player stands in a plain stone room on a server of its own, chooses a save, 
 |---|---|
 | Both sessions run | 20 ticks a second each, for ten seconds of jumping and striking in the lobby |
 | Nothing done in the lobby reaches the save | None. A planted act was stopped by the guard, and seen at the save with the guard off |
-| The one who waits in the save is safe | Not hunted by a zombie two blocks away, not hurt, no effect ran on. Without the pause it did |
+| The one who waits in the save is safe ([overruled by the author](#the-author-after-playing-it)) | Not hunted by a zombie two blocks away, not hurt, no effect ran on. Without the pause it did |
 | The door shows only what lies behind it | From four places. With the near plane switched off, a wall before the door filled it |
 | The crossing can't be seen | Last picture in the lobby and first in the save: 0.00% of the pixels differ (by more than 16 of 255) |
 | The save is as after a normal opening | Numbers, tags, recipes, settings, `level.dat` and the player's file, after standing still and after walking through. A planted setting was found |
