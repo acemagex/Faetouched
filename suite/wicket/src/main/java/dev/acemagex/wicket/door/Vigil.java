@@ -64,6 +64,12 @@ public final class Vigil {
         return true;
     }
 
+    /** A world that was opened in the game's own way: they have been in it for long. */
+    public synchronized void isPlayed() {
+        been = true;
+        state = State.OVER;
+    }
+
     /** They leave a world that they play. */
     public boolean stand() {
         return go(State.STANDS, State.OVER);

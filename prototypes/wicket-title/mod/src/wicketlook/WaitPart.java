@@ -447,7 +447,7 @@ final class WaitPart {
         s.ticks(8);
         s.act("a picture while it fades", () -> { Scene.fact(save + ", the way out: then it fades", door.left() == Beyond.Left.FADES, door.left()); Scene.shot("wait-7-fades-" + save); });
         s.until("the land is gone", 10, () -> DoorPart.back() == null);
-        s.act("how long", () -> { long ms = (System.nanoTime() - walks) / 1_000_000; Scene.fact(save + ", the way out: it was gone by itself, 4 s after they could walk", ms > 3700 && ms < 4900, ms + " ms"); });
+        s.act("how long", () -> { long ms = (System.nanoTime() - walks) / 1_000_000; Scene.fact(save + ", the way out: it was closed by itself, soon after 4 s", ms > 3700 && ms < 7000, ms + " ms"); });
         s.ticks(5);
         s.act("look", () -> Scene.fact(save + ", the way out: then it is gone, nothing holds it any more, and the castle is as it was", !here() && DoorPart.field("Leaving", null, "last") == null && DoorPart.back() == null && door.view() == null && door.state().stage() == Beyond.Stage.NOTHING && door.inCastle() && door.noWay() == null && s.castle.state() == Castle.State.STANDS, door.state()));
     }

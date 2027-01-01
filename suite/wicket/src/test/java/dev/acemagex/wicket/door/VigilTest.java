@@ -117,6 +117,19 @@ class VigilTest {
     }
 
     @Test
+    void oneThatWasOpenedInTheGamesOwnWayIsLeftAsAnyOther() {
+        final Vigil v = new Vigil();
+        v.isPlayed();
+        assertTrue(v.mayBeHurt());
+        assertTrue(v.mayDie());
+        assertTrue(v.stand());
+        assertTrue(v.isStill());
+        assertFalse(v.mayBeHurt());
+        assertFalse(v.strike(), "nothing goes on there, so nothing pulls them in");
+        assertTrue(v.through());
+    }
+
+    @Test
     void onlyAWorldThatIsPlayedCanBeLeftOrWalkedOutOf() {
         for (final Vigil v : new Vigil[] {new Vigil(), open()}) {
             assertFalse(v.stand());

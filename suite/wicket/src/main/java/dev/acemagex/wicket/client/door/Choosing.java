@@ -105,6 +105,16 @@ public final class Choosing implements Beyond {
     }
 
     @Override
+    public boolean mayStepBack() {
+        return Leaving.mayStepBack();
+    }
+
+    @Override
+    public void nearTheDoor(final boolean near) {
+        Leaving.nearTheDoor(near);
+    }
+
+    @Override
     public void faded() {
         // something may have been chosen in the same moment
         if (Leaving.isOn()) cancel();
@@ -154,7 +164,7 @@ public final class Choosing implements Beyond {
     public void cross(final Step step) {
         if (Sessions.inBack()) throw new IllegalStateException("nobody crosses from within a look");
         // one of the game's screens may hold another save open, and it lets go of it only when it is closed itself
-        if (state.stage() != Stage.READY || !inCastle() || Leaving.isOn() || Minecraft.getInstance().screen != null) return;
+        if (state.stage() != Stage.READY || !inCastle() || Leaving.isOn() && !mayStepBack() || Minecraft.getInstance().screen != null) return;
         final Choice c = state.choice();
         state = State.NOTHING;
         if (c instanceof Server s) {

@@ -30,8 +30,8 @@ public final class Guard {
         final Session b = Sessions.back, a = Sessions.arriving;
         if (a != null && c == a.connection && p instanceof ServerboundCustomPayloadPacket m) return Passes.outOfMod(m.payload().type().id().getNamespace()) || !a.out.add(p);
         // mods speak to the world that they know, and the castle is none of theirs by then
-        final Session k = Sessions.known, castle = b == null ? null : Sessions.castle();
-        if (castle != null && k != null && !k.isCastle() && c == castle.connection && p instanceof ServerboundCustomPayloadPacket m) return Passes.outOfMod(m.payload().type().id().getNamespace());
+        final Session k = Sessions.known;
+        if (b != null && k != null && !k.isCastle() && c != k.connection && p instanceof ServerboundCustomPayloadPacket m && c.getPacketListener() instanceof ClientPacketListener) return Passes.outOfMod(m.payload().type().id().getNamespace());
         // until the world lets the player in, there is only the talk of joining
         if (b == null || c != b.connection || !(c.getPacketListener() instanceof ClientPacketListener)) return true;
         final boolean mod = p instanceof ServerboundCustomPayloadPacket;

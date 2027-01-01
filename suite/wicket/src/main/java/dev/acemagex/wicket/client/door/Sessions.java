@@ -23,6 +23,7 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.network.Connection;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -209,6 +210,55 @@ public final class Sessions {
     }
 
     /**
+     * The same while nothing of the world has ended: it becomes the session beside the castle with its server and its line, and stays the
+     * one that mods know. Null: nothing has changed.
+     */
+    static Session stepOut(final Connection line, final IntegratedServer s) {
+        if (!Hooks.hold() || front != null) return null;
+        try {
+            collect();
+            final Object[] guests = guests();
+            final Session castle = new Session(Session.CASTLE, slots.fresh()), waits = new Session("world", slots.fresh()), world = new Session("world", slots.fresh());
+            world.connection = line;
+            world.server = s;
+            world.greeted = true;
+            world.vigil.isPlayed();
+            // from here on its server finds it as the session beside, while its values still lie in the fields: it asks at any moment
+            current = world;
+            front = castle;
+            known = world;
+            back = world;
+            change(castle);
+            final int[] own = own();
+            for (int i = 0; i < own.length; i++) {
+                waits.kept.put(own[i], world.kept.get(own[i]));
+                slots.put(own[i], guests[i]);
+            }
+            waiting = waits;
+            entering = true;
+            return world;
+        } catch (final ReflectiveOperationException | RuntimeException e) {
+            LOG.error("Wicket: the world could not be put aside while it is open, so it is left as it always was", e);
+            return null;
+        }
+    }
+
+    /** The page that lay over a session when it was put aside is not to be there when somebody comes back to it. */
+    static void forgetItsPage(final Session s) {
+        s.kept.put(screen, null);
+    }
+
+    /** What the castle's server says now would count for the whole game, and a world of one's own is open in it. */
+    public static boolean sparesTheWorld() {
+        final Session f = front, b = back;
+        if (b == null) return false;
+        final Session s = of();
+        if (s == null || !s.isCastle()) return false;
+        final Session world = s == b ? f : b;
+        return world != null && !world.left && world.server != null;
+    }
+
+    /**
      * The castle's things lie in the fields, but the player isn't to be in it after all: another way was taken, or they turned back
      * while the game was still connecting. Its land, if any, is let go before.
      */
@@ -312,7 +362,7 @@ public final class Sessions {
         if (s == null || s.isCastle()) return null;
         final ClientLevel l = level(s);
         final LocalPlayer p = player(s);
-        return l == null || p == null ? null : s.left ? new Beyond.View(l, p, true, Leaving.at()) : new Beyond.View(l, p);
+        return l == null || p == null ? null : s.left || Leaving.isOn() ? new Beyond.View(l, p, true, Leaving.at()) : new Beyond.View(l, p);
     }
 
     /** The castle behind the world that the player is in, and who waits in it. */
@@ -517,8 +567,12 @@ public final class Sessions {
         if (front == null || !mc.isSameThread()) return false;
         if (entering) {
             // the way into the castle begins with this, and there is nothing in it yet. Any other way leads past it
-            if (!goesIn) Leaving.giveUp();
-            return false;
+            if (!goesIn) {
+                Leaving.giveUp();
+                return false;
+            }
+            // mods still know the world that stands behind the door. This would tell them of its end
+            return known != null && !known.isCastle();
         }
         if (inBack()) {
             Beside.lost("its server sent the player away", null);

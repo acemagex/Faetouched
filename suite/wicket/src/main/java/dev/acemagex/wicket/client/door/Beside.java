@@ -11,6 +11,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
@@ -36,6 +37,7 @@ import net.minecraft.server.level.progress.LoggerChunkProgressListener;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.server.players.GameProfileCache;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -51,7 +53,7 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 /** The world beside the castle: opened and joined step by step from the game's tick, and closed again, while the player walks about in the castle. */
 public final class Beside {
 
-    /** What a world does beside the castle. READY: its land is there and drawn. LEAVING: the player comes from it, and only its land is left. BEHIND: they are in it, and the castle is the one beside. */
+    /** What a world does beside the castle. READY: its land is there and drawn. LEAVING: the player comes from it, and it stands still, or only its land is left. BEHIND: they are in it, and the castle is the one beside. */
     enum Stage { NONE, STARTING, JOINING, JOINED, READY, LEAVING, BEHIND, CLOSING }
 
     /** The land is waited for until nothing new of it has come for so long, or five times as long in all. Then it is taken as it is. */
@@ -176,6 +178,70 @@ public final class Beside {
         if (open) Sessions.enter();
     }
 
+    /** Whether the player may be taken out of their world with all of it left open behind them, and its castle at hand. */
+    static boolean mayStepOut() {
+        final Minecraft mc = Minecraft.getInstance();
+        final Session castle = Sessions.back, world = Sessions.front;
+        if (mc.getConnection() == null || !mc.getConnection().getConnection().isConnected() || mc.getSingleplayerServer().isPublished() || mc.player.isDeadOrDying()) return false;
+        if (world == null) return true;
+        return stage == Stage.BEHIND && Sessions.arriving == null && world.vigil.state() == Vigil.State.OVER && castle.connection.isConnected() && Sessions.castlesView() != null;
+    }
+
+    /**
+     * The player leaves their world, and it stands still behind them with its server and its line, all of it written down. If the
+     * castle still lives behind its door, they are in it at once.
+     */
+    static boolean stepOut() {
+        final Minecraft mc = Minecraft.getInstance();
+        final IntegratedServer server = mc.getSingleplayerServer();
+        final boolean behind = stage == Stage.BEHIND;
+        final long begun = System.nanoTime();
+        // the menu has stopped it, and it has written down most by then. This waits until all of it is on the disk
+        final CompletableFuture<Boolean> written = CompletableFuture.supplyAsync(() -> server.saveEverything(false, true, false), server);
+        mc.managedBlock(written::isDone);
+        written.join();
+        final long saved = System.nanoTime();
+        // the menu goes as if it had been closed. The server asks whether it is open only after the next picture, and finds the world asleep by then
+        mc.setScreen(null);
+        asleep = true;
+        final Session world;
+        if (behind) {
+            world = Sessions.front;
+            Sessions.crossBack();
+        } else {
+            world = Sessions.stepOut(mc.getConnection().getConnection(), server);
+        }
+        if (world == null) {
+            asleep = false;
+            return false;
+        }
+        Sessions.forgetItsPage(world);
+        world.vigil.stand();
+        mc.getSoundManager().stop();
+        Stands.forget();
+        Watch.begin(world);
+        held = server.getWorldPath(LevelResource.ROOT);
+        Sessions.LOG.info("Wicket: the world is saved, in {} ms, and stands still behind the door", ms(begun, saved));
+        left();
+        return true;
+    }
+
+    /** The castle has the player. Mods still know the world, and hear of another body in it. */
+    static void steppedOut() {
+        final Session world = Sessions.back;
+        if (!stands()) return;
+        final Minecraft mc = Minecraft.getInstance();
+        Sessions.front.connection = mc.player.connection.getConnection();
+        ClientHooks.firePlayerRespawn(mc.gameMode, Sessions.player(world), mc.player, Sessions.front.connection);
+        mc.updateTitle();
+    }
+
+    /** Whether the world that the player has come out of is still open. */
+    static boolean stands() {
+        final Session s = Sessions.back;
+        return stage == Stage.LEAVING && s != null && !s.left && s.vigil.state() == Vigil.State.STANDS && s.connection.isConnected() && !s.server.isShutdown();
+    }
+
     /** The player comes out of a world whose land stays for a moment. */
     static void left() {
         since = System.nanoTime();
@@ -272,7 +338,12 @@ public final class Beside {
                     else if (s.connection.isConnected()) Sessions.in(s, () -> live(s));
                     else letTheCastleGo("its connection ended");
                 }
-                case NONE, LEAVING -> {
+                case LEAVING -> {
+                    if (s.left) break;
+                    if (s.connection.isConnected()) Sessions.in(s, () -> live(s));
+                    else lost("its connection ended", null);
+                }
+                case NONE -> {
                 }
             }
         } catch (final RuntimeException e) {
@@ -288,6 +359,8 @@ public final class Beside {
 
     /** From the moment its land is there the world goes on, seen or not. Only the menu stops it, as it would stop it over there. */
     private static boolean restsNow() {
+        // somebody who has left it may come back, and nothing has happened meanwhile
+        if (stage == Stage.LEAVING) return true;
         if (stage != Stage.READY) return false;
         final Screen open = Minecraft.getInstance().screen;
         // the castle's own menu doesn't stop the castle, which stands on a server
@@ -360,8 +433,12 @@ public final class Beside {
      */
     static void cross(final Beyond.Step step) {
         final Session world = Sessions.back;
-        if (stage != Stage.READY || world == null || world.isCastle() || !world.vigil.through()) return;
+        final boolean again = Leaving.mayStepBack();
+        if (stage != Stage.READY && !again || world == null || world.isCastle() || !world.vigil.through()) return;
+        // the castle may still be telling mods of itself
+        if (Sessions.arriving != null) arrive(Long.MAX_VALUE);
         asleep = false;
+        if (again) Leaving.over();
         final Minecraft mc = Minecraft.getInstance();
         final long begun = System.nanoTime();
         final LocalPlayer here = mc.player;
@@ -377,7 +454,9 @@ public final class Beside {
         final long silent = System.nanoTime();
         // until all that waited has been let go, what comes now queues behind it
         Sessions.arriving = world;
-        castle.mute = true;
+        // one that mods were never told of keeps its words for them
+        if (first) castle.greeted = true;
+        castle.mute = castle.greeted;
         Sessions.cross();
         Sessions.known = world;
         told = true;
@@ -400,9 +479,8 @@ public final class Beside {
         final Screen waited = mc.screen;
         mc.screen = null;
         if (waited != null && !(waited instanceof ReceivingLevelScreen)) mc.setScreen(waited);
-        pictures = 0;
-        longest = 0;
         final long stepped = System.nanoTime();
+        if (again) forgetTheCastlesSettings();
         if (!first) ClientHooks.firePlayerRespawn(mc.gameMode, here, there, world.connection);
         arrive(A_PICTURES_SHARE_NS);
         final long told = System.nanoTime();
@@ -452,6 +530,14 @@ public final class Beside {
         Sessions.LOG.info("Wicket: the player walked back into the castle, in {} ms", ms(begun, System.nanoTime()));
     }
 
+    private static void forgetTheCastlesSettings() {
+        try {
+            OtherMods.forgetTheCastlesSettings();
+        } catch (final ReflectiveOperationException | RuntimeException e) {
+            Sessions.LOG.error("Wicket: a mod may go on with the castle's settings in the world", e);
+        }
+    }
+
     /** The door vanishes, and the castle behind it is closed in the next ticks. */
     private static void letTheCastleGo(final String why) {
         Sessions.LOG.info("Wicket: the castle behind the world is let go: {}", why);
@@ -466,9 +552,18 @@ public final class Beside {
             if (mc.level == null) return;
             ClientHooks.firePlayerLogout(mc.gameMode, mc.player);
             NeoForge.EVENT_BUS.post(new LevelEvent.Unload(mc.level));
+            // the next world has other maps under the same numbers
+            mc.gameRenderer.getMapRenderer().resetData();
         });
         final Session castle = Sessions.front;
         castle.mute = false;
+        if (!castle.greeted && Sessions.player(castle) != null) {
+            // it was joined while mods knew the world, and all it had to say to them has waited
+            Sessions.arriving = castle;
+            Sessions.known = castle;
+            arrive(A_PICTURES_SHARE_NS);
+            return;
+        }
         Sessions.known = castle;
         tell(castle, () -> {
             final Minecraft mc = Minecraft.getInstance();
@@ -493,11 +588,18 @@ public final class Beside {
     private static final long A_PICTURES_SHARE_NS = 30_000_000;
     private static int pictures;
     private static long longest;
+    /** The one that these two are about. */
+    private static Session telling;
 
     /** Lets go what has waited, in its order. What the world says meanwhile queues behind it, and so do the answers of mods. */
     private static void arrive(final long share) {
         final Session world = Sessions.arriving;
         final long begun = System.nanoTime();
+        if (telling != world) {
+            telling = world;
+            pictures = 0;
+            longest = 0;
+        }
         final long[] last = {begun};
         final boolean all = world.in.letSomeGo(Runnable::run, e -> Sessions.LOG.error("Wicket: a mod failed on what had waited for the player", e), () -> {
             final long now = System.nanoTime();
@@ -508,6 +610,7 @@ public final class Beside {
         pictures++;
         if (!all) return;
         Sessions.arriving = null;
+        telling = null;
         world.out.letGo(world.connection::send, e -> Sessions.LOG.error("Wicket: a message that had waited for the player could not be sent", e));
         Sessions.LOG.info("Wicket: all that had waited for the player is told, over {} pictures; the longest took {} ms", pictures, longest / 1_000_000);
     }
@@ -583,6 +686,7 @@ public final class Beside {
         // whoever is about to hear of the end has heard of the beginning
         if (Sessions.arriving != null) arrive(Long.MAX_VALUE);
         close();
+        if (Sessions.arriving != null) arrive(Long.MAX_VALUE);
         if (Sessions.back != s) return;
         // its server hands the game tasks while it ends
         Minecraft.getInstance().managedBlock(() -> ended(s));
@@ -607,10 +711,10 @@ public final class Beside {
             try {
                 if (gone != null) {
                     // of the castle's end mods were told at the crossing, and of a world's that was played as it ended
-                    if (!s.isCastle() && !s.left && !s.gone) NeoForge.EVENT_BUS.post(new LevelEvent.Unload(gone));
+                    if (s.isCastle() ? !s.greeted : !s.left && !s.gone) NeoForge.EVENT_BUS.post(new LevelEvent.Unload(gone));
                     forgetParticles(mc, gone);
                 }
-                if (s.left) OtherMods.farewell();
+                if (s.left || s.gone) OtherMods.farewell();
                 OtherMods.forgetWorlds();
             } catch (final ReflectiveOperationException | RuntimeException e) {
                 Sessions.LOG.error("Wicket: not all of the closed world could be cleaned up", e);

@@ -83,7 +83,7 @@ final class DoorPart {
     /** The other half stands in the room: the player can walk through. */
     private static final String HEDDLE = "dev.acemagex.heddle.client.HeddleClient";
     private final boolean doorway = there("dev.acemagex.wicket.client.doorway.Doorstep");
-    private boolean crossNow;
+    private boolean crossNow, backNow;
     /** The commands that the chat knows after the first ordinary opening. */
     private Set<String> asAlways;
     /** Servers that a mod only draws with: begun, and ended. */
@@ -125,6 +125,10 @@ final class DoorPart {
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> { if (!(e.getServer() instanceof IntegratedServer)) standInsGone++; });
         // as the doorway does it: between two pictures
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> {
+            if (backNow) {
+                backNow = false;
+                door.goBack((world, castle) -> { castle.setYRot(world.getYRot()); castle.setXRot(world.getXRot()); });
+            }
             if (!crossNow) return;
             crossNow = false;
             door.cross((castle, world) -> { world.setYRot(castle.getYRot()); world.setXRot(castle.getXRot()); });
@@ -411,11 +415,27 @@ final class DoorPart {
         }
         cross("again", true);
         s.act("just after", () -> Scene.fact("again: through the door, in the second world", MC.level == beyond && !door.inCastle(), ""));
+        // out of it and in again in both ways, before anything of it is written down
+        s.act("the castle may sleep", () -> Scene.keep("ALWAYS"));
+        s.until("they may walk back", 60, door::mayGoBack);
+        s.act("walk back", () -> backNow = true);
+        s.until("in the castle", 10, door::inCastle);
+        s.ticks(40);
+        s.act("and in again", () -> crossNow = true);
+        s.until("in the world", 10, () -> !door.inCastle());
+        leavesTheDoor();
+        s.ticks(20);
+        s.act("save and quit", DoorPart::byTheMenu);
+        s.until("in the hall, and it still stands", 60, () -> door.inCastle() && MC.screen == null && door.mayStepBack());
+        s.ticks(20);
+        s.act("and back in", () -> { Scene.fact("again: it can be stepped back into", door.mayStepBack(), door.left()); crossNow = true; });
+        s.until("in the world once more", 10, () -> !door.inCastle());
         leavesTheDoor();
         s.ticks(20);
         playedIn("again");
-        leave("again", true);
+        leave("again", false);
         s.in("after a second time");
+        s.act("the castle won't sleep", () -> Scene.keep("NEVER"));
         halves.castleStill("back from again");
     }
 
@@ -803,7 +823,7 @@ final class DoorPart {
     }
 
     void written(String save) {
-        s.until("no land is left behind the door", 30, () -> !"LEAVING".equals(String.valueOf(field("Beside", null, "stage"))));
+        s.until("no land is left behind the door", 30, () -> !List.of("LEAVING", "CLOSING").contains(String.valueOf(field("Beside", null, "stage"))));
         s.act("write down the save", () -> { Digest.saved(save); Digest.kept(save); });
     }
 
@@ -870,7 +890,8 @@ final class DoorPart {
     /** The player on the world's own server, whether it stands beside the castle or in front. */
     static void onServer(Consumer<ServerPlayer> r) {
         Object b = back();
-        IntegratedServer server = b == null ? MC.getSingleplayerServer() : (IntegratedServer) field("Session", b, "server");
+        // the one beside may be the castle, whose server isn't in this game
+        IntegratedServer beside = b == null ? null : (IntegratedServer) field("Session", b, "server"), server = beside == null ? MC.getSingleplayerServer() : beside;
         Throwable[] failed = {null};
         // waited for, so that the facts stand in their order
         server.submit(() -> { try { r.accept(server.getPlayerList().getPlayers().get(0)); } catch (Throwable t) { failed[0] = t; } }).join();
@@ -894,7 +915,7 @@ final class DoorPart {
         return f;
     }
 
-    private static void copy(Path from, Path to) {
+    static void copy(Path from, Path to) {
         try {
             Files.walkFileTree(from, new SimpleFileVisitor<>() {
                 @Override public FileVisitResult preVisitDirectory(Path d, BasicFileAttributes a) throws IOException { Files.createDirectories(to.resolve(from.relativize(d))); return FileVisitResult.CONTINUE; }
