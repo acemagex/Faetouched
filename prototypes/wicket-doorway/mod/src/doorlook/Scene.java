@@ -60,6 +60,7 @@ import net.minecraft.client.gui.components.tabs.TabNavigationBar;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -1158,6 +1159,11 @@ public final class Scene {
         ticks(3);
         click(LEFT);
         act("first", () -> fact("a punch beside the menu ends the typing first", Typing.line() == null && (boolean) call(fresh(), "isOpen"), fresh()));
+        pick(Board.Part.NAME, 1);
+        act("look beside it", () -> { if (Typing.line() == null) throw new IllegalStateException("nobody types"); aim(Doorway.CASTLE.point(0, 2, 0)); });
+        ticks(3);
+        click(RIGHT);
+        act("the other button", () -> fact("and so does a right click", Typing.line() == null && (boolean) call(fresh(), "isOpen"), fresh()));
         click(LEFT);
         ticks(15);
         act("then", () -> fact("and the next one closes it and the wheel", !(boolean) call(fresh(), "isOpen") && !open(worlds()), fresh()));
@@ -1187,6 +1193,20 @@ public final class Scene {
         act("there", () -> fact("and then it opens", new Beyond.Save("w2").equals(chosen()) && making().stage() == Making.Stage.NOTHING, door.state()));
         act("give it up", door::cancel);
         until("closed", 60, () -> of("Sessions", "back") == null);
+
+        section++;
+        act("wanted, and at once the game's own list of worlds", () -> making().begin());
+        until("it is being read", 20, () -> making().stage() == Making.Stage.READING);
+        act("the list", () -> {
+            MC.setScreen(new SelectWorldScreen(null));
+            fact("the game's own list of worlds, where one can be opened without the door, waits for the data as well", MC.screen == null && making().holdsUp(), MC.screen);
+        });
+        until("the list comes", 60, () -> is("SelectWorldScreen"));
+        act("nothing is left", () -> {
+            fact("and then it comes, and nothing of what was read is left", making().stage() == Making.Stage.NOTHING && making().page() == null && !making().holdsUp(), fresh());
+            MC.screen.onClose();
+        });
+        ticks(5);
         act("the control: how long the game itself stands still for it", () -> {
             watched = false;
             long from = System.nanoTime();
@@ -1222,7 +1242,7 @@ public final class Scene {
             long longest = longest();
             line("reading", "what", when, "ms", (System.nanoTime() - (long) get(making(), "since")) / 1_000_000, "pictures", frames.size(), "longestMs", longest);
             fact("the castle goes on while the data is read, " + when, frames.size() > 20 && longest < 400 && pages.isEmpty(), frames.size() + " pictures, the longest wait " + longest + " ms, pages " + pages);
-            if (was[0]) fact("the world that waited is given up, and nothing is read while it closes, " + when, !was[1] && chosen() == null, door.state());
+            if (when.endsWith("waits")) fact("the world that waited is given up, and nothing is read while it closes, " + when, was[0] && !was[1] && chosen() == null, (was[0] ? "it waited, " : "none waited, ") + door.state());
         });
         ticks(12);
         act("grown", () -> fact("the menu stands in the wheel's place, " + when, grown() == 1 && (double) get(worlds(), "left") == 0, fresh()));
@@ -1335,9 +1355,14 @@ public final class Scene {
         places(first);
         shot("30-first-land");
         judged("the land is seen on the screen", () -> {
-            Set<String> colours = new HashSet<>();
-            for (double[] l : LOOKS) colours.add(Arrays.toString(colour(worlds(), onTheMap(l))));
-            return new Seen(colours.size() >= 3, colours.size() + " colours at " + LOOKS.length + " places: " + colours);
+            // the map's colours are strong ones; the stones of the wall behind it all differ a little, but are grey
+            Set<String> strong = new HashSet<>(), grey = new HashSet<>();
+            for (double[] l : LOOKS) {
+                int[] c = colour(worlds(), onTheMap(l));
+                int most = Math.max(c[0], Math.max(c[1], c[2])), least = Math.min(c[0], Math.min(c[1], c[2]));
+                (most - least > 60 ? strong : grey).add(Arrays.toString(c));
+            }
+            return new Seen(strong.size() >= 3, strong.size() + " strong colours at " + LOOKS.length + " places: " + strong + ", grey: " + grey);
         });
         look("the map", () -> onTheMap(new double[] {0.4, 0.4}));
         takeTheMouse();
@@ -1856,11 +1881,27 @@ public final class Scene {
         act("control", () -> same("control: not so with the view not drawn", "21-door-not-drawn", "21-direct", false));
     }
 
+    private static boolean magenta(NativeImage i, int px, int py) {
+        int p = i.getPixelRGBA(px, py), r = p & 255, g = p >> 8 & 255, b = p >> 16 & 255;
+        return r > 70 && b > 60 && Math.abs(r - b) < 45 && g < 0.5 * Math.min(r, b);
+    }
     private static int magenta(NativeImage i) {
         int n = 0;
+        for (int px = 0; px < i.getWidth(); px++) for (int py = 0; py < i.getHeight(); py++) if (magenta(i, px, py)) n++;
+        return n;
+    }
+    /** Only what is looked at through the doorway: the castle has a purple carpet of its own before it. */
+    private static int magentaInTheDoor(NativeImage i, Object menu) {
+        Camera c = MC.gameRenderer.getMainCamera();
+        Vec3 eye = c.getPosition(), sill = Doorway.CASTLE.sill();
+        double f = i.getHeight() / 2.0 / Math.tan(Math.toRadians((double) get(menu, "half")));
+        int n = 0;
         for (int px = 0; px < i.getWidth(); px++) for (int py = 0; py < i.getHeight(); py++) {
-            int p = i.getPixelRGBA(px, py), r = p & 255, g = p >> 8 & 255, b = p >> 16 & 255;
-            if (r > 70 && b > 60 && Math.abs(r - b) < 45 && g < 0.5 * Math.min(r, b)) n++;
+            if (!magenta(i, px, py)) continue;
+            double left = i.getWidth() / 2.0 - px - 0.5, up = i.getHeight() / 2.0 - py - 0.5;
+            double x = c.getLookVector().x * f + c.getLeftVector().x * left + c.getUpVector().x * up, y = c.getLookVector().y * f + c.getLeftVector().y * left + c.getUpVector().y * up;
+            double far = (sill.z - eye.z) / (c.getLookVector().z * f + c.getLeftVector().z * left + c.getUpVector().z * up), above = eye.y + far * y - sill.y;
+            if (far > 0 && Math.abs(eye.x + far * x - sill.x) <= Doorway.CASTLE.wide() / 2 && above >= 0 && above <= Doorway.CASTLE.high()) n++;
         }
         return n;
     }
@@ -2288,7 +2329,7 @@ public final class Scene {
         act("look at " + name, () -> {
             picture(name);
             try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) {
-                int magenta = magenta(i);
+                int magenta = magentaInTheDoor(i, worlds());
                 Set<Integer> colours = new HashSet<>();
                 for (int px = 0; px < i.getWidth(); px++) for (int py = 0; py < i.getHeight(); py++) {
                     int p = i.getPixelRGBA(px, py);

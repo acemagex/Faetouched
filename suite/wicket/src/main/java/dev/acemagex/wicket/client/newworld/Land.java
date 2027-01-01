@@ -10,6 +10,7 @@ import dev.acemagex.wicket.Wicket;
 import dev.acemagex.wicket.client.doorway.mixin.MouseHandlerAccessor;
 import dev.acemagex.wicket.doorway.Line;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -58,6 +59,7 @@ public final class Land {
     private static final int SMOOTH = 9729;
 
     private static boolean vouched;
+    private static BooleanSupplier reads = () -> false;
 
     private final TabNavigationBar bar;
     private final int tab;
@@ -76,14 +78,24 @@ public final class Land {
         this.map = map;
     }
 
-    /** A mod says, for this run of the game, that World Preview's map shows the land that a world of the same seed gets. */
-    public static void vouch(final String by) {
+    /**
+     * A mod says, for this run of the game, that World Preview's map shows the land that a world of the same seed gets.
+     *
+     * @param word a {@link BooleanSupplier} that says whether the game's data is being read for a map now. With anything else nobody waits for that.
+     */
+    public static void vouch(final String by, final Object word) {
         vouched = true;
+        if (word instanceof final BooleanSupplier now) reads = now;
         LOG.info("Wicket: {} vouches for World Preview's map, so a new world is seen before it is made", by);
     }
 
     public static boolean mayBeShown() {
         return vouched;
+    }
+
+    /** Whether the game's data is being read for a map, be it one that was put away since. */
+    public static boolean reads() {
+        return reads.getAsBoolean();
     }
 
     /** Null if there is none to be shown. */
@@ -111,16 +123,37 @@ public final class Land {
 
     /** The land is worked out from now on, and anew after each change on the page. */
     public void start() {
-        bar.selectTab(tab, false);
+        choose(tab);
     }
 
     /** Before anything but the seed is changed on the page: each change there would have all of the game's data read anew. */
     public void stop() {
-        bar.selectTab(0, false);
-        if (picture != null) {
-            Minecraft.getInstance().getTextureManager().release(AT);
-            picture = null;
+        choose(0);
+        if (picture == null) return;
+        Minecraft.getInstance().getTextureManager().release(AT);
+        picture = null;
+    }
+
+    private void choose(final int which) {
+        tried(() -> bar.selectTab(which, false));
+    }
+
+    private void tried(final Runnable with) {
+        try {
+            with.run();
+        } catch (final RuntimeException | LinkageError e) {
+            broken(e);
         }
+    }
+
+    /** From the first thing on that went wrong there is no map. */
+    public boolean isBroken() {
+        return broken;
+    }
+
+    private void broken(final Throwable t) {
+        broken = true;
+        LOG.error("Wicket: World Preview's map can't be shown in the castle", t);
     }
 
     /** Null while there is no picture yet. */
@@ -151,6 +184,10 @@ public final class Land {
     public void paint(final Minecraft mc, final double right, final double down) {
         final long now = System.nanoTime();
         if (broken || !dragged && now - painted < STAYS_NS) return;
+        if (!(mc.mouseHandler instanceof final MouseHandlerAccessor mouse)) {
+            broken(new IllegalStateException("the pointer can't be moved"));
+            return;
+        }
         painted = now;
         final Window w = mc.getWindow();
         final int scale = Math.max(1, (int) w.getGuiScale()), side = Math.max(1, Math.min(SIDE, Math.min(w.getWidth(), w.getHeight()) - scale) / scale);
@@ -177,7 +214,6 @@ public final class Land {
         stack.translation(0, 0, 10000 - far);
         RenderSystem.applyModelViewMatrix();
         final Screen before = mc.screen;
-        final MouseHandlerAccessor mouse = (MouseHandlerAccessor) mc.mouseHandler;
         final double mouseX = mc.mouseHandler.xpos(), mouseY = mc.mouseHandler.ypos();
         try {
             ear.said = null;
@@ -191,9 +227,8 @@ public final class Land {
             map.render(g, looked ? (int) x : -1, looked ? (int) y : -1, 0);
             g.flush();
             name = ear.said == null ? "" : Line.name(words(ear.said));
-        } catch (final RuntimeException e) {
-            broken = true;
-            LOG.error("Wicket: World Preview's map can't be drawn in the castle", e);
+        } catch (final RuntimeException | LinkageError e) {
+            broken(e);
         } finally {
             mc.screen = before;
             mouse.wicket$x(mouseX);
@@ -201,9 +236,10 @@ public final class Land {
             stack.popMatrix();
             RenderSystem.applyModelViewMatrix();
             RenderSystem.restoreProjectionMatrix();
+            // left on by a map that broke off within its own edges
+            RenderSystem.disableScissor();
             mc.getMainRenderTarget().bindWrite(true);
         }
-        if (broken) stop();
     }
 
     private void picture(final Minecraft mc, final int wide, final int high) {
@@ -215,21 +251,21 @@ public final class Land {
 
     /** A hand takes hold of it where it was looked at last. */
     public void grab() {
-        dragged = map.mouseClicked(x, y, LEFT);
+        tried(() -> dragged = map.mouseClicked(x, y, LEFT));
     }
 
     /** The hand has moved to there; also beyond the edge. */
     public void drag(final double right, final double down) {
         if (!dragged) return;
         final double nowX = right * map.getWidth(), nowY = map.getY() + down * map.getHeight();
-        map.mouseDragged(nowX, nowY, LEFT, nowX - x, nowY - y);
+        tried(() -> map.mouseDragged(nowX, nowY, LEFT, nowX - x, nowY - y));
         x = nowX;
         y = nowY;
     }
 
     /** One that was hardly moved was a click, and brings out the biome under it, as on its page. */
     public void letGo() {
-        if (dragged) map.mouseReleased(x, y, LEFT);
+        if (dragged) tried(() -> map.mouseReleased(x, y, LEFT));
         dragged = false;
     }
 

@@ -9,6 +9,7 @@ import dev.acemagex.wicket.doorway.Board;
 import dev.acemagex.wicket.doorway.Feel;
 import dev.acemagex.wicket.doorway.Wish;
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -43,6 +44,8 @@ import net.neoforged.neoforge.common.NeoForge;
 final class MenuPart {
     static final String NAME = "Mint and Moss";
     private static final String SEED = "tulips";
+    /** The world that is made while this game has drawn no map yet. */
+    private static final String BARE = "Bare Ground";
     private static final Minecraft MC = Minecraft.getInstance();
     /** World Preview parts the three with spaces that do not break, which are no ordinary spaces. */
     private static final Pattern WHERE = Pattern.compile("X=(-?\\d+).Y=(-?\\d+).Z=(-?\\d+)");
@@ -75,7 +78,69 @@ final class MenuPart {
         });
     }
 
+    /**
+     * A world made in the menu while there is no map in it, before this game has drawn any. It has the seed of the one made after
+     * the maps, so the player stands at the same place in both: what differs there comes from the map, and the rest doesn't.
+     */
+    private void bare() {
+        s.section++;
+        s.act("no map", () -> vouched(false));
+        open();
+        plus("without a map");
+        part.tried("menu: no map", () -> Scene.fact("control: without a word of trust there is no map, and World Preview has begun nothing", !board().map() && land() == null && works("sampleUtils") == null, fresh()));
+        type(Board.Part.NAME, BARE);
+        type(Board.Part.SEED, SEED);
+        pick(Board.Part.COMMANDS);
+        wheel.look(() -> board().middle(Board.Part.MAKE, 1));
+        s.ticks(6);
+        shot("0-without-a-map");
+        s.act("chosen", () -> { anew(); part.begins(); Scene.line("chosen", "save", BARE); });
+        wheel.click(MC.options.keyAttack);
+        s.until("it is made without a map", 300, () -> {
+            question();
+            return door.state().choice() != null;
+        });
+        part.ready(BARE);
+        s.ticks(60);
+        visit(BARE, "0-bare");
+        home(BARE, "after the world without a map");
+        s.act("with a map", () -> vouched(true));
+    }
+
+    /** Through the door and into it. What the land is called, by both sides and by the minimap, at first and a while later, and in the game's own words. */
+    private void visit(String save, String shot) {
+        part.cross(save, false);
+        s.until("the castle is closed behind them", 60, () -> DoorPart.field("Sessions", null, "front") == null && DoorPart.back() == null);
+        s.ticks(40);
+        shot(shot + "-at-first");
+        part.playedIn(save);
+        s.act("nothing lies over the minimap", () -> MC.getToasts().clear());
+        s.ticks(20);
+        shot(shot + "-a-while-later");
+        s.act("the game's own words", () -> MC.gui.getDebugOverlay().toggleOverlay());
+        s.ticks(20);
+        shot(shot + "-own-words");
+        s.act("and away with them", () -> MC.gui.getDebugOverlay().toggleOverlay());
+    }
+
+    private void home(String save, String when) {
+        part.goOut(save, false);
+        s.standsIn(when);
+        s.flown(when);
+        part.written(save);
+    }
+
+    /** As if no mod had said that the map is right, or as if one had. */
+    private static void vouched(boolean b) {
+        try {
+            Field f = Land.class.getDeclaredField("vouched");
+            f.setAccessible(true);
+            f.setBoolean(null, b);
+        } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
+    }
+
     void play() {
+        bare();
         s.section++;
         open();
         plus("the first time");
@@ -95,17 +160,21 @@ final class MenuPart {
         s.ticks(10);
         shot("2-switched");
 
+        type(Board.Part.NAME, "Three Dots");
+        type(Board.Part.SEED, "crocus");
         pick(Board.Part.MORE);
         s.until("the game's own page", 60, () -> MC.screen instanceof CreateWorldScreen);
         s.ticks(20);
         part.tried("menu: the game's own page", () -> {
             WorldCreationUiState u = ((CreateWorldScreen) MC.screen).getUiState();
-            Scene.fact("menu: the three dots lead to the game's own page, with what was picked", u.getGameMode() == WorldCreationUiState.SelectedGameMode.CREATIVE && u.getDifficulty() == net.minecraft.world.Difficulty.HARD, u.getGameMode() + ", " + u.getDifficulty());
-            Scene.fact("menu: its line for the name says what the menu said", lines().contains(u.getName()), lines());
+            Scene.fact("menu: the three dots lead to the game's own page, with what was picked", u.getGameMode() == WorldCreationUiState.SelectedGameMode.CREATIVE && u.getDifficulty() == net.minecraft.world.Difficulty.HARD && u.getName().equals("Three Dots") && u.getSeed().equals("crocus"),
+                u.getGameMode() + ", " + u.getDifficulty() + ", " + u.getName() + ", " + u.getSeed());
+            Scene.fact("menu: its line for the name says what was typed", lines().contains("Three Dots"), lines());
         });
         shot("3-three-dots");
         part.tried("menu: its second page", () -> ((TabNavigationBar) MC.screen.children().stream().filter(c -> c instanceof TabNavigationBar).findFirst().orElseThrow()).selectTab(1, false));
         s.ticks(10);
+        part.tried("menu: the line for the seed", () -> Scene.fact("menu: and so does the one for the seed", lines().contains("crocus"), lines()));
         shot("3-three-dots-world");
         s.act("Escape", () -> Scene.key(256));
         s.until("the castle again", 60, () -> MC.screen == null);
@@ -123,23 +192,26 @@ final class MenuPart {
         places(second);
         part.tried("menu: another land", () -> Scene.fact("control: another seed is another land", !names(first).equals(names(second)), names(first) + " / " + names(second)));
         pick(Board.Part.COMMANDS);
+        // the same land once more, so "Make it" comes while all of the data is read for a map
+        type(Board.Part.SEED, "moss");
+        type(Board.Part.SEED, SEED);
         make();
         held(second);
-        part.cross(NAME, false);
-        s.until("the castle is closed behind them", 60, () -> DoorPart.field("Sessions", null, "front") == null && DoorPart.back() == null);
-        s.ticks(40);
-        shot("8-in-the-new-world");
-        part.playedIn(NAME);
+        visit(NAME, "8-in-the-new-world");
         part.tried("menu: the chat", () -> {
             try {
                 List<String> chat = Files.readAllLines(Path.of("wicketlook", "chat-" + NAME + ".txt"));
-                Scene.fact("menu: nobody is told of cooked tags after a map", chat.stream().noneMatch(l -> l.contains("cooked")), chat);
+                Scene.fact("menu: nobody is told of cooked tags after a map", !chat.isEmpty() && chat.stream().noneMatch(l -> l.contains("cooked")), chat);
             } catch (IOException x) { throw new IllegalStateException(x); }
         });
-        part.goOut(NAME, false);
-        s.standsIn("after the new world");
-        s.flown("after the new world");
-        part.written(NAME);
+        home(NAME, "after the new world");
+        // whatever was wrong in there may be right when it is entered again
+        s.section++;
+        part.choose(NAME);
+        part.ready(NAME);
+        s.ticks(60);
+        visit(NAME, "9-once-more");
+        home(NAME, "after the new world once more");
     }
 
     // ---------------------------------------------------------------- steps
@@ -209,10 +281,15 @@ final class MenuPart {
         part.tried("menu: what was picked", () -> {
             Scene.fact("menu: everything stands there as it was picked", says("name").equals(NAME) && says("seed").equals(SEED) && wish().commands(), fresh());
             anew();
+            part.begins();
             Scene.line("chosen", "save", NAME);
         });
+        boolean[] reads = {false};
+        part.tried("menu: a map is read", () -> reads[0] = Land.reads());
         wheel.click(MC.options.keyAttack);
-        s.until("it is made", 120, () -> {
+        part.tried("menu: it waits", () -> Scene.fact("menu: \"Make it\" waits while the data is read for a map", reads[0] && making().isWanted() && MC.screen == null, (reads[0] ? "read, " : "nothing was read, ") + fresh()));
+        shot("6-it-waits");
+        s.until("it is made", 300, () -> {
             question();
             return door.state().choice() != null;
         });
@@ -224,6 +301,7 @@ final class MenuPart {
         // the light in the door has to thin first
         s.ticks(60);
         part.tried("menu: ready", () -> Scene.fact("menu: the wheel is back in its place", grown() == 0 && WheelRow.bloom().isOpen() && making().page() == null, fresh()));
+        part.tried("menu: what the land is called", () -> DoorPart.alike("menu: the world behind the door", door.view().level(), door.view().player().blockPosition()));
         shot("7-behind-the-door");
     }
 

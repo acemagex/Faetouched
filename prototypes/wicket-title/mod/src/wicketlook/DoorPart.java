@@ -10,9 +10,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
@@ -23,6 +26,10 @@ import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.SignableCommand;
 import net.minecraft.network.protocol.game.ServerboundSwingPacket;
@@ -37,6 +44,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
@@ -553,11 +561,16 @@ final class DoorPart {
 
     private static boolean onTheWheel(String save) { return save.equals("door") && WheelRow.there(); }
 
-    private void choose(String save) {
+    /** Another world is on its way: how far the last one was counts no more. */
+    void begins() {
+        furthest = 0;
+        wrong = "";
+    }
+
+    void choose(String save) {
         if (onTheWheel(save)) wheel.choose(save);
         s.act("choose " + save, () -> {
-            furthest = 0;
-            wrong = "";
+            begins();
             s.clear();
             Scene.fact(save + ": there is a way", door.noWay() == null, door.noWay());
             Scene.line("chosen", "save", save);
@@ -616,8 +629,53 @@ final class DoorPart {
             onServer(p -> Scene.fact(save + ": game and server agree about the player", p.position().distanceTo(here) < 0.5 && Math.abs(p.getHealth() - mine) <= 1 && p.isAlive() && (level < 0 || p.experienceLevel == level) && MC.player.experienceLevel == p.experienceLevel, p.position() + " and " + here + ", " + p.getHealth() + " and " + mine));
             Digest.chat(save);
         });
+        s.act("look at what the land is called", () -> alike(save, MC.level, MC.player.blockPosition()));
         tables(save);
         halves.world(save);
+    }
+
+    /**
+     * The server speaks of biomes and the like by their numbers only. So both sides must have them in the same order, or the land gets
+     * another one's name, fog, colours and music on the player's side while the world itself is right.
+     */
+    static void alike(String when, ClientLevel level, BlockPos at) {
+        Map<String, List<String>> mine = lists(level.registryAccess());
+        List<String> wrong = new ArrayList<>();
+        int[] both = {0};
+        onServer(p -> {
+            lists(p.server.registryAccess()).forEach((kind, theirs) -> {
+                List<String> here = mine.get(kind);
+                if (here == null) return;
+                both[0]++;
+                for (int i = 0; i < Math.max(here.size(), theirs.size()); i++) {
+                    String a = i < here.size() ? here.get(i) : "nothing", b = i < theirs.size() ? theirs.get(i) : "nothing";
+                    if (a.equals(b)) continue;
+                    wrong.add(kind + " number " + i + ": " + a + " here, " + b + " on the server");
+                    break;
+                }
+            });
+            String here = named(level.getBiome(at)) + ", " + looks(level.getBiome(at).value()), there = named(p.serverLevel().getBiome(at)) + ", " + looks(p.serverLevel().getBiome(at).value());
+            Scene.fact(when + ": game and server have the same kinds of things in the same order", wrong.isEmpty() && both[0] > 10, both[0] + " lists, wrong: " + wrong);
+            Scene.fact(when + ": game and server call the land alike, and give it the same colours", here.equals(there), at.toShortString() + " is " + here + " here, " + there + " on the server");
+        });
+    }
+
+    private static String looks(Biome b) {
+        return String.format("sky %06x, fog %06x, water %06x, leaves %06x", b.getSkyColor(), b.getFogColor(), b.getWaterColor(), b.getFoliageColor());
+    }
+
+    private static String named(Holder<?> h) { return h.unwrapKey().map(k -> k.location().toString()).orElse("nameless"); }
+
+    private static Map<String, List<String>> lists(RegistryAccess all) {
+        Map<String, List<String>> m = new TreeMap<>();
+        all.registries().forEach(e -> m.put(e.key().location().toString(), inOrder(e.value())));
+        return m;
+    }
+
+    private static <T> List<String> inOrder(Registry<T> r) {
+        List<String> l = new ArrayList<>();
+        for (T t : r) l.add(r.getId(t) + " " + r.getKey(t));
+        return l;
     }
 
     /** What the chat knows, and whether it works. The same in every world, so that all saves have gone through the same. */

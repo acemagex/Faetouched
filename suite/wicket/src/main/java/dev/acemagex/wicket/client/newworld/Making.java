@@ -41,19 +41,24 @@ public final class Making {
 
     /** Whether no other world is open or closing. */
     private final BooleanSupplier alone;
+    /** Whether a map has the game's data read for itself. Many mods keep what was read last, so nothing else may begin before that is over. */
+    private final BooleanSupplier busy;
     private Stage stage = Stage.NOTHING;
     private @Nullable Reading reading;
     private @Nullable CreateWorldScreen page;
     private @Nullable Runnable after;
+    /** The world is to be made, as soon as nothing is read any more. */
+    private boolean wanted;
     /** The player went on to the game's own page. */
     private boolean shown;
     private long since;
 
-    public Making(final BooleanSupplier alone) {
+    public Making(final BooleanSupplier alone, final BooleanSupplier busy) {
         this.alone = alone;
+        this.busy = busy;
     }
 
-    /** The game is making the world, and none of its pages is wanted for it. */
+    /** The game is making the world, and none of its pages is wanted for it. So it stays until that is done, also over a question of the game's. */
     public static boolean unseen() {
         return unseen;
     }
@@ -73,14 +78,35 @@ public final class Making {
         return page;
     }
 
-    /** Whether something waits for the reading to end, see {@link #letGo}. */
+    /** Whether something waits for the reading to end: what came with {@link #letGo}, or the new world itself. */
     public boolean holdsUp() {
-        return after != null;
+        return after != null || wanted;
+    }
+
+    /** Whether the new world itself waits for that. */
+    public boolean isWanted() {
+        return wanted;
+    }
+
+    /** Whether anything must be let go before a world is opened in another way. */
+    public boolean holds() {
+        return page != null || after != null || !free();
+    }
+
+    /** Whether the page behind all this may come up now: the player asked for it, or the game does, after a "no" to its question. */
+    public boolean mayBeSeen() {
+        return shown || unseen;
+    }
+
+    private boolean free() {
+        return reading == null && !busy.getAsBoolean();
     }
 
     /** The player wants a new world. Whatever waited behind the door has been given up already. */
     public void begin() {
         after = null;
+        wanted = false;
+        unseen = false;
         if (page != null) stage = Stage.READY;
         else if (reading != null) stage = Stage.READING;
         else {
@@ -91,24 +117,38 @@ public final class Making {
 
     /** Before each picture. */
     public void step(final Minecraft mc) {
-        // "no" to a question that the game has about it leads to that page too
-        if (page != null && mc.screen == page) shown = true;
+        if (page != null && !shown && mc.screen == page) {
+            // "no" to a question that the game has about it leads to that page too
+            shown = true;
+            unseen = false;
+            fill(page);
+        }
         // it is made, and opens like any other; or the game's page was closed, which throws away what was picked there
         if (page != null && (!alone.getAsBoolean() || shown && mc.screen == null)) forget();
-        if (stage == Stage.CLOSING && alone.getAsBoolean()) {
+        if (wanted && mc.screen == null && free()) press();
+        if (stage == Stage.CLOSING && alone.getAsBoolean() && free()) {
             LOG.info("Wicket: the data for a new world is being read, {} ms after it was asked for", sinceMs());
             stage = Stage.READING;
             reading = new Reading(mc);
         }
-        if (reading == null) return;
-        reading.step();
-        if (!reading.done()) return;
-        final Reading r = reading;
-        reading = null;
-        final Runnable then = after;
-        after = null;
-        if (then != null) {
+        if (reading != null) {
+            reading.step();
+            if (reading.done()) read(mc, reading);
+        }
+        if (after != null && free()) {
+            final Runnable then = after;
+            after = null;
             then.run();
+        }
+    }
+
+    private void read(final Minecraft mc, final Reading r) {
+        reading = null;
+        // something else is wanted by now
+        if (after != null) return;
+        if (!alone.getAsBoolean()) {
+            LOG.warn("Wicket: a world was opened while the data for a new one was read, so that is given up");
+            stage = Stage.NOTHING;
             return;
         }
         try {
@@ -133,9 +173,12 @@ public final class Making {
         final CreateWorldScreen p = page;
         stage = Stage.NOTHING;
         page = null;
+        after = null;
+        wanted = false;
+        unseen = false;
         // other mods tidy up as the page is closed
         if (p != null && Minecraft.getInstance().screen == null) p.onClose();
-        if (reading == null) then.run();
+        if (free()) then.run();
         else after = then;
     }
 
@@ -144,32 +187,50 @@ public final class Making {
         stage = Stage.NOTHING;
         page = null;
         shown = false;
+        unseen = false;
+        wanted = false;
         reading = null;
         after = null;
     }
 
-    /** Makes the world. The game may still put a question on the screen first. */
+    /** Makes the world, as soon as no map has anything read any more. The game may still put a question on the screen first. */
     public void make() {
         if (page == null || stage != Stage.READY) return;
+        wanted = true;
+        if (free()) press();
+    }
+
+    private void press() {
+        wanted = false;
         unseen = true;
         try {
             ((CreateWorldScreenInvoker) page).wicket$make();
         } catch (final Throwable t) {
             failed(t);
-        } finally {
-            unseen = false;
         }
     }
 
-    /** The game's own page with what is picked so far, for all that is not in the wheel. Going back from it leads to the wheel. */
-    public void show(final Minecraft mc) {
+    /**
+     * The game's own page with what is picked so far, for all that is not in the wheel. Going back from it leads to the wheel.
+     *
+     * @return false if the game can't open it either
+     */
+    public boolean show(final Minecraft mc) {
         if (page == null) {
-            CreateWorldScreen.openFresh(mc, null);
-            return;
+            try {
+                CreateWorldScreen.openFresh(mc, null);
+                stage = Stage.NOTHING;
+                return true;
+            } catch (final RuntimeException e) {
+                LOG.error("Wicket: the game can't open its own page for a new world either", e);
+                mc.setScreen(null);
+                return false;
+            }
         }
         shown = true;
         fill(page);
         mc.setScreen(page);
+        return true;
     }
 
     /** The page writes its two lines once, when it is built, and that was before anything was picked. Its buttons follow by themselves. */
@@ -190,6 +251,8 @@ public final class Making {
     private void failed(final Throwable t) {
         LOG.error("Wicket: no new world can be made in the castle, only on the game's own page", t);
         page = null;
+        wanted = false;
+        unseen = false;
         stage = Stage.FAILED;
     }
 

@@ -36,6 +36,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import org.slf4j.Logger;
 
 /**
@@ -186,6 +187,10 @@ final class Orbs implements Menu.Say {
         if (here && (before || grabbed != null)) e.setCanceled(true);
     }
 
+    void opening(final ScreenEvent.Opening e) {
+        if (here) fresh.opening(e);
+    }
+
     void forget() {
         if (!here) return;
         here = false;
@@ -258,7 +263,9 @@ final class Orbs implements Menu.Say {
         final Target t = target;
         if (grabbed == null && (t == null || t.spot().kind() == Stand.Kind.ORB && e.isAttack())) {
             // a punch beside the menu, and the game goes on with it as with any other
-            if (e.isAttack() && !held) punchedBeside();
+            if (held) return;
+            if (e.isAttack()) punchedBeside();
+            else Typing.end();
             return;
         }
         e.setCanceled(true);
@@ -268,6 +275,7 @@ final class Orbs implements Menu.Say {
             return;
         }
         held = true;
+        Typing.end();
         if (t == null) return;
         final Menu m = t.menu();
         final boolean done = switch (t.spot().kind()) {
@@ -333,6 +341,7 @@ final class Orbs implements Menu.Say {
     private boolean plus(final Menu m) {
         final Minecraft mc = Minecraft.getInstance();
         if (m == worlds) {
+            if (fresh.isWanted()) return false;
             // with no way through the door a new world is made as it always was
             if (beyond.noWay() == null) fresh.open(m.stand, mc.player.getEyePosition(1));
             else CreateWorldScreen.openFresh(mc, null);
@@ -516,7 +525,7 @@ final class Orbs implements Menu.Say {
             default -> {
                 name = Component.empty();
                 final boolean turning = both.stream().anyMatch(m -> m.bloom.isOpen() && m.centred() != null);
-                final Component making = fresh.isOpen() || fresh.holdsUp() ? fresh.line() : null;
+                final Component making = fresh.speaks() ? fresh.line() : null;
                 line = no != null ? no : making != null ? making : Component.translatable(fresh.isOpen() ? "wicket.new.hint" : turning ? "wicket.doorway.choose.centre" : "wicket.doorway.choose");
             }
         }
