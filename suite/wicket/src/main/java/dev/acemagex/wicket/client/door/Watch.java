@@ -106,8 +106,19 @@ public final class Watch {
         return v != null && (v.isStill() || v.isCarried() && p.isDeadOrDying());
     }
 
-    /** Before each tick of theirs. Some mods take the last heart without a blow, and then nobody was asked. */
-    public static void beforeTheirTick(final ServerPlayer p) {
+    /** Asked once before each tick of theirs. While they stand still, what pushes them may not add up until the way opens: nothing slows them, and they would be flung off by all of it at once. */
+    public static boolean skipsTheirTick(final ServerPlayer p) {
+        final Session s = watched;
+        final Vigil v = of(p);
+        if (v == null || s == null || s.vigil != v) return false;
+        if (!v.isStill()) s.rest = null;
+        else if (s.rest == null) s.rest = p.getDeltaMovement();
+        else p.setDeltaMovement(s.rest);
+        return stands(p);
+    }
+
+    /** Before each tick of theirs, and before they are written down. Some mods take the last heart without a blow, and then nobody was asked. */
+    public static void keepsAlive(final ServerPlayer p) {
         final Vigil v = of(p);
         if (v == null || !v.diedHere(p.isDeadOrDying())) return;
         p.setHealth(LEFT);
@@ -139,8 +150,11 @@ public final class Watch {
 
     /** With the world's values in the game's fields, once a tick. */
     static void follow(final Session s) {
-        final LocalPlayer there = Minecraft.getInstance().player;
-        if (!s.vigil.isCarried() || there.isPassenger()) return;
+        if (s.vigil.isCarried()) takeAlong(s, Minecraft.getInstance().player);
+    }
+
+    private static void takeAlong(final Session s, final LocalPlayer there) {
+        if (there.isPassenger()) return;
         final ServerPlayer p = onTheServer(s, there);
         if (p == null || p.isPassenger()) return;
         final Vec3 at = p.position();
@@ -151,7 +165,7 @@ public final class Watch {
 
     /** The step of somebody who didn't walk: they are where they are, and fall on if they were falling. */
     static void asTheyStand(final Session s, final LocalPlayer there) {
-        follow(s);
+        takeAlong(s, there);
         // whoever waits is never ticked on this side, and it is a tick that gives them their own size
         there.refreshDimensions();
         there.setOldPosAndRot();

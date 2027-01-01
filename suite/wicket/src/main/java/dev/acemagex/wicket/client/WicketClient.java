@@ -235,7 +235,8 @@ public final class WicketClient {
         if (WicketConfig.on() && !met) return;
         final Screen ours = insteadOfTheTitle();
         if (ours != null) e.setNewScreen(ours);
-        if (!(ours instanceof WakingScreen)) Leaving.giveUp();
+        // a castle that has to start anew takes too long to look at a still picture meanwhile
+        if (!(ours instanceof WakingScreen) || !castle.rests() && castle.state() != Castle.State.STANDS) Leaving.giveUp();
     }
 
     /** Null where the ordinary title has its place: without a castle, or because the player wants it. */

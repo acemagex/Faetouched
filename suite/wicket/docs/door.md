@@ -78,7 +78,7 @@ In the whole pack a world beside the castle takes nearly 3 GB more of the comput
 
 | State | From | What may happen to them |
 |---|---|---|
-| `COMING` | The world opens | Nothing: no tick, no blow, not even the one of `/kill` |
+| `COMING` | The world opens | Nothing: no tick, no blow, not even the one of `/kill`, and pushes don't add up |
 | `OPEN` | The way is open | All but death. A killing blow leaves half a heart and counts as the first one |
 | `STRUCK` | The first blow | No second one until they are through |
 | `THROUGH` | The player has crossed | Nothing until the second picture after all that had waited is told |
@@ -87,10 +87,11 @@ In the whole pack a world beside the castle takes nearly 3 GB more of the comput
 
 - **The menu stops their world,** as it would over there, also the castle's own, though the castle itself goes on (`Beside.restsNow`).
 - **The half heart is the only mercy.** A hardcore world would be over by a death nobody saw.
-- **Some mods take the last heart without a blow.** Whoever is dead at their next tick and wasn't when they came is brought back to half a heart.
+- **Some mods take the last heart without a blow.** Whoever is dead at their next tick, or as they are saved, and wasn't when they came is brought back to half a heart.
 - **They can't leave through a portal,** or the land in the door would be another one than theirs.
 - **Nobody steers them,** so the world's server alone moves them, and the door follows (`Watch.follow`). The server would put them back to where their own game last had them, which no game says here (`ServerGamePacketListenerImplMixin`).
 - **The rush** (`Choosing.rush`) closes whatever page is open in its own way, since some hold a save open, and then the castle leads the eye to the door (`client.flight.Passage`). If that takes over 1.5 s, the player goes from where they are. They stand where they stood, and a key that was held counts again only once it was let go.
+- **How far it is** (`door.Pace`) goes by the time that is left, so it never stands or jumps.
 
 ## The Way Out
 
