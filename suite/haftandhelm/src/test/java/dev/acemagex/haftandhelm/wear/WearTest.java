@@ -133,4 +133,12 @@ class WearTest {
         assertEquals(Map.of("edge", 9.0, "haft", 1.5), Cause.amounts(c.causes(Cause.On.DAMAGE), tool(c, "my:pick"), 3, TestEnv.context()));
         assertEquals(Map.of("edge", 101.0, "haft", 0.5), Cause.amounts(c.causes(Cause.On.DAMAGE), tool(c, "my:axe"), 1, TestEnv.context()));
     }
+
+    /** A part that lasts half as long again wears by two thirds; what dries or mends does so as on any, and a part nothing is said of is plain. */
+    @Test
+    void aPartThatLastsLongerWearsLess() {
+        final Map<String, Double> amounts = Map.of("edge", 3.0, "head", 3.0, "haft", 3.0, "lining", -3.0);
+        assertEquals(Map.of("edge", 2.0, "head", 4.0, "haft", 3.0, "lining", -3.0), Cause.lasting(amounts, Map.of("edge", 1.5, "head", 0.75, "lining", 2.0, "sleeve", 2.0)));
+        assertEquals(amounts, Cause.lasting(amounts, Map.of()));
+    }
 }
