@@ -111,7 +111,8 @@ node tools/merge-train.js 93 95 94             # merge them, in this order
 `tools/kubejs-lint.js` catches vanilla Java methods renamed or hidden by KubeJS 7 using `reference/kubejs-remaps.json` (rebuild via `node tools/kubejs-lint.js --build-table` after a KubeJS update).
 
 - Runs automatically in `.githooks/pre-commit` on staged scripts and inside `node tools/verify.js`.
-- Silence a verified false positive inline with `// kubejs-lint-ignore <name>: <reason>`.
+- A function *declared* inside an `if`, a loop, a `try` or a bare block is an error, and `verify.js` fails: KubeJS never defines it. Write `var name = function () {...}` there. Everything else it finds is a warning.
+- Silence a false warning inline with `// kubejs-lint-ignore <name>: <reason>`.
 
 ## Editor Tests
 

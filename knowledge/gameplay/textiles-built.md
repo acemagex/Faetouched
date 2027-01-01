@@ -3,7 +3,7 @@ title: Textiles as Built (Flax, Wool, Thistledown)
 summary: "Flax, wool and thistledown as the game has them: every step by hand and by machine from the raw stuff to the cloth, and what decides grade and quality."
 kind: spec
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 covers:
   - minecraft/kubejs/startup_scripts/faetouched_textiles.js
   - minecraft/kubejs/server_scripts/faetouched_textiles.js
@@ -36,12 +36,12 @@ Placeholder content on [Hand and Hearth](suite-roadmap/hand-and-hearth.md) stati
 | Hackling | Hackle | Pulls the stalks through the teeth | Two long fibres, then one tow. Half combed (6 pulls) is plain at most, 12 keep the quality |
 | Spinning | Spinning wheel | Turns the wheel | **Grain** by when it is taken off: coarse, plain, fine, snapped. Tow makes coarse thread alone |
 | Weaving | Create deployer and press | A warp thread and three more | The weakest thread counts, for grade, quality and grain |
-| Bleaching | The ground | Lays up to 8 linens out, and lifts them with shears | 5 minutes with glimmermist over them, open sky and daylight turn **colour** from raw to white, and the heap lies white. The rest stays as it was |
+| Bleaching | The ground | Lays up to 8 linens out, and lifts them with shears | 24 seconds for each linen in the heap, with glimmermist over them, open sky and daylight, turn **colour** from raw to white, and the heap lies white. The rest stays as it was |
 
 - **Eight layers** of any fibre make a heap on the ground, lifted with shears.
-- **The mist fades** in the same daylight that bleaches (rule `R35` of [Gases Reactions](gases/reactions.md)): eight layers last about 24 seconds, so one heap takes about 100 layers (12.5 buckets) from a vent that keeps it covered. While it is gone the linen waits and loses nothing.
+- **The mist fades** in the same daylight that bleaches (rule `R35` of [Gases Reactions](gases/reactions.md)): eight layers (one bucket) last about 24 seconds, so a cloth costs about one bucket, alone or in a heap (the author, 2027-01-01). While the mist is gone the linen waits and loses nothing.
 - **Flax itself** is Supplementaries' wild flax and its seeds. The plant sets no grade yet: retting alone does.
-- **Glimmermist rises,** so it leaves an open meadow. Clear glass holds it in and lets the sky through.
+- **Glimmermist rises,** so it leaves an open meadow, and then far more of it is needed. Clear glass right over the mist holds it in and lets the sky through.
 - **Colour** is a third scale on the one linen item (`textile_colour`), where the vat's dyes can follow.
 - **As a lining,** linen makes a doublet dry fast, and wears by the weaker of its grade and quality ([Haft and Helm](../technical/suite-bridges/suite-haftandhelm.md#the-garments)).
 - **Rotten stalks** are what a fouled or broken batch leaves. Three make one bone meal.

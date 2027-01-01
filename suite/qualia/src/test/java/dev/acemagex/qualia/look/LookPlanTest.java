@@ -70,6 +70,39 @@ class LookPlanTest {
         assertEquals(1, p.particles().size());
     }
 
+    static final ResourceLocation GRADE = TestQualia.id("m:grade");
+
+    static LookFile sheep(final String id, final String fleeces) {
+        return file(id, LookReaderTest.SHEEP + "\"fleece\":[" + fleeces + "]}");
+    }
+
+    static String fleece(final List<LookFile> files, final QualiaValues values) {
+        final ResourceLocation t = LookPlan.fleece(files, LookReaderTest.SET.lookup(), values);
+        return t == null ? null : t.getPath();
+    }
+
+    @Test
+    void theFleeceOfEachGrade() {
+        final List<LookFile> files = List.of(COW, sheep("pack:sheep", "{\"when\":{\"exactly\":\"poor\"},\"texture\":\"pack:poor.png\"},{\"when\":{\"exactly\":\"fine\"},\"texture\":\"pack:fine.png\"}"));
+        assertEquals("poor.png", fleece(files, values(GRADE, 1)));
+        assertEquals("fine.png", fleece(files, values(GRADE, 3)));
+        // plain, stored or not, has no entry: the game's own wool
+        org.junit.jupiter.api.Assertions.assertNull(fleece(files, values(GRADE, 2)));
+        org.junit.jupiter.api.Assertions.assertNull(fleece(files, null));
+        // another quale's value is none of its business
+        org.junit.jupiter.api.Assertions.assertNull(fleece(files, values(COAT, SILVER)));
+    }
+
+    @Test
+    void theFirstFleeceThatHoldsWinsAcrossFiles() {
+        final LookFile a = sheep("pack:a", "{\"when\":{\"exactly\":\"fine\"},\"texture\":\"pack:a_fine.png\"}");
+        final LookFile b = sheep("pack:b", "{\"when\":{\"at_least\":\"plain\"},\"texture\":\"pack:b_good.png\"},{\"texture\":\"pack:b_any.png\"}");
+        assertEquals("a_fine.png", fleece(List.of(a, b), values(GRADE, 3)));
+        assertEquals("b_good.png", fleece(List.of(b, a), values(GRADE, 3)));
+        // with no "when", an entry holds while a value is stored
+        assertEquals("b_any.png", fleece(List.of(a, b), values(GRADE, 1)));
+    }
+
     @Test
     void theGlowEntryThatHoldsFirst() {
         final LookPlan.Plan p = LookPlan.plan(List.of(STRONG), LookReaderTest.SET.lookup(), values(VIGOUR, 60));

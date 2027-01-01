@@ -1,4 +1,4 @@
-// Flags KubeJS script calls to vanilla methods that KubeJS renames or hides.
+// Flags KubeJS script calls to vanilla methods that KubeJS renames or hides, and refuses functions declared in a block.
 //
 // KubeJS's core mixins put @RemapForJS("newName") or @HideFromJS on @Shadow
 // members of vanilla classes, so a script calling the vanilla name fails in game
@@ -8,10 +8,13 @@
 // reference/kubejs-remaps.json, and scans scripts for calls by the old names.
 //
 // It can't know a call's receiver type (`getType()` on a block entity is fine),
-// so it warns and never blocks. To silence a known false positive, end the line
+// so for calls it warns and never blocks. To silence a known false positive, end the line
 // with a comment naming the method and why:
 //   const t = be.getType(); // kubejs-lint-ignore getType: a BlockEntity
 // A bare `// kubejs-lint-ignore` silences every hit on that line.
+//
+// A function declared in an `if`, a loop, a `try` or a bare block is never defined in KubeJS's Rhino, though Node defines it.
+// That is an error, and the scan fails: write `var name = function () {...}` there.
 //
 // Usage:
 //   node tools/kubejs-lint.js                     scan minecraft/kubejs and prototypes/**/kubejs
@@ -22,7 +25,7 @@
 //   --hook   PostToolUse hook mode (JSON on stdin; see .claude/settings.json)
 //   --all    also report hidden overloads KubeJS replaces under the same name
 // A call is matched by name and argument count against the vanilla member.
-// Exit code: 0 always for a scan (warnings only), 2 for a usage or table error.
+// Exit code of a scan: 1 if a function is declared in a block, else 0. 2 for a usage or table error.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -283,6 +286,36 @@ function countArgs(code, open) {
   return null;
 }
 
+// The functions declared in a block that is no function's body, as [{ index, name }]. `code` comes from stripJs.
+function blockFunctions(code) {
+  const found = [];
+  const open = []; // for each open bracket: for "(" the word before it, for "{" whether it is a block
+  let closed = ''; // the word before the pair of parentheses that closed last
+  const re = /[A-Za-z_$][\w$]*|=>|[^\s\w$]|\d+/g;
+  let last = ''; // the token before this one
+  let m;
+  while ((m = re.exec(code))) {
+    const t = m[0];
+    if (t === '(') open.push(last);
+    else if (t === '[') open.push('');
+    else if (t === ')' || t === ']') closed = open.pop() || '';
+    else if (t === '{') open.push(last === ')' ? /^(if|for|while|switch|catch|with)$/.test(closed) : /^(|;|\{|\}|else|try|finally|do|catch)$/.test(last));
+    else if (t === '}') open.pop();
+    // A declaration begins a statement. Without semicolons that is a new line after something that can end one.
+    else if (t === 'function' && open[open.length - 1] === true) {
+      const name = /^function\s*\*?\s*([A-Za-z_$][\w$]*)/.exec(code.slice(m.index, m.index + 200));
+      const begins = /^[;{}]$/.test(last) || (/^([\w$]+|[)\]'"`/])$/.test(last) && !/^(return|typeof|new|void|in|of|delete|throw|case)$/.test(last)
+        && /\n\s*$/.test(code.slice(0, m.index)));
+      if (name && begins) found.push({ index: m.index, name: name[1] });
+    }
+    last = t;
+  }
+  return found;
+}
+
+/** A hit as one line of text. */
+const says = (h) => (h.refused ? `error: ${h.message}` : `warning: .${h.name}() - ${h.message}`);
+
 // opts.all also reports entries KubeJS replaces under the same name.
 function lintSource(src, byName, file = '<text>', opts = {}) {
   const { code, comments } = stripJs(src);
@@ -290,6 +323,10 @@ function lintSource(src, byName, file = '<text>', opts = {}) {
   const lineStarts = [0];
   for (let i = 0; i < code.length; i++) if (code[i] === '\n') lineStarts.push(i + 1);
   const lineOf = (idx) => { let lo = 0, hi = lineStarts.length - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (lineStarts[mid] <= idx) lo = mid; else hi = mid - 1; } return lo + 1; };
+  for (const f of blockFunctions(code)) {
+    const ln = lineOf(f.index);
+    hits.push({ file, line: ln, col: f.index - lineStarts[ln - 1] + 1, name: f.name, refused: true, message: `function ${f.name} is declared in a block, where KubeJS never defines it: write var ${f.name} = function (...) {...}` });
+  }
   const re = /\.\s*([A-Za-z_$][\w$]*)\s*\(/g;
   let m;
   while ((m = re.exec(code))) {
@@ -349,9 +386,9 @@ function runHook() {
   if (!file || !isKubeScript(file) || !fs.existsSync(file)) return 0;
   const hits = lintSource(fs.readFileSync(file, 'utf8'), indexTable(loadTable()), file);
   if (!hits.length) return 0;
-  const text = ['kubejs-lint: possible calls to vanilla methods KubeJS renames or hides (warnings; the receiver type is not known):']
-    .concat(hits.map((h) => `  line ${h.line}: .${h.name}() - ${h.message}`))
-    .concat(['Fix them, or end a false positive\'s line with // kubejs-lint-ignore <name>: <why>.']).join('\n');
+  const text = ['kubejs-lint: possible calls to vanilla methods KubeJS renames or hides (warnings; the receiver type is not known), and errors:']
+    .concat(hits.map((h) => `  line ${h.line}: ${says(h)}`))
+    .concat(['Fix them, or end a false warning\'s line with // kubejs-lint-ignore <name>: <why>.']).join('\n');
   process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: text } }));
   return 0;
 }
@@ -401,8 +438,8 @@ function main(argv) {
       const src = run(['show', `:${f}`]);
       if (src.status === 0) hits.push(...lintSource(src.stdout, byName, f, { all }));
     }
-    for (const h of hits) console.log(`kubejs-lint: ${h.file}:${h.line}: warning: .${h.name}() - ${h.message}`);
-    if (hits.length) console.log(`kubejs-lint: ${hits.length} warning(s) in staged scripts (not blocking; silence a false positive with // kubejs-lint-ignore <name>: <why>).`);
+    for (const h of hits) console.log(`kubejs-lint: ${h.file}:${h.line}: ${says(h)}`);
+    if (hits.length) console.log(`kubejs-lint: ${hits.length} finding(s) in staged scripts (not blocking here, but verify.js fails on an error; silence a false warning with // kubejs-lint-ignore <name>: <why>).`);
     return 0;
   }
   const files = [];
@@ -410,11 +447,12 @@ function main(argv) {
   else defaultTargets().forEach((t) => collect(t, files, false));
   const hits = [];
   for (const f of files) hits.push(...lintSource(fs.readFileSync(f, 'utf8'), byName, path.relative(ROOT, f).replace(/\\/g, '/'), { all }));
-  if (json) { console.log(JSON.stringify({ files: files.length, stale: !!stale, hits }, null, 1)); return 0; }
+  const refused = hits.filter((h) => h.refused).length;
+  if (json) { console.log(JSON.stringify({ files: files.length, stale: !!stale, hits }, null, 1)); return refused ? 1 : 0; }
   if (stale) console.log(`kubejs-lint: the table is from ${table.jar} but ${path.basename(installed)} is installed: run node tools/kubejs-lint.js --build-table`);
-  for (const h of hits) console.log(`${h.file}:${h.line}:${h.col}: warning: .${h.name}() - ${h.message} (silence a false positive with // kubejs-lint-ignore ${h.name}: <why>)`);
-  if (hits.length || !quiet) console.log(`kubejs-lint: ${hits.length} warning(s) in ${files.length} script(s).`);
-  return 0;
+  for (const h of hits) console.log(`${h.file}:${h.line}:${h.col}: ${says(h)}${h.refused ? '' : ` (silence a false positive with // kubejs-lint-ignore ${h.name}: <why>)`}`);
+  if (hits.length || !quiet) console.log(`kubejs-lint: ${refused} error(s) and ${hits.length - refused} warning(s) in ${files.length} script(s).`);
+  return refused ? 1 : 0;
 }
 
 if (require.main === module) {
