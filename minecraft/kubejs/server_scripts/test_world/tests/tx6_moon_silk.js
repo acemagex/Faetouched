@@ -2,9 +2,10 @@
 // instinct/moon_moth.tree.json, handandhearth/process/raising_moon_silkworms.json). Every good end has a bad one beside it.
 //   files      the station, the process, the recipes and the cloth's tag are there
 //   lined      a click with the leaf lines a bamboo frame and is its first leaf; one with other leaves does nothing
-//   worms      egg, worm, cocoon; a worm with no leaves waits, and one lifted by hand is refused; a cocoon has its egg's grade
+//   worms      egg, worm, cocoon; a worm with no leaves waits, and one lifted by hand is refused; it eats three leaves
+//   care       never hungry spins fine, 2 minutes without leaves plain, 10 poor; hunger with nobody there takes no grade
 //   steam      with steam under it the frame lets its cocoon fall; without it stays, and a hopper gets none
-//   lays       under each moon the grade of the table, as many eggs as there is room for, and none on a bamboo frame
+//   lays       as many eggs as there is room for, none of them graded, and none on a bamboo frame
 //   comes      in its woods up to the most there may be, elsewhere none
 //   moth       by itself it finds the flower, eats, finds the frame and lays there (in the End, where it is always night)
 //   boiled     a real mixer over a real burner boils a fine cocoon fine
@@ -64,9 +65,11 @@ TEST_WORLD_TESTS['TX6'] = {
       if (leaves) moonItemsOf(level, t.pos(x, y, z)).insertItem(16, Item.of('regions_unexplored:silver_birch_leaves', leaves), false)
       return be
     }
-    function pass(be, ticks) {
-      for (var left = ticks; left > 0; left -= 1000) {
-        be.older(Math.min(left, 1000))
+    // A look at least every 200 ticks is one with somebody there; seldomer, nobody was.
+    function pass(be, ticks, alone) {
+      var step = alone ? 1000 : 100
+      for (var left = ticks; left > 0; left -= step) {
+        be.older(Math.min(left, step))
         be.look()
       }
     }
@@ -106,33 +109,52 @@ TEST_WORLD_TESTS['TX6'] = {
       t.setblock(X + 1, Y + 3, Z + 1, 'minecraft:air')
     })
 
-    check('worms', 'they wait for leaves and spoil at nothing, and a cocoon has its egg\'s grade', function (ok) {
+    function feed(x, leaves) { moonItemsOf(t.level, t.pos(x, Y + 2, Z + 1)).insertItem(16, Item.of('regions_unexplored:silver_birch_leaves', leaves), false) }
+
+    check('worms', 'they wait for leaves and spoil at nothing, and eat three each', function (ok) {
       var be = frame(t.level, X + 4, Y + 2, Z + 1, 0)
-      be.lay(0, thing('moon_moth_egg', 1, 'fine'))
-      be.lay(5, thing('moon_moth_egg', 1, 'poor'))
+      be.lay(0, thing('moon_moth_egg', 1))
+      be.lay(5, thing('moon_moth_egg', 1, 'fine')) // as the moon graded them once: of no account
       pass(be, 5900)
       ok(stage(be, 0) == 'egg', 'too early it is ' + stage(be, 0))
       pass(be, 20000)
-      ok(stage(be, 0) == 'worm' && stage(be, 5) == 'worm', 'without leaves it is ' + stage(be, 0))
+      ok(stage(be, 0) == 'starved_worm' && stage(be, 5) == 'starved_worm', 'without leaves it is ' + stage(be, 0))
       ok(!be.lift(0, null).isPresent(), 'a worm comes off')
-      moonItemsOf(t.level, t.pos(X + 4, Y + 2, Z + 1)).insertItem(16, Item.of('regions_unexplored:silver_birch_leaves', 2), false)
+      feed(X + 4, 5)
       pass(be, 12100)
+      ok((stage(be, 0) == 'poor_cocoon') + (stage(be, 5) == 'poor_cocoon') < 2, 'five leaves were enough for two')
+      feed(X + 4, 1)
+      pass(be, 6000)
       var got = said(be.lift(0, null).orElse(null)) + ', ' + said(be.lift(5, null).orElse(null))
-      ok(got == '1 moon_cocoon fine, 1 moon_cocoon poor', 'two leaves for two worms gave ' + got)
+      ok(got == '1 moon_cocoon poor, 1 moon_cocoon poor', 'six leaves for two starved worms gave ' + got)
       ok(Number(be['in']('leaves')) == 0, 'there is ' + be['in']('leaves') + ' left of the leaves')
     })
 
-    check('lays', 'the grade is the moon\'s, and no more eggs than there is room for', function (ok) {
-      var be = frame(t.level, X + 7, Y + 2, Z + 1, 1), phase = 0
-      var under = { getMoonPhase: function () { return phase }, getBlock: function (pos) { return t.level.getBlock(pos) }, getCapability: function (a, b, c) { return t.level.getCapability(a, b, c) } }
+    check('care', 'how long a worm went hungry sets its grade, and time alone takes none', function (ok) {
+      // [leaves as the egg is laid, ticks hungry, whether nobody is there meanwhile, what it spins]
+      ;[[3, 0, false, 'fine'], [0, 500, false, 'fine'], [0, 2400, false, 'plain'], [0, 12000, false, 'poor'], [0, 24000, true, 'fine']].forEach(function (c) {
+        var be = frame(t.level, X + 4, Y + 2, Z + 3, 0)
+        function leaves(n) { moonItemsOf(t.level, t.pos(X + 4, Y + 2, Z + 3)).insertItem(16, Item.of('regions_unexplored:silver_birch_leaves', n), false) }
+        if (c[0]) leaves(c[0])
+        be.lay(0, thing('moon_moth_egg', 1))
+        pass(be, 6000)
+        pass(be, c[1], c[2])
+        if (!c[0]) leaves(3)
+        pass(be, 12100)
+        var got = said(be.lift(0, null).orElse(null))
+        ok(got == '1 moon_cocoon ' + c[3], c[1] + ' ticks hungry' + (c[2] ? ' with nobody there' : '') + ' gave ' + got)
+        t.setblock(X + 4, Y + 2, Z + 3, 'minecraft:air')
+      })
+    })
+
+    check('lays', 'no more eggs than there is room for, and no grade on them', function (ok) {
+      var be = frame(t.level, X + 7, Y + 2, Z + 1, 1)
+      var under = { getBlock: function (pos) { return t.level.getBlock(pos) }, getCapability: function (a, b, c) { return t.level.getCapability(a, b, c) } }
       under[MOON_SOUND] = function () { } // the row moth has the real one
       var moth = { blockPosition: function () { return t.pos(X + 7, Y + 4, Z + 1) } }
-      for (; phase < 8; phase++) moonMothLays(under, moth, 1)
-      for (var i = 0; i < 8; i++) {
-        var egg = said(be.lift(i, null).orElse(null)), want = '1 moon_moth_egg ' + MoonMoths.moon[i]
-        ok(egg == want, 'under moon ' + i + ' it is ' + egg)
-      }
-      phase = 0
+      moonMothLays(under, moth, 1)
+      var egg = said(be.lift(0, null).orElse(null))
+      ok(egg == '1 moon_moth_egg none', 'it is ' + egg)
       var laid = moonMothLays(under, moth, 14) + moonMothLays(under, moth, 4)
       ok(laid == 16 && lying(be) == 16, 'of 18 eggs ' + laid + ' were laid and ' + lying(be) + ' lie there')
       t.setblock(X + 7, Y + 2, Z + 1, 'faetouched:bamboo_frame')
@@ -143,7 +165,7 @@ TEST_WORLD_TESTS['TX6'] = {
     var steamed = frame(t.level, X + 10, Y + 2, Z + 1, 4), dry = frame(t.level, X + 13, Y + 2, Z + 1, 4)
     t.setblock(X + 13, Y + 1, Z + 1, 'minecraft:hopper')
     ;[steamed, dry].forEach(function (be) {
-      be.lay(3, thing('moon_moth_egg', 1, 'fine'))
+      be.lay(3, thing('moon_moth_egg', 1))
       pass(be, 18200)
       t.setblock(X + 10, Y + 1, Z + 1, be === steamed ? 'faetouched:steam_cloud' : 'minecraft:air')
       be.older(1)
@@ -156,8 +178,8 @@ TEST_WORLD_TESTS['TX6'] = {
     when('steam', 160, function () { return fallen(X + 10, Y + 2, Z + 1) != '' }, function () {
       t.after(20, function () {
         check('steam', 'the steamed cocoon fell, the other lies where it was', function (ok) {
-          ok(loose == 'loose' && fallen(X + 10, Y + 2, Z + 1) == '1 moon_cocoon fine' && stage(steamed, 3) == 'free', 'steamed it was ' + loose + ', and under it lies ' + fallen(X + 10, Y + 2, Z + 1))
-          ok(stage(dry, 3) == 'cocoon' && t.contents(X + 13, Y + 1, Z + 1).length == 0, 'without steam it is ' + stage(dry, 3) + ', and the hopper holds ' + JSON.stringify(t.contents(X + 13, Y + 1, Z + 1)))
+          ok(loose == 'fine_loose' && fallen(X + 10, Y + 2, Z + 1) == '1 moon_cocoon fine' && stage(steamed, 3) == 'free', 'steamed it was ' + loose + ', and under it lies ' + fallen(X + 10, Y + 2, Z + 1))
+          ok(stage(dry, 3) == 'fine_cocoon' && t.contents(X + 13, Y + 1, Z + 1).length == 0, 'without steam it is ' + stage(dry, 3) + ', and the hopper holds ' + JSON.stringify(t.contents(X + 13, Y + 1, Z + 1)))
         })
         end()
       })
