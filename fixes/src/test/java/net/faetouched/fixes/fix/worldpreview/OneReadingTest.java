@@ -65,7 +65,7 @@ class OneReadingTest {
 
     @Test
     void beforeAnythingWasReadThereIsNothing() {
-        final OneReading.Read<Object> none = new OneReading.Read<>(null, null, null);
+        final OneReading.Read<Object> none = new OneReading.Read<>((Object) null, null, null);
         assertNull(none.of(null));
         assertNull(none.filesOf(null));
         none.forget();
