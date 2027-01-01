@@ -356,8 +356,17 @@ public final class Fixes {
     public static final String CHUNKSFADEIN_CONFIG = "chunksfadein_dh.mixins.json";
     public static final Set<String> CHUNKSFADEIN_FAR_LAND = Set.of("iris.DHTerrainTransformerMixin");
 
+    /** Applied in the mod's setup ({@code fix.patchouli.GuideBook}). Both sides: the server knows the books too. */
+    public static final Fix PATCHOULI_GUIDE_BOOK = new Fix(
+            "patchouli_guide_book",
+            Fix.Side.BOTH,
+            Map.of("patchouli", List.of("1.21.1-93-NEOFORGE")),
+            List.of(),
+            "The pack's guide book is given to Patchouli as a mod's own, whose pages may come from scripts; a book in the "
+                    + "pack's folder reads only files that lie there");
+
     /** The fixes that work without mixin classes of their own (each says how it is applied). */
-    public static final List<Fix> WITHOUT_MIXINS = List.of(MIXIN_SIGNATURE_REPAIR, CHUNKSFADEIN_FAR_LAND_SHADERS);
+    public static final List<Fix> WITHOUT_MIXINS = List.of(MIXIN_SIGNATURE_REPAIR, CHUNKSFADEIN_FAR_LAND_SHADERS, PATCHOULI_GUIDE_BOOK);
 
     /** A trial from 2026-12-23, and from 2026-12-24 at work from every start (the author's decision). */
     public static final Fix FLYWHEEL_HELPERS = new Fix(
@@ -674,7 +683,7 @@ public final class Fixes {
             RHINO_CLOSED_WORLDS, FABRIC_LOCAL_RECEIVERS, FABRIC_LOCAL_RECEIVERS_CLIENT, FABRIC_EARLY_PACKETS, CONNECTIVITY_CLOSED_WORLDS, WATUT_CLOSED_WORLDS, ALEXSCAVES_CLOSED_WORLDS,
             CLOSED_SERVER_TEMPLATES,
             WORLD_PREVIEW_QUIET_SERVER, WORLD_PREVIEW_OWN_LAND, WORLD_PREVIEW_RUNNING_WORLD, WORLD_PREVIEW_PORTALS_SERVER, WORLD_PREVIEW_ONE_READING,
-            WORLD_PREVIEW_PUT_AWAY, WORLD_PREVIEW_COOKED_TAGS, COPYCATS_IDLE_REFRESH,
+            WORLD_PREVIEW_PUT_AWAY, WORLD_PREVIEW_COOKED_TAGS, COPYCATS_IDLE_REFRESH, PATCHOULI_GUIDE_BOOK,
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, NEOFORGE_QUIET_TAB_EVENT, FLYWHEEL_HELPERS,
             IRIS_NEAR_DISTANCE, AMENDMENTS_SMALL_SWIMMERS, NEOFORGE_EDGE_REACTIONS,
             WALLJUMP_SMALL_PLAYERS, ICARUS_SMALL_PLAYERS, AILERON_SMALL_PLAYERS, AILERON_SMALL_SMOKE, HANGGLIDER_SMALL_PLAYERS, HANGGLIDER_SMALL_PICTURE,
