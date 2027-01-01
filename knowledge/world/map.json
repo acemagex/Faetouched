@@ -160,7 +160,7 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router for Faetouched Fixes (1.40.0): 47 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
+      "summary": "Router for Faetouched Fixes (1.40.1): 48 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-31",
@@ -328,7 +328,7 @@
       "summary": "Worldgen performance, Unium Dynamic Trees previews, Structurify's height cache, Better Caves' floor, dormant C2ME OpenCL translators, and 2 parked worldgen fixes.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/c2me/**",
@@ -336,7 +336,8 @@
         "fixes/src/main/java/net/faetouched/fixes/fix/minecraft/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/structurify/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/unium/**",
-        "fixes/src/main/java/net/faetouched/fixes/mixin/bettercaves/**"
+        "fixes/src/main/java/net/faetouched/fixes/mixin/bettercaves/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/worldpreview/**"
       ],
       "depends_on": [
         "fixes/docs/architecture.md"
@@ -987,10 +988,10 @@
     "knowledge/gameplay/lobby-wheel.md": {
       "id": "knowledge/gameplay/lobby-wheel.md",
       "title": "The Lobby World: Choosing a World by the Door",
-      "summary": "How a player picks a world or server in the castle: two floating orbs beside the door, each opening into a wheel of thumbnails that is grabbed, flicked and clicked.",
+      "summary": "How a player picks a world or server in the castle: two orbs beside the door, each opening into a wheel of thumbnails that is turned by hand.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [],
       "depends_on": [
@@ -2513,7 +2514,7 @@
       "summary": "Path-scoped knowledge authoring, date/clock, rendered-index, link-safety, and author-verification traps.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [
         "knowledge/**",

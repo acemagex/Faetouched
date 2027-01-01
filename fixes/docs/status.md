@@ -48,6 +48,7 @@ As `Fixes.java` declares them. A fix arms only when every mod it targets is load
 | `world_preview_own_land` | both | Active | `world_preview 1.3.1`, `lithostitched 1.8.1` | [page](world-preview.md) |
 | `world_preview_running_world` | both | Active | `world_preview 1.3.1`, `wover 21.0.37`, `betterend 21.0.44` | [page](world-preview.md) |
 | `world_preview_one_reading` | both | Active | `world_preview 1.3.1` | [page](world-preview.md) |
+| `world_preview_put_away` | both | Active | `world_preview 1.3.1`, `c2me 0.4.0-alpha.0.124` | [page](worldgen-and-c2me.md) |
 | `neoforge_cancelled_hits` | both | Active | `neoforge 21.1.265 / 21.1.268` | [page](cancelled-hits.md) |
 | `neoforge_edge_reactions` | both | Active | `neoforge 21.1.265`-`268` | [page](liquid-reactions.md) |
 | `flywheel_helpers` | client | Active | `flywheel 1.0.6` | [page](flywheel-helpers.md) |

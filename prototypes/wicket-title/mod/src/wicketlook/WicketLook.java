@@ -32,9 +32,19 @@ public final class WicketLook {
             e.getServer().getPlayerList().setUsingWhiteList(false);
             put("stands.txt", String.valueOf(System.currentTimeMillis() - ManagementFactory.getRuntimeMXBean().getStartTime()));
         });
+        // on a thread of its own: a castle that rests has no ticks, and hears no console
+        NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> Thread.ofPlatform().daemon().name("the trial's end").start(() -> {
+            try {
+                while (!Files.exists(shared("stop.txt"))) Thread.sleep(500);
+                LOG.info("CASTLE OVER");
+                Thread.sleep(3000);
+                e.getServer().halt(false);
+            } catch (InterruptedException x) {
+                LOG.info("the trial's end is not awaited any more");
+            }
+        }));
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
             int t = e.getServer().getTickCount();
-            if (t % 20 == 0 && Files.exists(shared("stop.txt"))) LOG.info("CASTLE OVER");
             Runtime r = Runtime.getRuntime();
             if (t % 100 == 0) LOG.info("tick {} players {} heap used {} MB of {}", t, e.getServer().getPlayerCount(), (r.totalMemory() - r.freeMemory()) >> 20, r.maxMemory() >> 20);
         });

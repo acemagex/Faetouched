@@ -24,6 +24,8 @@ const RUNS = {
   'as-it-was': { order: '123', world: 2, off: ['world_preview_own_land', 'world_preview_quiet_server', 'world_preview_running_world', 'world_preview_one_reading'], fails: 'land' },
 };
 const MUST = ['second', 'first', 'untouched'];
+/** So many fixes are for World Preview. The fifth, world_preview_put_away, stays on in every run: without it no map can be closed beside C2ME. */
+const FIXES = 5;
 const SEEDS = ['20261231', '-7340915526687421', '4711'];
 
 const argv = process.argv.slice(2);
@@ -96,7 +98,7 @@ function facts(name) {
   const say = (group, what, holds, figures) => out.push([group, what, holds, figures === undefined ? '' : String(figures)]);
   say('run', 'the world has the seed it was given', r.seed === SEEDS[RUNS[name].world - 1], r.seed);
   const off = RUNS[name].off || [], asleep = r.fixes.filter((f) => f.endsWith(' off')).map((f) => f.split(' ')[0]);
-  say('run', 'every fix for World Preview is at work, but those left out', r.fixes.length === 4 && asleep.sort().join() === [...off].sort().join(), r.fixes.join(', '));
+  say('run', 'every fix for World Preview is at work, but those left out', r.fixes.length === FIXES && asleep.sort().join() === [...off].sort().join(), r.fixes.join(', '));
   const broken = r.maps.filter((m) => m.error);
   say('run', 'every map was drawn', !broken.length, broken.length ? broken.map((m) => `${m.when} ${m.seed} ${m.dimension}: ${m.error.split('\n').slice(0, 2).join(' ')}`).join('; ') : `${r.maps.length} maps`);
   const maps = r.maps.filter((m) => m.places && m.dimension === 'overworld');

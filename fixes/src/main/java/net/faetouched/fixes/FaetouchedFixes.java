@@ -14,6 +14,7 @@ import net.faetouched.fixes.fix.unium.ParityProbe;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.InterModComms;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.InterModEnqueueEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -50,9 +51,11 @@ public final class FaetouchedFixes {
         if (armed(Fixes.FLYWHEEL_HELPERS.id())) {
             HelperCommand.setup();
         }
-        // Whoever shows World Preview's map in a place of its own may only show a right one, and asks for this word.
+        // Whoever shows World Preview's map in a place of its own may only show a right one, and asks for this word. Beside C2ME
+        // a map must also be one that can be closed.
         if (armed(Fixes.WORLD_PREVIEW_QUIET_SERVER.id()) && armed(Fixes.WORLD_PREVIEW_OWN_LAND.id())
-                && armed(Fixes.WORLD_PREVIEW_RUNNING_WORLD.id())) {
+                && armed(Fixes.WORLD_PREVIEW_RUNNING_WORLD.id())
+                && (armed(Fixes.WORLD_PREVIEW_PUT_AWAY.id()) || !ModList.get().isLoaded("c2me"))) {
             mods.addListener(InterModEnqueueEvent.class, event -> InterModComms.sendTo("wicket", "true_map", () -> "world_preview"));
         }
     }

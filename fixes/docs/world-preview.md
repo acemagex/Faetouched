@@ -20,6 +20,8 @@ relates_to:
 
 World Preview draws a map of a seed before the world is made. For that it builds a server that never runs, the stand-in: `DummyMinecraftServer`, with a level of its own. It does so anew for each seed, dimension and change of a setting, with all of the game's data read again each time, so no two maps share anything of their registries.
 
+A fifth fix, `world_preview_put_away`, lets a map be closed beside C2ME. It stands with [what else is mended about C2ME](worldgen-and-c2me.md).
+
 ## `world_preview_quiet_server` (both sides)
 
 - **Targets:** `world_preview 1.3.1`, `terrablender 4.1.0.8`, `structurify 2.0.43`.
@@ -55,7 +57,7 @@ World Preview draws a map of a seed before the world is made. For that it builds
 
 ## The Word That the Map Is Right
 
-With the first three fixes armed, Faetouched Fixes sends the mod `wicket` a message of NeoForge's (`InterModComms`, method `true_map`, the word `world_preview`). A mod that shows this map in a place of its own waits for that word, so an update of any of these mods takes the map away instead of showing a wrong one.
+With the first three fixes armed, and beside C2ME `world_preview_put_away` as well, Faetouched Fixes sends the mod `wicket` a message of NeoForge's (`InterModComms`, method `true_map`, the word `world_preview`). A mod that shows this map in a place of its own waits for that word, so an update of any of these mods takes the map away instead of showing a wrong one.
 
 ## What Stays
 

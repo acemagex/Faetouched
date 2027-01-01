@@ -1,15 +1,23 @@
 package dev.acemagex.wicket.client.doorway;
 
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
+import dev.acemagex.wicket.doorway.Bubble;
+import dev.acemagex.wicket.doorway.Feel;
+import dev.acemagex.wicket.doorway.Gilt;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.DoubleToIntFunction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -34,8 +42,15 @@ final class Ink {
      * seen once the pack's picture is done, while pictures and words are.
      */
     private static final ResourceLocation PLAIN = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
-    /** A ball's rings from top to bottom, and its pieces round. */
-    private static final int RINGS = 14, ROUND = 28;
+    /** What fades away into nothing: a shader of our own that throws no faint point away. It hides nothing that is drawn after it. Null if the game couldn't load it. */
+    static ShaderInstance soft;
+    private static final RenderType SOFT = RenderType.create("wicket_soft", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 1536, false, false,
+            RenderType.CompositeState.builder().setShaderState(new RenderStateShard.ShaderStateShard(() -> soft)).setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                    .setCullState(RenderStateShard.NO_CULL).setWriteMaskState(RenderStateShard.COLOR_WRITE).createCompositeState(false));
+    /** A ball's rings from its middle to its end, and its pieces round. */
+    private static final int RINGS = 16, ROUND = 40;
+    /** A band's pieces round, a whole number of them from each corner to the next. */
+    private static final int PIECES = 64;
 
     final Font font = Minecraft.getInstance().font;
     private final MultiBufferSource.BufferSource out = Minecraft.getInstance().renderBuffers().bufferSource();
@@ -75,21 +90,27 @@ final class Ink {
         pose.popPose();
     }
 
-    /** See-through in its middle and denser towards its rim, like a bubble of glass, with a shine where the light comes from. */
-    void ball(final Vec3 middle, final double radius, final int core, final int rim, final int shine) {
-        if (radius < 1e-3) return;
-        final VertexConsumer c = out.getBuffer(RenderType.text(PLAIN));
+    /**
+     * A bubble of glass: see-through in its middle, denser towards its rim and gone at the end of that, with a shine where the light
+     * comes from. A ball looks the same from everywhere, so it is drawn as a disc that faces the eye.
+     */
+    void ball(final Vec3 middle, final double size, final int core, final int rim, final int shine) {
+        final double ball = size * Feel.AROUND, far = eye.distanceTo(middle);
+        if (soft == null || ball < 1e-3 || far < ball * 1.01) return;
+        final Vec3 to = eye.subtract(middle).scale(1 / far), across = new Vec3(to.z, 0, -to.x);
+        final Vec3 right = across.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : across.normalize(), up = to.cross(right);
+        // the ball's own edge, as the eye sees it, lies a little nearer than its middle
+        final double wide = ball * far / Math.sqrt(far * far - ball * ball);
+        final VertexConsumer c = out.getBuffer(SOFT);
         for (int i = 0; i < RINGS; i++) {
             for (int j = 0; j < ROUND; j++) {
-                final Vec3 tl = onBall(i, j + 1), bl = onBall(i + 1, j + 1), br = onBall(i + 1, j), tr = onBall(i, j);
-                // the half that faces away would only be seen through the other
-                final Vec3 to = eye.subtract(middle.add(tl.add(br).scale(radius / 2)));
-                if (tl.add(br).dot(to) <= 0) continue;
-                for (final Vec3 n : new Vec3[] {tl, bl, br, tr}) {
-                    final Vec3 p = middle.add(n.scale(radius)).subtract(eye);
-                    final double facing = Math.clamp(-n.dot(p.normalize()), 0, 1), light = Math.max(0, n.dot(LIGHT));
-                    final int colour = between(Math.pow(light, 24), between((1 - facing) * (1 - facing), core, rim), shine);
-                    c.addVertex(pose.last(), (float) p.x, (float) p.y, (float) p.z).setColor(colour).setUv(0.5F, 0.5F).setLight(LightTexture.FULL_BRIGHT);
+                for (final int[] at : new int[][] {{i, j}, {i + 1, j}, {i + 1, j + 1}, {i, j + 1}}) {
+                    final double k = (double) at[0] / RINGS, about = 2 * Math.PI * at[1] / ROUND;
+                    final Vec3 aside = right.scale(k * Math.cos(about)).add(up.scale(k * Math.sin(about)));
+                    final double light = Math.max(0, aside.add(to.scale(Math.sqrt(1 - k * k))).dot(LIGHT));
+                    final int colour = faint(between(Math.pow(light, 24), between(Bubble.rim(k), core, rim), shine), Bubble.there(k));
+                    final Vec3 p = middle.add(aside.scale(wide)).subtract(eye);
+                    c.addVertex(pose.last(), (float) p.x, (float) p.y, (float) p.z).setColor(colour);
                 }
             }
         }
@@ -97,9 +118,24 @@ final class Ink {
 
     private static final Vec3 LIGHT = new Vec3(-0.35, 0.65, 0.65).normalize();
 
-    private static Vec3 onBall(final int ring, final int round) {
-        final double down = Math.PI * ring / RINGS, about = 2 * Math.PI * round / ROUND;
-        return new Vec3(Math.sin(down) * Math.cos(about), Math.cos(down), Math.sin(down) * Math.sin(about));
+    /**
+     * A band about the middle, from a square with half this side to a larger one. The colours at its inner and at its outer edge are
+     * asked for all the way round, from 0 to 1: from the middle of the lower edge to the right, up and on.
+     */
+    void band(final double from, final double to, final double near, final DoubleToIntFunction inner, final DoubleToIntFunction outer) {
+        if (soft == null) return;
+        final VertexConsumer c = out.getBuffer(SOFT);
+        for (int i = 0; i < PIECES; i++) {
+            final double a = (double) i / PIECES, b = (double) (i + 1) / PIECES;
+            round(c, a, from, near, inner.applyAsInt(a));
+            round(c, a, to, near, outer.applyAsInt(a));
+            round(c, b, to, near, outer.applyAsInt(b));
+            round(c, b, from, near, inner.applyAsInt(b));
+        }
+    }
+
+    private void round(final VertexConsumer c, final double round, final double half, final double near, final int colour) {
+        corner(c, half * Gilt.x(round), -half * Gilt.up(round), near, colour);
     }
 
     void plate(final double x, final double y, final double u, final double v, final double near, final int colour) {

@@ -28,6 +28,11 @@ abstract sealed class Hung {
     /** Why it can't be opened at all, or null. */
     abstract Component barred();
 
+    /** When it was played last, in the game's milliseconds, or -1 where nobody can say. */
+    long played() {
+        return -1;
+    }
+
     boolean is(final Beyond.Choice c) {
         return choice().equals(c);
     }
@@ -52,6 +57,12 @@ abstract sealed class Hung {
         List<Component> words() {
             final long last = of.getLastPlayed();
             return List.of(grey(Component.literal(of.getLevelId() + (last == -1 ? "" : " (" + DATE.format(Instant.ofEpochMilli(last)) + ")"))), grey(of.getInfo()));
+        }
+
+        /** Of a damaged one the game only knows when its file was written. */
+        @Override
+        long played() {
+            return of instanceof LevelSummary.CorruptedLevelSummary ? -1 : of.getLastPlayed();
         }
 
         @Override
