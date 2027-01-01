@@ -16,6 +16,9 @@
 //   node run.js door page   without a castle: the page for a new world is left after World Preview has drawn its map, beside C2ME;
 //                        first with the Fixes' world_preview_put_away off, where that must fail (--fixes <jar> for Fixes that have it)
 //
+//   node run.js pack door start --press-accept   Wicket's own castle and nothing lent: the yes, its process, the hall, one world through the door
+//                        and back; then a second start, where the game is killed while the castle sleeps behind that world
+//
 //   --press-accept       the test game presses "I accept the terms" on Wicket's page, so that Wicket starts its own castle and a
 //                        game can be killed beside it. Only by somebody to whom the author said yes; README.md, "The terms"
 //   --work <folder>      results and the game folders (default ~/faetouched-wicket-title)
@@ -46,7 +49,8 @@ if (!['build', 'server', 'check'].includes(argv[0]) && hidden.again(argv)) retur
 const at = argv.indexOf('--work');
 const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-title') : argv[at + 1] || env.fail('--work wants a folder'));
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
-const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), FLIGHT = argv.includes('flight'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK || DOOR ? 20 : 10;
+const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), START = DOOR && argv.includes('start'), FLIGHT = argv.includes('flight'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK || DOOR ? 20 : 10;
+if (START && !(ACCEPT && PACK)) env.fail('"start" is played with "pack" and --press-accept only');
 if (ACCEPT) {
   // a game that somebody plays is never answered for: not in the launcher's folder, not under any instance
   const real = (p) => { let q = p; while (!fs.existsSync(q)) q = path.dirname(q); return path.join(fs.realpathSync.native(q), path.relative(q, p)).toLowerCase() + path.sep; };
@@ -516,7 +520,7 @@ function judge({ part, out }) {
   const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : FLIGHT ? '-flight' : '')), played = [];
   fs.rmSync(all, { recursive: true, force: true });
   // the first start finds nothing in the computer's memory yet, so the two whose times are compared come after it
-  const parts = PAGE ? ['page-unmended', 'page'] : FLIGHT ? (PACK ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? (PACK && ACCEPT ? ['door', 'door-own'] : ['door']) : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
+  const parts = START ? ['start-own', 'asleep-own'] : PAGE ? ['page-unmended', 'page'] : FLIGHT ? (PACK ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? (PACK && ACCEPT ? ['door', 'door-own'] : ['door']) : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
   for (const part of parts) {
     played.push(await play(test, part, all));
     if (played.at(-1).why) break; // stopped from outside: the next would fare no better

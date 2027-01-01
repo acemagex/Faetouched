@@ -100,6 +100,8 @@ final class Scene {
         switch (PART) {
             case "off" -> { switchedOff(); quit(); }
             case "door", "door-own" -> { new DoorPart(this, PART.equals("door-own")).play(); quit(); }
+            case "start-own" -> { new DoorPart(this, false).start(); quit(); }
+            case "asleep-own" -> { new DoorPart(this, false).asleep(); killedGame(); }
             case "flight", "flight-shaders" -> { new FlightPart(this, PART.equals("flight") && !PACK).play(); quit(); }
             case "page", "page-unmended" -> { new DoorPart(this, false).page(PART.equals("page")); quit(); }
             case "own" -> { early(); stay(); aWorldFromTheList(); quit(); }
@@ -576,7 +578,7 @@ final class Scene {
         m.setAccessible(true);
         return (Collection<T>) m.invoke(server);
     }
-    private static boolean config(String name) {
+    static boolean config(String name) {
         try { return (Boolean) ((ModConfigSpec.ConfigValue<?>) get(Class.forName("dev.acemagex.wicket.client.WicketConfig"), null, name)).get(); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
     /** What becomes of the castle while the player is in a world: AUTOMATIC, ALWAYS or NEVER. */
