@@ -29,10 +29,7 @@ import net.neoforged.neoforge.network.connection.ConnectionType;
 final class HallPart {
     private static final Minecraft MC = Minecraft.getInstance();
     /** By turns, and the same both ways round: a later world of a start is slower than the first. */
-    private static final How[] TURNS = {How.ALL, How.NONE, How.NO_SEARCH, How.NO_SEARCH, How.NONE, How.ALL};
-
-    /** What is built while the door loads. */
-    private enum How { ALL, NO_SEARCH, NONE }
+    private static final boolean[] AHEAD = {true, false, false, true};
 
     /** The hall is looked at for so long from the moment in which a player is in the world behind the door. */
     private static final long HALL = 5_000_000_000L;
@@ -81,7 +78,14 @@ final class HallPart {
     private final DoorPart d;
     private final Beyond door;
     private final List<Double> pictures = new ArrayList<>();
-    private final List<String> building = new ArrayList<>();
+    private final List<Held> building = new ArrayList<>();
+
+    /** A picture, and how much of it was Wicket's building, in ms. */
+    private record Held(double all, double built) {
+        boolean pushedOver(double ms) { return all > ms && all - built <= ms; }
+        @Override
+        public String toString() { return round(all) + " of which " + round(built); }
+    }
     private long worked;
     private boolean counts;
     private long last, builtAt, joinedAt;
@@ -96,45 +100,44 @@ final class HallPart {
     void play() {
         s.first();
         s.act("listen", () -> NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> picture()));
-        d.copies = List.of("hall1", "hall2", "hall3", "hall4", "hall5", "hall6", "hall7");
+        d.copies = List.of("hall1", "hall2", "hall3", "hall4", "hall5");
         d.source();
         s.lend();
         s.in("before the door");
         s.ticks(100);
         s.act("the hall alone", this::begin);
         s.ticks(60);
-        s.act("the hall alone", () -> end("nothing loads", How.NONE));
-        for (int i = 0; i < TURNS.length; i++) {
+        s.act("the hall alone", () -> end("nothing loads", false));
+        for (int i = 0; i < AHEAD.length; i++) {
             s.section++;
-            world("hall" + (i + 1), TURNS[i]);
+            world("hall" + (i + 1), AHEAD[i]);
         }
         s.section++;
-        givenUp("hall7");
+        givenUp("hall5");
         s.act("without the castle", () -> { Scene.config("CASTLE", false); s.castle.end(); MC.level.disconnect(); MC.disconnect(); Scene.title(); });
         s.until("the title", 60, () -> MC.level == null && Scene.is("TitleScreen"));
         s.ticks(20);
-        d.written("hall7");
+        d.written("hall5");
         // EMI and others of the pack keep the last world after an ordinary opening too
         if (!DoorPart.there("dev.emi.emi.runtime.EmiReloadManager")) s.act("what the game still holds", () -> Scene.fact("with nothing open any more, the game has let go of every world, of the one given up too", Digest.lands == 0, Digest.lands + " lands; " + Digest.dumpedIfAny()));
     }
 
     // ---------------------------------------------------------------- the parts
 
-    private void world(String save, How how) {
-        boolean ahead = how != How.NONE;
-        s.act("the castle may sleep", () -> { Scene.keep("ALWAYS"); DoorPart.set("Groups", "ahead", ahead); DoorPart.set("Groups", "searchToo", how == How.ALL); taken = Map.of(); });
+    private void world(String save, boolean ahead) {
+        s.act("the castle may sleep", () -> { Scene.keep("ALWAYS"); DoorPart.set("Groups", "ahead", ahead); taken = Map.of(); });
         d.choose(save);
         s.until(save + ": its player is there", 120, () -> Set.of("JOINED", "READY").contains(stage()));
         s.act("the hall from here on", () -> { begin(); joinedAt = System.nanoTime(); builtAt = 0; });
         d.ready(save);
         s.until(save + ": nothing is built any more", 30, () -> groups() == null && System.nanoTime() - joinedAt > HALL);
         s.act("the hall", () -> {
-            end(save, how);
+            end(save, ahead);
             if (!ahead || !remembered) return;
             Scene.fact(save + ": the groups were built before the step", builtAt != 0, (builtAt - joinedAt) / 1_000_000 + " ms after the player was there");
             Scene.own(() -> taken = all());
-            // it was left for the step
-            if (how == How.NO_SEARCH) taken.keySet().removeIf(t -> t.getType() == CreativeModeTab.Type.SEARCH);
+            // it is left for the step
+            taken.keySet().removeIf(t -> t.getType() == CreativeModeTab.Type.SEARCH);
         });
         d.cross(save, false);
         s.ticks(200);
@@ -150,7 +153,7 @@ final class HallPart {
 
     /** In the middle of the building. */
     private void givenUp(String save) {
-        s.act("with the building", () -> { DoorPart.set("Groups", "ahead", true); DoorPart.set("Groups", "searchToo", true); });
+        s.act("with the building", () -> DoorPart.set("Groups", "ahead", true));
         d.choose(save);
         s.until(save + ": its player is there", 120, () -> Set.of("JOINED", "READY").contains(stage()));
         s.act("give it up", () -> { 
@@ -167,13 +170,13 @@ final class HallPart {
 
     private void picture() {
         // without what the trial did itself meanwhile
-        long now = System.nanoTime() - Scene.mine;
+        long now = System.nanoTime() - Scene.ownTime;
         Object g = groups();
         long all = g == null ? 0 : (Long) DoorPart.field("Groups", g, "worked");
         // at the last of them it is gone already, and what that took stands in Wicket's own line
         double built = g == null ? 0 : (all - worked) / 1e6;
         worked = all;
-        if (counts && last != 0) { pictures.add((now - last) / 1e6); if (built > 0) building.add(round((now - last) / 1e6) + " of which " + round(built)); }
+        if (counts && last != 0) { pictures.add((now - last) / 1e6); if (built > 0) building.add(new Held((now - last) / 1e6, built)); }
         last = now;
         if (counts && builtAt == 0 && DoorPart.back() != null && groups() == null) builtAt = System.nanoTime();
     }
@@ -186,16 +189,17 @@ final class HallPart {
         counts = true;
     }
 
-    private void end(String save, How how) {
+    private void end(String save, boolean ahead) {
         counts = false;
         double[] sum = {0};
         // the same time of each, however long the rest took
         List<Double> p = pictures.stream().filter(x -> (sum[0] += x) < HALL / 1e6).sorted().toList();
         if (p.isEmpty()) { Scene.fact(save + ": the hall was drawn", false, ""); return; }
-        Scene.line("hall", "save", save, "how", how.toString(), "pictures", p.size(), "usual", round(p.get(p.size() / 2)), "slow20", round(p.get(p.size() * 19 / 20)), "longest", round(p.getLast()),
+        Scene.line("hall", "save", save, "ahead", ahead, "pictures", p.size(), "usual", round(p.get(p.size() / 2)), "slow20", round(p.get(p.size() * 19 / 20)), "longest", round(p.getLast()),
                 "over33", p.stream().filter(x -> x > 33).count(), "over50", p.stream().filter(x -> x > 50).count(), "seconds", round(p.stream().mapToDouble(x -> x).sum() / 1000),
                 "slowest", p.reversed().stream().limit(8).map(HallPart::round).toList(),
-                "built", building.size(), "slowestBuilt", building.stream().sorted(Comparator.comparingDouble((String x) -> Double.parseDouble(x.split(" ")[0])).reversed()).limit(12).toList());
+                "built", building.size(), "pushedOver33", building.stream().filter(x -> x.pushedOver(33)).count(), "pushedOver50", building.stream().filter(x -> x.pushedOver(50)).count(),
+                "slowestBuilt", building.stream().sorted(Comparator.comparingDouble(Held::all).reversed()).limit(12).map(Held::toString).toList());
     }
 
     private static double round(double x) { return Math.round(x * 10) / 10.0; }
@@ -255,20 +259,31 @@ final class HallPart {
         Map<String, Double> ms = anew();
         Map<CreativeModeTab, Built> fresh = all();
         Scene.fact(save + ": control: a group built anew holds new things", taken.entrySet().stream().filter(e -> !e.getValue().shown().isEmpty()).noneMatch(e -> e.getValue().isStill(e.getKey())), "");
-        // one that comes out otherwise each time it is built says nothing about us. It is named all the same
+        // a thing that comes out otherwise each time it is built, as one with a number drawn by lot, says nothing about us. But nothing else in its group may differ
         Map<CreativeModeTab, String> unsteady = new LinkedHashMap<>();
         once.forEach((t, b) -> { if (!b.like(fresh.get(t))) unsteady.put(t, name(t) + ": " + first(b, fresh.get(t))); });
         List<String> wrong = taken.entrySet().stream().filter(e -> !unsteady.containsKey(e.getKey()) && !fresh.get(e.getKey()).like(e.getValue())).map(e -> name(e.getKey()) + ": " + first(e.getValue(), fresh.get(e.getKey()))).toList();
-        List<String> lost = unsteady.keySet().stream().filter(t -> !sorted(taken.get(t)).equals(sorted(fresh.get(t)))).map(HallPart::name).toList();
+        unsteady.keySet().retainAll(taken.keySet());
+        List<String> lost = unsteady.keySet().stream().filter(t -> !places(once.get(t), fresh.get(t)).containsAll(places(taken.get(t), fresh.get(t)))).map(HallPart::name).toList();
+        Scene.fact(save + ": a group with things drawn by lot differs in those alone", lost.isEmpty(), lost + "; drawn by lot: " + unsteady.keySet().stream().map(t -> name(t) + " " + places(once.get(t), fresh.get(t)).size()).toList());
         int things = taken.values().stream().mapToInt(b -> b.shown().size()).sum();
         Scene.fact(save + ": every group holds what it holds when it is built in the world", wrong.isEmpty() && things > 500, wrong.size() + " of " + taken.size() + " differ, " + things + " things: " + wrong.stream().limit(12).toList());
-        Scene.line("unsteady", "save", save, "groups", List.copyOf(unsteady.values()), "andNotTheSameThings", lost);
+        Scene.line("unsteady", "save", save, "groups", List.copyOf(unsteady.values()));
         List<String> ever = foreign(fresh);
         Scene.fact(save + ": none of them holds a thing that the world can't send, but for those it never can", notOurs.equals(ever), notOurs.size() + ", and built in the world " + ever.size() + ": " + notOurs.stream().limit(3).toList());
         Scene.line("groups", "save", save, "ms", round(ms.values().stream().mapToDouble(x -> x).sum()), "slowest", ms.entrySet().stream().sorted(Map.Entry.<String, Double>comparingByValue().reversed()).limit(12).map(e -> e.getKey() + " " + round(e.getValue())).toList());
     }
 
-    private static List<String> sorted(Built b) { return sent(b.shown()).stream().sorted().toList(); }
+    /** Every place where two differ. Another number of things is a place of its own. */
+    private static Set<String> places(Built a, Built b) {
+        Set<String> all = new java.util.TreeSet<>();
+        for (boolean search : new boolean[] {false, true}) {
+            List<String> x = sent(search ? a.searched() : a.shown()), y = sent(search ? b.searched() : b.shown());
+            if (x.size() != y.size()) all.add((search ? "search " : "") + x.size() + " and " + y.size() + " things");
+            for (int i = 0; i < Math.min(x.size(), y.size()); i++) if (!x.get(i).equals(y.get(i))) all.add((search ? "search " : "") + i);
+        }
+        return all;
+    }
 
     /** The first place where two differ. */
     private static String first(Built a, Built b) {

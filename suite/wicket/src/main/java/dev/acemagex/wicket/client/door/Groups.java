@@ -24,8 +24,6 @@ final class Groups {
 
     /** The trial turns it off, to see what difference it makes. */
     static volatile boolean ahead = true;
-    /** Whether the group that gathers all others is built too. It can't be cut into pieces. */
-    static volatile boolean searchToo = true;
 
     private final CreativeModeTab.ItemDisplayParameters asked;
     private final Queue<CreativeModeTab> left = new ArrayDeque<>();
@@ -43,9 +41,10 @@ final class Groups {
 
     private Groups(final CreativeModeTab.ItemDisplayParameters asked) {
         this.asked = asked;
-        // the ordinary ones first: once one of them is built anew, ModernFix forgets those that gather them, as the search does
+        // the ordinary ones first: once one of them is built anew, ModernFix forgets the others.
+        // Not the search, which gathers them all: it is one piece of up to a tenth of a second, and the player would see that in the hall
         for (final boolean ordinary : new boolean[] {true, false}) {
-            BuiltInRegistries.CREATIVE_MODE_TAB.stream().filter(t -> (t.getType() == CreativeModeTab.Type.CATEGORY) == ordinary && (searchToo || t.getType() != CreativeModeTab.Type.SEARCH)).forEach(left::add);
+            BuiltInRegistries.CREATIVE_MODE_TAB.stream().filter(t -> (t.getType() == CreativeModeTab.Type.CATEGORY) == ordinary && t.getType() != CreativeModeTab.Type.SEARCH).forEach(left::add);
         }
     }
 

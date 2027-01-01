@@ -642,11 +642,11 @@ final class Scene {
     }
 
     /** Nanoseconds that the trial itself has taken from the game's pictures so far. No player waits for them, so no figure may hold them. */
-    static long mine;
+    static long ownTime;
 
     static void own(Runnable r) {
         long from = System.nanoTime();
-        try { r.run(); } finally { mine += System.nanoTime() - from; }
+        try { r.run(); } finally { ownTime += System.nanoTime() - from; }
     }
 
     static void shot(String name) { own(() -> write(name)); }

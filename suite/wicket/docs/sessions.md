@@ -63,9 +63,9 @@ JEI and EMI have the game build every item group (the pages of the creative menu
 
 **Only with ModernFix.** It remembers what a group was built for. Without it each question builds them anew, and building ahead is of no use. The door never waits for it: who walks through early finds the rest built at the step.
 
-**The hall comes first,** since the player walks about in it meanwhile. Between two groups there is a rest, several times as long as what was built before it (`Rests`).
+**The hall comes first,** since the player walks about in it meanwhile. About 2 ms are built in one picture, and then there is a rest five times as long as that took (`Rests`). The group that gathers all others for the search is left for the step: it is one piece, 45 to 115 ms in this pack, and would be a hitch in the hall.
 
-Each group holds what it holds when it is built in the world itself. The trial's part ["hall"](../../../prototypes/wicket-title/README.md) compares them by what would be sent over the line: two things of one name from the castle and from the world look alike to every other comparison.
+Each group holds what it holds when it is built in the world itself, but for things that come out otherwise each time. Supplementaries Squared's heavy key gets a new number by lot at every building. The trial's part ["hall"](../../../prototypes/wicket-title/README.md) compares them by what would be sent over the line: two things of one name from the castle and from the world look alike to every other comparison.
 
 ## Whose a Task Is
 

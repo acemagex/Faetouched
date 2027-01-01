@@ -109,8 +109,8 @@ final class DoorPart {
         // every picture that kept the player waiting, for run.js to lay beside the crossings
         long[] last = {0, 0};
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> {
-            long now = System.nanoTime(), ms = (now - last[0] - (Scene.mine - last[1])) / 1_000_000;
-            last[1] = Scene.mine;
+            long now = System.nanoTime(), ms = (now - last[0] - (Scene.ownTime - last[1])) / 1_000_000;
+            last[1] = Scene.ownTime;
             if (last[0] != 0 && ms > 100) Scene.line("slow", "ms", ms);
             last[0] = now;
         });
