@@ -126,31 +126,6 @@
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/cast/Casting.java"
     },
     {
-      "name": "a-station-only-within-reach",
-      "says": "a workstation's screen works only while its player can reach it",
-      "file": "cantrip/src/main/java/dev/acemagex/cantrip/station/Stations.java"
-    },
-    {
-      "name": "one-raw-gem-a-cut",
-      "says": "each cut gem taken uses up one raw gem, however it is taken",
-      "file": "cantrip/src/main/java/dev/acemagex/cantrip/station/StationSlots.java"
-    },
-    {
-      "name": "only-known-cuts",
-      "says": "a raw gem is cut only into a spell the player knows",
-      "file": "cantrip/src/main/java/dev/acemagex/cantrip/station/StationSession.java"
-    },
-    {
-      "name": "a-station-keeps-what-lies-in-it",
-      "says": "what lies in a workstation comes through a save and falls out when it is broken",
-      "file": "cantrip/src/main/java/dev/acemagex/cantrip/station/StationEntity.java"
-    },
-    {
-      "name": "a-station-moved-by-command-is-in-one-place",
-      "says": "what lies in a workstation that /clone moves goes with it, and none of it falls out where it stood",
-      "file": "cantrip/src/main/java/dev/acemagex/cantrip/station/StationEntity.java"
-    },
-    {
       "name": "rule-make-staff",
       "says": "cantrip:make_staff gives a plain staff item its frame and its wood, and touches no other stack",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java"

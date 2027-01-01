@@ -14,8 +14,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import org.slf4j.Logger;
 
-/** The root of a screen of Cantrip's on LDLib2: it draws itself with a {@link Pen}, behind its children (the slots), and hands the
- *  mouse to what it drew. */
+/** The root of a screen of Cantrip's on LDLib2: it draws itself with a {@link Pen} and hands the mouse to what it drew. */
 final class Board extends UIElement {
 
     private static final Logger LOG = LogUtils.getLogger();
@@ -51,8 +50,8 @@ final class Board extends UIElement {
             draw.accept(pen, this);
             last = pen;
         } catch (final RuntimeException | LinkageError e) {
-            broken = true;                                                                // the slots go on working; a screen opened anew tries again
-            LOG.error("Cantrip: drawing its screen failed; its slots still work", e);
+            broken = true;                                                                // a screen opened anew tries again
+            LOG.error("Cantrip: drawing its screen failed", e);
         } finally {
             c.graphics.flush();
             c.graphics.pose().popPose();

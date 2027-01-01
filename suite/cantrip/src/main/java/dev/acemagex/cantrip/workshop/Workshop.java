@@ -63,6 +63,7 @@ public final class Workshop {
     private static final DeferredRegister.Items TEST_ITEMS = DeferredRegister.createItems(Cantrip.MOD_ID);
 
     public static void register(final IEventBus modBus, final IEventBus bus) {
+        ENTITIES.addAlias(Cantrip.id("workstation"), Cantrip.id("staff_stand"));             // what a world saved behind a workstation, before 0.27.0
         ENTITIES.register(modBus);
         if (Cantrip.TEST) {
             test("test_staff_stand", StaffStandBlock::new);

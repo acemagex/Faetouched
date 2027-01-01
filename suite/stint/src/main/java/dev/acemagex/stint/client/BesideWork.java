@@ -84,6 +84,9 @@ final class BesideWork {
         final LocalPlayer p = mc.player;
         // a stint is for survival alone, not for adventure either: nobody else is told to start one
         if (p == null || mc.level == null || mc.gameMode == null || mc.gameMode.getPlayerMode() != GameType.SURVIVAL) return null;
+        // 0.31.0: a piece on a tracing table is no block, so the crosshair passes it
+        final Optional<TableClient.Words> table = TableClient.INSTANCE.words(p, use());
+        if (table.isPresent()) return new Looked(table.get().box(), table.get().text());
         if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.MISS) return null;
         final BlockPos at = hit.getBlockPos();
         final Optional<Workpiece.Entity> piece = Workpiece.at(mc.level, at);

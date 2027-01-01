@@ -2,6 +2,8 @@ package dev.acemagex.stint.work;
 
 import dev.acemagex.stint.api.Workpieces;
 import dev.acemagex.stint.data.Defs.PieceRule;
+import dev.acemagex.stint.table.TracingTableEntity;
+import dev.acemagex.stint.table.TracingTables;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
@@ -10,6 +12,7 @@ import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -48,17 +51,26 @@ public record Placed(List<Piece> pieces) {
     public static boolean fits(final PieceRule rule, final ServerLevel level, final List<BlockPos> places) {
         if (rule.asks() == 0) return true;
         for (final BlockPos p : places) {
-            final Workpiece.Entity e = level.isLoaded(p) ? Workpiece.at(level, p).orElse(null) : null;
-            if (e == null) return false;
-            if (!fits(rule, e)) return false;
+            if (!level.isLoaded(p)) return false;
+            // 0.31.0: what lies on a tracing table is asked as if it had been placed there
+            final Optional<TracingTableEntity> table = TracingTables.at(level, p);
+            if (table.isPresent()) {
+                if (!fits(rule, table.get().held(), Optional.empty())) return false;
+                continue;
+            }
+            final Workpiece.Entity e = Workpiece.at(level, p).orElse(null);
+            if (e == null || !fits(rule, e)) return false;
         }
         return !places.isEmpty();
     }
 
     /** Whether a target file is for this workpiece. */
     public static boolean fits(final PieceRule rule, final Workpiece.Entity e) {
-        final ItemStack from = e.from();
-        return rule.fits(from.isEmpty() ? Optional.empty() : Optional.of(BuiltInRegistries.ITEM.getKey(from.getItem())), from::is, e.pattern());
+        return fits(rule, e.from(), e.pattern());
+    }
+
+    private static boolean fits(final PieceRule rule, final ItemStack from, final Optional<ResourceLocation> pattern) {
+        return rule.fits(from.isEmpty() ? Optional.empty() : Optional.of(BuiltInRegistries.ITEM.getKey(from.getItem())), from::is, pattern);
     }
 
     /** What rules read: the item of the first piece. */

@@ -664,6 +664,15 @@ public final class Fixes {
             "Copycats+ makes the creative tabs and its entries in EMI anew only when one of its blocks is switched off or on; "
                     + "it took about half a second in every world, and its blocks were missing in EMI from the second one on");
 
+    /** Client: a server never builds the tabs. The same {@code ModContainer.acceptEvent} in both versions. */
+    public static final Fix NEOFORGE_QUIET_TAB_EVENT = new Fix(
+            "neoforge_quiet_tab_event",
+            Fix.Side.CLIENT,
+            Map.of("neoforge", List.of("21.1.265", "21.1.268")),
+            List.of("neoforge.QuietTabEventMixin"),
+            "Building a creative tab no longer puts two log lines together for every mod and priority that no log takes; "
+                    + "they took about two fifths of the time, in every world that is opened");
+
     public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, REGISTRATE_LISTENER_DEDUPE,
             REGISTRATE_TABLE_LOCK, CREATE_ITEM_RESCUE, BOP_CHEST_BOAT_CONTENTS, BOP_BOAT_LEASH, FERMENTER_PACKAGES,
             EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
@@ -675,7 +684,7 @@ public final class Fixes {
             CLOSED_SERVER_TEMPLATES,
             WORLD_PREVIEW_QUIET_SERVER, WORLD_PREVIEW_OWN_LAND, WORLD_PREVIEW_RUNNING_WORLD, WORLD_PREVIEW_PORTALS_SERVER, WORLD_PREVIEW_ONE_READING,
             WORLD_PREVIEW_PUT_AWAY, WORLD_PREVIEW_COOKED_TAGS, COPYCATS_IDLE_REFRESH, PATCHOULI_GUIDE_BOOK,
-            STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, FLYWHEEL_HELPERS,
+            STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, NEOFORGE_QUIET_TAB_EVENT, FLYWHEEL_HELPERS,
             IRIS_NEAR_DISTANCE, AMENDMENTS_SMALL_SWIMMERS, NEOFORGE_EDGE_REACTIONS,
             WALLJUMP_SMALL_PLAYERS, ICARUS_SMALL_PLAYERS, AILERON_SMALL_PLAYERS, AILERON_SMALL_SMOKE, HANGGLIDER_SMALL_PLAYERS, HANGGLIDER_SMALL_PICTURE,
             JETPACK_SMALL_PLAYERS, JETPACK_SMALL_EXHAUST, FENCE_GAPS_SMALL_PLAYERS, FLIGHT_SPEED_LIMIT,

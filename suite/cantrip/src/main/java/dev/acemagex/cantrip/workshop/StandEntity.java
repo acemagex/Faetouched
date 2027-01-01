@@ -6,7 +6,6 @@ import dev.acemagex.cantrip.api.item.StaffItem;
 import dev.acemagex.cantrip.engine.Loadout;
 import dev.acemagex.cantrip.staff.CantripItems;
 import dev.acemagex.cantrip.staff.StaffData;
-import dev.acemagex.cantrip.station.StationEntity;
 import dev.acemagex.heddle.api.PropModel;
 import dev.acemagex.heddle.api.PropPose;
 import dev.acemagex.helve.api.Part;
@@ -20,12 +19,14 @@ import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -44,6 +45,8 @@ public final class StandEntity extends WorkshopEntity {
     static final int NEAR_UP = 2;
 
     private static final ResourceLocation KIND = Cantrip.id("staff_stand");
+    /** How many places a workstation had: the staff on its bench, the one beside it, and the raw gems. */
+    private static final int OLD_PLACES = 3;
     private static final Vec3 MIDDLE = new Vec3(0.5, 0.5, 0.5);
     /** Every stand that is loaded, so that nobody has to search the blocks around one. Server thread only. */
     private static final Map<ResourceKey<Level>, Map<BlockPos, StandEntity>> LOADED = new HashMap<>();
@@ -93,8 +96,10 @@ public final class StandEntity extends WorkshopEntity {
         return was;
     }
 
-    /** What lay in a workstation, place by place: its first staff stands here now. */
-    private void takeOver(final List<ItemStack> lay) {
+    /** What was saved here as a workstation, place by place: its first staff stands here now. */
+    private void takeOver(final CompoundTag tag, final HolderLookup.Provider registries) {
+        final NonNullList<ItemStack> lay = NonNullList.withSize(OLD_PLACES, ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(tag, lay, registries);
         final ItemStack first = lay.stream().filter(StandEntity::isStaff).findFirst().orElse(ItemStack.EMPTY);
         staff = first;
         remains = lay.stream().filter(s -> !s.isEmpty() && s != first).toList();
@@ -220,7 +225,7 @@ public final class StandEntity extends WorkshopEntity {
         super.loadAdditional(tag, registries);
         staff = ItemStack.parseOptional(registries, tag.getCompound("staff"));
         remains = tag.getList("remains", Tag.TAG_COMPOUND).stream().flatMap(t -> ItemStack.parse(registries, t).stream()).toList();
-        if (tag.contains("Items")) takeOver(StationEntity.saved(tag, registries));             // it was saved as a workstation
+        if (tag.contains("Items")) takeOver(tag, registries);                                 // a stand writes no such list, a workstation did
         if (level != null && !level.isClientSide()) show(part -> true);                      // written over where it stands, by a command
     }
 }

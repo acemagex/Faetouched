@@ -197,7 +197,7 @@
         { "cmd": "/qualia ingredient check <item> <json>", "does": "Tests a `qualia:quale` ingredient given as text on an item.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/qualia recipe index [network]", "does": "Builds the recipe viewer's index and gives its summary.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/qualia recipe demands <recipe> [network]", "does": "One recipe's demands as the index finds them.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/qualia test row describer|gas|effect-follows|conversion-keeps|inline-tag", "does": "Runs one of Qualia's rows on a bare server: its lines through Heddle, a gas in a tank and in a rule, a mob's attack following a quale, a drowned as tough as the zombie was, or a tag named in a file's own predicate.", "side": "server", "op": 2, "use": "harness", "switch": "qualia" },
+        { "cmd": "/qualia test row describer|gas|effect-follows|conversion-keeps|inline-tag|placed|placed-pushed|placed-saved|placed-cost", "does": "Runs one of Qualia's rows on a bare server: its lines through Heddle, a gas in a tank and in a rule, a mob's attack following a quale, a drowned as tough as the zombie was, a tag named in a file's own predicate, or what a placed block keeps: broken, pushed by a piston, saved, and what that costs.", "side": "server", "op": 2, "use": "harness", "switch": "qualia" },
         { "cmd": "/qualia lines <carrier>", "does": "The lines Qualia draws for a carrier, as text.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/qualia lines item|fluid|entity|block ...", "does": "The same for an item, fluid, entity or a block's tanks.", "side": "server", "op": 2, "use": "check", "also": ["item", "fluid", "entity", "block"] },
         { "cmd": "/qualia sync [client]", "does": "The definitions sent to clients; `client`: how many this game received.", "side": "server", "op": 2, "use": "check" },
@@ -220,7 +220,7 @@
     {
       "id": "cantrip",
       "title": "Cantrip: staves and spells",
-      "blurb": "A staff set up and looked at by command, until the workstation.",
+      "blurb": "A staff set up and looked at by command.",
       "commands": [
         { "cmd": "/cantrip staff [<player>]", "does": "Your staff face by face: its parts, what each gem and glyph is, every number of each spell, and the charges spent (another player: operator).", "side": "server", "op": 0, "use": "check" },
         { "cmd": "/cantrip target", "does": "The creature you look at: its Kind, Types and Species, its resistances now, its break meter and its statuses.", "side": "server", "op": 0, "use": "check" },
@@ -232,13 +232,12 @@
         { "cmd": "/cantrip set glyph|gem <face 1-4> <id>|none", "does": "Sets a glyph, or the cut gem of a spell, on a face of the held staff.", "side": "server", "op": 2, "use": "check", "example": "/cantrip set gem 4 none" },
         { "cmd": "/cantrip charges full|empty", "does": "Fills or empties your attuned staff.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/cantrip gem <spell>", "does": "Gives you a gem cut into that spell.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/cantrip learn <spell>|all", "does": "You know that cut, or every cut: a raw gem can then be cut into it at a workstation.", "side": "server", "op": 2, "use": "check", "example": "/cantrip learn all" },
+        { "cmd": "/cantrip learn <spell>|all", "does": "You know that cut, or every cut: a raw gem can then be cut into it on a cutting block.", "side": "server", "op": 2, "use": "check", "example": "/cantrip learn all" },
         { "cmd": "/cantrip forget <spell>|all", "does": "You no longer know that cut, or any.", "side": "server", "op": 2, "use": "check", "example": "/cantrip forget all" },
         { "cmd": "/cantrip test pens", "does": "In the test world: four pens of test creatures and you on the lane above them, in survival.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/cantrip test pens again|clear", "does": "Fills the pens anew, or empties them and gives your game mode back.", "side": "server", "op": 2, "use": "check", "example": "/cantrip test pens clear" },
         { "cmd": "/cantrip test staff <1-2>", "does": "In the test world: a ready staff in your hand, yours and full; the second has other glyphs and the summons.", "side": "server", "op": 2, "use": "check", "example": "/cantrip test staff 1" },
-        { "cmd": "/cantrip test station", "does": "In the test world: a workstation on the lane with both ready staves in it, and raw gems, test curios and the spellbook in your bag.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/cantrip test workshop", "does": "In the test world: two staff stands on the lane, a ready staff on each, the left one yours, with an attuning stone to their left and a cutting block with raw gems and a reading stand to their right.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/cantrip test workshop", "does": "In the test world: two staff stands on the lane, a ready staff on each, the left one yours, with an attuning stone, a cutting block with raw gems and a reading stand beside them; more raw gems, test curios and the spellbook in your bag.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/cantrip test row <name>", "does": "Runs one of Cantrip's server test rows.", "side": "server", "op": 2, "use": "check", "switch": "cantrip" }
       ]
     },
