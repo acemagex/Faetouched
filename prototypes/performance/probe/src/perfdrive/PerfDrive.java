@@ -480,15 +480,18 @@ public class PerfDrive {
                 mc.player.setSprinting(rest.equals("on"));
             }
             case "opt" -> option(mc, w[0], w[1]);
-            case "settle" -> { // settle <most seconds>: until no chunk was made or drawn anew for three seconds, six seconds at the least
+            case "settle" -> { // settle <most seconds> [<sections>]: until no chunk was made or drawn anew for three seconds, six seconds at the least
+                // with a number of sections also until exactly so many are loaded: a slow computer pauses for three seconds in the middle of it too
                 long c = Rec.CHUNKS.sum();
                 String s = mc.levelRenderer.getSectionStatistics() + c;
                 if (s.equals(settleText)) settled++;
                 else settled = 0;
                 settleText = s;
                 // right after a teleport nothing changes for a moment either, as the server has yet to begin
-                if (settled > 60 && tries > 120 || tries > 20 * Integer.parseInt(rest)) {
+                boolean all = w.length < 2 || s.contains("/" + w[1] + " "), over = tries > 20 * Integer.parseInt(w[0]);
+                if (settled > 60 && tries > 120 && all || over) {
                     LOG.info("SETTLED after {} s, {}", tries / 20, s);
+                    if (over && w.length > 1) LOG.error("STEP FAILED settle: the land was not there after {} s, {}", w[0], s);
                     settled = 0;
                     settleText = "";
                 } else return false;

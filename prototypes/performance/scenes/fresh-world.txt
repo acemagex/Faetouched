@@ -6,7 +6,8 @@
 # It flies at 185: over everything in its lane with this seed (162 at the most), and low enough that the land is drawn. From 300 all of it lay out of sight.
 # It flies in stretches of ten seconds and waits after each until its land is there: in one long flight the land stayed behind (9 of 7,872 sections
 # drawn at its end, none at all on a slower computer), and a run with less land needs less memory. So every run holds the same land, slow or fast.
-# The land was there if every "SETTLED after" line shows less than its step allows (180 seconds, the first one 300) and at least 200 sections drawn (the first figure after "C:").
+# 12696 is all the land at render distance 12 (529 chunks of 24 sections), the second figure after "C:" in the "SETTLED after" lines; a wait that runs out says STEP FAILED.
+# The player begins at a fixed place, since each new world puts them down a few blocks off: every run has the same view and the same lane.
 # It flew if the three "STATE ... client pos=" lines of the log show three places. Nothing ends a game that hangs: stop it from outside after 20 minutes.
 window keep
 opt maxFps 260
@@ -23,9 +24,9 @@ cmd gamerule doWeatherCycle false
 cmd time set 6000
 cmd weather clear
 fly on
-cmd tp @s ~ 185 ~
+cmd tp @s 0 185 0
 look 90 20
-settle 300
+settle 300 12696
 sleep 20
 state start
 measure still 30
@@ -35,31 +36,31 @@ sprint on
 measure flynew 10
 forward off
 sprint off
-settle 180
+settle 180 12696
 forward on
 sprint on
 measure flynew 10
 forward off
 sprint off
-settle 180
+settle 180 12696
 forward on
 sprint on
 measure flynew 10
 forward off
 sprint off
-settle 180
+settle 180 12696
 forward on
 sprint on
 measure flynew 10
 forward off
 sprint off
-settle 180
+settle 180 12696
 forward on
 sprint on
 measure flynew 10
 forward off
 sprint off
-settle 180
+settle 180 12696
 state flynew
 shot flynew
 look -90 20
@@ -68,19 +69,19 @@ sprint on
 measure flymade 10
 forward off
 sprint off
-settle 180
+settle 180 12696
 forward on
 sprint on
 measure flymade 10
 forward off
 sprint off
-settle 180
+settle 180 12696
 forward on
 sprint on
 measure flymade 10
 forward off
 sprint off
-settle 180
+settle 180 12696
 state flymade
 shot flymade
 gc end
