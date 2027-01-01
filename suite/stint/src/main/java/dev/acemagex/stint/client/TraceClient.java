@@ -193,11 +193,22 @@ public final class TraceClient implements StepClient<TraceStep.Act>, SceneListen
         }
         if (o.mine && (!o.drawn.holding() || o.volumes.isEmpty())) {
             o.lifting = HalfWorked.lifting(mc.player);
-            o.volumes = o.one && o.lifting ? List.of() : o.surface.isPresent() ? List.of(SurfaceGrid.volume(o.surface.get(), HOLD_USE)) : volumes(o.record, o.paths, HOLD_USE);
+            o.volumes = (o.one || onTable(o)) && o.lifting ? List.of() : o.surface.isPresent() ? List.of(SurfaceGrid.volume(o.surface.get(), HOLD_USE)) : volumes(o.record, o.paths, HOLD_USE);
         }
         o.drawn.put(canvas(o), drawings, o.width * 0.75F, o.stroke);
         o.builtAt = mc.player.getEyePosition();
         outline(o);
+    }
+
+    /** 0.31.0: whether what is traced lies on a tracing table: the click that lifts it begins no stroke. */
+    private static boolean onTable(final Open o) {
+        final List<BlockPos> members = o.record.members();
+        return members.size() == 1 && Minecraft.getInstance().level.getBlockEntity(members.get(0)) instanceof dev.acemagex.stint.table.TracingTableEntity;
+    }
+
+    /** Whether this player is drawing a stroke now, anywhere. */
+    boolean stroking() {
+        return open.values().stream().anyMatch(o -> o.mine && o.drawn.holding());
     }
 
     /** The scene {@code stint:trace} on this record, as the stroke's canvas: the holder's volumes go with each put. */

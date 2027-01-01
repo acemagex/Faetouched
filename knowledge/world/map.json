@@ -785,7 +785,7 @@
       "summary": "Replaces Cantrip's staff menu with four blocks, one for each job: what is done at each, how they work together, and what code stays.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1103,7 +1103,7 @@
       "summary": "Pack-level magic design over Cantrip: four schools, what may be taken from Rift Wizard 3, sandbox ethos, typed weapons, dungeons, solo towers, Segments 5-7.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [
         "prototypes/magic/pack-slice.js"
@@ -1792,7 +1792,7 @@
       "summary": "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, lifting off, breaking and crashes.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-23",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -4182,7 +4182,7 @@
       "summary": "The pack's placeholder way from a tree to a staff that casts, in survival: what it takes, each step, what to replace, how to remove it, its tests.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_staff_making.js",
@@ -4190,7 +4190,8 @@
         "minecraft/kubejs/client_scripts/faetouched_staff_making.js",
         "minecraft/kubejs/data/faetouched/stint/sequence/staff/**",
         "minecraft/kubejs/data/faetouched/stint/target/staff/**",
-        "minecraft/kubejs/data/faetouched/stint/pattern/**"
+        "minecraft/kubejs/data/faetouched/stint/pattern/**",
+        "minecraft/kubejs/data/faetouched/stint/piece/staff/**"
       ],
       "depends_on": [
         "suite/cantrip/docs/data-formats-making.md"
@@ -5185,7 +5186,7 @@
       "summary": "Built-in -Dcantrip.test=true placeholder slice, automated RandomLoadoutTest ceilings, Stint handoffs, and segments 5-7.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/resources/cantrip_slice/**",
@@ -6532,7 +6533,7 @@
       "summary": "Act-driven vs live stints, world record storage, multiplayer sync, world clock, sessions, held zones, yields, and public library API.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/api/**"
@@ -6546,7 +6547,7 @@
       "summary": "stint:workpiece exact voxel collision, stint:carve cube/plane chipping, x-ray guide rules, ruin/remains, patterns, and stint:trace.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/work/**",
@@ -6597,7 +6598,7 @@
       "summary": "Schema-validated JSON formats for Stint target files, held-zone rules, hard limits, and sequence files.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/stint/schemas/target.schema.json",
@@ -6685,10 +6686,10 @@
     "suite/stint/docs/index.md": {
       "id": "suite/stint/docs/index.md",
       "title": "Stint Documentation",
-      "summary": "Canonical standalone technical documentation for Stint (0.30.0), the library for in-world physical crafting and gathering stints.",
+      "summary": "Canonical standalone technical documentation for Stint (0.31.0), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/stint/gradle.properties",
@@ -6765,6 +6766,28 @@
       ],
       "relates_to": []
     },
+    "suite/stint/docs/tracing-table.md": {
+      "id": "suite/stint/docs/tracing-table.md",
+      "title": "Stint: The Tracing Table",
+      "summary": "stint:tracing_table: a piece lies flat on it and is rolled over by quarter turns, to trace each side; arrows, keys, a view from above, piece files, stint:side.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2027-01-01",
+      "depth": 3,
+      "covers": [
+        "suite/stint/src/main/java/dev/acemagex/stint/table/**",
+        "suite/stint/src/main/java/dev/acemagex/stint/client/TableClient.java",
+        "suite/stint/src/main/java/dev/acemagex/stint/client/TableInput.java",
+        "suite/stint/src/main/java/dev/acemagex/stint/client/Closer.java",
+        "suite/stint/src/main/java/dev/acemagex/stint/client/Above.java",
+        "suite/stint/schemas/piece.schema.json"
+      ],
+      "depends_on": [
+        "suite/stint/docs/carving-and-tracing.md",
+        "knowledge/gameplay/suite-roadmap/station-contract.md"
+      ],
+      "relates_to": []
+    },
     "suite/stint/docs/typings.md": {
       "id": "suite/stint/docs/typings.md",
       "title": "Stint KubeJS TypeScript Typings",
@@ -6803,7 +6826,7 @@
       "summary": "Settled 4-way branch-break rule, Pollard as the one woodcutting mod, companion system mods, build status, and open technical questions.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/api/**"
@@ -6819,7 +6842,7 @@
       "summary": "The short words a survival player reads beside a workpiece: which work shows which words, where they stand, and their client settings.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/client/BesideWork.java",

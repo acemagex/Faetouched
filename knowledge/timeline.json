@@ -3,6 +3,18 @@
   "generator": "tools/gen-docs-index.js",
   "entries": [
     {
+      "id": "magic",
+      "category": "gameplay",
+      "date": "2027-01-01",
+      "title": "Magic (Faetouched Pack Design)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/magic.md",
+      "summary": "Pack-level magic design over Cantrip: four schools, what may be taken from Rift Wizard 3, sandbox ethos, typed weapons, dungeons, solo towers, Segments 5-7."
+    },
+    {
       "id": "deferred-and-compat",
       "category": "gameplay",
       "date": "2027-01-01",
@@ -121,18 +133,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/lobby-new-world.md",
       "summary": "Plus beside the wheel of worlds opens a menu in the wheel's place: name, kind of game, difficulty, commands and seed about a map of the land, all in..."
-    },
-    {
-      "id": "magic",
-      "category": "gameplay",
-      "date": "2026-12-31",
-      "title": "Magic (Faetouched Pack Design)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/magic.md",
-      "summary": "Pack-level magic design over Cantrip: four schools, what may be taken from Rift Wizard 3, sandbox ethos, typed weapons, dungeons, solo towers, Segments 5-7."
     },
     {
       "id": "contracts-and-choices",

@@ -4,7 +4,7 @@ summary: "Proposed contract for a stint played at a station block: reserved and 
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-23
+updated: 2027-01-01
 relates_to:
   - knowledge/gameplay/suite-roadmap/hand-and-hearth.md
   - suite/heddle/docs/targets.md
@@ -13,7 +13,7 @@ relates_to:
 
 # Station Contract
 
-One design for a stint played at a station block: [Hand and Hearth](hand-and-hearth.md)'s hosts, Stint's tracing station, and the smithing, bow and golem designs (issues 53, 54, 55). A proposal: nothing here is built. Station hold is built in Heddle together with the first real station.
+One design for a stint played at a station block: [Hand and Hearth](hand-and-hearth.md)'s hosts, Stint's [tracing table](../../../suite/stint/docs/tracing-table.md), and the smithing, bow and golem designs (issues 53, 54, 55). A proposal: the hold is not built. The tracing table keeps its piece in one slot no pipe reaches, and needs none. Station hold is built in Heddle together with the first real station.
 
 ## Words
 
@@ -93,7 +93,7 @@ interface HoldOwner { boolean stillHeld(ServerLevel level, BlockPos at, String k
 | Lane | Builds against this |
 |---|---|
 | Hand and Hearth | Give each host named slots and one item handler from the start; put every insert, extract and click through one `mayTouch(kind, slot)` method that answers yes today. That one method becomes the hold |
-| Stint | Read and write a station only by named subject and outcome. Keep the tracing station's piece in one slot, `workpiece` |
+| Stint | Read and write a station only by named subject and outcome. The tracing table's piece is in one slot, `workpiece` |
 | Smithing, bows | A station that only works while somebody plays needs none of this for a first build |
 | Golems | Nothing yet; rule 2 and the missing `ServerPlayer` keep the door open |
 

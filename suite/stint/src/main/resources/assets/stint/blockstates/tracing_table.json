@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "stint:block/tracing_table"
+    }
+  }
+}
