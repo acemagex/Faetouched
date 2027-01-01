@@ -50,6 +50,8 @@ const pack = (start) => one(path.join(env.main, 'minecraft/mods'), new RegExp(`^
 // the jar of this version: an older one stays beside it after the number was raised
 const version = /^mod_version=([\d.]+)\s*$/m.exec(fs.readFileSync(path.join(env.repo, 'suite/wicket/gradle.properties'), 'utf8'))[1];
 const wicket = one(path.join(env.repo, 'suite/wicket/build/libs'), new RegExp(`^wicket-${version.split('.').join('\\.')}\\.jar$`), ': run node tools/suite.js gradle :wicket:build');
+// it changes the order in which things are drawn, so no part goes without it
+const fast = pack('ImmediatelyFast-NeoForge-');
 const portals = pack('immersive_portals-'), cloth = pack('cloth-config-'), sodium = pack('sodium-neoforge-'), fixes = FIXES || pack('faetouched_fixes-');
 
 /** The libraries of the game and its loader, from the installer and the metadata Prism downloaded. */
@@ -147,7 +149,7 @@ async function play(test, part) {
   const free = os.freemem() / 2 ** 30;
   if (free < NEEDS_GB) { console.log(`NOT STARTED, ${free.toFixed(1)} GB free, wants ${NEEDS_GB}`); process.exit(7); }
   testGame = undefined;
-  prepare([portals, cloth, sodium, fixes, wicket, test, ...(part === 'menus' ? [pack('journeymap-')] : SHADED.includes(part) ? [pack('iris-neoforge-')] : []), ...(part === 'land' ? MAP.map(pack) : [])]); // without our fixes Immersive Portals stops the game beside this Sodium
+  prepare([portals, cloth, sodium, fast, fixes, wicket, test, ...(part === 'menus' ? [pack('journeymap-')] : SHADED.includes(part) ? [pack('iris-neoforge-')] : []), ...(part === 'land' ? MAP.map(pack) : [])]); // without our fixes Immersive Portals stops the game beside this Sodium
   if (part === 'menus') quietMap();
   if (SHADED.includes(part)) shaders();
   const out = path.join(work, 'run', part), begun = Date.now();

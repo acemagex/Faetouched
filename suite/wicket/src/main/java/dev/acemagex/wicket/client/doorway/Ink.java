@@ -1,5 +1,6 @@
 package dev.acemagex.wicket.client.doorway;
 
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -52,10 +53,17 @@ final class Ink {
     /** A band's pieces round, a whole number of them from each corner to the next. */
     private static final int PIECES = 64;
 
+    /**
+     * Of our own: in the game's there may still be the castle's own things that are not drawn yet, since Iris gathers them all, and with
+     * ours they would be drawn as if the eye looked straight ahead.
+     */
+    private static final MultiBufferSource.BufferSource OUT = MultiBufferSource.immediate(new ByteBufferBuilder(RenderType.SMALL_BUFFER_SIZE));
+
     final Font font = Minecraft.getInstance().font;
-    private final MultiBufferSource.BufferSource out = Minecraft.getInstance().renderBuffers().bufferSource();
     private final PoseStack pose = new PoseStack();
     final Vec3 eye;
+    /** What is being drawn. Null for words, which take more than one kind, and at the beginning. */
+    private RenderType now;
 
     Ink(final Matrix4f view, final Vec3 eye) {
         this.eye = eye;
@@ -101,7 +109,7 @@ final class Ink {
         final Vec3 right = across.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : across.normalize(), up = to.cross(right);
         // the ball's own edge, as the eye sees it, lies a little nearer than its middle
         final double wide = ball * far / Math.sqrt(far * far - ball * ball);
-        final VertexConsumer c = out.getBuffer(SOFT);
+        final VertexConsumer c = begin(SOFT);
         for (int i = 0; i < RINGS; i++) {
             for (int j = 0; j < ROUND; j++) {
                 for (final int[] at : new int[][] {{i, j}, {i + 1, j}, {i + 1, j + 1}, {i, j + 1}}) {
@@ -124,7 +132,7 @@ final class Ink {
      */
     void band(final double from, final double to, final double near, final DoubleToIntFunction inner, final DoubleToIntFunction outer) {
         if (soft == null) return;
-        final VertexConsumer c = out.getBuffer(SOFT);
+        final VertexConsumer c = begin(SOFT);
         for (int i = 0; i < PIECES; i++) {
             final double a = (double) i / PIECES, b = (double) (i + 1) / PIECES;
             round(c, a, from, near, inner.applyAsInt(a));
@@ -158,7 +166,7 @@ final class Ink {
 
     private void four(final double x, final double y, final double x1, final double y1, final double x2, final double y2, final double x3, final double y3, final double near, final int colour) {
         if (FastColor.ARGB32.alpha(colour) < LEAST * 255) return;
-        final VertexConsumer c = out.getBuffer(RenderType.text(PLAIN));
+        final VertexConsumer c = begin(RenderType.text(PLAIN));
         corner(c, x, y, near, colour).setUv(0.5F, 0.5F).setLight(LightTexture.FULL_BRIGHT);
         corner(c, x1, y1, near, colour).setUv(0.5F, 0.5F).setLight(LightTexture.FULL_BRIGHT);
         corner(c, x2, y2, near, colour).setUv(0.5F, 0.5F).setLight(LightTexture.FULL_BRIGHT);
@@ -172,7 +180,7 @@ final class Ink {
     /** The part of a picture between these two heights in it, as shares: {@code top} comes to lie at {@code y}. */
     void image(final ResourceLocation of, final double x, final double y, final double u, final double v, final double near, final int colour, final float top, final float foot) {
         if (FastColor.ARGB32.alpha(colour) < LEAST * 255) return;
-        final VertexConsumer c = out.getBuffer(RenderType.text(of));
+        final VertexConsumer c = begin(RenderType.text(of));
         corner(c, x, y, near, colour).setUv(0, top).setLight(LightTexture.FULL_BRIGHT);
         corner(c, x, v, near, colour).setUv(0, foot).setLight(LightTexture.FULL_BRIGHT);
         corner(c, u, v, near, colour).setUv(1, foot).setLight(LightTexture.FULL_BRIGHT);
@@ -199,12 +207,13 @@ final class Ink {
      */
     void words(final List<FormattedCharSequence> lines, final double x, final double y, final double near, final double size, final int colour, final int side) {
         if (FastColor.ARGB32.alpha(colour) < LEAST * 255) return;
+        if (now != null) dry();
         pose.pushPose();
         pose.translate(x, y, near);
         pose.scale((float) size, (float) size, (float) size);
         for (int i = 0; i < lines.size(); i++) {
             final FormattedCharSequence l = lines.get(i);
-            font.drawInBatch(l, font.width(l) * (side - 1) / 2F, i * (font.lineHeight + 1), colour, false, pose.last().pose(), out, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+            font.drawInBatch(l, font.width(l) * (side - 1) / 2F, i * (font.lineHeight + 1), colour, false, pose.last().pose(), OUT, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
         }
         pose.popPose();
     }
@@ -219,7 +228,19 @@ final class Ink {
         return Language.getInstance().getVisualOrder(r);
     }
 
+    /**
+     * What was drawn before goes to the screen before another kind begins. The game does so by itself, but ImmediatelyFast gathers
+     * everything and draws one kind after the other, in an order of its own: then a dark plate behind a picture lies over the gold about it.
+     */
+    private VertexConsumer begin(final RenderType kind) {
+        if (kind != now) dry();
+        now = kind;
+        return OUT.getBuffer(kind);
+    }
+
+    /** All of it is on the screen. */
     void dry() {
-        out.endBatch();
+        now = null;
+        OUT.endBatch();
     }
 }

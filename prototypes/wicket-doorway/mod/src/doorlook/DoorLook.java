@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Locale;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.neoforged.api.distmarker.Dist;
@@ -45,6 +46,14 @@ public final class DoorLook {
                     c.getSource().getPlayerOrException().teleportTo(c.getSource().getLevel(), of(c, "x"), 101, of(c, "z"), (float) of(c, "yaw"), (float) of(c, "pitch"));
                     return 1;
                 })))))));
+        // it goes the way of the creatures on the screen, and not that of the blocks
+        NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> e.getDispatcher().register(Commands.literal("doorthing").then(number("x").then(number("y").then(number("z").executes(c -> {
+            var server = c.getSource().getServer();
+            var at = server.createCommandSourceStack().withLevel(c.getSource().getLevel());
+            server.getCommands().performPrefixedCommand(at, "kill @e[type=block_display]");
+            server.getCommands().performPrefixedCommand(at, String.format(Locale.ROOT, "summon block_display %.1f %.1f %.1f {block_state:{Name:gold_block},brightness:{sky:15,block:15}}", of(c, "x"), of(c, "y"), of(c, "z")));
+            return 1;
+        }))))));
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> { if (e.getServer().getTickCount() % 20 == 0 && Files.exists(shared("stop.txt"))) LOG.info("CASTLE OVER"); });
     }
 
