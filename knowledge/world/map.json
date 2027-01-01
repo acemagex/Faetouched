@@ -1892,7 +1892,7 @@
       "summary": "Auto-generated index of every mod in Faetouched from reference/modlist.csv, linking to curated mod notes and custom suite/fixes docs.",
       "kind": "generated",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -3200,7 +3200,7 @@
       "summary": "Multiblocked2 KubeJS builders, MBDMachineEvents, setCanceled(true) cancellation rule, traits, recipe schemas, creative tabs, reloading, and save safety.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -3461,7 +3461,7 @@
       "summary": "KubeJS addon that registers new entities from scripts, with AI goals, GeckoLib models and animation, and spawn control.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3573,10 +3573,10 @@
     "knowledge/technical/mods/index.md": {
       "id": "knowledge/technical/mods/index.md",
       "title": "Curated Third-Party Mods",
-      "summary": "Deep-dive pack integration, config, compatibility, and override notes for 51 pillar and customized third-party mods across 5 groups.",
+      "summary": "Deep-dive pack integration, config, compatibility, and override notes for 50 pillar and customized third-party mods across 5 groups.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -4270,10 +4270,10 @@
     "knowledge/technical/suite-bridges/suite-heddle.md": {
       "id": "knowledge/technical/suite-bridges/suite-heddle.md",
       "title": "Heddle (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Heddle (0.31.0), linking its canonical standalone docs under suite/heddle/docs/.",
+      "summary": "Faetouched pack integration notes for Heddle (0.36.1), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "suite/heddle/gradle.properties",
@@ -4307,7 +4307,7 @@
       "summary": "Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "suite/lode/gradle.properties",
@@ -4379,7 +4379,7 @@
       "summary": "Faetouched pack integration notes for Trellis (0.7.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "suite/trellis/gradle.properties",
@@ -4460,7 +4460,7 @@
       "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement checklist.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "prototypes/custom-mobs/smoke-test/server_scripts/smoke_goals.js"
@@ -4590,7 +4590,7 @@
       "summary": "Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022).",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "minecraft/config/incontrol/**"
@@ -5558,7 +5558,7 @@
       "summary": "What a rule says of itself for tooltips, and the Multiblocked2 recipe condition that lets a recipe run only while a Heddle rule holds.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/api/RuleWords.java",
@@ -6087,7 +6087,7 @@
       "summary": "Schema-validated JSON formats for lode:vein datapack registries, cover/spacing placement rules, and lode:rod attunement files.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/lode/schemas/vein.schema.json",

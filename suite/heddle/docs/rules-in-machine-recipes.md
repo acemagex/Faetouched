@@ -3,7 +3,7 @@ title: "Heddle Rules: In Plain Words and in Machine Recipes"
 summary: "What a rule says of itself for tooltips, and the Multiblocked2 recipe condition that lets a recipe run only while a Heddle rule holds."
 kind: spec
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/api/RuleWords.java
   - suite/heddle/src/main/java/dev/acemagex/heddle/rule/MachineRule.java
@@ -49,6 +49,17 @@ event.recipes.mypack.moon_press().id('mypack:moon_silver').duration(200)
     type: 'compare', left: { type: 'moon_phase' }, op: '=', right: 0
   }))
 ```
+
+**A certain block beside the machine** is a vanilla `location_check`, counted from the machine's block. Here a campfire must stand right under it:
+
+```js
+.addCondition(Heddle.recipeCondition({
+  type: 'predicate', heddle_says: 'mypack.over_a_campfire',
+  predicate: { condition: 'minecraft:location_check', offsetY: -1, predicate: { block: { blocks: 'minecraft:campfire' } } }
+}))
+```
+
+For "somewhere within so many blocks" write [a condition of your own](scripts-rules.md#registering-types) that looks round `ctx.position()`. Keep it small: it is asked every tick.
 
 - **What the rule sees:** the level, the machine's position and the machine's own block (for a multiblock, the controller's). There is no player, item or fluid: what lies in the machine is the recipe's own business.
 - **When it is asked:** before the recipe begins, and on every tick from then on. When the rule stops holding, the machine waits, and goes on when it holds again (what waiting costs is Multiblocked2's setting). So never put a `chance` or a `random` in one: it would be drawn anew every tick.
