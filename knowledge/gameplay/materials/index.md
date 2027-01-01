@@ -17,7 +17,7 @@ Canonical home for Faetouched's metals, ores, coal-less overworld rules, Lode/St
 
 ## The Author's Calls on Materials
 
-- **Real materials keep their real names (2027-01-01):** a material that exists in reality carries its everyday modern name, in the game and in its ID. Only an invented one gets a fanciful name. "We don't need to rename materials that exist in reality, that's harder to parse." The names from before this rule change as the author picks them.
+- **Real materials keep their real names (2027-01-01):** a material that exists in reality carries its everyday modern name, in the game and in its ID. Only an invented one gets a fanciful name. "We don't need to rename materials that exist in reality, that's harder to parse." The author's picks among the names from before the rule (2027-01-01): Firedamp is now Methane, Vitriol is Sulfuric Acid with its Sulfuric Acid Mist, and Reek is Sulfur Dioxide. Argent, Quicksilver and Bog Miasma "can stay as they are", and so do the four ores Tinstone, Kupfernickel, Kobold Ore and Starfall Iron ("Keep them"). The IDs changed with the names; `startup_scripts/faetouched_gases.js` keeps the old ones as aliases, so what a world saved under them loads as the new.
 - **Folklore-first palette:** Fae folklore first, then classical/adjacent myth — nothing science fiction.
 - **Cold-iron spine & bog iron:** The realm's native iron is soft bog iron; true iron and steel are human-world cold iron. Accepted for now, and may change later (author calls, 2026-10-24 & 2026-10-28).
 - **Coal-less overworld:** Vanilla coal and iron `underground_ores` are removed from `#minecraft:is_overworld`.
