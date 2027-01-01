@@ -3,6 +3,18 @@
   "generator": "tools/gen-docs-index.js",
   "entries": [
     {
+      "id": "factories",
+      "category": "gameplay",
+      "date": "2027-01-01",
+      "title": "Factories",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/factories.md",
+      "summary": "Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open..."
+    },
+    {
       "id": "magic",
       "category": "gameplay",
       "date": "2027-01-01",
@@ -73,18 +85,6 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/roster-and-spawns.md",
       "summary": "Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022)."
-    },
-    {
-      "id": "factories",
-      "category": "gameplay",
-      "date": "2026-12-31",
-      "title": "Factories",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/factories.md",
-      "summary": "Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open..."
     },
     {
       "id": "catalog-and-simulation",

@@ -4,6 +4,7 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2027-01-01
 
+- **A guide book beside the pages in the recipe viewer (the author's choice), waiting for their yes to go in:** one book for all crafts, factories first, made from the same lines as the pages ([how](gameplay/factories.md)). It needs the next Faetouched Fixes.
 - **Good metal and clear wood can be felt in use (Haft and Helm 0.7.0, the author's yes):** a finely forged blade or head stays keen up to twice as long as a poor one, and its temper makes it bite harder or last longer. A log felled with a clean notch splits into a stave whose bow is even after about 13 scrapes in place of 21. The tooltips say so in words ([what each grade does](gameplay/professions/grades-by-craft.md)).
 - **A block that was made well keeps its grade where it is placed (Qualia 0.12.0):** broken again, it gives the grade back.
 - **The staff lies on the tracing table, large and flat (Stint 0.31.0, the author's choice):** it is rolled over with arrows, and M brings the view closer. The old tracing table for tests stays until the author has played this one.

@@ -131,6 +131,7 @@ dependencies {
     compileOnly "maven.modrinth:badoptimizations:${badoptimizations_modrinth_version}"
     compileOnly "maven.modrinth:entityculling:${entityculling_modrinth_version}"
     compileOnly "maven.modrinth:iris:${iris_modrinth_version}"
+    compileOnly "maven.modrinth:patchouli:${patchouli_modrinth_version}"
     // A test reads the bytecode of Immersive Portals and Photon where the one asks the other for an effect's world.
     ['compileOnly', 'testRuntimeOnly'].each { kind ->
         add(kind, "maven.modrinth:immersive-portals-neoforge:${project.property('immersive-portals-neoforge_modrinth_version')}")

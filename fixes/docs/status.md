@@ -29,6 +29,7 @@ As `Fixes.java` declares them. A fix arms only when every mod it targets is load
 | `commonnetworking_packet_queue` | both | Active | `commonnetworking 1.0.21-1.21.1` | [page](start-races.md) |
 | `astages_stopwatch` | both | Active | `astages 2.5.3-1.21.1` | [page](start-races.md) |
 | `copycats_idle_refresh` | client | Active | `copycats 3.0.11+mc.1.21.1-neoforge`, `emi 1.1.24+1.21.1+neoforge` | [page](start-races.md) |
+| `patchouli_guide_book` | both | Active | `patchouli 1.21.1-93-NEOFORGE` | [page](guide-book.md) |
 | `mixin_signature_repair` | both | Active | `neoforge 21.1.265`-`268` | [page](runtime-and-ui.md) |
 | `litho_parameter_order` | both | Active | `lithostitched 1.8.1` | [page](worldgen-and-c2me.md) |
 | `litho_lean_lookup` | both | Active | `lithostitched 1.8.1` | [page](less-memory.md) |
