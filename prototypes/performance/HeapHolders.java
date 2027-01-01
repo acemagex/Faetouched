@@ -29,6 +29,8 @@ import java.util.Set;
  *   show <id>                its fields
  *   text <id>                what one String says, for the name of a thread or a script (the dump holds chat too: ask for no more)
  *   lost <n>                 what the last cuts and blocks set free against the whole: bytes, and the n largest classes
+ *   tree <MB> <depth> <id> ...   what goes with these objects, as a tree: each line is what is held through that one alone, so what
+ *                            emptying it would set free. Then the same by class: bytes that belong to the nearest class with a name of its own
  *   quit
  *
  *   java -Xmx8g HeapHolders.java <dump.hprof> < questions.txt
@@ -425,6 +427,149 @@ public class HeapHolders {
             .forEach(v -> System.out.printf("  %7.1f MB %9d  %s%n", v.getValue()[1] / 1048576.0, v.getValue()[0], v.getKey()));
     }
 
+    static String shown(String type) { // arrays by what they hold; one mod's licence asks for silence about its insides
+        String t = type.startsWith("[L") ? type.substring(2).replace(";", "[]") : type;
+        return !t.startsWith("java.") && t.toLowerCase().contains("stream") ? "(left out)" : t;
+    }
+
+    static boolean named(String type) {
+        return !type.startsWith("[") && !type.endsWith("[]") && List.of("java.", "jdk.", "sun.", "it.unimi.", "com.google.", "org.apache.").stream().noneMatch(type::startsWith);
+    }
+
+    /**
+     * What is set free when these objects are blocked can be entered through them only. So the dominators within that set are those of the
+     * whole memory, and take one walk over a small part of it (Cooper, Harvey and Kennedy's way, over a depth-first order).
+     */
+    static void tree(double mb, int depth, List<Integer> from) {
+        blocked.addAll(from);
+        fresh = false;
+        walk();
+        int[] index = new int[count];
+        int k = 0;
+        for (int n = 0; n < count; n++) if (whole.get(n) && parent[n] == -1) index[n] = ++k;
+        int size = k + 1; // 0 stands above the objects given
+        int[] node = new int[size];
+        for (int n = 0; n < count; n++) if (index[n] > 0) node[index[n]] = n;
+        int[] start = new int[size + 1];
+        int[] deg = new int[1];
+        start[1] = from.size();
+        for (int i = 1; i < size; i++) {
+            deg[0] = 0;
+            edges(node[i], (id, name, x) -> { int n = number(id); if (n >= 0 && index[n] > 0) deg[0]++; });
+            start[i + 1] = start[i] + deg[0];
+        }
+        int[] to = new int[start[size]];
+        for (int i = 0; i < from.size(); i++) to[i] = index[from.get(i)];
+        for (int i = 1; i < size; i++) {
+            deg[0] = start[i];
+            edges(node[i], (id, name, x) -> { int n = number(id); if (n >= 0 && index[n] > 0) to[deg[0]++] = index[n]; });
+        }
+        int[] post = new int[size], order = new int[size], stack = new int[size], next = new int[size];
+        Arrays.fill(post, -1);
+        boolean[] seen = new boolean[size];
+        int top = 0, done = 0;
+        stack[0] = 0;
+        seen[0] = true;
+        next[0] = start[0];
+        while (top >= 0) {
+            int v = stack[top];
+            if (next[v] < start[v + 1]) {
+                int w = to[next[v]++];
+                if (!seen[w]) {
+                    seen[w] = true;
+                    next[w] = start[w];
+                    stack[++top] = w;
+                }
+            } else {
+                post[v] = done;
+                order[done++] = v;
+                top--;
+            }
+        }
+        int[] before = new int[size + 1];
+        for (int i = 0; i < start[size]; i++) before[to[i] + 1]++;
+        for (int i = 0; i < size; i++) before[i + 1] += before[i];
+        int[] fill = Arrays.copyOf(before, size), pred = new int[start[size]];
+        for (int i = 0; i < size; i++) for (int e = start[i]; e < start[i + 1]; e++) pred[fill[to[e]]++] = i;
+        int[] idom = new int[size];
+        Arrays.fill(idom, -1);
+        idom[0] = 0;
+        int rounds = 0;
+        for (boolean changed = true; changed; rounds++) {
+            changed = false;
+            for (int o = done - 2; o >= 0; o--) {
+                int v = order[o], d = -1;
+                for (int e = before[v]; e < before[v + 1]; e++) {
+                    int p = pred[e];
+                    if (post[p] < 0 || idom[p] < 0) continue;
+                    if (d < 0) { d = p; continue; }
+                    int x = p, y = d;
+                    while (x != y) {
+                        while (post[x] < post[y]) x = idom[x];
+                        while (post[y] < post[x]) y = idom[y];
+                    }
+                    d = x;
+                }
+                if (idom[v] != d) { idom[v] = d; changed = true; }
+            }
+        }
+        long[] held = new long[size];
+        for (int i = 1; i < size; i++) held[i] = bytes(node[i]);
+        for (int o = 0; o < done - 1; o++) held[idom[order[o]]] += held[order[o]];
+        int[] first = new int[size], sibling = new int[size];
+        for (int o = 0; o < done - 1; o++) { int v = order[o]; sibling[v] = first[idom[v]]; first[idom[v]] = v; }
+        System.out.printf("  set free with them: %.1f MB in %d objects (%d rounds, %d not met)%n", held[0] / 1048576.0, size - 1, rounds, size - done);
+        branch(0, "", depth, (long) (mb * 1048576), node, held, first, sibling);
+        Map<String, long[]> by = new HashMap<>();
+        String[] owner = new String[size];
+        owner[0] = "?";
+        for (int o = done - 2; o >= 0; o--) {
+            int v = order[o];
+            String t = typeOf(node[v]);
+            owner[v] = named(t) ? shown(t).intern() : owner[idom[v]];
+            long[] c = by.computeIfAbsent(owner[v], x -> new long[2]);
+            c[0]++;
+            c[1] += bytes(node[v]);
+        }
+        System.out.println("  by the nearest class with a name of its own:");
+        by.entrySet().stream().sorted((x, y) -> Long.compare(y.getValue()[1], x.getValue()[1])).limit(40)
+            .forEach(v -> System.out.printf("  %7.1f MB %9d  %s%n", v.getValue()[1] / 1048576.0, v.getValue()[0], v.getKey()));
+    }
+
+    static String by(int above, int below, int[] node) {
+        if (above == 0) return "";
+        String[] o = {null};
+        edges(node[above], (id, name, x) -> { if (o[0] == null && number(id) == node[below]) o[0] = name == null ? "[" + x + "]" : name.substring(name.indexOf('#') + 1); });
+        return o[0] == null ? "~ " : "." + o[0] + " ";
+    }
+
+    static void branch(int v, String gap, int depth, long least, int[] node, long[] held, int[] first, int[] sibling) {
+        List<Integer> big = new ArrayList<>();
+        Map<String, long[]> small = new HashMap<>();
+        for (int c = first[v]; c != 0; c = sibling[c]) {
+            if (held[c] >= least) { big.add(c); continue; }
+            long[] s = small.computeIfAbsent(shown(typeOf(node[c])), x -> new long[2]);
+            s[0]++;
+            s[1] += held[c];
+        }
+        big.sort((x, y) -> Long.compare(held[y], held[x]));
+        for (int c : big) {
+            StringBuilder o = new StringBuilder(by(v, c, node)).append(shown(typeOf(node[c])));
+            int at = c;
+            for (int steps = 0; steps < 12; steps++) { // one that holds nearly all of it stands on the same line
+                int best = 0;
+                for (int d = first[at]; d != 0; d = sibling[d]) if (best == 0 || held[d] > held[best]) best = d;
+                if (best == 0 || held[best] < held[at] * 0.93) break;
+                o.append(" > ").append(by(at, best, node)).append(shown(typeOf(node[best])));
+                at = best;
+            }
+            System.out.printf("  %s%.1f MB  %s%n", gap, held[c] / 1048576.0, o);
+            if (depth > 1) branch(at, gap + "    ", depth - 1, least, node, held, first, sibling);
+        }
+        small.entrySet().stream().filter(e -> e.getValue()[1] >= least).sorted((x, y) -> Long.compare(y.getValue()[1], x.getValue()[1])).limit(5)
+            .forEach(e -> System.out.printf("  %s%.1f MB  %d small ones of %s%n", gap, e.getValue()[1] / 1048576.0, e.getValue()[0], e.getKey()));
+    }
+
     static void answer(String line) {
         String[] w = line.split("\\s+");
         switch (w[0]) {
@@ -432,10 +577,10 @@ public class HeapHolders {
             case "path" -> path(byId(w[1]));
             case "why" -> { for (int n : instances(w[1])) { path(n); System.out.println(); } }
             case "holders" -> holders(w[1], Integer.parseInt(w[2]));
-            case "cut" -> { if (w[1].indexOf('#') < 0) throw new IllegalArgumentException("cut <class>#<field>"); cuts.add(w[1]); fresh = false; }
+            case "cut" -> { if (w[1].indexOf('#') < 0) throw new IllegalArgumentException("cut <class>#<field>"); cuts.add(w[1]); layouts.clear(); fresh = false; }
             case "block" -> { for (int i = 1; i < w.length; i++) blocked.add(byId(w[i])); fresh = false; }
-            case "back" -> { cuts.clear(); blocked.clear(); fresh = false; }
-            case "soft" -> { soft = w[1].equals("on"); fresh = false; }
+            case "back" -> { cuts.clear(); blocked.clear(); layouts.clear(); fresh = false; }
+            case "soft" -> { soft = w[1].equals("on"); layouts.clear(); fresh = false; }
             case "in" -> {
                 int target = byId(w[1]);
                 walk();
@@ -456,6 +601,11 @@ public class HeapHolders {
                 });
             }
             case "lost" -> lost(Integer.parseInt(w[1]));
+            case "tree" -> {
+                List<Integer> from = new ArrayList<>();
+                for (int i = 3; i < w.length; i++) from.add(byId(w[i]));
+                tree(Double.parseDouble(w[1]), Integer.parseInt(w[2]), from);
+            }
             default -> System.out.println("  unknown question");
         }
     }
