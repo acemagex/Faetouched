@@ -3,6 +3,9 @@ package dev.acemagex.wicket.client.doorway;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.wicket.client.door.Beyond;
 import dev.acemagex.wicket.doorway.Doorway;
+import dev.acemagex.wicket.doorway.Gilt;
+import dev.acemagex.wicket.doorway.Grip;
+import dev.acemagex.wicket.doorway.Opening;
 import dev.acemagex.wicket.doorway.Stand;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -27,7 +30,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.DirectoryLock;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import org.slf4j.Logger;
@@ -41,15 +43,13 @@ final class Orbs implements Menu.Say {
 
     private static final Logger LOG = LogUtils.getLogger();
     /** Farther than anybody can stand from it in the room. */
-    private static final double REACH = 16;
+    private static final double REACH = 40;
     /** So many milliseconds minus says why it did nothing. */
     private static final long WHY = 3000;
     private static final int WHITE = 0xFFFFFFFF, PALE = 0xFFB8BCC8;
     /** The size of one point of the letters over the door, in metres, and how wide those are at most. */
     private static final double OVER_DOOR = 0.024, UNDER_THAT = 0.014;
     private static final int OVER_DOOR_WIDE = 230;
-    /** With this the game turns nobody: its own reckoning adds 0.2 to 0.6 of it, and takes the third power. */
-    private static final double NO_TURN = -(double) 0.2F / 0.6F;
 
     private record Target(Menu menu, Stand.Spot spot) {
     }
@@ -60,10 +60,13 @@ final class Orbs implements Menu.Say {
     private final Menu servers = new Menu(Stand.RIGHT, Component.translatable("menu.multiplayer"), Component.translatable("wicket.doorway.no_servers"), this);
     private final List<Menu> both = List.of(worlds, servers);
     private Beyond.State state = Beyond.State.NOTHING;
+    /** The outline of the one the door leads to, and which one that is, or was while its light goes out. */
+    private final Gilt gilt = new Gilt();
+    private Beyond.Choice lit;
     private Target target;
-    /** The wheel in the hand, how far away it was taken, and where the mouse was then and since. */
+    /** The wheel in the hand, and how the hand holds it. */
     private Menu grabbed;
-    private double far, mouse;
+    private Grip grip;
     private String told = "";
     private boolean here, screen, held, used, before;
     private Component why;
@@ -96,6 +99,7 @@ final class Orbs implements Menu.Say {
             lists.readServers();
             lists.readWorlds();
         } else if (state.stage() != before && (state.stage() == Beyond.Stage.READY || state.stage() == Beyond.Stage.FAILED)) lists.readWorlds();
+        if (state.choice() != null) lit = state.choice();
         here = true;
         screen = mc.screen != null;
         lists.tick();
@@ -107,8 +111,9 @@ final class Orbs implements Menu.Say {
     }
 
     /** Before each picture, so that all of it moves as smoothly as the pictures come. */
-    void frame(final float part, final double seconds) {
+    void frame(final float part, final Opening light, final double seconds) {
         if (!here) return;
+        gilt.step(light, seconds);
         final Minecraft mc = Minecraft.getInstance();
         final boolean hands = mc.screen == null;
         final Vec3 eye = mc.player.getEyePosition(part), look = mc.player.getViewVector(part);
@@ -117,42 +122,32 @@ final class Orbs implements Menu.Say {
         final boolean use = hands && mc.options.keyUse.isDown();
         if (use && !used && target != null && (target.spot().kind() == Stand.Kind.THUMBNAIL || target.spot().kind() == Stand.Kind.WHEEL)) {
             grabbed = target.menu();
-            far = target.spot().far();
-            mouse = mc.mouseHandler.ypos();
+            grip = new Grip(grabbed.stand, target.spot(), eye, look);
             grabbed.wheel.grab();
         }
         used = use;
         if (grabbed != null) {
-            if (use && grabbed.wheel.held()) {
-                final double y = mc.mouseHandler.ypos(), hand = mc.options.sensitivity().get() * 0.6 + 0.2;
-                // as far as the look would have gone, whatever the player's speed of the mouse; what is pulled down brings the earlier ones
-                grabbed.wheel.pull(-Stand.pulled((y - mouse) * hand * hand * hand * 8 * 0.15, far));
-                mouse = y;
-            } else {
+            // the game has turned the view for this picture already
+            final double by = use && grabbed.wheel.held() ? grip.pull(eye, look) : Double.NaN;
+            if (Double.isNaN(by)) {
                 grabbed.wheel.letGo();
                 grabbed = null;
-            }
+            } else grabbed.wheel.pull(by);
         }
         int came = 0;
         for (final Menu m : both) {
             m.readFrom(eye, mc.options.fov().get() / 2.0, seconds);
-            final int n = m.step(target != null && target.menu() == m ? target.spot().kind() : null, seconds);
+            // a hand that holds the wheel reaches for nothing else on its way
+            final int n = m.step(grabbed == null && target != null && target.menu() == m ? target.spot().kind() : null, seconds);
             // one that was flicked and closed turns on unseen, and nobody shall hear it
             if (m.bloom.isOpen()) came += n;
         }
         if (came > 0) click();
     }
 
-    /** While the wheel is in the hand the mouse moves it alone. */
-    void turn(final CalculatePlayerTurnEvent e) {
-        if (grabbed == null) return;
-        e.setMouseSensitivity(NO_TURN);
-        e.setCinematicCameraEnabled(false);
-    }
-
     /** The game's frame round a block says that a click would go to it. Behind an orb or a wheel none does. */
     void outline(final RenderHighlightEvent.Block e) {
-        if (here && before) e.setCanceled(true);
+        if (here && (before || grabbed != null)) e.setCanceled(true);
     }
 
     void forget() {
@@ -161,6 +156,7 @@ final class Orbs implements Menu.Say {
         before = false;
         target = null;
         grabbed = null;
+        lit = null;
         told = "";
         for (final Menu m : both) {
             m.close();
@@ -190,7 +186,7 @@ final class Orbs implements Menu.Say {
             final Menu m = target.menu();
             switch (target.spot().kind()) {
                 case ORB -> l.add(m.name);
-                case PLUS, MINUS -> l.add(label(m, target.spot().kind()));
+                case PLUS, MINUS, LAST -> l.add(label(m, target.spot().kind()));
                 default -> {
                     if (m.centred() == null) l.add(m.none);
                     else if (m.wheel.settled()) {
@@ -211,16 +207,19 @@ final class Orbs implements Menu.Say {
     void click(final InputEvent.InteractionKeyMappingTriggered e) {
         if (!here || !beyond.inCastle() || !(e.isAttack() || e.isUseItem())) return;
         final Target t = target;
-        if (t == null || t.spot().kind() == Stand.Kind.ORB && e.isAttack()) {
+        if (grabbed == null && (t == null || t.spot().kind() == Stand.Kind.ORB && e.isAttack())) {
             // a punch beside the menu, and the game goes on with it as with any other
             if (e.isAttack() && !held) both.forEach(Menu::punchedBeside);
             return;
         }
         e.setCanceled(true);
-        e.setSwingHand(false);
-        // the game asks again and again while a button is down
-        if (held) return;
+        // the game asks again and again while a button is down. The arm swings once, as on a block
+        if (held) {
+            e.setSwingHand(false);
+            return;
+        }
         held = true;
+        if (t == null) return;
         final Menu m = t.menu();
         final boolean done = switch (t.spot().kind()) {
             case ORB -> {
@@ -232,6 +231,7 @@ final class Orbs implements Menu.Say {
             case DOWN -> next(m, 1);
             case PLUS -> plus(m);
             case MINUS -> minus(m);
+            case LAST -> last(m);
             case THUMBNAIL -> e.isAttack() && take(m, t.spot().place());
             // a right click there takes hold of it, see frame()
             case WHEEL, MENU -> false;
@@ -242,6 +242,12 @@ final class Orbs implements Menu.Say {
     /** The one that comes into the centre is heard by itself. */
     private static boolean next(final Menu m, final int way) {
         m.wheel.next(way);
+        return false;
+    }
+
+    /** It only turns there. The worlds that come by are heard by themselves. */
+    private static boolean last(final Menu m) {
+        m.toLast();
         return false;
     }
 
@@ -379,6 +385,16 @@ final class Orbs implements Menu.Say {
     }
 
     @Override
+    public Gilt gilt() {
+        return gilt;
+    }
+
+    @Override
+    public double lit(final Hung h) {
+        return lit != null && h.is(lit) ? gilt.there() : 0;
+    }
+
+    @Override
     public List<Component> words(final Hung h) {
         // what the list says of a world that this game holds open is that somebody holds it
         if (chosen(h)) return List.of(Menu.gold(state.line()));
@@ -391,6 +407,7 @@ final class Orbs implements Menu.Say {
 
     @Override
     public Component label(final Menu m, final Stand.Kind k) {
+        if (k == Stand.Kind.LAST) return Component.translatable("wicket.doorway.last");
         if (k == Stand.Kind.MINUS && why != null && Util.getMillis() < whyUntil) return why;
         if (k == Stand.Kind.PLUS && m == servers && alone()) return Menu.red(Component.translatable("title.multiplayer.disabled"));
         return Component.translatable(k == Stand.Kind.PLUS ? m == worlds ? "selectWorld.create" : "selectServer.add" : m == worlds ? "selectWorld.delete" : "selectServer.delete");
