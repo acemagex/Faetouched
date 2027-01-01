@@ -221,6 +221,15 @@ final class Arrival extends Screen {
 
     // ---------------------------------------------------------------- the picture
 
+    /** How much there is already of the dark border that the game draws round its picture, 0 to 1. The painting has none. */
+    double border() {
+        return switch (stage) {
+            case FLIGHT -> way.passed(second);
+            case SKIPPED -> 1;
+            default -> 0;
+        };
+    }
+
     @Override
     public void render(final GuiGraphics g, final int mouseX, final int mouseY, final float partialTick) {
         if (stage == Stage.SKIPPED) {

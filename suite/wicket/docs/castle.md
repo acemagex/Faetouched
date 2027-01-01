@@ -38,7 +38,7 @@ Only `castle.json` and files of the world's land are taken out of it, so a file 
 
 ## Changing It in the Game
 
-1. `/wicket castle edit`, in any world: an ordinary creative world, "Wicket's Castle", is made of the castle and opened. If there is one already, that one is opened as it was left.
+1. `/wicket castle edit`, in any world: an ordinary creative world, "Wicket's Castle", is made of the castle and opened. If there is one already, that one is opened as it was left. A folder `saves/wickets_castle` without a `level.dat`, which the game can't open, is kept as `wickets_castle-left-1` beside it; the log says so.
 2. Build. Leave these places as they are: the door's (x -1 to 1, y 101 to 104, z -1; [where it lies](doorway.md)) and the place of arrival (0.5, 101, 4.5). **Build the gate shut:** in the castle each leaf stands open, turned by half a circle about its inner edge, flat against the wall inside. Leave the room for that free, or the leaf has a hole there. Every boat in the castle leads out of the game, wherever it lies, and comes back to that place. The wall with the door gets its light from two blocks of the game's that are seen only with such a light in the hand (`light`, at x -3 and 3, y 106, z 1).
 3. `/wicket castle save`, in that world: it is written into `config/wicket/castle.zip`, and stands from the castle's next start on.
 
@@ -69,7 +69,7 @@ Long at the start of the game, short after a world (`flight` in the settings: `L
 1. The player already stands in the hall, and the waking picture lies over everything, opaque.
 2. **The land comes,** and the eye goes the whole way once unseen, from the hall out to the lake, in ten looks. So all of it is built, and a shader pack has drawn it, before anybody sees it. The open gate's blocks are lifted out of the land and drawn as two leaves, shut.
 3. **The picture melts into the castle.** The words go first. The eye stands where the painter's would (`Night.field`, `Night.pitch`, for any shape of window), so the castle keeps its place and size. The painted mist stays a little longer.
-4. **The gate opens and the eye flies in,** over the water, up the steps and down the hall, while its field of view widens to the player's own. As the gate comes to rest the light in its leaves goes out. They end where the real ones stand, and those are put back once the eye is past them. The flight ends in the player's eyes, and at that picture the player has control.
+4. **The gate opens and the eye flies in,** over the water, up the steps and down the hall, while its field of view widens to the player's own, and the dark border that the game draws round its picture comes in (not with a shader pack that leaves it out). As the gate comes to rest the light in its leaves goes out. They end where the real ones stand, and those are put back once the eye is past them. The flight ends in the player's eyes, and at that picture the player has control.
 
 **Any key or button ends it at once** with a quarter of a second of dissolving; the keys F1 to F25 do what they always do. If the hall itself isn't there yet, it ends as soon as it is.
 
@@ -117,12 +117,12 @@ Three flights, 2026-12-31, on one computer, in a window of 1280 by 720. The cast
 
 # Known and Left
 
-- **Without a shader pack** the sky is darker than the painting, and the game's blocky clouds stand in it. As the flight ends, its brightness jumps once, visibly, probably the game's own dark border that comes with the crosshair.
+- **Without a shader pack** the sky is darker than the painting, and the game's blocky clouds stand in it.
 - **What the player's options and mods show, shows here too:** subtitles, or northern lights over the castle.
-- **`/wicket castle edit` deletes a folder `saves/wickets_castle` that holds no `level.dat`:** the game can neither open nor list such a world. Keep nothing of your own in it.
 
 # Not Tried Yet
 
+- The game's dark border coming in with the flight, seen in the game. Before, it came at once as the flight ended, and one picture in the flight without a shader pack differed from the next by 12.5 of 255.
 - Both commands in the whole pack. With few mods they hold.
 - A window of another shape than 16 by 9; only `NightTest` covers it. Another shader pack than the modpack's.
 - A castle of somebody's own with a gate, ways or a reach of its own.
