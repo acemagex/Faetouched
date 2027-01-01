@@ -1,5 +1,6 @@
 package dev.acemagex.wicket.client.door;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.acemagex.wicket.client.doorway.Crossing;
 import dev.acemagex.wicket.door.Pace;
 import dev.acemagex.wicket.door.Vigil;
@@ -14,6 +15,7 @@ import java.util.function.LongSupplier;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
@@ -194,11 +196,16 @@ public final class Choosing implements Beyond {
         // while the game loads its pictures anew nothing can be shown, and nothing harms them until they are there
         if (mc.getOverlay() != null) return;
         // in its own way, since one of the game's screens may hold another save open. Each leads to the one before it
-        for (int i = 0; i < 10 && mc.screen != null; i++) mc.screen.onClose();
+        for (int i = 0; i < 10 && mc.screen != null; i++) leave(mc.screen);
         if (mc.screen != null) mc.setScreen(null);
         if (state.stage() != Stage.READY) return;
         rushed = System.nanoTime();
         leads.accept(this::go);
+    }
+
+    /** One that asks a question lets go of its save only with a "no", and the Escape key is one. Closed otherwise it would leave that save locked. */
+    private static void leave(final Screen s) {
+        if (s.shouldCloseOnEsc() || !s.keyPressed(InputConstants.KEY_ESCAPE, 0, 0)) s.onClose();
     }
 
     /**

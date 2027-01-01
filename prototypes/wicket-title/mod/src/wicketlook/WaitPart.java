@@ -6,21 +6,28 @@ import dev.acemagex.wicket.start.Castle;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.nio.channels.FileChannel;
+import java.nio.channels.OverlappingFileLockException;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.DirectoryLock;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.LevelSummary;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
@@ -86,6 +93,7 @@ final class WaitPart {
         s.lend();
         s.in("before the door");
         s.act("the castle may sleep", () -> Scene.keep("ALWAYS"));
+        locks();
         s.section++;
         hurt();
         s.section++;
@@ -99,6 +107,48 @@ final class WaitPart {
     }
 
     // ---------------------------------------------------------------- the parts
+
+    private static List<LevelSummary> worlds() { return MC.getLevelSource().loadLevelSummaries(MC.getLevelSource().findLevelCandidates()).join(); }
+
+    /** Java refuses a lock that the same game looks at or holds, and the game's list of worlds then leaves that world out. */
+    private void locks() {
+        s.act("read the list of worlds while the game has a save open, as with a question on the screen", () -> {
+            boolean listed, again = false;
+            try (var open = MC.getLevelSource().createAccess("hurt")) {
+                listed = worlds().stream().anyMatch(w -> w.getLevelId().equals("hurt") && w.isLocked());
+                try { MC.getLevelSource().createAccess("hurt").close(); again = true; } catch (IOException x) { /* as from another game */ }
+            } catch (IOException x) { throw new IllegalStateException(x); }
+            Scene.fact("a save that the game has open stays in the list, as one that is taken", listed, "");
+            Scene.fact("opened a second time it is refused as from another game, and nothing ends", !again, "");
+            Scene.fact("closed, it is free again", worlds().stream().anyMatch(w -> w.getLevelId().equals("hurt") && !w.isLocked()), "");
+        });
+        s.act("read it while another thread looks at a lock without a pause", () -> {
+            int all = worlds().size(), fewest = all;
+            AtomicBoolean over = new AtomicBoolean();
+            AtomicInteger looks = new AtomicInteger(), refused = new AtomicInteger();
+            Thread t = new Thread(() -> {
+                while (!over.get()) try { DirectoryLock.isLocked(Path.of("saves", "hurt")); looks.incrementAndGet(); } catch (Exception x) { refused.incrementAndGet(); }
+            }, "the trial looks at a lock");
+            t.setDaemon(true);
+            t.start();
+            // the copies have no lock file until they were open once
+            int refusals = 0;
+            for (int i = 0; i < 2000; i++) try (FileChannel c = FileChannel.open(Path.of("saves", "hurt", "session.lock"), StandardOpenOption.WRITE)) { c.tryLock(); } catch (OverlappingFileLockException x) { refusals++; } catch (IOException x) { throw new IllegalStateException(x); }
+            Scene.fact("control: two looks do meet, and Java refuses the second", refusals > 0, refusals + " of 2000");
+            // that one goes past the game's own methods, and may have been in the way of the other thread
+            try { Thread.sleep(50); } catch (InterruptedException x) { throw new IllegalStateException(x); }
+            refused.set(0);
+            looks.set(0);
+            for (int i = 0; i < 40; i++) fewest = Math.min(fewest, worlds().size());
+            int opened = 0;
+            String why = "";
+            for (int i = 0; i < 100; i++) try { MC.getLevelSource().createAccess("hurt").close(); opened++; } catch (IOException | RuntimeException x) { why = ", " + x; }
+            over.set(true);
+            try { t.join(5000); } catch (InterruptedException x) { throw new IllegalStateException(x); }
+            Scene.fact("the list of worlds misses none while another thread looks at a save's lock", all >= 6 && fewest == all && looks.get() > 100 && refused.get() == 0, fewest + " of " + all + " worlds at the least in 40 readings, " + looks + " looks beside them, " + refused + " refused");
+            Scene.fact("and the game can open that save each time", opened == 100, opened + " of 100" + why);
+        });
+    }
 
     private void hurt() {
         // as the list of worlds does it, only longer
@@ -120,11 +170,13 @@ final class WaitPart {
         d.ready("hurt");
         goesOn();
         s.act("a picture of the open door", () -> Scene.shot("wait-1-open"));
-        s.act("a blow, and a page opens in the same moment", () -> {
+        boolean[] no = {false};
+        s.act("a blow, and a question of the game about another world is open in the same moment", () -> {
             strike(p -> p.hurt(p.damageSources().generic(), BLOW));
-            MC.setScreen(new SelectWorldScreen(null));
+            MC.setScreen(new BackupConfirmScreen(() -> { no[0] = true; MC.setScreen(new SelectWorldScreen(null)); }, (backup, erase) -> { }, Component.literal("a question"), Component.literal("about a save that it holds open"), false));
         });
         rushed("hurt", true);
+        s.act("look", () -> Scene.fact("hurt: the question was answered with no, so its save is let go", no[0], MC.screen));
         s.act("look", () -> DoorPart.onServer(p -> Scene.fact("hurt: the blow cost what it costs, and no more", near(p.getHealth(), health - BLOW), p.getHealth() + " of " + health)));
         // the game's own protection after a blow is over by then
         s.ticks(60);

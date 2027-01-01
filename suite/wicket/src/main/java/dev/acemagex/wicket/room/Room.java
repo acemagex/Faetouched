@@ -47,6 +47,8 @@ public final class Room {
     private static final String READY = "ready.txt";
     /** The height the player stands at. */
     private static final int FLOOR = 101;
+    /** Where their feet are when they come. */
+    static final BlockPos ARRIVAL = new BlockPos(0, FLOOR, 4);
     /** The middle of the night. */
     private static final int MIDNIGHT = 18_000;
     /** So many ticks after coming back from a world the land beyond the castle follows: by then the short way in is flown. */
@@ -186,7 +188,7 @@ public final class Room {
 
     /** A new castle's players begin in its hall. The game would look for ground in every chunk around. */
     public static void begins(final LevelEvent.CreateSpawnPosition e) {
-        e.getSettings().setSpawn(new BlockPos(0, FLOOR, 4), 180);
+        e.getSettings().setSpawn(ARRIVAL, 180);
         e.setCanceled(true);
     }
 

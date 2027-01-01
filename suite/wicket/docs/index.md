@@ -150,7 +150,7 @@ Four starts with the whole pack, 2026-12-30, on one computer:
 | `flight`, `client.flight` | The way in: the eye's curve; the camera, the gate and the air ([page](castle.md)) | `flight` no, `client.flight` yes |
 | `client` | The early start, the page, the waking screen, the menu, the way in and out, the bare screen | Yes |
 | `picture` | What the waking screen and the menu look like: the castle by night, its windows, how it follows the progress ([page](screens.md)) | No: plain tests cover it |
-| `door`, `client.door` | A world open beside the castle, and what guards it ([page](door.md)) | `door` no, `client.door` yes |
+| `door`, `client.door` | A world open beside the castle, and what guards it ([page](door.md)), and how the two take turns in the game ([page](sessions.md)) | `door` no, `client.door` yes |
 | `doorway`, `client.doorway` | What is seen of the door: [its stars and its gold](door-of-stars.md), the world behind it and the two orbs beside it by which one chooses ([page](doorway.md)); the same door [in the joined world](free-door.md) | Yes; the wheel's movement, how the door opens and where one may arrive have plain tests |
 | `client.newworld` | A new world, made on the game's own page that nobody sees ([page](new-world.md)) | Yes |
 | `boot` (its own jar) | NeoForge's server side from a player's files; ends with the game | NeoForge's loader; its watch over the game needs nothing |
