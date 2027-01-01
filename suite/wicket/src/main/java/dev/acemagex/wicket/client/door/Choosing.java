@@ -123,7 +123,8 @@ public final class Choosing implements Beyond {
     @Override
     public float fineness() {
         // the land they have just left follows its own last picture, and would turn blurred before their eyes
-        return free < SHORT_MB && !Leaving.isOn() ? 0.5F : 1;
+        if (Leaving.isOn()) return 1;
+        return free < SHORT_MB ? Math.min(0.5F, Beside.sharpness()) : Beside.sharpness();
     }
 
     @Override

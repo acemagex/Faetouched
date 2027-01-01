@@ -100,6 +100,7 @@ final class Scene {
         switch (PART) {
             case "off" -> { switchedOff(); quit(); }
             case "door", "door-own", "door-without", "door-once" -> { new DoorPart(this, PART.equals("door-own")).play(!PART.equals("door-without") && !PART.equals("door-once")); quit(); }
+            case "door-next" -> { new ServersPart(this, new DoorPart(this, false)).next(); quit(); }
             case "menu" -> { new DoorPart(this, false).menu(); quit(); }
             case "maps" -> { new DoorPart(this, false).maps(); quit(); }
             case "hall" -> { new HallPart(this, new DoorPart(this, false)).play(); quit(); }

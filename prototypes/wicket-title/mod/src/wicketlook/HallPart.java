@@ -3,8 +3,11 @@ package wicketlook;
 import dev.acemagex.wicket.client.door.Beyond;
 import io.netty.buffer.ByteBufUtil;
 import io.netty.buffer.Unpooled;
+import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -13,6 +16,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.ServerList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.item.CreativeModeTab;
@@ -105,6 +110,7 @@ final class HallPart {
         s.lend();
         s.in("before the door");
         s.ticks(100);
+        servers();
         s.act("the hall alone", this::begin);
         s.ticks(60);
         s.act("the hall alone", () -> end("nothing loads", false));
@@ -139,6 +145,7 @@ final class HallPart {
             // it is left for the step
             taken.keySet().removeIf(t -> t.getType() == CreativeModeTab.Type.SEARCH);
         });
+        if (save.equals("hall2")) sharpness();
         d.cross(save, false);
         s.ticks(200);
         s.until("EMI is ready", 120, DoorPart::emiReady);
@@ -149,6 +156,51 @@ final class HallPart {
         s.flown("after " + save);
         d.written(save);
         s.ticks(60);
+    }
+
+    /** Coming into the castle has the game write the list of servers anew, and the castle stands on none. */
+    private void servers() {
+        Path list = MC.gameDirectory.toPath().resolve("servers.dat");
+        ServerData other = new ServerData("The trial's own", "127.0.0.1:1", ServerData.Type.OTHER);
+        Object[] was = {null};
+        // as a player has it: one server on the list
+        s.act("a list of servers", () -> { ServerList l = new ServerList(MC); l.load(); if (l.get(other.ip) == null) l.add(other, false); l.save(); was[0] = written(list); });
+        s.ticks(20);
+        s.act("what the game does on the way into the castle", () -> ServerList.saveSingleServer(MC.getCurrentServer()));
+        s.ticks(20);
+        s.act("the list", () -> { Scene.fact("the game doesn't write the list of servers for the castle's sake", was[0].equals(written(list)) && DoorPart.field("Beside", null, "castle") == MC.getCurrentServer(), was[0]); ServerList.saveSingleServer(other); });
+        s.ticks(20);
+        s.act("the list", () -> Scene.fact("control: for a server of the player's it does", !was[0].equals(written(list)), written(list)));
+    }
+
+    private static String written(Path f) {
+        try { return Files.getLastModifiedTime(f).toMillis() + ", " + Files.size(f) + " bytes"; } catch (IOException x) { return String.valueOf(x); }
+    }
+
+    private static final double[] SHARPNESS = {1, 0.85, 0.7, 0.7, 0.85, 1};
+
+    /** The open door from one spot, drawn finer and coarser, in a window as large as most: how it looks, and what each costs. There and back again, since a game gets faster or slower by itself. */
+    private void sharpness() {
+        boolean[] packs = {DoorPart.there("net.irisshaders.iris.Iris")};
+        s.act("a large window", () -> MC.getWindow().setWindowed(1920, 1080));
+        for (int i = 0; i < SHARPNESS.length; i++) {
+            double share = SHARPNESS[i];
+            boolean again = i >= 3;
+            s.act("the door at " + share, () -> Scene.config("DOOR_SHARPNESS", share));
+            s.ticks(80);
+            s.act("from here on", this::begin);
+            s.ticks(100);
+            s.act("the door", () -> {
+                counts = false;
+                double sum = pictures.stream().mapToDouble(x -> x).sum();
+                List<Double> p = pictures.stream().sorted().toList();
+                Scene.line("sharpness", "share", share, "again", again, "rate", round(pictures.size() * 1000 / sum), "usual", round(p.get(p.size() / 2)), "window", MC.getMainRenderTarget().width + " by " + MC.getMainRenderTarget().height,
+                        "shaders", packs[0] && DoorPart.packInUse());
+                if (!again) Scene.shot("sharpness-" + Math.round(share * 100));
+            });
+        }
+        s.act("as shipped, in the usual window", () -> { Scene.config("DOOR_SHARPNESS", 1.0); MC.getWindow().setWindowed(1280, 720); });
+        s.ticks(40);
     }
 
     /** In the middle of the building. */

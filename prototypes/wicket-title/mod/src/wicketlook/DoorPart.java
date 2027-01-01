@@ -146,12 +146,15 @@ final class DoorPart {
             return;
         }
         s.act("the door", () -> Scene.fact("the door: its hooks are in, and it is open", (Boolean) field("Beside", null, "open") && hooks(), ""));
+        ServersPart servers = all && !Scene.PACK && WheelRow.there() ? new ServersPart(s, this) : null;
+        if (servers != null) servers.onThePage();
         source();
         ordinary("normal1", true);
         ordinary("normal2", false);
         if (Scene.ACCEPT) { s.act("to the page again", () -> s.button().onPress()); s.until("the page", 60, Scene::onTerms); s.accept(); } else s.lend();
         s.in("before the door");
         halves.castleAtFirst();
+        if (servers != null) servers.atTheWheel();
         s.section++;
         through("door", true);
         if (!all) return;
@@ -567,7 +570,7 @@ final class DoorPart {
     private static Object iris(String name) {
         try { Class<?> c = Class.forName(IRIS); return c.getMethod(name).invoke(c.getMethod("getInstance").invoke(null)); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
-    private static boolean packInUse() { return (boolean) iris("isShaderPackInUse"); }
+    static boolean packInUse() { return (boolean) iris("isShaderPackInUse"); }
     /** What Iris' own key does. */
     private static void shaders(boolean on) {
         try { Class.forName(IRIS + "Config").getMethod("setShadersEnabledAndApply", boolean.class).invoke(iris("getConfig"), on); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }

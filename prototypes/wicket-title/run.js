@@ -341,6 +341,10 @@ function machines() {
     fs.mkdirSync(path.dirname(path.join(to, f)), { recursive: true });
     fs.writeFileSync(path.join(to, f), text);
   }
+  // and what Wicket writes before the first start of a castle with JourneyMap in it
+  const maps = path.join(to, 'journeymap/server/6.0');
+  fs.mkdirSync(maps, { recursive: true });
+  fs.writeFileSync(path.join(maps, 'journeymap.server.global.config'), JSON.stringify(Object.fromEntries(['surface', 'topo', 'biome', 'cave'].map((k) => [k + 'Mapping', 'NONE'])), null, 2) + '\n');
   return to;
 }
 
@@ -486,7 +490,20 @@ async function play(test, part, all) {
   for (const f of ['logs/latest.log', 'crash-reports', 'wicketlook', 'wicket/castle/console.txt', 'wicket/castle/start.args', 'wicket/castle/logs', 'wicket/castle/crash-reports', ...(fs.existsSync(path.join(game, 'wicket/castle')) ? fs.readdirSync(path.join(game, 'wicket/castle')) : []).filter((f) => /^gc-\d+\.txt$/.test(f)).map((f) => 'wicket/castle/' + f)]) if (fs.existsSync(path.join(game, f))) fs.cpSync(path.join(game, f), path.join(out, path.basename(f)), { recursive: true });
   console.log(`${part}: exit ${code} after ${Math.round((Date.now() - begun) / 1000)} s, ${free.toFixed(1)} GB was free, ${least.toFixed(1)} at the lowest${why ? ', STOPPED: ' + why : ''}`);
   if (/author/.test(why)) process.exit(6);
+  if (PACK && DOOR && !MENU && !PAGE) maps(begun);
   return { part, out, why };
+}
+
+/** The pictures that JourneyMap has written since: none of the castle, and those of the worlds as ever. */
+function maps(since) {
+  const data = path.join(game, 'journeymap/data'), n = { castle: 0, worlds: 0 };
+  if (!fs.existsSync(data)) return;
+  for (const f of fs.readdirSync(data, { recursive: true })) {
+    if (!f.endsWith('.png') || fs.statSync(path.join(data, f)).mtimeMs < since) continue;
+    if (slash(f).startsWith('sp/')) n.worlds++; else n.castle++;
+  }
+  fact('JourneyMap writes no map of the castle', n.castle === 0, `${n.castle} pictures`);
+  fact('control: it writes those of the worlds', n.worlds > 0, `${n.worlds} pictures`);
 }
 
 /** The castle's own word on its hitches, at each of its starts in this part. A server owns up from 2 s on. */
@@ -518,6 +535,7 @@ function judge({ part, out }) {
     if (l.kind === 'control') console.log(`time: ${l.way}, the player has control ${s(l.fromThePicturesEndMs)} after the picture was gone, ${s(l.fromTheMeltingMs)} after it began to melt`);
     if (l.kind === 'memory') console.log(`memory, ${l.when}: the game's heap holds ${l.heapMb} MB of ${l.ofMb}, ${l.chunks} chunks are there; drawn: ${l.drawn}`);
     if (l.kind === 'hall') console.log(`the hall, ${l.save}, ${l.ahead ? 'WITH' : 'without'} the building: usual picture ${l.usual} ms, one in twenty over ${l.slow20}, longest ${l.longest}; ${l.over33} over 33 and ${l.over50} over 50 of ${l.pictures} in ${l.seconds} s; the slowest ${l.slowest.join(', ')}${l.built ? `; ${l.built} of them held a building, and it pushed ${l.pushedOver33} over 33 ms and ${l.pushedOver50} over 50, in ms: ${l.slowestBuilt.join(', ')}` : ''}`);
+    if (l.kind === 'sharpness') console.log(`the open door drawn at ${l.share}${l.again ? ', again' : ''}: ${l.rate} pictures a second, usual picture ${l.usual} ms, window ${l.window}, ${l.shaders ? 'with' : 'without'} shaders`);
     if (l.kind === 'unsteady') console.log(`item groups that come out otherwise each time they are built, ${l.save}: ${l.groups.join('; ') || 'none'}`);
     if (l.kind === 'groups') console.log(`the item groups, ${l.save}: built anew in ${l.ms} ms; the slowest ${l.slowest.join(', ')}`);
     if (l.kind === 'group failed') console.log(`the item group ${l.name} could not be built anew: ${l.why}`);
@@ -592,7 +610,7 @@ function judge({ part, out }) {
   const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : PASSAGE ? '-passage' : WORKS ? '-works' : FLIGHT ? '-flight' : '')), played = [];
   fs.rmSync(all, { recursive: true, force: true });
   // the first start finds nothing in the computer's memory yet, so the two whose times are compared come after it
-  const parts = START ? ['start-own', 'asleep-own'] : MENU ? [MAPS ? 'maps' : 'menu'] : PAGE ? ['page-unmended', 'page'] : WAIT ? ['wait'] : BACK ? ['back'] : STAND ? ['stand'] : HALL ? ['hall'] : ONCE ? ['door-once'] : WORKS ? ['works', 'works-next'] : PASSAGE ? (PACK || argv.includes('plain') ? ['passage'] : ['passage', 'passage-shaders']) : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
+  const parts = START ? ['start-own', 'asleep-own'] : MENU ? [MAPS ? 'maps' : 'menu'] : PAGE ? ['page-unmended', 'page'] : WAIT ? ['wait'] : BACK ? ['back'] : STAND ? ['stand'] : HALL ? ['hall'] : ONCE ? ['door-once'] : WORKS ? ['works', 'works-next'] : PASSAGE ? (PACK || argv.includes('plain') ? ['passage'] : ['passage', 'passage-shaders']) : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK ? [] : ['door-next']), ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
   for (const part of parts) {
     played.push(await play(test, part, all));
     if (played.at(-1).why) break; // stopped from outside: the next would fare no better

@@ -137,6 +137,26 @@ class FolderTest {
     }
 
     @Test
+    void noMapIsDrawnOfTheCastleAndThePlayersStayAsTheyAre() throws IOException {
+        Folder.switches(castle);
+        assertFalse(Files.exists(castle.resolve("journeymap")), "nobody there who draws maps");
+        // the first start: JourneyMap has written nothing yet
+        put("wicket/castle/mods/journeymap-neoforge-1.21.1-6.0.11.jar", "a jar");
+        Folder.switches(castle);
+        final Path global = castle.resolve("journeymap/server/6.0/journeymap.server.global.config");
+        for (final String what : List.of("surface", "topo", "biome", "cave")) assertTrue(text(global).contains("\"" + what + "Mapping\": \"NONE\""), what);
+        // the later ones: its own files, of whatever version
+        final String was = "// Mapping: \"ALL\"\n{\n  \"teleport\": \"OPS\",\n  \"surfaceMapping\": \"ALL\",\n  \"caveMapping\": \"OPS\",\n  \"radarEnabled\": \"ALL\"\n}";
+        put("wicket/castle/journeymap/server/6.1/journeymap.server.minecraft~overworld.config", was);
+        put("journeymap/server/6.1/journeymap.server.minecraft~overworld.config", was);
+        for (int start = 1; start <= 2; start++) {
+            Folder.switches(castle);
+            assertEquals("// Mapping: \"ALL\"\n{\n  \"teleport\": \"OPS\",\n  \"surfaceMapping\": \"NONE\",\n  \"caveMapping\": \"NONE\",\n  \"radarEnabled\": \"ALL\"\n}", text(castle.resolve("journeymap/server/6.1/journeymap.server.minecraft~overworld.config")));
+        }
+        assertEquals(was, text(game.resolve("journeymap/server/6.1/journeymap.server.minecraft~overworld.config")));
+    }
+
+    @Test
     void theWorldGoesAndWhatALinkInItLeadsToStays() throws Exception {
         put("wicket/castle/world/region/r.0.0.mca", "castle");
         link(castle.resolve("world/link"), game.resolve("saves"));

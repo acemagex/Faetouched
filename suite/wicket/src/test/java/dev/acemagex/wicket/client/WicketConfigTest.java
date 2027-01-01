@@ -45,6 +45,7 @@ class WicketConfigTest {
         assertFalse(WicketConfig.on(), "shipped off");
         assertEquals(WicketConfig.Flight.LONG, WicketConfig.FLIGHT.get());
         assertEquals(WicketConfig.Keep.AUTOMATIC, WicketConfig.KEEP.get());
+        assertEquals(1.0, WicketConfig.DOOR_SHARPNESS.get(), "the door looks as it always did");
         assertEquals(2560, WicketConfig.HEAP_MB.get());
         assertEquals(List.of("unium.leadOnServer=false"), WicketConfig.JAVA.get());
         assertTrue(WicketConfig.NEVER.get().contains("kubejs/config/web_server.json"));
@@ -59,7 +60,7 @@ class WicketConfigTest {
         final JsonObject words = JsonParser.parseString(text).getAsJsonObject();
         // the reader takes the last of two and says nothing, and two branches joined without a conflict once left four
         assertEquals(words.size(), text.lines().filter(l -> l.startsWith("  \"")).count(), "a word that stands twice");
-        for (final String s : List.of("wicket.button.to", "wicket.button.again", "wicket.button.again.tip", "wicket.waking.title", "wicket.waking.gate", "wicket.waking.escape", "wicket.menu.title", "wicket.menu.worlds", "wicket.works.name", "wicket.works.not_made", "wicket.works.not_here", "wicket.works.saved", "wicket.works.not_saved")) assertTrue(words.has(s), s);
+        for (final String s : List.of("wicket.button.to", "wicket.button.again", "wicket.button.again.tip", "wicket.waking.title", "wicket.waking.gate", "wicket.waking.escape", "wicket.menu.title", "wicket.menu.worlds", "wicket.works.name", "wicket.works.not_made", "wicket.works.not_here", "wicket.works.saved", "wicket.works.not_saved", "wicket.doorway.unread", "wicket.doorway.unread.why")) assertTrue(words.has(s), s);
         for (final Progress.Step s : Progress.Step.values()) assertTrue(words.has("wicket.waking." + s.name().toLowerCase(Locale.ROOT)), s.name());
         for (final Word w : Word.values()) assertTrue(words.has(w.key()), w.name());
         for (final Castle.Why w : Castle.Why.values()) assertTrue(words.has("wicket.why." + w.name().toLowerCase(Locale.ROOT)), w.name());

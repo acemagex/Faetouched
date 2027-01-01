@@ -128,6 +128,7 @@ Before each picture of the castle, `Sight` draws the other world with the game's
 ## Reading the Lists
 
 - **They are read again** when one of the game's screens closes, since a world may have been made, renamed or deleted there, and when another world is open behind the door. None is missing because its lock is looked at in that moment ([What Guards the Save](door.md#what-guards-the-save)).
+- **The list of servers is the game's own file,** `servers.dat`. Each time the game writes it, it is away for a moment. While it is missing or broken the wheel keeps the servers it knew and reads again every quarter of a second. A server added or deleted then is refused with a word on a screen, since the list saved would lack all the others (`Lists.whole`).
 - **No server hears anything before its wheel is open.** Then all are asked, and again after 30 seconds at the earliest.
 - **Pictures** are the save's `icon.png` and the server's icon, 64 by 64 as in the game.
 

@@ -111,6 +111,7 @@ public final class WicketClient {
         // of this kind it is read here and now, which the early start needs. The file keeps the name it always had
         container.registerConfig(ModConfig.Type.STARTUP, WicketConfig.SPEC, "wicket-client.toml");
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        Beside.sharpness(() -> WicketConfig.SPEC.isLoaded() ? WicketConfig.DOOR_SHARPNESS.get() : 1);
         // while it stands behind a world the player has that one's hearts and hands
         new Bare(modBus, () -> visiting != null && !Beside.staysBehind());
         // before the doorway listens: both do it first of all, and the door's picture is drawn from where the eye is set here
@@ -407,7 +408,7 @@ public final class WicketClient {
         LOG.info("Wicket: the player goes in, {} ms after the castle was begun", Util.getMillis() - begun);
         arrived = false;
         visiting = new ServerData(I18n.get("wicket.castle.name"), at, ServerData.Type.OTHER);
-        Beside.enter(() -> ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(at), visiting, false, null));
+        Beside.enter(visiting, () -> ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(at), visiting, false, null));
     }
 
     /** One of the game's own screens between the waking screen and the castle: Wicket's picture goes on over it. */

@@ -20,6 +20,7 @@
     "RegistryManagerMixin",
     "ServerGamePacketListenerImplMixin",
     "ServerLifecycleHooksMixin",
+    "ServerListMixin",
     "ServerPlayerMixin",
     "SoundEngineMixin",
     "TagCollectorMixin",
