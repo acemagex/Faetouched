@@ -92,7 +92,7 @@ public final class Scene {
     /** On the wheel: those, the one they are copies of, and a damaged one. */
     private static final int WORLDS = NAMES.length + 2;
     /** Which one plays: the door, what lies behind an open screen while JourneyMap is there, or how the door looks with a shader pack. */
-    private static final boolean MENUS = "menus".equals(System.getenv("DOORLOOK_PART")), STEP = "step".equals(System.getenv("DOORLOOK_PART")), SHADERS = "shaders".equals(System.getenv("DOORLOOK_PART"));
+    private static final boolean MENUS = "menus".equals(System.getenv("DOORLOOK_PART")), STEP = "step".equals(System.getenv("DOORLOOK_PART")), SHADERS = "shaders".equals(System.getenv("DOORLOOK_PART")), GOLD = "gold".equals(System.getenv("DOORLOOK_PART"));
     /** One picture of a film to the next, in the game's own time. */
     private static final long FRAME = 20_000_000;
     private static final int LEFT = 0, RIGHT = 1;
@@ -107,6 +107,8 @@ public final class Scene {
     public static boolean hard, unturned, ungilded, still, numb;
     /** And of the hand: what it holds slides, the view is locked while the right button is down, and the arm hangs still. */
     public static boolean loose, stiff, limp;
+    /** And of the drawing: all of one kind is drawn at once, and with the menus goes whatever the castle still has to draw. */
+    public static boolean gathered, theirs;
     /** Told by a mixin: how often the arm was told to swing. */
     public static int swings;
 
@@ -149,6 +151,14 @@ public final class Scene {
         if (MENUS) menus();
         else if (STEP) step();
         else if (SHADERS) shaders();
+        else if (GOLD) {
+            // the pack's shaders are made while the first pictures are drawn
+            ticks(100);
+            gold();
+            act("without shaders", () -> shaders(false));
+            ticks(80);
+            stays();
+        }
         else {
             shut();
             hovered();
@@ -637,6 +647,7 @@ public final class Scene {
         ticks(10);
         shot("06-gold");
         judged("the world in the centre has an even gold outline", () -> { Ring r = ring(null, 0); return new Seen(r.even(), r.toString()); }, on -> ungilded = on);
+        judged("and nothing dark lies over it", () -> { Ring r = ring(null, 0); return new Seen(r.mean() > GOLDEN, r.toString()); }, on -> gathered = on);
         act("alone", () -> { Ring r = ring(null, 1).half(false); fact("the one beside it has none", r.gold() < 30, r); });
 
         state("it loads", Beyond.Stage.LOADING, 0.4);
@@ -699,6 +710,8 @@ public final class Scene {
     }
 
     private static final int ROUND = 48;
+    /** So light the plain outline is at least, on the mean: about 150 as it should be, and below 100 with the plate behind the pictures over it. */
+    private static final double GOLDEN = 125;
 
     /** An outline once round, from the middle of its lower edge to the right, up and on: how light it is, and how much more red than blue. */
     private record Ring(double[] light, double[] warm) {
@@ -715,7 +728,7 @@ public final class Scene {
         }
         @Override public String toString() {
             var l = java.util.Arrays.stream(light).summaryStatistics();
-            return String.format(Locale.ROOT, "light %.0f to %.0f, red over blue %.0f at least", l.getMin(), l.getMax(), java.util.Arrays.stream(warm).min().orElse(0));
+            return String.format(Locale.ROOT, "light %.0f to %.0f, %.0f on the mean, red over blue %.0f at least", l.getMin(), l.getMax(), l.getAverage(), java.util.Arrays.stream(warm).min().orElse(0));
         }
     }
 
@@ -1063,6 +1076,7 @@ public final class Scene {
         ticks(80);
         act("off", () -> fact("control: the shader pack is off now", !packInUse(), ""));
         shot("22-door-without");
+        stays();
         orbSeen("22-without");
         act("switch it on", () -> shaders(true));
         ticks(80);
@@ -1072,6 +1086,24 @@ public final class Scene {
         ticks(40);
         shot("22-door-again");
         act("alike", () -> same("switched off and on, the door shows what it showed before", "22-door-before", "22-door-again", true));
+    }
+
+    /**
+     * Without a shader pack the menus are drawn while Iris still holds back what stands in the castle. Seen along the wall, since
+     * towards the door the fault changes nothing: there the eye looks straight ahead.
+     */
+    private void stays() {
+        spot(-3, 2, 243, 0);
+        act("a block of gold is shown there", () -> MC.player.connection.sendCommand("doorthing 0 101 2"));
+        ticks(20);
+        act("look at it", () -> aim(new Vec3(0.5, 101.5, 2.5)));
+        ticks(5);
+        shot("22-thing");
+        judged("what stands in the castle is seen where it stands", () -> { int[] c = mean(-20, -20, 20, 20); return new Seen(c[0] - c[2] > 90 && c[0] > 150, java.util.Arrays.toString(c)); }, on -> theirs = on);
+        act("take it away", () -> MC.player.connection.sendCommand("doorthing 0 -60 2"));
+        ticks(20);
+        act("gone", () -> { int[] c = mean(-20, -20, 20, 20); fact("control: that was the thing and not the wall behind it", c[0] - c[2] < 60, java.util.Arrays.toString(c)); });
+        spot(0.5, 4.5, 180, 0);
     }
 
     /** The orb that is looked at is green on the screen. The stones behind it are not. */
