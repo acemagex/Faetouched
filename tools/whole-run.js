@@ -40,12 +40,13 @@ const inTurn = (env = process.env) => !!env[WHOLE_ENV] && !env[CLIENT_ENV];
 /**
  * Runs `node <script> <args>` in a turn and returns the exit code to end with: the script's own once it has printed a
  * line `verdict` matches, 3 when the turn never came (nothing ran), 4 when the run began and gave no verdict.
+ * `stderr`: where the line's own words go, which name other work (a file's number), in place of this program's.
  * `pauses`: the script calls whileGame() between its pieces, so the turn waits for the author's game instead of ending.
  */
-function runInTurn({ script, args = [], what, minutes, wait, scratch = SCRATCH, verdict, pauses = false }) {
+function runInTurn({ script, args = [], what, minutes, wait, scratch = SCRATCH, verdict, pauses = false, stderr = 'inherit' }) {
   const child = spawn(process.execPath, [path.join(__dirname, 'headless-test.js'), 'whole', '--scratch', scratch, '--what', what,
     '--minutes', String(Math.min(MAX_MINUTES, minutes)), '--wait', String(wait), ...(pauses ? ['--pauses'] : []), '--', process.execPath, script, ...args],
-  { stdio: ['ignore', 'pipe', 'inherit'], env: { ...process.env, [STARTER_ENV]: String(process.pid) } });
+  { stdio: ['ignore', 'pipe', stderr], env: { ...process.env, [STARTER_ENV]: String(process.pid) } });
   let text = '';
   child.stdout.setEncoding('utf8');
   child.stdout.on('data', (d) => {

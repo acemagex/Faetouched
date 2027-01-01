@@ -29,6 +29,8 @@ Every test client runs on a Windows desktop of its own (the author, 2026-12-30).
 | A mod's own client through Gradle | `node tools/suite.js gradle :<mod>:run<Name>` |
 | Anything else that starts a client | `node tools/hidden-desktop.js -- <command>` |
 
+On another PC all of these are played by [one recipe with a list of scenes](scenes-on-another-pc.md): a new runner that should run there needs a row in it.
+
 The first three hide by themselves. `--visible` keeps a runner's window on the desktop in use: only while nobody is at the PC. A new runner needs two lines, shown at the top of `tools/hidden-desktop.js`; `node tools/verify.js` refuses one in `prototypes/` without them. Its check for another client asks `neighbours()` of `tools/headless-slots.js` too, as `prototypes/mail-look/run.js` does. A command with no `--work` and no runner, such as Gradle's, says with `--folder` where its game plays.
 
 **Never beside a game:** while the author's Minecraft or [another heavy game](while-the-author-plays.md#another-heavy-game) is open, the starter runs nothing, says `GAVE UP: never ran, a game is open`, and ends with exit code 75. If Minecraft opens later, the turn ends the client after 2 minutes. Another game does that only once the author has chosen `gentle` or `still` there.

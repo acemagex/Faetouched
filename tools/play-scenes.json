@@ -1,0 +1,155 @@
+{
+  "_comment": "What tools/play-scene.js may play on another PC. The commit names a row in trials/play.txt, and nothing can be added to it. {work} is the run's own folder, {memory} the megabytes asked for. See knowledge/guides/testing/scenes-on-another-pc.md",
+  "scenes": [
+    {
+      "name": "start",
+      "plays": "The whole pack from its start to the main menu, and out again.",
+      "passed": "The main menu was reached, no step failed, and the game closed by itself without a crash report.",
+      "minutes": 10,
+      "memory": 6144,
+      "steps": [
+        ["prototypes/performance/build-probe.js", "--work", "{work}"],
+        ["prototypes/performance/run.js", "copy", "--work", "{work}"],
+        ["prototypes/performance/run.js", "start", "prototypes/performance/scenes/menu.txt", "--work", "{work}", "--minutes", "7", "--quiet", "0"]
+      ],
+      "keep": ["{work}/runs"],
+      "judge": {"phases":["menu"]}
+    },
+    {
+      "name": "fresh-world",
+      "plays": "The whole pack makes a world with a fixed seed, and flies over new and over known land. It is timed, so it is the one scene that is drawn on the visible desktop.",
+      "passed": "As for start, and all land was there after each of its nine waits, and the player was seen at three places.",
+      "minutes": 26,
+      "memory": 6144,
+      "steps": [
+        ["prototypes/performance/build-probe.js", "--work", "{work}"],
+        ["prototypes/performance/run.js", "copy", "--work", "{work}"],
+        ["prototypes/performance/run.js", "fresh-world", "prototypes/performance/scenes/fresh-world.txt", "--work", "{work}", "--minutes", "20", "--visible"]
+      ],
+      "keep": ["{work}/runs"],
+      "judge": {"phases":["still","flynew","flymade"],"land":{"times":9,"sections":12696},"places":3}
+    },
+    {
+      "name": "small-trellis",
+      "plays": "Trellis' rings of choices, in a client of that mod and the three it needs.",
+      "passed": "Its own row says client-ring ok: every case is right.",
+      "minutes": 28,
+      "pack": false,
+      "steps": [
+        ["tools/suite.js", "gradle", ":trellis:runRing"]
+      ],
+      "keep": ["suite/trellis/build/ring"]
+    },
+    {
+      "name": "small-photon",
+      "plays": "Gobo's spell editor, and casts played from saved files.",
+      "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
+      "minutes": 9,
+      "steps": [
+        ["prototypes/photon-effects/run.js", "--work", "{work}/photon-effects"]
+      ],
+      "keep": ["{work}/photon-effects/runs"]
+    },
+    {
+      "name": "small-portals",
+      "plays": "A walk through a portal, with and without our fixes, and what the mods were told.",
+      "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
+      "minutes": 20,
+      "steps": [
+        ["prototypes/portal-crossing/run.js", "--work", "{work}/portal-crossing"]
+      ],
+      "keep": ["{work}/portal-crossing/runs"]
+    },
+    {
+      "name": "small-tiny",
+      "plays": "A player of 1/32 of the usual size: at walls, before far hills, in water, on a lift, leaving and joining.",
+      "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
+      "minutes": 18,
+      "shaders": true,
+      "steps": [
+        ["prototypes/truly-tiny/run.js", "--work", "{work}/truly-tiny"]
+      ],
+      "keep": ["{work}/truly-tiny/runs"]
+    },
+    {
+      "name": "small-plate",
+      "plays": "The knee plate on Anneal's anvil: rings, blows, a dent, turning, the finished knee.",
+      "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
+      "minutes": 11,
+      "shaders": true,
+      "steps": [
+        ["prototypes/plate-look/run.js", "--work", "{work}/plate-look"]
+      ],
+      "keep": ["{work}/plate-look/runs"]
+    },
+    {
+      "name": "small-workshop",
+      "plays": "The staff workshop: stands, page, cut, sending, stone, book.",
+      "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
+      "minutes": 11,
+      "shaders": true,
+      "steps": [
+        ["prototypes/workshop-look/run.js", "--work", "{work}/workshop-look"]
+      ],
+      "keep": ["{work}/workshop-look/runs"]
+    },
+    {
+      "name": "small-mail",
+      "plays": "Sheets of mail linked on their boards.",
+      "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
+      "minutes": 11,
+      "shaders": true,
+      "steps": [
+        ["prototypes/mail-look/run.js", "--work", "{work}/mail-look"]
+      ],
+      "keep": ["{work}/mail-look/runs"]
+    },
+    {
+      "name": "small-guardian",
+      "plays": "The edge of a guarded land.",
+      "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
+      "minutes": 8,
+      "steps": [
+        ["prototypes/guardian-edge/run.js", "--work", "{work}/guardian-edge"]
+      ],
+      "keep": ["{work}/guardian-edge/runs"]
+    },
+    {
+      "name": "small-failed-join",
+      "plays": "A join that is made to fail: once without the fix, where the game must crash, and once with it.",
+      "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
+      "minutes": 10,
+      "steps": [
+        ["prototypes/failed-join/run.js", "--work", "{work}/failed-join"]
+      ],
+      "keep": ["{work}/failed-join"]
+    },
+    {
+      "name": "small-wicket-door",
+      "plays": "Wicket's door: copies of one world opened as always and beside the castle, and what each left behind.",
+      "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
+      "minutes": 24,
+      "castle": true,
+      "steps": [
+        ["prototypes/wicket-title/run.js", "door", "--work", "{work}/wicket-title"]
+      ],
+      "keep": ["{work}/wicket-title/run-door"]
+    },
+    {
+      "name": "pack-door",
+      "plays": "In the whole pack: one world opened through Wicket's door beside the castle, and the way back.",
+      "passed": "The world was made, and every fact of the door holds.",
+      "minutes": 45,
+      "castle": true,
+      "memory": 6144,
+      "steps": [
+        ["prototypes/performance/build-probe.js", "--work", "{work}"],
+        ["prototypes/performance/run.js", "copy", "--work", "{work}"],
+        ["prototypes/performance/run.js", "pack-door", "prototypes/performance/scenes/one-world.txt", "--work", "{work}", "--minutes", "12", "--quiet", "0", "--keep", "bench_4242=door"],
+        ["prototypes/wicket-title/run.js", "pack", "door", "once", "--world", "{work}/worlds/door", "--heap", "{memory}", "--work", "{work}/wicket-title"]
+      ],
+      "keep": ["{work}/runs","{work}/wicket-title/run-pack-door"],
+      "judge": {"phases":["in"]}
+    }
+  ]
+}

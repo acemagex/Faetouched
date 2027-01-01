@@ -40,6 +40,7 @@
 //   --fixes <jar>        this Faetouched Fixes in place of the pack's own
 //   --add <jar>          with "pack": this jar in place of the installed one of the same mod (may repeat). Wicket and the Fixes too
 //   --overlay <folder>   with "pack": this tree over the copy's game folder, e.g. <folder>/kubejs/... (may repeat)
+//   --world <folder>     with "pack door": a copy of this world in place of the one that was played last
 //   --heap <MB>          the game's heap in place of the trial's own (HEAP_MB below); not for a part that plays with the launcher's
 //   --castle-heap <MB>   the same for the castle that is lent. Both end at once when they run out of it, and the trial fails
 //   --beside <folder>    lets one other test client run beside this one: the one whose --work is that folder (../performance/neighbour.js).
@@ -77,6 +78,8 @@ if (START && !(ACCEPT && PACK)) env.fail('"start" is played with "pack" and --pr
 if (MENU && (!PACK || START || PAGE || ACCEPT)) env.fail('"menu" is played with "pack door", and in a castle that is lent');
 const WITHOUT = argv.includes('--without') ? argv[argv.indexOf('--without') + 1] || '' : null;
 if (WITHOUT !== null && (!/^[a-z0-9_]+$/.test(WITHOUT) || !PACK || !DOOR || START || PAGE || MENU)) env.fail('--without wants the name of a fix, and "pack door"');
+const WORLD = argv.includes('--world') ? path.resolve(argv[argv.indexOf('--world') + 1] || '') : null;
+if (WORLD && (!PACK || !DOOR || !fs.existsSync(path.join(WORLD, 'level.dat')))) env.fail('--world wants the folder of a world, and "pack door"');
 if (ACCEPT) {
   // a game that somebody plays is never answered for: not in the launcher's folder, not under any instance
   const real = (p) => { let q = p; while (!fs.existsSync(q)) q = path.dirname(q); return path.join(fs.realpathSync.native(q), path.relative(q, p)).toLowerCase() + path.sep; };
@@ -93,7 +96,7 @@ const NEEDS_GB = (PACK ? (DOOR ? 15 : 13) : DOOR || FLIGHT ? 8 : 6) + (HEAP_MB -
 const slash = (p) => p.split(path.sep).join('/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // what Wicket's own start gives its server (start/Launch.java), save that the terms were settled for this one by whoever set it up
-const CASTLE_JAVA = [`-Xmx${CASTLE_MB}M`, '-XX:+UseSerialGC', '-XX:TieredStopAtLevel=1', '-XX:ReservedCodeCacheSize=192M', '-XX:MetaspaceSize=256M', '-XX:MaxNewSize=640M', '-XX:+UseCompactObjectHeaders'];
+const CASTLE_JAVA = [`-Xmx${CASTLE_MB}M`, '-XX:+UseSerialGC', '-XX:TieredStopAtLevel=1', '-XX:ReservedCodeCacheSize=192M', '-XX:MetaspaceSize=256M', '-XX:MaxNewSize=640M', ...(env.javaVersion() >= 25 ? ['-XX:+UseCompactObjectHeaders'] : [])];
 // Without memory a game goes on half alive and its scene never ends. With this Java ends it at the first lack, with exit code 3 and one line, but
 // no crash report. For the trial's own two only, never in what Wicket ships. A lack of direct memory it doesn't see: that one is thrown by Java's library
 const ENDS_WITHOUT_MEMORY = '-XX:+ExitOnOutOfMemoryError';
@@ -370,8 +373,8 @@ function castleSwitch(on, freeMb) {
 /** One start of the game. What an earlier part left in the castle's folder, the player's yes above all, stays for the next. */
 /** The world that was played last, as a copy: real quests, stages and what mods keep. The game's own folder is only read. */
 function bringWorld() {
-  const saves = path.join(env.main, 'minecraft/saves'), played = (d) => fs.statSync(path.join(saves, d, 'level.dat')).mtimeMs;
-  const last = fs.readdirSync(saves).filter((d) => fs.existsSync(path.join(saves, d, 'level.dat'))).sort((a, b) => played(b) - played(a))[0];
+  const saves = WORLD ? path.dirname(WORLD) : path.join(env.main, 'minecraft/saves'), played = (d) => fs.statSync(path.join(saves, d, 'level.dat')).mtimeMs;
+  const last = WORLD ? path.basename(WORLD) : fs.readdirSync(saves).filter((d) => fs.existsSync(path.join(saves, d, 'level.dat'))).sort((a, b) => played(b) - played(a))[0];
   if (!last) env.fail('no world to copy');
   fs.rmSync(path.join(game, 'saves'), { recursive: true, force: true });
   fs.cpSync(path.join(saves, last), path.join(game, 'saves/source'), { recursive: true, filter: (f) => path.basename(f) !== 'session.lock' });

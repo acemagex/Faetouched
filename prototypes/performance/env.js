@@ -1,15 +1,17 @@
 // Where things are, for the scripts of this folder. Nothing here is specific to one computer: the main checkout is found through
-// git, Prism's folder is the one that holds the instance, Java is the one the instance is set to.
+// git, Prism's folder is the one that holds the instance (or the one that tools/prism-data.js is told of, for a clone that lies elsewhere), Java is
+// the one the instance is set to.
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
+const { prismPath, VARIABLE } = require('../../tools/prism-data.js');
 
 const repo = path.resolve(__dirname, '../..');
 const common = execFileSync('git', ['-C', repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).trim();
 const main = path.dirname(common);
-const prism = path.resolve(main, '../..');
+const prism = !process.env[VARIABLE] && path.basename(path.dirname(main)).toLowerCase() === 'instances' ? path.resolve(main, '../..') : prismPath();
 
 function setting(key) {
   const f = path.join(main, 'instance.cfg');
@@ -31,8 +33,14 @@ function work() {
   return w;
 }
 
+/** The Java version of that JDK, by its own file, or 0. */
+function javaVersion() {
+  const f = path.join(module.exports.jdk, 'release');
+  return Number((fs.existsSync(f) && /^JAVA_VERSION="(\d+)/m.exec(fs.readFileSync(f, 'utf8')) || [])[1] || 0);
+}
+
 module.exports = {
-  repo, main, prism, fail, work, setting,
+  repo, main, prism, fail, work, setting, javaVersion,
   libraries: path.join(prism, 'libraries'),
   jdk: path.resolve(setting('JavaPath') || 'java', '../..'),
   jvmArgs: (setting('JvmArgs') || '').split(' ').filter(Boolean),
