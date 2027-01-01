@@ -42,3 +42,17 @@ A command that waits for its slot by itself holds about 35 MB, and 15 to 20 MB m
 - **The runner** starts with the first `add` and ends after 10 minutes without a job. If it dies, `line-wait.sh`, `list`, `show` or `add` start another, and every job keeps its place. Its errors are in `<scratch>/slots/line/runner.log`.
 - **A job outlives its session.** Cancel what you no longer need.
 - Results are kept for 7 days. Test: `node tools/test-line.js`.
+
+## Who Stands Behind
+
+The line goes by arrival. At the author's word some tickets stand behind all others, whenever they came: `"order": "<path>"` in `~/faetouched-headless/settings.json` names a file that says whose.
+
+`{ "behind": ["<name>", "<name>"], "until": null }`
+
+- **Who:** every ticket whose text (`--what`, or what a tool calls its build) begins with one of the names, in capitals or not. What a job of the lean line starts counts by the job's text too.
+- **How long:** `until` is a time in milliseconds, or `null` for no end. Without the file, with one that can't be read, or once it has run out, the order is that of arrival. Other entries in the file are ignored.
+- **What it does:** runs, builds and whole turns that stand behind wait for all others of their kind, and for whole turns, even those that came later. A whole turn that stands behind and has begun to collect slots gives them back while another run or build waits. Among themselves they keep their order.
+- **What it doesn't:** what runs is never stopped, and `whole --first` still goes before everyone. Memory is shared as before: a server that stands behind may take it before one of our builds does.
+- **While tickets wait:** each waiting program looks at the mark every few seconds and moves its own ticket. One started with an older copy of the tools keeps its place until it has had its turn.
+
+Test, with planted faults: `node tools/test-line-order.js`.
