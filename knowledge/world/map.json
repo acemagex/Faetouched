@@ -1526,14 +1526,16 @@
       "summary": "Design for smithing read by the metal's glow, in four hands-on steps at small stations, with the hot piece keeping its own heat and history.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [
         "suite/stint/docs/architecture.md",
-        "suite/anneal/docs/architecture.md"
+        "suite/anneal/docs/architecture.md",
+        "suite/anneal/docs/patterns.md"
       ],
       "relates_to": [
+        "knowledge/gameplay/professions/grades-by-craft.md",
         "knowledge/gameplay/professions/bloomery.md",
         "knowledge/gameplay/professions/craft-designs.md",
         "knowledge/gameplay/professions/vein-by-ear.md",
