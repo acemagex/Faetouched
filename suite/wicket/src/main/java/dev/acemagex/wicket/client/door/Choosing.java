@@ -161,6 +161,9 @@ public final class Choosing implements Beyond {
         if (rushed != 0) {
             if (System.nanoTime() - rushed < LONGEST_RUSH_NS) return;
             Sessions.LOG.warn("Wicket: nobody led the player to the door, so they go from where they are");
+            // once more in as long a time, should this fail too
+            rushed = System.nanoTime();
+            if (Minecraft.getInstance().screen != null) Minecraft.getInstance().setScreen(null);
             go();
             return;
         }

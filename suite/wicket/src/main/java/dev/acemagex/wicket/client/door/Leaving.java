@@ -1,15 +1,13 @@
 package dev.acemagex.wicket.client.door;
 
+import dev.acemagex.wicket.client.flight.Passage;
 import dev.acemagex.wicket.door.Hooks;
 import dev.acemagex.wicket.door.Slots;
-import dev.acemagex.wicket.doorway.Doorway;
 import dev.acemagex.wicket.start.Memory;
 import java.util.function.BooleanSupplier;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
@@ -23,23 +21,14 @@ import net.neoforged.neoforge.common.NeoForge;
  */
 public final class Leaving {
 
-    /**
-     * Where the eye was in the world, as seen from the sill of the door that leads there, through which one would look the way the
-     * player looks.
-     *
-     * @param ahead above 0 beyond the door, below it on the castle's side: there the eye is when it looks at the player from behind
-     * @param turn  how far the eye is turned away from the player's own look, in degrees
-     */
-    public record From(double right, double up, double ahead, float turn, float pitch) {
-    }
-
     /** Who leads the eye out of the world. */
     public interface Way {
         /**
+         * @param from      how the player saw the world last
          * @param seen      to be run once the hall is drawn: the still picture of the world melts away from then on
          * @param inTheHall to be run when the player is back in the hall: the land behind the door fades
          */
-        void out(From from, Runnable seen, Runnable inTheHall);
+        void out(Passage.From from, Runnable seen, Runnable inTheHall);
     }
 
     /** The last sight of the world, which covers everything until the hall is there. */
@@ -66,7 +55,7 @@ public final class Leaving {
     private static boolean begun;
     private static String folder;
     private static Slots.Kept last;
-    private static From from;
+    private static Passage.From from;
     private static long since;
     /** When the castle had the player back, 0 before; and whether the picture was told to melt. */
     private static long back;
@@ -108,7 +97,7 @@ public final class Leaving {
             last = Sessions.look();
             folder = mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().getFileName().toString();
             draw(mc);
-            from = from(mc);
+            from = Passage.From.of(mc.player.position(), mc.player.getYRot(), mc.gameRenderer.getMainCamera());
             picture.keep();
             begun = true;
             Sessions.LOG.info("Wicket: the player leaves the world through the door; its last picture took {} ms", (System.nanoTime() - since) / 1_000_000);
@@ -135,13 +124,6 @@ public final class Leaving {
             mc.options.hideGui = bare;
             mc.screen = open;
         }
-    }
-
-    private static From from(final Minecraft mc) {
-        final LocalPlayer p = mc.player;
-        final Camera c = mc.gameRenderer.getMainCamera();
-        final Doorway.Place at = new Doorway(p.position(), p.getYRot(), 1, 1, 1).place(c.getPosition());
-        return new From(at.right(), at.up(), at.ahead(), c.getYRot() - p.getYRot(), c.getXRot());
     }
 
     /** All is saved, and the game is about to let go of the land. */

@@ -59,6 +59,10 @@ final class WaitPart {
         this.s = s;
         this.d = d;
         door = d.door;
+    }
+
+    /** Once Wicket listens already: of two that listen at the same place the later one is called last, and sees the picture as the player does. */
+    private void listen() {
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> {
             if (holds) MC.options.keyUp.setDown(true);
             if (blow != 0 && rushMs < 0 && !door.inCastle()) rushMs = (System.nanoTime() - blow) / 1_000_000;
@@ -68,6 +72,7 @@ final class WaitPart {
 
     void play() {
         s.first();
+        s.act("listen", this::listen);
         d.copies = List.of("hurt", "killed", "fallen", "raced", "other");
         d.source();
         s.act("one of them is hardcore", () -> hardcore("killed"));
@@ -146,7 +151,7 @@ final class WaitPart {
     private void fallen() {
         d.choose("fallen");
         d.ready("fallen");
-        double[] apart = {0, 0};
+        double[] apart = {0, 0, 0};
         s.act("take the ground away", () -> {
             s.clear();
             blow = 0;
@@ -163,12 +168,14 @@ final class WaitPart {
         s.until("they are at its bottom, or there", 10, () -> {
             Beyond.View v = door.view();
             if (!door.inCastle() || v == null) return !door.inCastle();
+            apart[2] = Math.max(apart[2], v.player().yo - v.player().getY());
             DoorPart.onServer(p -> { apart[0] = Math.max(apart[0], p.position().distanceTo(v.player().position())); apart[1] = Math.max(apart[1], stood.y - v.player().getY()); });
             return false;
         });
         s.ticks(20);
         s.act("look", () -> {
             Scene.fact("fallen: who waits is carried, and the door follows them", apart[1] > 3 && apart[0] < 2, apart[1] + " blocks down in the door, " + apart[0] + " between game and server at most");
+            Scene.fact("fallen: between two ticks the door knows where they were, so the picture can glide", apart[2] > 0.3, apart[2] + " blocks in one tick at most");
             DoorPart.onServer(p -> Scene.fact("fallen: the fall hurt them, and brought the player there", near(p.getY(), stood.y - 10) && p.getHealth() < health && p.isAlive() && deathsOf(p) == deaths, p.position() + " from " + stood + ", " + p.getHealth() + " of " + health));
         });
         goOut("fallen");
@@ -363,7 +370,7 @@ final class WaitPart {
         s.act("look", () -> {
             Scene.line("out", "save", save, "goesMs", (goes - left) / 1_000_000, "walksMs", (walks - left) / 1_000_000, "pictures", stills);
             Scene.fact(save + ", the way out: the world's last picture stood still until the hall was there", stills > 3 && goes != 0 && drifted < 4, stills + " pictures, " + Math.round(drifted * 10) / 10.0 + " apart at most");
-            Scene.fact(save + ", the way out: no title and no waking was seen over it", !s.saw("DeathScreen") && !s.saw("DisconnectedScreen"), "");
+            Scene.fact(save + ", the way out: no page of death or of a lost connection was seen", !s.saw("DeathScreen") && !s.saw("DisconnectedScreen"), "");
             Scene.fact(save + ", the way out: its land lay behind the door", landSeen, "");
             Scene.fact(save + ", the way out: back within 5 s", (walks - left) / 1_000_000 < 5000, (walks - left) / 1_000_000 + " ms");
             left = 0;

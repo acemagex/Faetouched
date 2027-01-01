@@ -77,8 +77,8 @@ function differences(a, b, ignore = () => false) {
 const SMALL_HEAP = 'chat [Immersive Portals] Memory seems not enough.';
 // Said by Immersive Portals each time the shaders go on: at the first world of a start, and in "again", where the trial switches them off and on. Once there, and nowhere else.
 const SHADERS_ON = 'chat [Immersive Portals] The current shaderpack is incompatible';
-// Load My F***ing Tags says it in every world from World Preview's first map on: the server that draws it knows no commands, so functions fail
-// there, and the mod remembers that until the game ends. Let through only if the ordinary opening at the end was told so too.
+// Load My F***ing Tags said it in every world from World Preview's first map on: the server that draws it knows no commands, so functions fail
+// there, and the mod remembered that until the game ended. Faetouched Fixes 1.40.2 (world_preview_cooked_tags) ends that. The worlds here have whole tags.
 const COOKED = 'chat [Load My F***ing Tags]: It seems that some tags are a bit cooked.';
 const withoutOne = (lines, start) => { const i = lines.findIndex((l) => l.startsWith(start)); return lines.filter((_, k) => k !== i); };
 
@@ -87,14 +87,15 @@ function judge(texts, pack) {
   const out = [], say = (ok, name, more) => out.push({ ok: !!ok, name, more: typeof more === 'string' ? more : JSON.stringify(more) });
   const even = steady(NORMAL.map((n) => texts['tables-' + n] || [])), T = (n) => even(texts['tables-' + n] || []), C = (n) => {
     const l = texts['chat-' + n] && texts['chat-' + n].filter((x) => !x.startsWith(SMALL_HEAP));
-    const told = (texts['chat-normal3'] || []).some((x) => x.startsWith(COOKED)) && ['again', 'short', 'late'].includes(n);
-    const m = l && told ? withoutOne(l, COOKED) : l;
+    const m = l && l.filter((x) => !x.startsWith(COOKED)); // that has a fact of its own
     return m && n === 'again' ? withoutOne(m, SHADERS_ON) : m;
   };
   const raw = (n) => texts['saved-' + n] || [], S = (n) => {
     const l = dayGoesOn(dice(byName(asLong(raw(n), raw('normal1'), raw('source'))), raw('source')), raw('source'));
     return n === 'late' ? leftTwice(l, raw('normal1')) : n === 'door' || n === 'again' ? stepped(l) : l;
   };
+  const cooked = [...NORMAL, ...PLAYED].filter((n) => (texts['chat-' + n] || []).some((x) => x.startsWith(COOKED)));
+  say(!cooked.length, 'no world is told of cooked tags, after a map was drawn neither', cooked);
   const planted = differences(T('normal1'), T('planted-setting'));
   say(T('normal1').length > 1000 && planted.length === 2, 'control: one setting changed on purpose is found', planted.slice(0, 8));
   const own = new Set();
@@ -109,7 +110,8 @@ function judge(texts, pack) {
     say(!said.length, `${n}: the chat reads as after a normal opening`, said.slice(0, 6));
     // late was opened a second time, and may stay open as long as it likes
     const older = played(raw(n)) - Math.max(...NORMAL.map((k) => played(raw(k))));
-    if (n !== 'late') say(played(raw(n)) > 0 && older <= 40, `${n}: the player grew no older while they waited`, `${older} ticks more than after a normal opening`);
+    const waited = n === 'door' || n === 'again';
+    if (n !== 'late') say(played(raw(n)) > 0 && (waited ? older > 40 : older <= 40), waited ? `${n}: the player lived on while they waited` : `${n}: the player is as old as after a normal opening`, `${older} ticks more than after a normal opening`);
   }
   for (const n of UNTOUCHED) {
     const b = differences(S('source'), n === 'givenup' ? leftTwice(S(n), raw('source')) : S(n), clock).filter(strange);
@@ -152,11 +154,25 @@ function errorKind(entry) {
   return [m[1], m[2], ids(m[3]).slice(0, 150), ids(error).slice(0, 110), ids(place.trim()).slice(0, 120)].filter(Boolean).join(' | ');
 }
 
-/** What the log says against the two worlds. And EMI must hold as much after a crossing as it does after some ordinary opening. */
+const entriesOf = (text) => text.split(/\r?\n(?=\[\d\d\w{3}\d{4} )/);
+/** What EMI held in each world of a start, in their order, when it was left. Nothing for one that was left before EMI was done. */
+function emiHeld(text) {
+  const held = [];
+  let kind = '', recipes = '', items = '';
+  for (const e of entriesOf(text)) {
+    const head = e.split(/\r?\n/)[0], step = (/STEP \d+ (.*)$/.exec(head) || [])[1] || '';
+    if (/^leave /.test(step) && kind) { held.push({ world: step.slice(6), crossed: kind === 'crossed', holds: recipes && items ? `${recipes} recipes and ${items} things` : '' }); kind = ''; }
+    else if (/^open /.test(step) || step === 'go through') { kind = step === 'go through' ? 'crossed' : 'ordinary'; recipes = items = ''; }
+    recipes = (/\[EMI\] Baked (\d+) recipes in/.exec(head) || [])[1] || recipes;
+    items = (/, (\d+) total stacks$/.exec(head) || [])[1] || items;
+  }
+  return held;
+}
+
+/** What the log says against the two worlds. And EMI must hold as much in every world as in the game's first: until Faetouched Fixes 1.40.2 (copycats_idle_refresh) Copycats+'s 45 blocks were missing from the second one on. */
 function judgeLog(text) {
-  const entries = text.split(/\r?\n(?=\[\d\d\w{3}\d{4} )/), said = [];
-  const ordinary = new Set(), crossed = [];
-  let kind = '', recipes = '', items = '', beside = false, compared = false;
+  const entries = entriesOf(text), said = [], held = emiHeld(text), first = held.find((h) => !h.crossed && h.holds);
+  let beside = false, compared = false;
   const usual = new Set(), here = new Map();
   for (const e of entries) {
     const head = e.split(/\r?\n/)[0], step = /STEP \d+ (.*)$/.exec(head);
@@ -168,20 +184,13 @@ function judgeLog(text) {
       if (error && !beside) usual.add(error);
       else if (error && !PLANTED.test(head) && !KNOWN.test(e) && !ONLY_HERE.some((r) => r.test(e))) here.set(error, (here.get(error) || 0) + 1);
     }
-    if (step && /^leave /.test(step[1]) && kind) {
-      const holds = recipes && items ? `${recipes} recipes and ${items} things` : '';
-      if (kind === 'ordinary') { if (holds) ordinary.add(holds); } else crossed.push(holds);
-      kind = '';
-    } else if (step && (/^open /.test(step[1]) || step[1] === 'go through')) { kind = step[1] === 'go through' ? 'crossed' : 'ordinary'; recipes = items = ''; }
-    recipes = (/\[EMI\] Baked (\d+) recipes in/.exec(head) || [])[1] || recipes;
-    items = (/, (\d+) total stacks$/.exec(head) || [])[1] || items;
   }
   const strange = [...here].filter(([k]) => !usual.has(k));
   return [
     { ok: !!text && !said.length, name: 'the log holds no complaint about the two worlds', more: said.slice(0, 6).map((l) => l.slice(0, 220)).join(' | ') },
     // a start that opens no world as always has nothing to lay it against
     ...(compared ? [{ ok: !strange.length, name: 'beside the castle and after it no kind of error that ordinary openings lack', more: strange.slice(0, 8).map(([k, n]) => `${n} times ${k}`).join(' || ') }] : []),
-    ...(ordinary.size ? [{ ok: crossed.length > 0 && crossed.every((c) => ordinary.has(c)), name: 'EMI holds as much after the door as after an ordinary opening', more: `${crossed.map((c) => c || 'nothing').join('; ')}, and in ordinary openings ${[...ordinary].join('; ')}` }] : []),
+    ...(first ? [{ ok: held.some((h) => h.crossed) && held.every((h) => h.holds === first.holds || (!h.holds && !h.crossed)), name: "EMI holds as much in every world as in the game's first", more: held.map((h) => `${h.world}: ${h.holds || 'nothing'}`).join('; ') }] : []),
   ];
 }
 
@@ -195,7 +204,7 @@ function goodLog() {
   const preview = ['[31Dec2026 04:00:00.000] [pool-7-thread-1/ERROR] [net.minecraft.server.ServerFunctionLibrary/]: Failed to load function a:b', 'java.lang.IllegalArgumentException: Unknown or incomplete command'];
   // one that ordinary openings show too, with another number, and those that belong to the door
   const door = [said('a.loot', 'no table 77'), said('FTB Teams', 'Local player id 1 was not found in the known players list [2]!'), said('net.minecraft.network.Connection', 'Exception caught in connection'), 'java.nio.channels.ClosedChannelException: null', '\tat io.netty.channel.local.LocalChannel.doWrite(LocalChannel.java:1)'];
-  return [l('STEP 1 open normal1 as always'), said('a.loot', 'no table 5'), ...emi(45), l('STEP 2 leave normal1'), l('STEP 3 open normal2 as always'), ...copycats('[31Dec2026 04:00:00.000] [Render thread/ERROR] [x/FATAL]: Error executing task on Client'), ...emi(90), l('STEP 4 leave normal2'),
+  return [l('STEP 1 open normal1 as always'), said('a.loot', 'no table 5'), ...emi(90), l('STEP 2 leave normal1'), l('STEP 3 open normal2 as always'), ...copycats('[31Dec2026 04:00:00.000] [Render thread/ERROR] [x/FATAL]: Error executing task on Client'), ...emi(90), l('STEP 4 leave normal2'),
     l('STEP 5 until in the room, before the door'), ...door, ...preview, ...leftEarly, l('Wicket: something in the castle spoke to the world beside it and was stopped: ServerboundSwingPacket'), ...emi(7), l('STEP 5 go through'), l('Wicket: a mod failed on what had waited for the player'), ...astages, ...copycats(l('Wicket: a mod failed on what had waited for the player')), ...emi(90), l('STEP 6 leave door')];
 }
 
@@ -204,6 +213,9 @@ function read(dir) {
   for (const n of fs.existsSync(dir) ? fs.readdirSync(dir) : []) if (n.endsWith('.txt')) texts[n.slice(0, -4)] = fs.readFileSync(path.join(dir, n), 'utf8').split(/\r?\n/).filter(Boolean);
   return texts;
 }
+
+/** Who waits behind the door lives on there, so these two are older. */
+const lived = (n, i) => (n === 'late' ? 174 : n === 'door' || n === 'again' ? 200 + i : i);
 
 function good(pack) {
   const table = Array.from({ length: 1200 }, (_, i) => `id block a:${i} ${i}`).concat('config x y = true', 'recipe a:cake x.Shaped 11aa22bb');
@@ -215,10 +227,10 @@ function good(pack) {
     // the order of the two is turned round in every other world
     const [a, b] = i % 2 ? [1, 0] : [0, 1];
     t['saved-' + n].push(...['a:trees/oak', 'a:entities/squid'].slice(n === 'source' ? 1 : 0).map((x) => `data/random_sequences.dat/data/sequences/${x}/source = [L;${i}L]`), 'data/random_sequences.dat/data/salt = 5',
-      'stats/v.json/stats/minecraft:custom/minecraft:leave_game = 3', 'stats/v.json/stats/minecraft:custom/minecraft:play_time = 9000', `stats/u.json/stats/minecraft:custom/minecraft:play_time = ${500 + (n === 'late' ? 174 : i)}`,
-      'player/warden_spawn_tracker/ticks_since_last_warning = 4346', `player/warden_spawn_tracker/ticks_since_last_warning = ${463 + (n === 'late' ? 174 : i)}`, `player/attributes/${a}/base = 3.0d`, `player/attributes/${a}/id = a:near`, `player/attributes/${b}/base = 4.5d`, `player/attributes/${b}/id = a:far`,
+      'stats/v.json/stats/minecraft:custom/minecraft:leave_game = 3', 'stats/v.json/stats/minecraft:custom/minecraft:play_time = 9000', `stats/u.json/stats/minecraft:custom/minecraft:play_time = ${500 + lived(n, i)}`,
+      'player/warden_spawn_tracker/ticks_since_last_warning = 4346', `player/warden_spawn_tracker/ticks_since_last_warning = ${463 + lived(n, i)}`, `player/attributes/${a}/base = 3.0d`, `player/attributes/${a}/id = a:near`, `player/attributes/${b}/base = 4.5d`, `player/attributes/${b}/id = a:far`,
       `stats/u.json/stats/minecraft:custom/minecraft:leave_game = ${n === 'late' || n === 'givenup' ? 4 : 3}`, `DIM1/data/raids_end.dat/data/Tick = ${700 + i}`);
-    t['chat-' + n] = ['chat Welcome', ...(['again', 'late', 'normal3'].includes(n) ? [COOKED + ' Look at the Logs'] : []), ...(n === 'late' ? [SMALL_HEAP + ' If you experience GC lag'] : n === 'again' ? [SHADERS_ON + ' with it'] : [])];
+    t['chat-' + n] = ['chat Welcome', ...(n === 'late' ? [SMALL_HEAP + ' If you experience GC lag'] : n === 'again' ? [SHADERS_ON + ' with it'] : [])];
     t['saved-' + n].push(...(pack ? [`level/Data/DayTime = ${Math.floor(i / 2)}L`, `level/Data/neoDayTimeFraction = ${i % 2 / 2}f`, 'level/Data/neoDayTimePerTick = 0.5f'] : [`level/Data/DayTime = ${i}L`, 'level/Data/neoDayTimeFraction = 0.0f', 'level/Data/neoDayTimePerTick = -1.0f']));
     if (n === 'door') t['saved-' + n].push('stats/u.json/stats/minecraft:custom/minecraft:fly_one_cm = 27');
     if (pack) t['saved-' + n].push('player/somemod/clock = ' + i);
@@ -232,7 +244,8 @@ function selfTest() {
     'a changed setting': (t) => { t['tables-again'][1200] = 'config x y = false'; },
     'a lost item': (t) => { t['saved-again'].splice(4, 1); },
     'an item from the castle': (t) => { t['saved-door'].push('player/Inventory/200 = 1'); },
-    'aged while waiting': (t) => { t['saved-door'] = t['saved-door'].map((l) => l.replace(/(play_time|last_warning) = (5\d\d|4\d\d)$/, (_, k, v) => `${k} = ${Number(v) + 400}`)); },
+    'no time passed while they waited': (t) => { t['saved-door'] = t['saved-door'].map((l) => l.replace(/(play_time|last_warning) = (7\d\d|6\d\d)$/, (_, k, v) => `${k} = ${v - 200}`)); },
+    'aged without having waited': (t) => { t['saved-short'] = t['saved-short'].map((l) => l.replace(/(play_time|last_warning) = (5\d\d|4\d\d)$/, (_, k, v) => `${k} = ${Number(v) + 400}`)); },
     'a clock of its own that ran': (t) => { t['saved-late'] = t['saved-late'].map((l) => l.replace(/last_warning = \d+/, 'last_warning = 900')); },
     'a day that went on without the world': (t) => { t['saved-givenup'] = t['saved-givenup'].map((l) => l.replace(/DayTime = .*/, 'DayTime = 900L')); },
     'a day of another speed': (t) => { t['saved-again'] = t['saved-again'].map((l) => l.replace(/PerTick = .*/, 'PerTick = 1.5f')); },
@@ -251,7 +264,7 @@ function selfTest() {
     'a line of chat from the castle': (t) => { t['chat-door'].push('chat hello'); },
     'another word of Immersive Portals': (t) => { t['chat-door'].push('chat [Immersive Portals] Something else'); },
     'the shaders went on in another opening': (t) => { t['chat-door'].push(SHADERS_ON + ' with it'); },
-    'cooked tags that an ordinary opening is not told of': (t) => { t['chat-short'].push(COOKED + ' Look'); t['chat-normal3'] = t['chat-normal3'].filter((l) => !l.startsWith(COOKED)); t['chat-again'] = t['chat-again'].filter((l) => !l.startsWith(COOKED)); t['chat-late'] = t['chat-late'].filter((l) => !l.startsWith(COOKED)); },
+    'cooked tags in every world after the map': (t) => { for (const n of ['again', 'late', 'normal3']) t['chat-' + n].push(COOKED + ' Look'); },
     'cooked tags before any map was drawn': (t) => { t['chat-door'].push(COOKED + ' Look'); },
     'the shaders went on twice': (t) => { t['chat-again'].push(SHADERS_ON + ' with it'); },
     'a welcome that never came': (t) => { t['chat-late'] = []; },
@@ -284,6 +297,7 @@ function selfTest() {
     'the known one at another place': (l) => { l[l.findIndex((x) => x.includes('CopycatsEMI')) + (l.slice(l.findIndex((x) => x.includes('CopycatsEMI')) + 1).findIndex((x) => x.includes('CopycatsEMI')) + 1)] = '\tat com.copycatsplus.copycats.Blocks.place(Blocks.java:4)'; },
     'a stopwatch that still counts': (l) => { l.push('[31Dec2026 04:00:00.000] [Thread-1/ERROR] [EMI/]: Exception loading plugin provided by astages', 'java.lang.IllegalStateException: This stopwatch is already running.'); },
     'a world that was lost': (l) => { l.push('[31Dec2026 04:00:00.000] [Render thread/ERROR] [x/]: Wicket: the world beside the castle is lost: no'); },
+    'things missing in EMI from the second world on': (l) => { let first = true; l.forEach((x, i) => { if (!x.includes('90 total')) return; if (!first) l[i] = x.replace('90 total', '45 total'); first = false; }); },
     'things missing in EMI': (l) => { l[l.length - 2] = l[l.length - 2].replace('90 total', '88 total'); },
     'EMI never ready after the door': (l) => { l.splice(-3, 2); },
     'a script that broke when the other server stopped': (l) => { l.splice(-1, 0, '[31Dec2026 04:00:00.000] [Server thread/ERROR] [KubeJS Server/]: wards.js#12: Error in \'ServerEvents.tick\': null'); },
@@ -310,7 +324,7 @@ function report(dir, pack) {
   return rows.filter((x) => !x.ok).length;
 }
 
-module.exports = { report, judgeLog };
+module.exports = { report, judgeLog, emiHeld };
 if (require.main === module) {
   if (process.argv[2] === '--self-test') process.exitCode = selfTest();
   else if (!process.argv[2]) { console.error('node saves.js <folder> [pack] | --self-test'); process.exitCode = 2; } else process.exitCode = report(path.resolve(process.argv[2]), process.argv[3] === 'pack') ? 1 : 0;

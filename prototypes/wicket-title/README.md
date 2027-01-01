@@ -28,9 +28,9 @@ Wicket starts its castle only after a player has accepted Minecraft's terms on i
 
 ## The door
 
-`run.js door` tries [a world beside the castle](../../suite/wicket/docs/door.md) with Immersive Portals and Sodium, `run.js pack door` in the whole pack. It makes a world (in the whole pack it takes a copy of the one that was played last), copies it, and opens the copies: three as always, one through the door, one that is given up, one that is changed for another, and two with too little memory. After each it writes down the running world's ids, tags, recipes and settings, the save on the disk and the chat (`Digest`).
+`run.js door` tries [a world beside the castle](../../suite/wicket/docs/door.md) with Immersive Portals and Sodium, `run.js pack door` in the whole pack. It makes a world (in the whole pack it takes a copy of the one that was played last, and holds its time of day at the morning), copies it, and opens the copies: three as always, one through the door, one that is given up, one that is changed for another, and two with too little memory. After each it writes down the running world's ids, tags, recipes and settings, the save on the disk and the chat (`Digest`). The whole pack gets a heap of 8 GB for it and wants 15 GB free: each of the 13 worlds of one start leaves 120 to 200 MB behind ([who keeps them](../../fixes/docs/closed-worlds.md)), and with 6 GB the last one ran out of memory.
 
-In the whole pack it also leaves AStages' stopwatch running before the last two openings, as an error in EMI's list once did ([`astages_stopwatch`](../../fixes/docs/start-races.md)): with Faetouched Fixes older than `1.38.0` both fail. `--fixes <jar>` tries Fixes that aren't installed yet, `--add <jar>` puts any other jar in place of the installed one of the same mod, and `--overlay <folder>` lays pack files over the copy. Both may repeat, and the castle gets them too: a last fact looks into its folder. The log says which jars left and which came. `run.js check pack door ...` does all that and starts no game.
+In the whole pack it also leaves AStages' stopwatch running before the last two openings, as an error in EMI's list once did ([`astages_stopwatch`](../../fixes/docs/start-races.md)): with Faetouched Fixes older than `1.38.0` both fail. `--without <fix>` adds a second start with that one of the Fixes off, as far as the first way back, and prints for both the pictures at the step and what EMI held. `--fixes <jar>` tries Fixes that aren't installed yet, `--add <jar>` puts any other jar in place of the installed one of the same mod, and `--overlay <folder>` lays pack files over the copy. Both may repeat, and the castle gets them too: a last fact looks into its folder. The log says which jars left and which came. `run.js check pack door ...` does all that and starts no game.
 
 `saves.js` lays them beside one another. What three ordinary openings of the pack differ in isn't held against the door; in the small client they may not differ. `node saves.js --self-test` plants each kind of fault and must find it.
 
@@ -43,7 +43,7 @@ In the whole pack it also leaves AStages' stopwatch running before the last two 
 | "Games Quit" of the world that ran short of memory | It may have been left once more. No other world, and not another player's |
 | Up to a block flown by who went through | They walk on beside their last place, and the first bit counts before their feet are down |
 
-**The log** may hold no complaint about the two worlds but one that is known ([the door's page](../../suite/wicket/docs/door.md)), and EMI must hold as many recipes and things after the door as after an ordinary opening. Immersive Portals' "Memory seems not enough" in the chat comes from the trial's small heap and is let pass. So is its "The current shaderpack is incompatible", once, in "again": it says so whenever the shaders go on, and there the trial switches them.
+**The log** may hold no complaint about the two worlds but one that is known ([the door's page](../../suite/wicket/docs/door.md)), and EMI must hold as many recipes and things in every world as in the game's first ([`copycats_idle_refresh`](../../fixes/docs/start-races.md)). Immersive Portals' "Memory seems not enough" in the chat comes from the trial's small heap and is let pass. So is its "The current shaderpack is incompatible", once, in "again": it says so whenever the shaders go on, and there the trial switches them.
 
 **Two servers, one game** (`Halves`). Mods clean up when a server stops or a connection ends, and most take it for the only one. So whenever one half has ended, the other is asked whether it still works:
 
@@ -59,6 +59,8 @@ In the whole pack it also leaves AStages' stopwatch running before the last two 
 
 **A new world's preview** (World Preview, in the small client too): with a world waiting in the door, the page to make a new one is opened and its preview drawn. The waiting world must be closed and saved before the page is there, the castle must stay, and its server's settings must still be there once the preview has ended.
 
+**Who waits behind the door:** `run.js door wait` plays the blows against a player whose world stands beside the castle, in copies of one world: too early, while nobody looks, with a page open, a killing one in a hardcore world, a fall, and two in the very moment in which the player chooses another world or gives it up. Nobody may die, and the first blow that counts must bring them into the world. Then it leaves a world through its door, takes a picture every fifth of a second and measures how long it takes.
+
 **The same page beside C2ME:** `run.js door page --fixes <jar>` plays it alone, with no castle and in a few minutes, and leaves the page with Escape once its map is drawn, twice. First it starts the game with the Fixes' [`world_preview_put_away`](../../fixes/docs/worldgen-and-c2me.md) off, and then World Preview's error must come. In the whole pack a run without that fix stays on this page, and everything behind it fails. Once a map was drawn, Load My F***ing Tags says in every later world, ordinary ones too, that "some tags are a bit cooked": the small server behind the map knows no commands, so functions fail there, and that mod remembers it until the game ends.
 
 **EMI fills its list for 6 to 17 s after a world opens.** A world that is left sooner leaves two errors of EMI's in the log ("Comparison threw an exception", "Critical error occured during reload"); `saves.js` knows them by their cause.
@@ -73,6 +75,8 @@ The doorway's picture must be at least a third as bright as the world is after t
 - **Heddle still finds an entity by its ID after the crossing** (only where Heddle is, so in the whole pack). It keeps a list of its own, which empties at a farewell and at a login. An entity that only the client knows is asked for before and after, and as a control one that comes later.
 - **A creature behind the door is seen in it.** Mods that leave out what the eye can't see ask from the castle. The creature is the client's alone, so no save hears of it.
 - **The shader pack is switched off and on** (only where Iris is, so in the whole pack). The door must then show that world as if its land were built for the other way of drawing, and at the end what it showed before. Iris writes the switch into its config, in the copy.
+
+**The way back is timed until the player can walk,** and until the castle is there, which is earlier: the unseen look and the flight come between. The trial looks at the save only after that.
 
 And after each world that was closed the trial writes down how many worlds the game still holds (`kept-*.txt`).
 

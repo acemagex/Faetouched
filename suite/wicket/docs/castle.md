@@ -96,7 +96,7 @@ Long at the start of the game, short after a world (`flight` in the settings: `L
 
 # The Two Ways at the Door
 
-`client.flight.Passage` moves the eye between the hall and the doorway. Nothing in Wicket calls it yet: [what it is for](../../../knowledge/gameplay/lobby-trials.md#the-way-out-and-the-one-who-waits-planned-not-built) is being built.
+`client.flight.Passage` moves the eye between the hall and the doorway. The door calls it when somebody who waits is hurt, and when a world is left ([why](../../../knowledge/gameplay/lobby-door.md)).
 
 - **Pulled in** (`in`): from wherever the player is in the castle to the door in 0.25 to 0.4 s, by distance and turn. The eye gathers speed all the way, looks at the door while it is still slow, and comes in from the front. If walls are in the way, the last picture dissolves within 0.15 s into the hall, up to 14 blocks before the door, and the pull goes on from there. An open page closes, and whoever sits in the boat is out of it. At the end the player stands in the door, and its usual step takes them through.
 - **Drawn back out** (`out`): the hall is built and drawn unseen for about half a second, while something else covers the picture. Then the eye goes from where the camera was in the world to the player's own eyes, in 1.2 s. A camera that stood before the player's face would be in the wall, so that way begins in the door. Any key ends it.

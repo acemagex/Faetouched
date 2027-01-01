@@ -14,12 +14,17 @@
 //   node run.js [pack] flight the way from the waking picture into the hall (FlightPart): with few mods once plain and once with the
 //                        pack's shaders, or in the whole pack
 //
+//   node run.js door wait   who waits behind the door can be hurt, and the first blow brings the player there; and the way out of a world
+//                        through its door (WaitPart)
+//
 //   node run.js door page   without a castle: the page for a new world is left after World Preview has drawn its map, beside C2ME;
 //                        first with the Fixes' world_preview_put_away off, where that must fail (--fixes <jar> for Fixes that have it)
 //
 //   node run.js pack door start --press-accept   Wicket's own castle and nothing lent: the yes, its process, the hall, one world through the door
 //                        and back; then a second start, where the game is killed while the castle sleeps behind that world
 //
+//   --without <fix>      with "pack door": a second start with this one of the Fixes off, as far as the first way back, and the pictures at
+//                        the step and what EMI holds of both. Say what the fix is called in fixes/docs/status.md
 //   --press-accept       the test game presses "I accept the terms" on Wicket's page, so that Wicket starts its own castle and a
 //                        game can be killed beside it. Only by somebody to whom the author said yes; README.md, "The terms"
 //   --work <folder>      results and the game folders (default ~/faetouched-wicket-title)
@@ -50,8 +55,10 @@ if (!['build', 'server', 'check'].includes(argv[0]) && hidden.again(argv)) retur
 const at = argv.indexOf('--work');
 const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-title') : argv[at + 1] || env.fail('--work wants a folder'));
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
-const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), START = DOOR && argv.includes('start'), PASSAGE = argv.includes('passage'), FLIGHT = PASSAGE || argv.includes('flight'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK || DOOR ? 20 : 10;
+const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), START = DOOR && argv.includes('start'), WAIT = DOOR && argv.includes('wait'), PASSAGE = argv.includes('passage'), FLIGHT = PASSAGE || argv.includes('flight'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK || DOOR ? 20 : 10;
 if (START && !(ACCEPT && PACK)) env.fail('"start" is played with "pack" and --press-accept only');
+const WITHOUT = argv.includes('--without') ? argv[argv.indexOf('--without') + 1] || '' : null;
+if (WITHOUT !== null && (!/^[a-z0-9_]+$/.test(WITHOUT) || !PACK || !DOOR || START || PAGE)) env.fail('--without wants the name of a fix, and "pack door"');
 if (ACCEPT) {
   // a game that somebody plays is never answered for: not in the launcher's folder, not under any instance
   const real = (p) => { let q = p; while (!fs.existsSync(q)) q = path.dirname(q); return path.join(fs.realpathSync.native(q), path.relative(q, p)).toLowerCase() + path.sep; };
@@ -60,8 +67,9 @@ if (ACCEPT) {
   for (; path.dirname(up) !== up; up = path.dirname(up)) if (['instance.cfg', 'mmc-pack.json'].some((f) => fs.existsSync(path.join(up, f)))) env.fail(`--press-accept is refused inside an instance: ${up}`);
 }
 const game = PACK ? path.join(work, 'pack/client') : path.join(work, 'game'), shared = path.join(work, 'shared');
-const HEAP_MB = PACK ? (DOOR || FLIGHT ? 6000 : 5000) : DOOR || FLIGHT ? 3000 : 2000;
-const NEEDS_GB = PACK ? 13 : DOOR || FLIGHT ? 8 : 6; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
+// "pack door" opens 13 worlds in one start, and each leaves 120 to 200 MB behind: 6000 was too little (2026-12-31)
+const HEAP_MB = PACK ? (DOOR ? 8000 : FLIGHT ? 6000 : 5000) : DOOR || FLIGHT ? 3000 : 2000;
+const NEEDS_GB = PACK ? (DOOR ? 15 : 13) : DOOR || FLIGHT ? 8 : 6; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
 const slash = (p) => p.split(path.sep).join('/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // what Wicket's own start gives its server (start/Launch.java), save that the terms were settled for this one by whoever set it up
@@ -192,13 +200,7 @@ function prepare(test) {
     fs.cpSync(path.join(from, 'mods/.index'), path.join(game, 'mods/.index'), { recursive: true });
     fs.mkdirSync(path.join(game, 'local'), { recursive: true });
     for (const f of fs.readdirSync(path.join(from, 'local'))) if (f.endsWith('.json')) fs.copyFileSync(path.join(from, 'local', f), path.join(game, 'local', f));
-    if (DOOR) {
-      // the world that was played last, as a copy: real quests, stages and what mods keep. The game's own folder is only read
-      const saves = path.join(from, 'saves'), played = (d) => fs.statSync(path.join(saves, d, 'level.dat')).mtimeMs;
-      const last = fs.readdirSync(saves).filter((d) => fs.existsSync(path.join(saves, d, 'level.dat'))).sort((a, b) => played(b) - played(a))[0];
-      if (!last) env.fail('no world to copy');
-      fs.cpSync(path.join(saves, last), path.join(game, 'saves/source'), { recursive: true, filter: (f) => path.basename(f) !== 'session.lock' });
-    }
+    if (DOOR) bringWorld();
     overlays.forEach(layOver);
     if (!/^soundCategory_master:0\.0\r?$/m.test(fs.readFileSync(path.join(game, 'options.txt'), 'utf8'))) env.fail('the copy is not muted');
   } else {
@@ -231,7 +233,7 @@ function shaders() {
 function commandLine(part) {
   const { v, base, jars } = classPath();
   const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
-  return ['-Xms512m', `-Xmx${/own$/.test(part) ? env.heapMax : HEAP_MB}m`, ...(PACK ? env.jvmArgs : []), ...(part === 'page-unmended' ? ['-Dfaetouched.fixes.world_preview_put_away=false'] : []), ...v.arguments.jvm.map(sub), '-cp', jars.join(';'), v.mainClass, ...v.arguments.game,
+  return ['-Xms512m', `-Xmx${/own$/.test(part) ? env.heapMax : HEAP_MB}m`, ...(PACK ? env.jvmArgs : []), ...(part === 'page-unmended' ? ['-Dfaetouched.fixes.world_preview_put_away=false'] : []), ...(part === 'door-without' ? [`-Dfaetouched.fixes.${WITHOUT}=false`] : []), ...v.arguments.jvm.map(sub), '-cp', jars.join(';'), v.mainClass, ...v.arguments.game,
     '--username', 'LobbyTest', '--version', '1.21.1', '--gameDir', game, '--assetsDir', path.join(env.prism, 'assets'), '--assetIndex', '17', '--uuid', '00000000000040008000000000000001',
     '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1280', '--height', '720'];
 }
@@ -340,6 +342,15 @@ function castleSwitch(on, freeMb) {
 }
 
 /** One start of the game. What an earlier part left in the castle's folder, the player's yes above all, stays for the next. */
+/** The world that was played last, as a copy: real quests, stages and what mods keep. The game's own folder is only read. */
+function bringWorld() {
+  const saves = path.join(env.main, 'minecraft/saves'), played = (d) => fs.statSync(path.join(saves, d, 'level.dat')).mtimeMs;
+  const last = fs.readdirSync(saves).filter((d) => fs.existsSync(path.join(saves, d, 'level.dat'))).sort((a, b) => played(b) - played(a))[0];
+  if (!last) env.fail('no world to copy');
+  fs.rmSync(path.join(game, 'saves'), { recursive: true, force: true });
+  fs.cpSync(path.join(saves, last), path.join(game, 'saves/source'), { recursive: true, filter: (f) => path.basename(f) !== 'session.lock' });
+}
+
 async function play(test, part, all) {
   if (authorPlays() || otherClient()) { console.log('NOT STARTED, a game client is running'); process.exit(6); }
   const free = os.freemem() / 2 ** 30;
@@ -349,6 +360,7 @@ async function play(test, part, all) {
   fs.mkdirSync(path.join(game, 'wicketlook'), { recursive: true });
   castleSwitch(part !== 'off' && !PAGE, /own$/.test(part) ? 4500 : 500);
   if (part.endsWith('-shaders')) shaders();
+  if (part === 'door-without') bringWorld(); // it opens the same worlds as the start it is compared with
   const out = path.join(all, part), begun = Date.now();
   fs.mkdirSync(out, { recursive: true });
   const log = (n) => fs.openSync(path.join(out, n), 'w');
@@ -488,16 +500,27 @@ function judge({ part, out }) {
     const free = fs.readFileSync(path.join(out, 'free.txt'), 'utf8').split('\n').filter(Boolean).map((l) => l.split(' ').map(Number));
     const lowestIn = (a, b) => { const x = free.filter((l) => l[0] >= a && l[0] <= b).map((l) => l[1]); return x.length ? (Math.min(...x) / 2 ** 30).toFixed(2) : '?'; };
     const slow = lines.filter((l) => l.kind === 'slow'), between = (a, b) => slow.filter((l) => l.at >= a && l.at <= b).map((l) => l.ms).join(', ') || 'none';
-    for (const b of lines.filter((l) => l.kind === 'back')) console.log(`time: from ${b.save} back into the castle ${s(b.ms)}, the trial's own look at the save and 1 s in the room among it`);
+    for (const b of lines.filter((l) => l.kind === 'back')) console.log(`time: from ${b.save} back: the castle is there after ${s(b.castleMs)}, and the player can walk in it after ${s(b.ms)}`);
     for (const c of lines.filter((l) => l.kind === 'crossed')) {
       const from = lines.filter((l) => l.kind === 'chosen' && l.save === c.save && l.at < c.at).at(-1), ready = lines.filter((l) => l.kind === 'ready' && l.save === c.save && l.at < c.at).at(-1);
       console.log(`pictures over 100 ms, ${c.save}, in ms: until the door opened ${between(from.at, ready.at)}; at the step and 10 s after it ${between(c.at - 3000, c.at + 10000)}`);
+      console.log(`the longest picture, ${c.save}, at the step and 10 s after it: ${Math.max(0, ...slow.filter((l) => l.at >= c.at - 3000 && l.at <= c.at + 10000).map((l) => l.ms)) || 'under 100'} ms`);
       console.log(`free memory, ${c.save}: ${lowestIn(from.at - 1000, from.at)} GB when it was chosen, ${lowestIn(from.at, c.at)} at the lowest with both open, ${lowestIn(c.at, c.at + 60000)} in the minute after the crossing`);
     }
   }
   let more = 0;
   const saves = require('./saves.js');
-  if (part === 'door') more = saves.report(path.join(out, 'wicketlook'), PACK);
+  if (DOOR && PACK) {
+    const log = path.join(out, 'latest.log'), text = fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '';
+    console.log(`EMI held, world by world: ${saves.emiHeld(text).map((h) => `${h.world}${h.crossed ? ' (through the door)' : ''} ${h.holds || 'nothing yet'}`).join('; ') || 'nothing'}`);
+    if (WITHOUT && /^door(-without)?$/.test(part)) {
+      // a name that no fix has would switch nothing off, and the two starts would be alike
+      const as = part === 'door' ? 'armed' : 'skipped', ok = new RegExp(`Fix ${WITHOUT} ${as}\\b`).test(text);
+      console.log(`${ok ? 'ok  ' : 'FAIL'} control: ${WITHOUT} was ${as} in this start`);
+      if (!ok) more++;
+    }
+  }
+  if (part === 'door') more += saves.report(path.join(out, 'wicketlook'), PACK);
   if (part === 'door-own') {
     const log = path.join(out, 'latest.log');
     for (const x of saves.judgeLog(fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '')) { console.log(`${x.ok ? 'ok  ' : 'FAIL'} ${x.name}${x.ok ? '' : ': ' + x.more}`); if (!x.ok) more++; }
@@ -521,7 +544,7 @@ function judge({ part, out }) {
   const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : PASSAGE ? '-passage' : FLIGHT ? '-flight' : '')), played = [];
   fs.rmSync(all, { recursive: true, force: true });
   // the first start finds nothing in the computer's memory yet, so the two whose times are compared come after it
-  const parts = START ? ['start-own', 'asleep-own'] : PAGE ? ['page-unmended', 'page'] : PASSAGE ? (PACK ? ['passage'] : ['passage-shaders', 'passage']) : FLIGHT ? (PACK ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? (PACK && ACCEPT ? ['door', 'door-own'] : ['door']) : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
+  const parts = START ? ['start-own', 'asleep-own'] : PAGE ? ['page-unmended', 'page'] : WAIT ? ['wait'] : PASSAGE ? (PACK ? ['passage'] : ['passage-shaders', 'passage']) : FLIGHT ? (PACK ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
   for (const part of parts) {
     played.push(await play(test, part, all));
     if (played.at(-1).why) break; // stopped from outside: the next would fare no better

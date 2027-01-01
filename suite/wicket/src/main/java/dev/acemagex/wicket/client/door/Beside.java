@@ -281,12 +281,13 @@ public final class Beside {
             steady = 0;
             joined = System.nanoTime();
         }
-        Watch.follow(s);
         level.tickRateManager().tick();
         mc.gameMode.tick();
         mc.gameRenderer.lightTexture().tick();
         mc.levelRenderer.tick();
         level.tickEntities();
+        // only now: the game takes every entity's place for its last one first, also where the entity's own tick is held back
+        Watch.follow(s);
         level.tick(() -> true);
         // the renderer does this, but it stands still while nobody looks at the world
         level.pollLightUpdates();

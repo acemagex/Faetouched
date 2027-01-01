@@ -5,9 +5,11 @@ import com.mojang.logging.LogUtils;
 import dev.acemagex.wicket.Wicket;
 import dev.acemagex.wicket.client.door.Beside;
 import dev.acemagex.wicket.client.door.Beyond;
+import dev.acemagex.wicket.client.door.Choosing;
 import dev.acemagex.wicket.client.door.Leaving;
 import dev.acemagex.wicket.client.door.Sessions;
 import dev.acemagex.wicket.client.doorway.Doorstep;
+import dev.acemagex.wicket.client.flight.Passage;
 import dev.acemagex.wicket.room.Numbers;
 import dev.acemagex.wicket.start.Castle;
 import dev.acemagex.wicket.start.Folder;
@@ -110,6 +112,7 @@ public final class WicketClient {
         container.registerConfig(ModConfig.Type.STARTUP, WicketConfig.SPEC, "wicket-client.toml");
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         new Bare(modBus, () -> visiting != null);
+        // before the doorway listens: both do it first of all, and the door's picture is drawn from where the eye is set here
         Arrival.listen(this::inside);
         Works.listen(castle::end);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, ScreenEvent.Opening.class, this::opening);
@@ -165,6 +168,8 @@ public final class WicketClient {
         final Beyond beyond = Beside.listen(modBus, this::inside);
         // it must stand already: a world is left faster than a castle is built
         Leaving.listen(() -> WicketConfig.on() && !ordinary && castle.rests(), lastSight);
+        Choosing.rushesBy(Passage::in);
+        Leaving.leadsBy(Passage::out);
         // without a doorway that shows it no world opens beside the castle, and each opens as it always did
         if (WicketConfig.on() && Doorstep.listen(modBus, beyond)) Beside.openFromNowOn();
         modBus.addListener(FMLCommonSetupEvent.class, e -> {

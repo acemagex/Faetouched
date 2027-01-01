@@ -99,11 +99,12 @@ final class Scene {
     private Scene() {
         switch (PART) {
             case "off" -> { switchedOff(); quit(); }
-            case "door", "door-own" -> { new DoorPart(this, PART.equals("door-own")).play(); quit(); }
+            case "door", "door-own", "door-without" -> { new DoorPart(this, PART.equals("door-own")).play(!PART.equals("door-without")); quit(); }
             case "start-own" -> { new DoorPart(this, false).start(); quit(); }
             case "asleep-own" -> { new DoorPart(this, false).asleep(); killedGame(); }
             case "flight", "flight-shaders" -> { new FlightPart(this, PART.equals("flight") && !PACK).play(); quit(); }
             case "passage", "passage-shaders" -> { new PassagePart(this).play(); quit(); }
+            case "wait" -> { new WaitPart(this, new DoorPart(this, false)).play(); quit(); }
             case "page", "page-unmended" -> { new DoorPart(this, false).page(PART.equals("page")); quit(); }
             case "own" -> { early(); stay(); aWorldFromTheList(); quit(); }
             case "early" -> { early(); aWorldFromTheList(); killedGame(); }
