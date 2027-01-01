@@ -80,7 +80,7 @@ public final class Feel {
     // ---------------------------------------------------------------- the gold about a world
 
     /** How wide the outline of the one in the centre is, that of the one the door leads to, and the glow about that. */
-    public static final double GOLD = 0.012, GOLD_LIT = 0.02, GOLD_GLOW = 0.05;
+    public static final double GOLD = 0.018, GOLD_LIT = 0.024, GOLD_GLOW = 0.046;
     /** While a world loads a gleam runs round it, once in so many seconds, with a tail of this share of the way round. */
     public static final double GLEAM = 1.8, TAIL = 0.22;
     /** How bright the outline is meanwhile, 0 to 1: where the loading hasn't come to yet, and where it has. */

@@ -3,7 +3,8 @@
 //   node run.js build    compile the test mod only (in a build slot)
 //   node run.js          compile, start the client and the castle's server, play the scene, judge it
 //
-//   --part <door|menus|shaders|step>  only one of the three, or of the door only the ways through it
+//   --part <door|menus|shaders|step|gold>  only one of the three, or of the door only the ways through it, or of the shaders only the gold
+//   --wicket <jar>       play another Wicket than the one that was built here, to see what it did before. The scene is compiled against the built one
 //   --work <folder>      results and the small game folder (default ~/faetouched-wicket-doorway)
 //   --visible            on the author's desktop. Without it nobody sees the client (tools/hidden-desktop.js)
 //
@@ -28,6 +29,9 @@ const at = argv.indexOf('--work');
 const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-doorway') : argv[at + 1] || env.fail('--work wants a folder'));
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
 const ONE = argv.includes('--part') && argv[argv.indexOf('--part') + 1];
+const OTHER = argv.includes('--wicket') && path.resolve(argv[argv.indexOf('--wicket') + 1]);
+/** Played with the pack's shaders, as the pack is. */
+const SHADED = ['shaders', 'gold'];
 const game = path.join(work, 'game'), shared = path.join(work, 'shared');
 const HEAP_GB = 3, NEEDS_GB = 8, MINUTES = 16; // the client's heap and about 1.5 beside it, 2 for the castle, the rest to spare
 const slash = (p) => p.split(path.sep).join('/');
@@ -42,6 +46,9 @@ const pack = (start) => one(path.join(env.main, 'minecraft/mods'), new RegExp(`^
 // the jar of this version: an older one stays beside it after the number was raised
 const version = /^mod_version=([\d.]+)\s*$/m.exec(fs.readFileSync(path.join(env.repo, 'suite/wicket/gradle.properties'), 'utf8'))[1];
 const wicket = one(path.join(env.repo, 'suite/wicket/build/libs'), new RegExp(`^wicket-${version.split('.').join('\\.')}\\.jar$`), ': run node tools/suite.js gradle :wicket:build');
+const played = OTHER || wicket;
+// it changes the order in which things are drawn, so no part goes without it
+const fast = pack('ImmediatelyFast-NeoForge-');
 const portals = pack('immersive_portals-'), cloth = pack('cloth-config-'), sodium = pack('sodium-neoforge-'), fixes = pack('faetouched_fixes-');
 
 /** The libraries of the game and its loader, from the installer and the metadata Prism downloaded. */
@@ -111,7 +118,7 @@ const otherClient = () => listJavaProcesses().some((p) => /assetIndex|org\.prism
 function lendServer(test, log) {
   const commands = path.join(work, 'castle-commands.json'), castle = fs.readFileSync(path.join(shared, 'go.txt'), 'utf8').trim();
   fs.writeFileSync(commands, JSON.stringify([{ cmd: 'list', waitFor: 'CASTLE OVER', timeoutMin: MINUTES + 1 }]));
-  return spawn(process.execPath, [path.join(env.repo, 'tools/headless-test.js'), 'run', '--bare', '--wait', '1', ...[wicket, portals, cloth, fixes, test].flatMap((j) => ['--extra-mod', j]), '--commands', commands, '--timeout', String(MINUTES + 2)],
+  return spawn(process.execPath, [path.join(env.repo, 'tools/headless-test.js'), 'run', '--bare', '--wait', '1', ...[played, portals, cloth, fixes, test].flatMap((j) => ['--extra-mod', j]), '--commands', commands, '--timeout', String(MINUTES + 2)],
     { env: { ...process.env, DOORLOOK_DIR: shared, _JAVA_OPTIONS: `-Dwicket.castle=${slash(castle)}` }, stdio: ['ignore', log('castle.log'), log('castle-errors.log')] });
 }
 
@@ -139,9 +146,9 @@ async function play(test, part) {
   const free = os.freemem() / 2 ** 30;
   if (free < NEEDS_GB) { console.log(`NOT STARTED, ${free.toFixed(1)} GB free, wants ${NEEDS_GB}`); process.exit(7); }
   testGame = undefined;
-  prepare([portals, cloth, sodium, fixes, wicket, test, ...(part === 'menus' ? [pack('journeymap-')] : part === 'shaders' ? [pack('iris-neoforge-')] : [])]); // without our fixes Immersive Portals stops the game beside this Sodium
+  prepare([portals, cloth, sodium, fast, fixes, played, test, ...(part === 'menus' ? [pack('journeymap-')] : SHADED.includes(part) ? [pack('iris-neoforge-')] : [])]); // without our fixes Immersive Portals stops the game beside this Sodium
   if (part === 'menus') quietMap();
-  if (part === 'shaders') shaders();
+  if (SHADED.includes(part)) shaders();
   const out = path.join(work, 'run', part), begun = Date.now();
   fs.mkdirSync(out, { recursive: true });
   const log = (n) => fs.openSync(path.join(out, n), 'w');
