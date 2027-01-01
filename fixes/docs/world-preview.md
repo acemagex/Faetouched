@@ -66,6 +66,7 @@ What is sent is a `BooleanSupplier`: whether data is being read for a map right 
 
 ## What Stays
 
+- **Each map leaves about 200 MB in memory** until the game ends. After three maps with the whole pack three of its levels were still there, and their data with them: recipes, tags, KubeJS's scripts. The level is closed as it should be. What holds on to it isn't known.
 - **Beside a running world, maps of the Nether and the End are not safe.** BetterNether keeps its caves, paths and cities in static fields, and BetterEnd its islands (`TerrainGenerator.initNoise`). A map of the overworld touches none of them.
 - **KubeJS runs all server scripts anew with each reading** of the data, as it does for the game's own screen for a new world. What a mod's own data listener keeps is likewise what the map's reading gave; it comes from the same files.
 - **"Create New World" pressed on World Preview's own page during a reading** (the first seconds of a map) may leave Wover, LDLib2 and Structurify with the map's registries in that new world, until it is opened again. Nobody waits there for the word above.
