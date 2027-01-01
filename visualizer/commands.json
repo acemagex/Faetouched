@@ -319,6 +319,7 @@
         { "cmd": "/haftandhelm kit pieces", "does": "Gives what the test tools are put together from, a mending bench, and what takes them apart.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/haftandhelm kit armour", "does": "Gives a sound test doublet, one that is nearly worn out, a cap, and what they are put together from and mended with.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/haftandhelm kit cloth", "does": "Gives a test doublet lined with a fine dyed cloth, linings of other cloths and dyes, and what to change them with.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/haftandhelm kit graded", "does": "Gives a test sword and a test pickaxe each of a poor, a middling and two fine pieces of metal, to feel what a smith's grades do.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/haftandhelm test <row>", "does": "Runs one of the server rows with a test tool and prints whether it held.", "side": "server", "op": 2, "use": "check", "switch": "haftandhelm" }
       ]
     },

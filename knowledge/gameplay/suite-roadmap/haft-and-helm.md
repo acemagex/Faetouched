@@ -3,7 +3,7 @@ title: Haft and Helm (Phase 5 Equipment Mod)
 summary: "Equipment that wears by part (haftandhelm). Built: tools, armour, wear, symptoms, mending bench, assembly from nested pieces, cloth linings and dyes."
 kind: proposal
 status: draft
-updated: 2026-12-30
+updated: 2027-01-01
 depends_on:
   - knowledge/gameplay/suite-roadmap/index.md
 relates_to:
@@ -36,6 +36,8 @@ Replaces shallow vanilla anvil repair and stat-inflation gear with **assembled, 
    - **Tailor cloth linings & magical woad dyes:** Fibre determines armor protection trait (wool = blunt, sea silk = dry, moon silk = magic), cloth Qualia governs damage absorbed before metal wears, and magical woad dyes confer equipment effects ([Textiles](../textiles.md)). Fibres are [piece files](../../../suite/haftandhelm/docs/making.md), quality is a rule in the cause files, dyes are [trait files](../../../suite/haftandhelm/docs/traits.md).
    - **Carpenter wood joints & Alchemy treatments:** Joinery, quench media, fluxes, and alchemical coatings modify wear, balance, and resilience strictly through data rules.
 6. **Non-staff typed weapons (author call, 2026-12-14):** Assembled weapons interface with [Cantrip](../magic.md)'s weapon-hit hooks so smithing, enchanting, and engraving can impart typed elemental damage and effect triggers against Cantrip resistances and Break Meters.
+
+7. **A smith's grades count in use:** how well a blade or a head was forged and tempered decides how long its edge lasts and how it hits or digs ([Grades by Craft](../professions/grades-by-craft.md#blade-and-head-what-is-built)), by trait files of the pack.
 
 ## Phased Rollout (Wear Slice First)
 
