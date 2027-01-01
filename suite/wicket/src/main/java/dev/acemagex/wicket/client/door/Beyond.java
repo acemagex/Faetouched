@@ -74,6 +74,12 @@ public interface Beyond {
     void cancel();
 
     /**
+     * Whether nothing lies behind the doorway any more: no world is open or closing there, and none is being read. After {@link #cancel}
+     * that takes some ticks. Whoever has the game read a new world's data waits for it.
+     */
+    boolean closed();
+
+    /**
      * Does something with the other world's values in the game's fields, and puts the castle's back whatever happens. Not from
      * within itself, and only with a {@link #view()}. Render targets, the shaders' state and the pose are the caller's to put
      * back. While it is {@link Stage#LOADING} the doorway draws one picture of the other world for each of the game's, also when

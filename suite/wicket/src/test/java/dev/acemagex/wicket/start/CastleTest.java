@@ -53,6 +53,34 @@ class CastleTest {
     }
 
     @Test
+    void oneThatRestsIsStillThereWhenThePlayerComesBack() {
+        assertFalse(castle.rest(), "there is none yet");
+        maker.port = OptionalInt.of(4711);
+        castle.begin(maker);
+        until("it doesn't stand", () -> castle.state() == Castle.State.STANDS);
+        assertTrue(castle.rest());
+        castle.begin(maker);
+        assertEquals(1, maker.made, "a second one beside the one that rests");
+        assertEquals(Castle.State.STANDS, castle.state());
+        assertTrue(maker.process.isAlive());
+        castle.visited();
+        assertFalse(castle.rests());
+    }
+
+    @Test
+    void oneLostWhileItRestsIsNoFailureAndANewOneMayStart() {
+        maker.port = OptionalInt.of(1);
+        castle.begin(maker);
+        until("it doesn't stand", () -> castle.state() == Castle.State.STANDS);
+        castle.rest();
+        maker.process.destroyForcibly();
+        until("nobody noticed", () -> castle.state() == Castle.State.NONE);
+        assertFalse(castle.rests());
+        castle.begin(maker);
+        until("no second", () -> maker.made == 2 && castle.state() == Castle.State.STANDS);
+    }
+
+    @Test
     void aWorldOpenedWhileItStartsLeavesNoProcess() throws InterruptedException {
         maker.gate = new CountDownLatch(1);
         castle.begin(maker);

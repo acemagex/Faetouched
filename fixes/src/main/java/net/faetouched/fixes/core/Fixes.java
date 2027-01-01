@@ -619,6 +619,23 @@ public final class Fixes {
             "A map of World Preview that was drawn can be closed beside C2ME; the error kept the page for a new world open, or "
                     + "ended the game");
 
+    /** Both sides, as the one above. */
+    public static final Fix WORLD_PREVIEW_COOKED_TAGS = new Fix(
+            "world_preview_cooked_tags",
+            Fix.Side.BOTH,
+            Map.of("world_preview", List.of("1.3.1"), "lmft", List.of("1.1.1+1.21.9")),
+            List.of("worldpreview.CookedTagsAccess", "worldpreview.CookedTagsMixin"),
+            "A map of World Preview no longer makes Load My F***ing Tags say in the chat of every later world that tags are cooked");
+
+    /** Client: a server never makes these lists. */
+    public static final Fix COPYCATS_IDLE_REFRESH = new Fix(
+            "copycats_idle_refresh",
+            Fix.Side.CLIENT,
+            Map.of("copycats", List.of("3.0.11+mc.1.21.1-neoforge"), "emi", List.of("1.1.24+1.21.1+neoforge")),
+            List.of("copycats.IdleRefreshMixin"),
+            "Copycats+ makes the creative tabs and its entries in EMI anew only when one of its blocks is switched off or on; "
+                    + "it took about half a second in every world, and its blocks were missing in EMI from the second one on");
+
     public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, REGISTRATE_LISTENER_DEDUPE,
             REGISTRATE_TABLE_LOCK, CREATE_ITEM_RESCUE, BOP_CHEST_BOAT_CONTENTS, BOP_BOAT_LEASH, FERMENTER_PACKAGES,
             EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
@@ -629,7 +646,7 @@ public final class Fixes {
             RHINO_CLOSED_WORLDS, FABRIC_LOCAL_RECEIVERS, FABRIC_LOCAL_RECEIVERS_CLIENT, CONNECTIVITY_CLOSED_WORLDS, WATUT_CLOSED_WORLDS, ALEXSCAVES_CLOSED_WORLDS,
             CLOSED_SERVER_TEMPLATES,
             WORLD_PREVIEW_QUIET_SERVER, WORLD_PREVIEW_OWN_LAND, WORLD_PREVIEW_RUNNING_WORLD, WORLD_PREVIEW_ONE_READING,
-            WORLD_PREVIEW_PUT_AWAY,
+            WORLD_PREVIEW_PUT_AWAY, WORLD_PREVIEW_COOKED_TAGS, COPYCATS_IDLE_REFRESH,
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, FLYWHEEL_HELPERS,
             IRIS_NEAR_DISTANCE, AMENDMENTS_SMALL_SWIMMERS, NEOFORGE_EDGE_REACTIONS,
             WALLJUMP_SMALL_PLAYERS, ICARUS_SMALL_PLAYERS, AILERON_SMALL_PLAYERS, AILERON_SMALL_SMOKE, HANGGLIDER_SMALL_PLAYERS, HANGGLIDER_SMALL_PICTURE,

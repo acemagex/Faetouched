@@ -10,6 +10,9 @@
 //
 //   node run.js [pack] door   the door: copies of one world opened as always and beside the castle, and what each left behind (saves.js)
 //
+//   node run.js door page   without a castle: the page for a new world is left after World Preview has drawn its map, beside C2ME;
+//                        first with the Fixes' world_preview_put_away off, where that must fail (--fixes <jar> for Fixes that have it)
+//
 //   --press-accept       the test game presses "I accept the terms" on Wicket's page, so that Wicket starts its own castle and a
 //                        game can be killed beside it. Only by somebody to whom the author said yes; README.md, "The terms"
 //   --work <folder>      results and the game folders (default ~/faetouched-wicket-title)
@@ -40,7 +43,7 @@ if (!['build', 'server', 'check'].includes(argv[0]) && hidden.again(argv)) retur
 const at = argv.indexOf('--work');
 const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-title') : argv[at + 1] || env.fail('--work wants a folder'));
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
-const PACK = argv.includes('pack'), DOOR = argv.includes('door'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK || DOOR ? 20 : 10;
+const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK || DOOR ? 20 : 10;
 if (ACCEPT) {
   // a game that somebody plays is never answered for: not in the launcher's folder, not under any instance
   const real = (p) => { let q = p; while (!fs.existsSync(q)) q = path.dirname(q); return path.join(fs.realpathSync.native(q), path.relative(q, p)).toLowerCase() + path.sep; };
@@ -54,7 +57,7 @@ const NEEDS_GB = PACK ? 13 : DOOR ? 8 : 6; // the client's heap and what Java ta
 const slash = (p) => p.split(path.sep).join('/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // what Wicket's own start gives its server (start/Launch.java), save that the terms were settled for this one by whoever set it up
-const CASTLE_JAVA = ['-Xmx1280M', '-XX:+UseSerialGC', '-XX:TieredStopAtLevel=1', '-XX:+UseCompactObjectHeaders'];
+const CASTLE_JAVA = ['-Xmx2560M', '-XX:+UseSerialGC', '-XX:TieredStopAtLevel=1', '-XX:ReservedCodeCacheSize=192M', '-XX:MetaspaceSize=256M', '-XX:MaxNewSize=640M', '-XX:+UseCompactObjectHeaders'];
 
 const every = (name) => argv.flatMap((a, i) => (a === name ? [path.resolve(argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : env.fail(name + ' wants a value'))] : []));
 /** What isn't in the pack yet: jars, and pack files. Laid into the copy, from which Wicket takes its castle's too. */
@@ -122,7 +125,7 @@ function packJar(start) {
 }
 // Immersive Portals keeps worlds of its own beside the game's, so the door is tried with it. Without our fixes it stops the game beside this Sodium
 const fixes = DOOR || PACK ? fixesJar() : null;
-const both = DOOR && !PACK ? [...['immersive_portals-', 'cloth-config-'].map(packJar), fixes] : [], clientOnly = both.length ? [packJar('sodium-neoforge-'), packJar('world_preview-')] : [];
+const both = DOOR && !PACK ? [...['immersive_portals-', 'cloth-config-'].map(packJar), fixes] : [], clientOnly = both.length ? [packJar('sodium-neoforge-'), packJar('world_preview-'), ...(PAGE ? [packJar('c2me-neoforge-mc')] : [])] : [];
 
 /** The libraries of the game and its loader, from the installer and the metadata Prism downloaded. */
 function classPath() {
@@ -209,7 +212,7 @@ function prepare(test) {
 function commandLine(part) {
   const { v, base, jars } = classPath();
   const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
-  return ['-Xms512m', `-Xmx${/own$/.test(part) ? env.heapMax : HEAP_MB}m`, ...(PACK ? env.jvmArgs : []), ...v.arguments.jvm.map(sub), '-cp', jars.join(';'), v.mainClass, ...v.arguments.game,
+  return ['-Xms512m', `-Xmx${/own$/.test(part) ? env.heapMax : HEAP_MB}m`, ...(PACK ? env.jvmArgs : []), ...(part === 'page-unmended' ? ['-Dfaetouched.fixes.world_preview_put_away=false'] : []), ...v.arguments.jvm.map(sub), '-cp', jars.join(';'), v.mainClass, ...v.arguments.game,
     '--username', 'LobbyTest', '--version', '1.21.1', '--gameDir', game, '--assetsDir', path.join(env.prism, 'assets'), '--assetIndex', '17', '--uuid', '00000000000040008000000000000001',
     '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1280', '--height', '720'];
 }
@@ -317,7 +320,7 @@ async function play(test, part, all) {
   for (const f of ['pid.txt', 'stop.txt', 'go.txt', 'kill-game.txt', 'stands.txt']) fs.rmSync(path.join(shared, f), { force: true });
   for (const f of ['wicketlook', 'crash-reports']) fs.rmSync(path.join(game, f), { recursive: true, force: true });
   fs.mkdirSync(path.join(game, 'wicketlook'), { recursive: true });
-  castleSwitch(part !== 'off', /own$/.test(part) ? 4500 : 500);
+  castleSwitch(part !== 'off' && !PAGE, /own$/.test(part) ? 4500 : 500);
   const out = path.join(all, part), begun = Date.now();
   fs.mkdirSync(out, { recursive: true });
   const log = (n) => fs.openSync(path.join(out, n), 'w');
@@ -336,7 +339,11 @@ async function play(test, part, all) {
     }
     if (!server && fs.existsSync(path.join(shared, 'go.txt'))) {
       server = lendServer(test, out, log);
-      server.on('exit', () => { serverEnded = true; });
+      server.on('exit', (code) => {
+        serverEnded = true;
+        // without a castle every fact behind it fails, and the computer is held for nothing
+        if (!fs.existsSync(path.join(shared, 'stands.txt'))) stop(`no castle could be lent (exit ${code}), see castle.log and castle-errors.log`);
+      });
     }
     if (!metered && fs.existsSync(path.join(shared, 'pid.txt'))) {
       metered = true;
@@ -446,8 +453,11 @@ function judge({ part, out }) {
     // the figure that says whether the castle can hold beside a world on this computer
     const free = fs.readFileSync(path.join(out, 'free.txt'), 'utf8').split('\n').filter(Boolean).map((l) => l.split(' ').map(Number));
     const lowestIn = (a, b) => { const x = free.filter((l) => l[0] >= a && l[0] <= b).map((l) => l[1]); return x.length ? (Math.min(...x) / 2 ** 30).toFixed(2) : '?'; };
+    const slow = lines.filter((l) => l.kind === 'slow'), between = (a, b) => slow.filter((l) => l.at >= a && l.at <= b).map((l) => l.ms).join(', ') || 'none';
+    for (const b of lines.filter((l) => l.kind === 'back')) console.log(`time: from ${b.save} back into the castle ${s(b.ms)}, the trial's own look at the save and 1 s in the room among it`);
     for (const c of lines.filter((l) => l.kind === 'crossed')) {
-      const from = lines.filter((l) => l.kind === 'chosen' && l.save === c.save && l.at < c.at).at(-1);
+      const from = lines.filter((l) => l.kind === 'chosen' && l.save === c.save && l.at < c.at).at(-1), ready = lines.filter((l) => l.kind === 'ready' && l.save === c.save && l.at < c.at).at(-1);
+      console.log(`pictures over 100 ms, ${c.save}, in ms: until the door opened ${between(from.at, ready.at)}; at the step and 10 s after it ${between(c.at - 3000, c.at + 10000)}`);
       console.log(`free memory, ${c.save}: ${lowestIn(from.at - 1000, from.at)} GB when it was chosen, ${lowestIn(from.at, c.at)} at the lowest with both open, ${lowestIn(c.at, c.at + 60000)} in the minute after the crossing`);
     }
   }
@@ -477,7 +487,7 @@ function judge({ part, out }) {
   const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : '')), played = [];
   fs.rmSync(all, { recursive: true, force: true });
   // the first start finds nothing in the computer's memory yet, so the two whose times are compared come after it
-  const parts = DOOR ? (PACK && ACCEPT ? ['door', 'door-own'] : ['door']) : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
+  const parts = PAGE ? ['page-unmended', 'page'] : DOOR ? (PACK && ACCEPT ? ['door', 'door-own'] : ['door']) : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
   for (const part of parts) {
     played.push(await play(test, part, all));
     if (played.at(-1).why) break; // stopped from outside: the next would fare no better

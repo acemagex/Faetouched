@@ -20,7 +20,7 @@ relates_to:
 
 World Preview draws a map of a seed before the world is made. For that it builds a server that never runs, the stand-in: `DummyMinecraftServer`, with a level of its own. It does so anew for each seed, dimension and change of a setting, with all of the game's data read again each time, so no two maps share anything of their registries.
 
-A fifth fix, `world_preview_put_away`, lets a map be closed beside C2ME. It stands with [what else is mended about C2ME](worldgen-and-c2me.md).
+Two more, `world_preview_put_away` (a map can be closed beside C2ME) and `world_preview_cooked_tags`, stand with [what else is mended about world generation](worldgen-and-c2me.md).
 
 ## `world_preview_quiet_server` (both sides)
 
@@ -53,6 +53,7 @@ A fifth fix, `world_preview_put_away`, lets a map be closed beside C2ME. It stan
 - **Targets:** `world_preview 1.3.1`.
 - **Problem:** all of the game's data is read twice for each map. The first time is in the background. The second is for the stand-in's recipes, commands and functions, and the game's own thread waits for it, so the picture stands still. KubeJS runs all server scripts each time the files are opened, so they run twice as well.
 - **Fix:** `OneReading` keeps what the first reading gave, and the files open that it was read from (`ReadBeforeMixin`). The stand-in takes both (`ReadOnceMixin`). It knows them by the registries of the land, which each reading makes anew. If they are others, World Preview opens and reads as before. Files that no stand-in came for are closed with the next reading.
+- **Beside `world_preview_cooked_tags`:** both wrap the same call. The second reading allows its functions no command that needs a right (level 0), so they fail there and mark the tags as cooked. The first reads at level 2, as the game's own page does. Whichever of the two lies outside, the mark stays as it was.
 - **Each seed still has a reading of its own.** Mods keep the seed inside those registries, so two seeds must not share them.
 
 ## The Word That the Map Is Right

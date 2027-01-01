@@ -30,6 +30,6 @@ Each run waits for a slot of `tools/headless-test.js`. Results go to `local/temp
 | `first` | seeds 3, 1, 2 | seed 3 | And for the first one? Do eight more maps leave memory behind? |
 | `untouched` | none | seed 2 | Is the world of `second` the one that a game makes in which nobody looked at a map? This stands for a restart. |
 | `fault-land`, `fault-announced`, `fault-world`, `fault-reading` | as `second` | seed 2 | One fix is off, and the check of its own must see it. |
-| `as-it-was` | as `second` | seed 2 | These four are off, and only the closing beside C2ME is still mended: how far off the map was, and how long one took to make. |
+| `as-it-was` | as `second` | seed 2 | The four of that page are off, and only the closing beside C2ME and the word about cooked tags are still mended: how far off the map was, and how long one took to make. |
 
 **Beside the running world** the server's settings, the current server, and what Wover, BetterEnd, Lithostitched, Immersive Portals, KubeJS, Structurify, LDLib2, Attribute Setter and Kiwi hold of it are noted before the first map and compared after each. What only a reading of data writes is compared around the maps before the world too. At the end Wover writes its settings, which must land in the world's own folder.

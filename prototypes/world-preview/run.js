@@ -24,8 +24,8 @@ const RUNS = {
   'as-it-was': { order: '123', world: 2, off: ['world_preview_own_land', 'world_preview_quiet_server', 'world_preview_running_world', 'world_preview_one_reading'], fails: 'land' },
 };
 const MUST = ['second', 'first', 'untouched'];
-/** So many fixes are for World Preview. The fifth, world_preview_put_away, stays on in every run: without it no map can be closed beside C2ME. */
-const FIXES = 5;
+/** So many fixes are for World Preview. world_preview_put_away and world_preview_cooked_tags stay on in every run: without the first no map can be closed beside C2ME. */
+const FIXES = 6;
 const SEEDS = ['20261231', '-7340915526687421', '4711'];
 
 const argv = process.argv.slice(2);

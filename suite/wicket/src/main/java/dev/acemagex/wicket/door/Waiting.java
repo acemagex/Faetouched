@@ -1,14 +1,15 @@
 package dev.acemagex.wicket.door;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.ArrayDeque;
+import java.util.Queue;
 import java.util.concurrent.Executor;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /** What has to wait until the player is in their world, in its order. Any thread may add to it. */
 public final class Waiting<T> {
 
-    private final List<T> things = new ArrayList<>();
+    private final Queue<T> things = new ArrayDeque<>();
     private boolean over;
 
     /** False once nothing waits any more: whoever asks then does it at once. */
@@ -30,23 +31,26 @@ public final class Waiting<T> {
 
     /** Lets all of it go. What comes in meanwhile still queues behind the rest. One that fails doesn't keep the others. */
     public void letGo(final Consumer<T> to, final Consumer<Throwable> failed) {
-        while (true) {
-            final List<T> batch;
+        letSomeGo(to, failed, () -> true);
+    }
+
+    /** The same for one after the other, at least one, as long as {@code more} says so. True: nothing waits any more. */
+    public boolean letSomeGo(final Consumer<T> to, final Consumer<Throwable> failed, final BooleanSupplier more) {
+        do {
+            final T t;
             synchronized (this) {
-                if (things.isEmpty()) {
+                t = things.poll();
+                if (t == null) {
                     over = true;
-                    return;
-                }
-                batch = List.copyOf(things);
-                things.clear();
-            }
-            for (final T t : batch) {
-                try {
-                    to.accept(t);
-                } catch (final Throwable e) {
-                    failed.accept(e);
+                    return true;
                 }
             }
-        }
+            try {
+                to.accept(t);
+            } catch (final Throwable e) {
+                failed.accept(e);
+            }
+        } while (more.getAsBoolean());
+        return false;
     }
 }

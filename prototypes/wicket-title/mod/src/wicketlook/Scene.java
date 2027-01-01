@@ -100,6 +100,7 @@ final class Scene {
         switch (PART) {
             case "off" -> { switchedOff(); quit(); }
             case "door", "door-own" -> { new DoorPart(this, PART.equals("door-own")).play(); quit(); }
+            case "page", "page-unmended" -> { new DoorPart(this, false).page(PART.equals("page")); quit(); }
             case "own" -> { early(); stay(); aWorldFromTheList(); quit(); }
             case "early" -> { early(); aWorldFromTheList(); killedGame(); }
             default -> {
@@ -431,10 +432,12 @@ final class Scene {
         until("the first screen", 300, () -> MC.level == null && MC.screen != null);
         act("time", () -> line("first", "screen", MC.screen.getClass().getSimpleName(), "ms", System.currentTimeMillis() - ManagementFactory.getRuntimeMXBean().getStartTime()));
         act("the switch", () -> {
-            final boolean on = config("CASTLE"), wanted = !PART.equals("off");
+            final boolean on = config("CASTLE"), wanted = !PART.equals("off") && !PART.startsWith("page");
             fact("the switch is as this start wants it", on == wanted, on ? "on" : "off");
             // whatever came after would say nothing about Wicket
             if (on != wanted) { at = steps.size(); MC.stop(); }
+            // the parts that want one asleep say so themselves
+            keep("NEVER");
         });
         ticks(2);
     }
@@ -551,6 +554,13 @@ final class Scene {
     private static boolean config(String name) {
         try { return (Boolean) ((ModConfigSpec.ConfigValue<?>) get(Class.forName("dev.acemagex.wicket.client.WicketConfig"), null, name)).get(); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
+    /** What becomes of the castle while the player is in a world: AUTOMATIC, ALWAYS or NEVER. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static void keep(String how) {
+        try { config("KEEP", Enum.valueOf((Class) Class.forName("dev.acemagex.wicket.client.WicketConfig$Keep"), how)); } catch (ClassNotFoundException x) { throw new IllegalStateException(x); }
+    }
+    /** Whether this screen was opened since the last look. */
+    boolean saw(String screen) { return seen.contains(screen); }
     /** In memory alone: nothing is saved. */
     @SuppressWarnings("unchecked")
     static <T> void config(String name, T value) {

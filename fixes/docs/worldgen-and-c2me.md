@@ -18,7 +18,7 @@ depends_on:
 
 # Worldgen, Unium & C2ME Fixes
 
-Covers the 5 active worldgen/preview fixes, 1 dormant OpenCL fix, and 2 parked fixes kept in `fixes/src/` outside `Fixes.ALL`. How Lithostitched's biome lookup asks for less memory is in [less-memory.md](less-memory.md).
+Covers the 6 active worldgen/preview fixes, 1 dormant OpenCL fix, and 2 parked fixes kept in `fixes/src/` outside `Fixes.ALL`. How Lithostitched's biome lookup asks for less memory is in [less-memory.md](less-memory.md).
 
 ## Active Fixes
 
@@ -63,6 +63,14 @@ Covers the 5 active worldgen/preview fixes, 1 dormant OpenCL fix, and 2 parked f
 - **Fix:** as `SampleUtils.close` begins, the level is handed over to the thread that closes it (`ClosingThreadMixin`, `ChunkThreadAccess`). The other thread has nothing more to do by then.
 - **Tests:** `node prototypes/wicket-title/run.js door page`: a client with both mods draws a map and leaves the page with Escape, twice; with the fix off the error must come.
 - **Remove when:** World Preview closes the level on the thread that made it.
+
+### `world_preview_cooked_tags` (both sides)
+
+- **Targets:** `world_preview 1.3.1` beside `lmft 1.1.1+1.21.9`.
+- **Problem:** the server behind a drawn map knows no commands, so functions fail there, and tags that name them lack an entry (`minecraft:load` of No Villager Trades). Load My F***ing Tags keeps one mark for the whole game, which only `/reload` lifts. So from the first drawn map on, every world says in the chat that "some tags are a bit cooked", though its own are whole.
+- **Fix:** the mark is put back as it was once that server has read its data (`CookedTagsMixin`, `CookedTagsAccess`). The log still names the functions that failed. A real world reads its tags itself and sets the mark as before, and so does the page for a new world.
+- **Tests:** `node prototypes/wicket-title/run.js pack door`: the map is drawn between worlds, and the chat of those that follow must not hold the line.
+- **Remove when:** World Preview gives that server its commands, or the tag mod asks anew for each world.
 
 ### `bettercaves_world_floor` (both sides)
 
