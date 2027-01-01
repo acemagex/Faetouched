@@ -3,7 +3,7 @@ title: Just Enough Structures
 summary: "A structure browser (key K) with 3D previews, chest loot, mobs and block lists, plus pack tools for editing loot."
 kind: reference
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - minecraft/config/justenoughstructures/server.json5
 ---
@@ -45,6 +45,48 @@ One of the author's picks from the November [mod-scout](../../../maintainer/mod-
 - Pack tools writes more files under `minecraft/config/justenoughstructures/` once used: a `loot_overrides` folder (edited loot tables, loaded as a built-in datapack, with `containers.json` and `spawners.json` for chest and spawner changes), `structures` (notes and hidden loot per structure) and `names` (structure names, as a resource pack). None exists yet; when the author uses Pack tools these become pack content to commit.
 - Client options (how the browser lists and shows things) are on a Cloth Config screen; no client file had been written at the first launch.
 
+## The loot index and what it costs
+
+To say which chest holds what, the mod generates every structure once, on a background thread ("Just Enough Structures loot index"), and saves the result in `.cache/justenoughstructures/loot-index/` of the game folder. Until that list is finished, the whole game is slower.
+
+**When it is built anew:** with a new set of mods (their IDs, not their versions), a new version of the game or of this mod. The file is named after these. A new world changes nothing. After a change to single structures, or a new version of the mod they come from, only those are generated again.
+
+**What it costs,** measured in a copy of the pack with a heap of 12,000 MB, in a new world each time; the middle one of 4 runs without the finished list, and of 2 runs with it. Frames a second, the slowest 1% in brackets:
+
+| | List being built | List finished |
+|---|---:|---:|
+| Standing still | 1036 (180) | 1127 (282) |
+| Flying over new land | 498 (74) | 666 (96) |
+| Flying back over known land, its first 10 seconds | 833 (71) | 999 (206) |
+| The longest frame there | 460 ms | 26 ms |
+
+The list is finished just before the flight back; from its second part on the runs are alike.
+
+- **Most of the work is not its own:** it takes about 60 processor seconds itself, and the sampler threads of Streams Reflowing about 320 more, probably because each structure asks for the land it would stand on (seen from outside, by the names of the threads).
+- **A half-second stop at the end:** about 5 seconds after the thread's last work EMI loads everything anew, for 4.5 seconds. In it, one frame of 413 to 561 ms goes to reading all items on the drawing thread; no memory stop of Java's lies in that frame. Once EMI is done, the game runs as with a finished list.
+- **It takes just under 3 minutes of play** on a fast computer: 165 to 174 seconds after entering the world, in 10 of 10 runs. On a slower one it was not finished after 6 to 7 minutes, in 6 of 6 runs. Who leaves the world earlier carries on with it in the next one.
+- **No setting slows it or keeps it to a menu.** "Command only" hides the buttons and the recipe page, not the work.
+
+**Invariants:**
+
+- **It pauses when memory is short:** it goes on only while, after a clean-up, a fifth of the heap (at least 384 MB) is free. So a game with 4 GB ran faster than one with 12, because the list was never built. Before you compare heaps, look for "waiting for the server to have more memory free" in the log.
+- **A test copy that measures speed brings the finished list along,** or it measures the building ([how](#laying-a-finished-list-into-a-copy)).
+
+### Laying a finished list into a copy
+
+1. Play a copy with exactly the same mods in any world until `<key>.bin` stands in its `.cache/justenoughstructures/loot-index/`. A `.partial` is an unfinished one.
+2. Copy `<key>.bin` and `odds-<key>.odds` (about 110 KB each) into the same folder of the other copy, before the game starts. `run.js --overlay <folder>` does it for a measured run. Lists of other sets of mods may lie beside them.
+3. Check after the first world: no second `.bin` has appeared, and the log has next to no line of the thread "Just Enough Structures loot index". A second `.bin` means that the sets of mods differ.
+
+| What the mod compares | If it differs |
+|---|---|
+| The file's name: game version, version of this mod, IDs of all loaded mods, those inside other jars and test mods included | The list is not found, and all is built anew |
+| Inside: versions of all mods; the data files of `structure`, `worldgen/structure`, `worldgen/template_pool`, `worldgen/processor_list` and `loot_modifiers`; the loot changed with Pack tools | Only the structures that changed are generated again: with a new version of a mod, those that it owns or whose kind it brings |
+| The odds: versions of all mods, `loot` and `loot_modifiers` | The odds are rolled again |
+
+- **Nothing in it depends on the computer, the player or the world,** apart from a world's own data packs. Both files hold structure, item and loot table IDs, no names or folders. Carried from one world to another on the same computer; not tried on a second one.
+- **The [testers' pack](../../../guides/tester-pack.md) doesn't bring it yet:** `tools/testpack.js` takes tracked files from the folders in `tools/testpack.json`, and `.cache` is neither tracked nor listed.
+
 ## Integration points
 
 - [EMI](../core-and-tooling/emi.md): an EMI plugin adding a "found in" recipe page per item (the log shows the plugin loading, 160 ms on the first reload).
@@ -62,7 +104,7 @@ One of the author's picks from the November [mod-scout](../../../maintainer/mod-
 ## Open questions
 
 - Seen in game: it loads, and its EMI plugin loads (2026-11-27). The browser itself has not been opened by anyone on record.
-- **It generates every structure in the background to index its loot** (a "Just Enough Structures loot index" thread, saved to disk and brought up to date on later starts). On the first world load that thread logged two errors from other mods' structure data (a block-attached entity at an invalid position, a sign with malformed text); which structures they came from, how long the first index took and what it costs in memory in this pack were not measured. The pack has many structure mods, so watch the first load after any structure change.
+- **It generates every structure in the background to index its loot** (a "Just Enough Structures loot index" thread, saved to disk and brought up to date on later starts). On the first world load that thread logged two errors from other mods' structure data (a block-attached entity at an invalid position, a sign with malformed text); which structures they came from is not known. [What it costs](#the-loot-index-and-what-it-costs).
 - 24 mixins (23 in the config file, and the FTB Quests one added by the mixin plugin when FTB Quests is present), among them guards on `ServerLevel`, `ServerChunkCache` and the server's event loop, `StructureTemplate` and its manager, `PackRepository` (its override packs), `EntityType`, and two applied only when their target mod is present (a C2ME random-source mixin; one for Tierify, not in the pack). The pack has [C2ME](../performance/c2me.md); whether that mixin applies here and what it changes was not read. No mixin failure in the log.
 - Structures the pack disables through Structurify still exist as data, so the browser will likely list them (inference); `hidden` or Pack tools' hide can take them out. To check now: B-025 is done (the author's new-world check, "seems to be working", 2026-11-28).
 - Its loot odds roll real loot tables, so global loot modifiers count; whether the pack's KubeJS loot changes show correctly is untested.
@@ -70,5 +112,5 @@ One of the author's picks from the November [mod-scout](../../../maintainer/mod-
 
 ## Sources
 
-- Read in `1.3.0` (2026-11-27), not reread since; installed version: `reference/modlist.csv`.
+- Read in `1.3.0` (2026-11-27), the loot index in `1.4.1` (2027-01-01); the costs from `prototypes/performance/` and `prototypes/two-clients/figures.js`; installed version: `reference/modlist.csv`.
 - Tracked pack files: `minecraft/config/justenoughstructures/server.json5`.
