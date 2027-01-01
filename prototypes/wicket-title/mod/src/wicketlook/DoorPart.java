@@ -89,6 +89,7 @@ final class DoorPart {
     /** Servers that a mod only draws with: begun, and ended. */
     private volatile int standIns, standInsGone;
     private ClientLevel beyond;
+    private Glance glance;
     private double furthest;
     /** How bright the open doorway was, of 255. */
     private double shown = -1;
@@ -234,12 +235,19 @@ final class DoorPart {
         s.ticks(60);
         s.act("a picture of the open door", () -> { shown = Scene.light(); Scene.shot("door-" + save + "-ready"); });
         if (save.equals("door")) waits();
+        if (save.equals("door")) {
+            s.act("a thread that reads the game's world", () -> glance = new Glance(MC.level, () -> true));
+            s.ticks(20);
+            s.act("look", () -> Scene.fact("control: while a world waits, such a thread finds it too, for a moment in every tick", glance.end().sawAnother(), glance));
+        }
+        s.act("such a thread, from the step on", () -> { Object world = back(); glance = new Glance(beyond, () -> field("Sessions", null, "front") == world); });
         if (save.equals("door") && there(HEDDLE)) known();
         cross(save, walks);
         if (save.equals("door") && there(HEDDLE)) stillKnown();
         int[] played = {0};
         s.act("just after", () -> Scene.fact(save + ": through the door, in the world that was seen in it", MC.level == beyond && !door.inCastle() && door.state().stage() == Beyond.Stage.NOTHING && door.view() == null, MC.screen));
         s.until("the castle is closed behind them", 60, () -> field("Sessions", null, "front") == null && field("Sessions", null, "back") == null);
+        s.act("that thread", () -> Scene.fact(save + ": while the castle was closed, it found the player's own world and nothing else", glance.end().alwaysTheirs(), glance));
         s.act("the castle", () -> Scene.fact(save + ": the castle is kept behind them", !s.ended() && s.castle.rests() && s.castle.state() == Castle.State.STANDS, s.castle.state()));
         s.ticks(20);
         s.act("a picture", () -> Scene.shot("door-" + save + "-through"));
@@ -320,8 +328,11 @@ final class DoorPart {
     private void givenUp() {
         choose("givenup");
         s.until("it is on its way", 120, () -> door.state().progress() > 0.1);
-        s.act("give it up", () -> { door.cancel(); Scene.fact("given up: at once nothing is chosen", door.state().stage() == Beyond.Stage.NOTHING && door.inCastle(), door.state()); });
+        // another world is given up before anybody is in it, see changedForAnother
+        s.until("somebody is in it", 120, () -> Set.of("JOINED", "READY").contains(String.valueOf(field("Beside", null, "stage"))));
+        s.act("give it up", () -> { door.cancel(); Scene.fact("given up: at once nothing is chosen", door.state().stage() == Beyond.Stage.NOTHING && door.inCastle(), door.state()); glance = new Glance(MC.level, () -> true); });
         s.until("it is closed", 90, () -> field("Sessions", null, "back") == null);
+        s.act("that thread", () -> Scene.fact("given up: a thread that reads the game's world found the castle and nothing else", glance.end().alwaysTheirs(), glance));
         s.ticks(5);
         newWorld("givenup");
         s.ticks(20);

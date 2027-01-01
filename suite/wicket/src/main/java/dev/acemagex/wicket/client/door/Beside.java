@@ -5,7 +5,6 @@ import dev.acemagex.wicket.client.CastleMenu;
 import dev.acemagex.wicket.door.Hooks;
 import java.lang.reflect.Field;
 import java.net.SocketAddress;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -70,8 +69,6 @@ public final class Beside {
     private static int steady;
     private static boolean told;
     private static volatile boolean asleep;
-    /** The folder of the save that is open beside the castle, until it is closed. */
-    private static volatile Path held;
 
     private Beside() {
     }
@@ -116,12 +113,6 @@ public final class Beside {
     /** There is a doorway to go through: worlds open beside the castle. */
     public static void openFromNowOn() {
         open = true;
-    }
-
-    /** Whether this is the save that is open beside the castle. Any thread may ask. */
-    public static boolean holds(final Path save) {
-        final Path h = held;
-        return h != null && h.toAbsolutePath().normalize().equals(save.toAbsolutePath().normalize());
     }
 
     /** How many chunks of its land are there. */
@@ -205,7 +196,6 @@ public final class Beside {
         }
         Watch.begin(s);
         newWorld = created;
-        held = access.getLevelDirectory().path();
         Choosing.IT.opens(access.getLevelId());
         asleep = false;
         stage(Stage.STARTING);
@@ -433,15 +423,15 @@ public final class Beside {
     /** Never through {@code Minecraft.disconnect}: that one ends the session in front. Whatever fails here, its server is still waited for. */
     private static void hangUp(final Session s) {
         tidy(s, () -> {
-            final ClientPacketListener l = Minecraft.getInstance().getConnection();
+            final LocalPlayer p = Sessions.player(s);
             if (s.connection != null) s.connection.disconnect(Component.translatable("multiplayer.disconnect.generic"));
-            if (l != null) l.close();
+            if (p != null) p.connection.close();
         });
     }
 
     private static void tidy(final Session s, final Runnable r) {
         try {
-            Sessions.in(s, r);
+            Sessions.closing(s, r);
         } catch (final RuntimeException e) {
             Sessions.LOG.error("Wicket: not all of the closed session could be cleaned up", e);
         }
@@ -485,11 +475,13 @@ public final class Beside {
     private static void closed(final Session s) {
         tidy(s, () -> {
             final Minecraft mc = Minecraft.getInstance();
+            // the game's own field keeps the world that the player is in
+            final ClientLevel gone = Sessions.level(s);
             try {
-                if (mc.level != null) {
+                if (gone != null) {
                     // of the castle's end mods were told at the crossing, and of a world's that was played as it ended
-                    if (!s.isCastle() && !s.left) NeoForge.EVENT_BUS.post(new LevelEvent.Unload(mc.level));
-                    forgetParticles(mc);
+                    if (!s.isCastle() && !s.left) NeoForge.EVENT_BUS.post(new LevelEvent.Unload(gone));
+                    forgetParticles(mc, gone);
                 }
                 if (s.left) OtherMods.farewell();
                 OtherMods.forgetWorlds();
@@ -509,15 +501,13 @@ public final class Beside {
             Sessions.dropBack();
             Watch.end();
         }
-        held = null;
         stage(Stage.NONE);
     }
 
     /** The game has one list of particles for both sessions. Those of a closed world would keep it in memory. */
-    private static void forgetParticles(final Minecraft mc) throws ReflectiveOperationException {
+    private static void forgetParticles(final Minecraft mc, final ClientLevel gone) throws ReflectiveOperationException {
         final Field of = Particle.class.getDeclaredField("level");
         of.setAccessible(true);
-        final ClientLevel gone = mc.level;
         for (final String n : List.of("particles", "particlesToAdd", "trackingEmitters")) {
             final Field f = ParticleEngine.class.getDeclaredField(n);
             f.setAccessible(true);
