@@ -18,7 +18,7 @@ relates_to:
 
 # Lessons: Server Rows & Shipped Data
 
-Loaded automatically when working on a suite mod's tests. Builds, the slot queue and full-pack runs are in [Suite & Headless Testing](suite-and-testing.md), scripted clients in [Test Clients & Installs](test-clients.md).
+Loaded automatically when working on a suite mod's tests. Builds, the slot queue and full-pack runs are in [Suite & Headless Testing](suite-and-testing.md), scripted clients in [Test Clients & Installs](test-clients.md), long trials in [Trials That Play the Game](play-trials.md).
 
 ## Rows & Planted Faults
 
@@ -61,4 +61,3 @@ Which rows get a planted fault, and when full sets run: [How Much Is Tested](../
 - **Whole numbers in a list are saved as an int array, and `execute if data` never matches one with a plain list:** the marks of Anneal's plate, a codec's `listOf` of ints, stand in the save as `[I;3,2,2,0,0,0]`. A scene's check for `hits:[3,2,2]` stayed silent, though the half-done plate was right. Ask once with `/data get`, then write the whole array: it must be equal in form and in length. (2026-12-31)
 - **Plant a fault that would break the real game, not just the stand-in's copy of a client:** a script's `e.cancel()` on the server is never told to the client, which goes on and reports its click as unused, so the step still works in play, and C4 would have "caught" a fault that is none. A block that uses the click up on both sides (the tracing table made a `CraftingTableBlock`) is the true one: C4 stopped there, and C3, which calls Stint itself, passed. (2026-12-31)
 - **After a client look, search `latest.log` for ERROR lines that name your own things,** not only KubeJS's logs: GeckoLib refused the moon moth's `rest` clip in two looks (`Unable to parse animation: animation.moon_moth.rest`), the pictures showed a moth all the same, and only another session's trial saw it. (2026-12-31)
-- **A wait is timed until the player can act, and nothing of the trial's own may run in it:** the way back into Wicket's castle was reported as 4.8 s and took 7 s in the author's game. The clock had stopped when the castle was loaded, before the flight into it, and a look at the save and a count of the memory ran meanwhile. Take the time in a listener on each picture, and lay it beside what the mod's own log says. (2026-12-31)

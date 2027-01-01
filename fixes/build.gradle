@@ -64,6 +64,8 @@ dependencies {
     compileOnly "maven.modrinth:structurify:${structurify_modrinth_version}"
     // The weak height cache is compared with Structurify's own.
     testImplementation "maven.modrinth:structurify:${structurify_modrinth_version}"
+    compileOnly "maven.modrinth:terrablender:${terrablender_modrinth_version}"
+    compileOnly "maven.modrinth:world-preview-neoforged-unofficial:${project.property('world-preview-neoforged-unofficial_modrinth_version')}"
     compileOnly "maven.modrinth:citadel:${citadel_modrinth_version}"
     compileOnly "maven.modrinth:rhino:${rhino_modrinth_version}"
     compileOnly "maven.modrinth:dynamictrees:${dynamictrees_modrinth_version}"

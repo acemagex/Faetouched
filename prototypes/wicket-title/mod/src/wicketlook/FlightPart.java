@@ -73,6 +73,8 @@ final class FlightPart {
     /** When the picture began to go, when it was gone, and when the player had control. */
     private long melts, whole, theirs;
     private double[] sample, first;
+    /** The last picture of the flight and the first ones after it. Written once all are there: writing halts the game, and what flashes would be over. */
+    private final List<NativeImage> end = new ArrayList<>();
     private double darkest;
     /** From each picture to the next: how far apart they are, and at what second. */
     private final List<double[]> steps = new ArrayList<>();
@@ -432,11 +434,25 @@ final class FlightPart {
         }
         // half a second longer than the flight, for the step into the player's own eyes
         if (watch != Watch.SAMPLES || !on && (first == null || MC.screen != null || after++ > 30)) return;
-        double[] now = grid();
+        NativeImage shown = Screenshot.takeScreenshot(MC.getMainRenderTarget());
+        double[] now = grid(shown);
+        keep(shown, on);
         if (first == null) first = now;
         darkest = Math.min(darkest, mean(now));
         if (sample != null) steps.add(new double[] {apart(sample, now), on ? second() : 10 + after / 60.0});
         sample = now;
+    }
+
+    private void keep(NativeImage i, boolean flying) {
+        if (flying) {
+            end.forEach(NativeImage::close);
+            end.clear();
+        }
+        if (flying || after <= 4 || after == 30) end.add(i);
+        else i.close();
+        if (flying || after != 30) return;
+        for (int k = 0; k < end.size(); k++) try (NativeImage one = end.get(k)) { one.writeToFile(Path.of("wicketlook/shots", "end-" + k + ".png")); } catch (IOException x) { throw new IllegalStateException(x); }
+        end.clear();
     }
 
     /** The step that stands out from the four before it and the four after it. A quick turn of the eye makes many large ones, a cut one, a black picture two. */
@@ -455,8 +471,11 @@ final class FlightPart {
 
     /** The picture as 64 by 36 spots, each the mean of 25 places in it: a grain of the stones that moves is no change. */
     private static double[] grid() {
+        try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) { return grid(i); }
+    }
+    private static double[] grid(NativeImage i) {
         double[] d = new double[64 * 36 * 3];
-        try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) {
+        {
             for (int y = 0; y < 180; y++) for (int x = 0; x < 320; x++) {
                 int c = i.getPixelRGBA((2 * x + 1) * i.getWidth() / 640, (2 * y + 1) * i.getHeight() / 360), k = (y / 5 * 64 + x / 5) * 3;
                 d[k] += (c & 255) / 25.0;
