@@ -22,7 +22,7 @@ On the castle and the moment of arrival (2026-12-31):
 
 They chose from a menu (2026-12-31): the flight **"Long, then short"** (long at the start of the game, short after a world), the moon **"A glowing ball"**, the hall **"Overgrown cathedral"**, the gate **"Stay open to walk out"**, and for quitting **"A boat at the shore"**.
 
-On building it themselves (2027-01-01): "Make a lobby world variant that I can use to edit and save the lobby world in creative mode. The door should be invulnerable, but nothing else." The world for that is there ([how](../../suite/wicket/docs/castle.md#changing-it-in-the-game)); the door in it isn't protected yet.
+On building it themselves (2027-01-01): "Make a lobby world variant that I can use to edit and save the lobby world in creative mode. The door should be invulnerable, but nothing else." The world for that is there ([how](../../suite/wicket/docs/castle.md#changing-it-in-the-game)); its door can't be harmed, and all else can.
 
 ## What the Draft Makes of It
 
