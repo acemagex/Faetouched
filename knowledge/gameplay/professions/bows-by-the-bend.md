@@ -4,13 +4,14 @@ summary: Short design for bow making read by how the limbs bend: carve the stave
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-25
+updated: 2027-01-01
 depends_on:
   - suite/stint/docs/carving-and-tracing.md
 relates_to:
   - knowledge/gameplay/professions/craft-designs.md
   - knowledge/gameplay/professions/smithing-by-colour.md
   - suite/nock/docs/architecture.md
+  - knowledge/gameplay/professions/grades-by-craft.md
 ---
 
 # Bows by the Bend
@@ -33,6 +34,15 @@ A bowyer reads wood by how it bends. Three acts make a bow ([issue 55](https://g
 Scraping the right places keeps a strong bow. Overshooting one place means bringing all the others down to match, so the bow ends even but weak.
 
 **3. Stringing.** The player holds right-click to bend the bow against the stick and lets go when the string's loop meets the notch in the tip. Too early and it slips off, to be tried again. Well past it, the limb is strained and loses a little trueness. The string itself is an ordinary recipe at first.
+
+## The Stave and Its Wood
+
+- **Split from a log that was felled by hand,** with a wedge ([felling](felling-by-the-lean.md#the-log-on-the-ground)). A piece two blocks long and 4 pixels in radius makes one stave, which is half a log's wood. The stave is as good as the log.
+- **Or crafted from two logs,** one over the other. The stave is as good as the poorer of them, and any bought or chopped log is plain.
+
+**Only clear wood tells in the bow:** its limbs start 30% closer to even. Careful tillering then takes about 13 scrapes instead of 21, and the bow keeps about an eighth more weight. A log or stave of clear wood says so in its tooltip. The rough bow bears no grade, since the wood has done its work.
+
+All of it is in the pack's files, so neither mod knows of the other: `data/pollard/stint/sequence/log.json`, `data/nock/stint/sequence/rough_bow.json` and `server_scripts/faetouched_bow_wood.js`, all under `minecraft/kubejs/`. [Its server test](../../../prototypes/bow-wood/make-commands.js) reads the rule from the same file.
 
 ## Good and Bad Results
 
@@ -82,7 +92,6 @@ Around the game's own bow: arrow speed from 80% to 110%, full draw from 16 to 26
 
 **Not there:**
 
-- A stave of a felled log. It is crafted from two logs until woodcutting has a whole log to give.
 - A mark of how well the stave was carved. It becomes a rough bow or it is ruined.
 - A new string before the old one gives way. An anvil joins two longbows that have their strings, and keeps the first one's shot.
 
