@@ -59,7 +59,7 @@ The draft cast has titles of its own, which are not decided, and draws traits, r
 | Spirit of place (watches wheel/mine/tree) | Event-driven KubeJS block/entity hooks (often entity-less) | **S–M** |
 | Timed/conditional event (procession, night visit) | Scheduled KubeJS + existing/custom mobs | **M** |
 
-**Pack-system hooks to explore:** Gas-reactive creatures (firedamp canary, bog-miasma grazer, zephyr swimmer); cold-iron aversion (bog iron tolerated, steel repels/angers fae); cinnabar/quicksilver feeders; metal-tier mimics.
+**Pack-system hooks to explore:** Gas-reactive creatures (methane canary, bog-miasma grazer, zephyr swimmer); cold-iron aversion (bog iron tolerated, steel repels/angers fae); cinnabar/quicksilver feeders; metal-tier mimics.
 
 ## Questions for the Author
 
