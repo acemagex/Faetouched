@@ -1,0 +1,75 @@
+# Nothing timed: a Sheerie's jar in the hand as a lantern, at night, beside a torch, from one spot. Then what must stay dark: an empty jar, a jar with a fish and one with another creature.
+#   node run.js <label> scenes/sheerie-lantern.txt --overlay <folder with kubejs/ of the checkout> --minutes 10 --quiet 0
+# Read the pictures in shots/. The full jar waits in the last slot; an item lights the ground only in a hand, so it changes nothing there.
+opt renderDistance 16
+opt simulationDistance 12
+flat sheerie_lantern
+waitworld
+window active
+cmd gamerule doDaylightCycle false
+cmd gamerule doWeatherCycle false
+cmd gamerule doMobSpawning false
+cmd gamerule sendCommandFeedback true
+cmd time set 18000
+cmd weather clear
+cmd kill @e[type=!minecraft:player]
+sleep 1.5
+cmd kill @e[type=!minecraft:player]
+sleep 1.5
+cmd kill @e[type=!minecraft:player]
+cmd gamemode creative @s
+cmd fill -4 -60 7 4 -57 7 minecraft:stone_bricks
+cmd fill -3 -60 4 -3 -58 4 minecraft:oak_log
+cmd fill 3 -60 4 3 -58 4 minecraft:oak_log
+cmd tp @s 0.5 -60 0.5 0 15
+shaders off
+settle 60
+sleep 5
+
+# --- one is caught, and waits in the last slot
+cmd item replace entity @s weapon.mainhand with supplementaries:jar
+client sheerie spawn
+sleep 3
+client sheerie jar
+sleep 1.5
+cmd item replace entity @s hotbar.8 from entity @s hotbar.1
+cmd item replace entity @s hotbar.1 with minecraft:air
+sleep 1
+cmd item replace entity @s weapon.mainhand with minecraft:air
+sleep 4
+shot 01-plain-empty-hand
+cmd item replace entity @s weapon.mainhand with minecraft:torch
+sleep 3
+shot 02-plain-torch
+cmd item replace entity @s weapon.mainhand from entity @s hotbar.8
+sleep 3
+shot 03-plain-sheerie
+
+# --- dark again at once, and what never shines. What the hand really holds stands in the log's chat: an empty jar looks the same as a jar with a fish that failed
+cmd item replace entity @s weapon.mainhand with supplementaries:jar
+sleep 3
+shot 04-plain-empty-jar
+client item replace entity @s weapon.mainhand with supplementaries:jar[supplementaries:mob_holder_content={MobHolder:{Name:"Cod",Bucket:{id:"minecraft:cod_bucket",count:1},FishTexture:3},width:0.5f,height:0.5f,aquarium:1b}]
+sleep 1
+client data get entity @s SelectedItem
+sleep 3
+shot 05-plain-fish-jar
+client item replace entity @s weapon.mainhand with supplementaries:jar[supplementaries:mob_holder_content={BucketHolder:{Name:"Silverfish",EntityData:{id:"minecraft:silverfish"},Scale:1.0f,UUID:[I;1,2,3,4]},width:0.5f,height:0.5f,aquarium:1b}]
+sleep 1
+client data get entity @s SelectedItem
+sleep 3
+shot 05b-plain-silverfish-jar
+
+# --- with the shader pack
+cmd item replace entity @s weapon.mainhand with minecraft:air
+shaders on
+sleep 8
+shot 06-shaders-empty-hand
+cmd item replace entity @s weapon.mainhand with minecraft:torch
+sleep 4
+shot 07-shaders-torch
+cmd item replace entity @s weapon.mainhand from entity @s hotbar.8
+sleep 4
+shot 08-shaders-sheerie
+phase ended
+quit

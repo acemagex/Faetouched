@@ -65,7 +65,8 @@ function read(run) {
   const machine = lines('machine.csv').filter((l) => /^"\d/.test(l)).map((l) => l.split(',').map((x) => x.slice(1, -1)))
     .map((c) => ({ at: new Date(c[0]).getTime(), queue: Number(c[1]), idle: Number(c[2]), pages: Number(c[3]), freeGb: Number(c[4]) / 1024, faults: Number(c[5]),
       file: c.length > 6 ? Number(c[6]) : NaN, out: c.length > 7 ? Number(c[7]) : NaN, committed: c.length > 8 ? Number(c[8]) / 2 ** 30 : NaN })).filter((x) => Number.isFinite(x.freeGb));
-  const programs = lines('programs.csv').map((l) => l.split(',')).map(([t, n, v]) => ({ at: Number(t), name: n, cores: Number(v) * os.cpus().length / 100 }));
+  const programs = lines('programs.csv').map((l) => l.split(',')).map(([t, n, v]) => ({ at: Number(t), name: n, cores: Number(v) * os.cpus().length / 100 }))
+    .filter((p) => p.cores <= os.cpus().length); // Windows' counter once gave one program 806% of the whole computer, and a quiet part of a run did not count
   return { run, phases, machine, programs };
 }
 

@@ -190,5 +190,5 @@ The author's own, at the end. Until then a placeholder stands at each path, draw
 - The drawn tree, its body and its story: `prototypes/state-tree/wisp.tree.json`, `wisp.body.json`, `stories/wisp-leads-kindly.json`.
 - What the code did on 2026-12-30 at Instinct 0.32.0: `Tasks`, `Senses`, `Aspects`, `Life`, `Stands`, `Keeper`, `Cubes` and `Floors` in `suite/instinct/src/main/java/`; what it refuses is in [its list](../../../suite/instinct/docs/not-built.md).
 - Night light: `Level.updateSkyBrightness` takes at most 11 from the sky's 15 (Minecraft 1.21.1 source).
-- LambDynamicLights 4.8.12 and Supplementaries 4.1.8: the data files in their jars, read and not tried.
+- LambDynamicLights 4.8.12 and Supplementaries 4.1.8: the data files and classes in their jars.
 - Folklore: [Celtic and British creatures](../folklore/creatures-celtic-british.md).
