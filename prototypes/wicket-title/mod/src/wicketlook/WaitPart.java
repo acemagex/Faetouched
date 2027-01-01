@@ -5,7 +5,9 @@ import dev.acemagex.wicket.client.door.Beyond;
 import dev.acemagex.wicket.start.Castle;
 import java.io.IOException;
 import java.lang.reflect.Field;
+import java.nio.channels.FileChannel;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
@@ -48,7 +50,7 @@ final class WaitPart {
     private boolean holds;
 
     /** The way out: when they left, when the world's picture began to go, when they could walk; and the pictures on the way. */
-    private long left, goes, walks;
+    private long left, goes, walks, fades;
     private double[] still;
     private double drifted;
     private int stills, shots;
@@ -72,7 +74,7 @@ final class WaitPart {
 
     /** The pictures of the way out, for the other trials of the door too. */
     void watch() {
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, RenderFrameEvent.Post.class, e -> { if (left != 0 && walks == 0) onTheWayOut(); });
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, RenderFrameEvent.Post.class, e -> { if (left != 0 && walks == 0) onTheWayOut(); else if (walks != 0 && fades == 0 && door.left() != Beyond.Left.OPEN) fades = System.nanoTime(); });
     }
 
     void play() {
@@ -99,7 +101,21 @@ final class WaitPart {
     // ---------------------------------------------------------------- the parts
 
     private void hurt() {
+        // as the list of worlds does it, only longer
+        FileChannel[] lock = {null};
+        s.act("somebody in this game looks at the lock of the save", () -> {
+            try {
+                lock[0] = FileChannel.open(Path.of("saves", "hurt", "session.lock"), StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+                if (lock[0].tryLock() == null) throw new IllegalStateException("the save is taken");
+            } catch (IOException x) { throw new IllegalStateException(x); }
+        });
         d.choose("hurt");
+        s.ticks(8);
+        s.act("the lock is free again", () -> {
+            int n = (Integer) get(door, "looked");
+            Scene.fact("chosen while its lock is looked at: the game goes on and tries again", n > 1 && door.state().stage() == Beyond.Stage.LOADING && MC.screen == null && door.inCastle(), n + " times, " + door.state());
+            try { lock[0].close(); } catch (IOException x) { throw new IllegalStateException(x); }
+        });
         tooEarly("hurt");
         d.ready("hurt");
         goesOn();
@@ -359,7 +375,7 @@ final class WaitPart {
 
     /** Right before the button of the menu is pressed. */
     void begin(String save) {
-        goes = walks = 0;
+        goes = walks = fades = 0;
         stills = shots = 0;
         still = null;
         drifted = 0;
@@ -397,8 +413,9 @@ final class WaitPart {
         });
         if (!stays) return;
         s.ticks(30);
-        s.act("look", () -> { Scene.fact(save + ", the way out: it stands long enough to be seen", door.left() == Beyond.Left.OPEN, door.left()); Scene.shot("wait-6-still-stands-" + save); });
-        s.until("the land fades", 10, () -> door.left() != Beyond.Left.OPEN);
+        s.act("a picture a while later", () -> Scene.shot("wait-6-still-stands-" + save));
+        s.until("the land fades", 10, () -> fades != 0);
+        s.act("how long it stood", () -> { long ms = (fades - walks) / 1_000_000; Scene.fact(save + ", the way out: it stands for 3 s", ms > 2900 && ms < 3900, ms + " ms"); });
         s.ticks(8);
         s.act("a picture while it fades", () -> { Scene.fact(save + ", the way out: then it fades", door.left() == Beyond.Left.FADES, door.left()); Scene.shot("wait-7-fades-" + save); });
         s.until("the land is gone", 10, () -> DoorPart.back() == null);

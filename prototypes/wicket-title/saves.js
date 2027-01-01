@@ -94,7 +94,7 @@ function judge(texts, pack) {
     return m && n === 'again' ? withoutOne(m, SHADERS_ON) : m;
   };
   const raw = (n) => texts['saved-' + n] || [], S = (n) => {
-    const l = dayGoesOn(dice(byName(asLong(raw(n), raw('normal1'), raw('source'))), raw('source')), raw('source'));
+    const l = dayGoesOn(dice(byName(asLong(raw(n), raw(UNTOUCHED.includes(n) ? 'source' : 'normal1'), raw('source'))), raw('source')), raw('source'));
     return n === 'late' ? leftTwice(l, raw('normal1')) : n === 'door' || n === 'again' ? stepped(l) : l;
   };
   const cooked = [...NORMAL, ...PLAYED].filter((n) => (texts['chat-' + n] || []).some((x) => x.startsWith(COOKED)));
@@ -217,8 +217,8 @@ function read(dir) {
   return texts;
 }
 
-/** Who waits behind the door lives on there, so these two are older. */
-const lived = (n, i) => (n === 'late' ? 174 : n === 'door' || n === 'again' ? 200 + i : i);
+/** Who waits behind the door lives on there, so these are older, also the one whose world was given up. */
+const lived = (n, i) => (n === 'late' ? 174 : n === 'door' || n === 'again' ? 200 + i : n === 'givenup' ? 60 + i : i);
 
 function good(pack) {
   const table = Array.from({ length: 1200 }, (_, i) => `id block a:${i} ${i}`).concat('config x y = true', 'recipe a:cake x.Shaped 11aa22bb');
@@ -255,6 +255,7 @@ function selfTest() {
     'no time passed while they waited': (t) => { t['saved-door'] = t['saved-door'].map((l) => l.replace(/(play_time|last_warning) = (7\d\d|6\d\d)$/, (_, k, v) => `${k} = ${v - 200}`)); },
     'aged without having waited': (t) => { t['saved-short'] = t['saved-short'].map((l) => l.replace(/(play_time|last_warning) = (5\d\d|4\d\d)$/, (_, k, v) => `${k} = ${Number(v) + 400}`)); },
     'a clock of its own that ran': (t) => { t['saved-late'] = t['saved-late'].map((l) => l.replace(/last_warning = \d+/, 'last_warning = 900')); },
+    'a clock that ran on in a world given up': (t) => { t['saved-givenup'] = t['saved-givenup'].map((l) => l.replace(/last_warning = 5\d\d/, 'last_warning = 900')); },
     'a day that went on without the world': (t) => { t['saved-givenup'] = t['saved-givenup'].map((l) => l.replace(/DayTime = .*/, 'DayTime = 900L')); },
     'a day of another speed': (t) => { t['saved-again'] = t['saved-again'].map((l) => l.replace(/PerTick = .*/, 'PerTick = 1.5f')); },
     'a die that was lost': (t) => { t['saved-door'] = t['saved-door'].filter((l) => !l.includes('a:entities/squid')); },

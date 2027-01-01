@@ -4,6 +4,8 @@ import dev.acemagex.wicket.client.doorway.Crossing;
 import dev.acemagex.wicket.door.Vigil;
 import dev.acemagex.wicket.door.Word;
 import dev.acemagex.wicket.start.Memory;
+import java.io.IOException;
+import java.nio.channels.OverlappingFileLockException;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -14,6 +16,7 @@ import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.DirectoryLock;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -49,6 +52,8 @@ public final class Choosing implements Beyond {
     private boolean asked;
     /** So many ticks the game has shown nothing of it. */
     private int silent;
+    /** So many ticks in a row somebody in this game was looking at its lock. */
+    private int looked;
     /** This one time the world opens as it always did. */
     private boolean ordinarily;
     private long free = Long.MAX_VALUE;
@@ -109,6 +114,7 @@ public final class Choosing implements Beyond {
         asked = false;
         ordinarily = false;
         next = choice;
+        looked = 0;
         word = null;
         state = new State(Stage.LOADING, choice, 0, text(Sessions.back == null ? Word.READING : Word.CLOSING));
         Beside.close();
@@ -308,13 +314,52 @@ public final class Choosing implements Beyond {
             state = new State(Stage.READY, c, 1, text(Word.SERVER));
             return;
         }
+        final Save s = (Save) c;
+        if (isLookedAt(s)) {
+            again(s);
+            return;
+        }
         asked = true;
         silent = 0;
         // one that opens as it always did shows what it always showed
         if (!ordinarily && Beside.open && freeMb.getAsLong() >= wantedMb()) Reading.begin();
         else Reading.end();
         final Minecraft mc = Minecraft.getInstance();
-        mc.createWorldOpenFlows().openWorld(((Save) c).folder(), () -> {
+        try {
+            open(mc, s);
+            looked = 0;
+        } catch (final OverlappingFileLockException e) {
+            // in the blink since it was free. The game would end over it
+            Reading.end();
+            asked = false;
+            if (mc.screen != null) mc.setScreen(null);
+            again(s);
+        }
+    }
+
+    /**
+     * Whether another thread of this game looks at the save's lock right now. The list of worlds does when it is read, for a blink, and
+     * the game couldn't open the save then: it takes that for a fault.
+     */
+    private static boolean isLookedAt(final Save s) {
+        try {
+            DirectoryLock.isLocked(Minecraft.getInstance().getLevelSource().getLevelPath(s.folder()));
+        } catch (final OverlappingFileLockException e) {
+            return true;
+        } catch (final IOException e) {
+            // the game will say what is wrong with it
+        }
+        return false;
+    }
+
+    /** At the next tick. */
+    private void again(final Save s) {
+        if (++looked > SILENT_TICKS) fail(Word.NOT_OPENED);
+        else next = s;
+    }
+
+    private void open(final Minecraft mc, final Save c) {
+        mc.createWorldOpenFlows().openWorld(c.folder(), () -> {
             // "no" to one of the game's questions
             mc.setScreen(null);
             if (asked && state.choice() == c) state = State.NOTHING;
