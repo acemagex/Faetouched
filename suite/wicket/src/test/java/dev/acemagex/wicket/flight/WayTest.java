@@ -74,6 +74,16 @@ class WayTest {
         assertEquals(1, w.gate(5));
     }
 
+    /** Out of the door: from where the world was seen last, slowly at both ends, and never beside the straight line. */
+    @Test
+    void drawsBackFromTheDoorToThePlayer() {
+        final Way.Eye door = new Way.Eye(0.5, 102.62, -0.5, 178, 25);
+        final Way w = Way.to(door, 1.2);
+        same(new double[] {0.5, 102.62, -0.5, 178, 25}, w.at(0, Double.NaN, PLAYER));
+        same(new double[] {0.5, 102.62, 2, 179, 12.5}, w.at(0.6, Double.NaN, PLAYER));
+        same(new double[] {0.5, 102.62, 4.5, 180, 0}, w.at(1.2, Double.NaN, PLAYER));
+    }
+
     @Test
     void refusesWhatIsNoWay() {
         assertThrows(IllegalArgumentException.class, () -> way(new double[] {0}), "one key");

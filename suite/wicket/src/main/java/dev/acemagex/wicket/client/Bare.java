@@ -1,11 +1,14 @@
 package dev.acemagex.wicket.client;
 
 import dev.acemagex.wicket.client.door.Sessions;
+import dev.acemagex.wicket.client.flight.Cover;
+import dev.acemagex.wicket.client.flight.Passage;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -52,7 +55,9 @@ final class Bare {
             }
             e.setCanceled(true);
             // on the way in there is no hand yet that could aim
-            if (!(Minecraft.getInstance().screen instanceof Arrival)) draw(e);
+            if (Minecraft.getInstance().screen instanceof Arrival a) border(e, a.border());
+            else if (Passage.goesBack()) border(e, 1);
+            else draw(e);
             if (Minecraft.getInstance().screen != null) cover.keep(e.getGuiGraphics());
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ScreenEvent.Render.Pre.class, e -> cover.lay(e.getGuiGraphics()));
@@ -87,11 +92,28 @@ final class Bare {
         }
     }
 
+    /** The game's dark border alone, and only so much of it: all at once it would be a step in the picture as the flight ends. A shader pack may leave it out. */
+    private void border(final RenderGuiEvent.Pre e, final double much) {
+        final LayeredDraw.Layer l = layers.get(VanillaGuiLayers.CAMERA_OVERLAYS);
+        if (l == null || much <= 0) return;
+        final Gui gui = Minecraft.getInstance().gui;
+        final float whole = gui.vignetteBrightness;
+        gui.vignetteBrightness = (float) (whole * much);
+        try {
+            l.render(e.getGuiGraphics(), e.getPartialTick());
+        } finally {
+            gui.vignetteBrightness = whole;
+        }
+    }
+
     private void draw(final RenderGuiEvent.Pre e) {
         final GuiGraphics g = e.getGuiGraphics();
         g.pose().pushPose();
-        Outside.paint(g, e.getPartialTick().getGameTimeDeltaPartialTick(false));
-        ferry.paint(g, e.getPartialTick().getGameTimeDeltaPartialTick(false));
+        // both belong to the place where the body is, and on that way the eye is somewhere else
+        if (!Passage.isPulling()) {
+            Outside.paint(g, e.getPartialTick().getGameTimeDeltaPartialTick(false));
+            ferry.paint(g, e.getPartialTick().getGameTimeDeltaPartialTick(false));
+        }
         layers.forEach((id, l) -> {
             g.pose().translate(0, 0, LayeredDraw.Z_SEPARATION);
             // there is nothing to aim at in the dark

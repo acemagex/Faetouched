@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Map;
@@ -66,6 +67,23 @@ public final class Building {
             if (in == null) throw new IOException("Wicket's jar holds no " + WICKETS);
             return unpack(in, world);
         }
+    }
+
+    /**
+     * Makes room for a new world where something lies that is none. It is kept under another name beside it, since nobody knows
+     * what it is: somebody's building, perhaps, whose {@code level.dat} was lost.
+     *
+     * @return where it lies now; null if nothing was there
+     */
+    public static Path aside(final Path world) throws IOException {
+        if (!Files.exists(world, LinkOption.NOFOLLOW_LINKS)) return null;
+        int n = 1;
+        while (Files.exists(left(world, n), LinkOption.NOFOLLOW_LINKS)) n++;
+        return Files.move(world, left(world, n));
+    }
+
+    private static Path left(final Path world, final int n) {
+        return world.resolveSibling(world.getFileName() + "-left-" + n);
     }
 
     /** All of it is read before the first piece is written: a broken file leaves the world as it was. */

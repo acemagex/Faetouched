@@ -38,7 +38,7 @@ Only `castle.json` and files of the world's land are taken out of it, so a file 
 
 ## Changing It in the Game
 
-1. `/wicket castle edit`, in any world: an ordinary creative world, "Wicket's Castle", is made of the castle and opened. If there is one already, that one is opened as it was left.
+1. `/wicket castle edit`, in any world: an ordinary creative world, "Wicket's Castle", is made of the castle and opened. If there is one already, that one is opened as it was left. A folder `saves/wickets_castle` without a `level.dat`, which the game can't open, is kept as `wickets_castle-left-1` beside it; the log says so.
 2. Build. Leave these places as they are: the door's (x -1 to 1, y 101 to 104, z -1; [where it lies](doorway.md)) and the place of arrival (0.5, 101, 4.5). **Build the gate shut:** in the castle each leaf stands open, turned by half a circle about its inner edge, flat against the wall inside. Leave the room for that free, or the leaf has a hole there. Every boat in the castle leads out of the game, wherever it lies, and comes back to that place. The wall with the door gets its light from two blocks of the game's that are seen only with such a light in the hand (`light`, at x -3 and 3, y 106, z 1).
 3. `/wicket castle save`, in that world: it is written into `config/wicket/castle.zip`, and stands from the castle's next start on.
 
@@ -69,7 +69,7 @@ Long at the start of the game, short after a world (`flight` in the settings: `L
 1. The player already stands in the hall, and the waking picture lies over everything, opaque.
 2. **The land comes,** and the eye goes the whole way once unseen, from the hall out to the lake, in ten looks. So all of it is built, and a shader pack has drawn it, before anybody sees it. The open gate's blocks are lifted out of the land and drawn as two leaves, shut.
 3. **The picture melts into the castle.** The words go first. The eye stands where the painter's would (`Night.field`, `Night.pitch`, for any shape of window), so the castle keeps its place and size. The painted mist stays a little longer.
-4. **The gate opens and the eye flies in,** over the water, up the steps and down the hall, while its field of view widens to the player's own. As the gate comes to rest the light in its leaves goes out. They end where the real ones stand, and those are put back once the eye is past them. The flight ends in the player's eyes, and at that picture the player has control.
+4. **The gate opens and the eye flies in,** over the water, up the steps and down the hall, while its field of view widens to the player's own, and the dark border that the game draws round its picture comes in (not with a shader pack that leaves it out). As the gate comes to rest the light in its leaves goes out. They end where the real ones stand, and those are put back once the eye is past them. The flight ends in the player's eyes, and at that picture the player has control.
 
 **Any key or button ends it at once** with a quarter of a second of dissolving; the keys F1 to F25 do what they always do. If the hall itself isn't there yet, it ends as soon as it is.
 
@@ -84,6 +84,8 @@ Long at the start of the game, short after a world (`flight` in the settings: `L
 | `flight.Way`, `flight.Plan` | The curve and `castle.json`, without the game |
 | `client.Arrival` | The moment itself, from the opaque picture to the player's eyes |
 | `client.flight.View` | Where the camera stands meanwhile |
+| `flight.Pull` | The curve of somebody who is pulled, without the game |
+| `client.flight.Passage` | The two ways at the door |
 | `client.Ferry` | The boat that ends the game |
 | `room.Mooring` | An empty boat comes back to where it lay |
 | `room.Leaf` | A leaf of the gate, shut and open: the castle's server opens it, the game draws it shut |
@@ -92,9 +94,17 @@ Long at the start of the game, short after a world (`flight` in the settings: `L
 | `client.flight.Air` | How far and through which air the castle is seen |
 | `client.Works` | The two commands |
 
+# The Two Ways at the Door
+
+`client.flight.Passage` moves the eye between the hall and the doorway. Nothing in Wicket calls it yet: [what it is for](../../../knowledge/gameplay/lobby-trials.md#the-way-out-and-the-one-who-waits-planned-not-built) is being built.
+
+- **Pulled in** (`in`): from wherever the player is in the castle to the door in 0.25 to 0.4 s, by distance and turn. The eye gathers speed all the way, looks at the door while it is still slow, and comes in from the front. If walls are in the way, the last picture dissolves within 0.15 s into the hall, up to 14 blocks before the door, and the pull goes on from there. An open page closes, and whoever sits in the boat is out of it. At the end the player stands in the door, and its usual step takes them through.
+- **Drawn back out** (`out`): the hall is built and drawn unseen for about half a second, while something else covers the picture. Then the eye goes from where the camera was in the world to the player's own eyes, in 1.2 s. A camera that stood before the player's face would be in the wall, so that way begins in the door. Any key ends it.
+- **On both** the keys and the mouse do nothing else, and the player's own field of view holds. If the castle goes meanwhile, the camera is the player's again.
+
 # Tests
 
-`WayTest` holds the curve against the script's numbers, `PlanTest` the reading and the distance by the game's own rule, `BuildingTest` a castle that is saved and put up again, a file that tries to write elsewhere, and a broken one, `LeafTest` a gate that is opened and told shut again. `NightTest` lays the real castle's measures over the painting's.
+`WayTest` holds the curve against the script's numbers, `PullTest` that a pull gathers speed and passes the door's post, `PlanTest` the reading and the distance by the game's own rule, `BuildingTest` a castle that is saved and put up again, a file that tries to write elsewhere, and a broken one, `LeafTest` a gate that is opened and told shut again. `NightTest` lays the real castle's measures over the painting's.
 
 [The trial](../../../prototypes/wicket-title/README.md#the-way-in) flies both ways in a test game: no black picture, no cut, no picture over 100 ms, no land missing as the painting goes, and the player in control in the hall. It walks out to the boat and into the mist, and builds on the castle with both commands.
 
@@ -117,12 +127,13 @@ Three flights, 2026-12-31, on one computer, in a window of 1280 by 720. The cast
 
 # Known and Left
 
-- **Without a shader pack** the sky is darker than the painting, and the game's blocky clouds stand in it. As the flight ends, its brightness jumps once, visibly, probably the game's own dark border that comes with the crosshair.
+- **Without a shader pack** the sky is darker than the painting, and the game's blocky clouds stand in it.
 - **What the player's options and mods show, shows here too:** subtitles, or northern lights over the castle.
-- **`/wicket castle edit` deletes a folder `saves/wickets_castle` that holds no `level.dat`:** the game can neither open nor list such a world. Keep nothing of your own in it.
 
 # Not Tried Yet
 
+- The two ways at the door, in a game.
+- The game's dark border coming in with the flight, seen in the game. Before, it came at once as the flight ended, and one picture in the flight without a shader pack differed from the next by 12.5 of 255.
 - Both commands in the whole pack. With few mods they hold.
 - A window of another shape than 16 by 9; only `NightTest` covers it. Another shader pack than the modpack's.
 - A castle of somebody's own with a gate, ways or a reach of its own.

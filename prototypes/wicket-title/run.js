@@ -10,6 +10,7 @@
 //
 //   node run.js [pack] door   the door: copies of one world opened as always and beside the castle, and what each left behind (saves.js)
 //
+//   node run.js [pack] passage the eye's two ways at the door (PassagePart): pulled in, and drawn back out; films of each in shots/
 //   node run.js [pack] flight the way from the waking picture into the hall (FlightPart): with few mods once plain and once with the
 //                        pack's shaders, or in the whole pack
 //
@@ -49,7 +50,7 @@ if (!['build', 'server', 'check'].includes(argv[0]) && hidden.again(argv)) retur
 const at = argv.indexOf('--work');
 const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-title') : argv[at + 1] || env.fail('--work wants a folder'));
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
-const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), START = DOOR && argv.includes('start'), FLIGHT = argv.includes('flight'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK || DOOR ? 20 : 10;
+const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), START = DOOR && argv.includes('start'), PASSAGE = argv.includes('passage'), FLIGHT = PASSAGE || argv.includes('flight'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK || DOOR ? 20 : 10;
 if (START && !(ACCEPT && PACK)) env.fail('"start" is played with "pack" and --press-accept only');
 if (ACCEPT) {
   // a game that somebody plays is never answered for: not in the launcher's folder, not under any instance
@@ -347,7 +348,7 @@ async function play(test, part, all) {
   for (const f of ['wicketlook', 'crash-reports']) fs.rmSync(path.join(game, f), { recursive: true, force: true });
   fs.mkdirSync(path.join(game, 'wicketlook'), { recursive: true });
   castleSwitch(part !== 'off' && !PAGE, /own$/.test(part) ? 4500 : 500);
-  if (part === 'flight-shaders') shaders();
+  if (part.endsWith('-shaders')) shaders();
   const out = path.join(all, part), begun = Date.now();
   fs.mkdirSync(out, { recursive: true });
   const log = (n) => fs.openSync(path.join(out, n), 'w');
@@ -517,10 +518,10 @@ function judge({ part, out }) {
   if (authorPlays() || otherClient()) { console.log('NOT STARTED, a game client is running'); process.exit(6); }
   prepare(test);
   if (argv[0] === 'check') { console.log(`checked: ${fs.readdirSync(path.join(game, 'mods')).filter((f) => f.endsWith('.jar')).length} jars stand in ${game}, and no game was started`); process.exit(0); }
-  const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : FLIGHT ? '-flight' : '')), played = [];
+  const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : PASSAGE ? '-passage' : FLIGHT ? '-flight' : '')), played = [];
   fs.rmSync(all, { recursive: true, force: true });
   // the first start finds nothing in the computer's memory yet, so the two whose times are compared come after it
-  const parts = START ? ['start-own', 'asleep-own'] : PAGE ? ['page-unmended', 'page'] : FLIGHT ? (PACK ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? (PACK && ACCEPT ? ['door', 'door-own'] : ['door']) : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
+  const parts = START ? ['start-own', 'asleep-own'] : PAGE ? ['page-unmended', 'page'] : PASSAGE ? (PACK ? ['passage'] : ['passage-shaders', 'passage']) : FLIGHT ? (PACK ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? (PACK && ACCEPT ? ['door', 'door-own'] : ['door']) : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
   for (const part of parts) {
     played.push(await play(test, part, all));
     if (played.at(-1).why) break; // stopped from outside: the next would fare no better

@@ -2,6 +2,7 @@ package dev.acemagex.wicket.room;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -85,6 +86,21 @@ class BuildingTest {
         assertEquals(all, Building.pack(world, own, Files.createDirectory(at.resolve("work-2"))), "the empty chunk counts");
         assertEquals(all, Building.pack(again, own, Files.createDirectory(at.resolve("work-3"))), "some of it was lost");
         assertTrue(all >= 16, "only " + all + " chunks");
+    }
+
+    /** A building whose level.dat was lost is none that the game could open, and is somebody's work all the same. */
+    @Test
+    void whatLiesInTheWayIsKept() throws IOException {
+        final Path world = at.resolve("saves/wickets_castle");
+        assertNull(Building.aside(world), "nothing was there");
+        for (final String work : List.of("the first", "the second")) {
+            Files.createDirectories(world.resolve("region"));
+            Files.writeString(world.resolve("region/r.0.0.mca"), work);
+            final Path left = Building.aside(world);
+            assertFalse(Files.exists(world), "its place is free");
+            assertEquals(work, Files.readString(left.resolve("region/r.0.0.mca")));
+        }
+        assertEquals("the first", Files.readString(at.resolve("saves/wickets_castle-left-1/region/r.0.0.mca")), "the one before it is still there");
     }
 
     @Test

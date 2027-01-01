@@ -78,6 +78,8 @@ And after each world that was closed the trial writes down how many worlds the g
 
 ## The way in
 
+`run.js passage` tries [the two ways at the door](../../suite/wicket/docs/castle.md#the-two-ways-at-the-door) with a real world behind it: drawn back out from three places, and pulled in from the gate, from the side with the menu open, and out of the boat. Each leaves a strip of pictures in `shots/`, and one pull is measured picture by picture (`PassagePart`).
+
 `run.js flight` tries [the flight from the waking picture into the hall](../../suite/wicket/docs/castle.md#the-way-in) with few mods, once plain and once with Sodium, Iris and the pack's shader pack; `run.js pack flight` in the whole pack (`--minutes 25`). The castle's server is a lent one. `run.js` gives it Wicket's own Java settings and switches (`CASTLE_JAVA`, `SWITCHED_OFF`), or its times say nothing about Wicket's: with less memory, or with the pack's own land made round it, the castle's land comes late. `FlightPart` flies the way several times, since a picture that is saved halts the game:
 
 | Flight | What is looked at |

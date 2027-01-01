@@ -1,6 +1,7 @@
 package dev.acemagex.wicket.client.flight;
 
 import dev.acemagex.wicket.flight.Way;
+import net.neoforged.neoforge.client.event.RenderBlockScreenEffectEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -25,6 +26,10 @@ public final class View {
             if (isSet() && e.usedConfiguredFov()) e.setFOV(field + (e.getFOV() - field) * own);
         });
         NeoForge.EVENT_BUS.addListener(RenderHandEvent.class, e -> {
+            if (isSet()) e.setCanceled(true);
+        });
+        // the water or the wall that the body is in isn't before the eye
+        NeoForge.EVENT_BUS.addListener(RenderBlockScreenEffectEvent.class, e -> {
             if (isSet()) e.setCanceled(true);
         });
     }
