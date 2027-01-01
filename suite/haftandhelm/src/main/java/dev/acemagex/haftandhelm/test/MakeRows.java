@@ -270,16 +270,16 @@ final class MakeRows {
 
     // ---- what a piece has about it does for the tool ----
 
-    /** Neither gold nor copper does anything by its piece file; copper has a trait. */
-    private static Rows.Row headed(final Rows.Row r, final Item head) {
-        return r.hold("test_made").madeOf(Map.of("head", head, "haft", Items.BONE, "joint", Items.CLAY_BALL));
+    /** An iron head digs half as fast again and hits for 3 more by its piece file; no wrap does anything by its own, and a lime one has a trait. */
+    private static Rows.Row wrapped(final Rows.Row r, final Item wrap) {
+        return r.hold("test_made").madeOf(Map.of("head", Items.IRON_INGOT, "haft", Items.BONE, "joint", Items.CLAY_BALL, "wrap", wrap));
     }
 
     /** Twice the life is half the wear, whatever wears it. */
     private static void traitLasts(final Rows.Row r, final StandIn who) {
-        headed(r, Items.GOLD_INGOT).mines(Blocks.STONE);
+        wrapped(r, Items.BLUE_CARPET).mines(Blocks.STONE);
         r.want("edge of a plain one that broke a block", 1.0, r.wear().part("edge").wear());
-        headed(r, Items.COPPER_INGOT).mines(Blocks.STONE);
+        wrapped(r, Items.LIME_CARPET).mines(Blocks.STONE);
         r.want("edge that broke a block", 0.5, r.wear().part("edge").wear());
         r.hits();
         r.want("edge that hit as well", 1.5, r.wear().part("edge").wear());
@@ -288,23 +288,23 @@ final class MakeRows {
     }
 
     private static void traitDigs(final Rows.Row r, final StandIn who) {
-        headed(r, Items.GOLD_INGOT).give(who.player);
-        r.want("speed of a plain one", 8F, digs(who, Blocks.STONE));
-        headed(r, Items.COPPER_INGOT).give(who.player);
-        r.want("speed", 10F, digs(who, Blocks.STONE));
+        wrapped(r, Items.BLUE_CARPET).give(who.player);
+        r.want("speed of a plain one", 12F, digs(who, Blocks.STONE));
+        wrapped(r, Items.LIME_CARPET).give(who.player);
+        r.want("speed", 15F, digs(who, Blocks.STONE));
         r.want("speed on what it is no tool for", 1F, digs(who, Blocks.DIRT));
         r.wearTo("edge", 20);
-        r.want("speed once dull", 5F, digs(who, Blocks.STONE));
+        r.want("speed once dull", 7.5F, digs(who, Blocks.STONE));
     }
 
-    /** Half as much again of the whole blow, a hand's 1 and the item's 4; and none of it stays on the hand. */
+    /** Half as much again of the whole blow, a hand's 1, the item's 4 and the head's 3; and none of it stays on the hand. */
     private static void traitHits(final Rows.Row r, final StandIn who) {
-        headed(r, Items.GOLD_INGOT).give(who.player);
+        wrapped(r, Items.BLUE_CARPET).give(who.player);
         who.tick(1);
-        r.want("damage of a plain one", 5.0, who.player.getAttributeValue(Attributes.ATTACK_DAMAGE));
-        headed(r, Items.COPPER_INGOT).give(who.player);
+        r.want("damage of a plain one", 8.0, who.player.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        wrapped(r, Items.LIME_CARPET).give(who.player);
         who.tick(1);
-        r.want("damage", 7.5, who.player.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        r.want("damage", 12.0, who.player.getAttributeValue(Attributes.ATTACK_DAMAGE));
         who.player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         who.tick(1);
         r.want("damage of an empty hand", 1.0, who.player.getAttributeValue(Attributes.ATTACK_DAMAGE));
