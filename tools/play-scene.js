@@ -315,12 +315,14 @@ function termsAccepted(scratch = SCRATCH) {
 /** Ends a program and all below it. */
 const endTree = (pid) => spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], { windowsHide: true });
 
-/** Notes what runs below this program: whoever clears a cut-off run must know it. */
+/** Notes what runs below this program: whoever clears a cut-off run must know it. Returns the memory it all holds together, in GB. */
 function noteBelow(known) {
   try {
-    for (const p of slots.tree(slots.listProcesses(), [process.pid])) if (p.pid !== process.pid) known.set(p.pid, { pid: p.pid, born: p.born });
+    const below = slots.tree(slots.listProcesses(), [process.pid]).filter((p) => p.pid !== process.pid);
+    for (const p of below) known.set(p.pid, { pid: p.pid, born: p.born });
     writeNote(ROOT, { ...readNote(ROOT), programs: [...known.values()] });
-  } catch (e) { console.error(`note: the programs could not be listed just now (${e.message})`); }
+    return below.reduce((sum, p) => sum + (p.memGb || 0), 0);
+  } catch (e) { console.error(`note: the programs could not be listed just now (${e.message})`); return 0; }
 }
 
 /** The inner start, in a turn where this PC has a line: plays the steps, ends what runs over the time, writes down how each ended. */
@@ -329,8 +331,10 @@ async function play(dir) {
   const job = JSON.parse(fs.readFileSync(path.join(dir, 'job.json'), 'utf8')), ends = [], known = new Map();
   let now = null;
   turn.endWithStarter(() => now && endTree(now.pid));
-  const note = () => noteBelow(known);
-  const timers = [setTimeout(note, 15000), setInterval(note, 60000)];
+  const memory = { free: os.freemem(), least: Infinity, held: 0 };
+  const note = () => { memory.held = Math.max(memory.held, noteBelow(known)); };
+  // a list of all programs takes a moment of the processor, so a scene that is timed gets few
+  const timers = [setTimeout(note, 15000), setInterval(note, job.often ? 15000 : 60000), setInterval(() => { memory.least = Math.min(memory.least, os.freemem()); }, 1000)];
   const byScene = Date.now() + job.minutes * 60000, until = Math.min(byScene, job.until || Infinity);
   console.log(`BEGAN ${job.scene}`);
   for (const [i, [script, ...args]] of job.steps.entries()) {
@@ -348,15 +352,17 @@ async function play(dir) {
   timers.forEach((t) => clearTimeout(t));
   await new Promise((r) => setTimeout(r, 3000)); // what is ending by itself may do so
   const left = endNoted([...known.values()]).length;
-  fs.writeFileSync(path.join(dir, 'ends.json'), JSON.stringify({ ends, left }));
+  const gb = (bytes) => Math.round(bytes / 2 ** 30 * 10) / 10;
+  const memoryGb = { freeAtTheStart: gb(memory.free), leastFree: gb(Math.min(memory.free, memory.least)), heldByTheScene: Math.round(memory.held * 10) / 10 };
+  fs.writeFileSync(path.join(dir, 'ends.json'), JSON.stringify({ ends, left, memoryGb }));
   console.log(`PLAYED ${job.scene}`);
 }
 
-/** Runs the inner start: in a turn of the line if this PC has one, else alone. */
+/** Runs the inner start: in a turn of the line if this PC has one, else alone. A row with `gb` takes a test client's turn, which a second one may share. */
 function inTurn(dir, scene, wait) {
   process.env[INNER] = dir;
   const minutes = scene.minutes + 3;
-  if (fs.existsSync(path.join(SCRATCH, '.faetouched-headless'))) return turn.runInTurn({ script: __filename, what: `the scene ${scene.name}, as on another PC`, minutes, wait, verdict: /^PLAYED /m, stderr: fs.openSync(path.join(placeOf(), 'line.txt'), 'w') });
+  if (fs.existsSync(path.join(SCRATCH, '.faetouched-headless'))) return turn.runInTurn({ script: __filename, what: `the scene ${scene.name}, as on another PC`, minutes, wait, client: scene.gb ? { gb: scene.gb, folder: dir } : null, verdict: /^PLAYED /m, stderr: fs.openSync(path.join(placeOf(), 'line.txt'), 'w') });
   const child = spawn(process.execPath, [__filename], { stdio: ['ignore', 'pipe', fs.openSync(path.join(placeOf(), 'line.txt'), 'w')], env: { ...process.env, [turn.STARTER_ENV]: String(process.pid) }, windowsHide: true });
   child.stdout.setEncoding('utf8').on('data', (d) => process.stdout.write(d));
   const limit = setTimeout(() => endTree(child.pid), minutes * 60000);
@@ -436,7 +442,7 @@ async function run(asked, { say, words }) {
   const own = ['instance.cfg', 'minecraft/options.txt', ...[...Object.keys(ANSWERED), 'minecraft/local', 'minecraft/shaderpacks'].filter((f) => !fs.existsSync(path.join(ROOT, f)))];
   const me = slots.listProcesses().find((p) => p.pid === process.pid);
   writeNote(ROOT, { scene: scene.name, commit, pid: process.pid, born: me && me.born, began: new Date(began).toISOString(), laid: scene.pack === false ? [] : [...own, ...[...theirs, ...ours.map((j) => path.basename(j.src))].map((f) => `minecraft/mods/${f}`)] });
-  let end = { verdict: 'FAILED', why: 'it was cut off' }, stayed = [], playing = false;
+  let end = { verdict: 'FAILED', why: 'it was cut off' }, stayed = [], playing = false, told = [], memoryGb;
   try {
     fs.mkdirSync(texts, { recursive: true });
     for (const k of scene.keep) if (!k.startsWith('{work}')) fs.rmSync(path.join(ROOT, k), { recursive: true, force: true }); // an older run's, which Gradle leaves there
@@ -454,7 +460,7 @@ async function run(asked, { say, words }) {
       for (const j of ours) { fs.copyFileSync(j.src, path.join(mods, path.basename(j.src))); sums[path.basename(j.src)] = sha256(j.src); }
       checkFree(memory || LEAST_MB);
     }
-    fs.writeFileSync(path.join(work, 'job.json'), JSON.stringify({ scene: scene.name, minutes: scene.minutes, until: asked.wait ? null : until, goOn: !!scene.goOn, steps: commands(scene, { work, memory }) }));
+    fs.writeFileSync(path.join(work, 'job.json'), JSON.stringify({ scene: scene.name, minutes: scene.minutes, until: asked.wait ? null : until, goOn: !!scene.goOn, often: !!scene.gb, steps: commands(scene, { work, memory }) }));
     playing = true;
     const code = await inTurn(work, scene, asked.wait || Math.max(1, Math.round((until - Date.now()) / 60000) - scene.minutes));
     const file = path.join(work, 'ends.json');
@@ -463,7 +469,9 @@ async function run(asked, { say, words }) {
       if (slots.gameLook(SCRATCH)) notRun('it was ended because a game was opened here');
       throw new Over('FAILED', 'it was cut off while it played');
     }
-    const { ends, left } = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const { ends, left, ...rest } = JSON.parse(fs.readFileSync(file, 'utf8'));
+    memoryGb = rest.memoryGb;
+    told = ends.flatMap((e) => lines(e.file)).filter((l) => l.startsWith('TOLD ')).map((l) => words.clean(l.slice(5)));
     end = together(ends.map((e) => (e.hour ? { verdict: 'NOT RUN', why: 'the hour was over before the scene had its minutes: a second run here builds quicker' } : e.late ? { verdict: 'FAILED', why: `it was not over after ${scene.minutes} minutes` } : judgeRunner(e.code, fs.readFileSync(e.file, 'utf8')))));
     if (end.verdict === 'PASSED' && scene.judge) end = judgePack(path.join(work, 'runs', scene.name), scene.judge);
     if (left) say(`${left} programs of this run were still there at its end, and were ended`);
@@ -477,7 +485,7 @@ async function run(asked, { say, words }) {
   try {
     stayed = gather([{ dir: texts, as: 'texts' }, ...(scene.keep || []).map((k) => ({ dir: k.startsWith('{work}') ? path.join(work, k.slice(6)) : path.join(ROOT, k), as: path.basename(k) }))], results, words);
   } catch (e) { stayed = [`the rest: ${words.clean(e.message)}`]; }
-  fs.writeFileSync(path.join(results, 'result.txt'), JSON.stringify({ scene: scene.name, commit, ...end, memory, java, shaderPack: shader ? shader.there : undefined, seconds: Math.round((Date.now() - began) / 1000), memoryOfThePcGb: Math.round(os.totalmem() / 2 ** 30), testPackChanged: touched.length, notHandedBack: stayed, sourceStamps: stamps, sha256OfOurJars: sums }, null, 1) + '\n');
+  fs.writeFileSync(path.join(results, 'result.txt'), JSON.stringify({ scene: scene.name, commit, ...end, told: told.length ? told : undefined, memory, memoryGb, java, shaderPack: shader ? shader.there : undefined, seconds: Math.round((Date.now() - began) / 1000), memoryOfThePcGb: Math.round(os.totalmem() / 2 ** 30), testPackChanged: touched.length, notHandedBack: stayed, sourceStamps: stamps, sha256OfOurJars: sums }, null, 1) + '\n');
   try { restore(); } catch (e) { say(`NOTE not everything could be taken away again (${e.message}): the next start tries once more`); }
   return end;
 }

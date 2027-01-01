@@ -38,6 +38,9 @@ async function parts(tmp) {
       // a runner that lends a castle needs a server, and the row must say so
       const lends = r.steps.some((s) => /wicket-(title|doorway)|lobby-door/.test(s[0]));
       assert.strictEqual(!!r.castle, lends, `${r.name}: castle`);
+      // a small client may share the computer, and then says how much it takes; a scene of the whole pack plays alone
+      assert.strictEqual(r.gb === undefined, r.memory !== undefined, `${r.name}: gb or memory`);
+      if (r.gb !== undefined) assert(r.name.startsWith('small-') && r.gb >= 2 && r.gb <= 12, `${r.name}: gb`);
     }
   });
   await test('a request brings no command', () => {
@@ -171,6 +174,7 @@ fs.writeFileSync(path.join(run, 'seen.json'), JSON.stringify({ jars: jars.length
   prism: require('../performance/env.js').prism, castle: ['wicket-client.toml', 'immersive_portals.json'].every((f) => fs.existsSync(path.join(root, 'minecraft/config', f))) }));
 fs.writeFileSync(path.join(run, 'shots/a.png'), Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10]), Buffer.alloc(100)]));
 console.log('I am ' + os.userInfo().username + ' in ' + root + ' with ' + process.argv.length);
+if (what === 'ok') console.log('TOLD back within 5 s  (8435 ms) in ' + root);
 if (what === 'bad') { console.log('FAIL the door opens in ' + root); process.exit(1); }
 if (what === 'full') { console.log('NOT STARTED, 1.0 GB free, wants 7.5'); process.exit(7); }
 if (what === 'touch') fs.appendFileSync(process.env.TEST_PACK_FILE, 'x');
@@ -242,6 +246,8 @@ const RUNS = {
     assert(!new RegExp(`I am ${me} `, 'i').test(text) && /I am <name> in <clone>/.test(text), 'a name in what is handed back');
     const res = w.result('good');
     assert.deepStrictEqual([res.verdict, res.commit, res.memory, res.java, res.testPackChanged, res.notHandedBack], ['PASSED', w.git('rev-parse', 'HEAD').trim(), 4500, 'zgc', 0, []]);
+    assert.deepStrictEqual(res.told, ['back within 5 s  (8435 ms) in <clone>'], 'what is told fails nothing');
+    assert(res.memoryGb.leastFree > 0 && res.memoryGb.leastFree <= res.memoryGb.freeAtTheStart && res.memoryGb.heldByTheScene >= 0, JSON.stringify(res.memoryGb));
     assert.deepStrictEqual([...new Set(Object.values(res.sha256OfOurJars))], [require('crypto').createHash('sha256').update('ours').digest('hex')]);
     assert.strictEqual(Object.keys(res.sha256OfOurJars).length, ours);
     assert.deepStrictEqual(Object.values(res.sourceStamps).map((s) => s.length), [40, 40]);

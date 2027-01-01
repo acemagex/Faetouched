@@ -34,6 +34,7 @@
       "plays": "Trellis' rings of choices, in a client of that mod and the three it needs.",
       "passed": "Its own row says client-ring ok: every case is right.",
       "minutes": 28,
+      "gb": 7,
       "pack": false,
       "steps": [
         ["tools/suite.js", "gradle", ":trellis:runRing"]
@@ -45,6 +46,7 @@
       "plays": "Gobo's spell editor, and casts played from saved files.",
       "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
       "minutes": 9,
+      "gb": 6,
       "steps": [
         ["prototypes/photon-effects/run.js", "--work", "{work}/photon-effects"]
       ],
@@ -55,6 +57,7 @@
       "plays": "A walk through a portal, with and without our fixes, and what the mods were told.",
       "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
       "minutes": 20,
+      "gb": 6,
       "steps": [
         ["prototypes/portal-crossing/run.js", "--work", "{work}/portal-crossing"]
       ],
@@ -65,6 +68,7 @@
       "plays": "A player of 1/32 of the usual size: at walls, before far hills, in water, on a lift, leaving and joining.",
       "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
       "minutes": 18,
+      "gb": 6,
       "shaders": true,
       "steps": [
         ["prototypes/truly-tiny/run.js", "--work", "{work}/truly-tiny"]
@@ -76,6 +80,7 @@
       "plays": "The knee plate on Anneal's anvil: rings, blows, a dent, turning, the finished knee.",
       "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
       "minutes": 11,
+      "gb": 6,
       "shaders": true,
       "steps": [
         ["prototypes/plate-look/run.js", "--work", "{work}/plate-look"]
@@ -87,6 +92,7 @@
       "plays": "The staff workshop: stands, page, cut, sending, stone, book.",
       "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
       "minutes": 11,
+      "gb": 6,
       "shaders": true,
       "steps": [
         ["prototypes/workshop-look/run.js", "--work", "{work}/workshop-look"]
@@ -98,6 +104,7 @@
       "plays": "Sheets of mail linked on their boards.",
       "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
       "minutes": 11,
+      "gb": 6,
       "shaders": true,
       "steps": [
         ["prototypes/mail-look/run.js", "--work", "{work}/mail-look"]
@@ -109,6 +116,7 @@
       "plays": "The edge of a guarded land.",
       "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
       "minutes": 8,
+      "gb": 6,
       "steps": [
         ["prototypes/guardian-edge/run.js", "--work", "{work}/guardian-edge"]
       ],
@@ -119,6 +127,7 @@
       "plays": "A join that is made to fail: once without the fix, where the game must crash, and once with it.",
       "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
       "minutes": 10,
+      "gb": 5,
       "steps": [
         ["prototypes/failed-join/run.js", "--work", "{work}/failed-join"]
       ],
@@ -129,6 +138,7 @@
       "plays": "Wicket's door: copies of one world opened as always and beside the castle, and what each left behind.",
       "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
       "minutes": 24,
+      "gb": 4,
       "castle": true,
       "steps": [
         ["prototypes/wicket-title/run.js", "door", "--work", "{work}/wicket-title"]
@@ -140,6 +150,7 @@
       "plays": "Wicket: from a world back into the castle while its door stands there, and what a blow, a death, another choice and the menu do meanwhile.",
       "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
       "minutes": 24,
+      "gb": 4,
       "castle": true,
       "steps": [
         ["prototypes/wicket-title/run.js", "door", "back", "--work", "{work}/wicket-title"]
@@ -151,6 +162,7 @@
       "plays": "Wicket: a world that was just left stands on behind the castle's door: back into it, or away until it fades.",
       "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
       "minutes": 24,
+      "gb": 4,
       "castle": true,
       "steps": [
         ["prototypes/wicket-title/run.js", "door", "stand", "--work", "{work}/wicket-title"]
@@ -160,15 +172,15 @@
     {
       "name": "pack-door",
       "plays": "In the whole pack: one world opened through Wicket's door beside the castle, and the way back.",
-      "passed": "The world was made, and every fact of the door holds.",
-      "minutes": 45,
+      "passed": "The world was made, and every fact of the door holds. How long the way back took is told in result.txt, and decides nothing: another PC may be slower.",
+      "minutes": 22,
       "castle": true,
       "memory": 6144,
       "steps": [
         ["prototypes/performance/build-probe.js", "--work", "{work}"],
         ["prototypes/performance/run.js", "copy", "--work", "{work}"],
         ["prototypes/performance/run.js", "pack-door", "prototypes/performance/scenes/one-world.txt", "--work", "{work}", "--minutes", "12", "--quiet", "0", "--keep", "bench_4242=door"],
-        ["prototypes/wicket-title/run.js", "pack", "door", "once", "--world", "{work}/worlds/door", "--heap", "{memory}", "--work", "{work}/wicket-title"]
+        ["prototypes/wicket-title/run.js", "pack", "door", "once", "--world", "{work}/worlds/door", "--heap", "{memory}", "--times-told", "--work", "{work}/wicket-title"]
       ],
       "keep": ["{work}/runs","{work}/wicket-title/run-pack-door"],
       "judge": {"phases":["in"]}
@@ -176,15 +188,15 @@
     {
       "name": "pack-door-straight",
       "plays": "As pack-door, but no world is opened as always before it, so the game takes the memory that a player's evening takes.",
-      "passed": "The world was made, and every fact of the door holds.",
-      "minutes": 45,
+      "passed": "The world was made, and every fact of the door holds. How long the way back took is told in result.txt, and decides nothing: another PC may be slower.",
+      "minutes": 22,
       "castle": true,
       "memory": 6144,
       "steps": [
         ["prototypes/performance/build-probe.js", "--work", "{work}"],
         ["prototypes/performance/run.js", "copy", "--work", "{work}"],
         ["prototypes/performance/run.js", "pack-door-straight", "prototypes/performance/scenes/one-world.txt", "--work", "{work}", "--minutes", "12", "--quiet", "0", "--keep", "bench_4242=door"],
-        ["prototypes/wicket-title/run.js", "pack", "door", "once", "straight", "--world", "{work}/worlds/door", "--heap", "{memory}", "--work", "{work}/wicket-title"]
+        ["prototypes/wicket-title/run.js", "pack", "door", "once", "straight", "--world", "{work}/worlds/door", "--heap", "{memory}", "--times-told", "--work", "{work}/wicket-title"]
       ],
       "keep": ["{work}/runs","{work}/wicket-title/run-pack-door"],
       "judge": {"phases":["in"]}
