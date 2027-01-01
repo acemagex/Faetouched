@@ -109,6 +109,9 @@ final class Scene {
             case "works" -> { new WorksPart(this).play(); quit(); }
             case "works-next" -> { new WorksPart(this).next(); quit(); }
             case "wait" -> { new WaitPart(this, new DoorPart(this, false)).play(); quit(); }
+            case "back" -> { new BackPart(this, new DoorPart(this, false)).play(); quit(); }
+            // its last step closes the game itself, and its world's server writes down the end
+            case "stand" -> new StandPart(this, new DoorPart(this, false)).play();
             case "page", "page-unmended" -> { new DoorPart(this, false).page(PART.equals("page")); quit(); }
             case "own" -> { early(); stay(); aWorldFromTheList(); quit(); }
             case "early" -> { early(); aWorldFromTheList(); killedGame(); }

@@ -8,6 +8,7 @@ import dev.acemagex.wicket.door.Word;
 import dev.acemagex.wicket.start.Memory;
 import java.io.IOException;
 import java.nio.channels.OverlappingFileLockException;
+import java.util.List;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -104,6 +105,16 @@ public final class Choosing implements Beyond {
     }
 
     @Override
+    public boolean mayStepBack() {
+        return Leaving.mayStepBack();
+    }
+
+    @Override
+    public void nearTheDoor(final boolean near) {
+        Leaving.nearTheDoor(near);
+    }
+
+    @Override
     public void faded() {
         // something may have been chosen in the same moment
         if (Leaving.isOn()) cancel();
@@ -145,7 +156,7 @@ public final class Choosing implements Beyond {
     @Override
     public void lookInto(final Runnable drawing) {
         if (Sessions.inBack()) throw new IllegalStateException("the world beside the castle is looked into already");
-        if (view() == null) return;
+        if (view() == null && castle() == null) return;
         Sessions.in(Sessions.back, drawing);
     }
 
@@ -153,7 +164,7 @@ public final class Choosing implements Beyond {
     public void cross(final Step step) {
         if (Sessions.inBack()) throw new IllegalStateException("nobody crosses from within a look");
         // one of the game's screens may hold another save open, and it lets go of it only when it is closed itself
-        if (state.stage() != Stage.READY || !inCastle() || Leaving.isOn() || Minecraft.getInstance().screen != null) return;
+        if (state.stage() != Stage.READY || !inCastle() || Leaving.isOn() && !mayStepBack() || Minecraft.getInstance().screen != null) return;
         final Choice c = state.choice();
         state = State.NOTHING;
         if (c instanceof Server s) {
@@ -163,6 +174,43 @@ public final class Choosing implements Beyond {
             Sessions.LOG.info("Wicket: the player goes into the world; {} MB were free at least while it was open beside the castle", least);
             Beside.cross(step);
         }
+    }
+
+    // ---------------------------------------------------------------- the castle behind a world
+
+    @Override
+    public List<Standing> standing(final float part) {
+        return Stands.all(Minecraft.getInstance().level);
+    }
+
+    @Override
+    public @Nullable View castle() {
+        return Beside.stage() == Beside.Stage.BEHIND ? Sessions.castlesView() : null;
+    }
+
+    @Override
+    public boolean mayGoBack() {
+        return !Sessions.inBack() && Beside.mayGoBack();
+    }
+
+    @Override
+    public void goBack(final Step step) {
+        if (Sessions.inBack()) throw new IllegalStateException("nobody crosses from within a look");
+        Beside.goBack(step);
+    }
+
+    /** They are in the castle again, and the world waits behind the door as it did before they went. */
+    void walksBack(final String folder) {
+        leaves(folder);
+        word = Word.READY;
+        free = freeMb.getAsLong();
+        state = new State(Stage.READY, new Save(folder), 1, text(word));
+    }
+
+    /** Whether there is too little memory for the castle and a world. Looked at once a second. */
+    boolean isShort() {
+        if (ticks++ % 20 == 0) free = freeMb.getAsLong();
+        return free < LEAST_MB;
     }
 
     // ---------------------------------------------------------------- the first blow
@@ -310,6 +358,11 @@ public final class Choosing implements Beyond {
         }
         if (!(c instanceof Save) || Sessions.back == null) return;
         if (ticks++ % 20 == 0) least = Math.min(least, free = freeMb.getAsLong());
+        if (free < LEAST_MB && Sessions.known == Sessions.back) {
+            Sessions.LOG.warn("Wicket: only {} MB are free, so the world that the player has walked out of is closed", free);
+            cancel();
+            return;
+        }
         if (free < LEAST_MB) {
             Sessions.LOG.warn("Wicket: only {} MB are free with the castle and the world open, so the castle ends and the world opens as it always did", free);
             free = Long.MAX_VALUE;
