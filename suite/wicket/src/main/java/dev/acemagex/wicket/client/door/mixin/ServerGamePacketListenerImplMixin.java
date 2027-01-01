@@ -25,7 +25,8 @@ public abstract class ServerGamePacketListenerImplMixin {
     @Shadow
     public abstract void resetPosition();
 
-    @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;absMoveTo(DDDFF)V"))
+    /** Right after their tick and not at the call that puts them back: the numbers of that one are read before it. */
+    @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;doTick()V", shift = At.Shift.AFTER))
     private void wicket$carried(final CallbackInfo ci) {
         if (Watch.isCarried(player, firstGoodX, firstGoodY, firstGoodZ)) resetPosition();
     }

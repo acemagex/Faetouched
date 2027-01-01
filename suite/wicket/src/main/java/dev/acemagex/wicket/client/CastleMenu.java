@@ -20,7 +20,7 @@ import net.neoforged.neoforge.client.gui.ModListScreen;
  *
  * <p>What else the title offers is behind these: language, accessibility and credits in Options, a mod's own settings in Mods.
  */
-final class CastleMenu extends Screen {
+public final class CastleMenu extends Screen {
 
     private static final int WIDE = 120, HIGH = 20, GAP = 24;
     /** How long the mist takes to come, and a window to light up, in seconds. */

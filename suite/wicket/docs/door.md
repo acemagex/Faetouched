@@ -85,6 +85,7 @@ In the whole pack a world beside the castle takes nearly 3 GB more of the comput
 | `OVER` | They have seen where they are | Everything, as in any world |
 | `SHUT` | The world is closed without them, also in the tick of a blow | Nothing any more. Hurt as they are, they are saved alive |
 
+- **The menu stops their world,** as it would over there, also the castle's own, though the castle itself goes on (`Beside.restsNow`).
 - **The half heart is the only mercy.** A hardcore world would be over by a death nobody saw.
 - **Some mods take the last heart without a blow.** Whoever is dead at their next tick and wasn't when they came is brought back to half a heart.
 - **They can't leave through a portal,** or the land in the door would be another one than theirs.
@@ -100,14 +101,14 @@ In the whole pack a world beside the castle takes nearly 3 GB more of the comput
 3. The castle takes the player back. Once the hall is drawn the still picture melts, and the eye is drawn back out of the door to where the player stands.
 4. They have control, and the land is let go.
 
-Escape leads from the still picture to the ordinary title, as it does from the waking one. If no castle follows, the land goes at once and the game gets its own things back (`Leaving.giveUp`). Nothing may cover the picture for longer than 90 s, whatever went wrong.
+Escape leads from the still picture to the ordinary title, as it does from the waking one. If no castle follows, or the player turns back while the game still connects to it, the land goes at once and the game gets its own things back (`Leaving.giveUp`). Nothing may cover the picture for longer than 90 s, whatever went wrong.
 
 ## The Hooks
 
 The ten or so places in the game are changed by mixins (`wicket.mixins.json`), and `door.Hooks` decides about them before the game loads:
 
 - **With the castle's switch off none is put in.** A switch turned on in the running game gives the castle at once and the door from the next start.
-- **A hook that finds no place closes the door for that run,** with a line in the log. Another mod may have changed that spot, and a guard with a hole is worse for a save than no door.
+- **A hook that finds no place closes the door for that run,** with a line in the log. Another mod may have changed that spot, and a guard with a hole is worse for a save than no door. It looks before MixinExtras puts its own kind in, so the door's hooks are of Mixin's kinds alone.
 
 ## What Was Tried
 

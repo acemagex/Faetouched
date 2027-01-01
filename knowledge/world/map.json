@@ -2631,6 +2631,21 @@
         "knowledge/lessons/client-drawing.md"
       ]
     },
+    "knowledge/lessons/mixins.md": {
+      "id": "knowledge/lessons/mixins.md",
+      "title": "Lessons: Mixins",
+      "summary": "Path-scoped traps in hooks into the game's own code: what a hook at a call can still change, and when MixinExtras puts its hooks in.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-31",
+      "depth": 1,
+      "covers": [
+        "suite/**/mixin/**",
+        "fixes/**/mixin/**"
+      ],
+      "depends_on": [],
+      "relates_to": []
+    },
     "knowledge/lessons/mod-jars.md": {
       "id": "knowledge/lessons/mod-jars.md",
       "title": "Lessons: Mod Jars & Sources",

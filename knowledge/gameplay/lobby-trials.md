@@ -42,6 +42,12 @@ And a third wish, the same evening:
 
 > Another thing, when a world is loaded, I'd like the door to fade in and appear in the joined world, just visually, client and server side, and when walked through, it shrinks to a point and vanishes. The door can't be walked back through by other players on a server, but the owner of the door has say, 5 seconds to walk back through it to go back into the castle smoothly.
 
+Then, to the plan for it:
+
+> Actually, instead of 5 seconds, it's two blocks away from the door before it vanishes.
+
+After walking back, the world keeps waiting behind the castle's door. While a world is saved on the way out, it stands still with a small "Saving" in it, "so long as that standing still view is what continues to show through the castle door as and after it pulls you back in".
+
 How each is done: [The Lobby's Door](lobby-door.md).
 
 And whether the waiting world also goes on while they look away from the door: "Yes, always", from the moment it has loaded.

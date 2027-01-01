@@ -1,6 +1,7 @@
 package dev.acemagex.wicket.client.door;
 
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
+import dev.acemagex.wicket.client.CastleMenu;
 import dev.acemagex.wicket.door.Hooks;
 import java.lang.reflect.Field;
 import java.net.SocketAddress;
@@ -263,7 +264,8 @@ public final class Beside {
     private static boolean restsNow() {
         if (stage != Stage.READY) return false;
         final Screen open = Minecraft.getInstance().screen;
-        return open != null && open.isPauseScreen();
+        // the castle's own menu doesn't stop the castle, which stands on a server
+        return open instanceof CastleMenu || open != null && open.isPauseScreen();
     }
 
     /** What the game's tick does for a world, without the player's hands and without the screens. */

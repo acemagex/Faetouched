@@ -199,9 +199,12 @@ public final class Sessions {
         }
     }
 
-    /** The castle's things lie in the fields, but it isn't gone into after all. Its land, if any, is let go before. */
+    /**
+     * The castle's things lie in the fields, but the player isn't to be in it after all: another way was taken, or they turned back
+     * while the game was still connecting. Its land, if any, is let go before.
+     */
     static void neverEntered() {
-        if (!entering) return;
+        if (!entering && (front == null || !front.isCastle() || slots.live(level) != null)) return;
         entering = false;
         if (back == null) leave();
     }

@@ -97,7 +97,9 @@ public final class Leaving {
             last = Sessions.look();
             folder = mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().getFileName().toString();
             draw(mc);
-            from = Passage.From.of(mc.player.position(), mc.player.getYRot(), mc.gameRenderer.getMainCamera());
+            // where that picture had the player, between two ticks: the door goes on showing the land from there
+            final float at = mc.getTimer().getGameTimeDeltaPartialTick(true);
+            from = Passage.From.of(mc.player.getPosition(at), mc.player.getViewYRot(at), mc.gameRenderer.getMainCamera());
             picture.keep();
             begun = true;
             Sessions.LOG.info("Wicket: the player leaves the world through the door; its last picture took {} ms", (System.nanoTime() - since) / 1_000_000);
@@ -112,6 +114,11 @@ public final class Leaving {
     private static void draw(final Minecraft mc) {
         final Screen open = mc.screen;
         final boolean bare = mc.options.hideGui;
+        // the door shows the land without the sway of walking and the tilt after a blow, and nothing may jump when it takes over
+        final boolean sways = mc.options.bobView().get();
+        final double tilts = mc.options.damageTiltStrength().get();
+        mc.options.bobView().set(false);
+        mc.options.damageTiltStrength().set(0.0);
         mc.screen = null;
         mc.options.hideGui = true;
         mc.gameRenderer.setRenderHand(false);
@@ -121,6 +128,8 @@ public final class Leaving {
             mc.gameRenderer.render(mc.getTimer(), true);
         } finally {
             mc.gameRenderer.setRenderHand(true);
+            mc.options.bobView().set(sways);
+            mc.options.damageTiltStrength().set(tilts);
             mc.options.hideGui = bare;
             mc.screen = open;
         }

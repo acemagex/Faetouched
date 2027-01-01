@@ -160,6 +160,7 @@ final class WaitPart {
                 health = p.getHealth();
                 deaths = deathsOf(p);
                 stood = p.position();
+                spawned(p);
                 BlockPos at = p.blockPosition();
                 p.serverLevel().setBlock(at.below(11), Blocks.STONE.defaultBlockState(), 3);
                 for (int i = 1; i < 11; i++) p.serverLevel().setBlock(at.below(i), Blocks.AIR.defaultBlockState(), 3);
@@ -188,6 +189,7 @@ final class WaitPart {
         s.act("a blow, and another world is chosen in the same tick", () -> {
             strike(p -> p.hurt(p.damageSources().generic(), BLOW));
             door.choose(new Beyond.Save("other"));
+            d.begins();
             Scene.fact("raced: what the player chose counts", door.inCastle() && door.state().stage() == Beyond.Stage.LOADING && door.state().choice() instanceof Beyond.Save c && c.folder().equals("other"), door.state());
         });
         d.ready("other");

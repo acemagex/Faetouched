@@ -231,6 +231,8 @@
 
 - [Lessons: Meshes & Shapes](knowledge/lessons/meshes.md): Path-scoped traps in working out and drawing shapes of our own: pictures on faces, the way a face points, and the world a block to be drawn lies in.
 
+- [Lessons: Mixins](knowledge/lessons/mixins.md): Path-scoped traps in hooks into the game's own code: what a hook at a call can still change, and when MixinExtras puts its hooks in.
+
 - [Lessons: Mod Jars & Sources](knowledge/lessons/mod-jars.md): Path-scoped traps when reading mod jars, class files and source clones: nested jars, false empties, commented JSON, hanging clones.
 
 - [Lessons: Node Tools & Scripts](knowledge/lessons/node-tools.md): Path-scoped Node.js vm context, manifest locking, process guards, TZ env, and schema/typings script traps.

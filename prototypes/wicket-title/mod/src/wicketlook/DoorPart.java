@@ -544,11 +544,16 @@ final class DoorPart {
 
     private static boolean onTheWheel(String save) { return save.equals("door") && WheelRow.there(); }
 
+    /** Another world is on its way: how far the last one was counts no more. */
+    void begins() {
+        furthest = 0;
+        wrong = "";
+    }
+
     void choose(String save) {
         if (onTheWheel(save)) wheel.choose(save);
         s.act("choose " + save, () -> {
-            furthest = 0;
-            wrong = "";
+            begins();
             s.clear();
             Scene.fact(save + ": there is a way", door.noWay() == null, door.noWay());
             Scene.line("chosen", "save", save);
