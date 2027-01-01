@@ -59,6 +59,15 @@ final class Pane {
         return s == (packs.inUse() ? RenderLevelStageEvent.Stage.AFTER_LEVEL : RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES);
     }
 
+    boolean inAPack() {
+        return packs.inUse();
+    }
+
+    /** How far from the eye stones are drawn that lie over those of a pack, as a share of their distance: before them, and behind the opening. */
+    float stones() {
+        return packs.inUse() ? 1 - NEARER_IN_A_PACK / 2 : 1;
+    }
+
     /** Draws with nothing but the picture's own view and lens. */
     static void plainly(final RenderLevelStageEvent e, final Runnable drawing) {
         final Matrix4fStack stack = RenderSystem.getModelViewStack();
@@ -97,8 +106,7 @@ final class Pane {
 
         RenderSystem.enableDepthTest();
         RenderSystem.disableCull();
-        // what is drawn later behind a door that is only half there must not be missing in it
-        RenderSystem.depthMask(there == 1);
+        RenderSystem.depthMask(true);
         if (there == 1) {
             RenderSystem.disableBlend();
         } else {
@@ -114,7 +122,6 @@ final class Pane {
         RenderSystem.polygonOffset(0, 0);
         RenderSystem.disablePolygonOffset();
         RenderSystem.disableBlend();
-        RenderSystem.depthMask(true);
         RenderSystem.enableCull();
     }
 

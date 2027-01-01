@@ -34,7 +34,9 @@ Where somebody came out of their castle, its door stands free in the world for a
 
 - **The opening is the castle's own** (`Doorway`), turned round: in the castle one looks into it, here one comes out of it. So `Sight` draws the hall just as it draws the world behind the castle's door, with the castle's sill as the place where one arrives.
 - **The stones** (`Frame`) are the blocks round the opening in the castle that this game was in last, one to each side and above, and its filled corners. Whoever never was in a castle sees those of Wicket's own. The game's drawer of blocks gets a little land of its own that holds nothing else, so the stones shade each other as they do in the castle. All of them take their light from the place before the door.
-- **With a shader pack** the stones are drawn among the game's moving blocks, in the pack's light. The opening comes after the pack's last picture, as in the castle.
+- **Once all of it is there,** the stones are drawn among the game's moving blocks, so a shader pack lights them. The opening comes after the pack's last picture, as in the castle.
+- **While it fades in,** stones and opening are drawn over the finished picture, in the game's plain light. Among the world's blocks a pack loses stones that one can see through, and they would appear all at once at the end. Each point is covered by only the nearest of the door, so no stone shows through another.
+- **With a pack** the plain stones then give way to the ones in the pack's light, which already stand under them, within 0.4 seconds.
 
 ## The Way Back
 

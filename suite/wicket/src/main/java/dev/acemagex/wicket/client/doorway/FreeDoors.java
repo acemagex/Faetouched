@@ -1,6 +1,7 @@
 package dev.acemagex.wicket.client.doorway;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.wicket.client.door.Beyond;
 import dev.acemagex.wicket.doorway.Doorway;
@@ -19,6 +20,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
 import org.slf4j.Logger;
 
 /**
@@ -145,16 +147,50 @@ final class FreeDoors {
         if (sight != null) sight.forget();
     }
 
-    /** In the world's picture: the stones among the game's own blocks, the opening when the pane says so. */
+    /** In the world's picture: the stones among the game's own blocks, the opening when the pane says so, and one that fades in at the very end. */
     void draw(final RenderLevelStageEvent e) {
         final ClientLevel level = Minecraft.getInstance().level;
-        final boolean stones = e.getStage() == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES, openings = pane.isTheMoment(e.getStage());
-        if (last == 0 || shown.isEmpty() || level == null || !stones && !openings || Sight.isDrawing() || portals != null && portals.insideAPortal()) return;
+        final boolean stones = e.getStage() == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES, end = e.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL;
+        if (last == 0 || shown.isEmpty() || level == null || !stones && !end || Sight.isDrawing() || portals != null && portals.insideAPortal()) return;
         final Vec3 eye = e.getCamera().getPosition();
         final List<Shown> seen = shown.values().stream().filter(d -> !d.look.isGone() && d.door.sill().closerThan(eye, FAR) && e.getFrustum().isVisible(d.door.box().inflate(1))).toList();
         if (seen.isEmpty()) return;
-        if (stones) seen.forEach(d -> frame.draw(level, eye, d.door, d.look.there(), d.look.size()));
-        if (openings) Pane.plainly(e, () -> seen.forEach(d -> pane.draw(d.door, e.getModelViewMatrix(), eye, through(d, eye), Pane.Light.NONE, d.look.there(), d.look.size())));
+        final List<Shown> whole = seen.stream().filter(d -> d.look.there() == 1).toList();
+        if (stones) whole.forEach(d -> frame.draw(level, eye, d.door, d.look.size()));
+        final boolean openings = pane.isTheMoment(e.getStage());
+        Pane.plainly(e, () -> {
+            if (end) seen.stream().filter(d -> d.look.there() < 1).forEach(d -> faintly(level, e.getModelViewMatrix(), eye, d));
+            // the stones appear in a pack's light all at once, so they come in under those that were there before
+            if (end && pane.inAPack()) whole.stream().filter(d -> d.look.plain() > 0).forEach(d -> once(() -> plain(level, e.getModelViewMatrix(), eye, d)));
+            if (openings) whole.forEach(d -> opening(e.getModelViewMatrix(), eye, d));
+        });
+    }
+
+    /**
+     * One that fades in, over the finished picture. Among the world's own blocks a shader pack would lose what can be seen through,
+     * and water or a cloud behind it would be missing in it.
+     */
+    private void faintly(final ClientLevel level, final Matrix4f view, final Vec3 eye, final Shown d) {
+        once(() -> {
+            plain(level, view, eye, d);
+            opening(view, eye, d);
+        });
+    }
+
+    /** Draws it with each point covered by only the nearest of it, so that no stone shows through another. */
+    private static void once(final Runnable drawing) {
+        RenderSystem.colorMask(false, false, false, false);
+        drawing.run();
+        RenderSystem.colorMask(true, true, true, true);
+        drawing.run();
+    }
+
+    private void plain(final ClientLevel level, final Matrix4f view, final Vec3 eye, final Shown d) {
+        frame.plain(level, view, eye, d.door, d.look.plain(), d.look.size(), pane.stones());
+    }
+
+    private void opening(final Matrix4f view, final Vec3 eye, final Shown d) {
+        pane.draw(d.door, view, eye, through(d, eye), Pane.Light.NONE, d.look.there(), d.look.size());
     }
 
     /** What is seen in it: the hall, also for as long as the door shrinks after the castle was let go, or null for mist. */

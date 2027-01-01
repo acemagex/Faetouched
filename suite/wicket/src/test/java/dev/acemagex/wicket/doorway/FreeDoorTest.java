@@ -26,6 +26,27 @@ class FreeDoorTest {
     }
 
     @Test
+    void itsPlainStonesGiveWayOnceAllOfItIsThere() {
+        final FreeDoor d = new FreeDoor(false, 0);
+        double before = 0;
+        while (d.there() < 1) {
+            d.step(false, FRAME);
+            assertEquals(d.there(), d.plain(), "nothing else is there of the stones");
+            assertEquals(before, d.plain(), 0.05, "no jump, and none where the others come in under them");
+            before = d.plain();
+        }
+        assertEquals(1, before);
+        run(d, false, FreeDoor.SETTLES / 2);
+        assertEquals(0.5, d.plain(), 0.1);
+        run(d, false, FreeDoor.SETTLES);
+        assertEquals(0, d.plain());
+        assertEquals(0, new FreeDoor(false, 10).plain(), "an old one has none");
+        final FreeDoor own = new FreeDoor(false, 0);
+        own.whole();
+        assertEquals(0, own.plain(), "nor has one that is whole at once");
+    }
+
+    @Test
     void itShrinksToAPoint() {
         final FreeDoor d = new FreeDoor(false, 10);
         assertEquals(1, d.there(), "whoever comes near an old one sees it whole");

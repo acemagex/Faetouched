@@ -1610,6 +1610,21 @@ public final class Scene {
         return l;
     }
 
+    /** The colours of its stones to the left and right of the opening and above it, in a picture taken from where the player stands. */
+    private List<int[]> stones(String name) {
+        try (NativeImage i = read(name)) {
+            List<int[]> l = new ArrayList<>();
+            for (double[] at : new double[][] {{-2, 1.5}, {2, 1.5}, {0, 4.1}, {-2, 4.1}}) l.add(colour(i, worlds(), theirs().point(at[0], at[1], 0.5)));
+            return l;
+        } catch (IOException x) { throw new IllegalStateException(x); }
+    }
+    /** How far apart two lists of colours are, in the middle of their places. */
+    private static int away(List<int[]> a, List<int[]> b) {
+        int n = 0;
+        for (int i = 0; i < a.size(); i++) for (int k = 0; k < 3; k++) n += Math.abs(a.get(i)[k] - b.get(i)[k]);
+        return n / a.size();
+    }
+
     /** Somebody else's door: it fades in, holds mist from both sides, is in nobody's way, and shrinks to a point. */
     private void free() {
         section++;
@@ -1620,10 +1635,10 @@ public final class Scene {
         ticks(60);
         shot("40-before");
         time("before the place where a door will stand", 120);
-        film("41-comes", 80, 8, n -> { if (n == 2) theirs(1, false); });
+        film("41-comes", 80, 4, n -> { if (n == 2) theirs(1, false); });
         act("came", () -> {
             List<Integer> off = new ArrayList<>();
-            for (int i = 0; i < 10; i++) try (NativeImage p = read(String.format(Locale.ROOT, "41-comes-%02d", i))) {
+            for (int i = 0; i < 10; i++) try (NativeImage p = read(String.format(Locale.ROOT, "41-comes-%02d", 2 * i))) {
                 int[] c = mean(p, -60, -60, 60, 60);
                 off.add(Math.abs(c[0] - 199) + Math.abs(c[1] - 212) + Math.abs(c[2] - 230));
             } catch (IOException x) { throw new IllegalStateException(x); }
@@ -1636,15 +1651,26 @@ public final class Scene {
         act("its stones", () -> {
             StringBuilder s = new StringBuilder();
             boolean all = true;
-            Doorway d = theirs();
-            for (double[] at : new double[][] {{-2, 1.5}, {2, 1.5}, {0, 4.5}, {-2, 4.5}}) try (NativeImage a = read("40-before"); NativeImage b = read("41-stands")) {
-                Vec3 p = d.point(at[0], at[1], 0.5);
-                int[] was = colour(a, worlds(), p), is = colour(b, worlds(), p);
-                int most = Math.max(is[0], Math.max(is[1], is[2])), least = Math.min(is[0], Math.min(is[1], is[2])), by = Math.abs(was[0] - is[0]) + Math.abs(was[1] - is[1]) + Math.abs(was[2] - is[2]);
-                all &= by > 30 && most - least < 40;
+            List<int[]> before = stones("40-before"), now = stones("41-stands");
+            for (int i = 0; i < now.size(); i++) {
+                int[] was = before.get(i), is = now.get(i);
+                int most = Math.max(is[0], Math.max(is[1], is[2])), least = Math.min(is[0], Math.min(is[1], is[2]));
+                all &= away(List.of(was), List.of(is)) > 30 && most - least < 40;
                 s.append(Arrays.toString(was)).append(" to ").append(Arrays.toString(is)).append("; ");
-            } catch (IOException x) { throw new IllegalStateException(x); }
+            }
             fact("and its stones stand round it, grey as in the castle", all, s);
+        });
+        act("its stones come", () -> {
+            List<int[]> last = stones("41-stands");
+            List<Integer> off = new ArrayList<>();
+            for (int i = 0; i < 20; i++) off.add(away(stones(String.format(Locale.ROOT, "41-comes-%02d", i)), last));
+            int leap = 0;
+            boolean on = true;
+            for (int i = 1; i < 20; i++) {
+                on &= off.get(i) <= off.get(i - 1) + 12;
+                leap = Math.max(leap, off.get(i - 1) - off.get(i));
+            }
+            fact("its stones fade in with the mist, and never all at once", on && off.get(0) > 30 && leap < 0.3 * off.get(0) && off.get(8) < 0.6 * off.get(0), "away from how they stand: " + off);
         });
         time("with somebody's door before the eye", 120);
         beside(3.2, 3.2, 135);
