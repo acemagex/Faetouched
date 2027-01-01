@@ -46,6 +46,8 @@ A hundred real blocks in a square, each full: one house of 1/16, or four of 1/32
 
 The middle frame of thousands; both sizes were timed twice in turns, and the two rounds lay within 1%. At 60 frames a second a frame has 16.7 ms.
 
+**With small furniture, measured on 2027-01-01** (Dwindle 0.7.0, one round), 100 houses of 1/16 cost the same: 0.41 ms from above and 0.43 from the street, 3.29 and 3.25 with shaders, 3,789 faces a house.
+
 | One real block, full | 1/16 | 1/32 |
 |---|---|---|
 | In memory, on both sides | 2.7 KB | 22 KB |

@@ -123,7 +123,7 @@ final class Houses {
         d.ticks(20);
         scene.place(X + 0.5, Y, Z + 2.2, 180, 48, false);
         picture("large", 5);
-        scene.place(X + 0.5, Y + 1, Z + 0.5, 180, 0, false);
+        scene.place(X + 0.5, Y + 1 / 16.0, Z + 0.5, 180, 0, false);
         d.command("dwindle house away");
         d.until(() -> !mc.level.getBlockState(HOUSE).is(TinyBlockEntity.BLOCK.get()));
 
@@ -258,7 +258,7 @@ final class Houses {
     /** With nothing but forward: what does somebody walk over, with the step that the pack gives them? */
     private void steps() {
         final JsonObject o = Driver.part("steps");
-        final Object[][] all = {{"the garden fence", 13.0, 1.0, 17.0, -90f}, {"the table", 8.5, 1.0, 6.2, -90f}, {"the chest", 10.25, 1.0, 3.0, 180f}, {"a whole block", 4.5, 1.0, 3.0, 180f}};
+        final Object[][] all = {{"the garden fence", 13.0, 1.0, 17.0, -90f}, {"the table", 8.5, 1.0, 6.2, -90f}, {"the chest", 10.25, 1.0, 3.0, 180f}, {"the bookshelf, two blocks high", 4.5, 1.0, 3.0, 180f}};
         for (final Object[] a : all) {
             final String what = (String) a[0];
             d.section("walking against " + what);
