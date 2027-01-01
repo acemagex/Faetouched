@@ -154,6 +154,15 @@ final class Digest {
         } catch (JMException | IOException e) { throw new IllegalStateException(e); }
     }
 
+    /** All that is reachable, for prototypes/performance/HeapHolders.java. Several GB, with the player's name and chat: it stays on the computer. */
+    static void dump(Path to) {
+        try {
+            Files.deleteIfExists(to);
+            ManagementFactory.getPlatformMXBean(com.sun.management.HotSpotDiagnosticMXBean.class).dumpHeap(to.toAbsolutePath().toString(), true);
+            Scene.line("dump", "mb", Files.size(to) >> 20);
+        } catch (IOException e) { throw new IllegalStateException(e); }
+    }
+
     private static void packed(String at, Path p, List<String> o) {
         try { lines(at, NbtIo.readCompressed(p, NbtAccounter.unlimitedHeap()), o); } catch (IOException | RuntimeException e) { o.add(at + " can't be read as a table, " + p.toFile().length() + " bytes"); }
     }
