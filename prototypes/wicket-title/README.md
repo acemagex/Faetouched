@@ -87,7 +87,7 @@ The doorway's picture must be at least a third as bright as the world is after t
 
 And after each world that was closed the trial writes down how many worlds the game still holds (`kept-*.txt`).
 
-**A thread of another mod** is played by `Glance`: it reads `Minecraft.level` and `.player` without a pause while the castle is closed behind the player, and while a world is closed that was given up. It must find the player's own each time ([why](../../suite/wicket/docs/sessions.md#what-another-mods-thread-finds)). **Control:** while a world waits it finds both. `run.js door once` ends after the first way back. Wicket 0.8.1 fails it. In the whole pack EMI is such a thread, and its log may not say "no ID available".
+**A thread of another mod** is played by `Glance`: it reads `Minecraft.level` and `.player` without a pause while the castle is closed behind the player, and while a world is closed that was given up. It must find the player's own each time ([why](../../suite/wicket/docs/sessions.md#what-another-mods-thread-finds)). **Control:** while a world waits it finds both. `run.js door once` ends after the first way back. `run.js pack door once straight` goes there with no world opened as always before it: each of those leaves 120 to 200 MB in the game, so only this one shows what an evening with the door takes. It holds nothing against an ordinary opening. Wicket 0.8.1 fails it. In the whole pack EMI is such a thread, and its log may not say "no ID available".
 
 ## The way in
 
