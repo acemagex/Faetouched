@@ -75,7 +75,7 @@ One great door in the castle's wall, and an orb in the air on each side of it: S
 
 ## The Gold
 
-The world in the centre has a thin, even gold outline. The one the door leads to has a wider one with a soft glow about it, wherever on the wheel it stands. `Gilt` takes that one's state from the light in the door (`Opening`), so the two always agree:
+The world in the centre has an even gold outline, wide enough to be seen on the brown stones without any glow. The one the door leads to has a wider one with a soft glow about it, wherever on the wheel it stands. `Gilt` takes that one's state from the light in the door (`Opening`), so the two always agree:
 
 | The light in the door | The outline |
 |---|---|
@@ -84,6 +84,8 @@ The world in the centre has a thin, even gold outline. The one the door leads to
 | Dies | Fades back to the plain one, or to none beside the centre |
 
 **What fades has a shader of its own** (`shaders/core/soft.*`): the orbs, the outline and its glow. The game's shader for words, which draws the rest, throws away every point that is less than a tenth there, and a soft rim would end in a hard edge.
+
+**The order is `Ink`'s own.** What is drawn later lies on top, so everything of one kind goes to the screen before another kind begins. The game does that by itself, but ImmediatelyFast gathers all of a kind first, and the dark plate behind a picture would then lie over its gold.
 
 ## What the Door Shows
 
