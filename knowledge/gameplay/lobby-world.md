@@ -139,7 +139,7 @@ Objects are examples; the castle is the author's to design.
 |---|---|
 | Continue the last world | The world in the centre when the [wheel](lobby-wheel.md) opens |
 | Singleplayer | An orb beside the door, which opens into a [wheel](lobby-wheel.md) of worlds (the author's design) |
-| Create a world | A small plus beside the wheel, which opens [a menu in its place](lobby-new-world.md). Rare choices use the normal screen |
+| Create a world | A small plus beside the wheel opens [a menu](lobby-new-world.md). Rare choices use the normal screen |
 | Delete | A small minus beside the wheel, with the game's own question first. Renaming and backups stay in the normal list |
 | Multiplayer | The orb on the door's other side, with a wheel of servers |
 | Add a server | The same small plus. An address must be typed, on the normal screen |
