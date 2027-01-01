@@ -33,6 +33,7 @@
   "dwindle.refused.shoot": "You are too small to shoot or throw that. Press %s to grow back",
   "dwindle.refused.use": "You are too small to use that. Press %s to grow back",
   "dwindle.refused.sleep": "You are too small to sleep here. Press %s to grow back",
+  "dwindle.carried.blocks": "%s tiny blocks",
   "block.dwindle.tiny_blocks": "Tiny Blocks",
   "item.dwindle.draught": "Dwindling Draught",
   "key.categories.dwindle": "Dwindle",

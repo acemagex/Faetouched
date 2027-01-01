@@ -1,6 +1,6 @@
 ---
 title: "Dwindle: Tiny Blocks"
-summary: "Real blocks full of tiny ones, 16 to an edge, and small furniture at half that size: how they are kept, drawn, lit, walked on and used, and the house to see them in."
+summary: "Real blocks full of tiny ones, 16 to an edge, with small furniture: how they are kept, drawn, lit, walked on, used and carried, and the house to see them in."
 kind: spec
 status: active
 updated: 2027-01-01
@@ -14,7 +14,7 @@ covers:
 
 # Tiny Blocks
 
-`dwindle:tiny_blocks` is one real block that holds a cube of tiny ones, 16 to an edge (4,096). Each is a real block state of the game or of any mod. It has no item and no recipe: today only the command and the tests set it down.
+`dwindle:tiny_blocks` is one real block that holds a cube of tiny ones, 16 to an edge (4,096). Each is a real block state of the game or of any mod. It has no recipe: only the command sets a new one down, and a large hand [takes it along](#carried) as one item.
 
 **Small pieces.** A tiny block is as tall as a whole tiny player, so what a hand is laid on is half as large. One tiny block can hold up to eight small pieces, each an ordinary block state at half size, beside or on top of the whole block that stands there: a lantern stands on a slab within one tiny block. No model and no picture is made for them.
 
@@ -52,6 +52,30 @@ What can't be read is air, and cells of a wrong number are none at all. Such a b
 **One real block takes at most 1,024 block states** over all its kinds. The game reads no more than 2 MB of a block entity with its chunk, and beyond that nobody could come near it any more.
 
 The game's own commands copy and move the block with all that is in it (`Clearable`, so nothing falls out twice).
+
+## Carried
+
+Whoever breaks the real block gets **all of it as one item**, chests and all, in creative too. It shows the house itself, says how many tiny blocks stand in it and what lies in its chests, and keeps a name from the anvil. Set down, it turns with you: the side you looked at when you took it faces you again, so you choose where the door goes. **A building of several real blocks** comes as one item for each, and they fit together again only when all were taken from the same side and are set down looking one way. A tiny player who was inside drops to the ground unhurt, and an open chest shuts with nothing left in it. It goes where no wall would stand in anybody: a tiny player may be in the room.
+
+**There is always one of it,** but in creative, where the item stays in the hand as every block does. All that stands in the block leaves it in one place, `TinyBlock.onRemove`, whatever takes the block away: a hand, a blast, a drill of Create's, a command. What no hand took was seen from the south.
+
+| What happens | What comes of it |
+|---|---|
+| Another mod forbids to set it down | The game puts the old block back; nothing falls, the item stays in the hand |
+| A blast, fire, lava, a cactus, five minutes on the ground | The item stays. Only the void and `/kill` end it |
+| A full bag in creative | It is left lying. The game would take it up and throw it away |
+| A piston | Doesn't move it |
+| A machine of Create's moves it | It goes along with all in it. Where something stands in its way at the end, that gives way |
+| `/setblock` and `/fill` put something in its place | It is gone, as a chest is. With `destroy` it falls |
+| The rule `doTileDrops` is off | What lay in the chests falls, the tiny blocks are gone |
+| Somebody asks the block for its item, as Create's cannon does | There is none, or the cannon would spend a house on each empty one it sets down |
+| The item can't be read | It can't be set down, and is kept |
+| The block can't be read, such as a house of 1/32, and goods lie in its chests | Nobody can build over it, and broken it gives them back. With nothing in it, it can be built over |
+| A hand in creative hits an item frame that holds it | It is gone, as the game does it with every item |
+
+**It stays small.** The item holds what the block saves, packed (`Carried`, in `dwindle:tiny_blocks`). With more than 20 KB it takes no chest more: those fall out beside it. So even 90 of them, a large chest's and a bag's, fit into the 2 MB of one message. It goes into no shulker box and no bundle. Into a chest of another tiny house it goes, by the same 20 KB.
+
+**Copied in creative** (the middle mouse button, with Ctrl too) it comes without what lies in the chests, which only the server knows.
 
 ## How They Are Drawn
 
@@ -92,7 +116,7 @@ No block's own code runs in them. `TinyWorks` holds the short list of what does 
 | Ladder | [Climbed](climbing.md) where one touches it |
 | Any block that shines | Lights the room, and the garden a little |
 
-**Only tiny hands use them.** A large hand gets nothing, but breaks the whole real block at once. What lay in the chests falls out; the tiny blocks are gone. A tiny hand can neither break nor place any yet.
+**Only tiny hands use them.** A large hand moves nothing in there, but breaks the whole real block at once and [has it as an item](#carried). A tiny hand can neither break nor place any yet.
 
 ## Other Mods' Blocks
 
@@ -105,3 +129,4 @@ They stand in as they are, if they have a plain model and keep their state in th
 - **Blocks without a model of their own** (beds, signs, heads, ender chests) stand there unseen. A trapped chest looks like a plain one.
 - **Grass keeps its colour** until the next change, should the biome change under it.
 - **Each change sends the whole block,** about 1 KB packed.
+- **Moved by Create to where bedrock stands,** or anything else that can't be broken, it is lost: Create throws away a block that has no room.

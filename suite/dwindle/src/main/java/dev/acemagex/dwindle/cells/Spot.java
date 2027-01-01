@@ -85,7 +85,7 @@ public final class Spot {
     }
 
     /** Where it comes to lie as the real block is turned about its middle. */
-    static int turned(final int spot, final Rotation by) {
+    public static int turned(final int spot, final Rotation by) {
         final BlockPos p = place(spot);
         final int last = (small(spot) ? 2 * TinyCells.SIDE : TinyCells.SIDE) - 1;
         return switch (by) {

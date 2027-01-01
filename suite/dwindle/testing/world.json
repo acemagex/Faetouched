@@ -37,5 +37,8 @@
   { "id": "dwindle-picks", "watches": ["dwindle/picks-up-what-is-near"], "cmd": "dwindle test row picks", "waitFor": "\\[dwindle-test\\] picks ok", "failOn": "\\[dwindle-test\\] picks FAIL", "timeoutMin": 2 },
   { "id": "dwindle-twigs", "watches": ["dwindle/pricked-by-twigs-alone"], "cmd": "dwindle test row twigs", "waitFor": "\\[dwindle-test\\] twigs ok", "failOn": "\\[dwindle-test\\] twigs FAIL", "timeoutMin": 2 },
   { "id": "dwindle-tiny-house", "watches": ["dwindle/tiny-blocks-work", "dwindle/large-hands-only-break-tiny-blocks"], "cmd": "dwindle test row tiny-house", "waitFor": "\\[dwindle-test\\] tiny-house ok", "failOn": "\\[dwindle-test\\] tiny-house FAIL", "timeoutMin": 2 },
-  { "id": "dwindle-tiny-kept", "watches": ["dwindle/tiny-blocks-are-kept"], "cmd": "dwindle test row tiny-kept", "waitFor": "\\[dwindle-test\\] tiny-kept ok", "failOn": "\\[dwindle-test\\] tiny-kept FAIL", "timeoutMin": 2 }
+  { "id": "dwindle-tiny-kept", "watches": ["dwindle/tiny-blocks-are-kept"], "cmd": "dwindle test row tiny-kept", "waitFor": "\\[dwindle-test\\] tiny-kept ok", "failOn": "\\[dwindle-test\\] tiny-kept FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-tiny-carried", "watches": ["dwindle/a-house-is-carried-whole"], "cmd": "dwindle test row tiny-carried", "waitFor": "\\[dwindle-test\\] tiny-carried ok", "failOn": "\\[dwindle-test\\] tiny-carried FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-tiny-once", "watches": ["dwindle/a-carried-house-is-there-once"], "cmd": "dwindle test row tiny-once", "waitFor": "\\[dwindle-test\\] tiny-once ok", "failOn": "\\[dwindle-test\\] tiny-once FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-tiny-full", "watches": ["dwindle/a-carried-house-stays-small"], "cmd": "dwindle test row tiny-full", "waitFor": "\\[dwindle-test\\] tiny-full ok", "failOn": "\\[dwindle-test\\] tiny-full FAIL", "timeoutMin": 2 }
 ]
