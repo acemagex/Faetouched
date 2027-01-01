@@ -3,6 +3,7 @@ package net.faetouched.fixes.mixin.worldpreview;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.caeruleusTait.world.preview.client.gui.screens.PreviewContainer;
+import net.faetouched.fixes.fix.worldpreview.OneReading;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -23,5 +24,7 @@ public abstract class PutAwayMixin {
     @Inject(method = {"stop", "close"}, at = @At("HEAD"))
     private void faetouched_fixes$askForNoMore(CallbackInfo ci) {
         reloadRevision.incrementAndGet();
+        // With no reading kept there is nothing to forget.
+        OneReading.putAway();
     }
 }

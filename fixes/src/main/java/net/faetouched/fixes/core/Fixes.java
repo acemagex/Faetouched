@@ -599,7 +599,8 @@ public final class Fixes {
             "world_preview_running_world",
             Fix.Side.BOTH,
             Map.of("world_preview", List.of("1.3.1"), "wover", List.of("21.0.37"), "betterend", List.of("21.0.44")),
-            List.of("worldpreview.ReadingMixin", "worldpreview.RunningWorldMixin", "worldpreview.PutAwayMixin"),
+            List.of("worldpreview.AnyReadingMixin", "worldpreview.ReadingMixin", "worldpreview.RunningWorldMixin",
+                    "worldpreview.PutAwayMixin"),
             "A map of World Preview leaves what KubeJS, Wover, BetterEnd, Structurify, Immersive Portals and others know of the "
                     + "world as it was; and a map put away while it is read makes no stand-in any more");
 

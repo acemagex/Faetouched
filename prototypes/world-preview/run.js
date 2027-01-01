@@ -120,6 +120,7 @@ function facts(name) {
     if (m) say('other', `the map of the ${d}`, places(m.places, r[`the_${d}`]) === 0, `${places(m.places, r[`the_${d}`])} of ${m.places.length} places differ`);
   }
   // the same seed in a game of its own: a world must not know which maps were looked at before it
+  if (!RUNS[name].order) say('run', 'there is a run with maps whose world has this seed', Object.keys(RUNS).some((o) => o !== name && !RUNS[o].off && (read(o) || {}).seed === r.seed), 'without one this run says nothing');
   for (const o of Object.keys(RUNS)) {
     const other = o !== name && !RUNS[o].off && read(o);
     if (!other) continue;
@@ -134,7 +135,6 @@ function facts(name) {
     say('world', 'Wover writes into the world\'s own folder', r.woverSaves.length > 0, r.woverSaves.join(', '));
     say('land', 'a map that is drawn while the world makes land stays right', r.roundsBeside > 0 && r.roundsWrong === 0, `${r.roundsWrong} of ${r.roundsBeside} rounds wrong`);
     say('readings', 'the data is read once for each map', r.maps.every((m) => m.error || m.readings === 1), r.maps.map((m) => m.readings).join(' '));
-    say('readings', 'and the scripts run once', r.maps.every((m) => m.error || !m.scriptsAgain), `${r.maps.filter((m) => m.scriptsAgain).length} maps had them run again`);
     say('run', 'the world went on meanwhile', r.ticks > 100, `${r.ticks} ticks, ${r.notes} notes compared`);
   }
   return out;

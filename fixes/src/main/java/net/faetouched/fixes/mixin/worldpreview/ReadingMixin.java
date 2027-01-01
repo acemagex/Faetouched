@@ -14,7 +14,7 @@ public abstract class ReadingMixin {
     /** It waits until all is read, so nothing is written there any more when it returns. */
     @WrapMethod(method = "previewWorldCreationContext")
     private WorldCreationContext faetouched_fixes$leaveNoTrace(Operation<WorldCreationContext> read) {
-        final Runnable putBack = RunningWorld.remember();
+        final Runnable putBack = RunningWorld.aroundAReading();
         try {
             return read.call();
         } finally {

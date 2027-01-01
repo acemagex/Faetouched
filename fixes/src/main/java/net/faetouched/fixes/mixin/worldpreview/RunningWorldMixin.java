@@ -32,7 +32,7 @@ public abstract class RunningWorldMixin {
     private SampleUtils faetouched_fixes$besideAWorld(BiomeSource source, ChunkGenerator generator,
             LayeredRegistryAccess<RegistryLayer> layers, WorldOptions options, LevelStem stem, LevelHeightAccessor heights,
             WorldDataConfiguration data, Proxy proxy, Path packs, Operation<SampleUtils> make) {
-        final Runnable putBack = RunningWorld.remember();
+        final Runnable putBack = RunningWorld.aroundAStandIn();
         try {
             return make.call(source, generator, layers, options, stem, heights, data, proxy, packs);
         } finally {

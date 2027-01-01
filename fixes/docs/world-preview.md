@@ -8,7 +8,8 @@ covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/worldpreview/**
   - fixes/src/main/java/net/faetouched/fixes/mixin/worldpreview/**
   - fixes/src/main/java/net/faetouched/fixes/fix/lithostitched/StandInSeed.java
-  - fixes/src/main/java/net/faetouched/fixes/mixin/lithostitched/**
+  - fixes/src/main/java/net/faetouched/fixes/mixin/lithostitched/CellularSeedMixin.java
+  - fixes/src/main/java/net/faetouched/fixes/mixin/lithostitched/WorldSeedMixin.java
   - prototypes/world-preview/**
 depends_on:
   - fixes/docs/architecture.md
@@ -44,7 +45,8 @@ Two more, `world_preview_put_away` (a map can be closed beside C2ME) and `world_
 - **Targets:** `world_preview 1.3.1`, `wover 21.0.37`, `betterend 21.0.44`. KubeJS, Attribute Setter, Kiwi, LDLib2, Structurify and Immersive Portals are cared for where they are there.
 - **Problem:** some mods take the data that was read last, or the server or level that was constructed last, for the running world's, with no announcement at all. KubeJS's scripts then read and write items with the map's registries, Wover writes the running world's settings into the stand-in's folder, BetterEnd forgets where the End's cave biomes lie, and Immersive Portals points at a server that never runs.
 - **Fix:** `RunningWorld` notes these places and puts them back, once around the reading of a map's data (`ReadingMixin`) and once around the making of its stand-in (`RunningWorldMixin`).
-- **Two lists.** `READ` holds what only a reading writes. It is put back with no world running too, since the world made after the map plays on with it. `WORLD` holds the rest, and is put back only while the same world still runs: the next one sets these anew, and the maps of the Nether and the End ask Wover and BetterEnd for the stand-in's data.
+- **Two lists.** `READ` holds what each reading of all data writes. It is put back with no world running too, since the world made after the map plays on with it. `WORLD` holds the rest, and is put back only while a world runs: the next one sets these anew, and the maps of the Nether and the End ask Wover and BetterEnd for the stand-in's data.
+- **Never over what is newer.** `AnyReadingMixin` counts the readings of the whole game (`WorldLoader.load`). If a world or a page for a new one began to read after the map did, the map's note of `READ` is old and stays unused. So is either list once the world that ran has ended.
 - **While data is read or a stand-in is made** (seconds) the places do hold the map's. A mod that asks in that time gets it.
 - **A map put away too early:** "Create New World" pressed while the map was still being read let a stand-in come up beside the new world, and it stayed for as long as that was played. `PutAwayMixin` drops the reading.
 
@@ -52,19 +54,22 @@ Two more, `world_preview_put_away` (a map can be closed beside C2ME) and `world_
 
 - **Targets:** `world_preview 1.3.1`.
 - **Problem:** all of the game's data is read twice for each map. The first time is in the background. The second is for the stand-in's recipes, commands and functions, and the game's own thread waits for it, so the picture stands still. KubeJS runs all server scripts each time the files are opened, so they run twice as well.
-- **Fix:** `OneReading` keeps what the first reading gave, and the files open that it was read from (`ReadBeforeMixin`). The stand-in takes both (`ReadOnceMixin`). It knows them by the registries of the land, which each reading makes anew. If they are others, World Preview opens and reads as before. Files that no stand-in came for are closed with the next reading.
+- **Fix:** `OneReading` keeps what the first reading gave, and the files open that it was read from (`ReadBeforeMixin`). The stand-in takes both (`ReadOnceMixin`). It knows them by the registries of the land, which each reading makes anew. If they are others, World Preview opens and reads as before. Files that no stand-in came for are closed with the next reading, or as soon as the map is put away. The stand-in closes its files at its own end, which World Preview never did.
 - **Beside `world_preview_cooked_tags`:** both wrap the same call. The second reading allows its functions no command that needs a right (level 0), so they fail there and mark the tags as cooked. The first reads at level 2, as the game's own page does. Whichever of the two lies outside, the mark stays as it was.
 - **Each seed still has a reading of its own.** Mods keep the seed inside those registries, so two seeds must not share them.
 
 ## The Word That the Map Is Right
 
-With the first three fixes armed, and beside C2ME `world_preview_put_away` as well, Faetouched Fixes sends the mod `wicket` a message of NeoForge's (`InterModComms`, method `true_map`, the word `world_preview`). A mod that shows this map in a place of its own waits for that word, so an update of any of these mods takes the map away instead of showing a wrong one.
+With the first three fixes armed, and beside C2ME `world_preview_put_away` as well, Faetouched Fixes sends the mod `wicket` a message of NeoForge's (`InterModComms`, method `true_map`). A mod that shows this map in a place of its own waits for that word, so an update of any of these mods takes the map away instead of showing a wrong one. The word isn't sent either, and the log has an error, when a mod that is there no longer has one of the fields that `RunningWorld` notes.
+
+What is sent is a `BooleanSupplier`: whether data is being read for a map right now, one that was put away meanwhile included. Whoever makes a world waits until it says no.
 
 ## What Stays
 
 - **Beside a running world, maps of the Nether and the End are not safe.** BetterNether keeps its caves, paths and cities in static fields, and BetterEnd its islands (`TerrainGenerator.initNoise`). A map of the overworld touches none of them.
 - **KubeJS runs all server scripts anew with each reading** of the data, as it does for the game's own screen for a new world. What a mod's own data listener keeps is likewise what the map's reading gave; it comes from the same files.
-- **"Create New World" pressed during a reading** (the first seconds of a map) may leave Wover, LDLib2 and Structurify with the map's registries in that new world, until it is opened again.
+- **"Create New World" pressed on World Preview's own page during a reading** (the first seconds of a map) may leave Wover, LDLib2 and Structurify with the map's registries in that new world, until it is opened again. Nobody waits there for the word above.
+- **With `world_preview_quiet_server` switched off** the end of a map is still told to every mod, and a running world loses its settings, whatever the other fixes put back.
 - **Village pieces that mods add as a server starts** (Farmer's Delight, Beautify, Biomes We've Gone) are not in the stand-in. This pack switches those villages off in Structurify's settings.
 - **World Preview's views of the noise stay empty** with its setting `storeNoiseSamples` on (off by default, and in this pack). They know only the game's own source of biomes, and the map asks Lithostitched's, as the world does.
 

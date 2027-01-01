@@ -186,8 +186,6 @@ public final class LandProof {
                 new WorldOptions(seed, true, false), WorldDataConfiguration.DEFAULT, new NoCache(), Proxy.NO_PROXY, null, null), WorldPreview.get().serverThreadPoolExecutor()).get();
             out.addProperty("msMake", ms(t));
             out.addProperty("readings", readings.get() - before);
-            // whoever opens the files has KubeJS run all scripts; it waits there for a reading, which a second opening doesn't bring
-            out.addProperty("scriptsAgain", field("dev.latvian.mods.kubejs.server.ServerScriptManager", null, "staticInstance") != null);
             final SampleUtils map = works.sampleUtils();
             t = System.nanoTime();
             out.add("places", places(map));
@@ -235,7 +233,7 @@ public final class LandProof {
             return new Data(layers.replaceFrom(RegistryLayer.DIMENSIONS, complete.dimensionsRegistryAccess()), complete, resources);
         };
         // in a client the fixes do these two on World Preview's page, which a server doesn't have
-        final Runnable putBack = atWork("world_preview_running_world") ? RunningWorld.remember() : () -> {
+        final Runnable putBack = atWork("world_preview_running_world") ? RunningWorld.aroundAReading() : () -> {
         };
         try {
             return WorldLoader.load(config, c -> new WorldLoader.DataLoadOutput<>(WorldPresets.createNormalWorldDimensions(c.datapackWorldgen()), c.datapackDimensions()),

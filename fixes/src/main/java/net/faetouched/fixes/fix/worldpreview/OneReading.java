@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -35,13 +36,21 @@ public final class OneReading {
             this(new WeakReference<>(land), new WeakReference<>(resources), new AtomicReference<>(files));
         }
 
-        T of(Object asked) {
-            return asked != null && land.get() == asked ? resources.get() : null;
-        }
-
-        /** Whoever gets them has them for good. */
-        CloseableResourceManager filesOf(Object asked) {
-            return asked != null && land.get() == asked ? files.getAndSet(null) : null;
+        /** Both or nothing, and once: whoever gets them has them for good, and closes the files. */
+        Taken<T> take(Object asked) {
+            if (asked == null || land.get() != asked) {
+                return null;
+            }
+            final T read = resources.get();
+            final CloseableResourceManager open = files.getAndSet(null);
+            if (open == null) {
+                return null;
+            }
+            if (read == null) {
+                open.close();
+                return null;
+            }
+            return new Taken<>(read, open);
         }
 
         /** No stand-in came for it. */
@@ -53,6 +62,12 @@ public final class OneReading {
         }
     }
 
+    /** What was read, and the files it was read from, still open. */
+    public record Taken<T>(T resources, CloseableResourceManager files) {
+    }
+
+    /** How often a map was put away. */
+    private static final AtomicInteger PUT_AWAY = new AtomicInteger();
     private static final AtomicReference<Read<ReloadableServerResources>> LAST = new AtomicReference<>(new Read<>((Object) null, null, null));
 
     private OneReading() {
@@ -60,20 +75,30 @@ public final class OneReading {
 
     /** The same result, but the files stay open for the stand-in, and what was read is noted. */
     public static <D, R> WorldLoader.ResultFactory<D, R> keeping(WorldLoader.ResultFactory<D, R> result) {
+        final int asked = PUT_AWAY.get();
         return (files, resources, layers, land) -> {
-            LAST.getAndSet(new Read<>(layers.getLayer(RegistryLayer.WORLDGEN), resources, files)).forget();
-            return result.create(new StayOpen(files), resources, layers, land);
+            final Read<ReloadableServerResources> read = new Read<>(layers.getLayer(RegistryLayer.WORLDGEN), resources, files);
+            LAST.getAndSet(read).forget();
+            try {
+                return result.create(new StayOpen(files), resources, layers, land);
+            } finally {
+                // Its map was put away meanwhile, so no stand-in will come for it.
+                if (PUT_AWAY.get() != asked) {
+                    read.forget();
+                }
+            }
         };
     }
 
-    /** What was read together with this land, or null. */
-    public static ReloadableServerResources with(LayeredRegistryAccess<RegistryLayer> layers) {
-        return LAST.get().of(layers.getLayer(RegistryLayer.WORLDGEN));
+    /** The map is gone, or waits for another reading: files that no stand-in has taken are closed. */
+    public static void putAway() {
+        PUT_AWAY.incrementAndGet();
+        LAST.get().forget();
     }
 
-    /** The files this land was read from, still open, or null. They are given once. */
-    public static CloseableResourceManager filesOf(LayeredRegistryAccess<RegistryLayer> layers) {
-        return LAST.get().filesOf(layers.getLayer(RegistryLayer.WORLDGEN));
+    /** What was read together with this land, or null. It is given once. */
+    public static Taken<ReloadableServerResources> take(LayeredRegistryAccess<RegistryLayer> layers) {
+        return LAST.get().take(layers.getLayer(RegistryLayer.WORLDGEN));
     }
 
     /** World Preview closes the files as soon as they are read. */

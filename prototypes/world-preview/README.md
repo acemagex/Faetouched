@@ -22,6 +22,8 @@ Each run waits for a slot of `tools/headless-test.js`. Results go to `local/temp
 - **60 heights** of the ground, and the **structures** of 1,600 chunks with the space they take up.
 - **The Nether and the End**, drawn before there is a world. These are printed and don't count.
 
+**Not played here:** what hangs on World Preview's own page, which a server doesn't have: `ReadingMixin`, `ReadBeforeMixin` and `PutAwayMixin`. The test mod does the work of the first two itself. All three are at work in a client, in the parts `page` and `menu` of [the lobby's trial](../wicket-title/README.md).
+
 ## The Runs
 
 | Run | Maps before the world | Its world has | Asks |
