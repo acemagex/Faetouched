@@ -1,0 +1,101 @@
+---
+title: "Wicket: the Castle Itself and the Way In"
+summary: "The castle as a file of ready-made land, how to change it in the game, castle.json, and the flight from the waking picture through the gate into the hall."
+kind: spec
+status: active
+updated: 2026-12-31
+covers:
+  - suite/wicket/src/main/java/dev/acemagex/wicket/flight/**
+  - suite/wicket/src/main/java/dev/acemagex/wicket/client/flight/**
+  - suite/wicket/src/main/java/dev/acemagex/wicket/client/Arrival.java
+  - suite/wicket/src/main/java/dev/acemagex/wicket/client/Outside.java
+  - suite/wicket/src/main/java/dev/acemagex/wicket/client/Ferry.java
+  - suite/wicket/src/main/java/dev/acemagex/wicket/client/Works.java
+  - suite/wicket/src/main/java/dev/acemagex/wicket/room/Building.java
+  - suite/wicket/src/main/java/dev/acemagex/wicket/room/Leaf.java
+  - suite/wicket/src/main/resources/wicket/castle.zip
+depends_on:
+  - suite/wicket/docs/index.md
+  - suite/wicket/docs/screens.md
+relates_to:
+  - knowledge/gameplay/lobby-castle.md
+---
+
+# The Castle Itself
+
+The castle of [the waking picture](screens.md), as a place: a lake by night with an island, steps, trees, the castle on it, and wood and hills round the water. Behind the gate lies the hall in which the player arrives, with [the door](doorway.md) at its far end. The gate stays open, so one can walk out to the lake, where a boat lies at the foot of the steps. **The boat is the way out of the game:** whoever sits down in it drifts out onto the water, it gets dark, and after five seconds the game ends. The key for sneaking steps out again before that, and the empty boat comes back to the shore. **It is a draft for the author to change.** What the author wants of it is in [their own words](../../../knowledge/gameplay/lobby-castle.md).
+
+**It lies in one file, not in code.** `castle.zip` holds chunks as the game saves them, light included, and `castle.json`. The castle's server unpacks it into its empty world before that world is opened (`room.Building`), so no block is placed at a start. Wicket's own uses Minecraft's blocks alone.
+
+| Which file counts | |
+|---|---|
+| `config/wicket/castle.zip` | The player's, or the pack's. It wins. Whether its land itself can be read is not checked |
+| `wicket/castle.zip` in Wicket's jar | Without one, or if that one is broken; the log then says what is wrong |
+
+Only `castle.json` and files of the world's land are taken out of it, so a file from somewhere else can't write anything elsewhere.
+
+**It stays as it was built:** always midnight, and no weather, no creatures that come by themselves, no fire that spreads, no plants that grow. Nothing hurts the player. Whoever swims far out onto the lake sees nothing but mist, and stands in the hall again; the same happens to whoever falls off the edge of the land. They are sent all of the land, whatever distance they chose for their worlds. **After a world only what the short way in shows is sent at first,** and the rest eight seconds later (a castle that had to start anew meanwhile sends all of it at once).
+
+## Changing It in the Game
+
+1. `/wicket castle edit`, in any world: an ordinary creative world, "Wicket's Castle", is made of the castle and opened. If there is one already, that one is opened as it was left.
+2. Build. Leave these places as they are: the door's (x -1 to 1, y 101 to 104, z -1; [where it lies](doorway.md)) and the place of arrival (0.5, 101, 4.5). **Build the gate shut:** in the castle each leaf stands open, turned by half a circle about its inner edge, flat against the wall inside. Leave the room for that free, or the leaf has a hole there. Every boat in the castle leads out of the game, wherever it lies, and comes back to that place. The wall with the door gets its light from two blocks of the game's that are seen only with such a light in the hand (`light`, at x -3 and 3, y 106, z 1).
+3. `/wicket castle save`, in that world: it is written into `config/wicket/castle.zip`, and stands from the castle's next start on.
+
+Both commands are there while the castle is switched on. Saved are the chunks in which something stands. To go back to Wicket's own, delete the file. To begin the building world anew, delete it in the list of worlds.
+
+## `castle.json`
+
+It lies in the building world's folder too, and is saved along with the blocks.
+
+| Key | Meaning |
+|---|---|
+| `reach` | How many chunks the land goes from the player to each side, 23 at most |
+| `roam` | How many blocks from the place of arrival one can go before the mist leads back. 0 or nothing: as far as the land goes |
+| `moon` | The light around a ball of blocks: its middle (`at`), its `radius`, and `shines`, each `[half its width in blocks, colour, strength]`. Without it the ball stands there without light around it |
+| `gate` | A box (`from`, `to`) and which kinds of blocks in it belong to the leaves (`of`). It looks south, and the leaves part in the middle. `rests` says what a block of it is while the gate stands open, each written with its properties: in Wicket's own castle the glowing panes become plain glass, or they would outshine the door. What they become must be no part of the gate itself |
+| `long`, `short` | The two ways in |
+| `keys` | `[second, x, y, z, yaw, pitch]`: where the eye is and where it looks (yaw 180 is north, a pitch below 0 is up). The last key has a second alone: the player's own eyes |
+| `melts` | How many seconds the picture takes to become the castle. They end at second 0 |
+| `opens` | From which second to which the gate does |
+| `needs` | For so many chunks round the player this way waits. Without it, for all of the land |
+
+The short way begins so near the gate that the castle hides all that lies beyond its `needs`. A script checks that both ways are free ([the generator](../../../prototypes/wicket-castle/README.md)); nothing checks a way that is changed by hand.
+
+# The Way In
+
+Long at the start of the game, short after a world (`flight` in the settings: `LONG`, `SHORT`, `NONE`).
+
+1. The player already stands in the hall, and the waking picture lies over everything, opaque.
+2. **The land comes,** and the eye goes the whole way once unseen, from the hall out to the lake, in ten looks. So all of it is built, and a shader pack has drawn it, before anybody sees it. The open gate's blocks are lifted out of the land and drawn as two leaves, shut.
+3. **The picture melts into the castle.** The words go first. The eye stands where the painter's would (`Night.field`, `Night.pitch`, for any shape of window), so the castle keeps its place and size. The painted mist stays a little longer.
+4. **The gate opens and the eye flies in,** over the water, up the steps and down the hall, while its field of view widens to the player's own. As the gate comes to rest the light in its leaves goes out. They end where the real ones stand, and those are put back once the eye is past them. The flight ends in the player's eyes, and at that picture the player has control.
+
+**Any key or button ends it at once** with a quarter of a second of dissolving; the keys F1 to F25 do what they always do. If the hall itself isn't there yet, it ends as soon as it is.
+
+**Every wait has an end:** 15 s for the land, 10 s for the unseen way, 4 s for the last window. If the place in the game's code for the camera is missing, there is no flight, and the picture goes as soon as that is known. The log says how long each part took, and how many pictures took more than 100 ms.
+
+**With a shader pack and without:** the picture is laid over the finished image, so it works on both. Without one the haze has the colour of the picture's horizon (`client.flight.Air`); a shader pack makes its own air. The light around the moon is the painted picture's, drawn on the finished image too, behind the towers (`client.Outside`).
+
+**The land is drawn 25 chunks far while the player is in the castle,** whatever they chose, since that is how far it is from the picture's eye to the last hill. Land farther off, in a castle of somebody's own, isn't seen from there. A world, also one that is seen in the door, keeps the player's distance.
+
+| Class | What |
+|---|---|
+| `flight.Way`, `flight.Plan` | The curve and `castle.json`, without the game |
+| `client.Arrival` | The moment itself, from the opaque picture to the player's eyes |
+| `client.flight.View` | Where the camera stands meanwhile |
+| `client.Ferry` | The boat that ends the game |
+| `room.Mooring` | An empty boat comes back to where it lay |
+| `room.Leaf` | A leaf of the gate, shut and open: the castle's server opens it, the game draws it shut |
+| `client.flight.Leaves` | The gate while it moves |
+| `client.Outside` | The light around the moon, and the mist on the lake |
+| `client.flight.Air` | How far and through which air the castle is seen |
+| `client.Works` | The two commands |
+
+# Tests
+
+`WayTest` holds the curve against the script's numbers, `PlanTest` the reading and the distance by the game's own rule, `BuildingTest` a castle that is saved and put up again, a file that tries to write elsewhere, and a broken one, `LeafTest` a gate that is opened and told shut again. `NightTest` lays the real castle's measures over the painting's.
+
+# Not Tried Yet
+
+Everything on this page was written without a game to try it in: whether the server takes the file, the flight, both commands, and what it costs.

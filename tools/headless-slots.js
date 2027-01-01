@@ -21,6 +21,7 @@
 //   settings.json              {"packSlots": N}: the author's cap on pack slots, 1 to 3 (default 3);
 //                              `node tools/headless-test.js slots --pack-slots N` writes it. "otherGames": what another
 //                              heavy game than Minecraft does (game-pause.js): off, gentle or still, at the author's word.
+//                              "order": a file that says whose tickets stand behind all others ("an order" below).
 //
 // A lock counts while its tool (a node running headless-test.js) or its server (a NeoForge dedicated server) still
 // runs, told by command line, since Windows reuses pids; a command line that can't be read counts as running. A lock
@@ -105,7 +106,7 @@ function readSettings(scratch) {
   if (!Number.isInteger(n) || n < 1 || n > MAX_PACK_SLOTS) throw new Error(`${f}: packSlots is a whole number from 1 to ${MAX_PACK_SLOTS}, not ${JSON.stringify(n)}`);
   const other = j.otherGames === undefined ? game.OFF : j.otherGames;
   if (![game.OFF, game.GENTLE, game.STILL].includes(other)) throw new Error(`${f}: otherGames is off, gentle or still, not ${JSON.stringify(other)}`);
-  return { packSlots: n, otherGames: other, games: j.games, notGames: j.notGames, file: f, given: j.packSlots !== undefined };
+  return { packSlots: n, otherGames: other, games: j.games, notGames: j.notGames, order: j.order, file: f, given: j.packSlots !== undefined };
 }
 
 // Changes what is given, { packSlots } or { otherGames }, and keeps the rest.
@@ -474,6 +475,49 @@ function queueEntries(scratch, kind, processes, listedAt) {
 
 // When a ticket was written (its file name's own figure, whatever its kind).
 const ticketTime = (file) => Number((/-(\d{15})-/.exec(file) || [])[1] || 0);
+const ticketName = (kind, at, rest) => `${kind}-${String(at).padStart(15, '0')}-${rest}.json`;
+
+// ---- an order, at the author's word: some tickets stand behind all others, whenever they came. The settings name a file,
+// "order": "<path>", which holds { behind: ["<name>", ...], until: <ms>, or null for no end } (more in it is for people).
+// A ticket stands behind if its `what` begins with one of the names, in capitals or not. No file, one that can't be read
+// or a mark that has run out: the order of arrival.
+//
+// It is the time in the ticket's name that says so, later than any real one, since every copy of this tool goes by the
+// names: if an old and a new copy disagreed about who is first, each could wait for the other for ever. So each waiter
+// looks at the mark at every look and renames its own ticket when that has changed; one of an older copy keeps its place.
+const FIRST_MS = 1e12; // taken off the time of a ticket that stands first: before every real one, and two such keep their order; put on one that stands behind
+const BEHIND_FROM = 2.4e12; // no real ticket's time: the year 2046
+const isBehind = (file) => ticketTime(file) >= BEHIND_FROM;
+const arrival = (at) => (at >= BEHIND_FROM ? at - FIRST_MS : at); // when it came, wherever it stands
+
+// What a slot is asked for goes by its own label and by that of the job of the lean line it belongs to, if any.
+const labels = (want, env) => [want.what, env[LINE_ENV] && JSON.parse(env[LINE_ENV]).what];
+function standsBehind(settings, whats, now) {
+  if (typeof settings.order !== 'string' || !settings.order) return false;
+  const mark = readTwice(path.resolve(path.dirname(settings.file), settings.order));
+  if (!mark || !Array.isArray(mark.behind)) return false;
+  if (mark.until !== null && !(typeof mark.until === 'number' && mark.until > now)) return false;
+  const names = mark.behind.filter((n) => typeof n === 'string' && n.trim() !== '').map((n) => n.trim().toLowerCase());
+  return whats.some((w) => names.some((n) => String(w || '').toLowerCase().startsWith(n)));
+}
+
+// A ticket's name where it came, or behind all others.
+const placed = (ticket, behind) => ticket.replace(/-\d{15}-/, `-${String(arrival(ticketTime(ticket)) + (behind ? FIRST_MS : 0)).padStart(15, '0')}-`);
+
+// Moves a waiting ticket to where the mark wants it now, and returns its name. Under the mutex, so that nobody who takes a
+// slot just then misses it. One that isn't in the queue (it stood aside) only gets its name.
+function keepPlace(scratch, ticket, behind, now = Date.now) {
+  const to = placed(ticket, behind);
+  if (to === ticket) return ticket;
+  const at = (f) => path.join(queueDir(scratch), f);
+  try {
+    withMutex(scratch, () => fs.existsSync(at(ticket)) && fs.renameSync(at(ticket), at(to)), { now });
+    return to;
+  } catch (e) {
+    if (!BUSY_CODES.includes(e.code)) throw e;
+    return ticket; // someone reads it just now: the next look tries again
+  }
+}
 
 // A ticket of an older copy knows fewer bare slots: the first two if it does not say how many (`slots`), only the first
 // if it names no need either (before INF-4). While those are taken, a free one is no use to it, so nobody waits behind it.
@@ -525,7 +569,7 @@ const reserveOf = (want) => (want.reserveGb === undefined ? want.heapGb + (want.
 // Takes a slot of this kind ('pack', 'bare' or 'build') for the caller's whole run, waiting its turn if none is free, and
 // returns { slot, server, release }. want: { kind, command, heapGb, what, port }. opts: { scratch, wait (minutes),
 // noWait }; want.client says that it starts a game client, whatever its label; want.besideGame lets it start while the author's game is open (a held server, --allow-client); want.ticketAt
-// is the time of an earlier ticket, for a run that comes back to where it stood in the line; want.keepFreeGb replaces
+// is when an earlier ticket came, for a run that comes back to where it stood in the line; want.keepFreeGb replaces
 // KEEP_FREE_GB (a hold keeps its own spare); want.place ({ minutes }) holds the slot for a program that isn't ours (below, "a place"); want.series ({ minutes }) holds a bare one for many runs
 // in a row (below, "a series"). deps.stopped() ends the wait when it answers true. deps (tests): processes, freemem,
 // totalmem, now, sleep, log, pollMs, env, and manyRuns (one process stands in for several runs); and for the race tests' controls only, gapMs (a pause between looking and
@@ -703,7 +747,7 @@ function placeFromLine(kind, env) {
     if (e.code === 'EEXIST') return null;
     throw e;
   }
-  return { at: l.at, notAfter: Number(env[NOT_AFTER_ENV]) || Infinity, leave: () => fs.rmSync(l.ticket, { force: true }) };
+  return { at: arrival(l.at), notAfter: Number(env[NOT_AFTER_ENV]) || Infinity, leave: () => fs.rmSync(l.ticket, { force: true }) };
 }
 const giveUpAt = (line, at) => new Date(Math.min(at, line ? line.notAfter : Infinity));
 const clockOf = (at) => `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
@@ -743,8 +787,10 @@ function* slotSteps(opts, want, deps) {
   const names = slotNames(want.kind, settings);
   fs.mkdirSync(queueDir(scratch), { recursive: true });
   const line = want.ticketAt ? null : placeFromLine(want.kind, deps.env || process.env);
-  const ticket = `${want.kind}-${String(want.ticketAt || line && line.at || now()).padStart(15, '0')}-${process.pid}-${Math.random().toString(36).slice(2, 8)}.json`;
-  const ticketFile = path.join(queueDir(scratch), ticket);
+  const came = want.ticketAt || line && line.at || now();
+  const whats = labels(want, deps.env || process.env);
+  let ticket = keepPlace(scratch, ticketName(want.kind, came, `${process.pid}-${Math.random().toString(36).slice(2, 8)}`), standsBehind(settings, whats, now()), now);
+  let ticketFile = path.join(queueDir(scratch), ticket);
   // One exclusive create with its content: an empty ticket is left only by a run killed inside this call, and the
   // queue drops it after BROKEN_MS.
   const started = now();
@@ -773,6 +819,8 @@ function* slotSteps(opts, want, deps) {
     for (;;) {
       tooLate(line, { scratch, kind: want.kind, ticket, alive, now, started });
       const mine = readSettings(scratch); // each time: the author may choose while it waits
+      ticket = keepPlace(scratch, ticket, standsBehind(mine, whats, now()), now);
+      ticketFile = path.join(queueDir(scratch), ticket);
       const watchOther = mine.otherGames !== game.OFF;
       const g = game.standing(scratch, clock) || watchOther && bears(mine, game.standing(scratch, otherClock(clock)), small).bars;
       const stands = Boolean(g) && !g.due && !beside;
@@ -866,7 +914,7 @@ function* slotSteps(opts, want, deps) {
         };
         process.once('exit', release);
         const done = () => { release(); process.removeListener('exit', release); };
-        return { slot: got.slot, server, lockFile: file, lock: got.lock, release: done, update, ticketAt: ticketTime(ticket) };
+        return { slot: got.slot, server, lockFile: file, lock: got.lock, release: done, update, ticketAt: arrival(ticketTime(ticket)) };
       }
       // Holding one slot while waiting for another is how such programs block each other for good (2026-12-23).
       if (waitMs > 0 && !deps.manyRuns && heldHere(scratch)) throw Object.assign(new Error(`this process holds a slot already and would wait for another (${got.why}): to have the whole computer, use node tools/headless-test.js whole`), { slotBusy: true });
@@ -900,6 +948,7 @@ function* slotSteps(opts, want, deps) {
 //     them, waiting since the last turn's end, kept a turn from its start and every build behind it idle (2026-12-24);
 //   - one asked for with `first` (only at the author's word) stands before all of them: its ticket carries a time before
 //     any other's, which older copies understand too, and nobody who only waits goes before it;
+//   - one that stands behind ("an order") gives back what it has collected while anyone who doesn't waits;
 //   - while it collects it takes each slot that comes free, since older copies of this tool know nothing of its ticket
 //     but do respect a lock. It gives them all back while a Minecraft client runs outside the slots, while a server is
 //     held for a person (hold), or while a program
@@ -972,8 +1021,8 @@ function lastWholeEnd(scratch, locks, now) {
 // without holding anything up.
 const isHold = (l) => l.command === 'hold';
 
-const FIRST_MS = 1e12; // taken off the time of a ticket that stands first: before every real one, and two such keep their order
-const goesBefore = (ticketFile, wholeFile, lastEnd) => ticketTime(ticketFile) < Math.max(ticketTime(wholeFile), lastEnd);
+// Of two that stand behind, one that waited when the last turn ended goes first too, as of any other two.
+const goesBefore = (ticketFile, wholeFile, lastEnd) => ticketTime(ticketFile) < Math.max(ticketTime(wholeFile), lastEnd + (isBehind(wholeFile) ? FIRST_MS : 0));
 
 // The whole turn a run or build waits behind, or null. No ticket: one that is asked for only now.
 function wholeAhead({ scratch, ticket, locks, procs, listedAt, now, gentle }) {
@@ -1029,8 +1078,10 @@ async function acquireAll(opts, want, deps = {}) {
   fs.mkdirSync(queueDir(scratch), { recursive: true });
   const id = `${process.pid}-${Math.random().toString(36).slice(2, 10)}`;
   const line = want.first ? null : placeFromLine('whole', deps.env || process.env);
-  const ticket = `whole-${String(line ? line.at : now() - (want.first ? FIRST_MS : 0)).padStart(15, '0')}-${id}.json`;
-  const ticketFile = path.join(queueDir(scratch), ticket);
+  const whats = labels(want, deps.env || process.env);
+  const seat = (name, settings) => (want.first ? name : keepPlace(scratch, name, standsBehind(settings, whats, now()), now));
+  let ticket = seat(ticketName('whole', line ? line.at : now() - (want.first ? FIRST_MS : 0), id), readSettings(scratch));
+  let ticketFile = path.join(queueDir(scratch), ticket);
   const lastFile = path.join(slotsDir(scratch), WHOLE_LAST);
   const giveBack = () => {
     for (const n of names) {
@@ -1083,13 +1134,15 @@ async function acquireAll(opts, want, deps = {}) {
     const part = partHolders(waiting, others, procs);
     if (part.length) return stop(`pid ${part[0].toolPid} holds a slot and waits for another${part[0].what ? ` (${part[0].what})` : ''}: it goes first`);
     const lastEnd = lastWholeEnd(scratch, locks, now);
-    // Once it has begun to collect, nobody goes before it any more: one of them could be waiting for a slot it holds.
+    // Once it has begun to collect, nobody goes before it any more: one of them could be waiting for a slot it holds. Only
+    // one that stands behind gives its slots back then, for those who don't.
     // Nor does one that would lack memory even with every server and build ended: it could hold up the machine for its whole wait.
     const most = freemem() + [...withHeld(others, procs), ...unmanagedServers(procs, locks)].reduce((n, l) => n + (l.heldGb || 0), 0);
     if (now() - shortSeen > SHORT_GAP_MS) short = new Map();
     shortSeen = now();
-    const first = passes || want.first || others.length < locks.length ? [] : waiting.filter((t) => goesBefore(t.file, ticket, t.series ? 0 : lastEnd) && !(gentle && !smallTicket(t)) && !cannotFit(t, most));
-    if (first.length) return { why: `${first.length} waiting run(s) or build(s) go first (${first.map((t) => `pid ${t.toolPid}${t.what ? `, ${t.what}` : ''}`).join('; ')})` };
+    const collects = others.length < locks.length;
+    const first = passes || want.first ? [] : waiting.filter((t) => (!collects || isBehind(ticket) && !isBehind(t.file)) && goesBefore(t.file, ticket, t.series ? 0 : lastEnd) && !(gentle && !smallTicket(t)) && !cannotFit(t, most));
+    if (first.length) return stop(`${first.length} waiting run(s) or build(s) go first (${first.map((t) => `pid ${t.toolPid}${t.what ? `, ${t.what}` : ''}`).join('; ')})`);
     const turn = others.find((l) => l.whole);
     const busy = [...others.filter((l) => !l.whole || l === turn).map(describeLock), ...unmanagedServers(procs, locks).map((u) => `a NeoForge server outside the slots, pid ${u.pid}`)];
     if (busy.length && waitMs <= 0) return { why: `still running: ${busy.join('; ')}` };
@@ -1150,6 +1203,8 @@ async function acquireAll(opts, want, deps = {}) {
     for (;;) {
       tooLate(line, { scratch, kind: 'whole', ticket, alive, now, started });
       const mine = readSettings(scratch);
+      ticket = seat(ticket, mine);
+      ticketFile = path.join(queueDir(scratch), ticket);
       const g = game.standing(scratch, clock) || mine.otherGames !== game.OFF && bears(mine, game.standing(scratch, otherClock(clock)), want.pauses).bars;
       const stands = Boolean(g) && !g.due && !beside && holdsNone(); // one that has begun to collect gives its slots back first
       const still = stands || full && now() - full.at < RECHECK_MS && now() - started - stood < waitMs && !(g && beside) && orLook(plainly);
@@ -1540,7 +1595,7 @@ function status(scratch, deps = {}) {
 }
 
 module.exports = {
-  LINE_ENV, NOT_AFTER_ENV, clockOf, pidAlive, olderTicket, cannotUse, seriesCrowded,
+  LINE_ENV, NOT_AFTER_ENV, clockOf, ticketTime, ticketName, standsBehind, placed, keepPlace, pidAlive, olderTicket, cannotUse, seriesCrowded,
   BARE_SLOTS, BUILD_SLOTS, BUILD_RESERVE_GB, BUILD_KEEP_FREE_GB, NONHEAP_GB, BARE_NONHEAP_GB, ALL_SLOTS, KEEP_TOTAL_GB, KEEP_FREE_GB, BROKEN_MS, RECHECK_MS, MAX_PACK_SLOTS, SLOT_MARKER, SLOT_PORTS, POLL_MS,
   readSettings, writeSettings, slotNames, listProcesses, heldGb, runsAs, lockAlive, xmxGb, unmanagedServers, liveLocks, LIST_TRIES, PS_UTF8, WAIT_MIN, LONG_WAIT_MIN, GAVE_UP, SHORT_MS,
   asksToGiveWay, giveWay, awayFile,

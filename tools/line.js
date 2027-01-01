@@ -28,7 +28,7 @@ const { spawn, spawnSync } = require('child_process');
 const slots = require('./headless-slots.js');
 const game = require('./game-pause.js');
 
-const VERSION = 3; // raise it when the runner changes: a runner of an older version makes way once nothing of its runs
+const VERSION = 4; // raise it when the runner changes: a runner of an older version makes way once nothing of its runs
 const PASS_MS = 5000;
 const DEAD_MS = 60000; // a runner that has not written for so long is gone
 const REST_MS = 10 * 60000; // without a job for so long, the runner ends
@@ -168,8 +168,10 @@ function pass(scratch, state, deps = {}) {
   state.looked = at;
   const open = jobs(scratch).filter((j) => !j.end);
   for (const job of open) {
-    const ticket = path.join(queue, `${job.kind}-${String(job.at).padStart(15, '0')}-${process.pid}-l${job.id}.json`);
-    const drop = () => fs.rmSync(ticket, { force: true });
+    // Its two names: where it came, and behind all others ("an order" in headless-slots.js). One of them is in the queue.
+    const plain = slots.ticketName(job.kind, job.at, `${process.pid}-l${job.id}`);
+    const behind = slots.placed(plain, true);
+    const drop = () => [plain, behind].forEach((f) => fs.rmSync(path.join(queue, f), { force: true }));
     if (job.started) {
       if (!state.running.has(job.id)) {
         if (runs(job, state, at)) continue; // an earlier runner's: it goes on, and its output is in the log
@@ -203,6 +205,7 @@ function pass(scratch, state, deps = {}) {
     }
     const body = { toolPid: process.pid, tool: path.basename(__filename), line: job.id, what: job.what, since: new Date(job.at).toISOString(), givesUp: new Date(job.givesUp).toISOString(),
       ...(job.kind === 'whole' ? { id: job.id, ...(job.pauses ? { pauses: true } : {}) } : { slots: slots.slotNames(job.kind, slots.readSettings(scratch)).length, needGb: job.needGb, client: Boolean(job.client), ...(job.series ? { series: true } : {}) }) };
+    const ticket = path.join(queue, slots.keepPlace(scratch, fs.existsSync(path.join(queue, behind)) ? behind : plain, slots.standsBehind(slots.readSettings(scratch), [job.what], at), now));
     if (!fs.existsSync(ticket) || later || stood) put(ticket, body);
     if (slots.olderTicket(scratch, job.kind, path.basename(ticket), alive, (e) => slots.cannotUse(e, job.kind, slots.locksNow(scratch)))) continue;
     job.started = at;
@@ -229,7 +232,7 @@ function startJob(scratch, job, ticket) {
   try {
     const [program, ...args] = job.command;
     return spawn(program === 'node' ? process.execPath : program, args, { cwd: job.cwd, windowsHide: true, stdio: ['ignore', out, out],
-      env: { ...env, ...job.env, [slots.LINE_ENV]: JSON.stringify({ kind: job.kind, at: job.at, ticket, claim: file(scratch, job.id, 'claim') }) } });
+      env: { ...env, ...job.env, [slots.LINE_ENV]: JSON.stringify({ kind: job.kind, what: job.what, at: slots.ticketTime(ticket), ticket, claim: file(scratch, job.id, 'claim') }) } });
   } finally {
     fs.closeSync(out);
   }

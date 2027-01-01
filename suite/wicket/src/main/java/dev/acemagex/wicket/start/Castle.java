@@ -30,6 +30,8 @@ public final class Castle {
     /** Goes up whenever what was begun is over: a thread of an earlier round then changes nothing any more. */
     private int round;
     private Process process;
+    /** It stands with nobody in it, until the player has come in again. */
+    private boolean rests;
     /** The newest process made, wanted or not. */
     private Process last;
     /** Held by the one round that is at work in the castle's folder. */
@@ -66,12 +68,29 @@ public final class Castle {
         over(State.NONE, null);
     }
 
+    /** The player is somewhere else, and its process is kept. False: there is none to keep. */
+    public synchronized boolean rest() {
+        if (state != State.STANDS) return false;
+        rests = true;
+        return true;
+    }
+
+    public synchronized boolean rests() {
+        return rests;
+    }
+
+    /** The player stands in it. */
+    public synchronized void visited() {
+        rests = false;
+    }
+
     public synchronized void refuse(final Why reason) {
         over(State.FAILED, reason);
     }
 
     private void over(final State now, final Why reason) {
         round++;
+        rests = false;
         state = now;
         why = reason;
         if (process == null) return;
@@ -127,7 +146,9 @@ public final class Castle {
     private void fail(final int mine, final Why reason, final Maker maker, final Throwable cause) {
         synchronized (this) {
             if (round != mine) return;
-            refuse(reason);
+            // one that was lost while nobody was in it is missed by nobody: the next way in starts a new one
+            if (rests) end();
+            else refuse(reason);
         }
         maker.failed(reason, cause);
     }

@@ -141,7 +141,7 @@ Before each picture of the castle, `Sight` draws the other world with the game's
 
 ## Placeholders
 
-The castle's look is the author's. These are stand-ins: the stones round the door (`doorway.Frame`), the orbs, arrows, plus, minus and the clock (plain shapes, drawn by `Ink`), the colours (constants in `Menu`, `Orbs` and `doorway.fsh`), and the click, which is the game's own button sound. No file of art or sound is used.
+The castle's look is the author's. These are stand-ins: the stones round the door (blocks of [the castle's file](castle.md)), the orbs, arrows, plus, minus and the clock (plain shapes, drawn by `Ink`), the colours (constants in `Menu`, `Orbs` and `doorway.fsh`), and the click, which is the game's own button sound. No file of art or sound is used.
 
 ## Not Tried Yet
 

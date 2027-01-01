@@ -64,8 +64,11 @@ final class DoorPart {
     private final Scene s;
     private final boolean own;
     private final Halves halves;
+    /** The world "door" is chosen on the wheel beside it, the others by a call. */
+    private final WheelRow wheel;
     private final Beyond door = (Beyond) field("Choosing", null, "IT");
     /** The other half stands in the room: the player can walk through. */
+    private static final String HEDDLE = "dev.acemagex.heddle.client.HeddleClient";
     private final boolean doorway = there("dev.acemagex.wicket.client.doorway.Doorstep");
     private boolean crossNow;
     /** The commands that the chat knows after the first ordinary opening. */
@@ -84,7 +87,15 @@ final class DoorPart {
         this.s = s;
         this.own = own;
         halves = new Halves(s, this);
+        wheel = new WheelRow(s, this, door);
         if (!doorway) set("Beside", "open", true);
+        // every picture that kept the player waiting, for run.js to lay beside the crossings
+        long[] last = {0};
+        NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> {
+            long now = System.nanoTime(), ms = (now - last[0]) / 1_000_000;
+            if (last[0] != 0 && ms > 100) Scene.line("slow", "ms", ms);
+            last[0] = now;
+        });
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> { if (!(e.getServer() instanceof IntegratedServer)) standIns++; });
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> { if (!(e.getServer() instanceof IntegratedServer)) standInsGone++; });
         // as the doorway does it: between two pictures
@@ -133,8 +144,11 @@ final class DoorPart {
 
     /** Chosen, waited for, looked at, gone through, played in, left, and in the castle again. */
     private void through(String save, boolean walks) {
+        s.act("the castle may sleep", () -> Scene.keep("ALWAYS"));
         choose(save);
         ready(save);
+        if (onTheWheel(save)) wheel.ready(save);
+        s.act("what was seen", () -> Scene.fact(save + ": none of the game's pages lay over the castle", !s.saw("GenericMessageScreen"), MC.screen));
         s.act("look", () -> {
             Beyond.View v = door.view();
             Scene.fact(save + ": the world is there beside the castle, with the player in it", v != null && v.level() != MC.level && v.player() != MC.player && door.inCastle(), v);
@@ -150,11 +164,13 @@ final class DoorPart {
         s.ticks(60);
         s.act("a picture of the open door", () -> { shown = Scene.light(); Scene.shot("door-" + save + "-ready"); });
         if (save.equals("door")) waits();
+        if (save.equals("door") && there(HEDDLE)) known();
         cross(save, walks);
+        if (save.equals("door") && there(HEDDLE)) stillKnown();
         int[] played = {0};
         s.act("just after", () -> Scene.fact(save + ": through the door, in the world that was seen in it", MC.level == beyond && !door.inCastle() && door.state().stage() == Beyond.Stage.NOTHING && door.view() == null, MC.screen));
         s.until("the castle is closed behind them", 60, () -> field("Sessions", null, "front") == null && field("Sessions", null, "back") == null);
-        s.act("the castle", () -> Scene.fact(save + ": the castle was ended behind them", s.ended() && s.castle.state() == Castle.State.NONE, s.castle.state()));
+        s.act("the castle", () -> Scene.fact(save + ": the castle is kept behind them", !s.ended() && s.castle.rests() && s.castle.state() == Castle.State.STANDS, s.castle.state()));
         s.ticks(20);
         s.act("a picture", () -> Scene.shot("door-" + save + "-through"));
         if (own) s.ticks(1200);
@@ -163,8 +179,16 @@ final class DoorPart {
         s.ticks(5);
         s.act("look", () -> { Scene.fact(save + ": Escape opens the world's own menu", MC.level != null && MC.screen != null && !Scene.onMenu(), MC.screen); MC.setScreen(null); });
         s.ticks(5);
-        leave(save, true);
-        s.in("after " + save);
+        long[] left = {0};
+        s.act("time", () -> left[0] = System.nanoTime());
+        leave(save, false);
+        s.standsIn("after " + save);
+        s.act("time", () -> {
+            Scene.line("back", "save", save, "ms", (System.nanoTime() - left[0]) / 1_000_000);
+            Scene.fact(save + ": the same castle let them in again", !s.ended() && !s.castle.rests() && s.castle.state() == Castle.State.STANDS, s.castle.state());
+            Scene.keep("NEVER");
+        });
+        s.flown("after " + save);
         halves.castleStill("back from " + save);
     }
 
@@ -236,10 +260,7 @@ final class DoorPart {
         s.until("the page to make one", 180, () -> MC.screen instanceof CreateWorldScreen);
         s.act("look", () -> Scene.fact("new world: the one that waited is closed and free by then", field("Sessions", null, "back") == null && !locked(save) && door.state().stage() == Beyond.Stage.NOTHING, door.state()));
         if (there("com.caeruleusTait.world.preview.WorldPreview")) {
-            s.act("open its preview", () -> {
-                var bar = (TabNavigationBar) MC.screen.children().stream().filter(c -> c instanceof TabNavigationBar).findFirst().orElseThrow();
-                bar.selectTab(bar.children().size() - 1, false);
-            });
+            s.act("open its preview", DoorPart::preview);
             s.until("the preview's own server", 180, () -> standIns > 0);
             s.ticks(100);
             s.act("a picture of it", () -> { Scene.shot("door-new-world"); castleHolds("new world: with its preview drawn"); });
@@ -248,6 +269,39 @@ final class DoorPart {
         s.until("the preview's server is gone", 60, () -> MC.screen == null && standInsGone == standIns);
         s.ticks(20);
         s.act("look", () -> castleHolds("new world: given up again"));
+    }
+
+    /** With no castle and no world: a drawn map is put away with Escape, twice, as the second map begins with what the first has left. */
+    void page(boolean mended) {
+        s.first();
+        s.until("the title", 60, () -> Scene.is("TitleScreen"));
+        for (int time = 1; time <= (mended ? 2 : 1); time++) {
+            final int n = time;
+            s.act("make a new world", () -> CreateWorldScreen.openFresh(MC, MC.screen));
+            s.until("the page to make one", 180, () -> MC.screen instanceof CreateWorldScreen);
+            s.act("open its preview", DoorPart::preview);
+            s.until("the preview's own server", 180, () -> standIns >= n);
+            s.ticks(100);
+            s.act("a picture of it", () -> Scene.shot("page-" + n));
+            if (!mended) {
+                // called, not pressed: by a key the error would end the game
+                s.act("think better of it", () -> {
+                    String said = "nothing";
+                    try { MC.screen.onClose(); } catch (RuntimeException x) { said = x.toString(); }
+                    Scene.fact("control: without the mend a drawn map can't be put away beside C2ME", said.contains("Async update chunks") && MC.screen instanceof CreateWorldScreen, said);
+                });
+                return;
+            }
+            s.act("Escape", () -> Scene.key(256));
+            s.until("the title again", 60, () -> Scene.is("TitleScreen") && standInsGone == n);
+            s.act("look", () -> Scene.fact("new world: Escape leaves the page after its map was drawn, time " + n, standIns == n, standIns + " stand-ins made, " + standInsGone + " gone"));
+            s.ticks(20);
+        }
+    }
+
+    private static void preview() {
+        var bar = (TabNavigationBar) MC.screen.children().stream().filter(c -> c instanceof TabNavigationBar).findFirst().orElseThrow();
+        bar.selectTab(bar.children().size() - 1, false);
     }
 
     private void castleHolds(String when) {
@@ -280,6 +334,50 @@ final class DoorPart {
         leave("again", true);
         s.in("after a second time");
         halves.castleStill("back from again");
+    }
+
+    /**
+     * Heddle's own list of the client's entities by their ID empties itself at a farewell and at a login, and at the door both are told
+     * after the world's entities have come. One the client alone knows is asked for on both sides of the door, and another that comes later.
+     */
+    private Sheep early, late;
+    private void known() {
+        tried("Heddle: one that is there before the crossing", () -> door.lookInto(() -> {
+            early = unseen(beyond, door.view().player().position());
+            Scene.fact("Heddle: before the crossing it finds an entity of the world in the door", heddles(early) == early, "");
+        }));
+    }
+    private void stillKnown() {
+        tried("Heddle: after the crossing", () -> {
+            late = unseen(MC.level, MC.player.position());
+            Scene.fact("control: Heddle finds an entity that comes after the crossing", heddles(late) == late, "");
+            Scene.fact("Heddle: it still finds the entity it knew before the crossing", heddles(early) == early, "in the world: " + (MC.level.getEntity(early.getId()) == early));
+        });
+        // the steps are kept to the end, and would keep the world with them
+        tried("Heddle: take both away", () -> { if (early != null) early.discard(); if (late != null) late.discard(); early = late = null; });
+    }
+    private static Sheep unseen(ClientLevel level, Vec3 at) {
+        Sheep it = EntityType.SHEEP.create(level);
+        it.setNoAi(true);
+        it.setNoGravity(true);
+        it.setSilent(true);
+        it.setInvisible(true);
+        it.moveTo(at.x, at.y + 6, at.z, 0, 0);
+        level.addEntity(it);
+        return it;
+    }
+    private static Object heddles(Sheep of) {
+        try {
+            Object parts = inside(Class.forName(HEDDLE), null, "sceneParts"), picker = inside(parts.getClass(), parts, "picker"), list = inside(picker.getClass(), picker, "entities");
+            var get = list.getClass().getDeclaredMethod("get", java.util.UUID.class);
+            get.setAccessible(true);
+            return get.invoke(list, of.getUUID());
+        } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
+    }
+    private static Object inside(Class<?> c, Object o, String name) throws ReflectiveOperationException {
+        Field f = c.getDeclaredField(name);
+        f.setAccessible(true);
+        return f.get(o);
     }
 
     /** Mods that leave out what the eye can't see ask from where the player stands, and that is the castle. The creature is the client's alone, so no save hears of it. */
@@ -400,14 +498,18 @@ final class DoorPart {
 
     // ---------------------------------------------------------------- steps of theirs
 
+    private static boolean onTheWheel(String save) { return save.equals("door") && WheelRow.there(); }
+
     private void choose(String save) {
+        if (onTheWheel(save)) wheel.choose(save);
         s.act("choose " + save, () -> {
             furthest = 0;
             wrong = "";
             s.clear();
             Scene.fact(save + ": there is a way", door.noWay() == null, door.noWay());
             Scene.line("chosen", "save", save);
-            door.choose(new Beyond.Save(save));
+            // a click on the wheel has done it already. If not, that is a failed fact of its own, and the trial goes on
+            if (door.state().stage() == Beyond.Stage.NOTHING || !onTheWheel(save)) door.choose(new Beyond.Save(save));
             Scene.fact(save + ": it answers at once", door.state().stage() == Beyond.Stage.LOADING, door.state());
         });
     }

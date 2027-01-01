@@ -73,7 +73,10 @@ public interface Beyond {
     /** Allowed at any time, and never waits. The state is {@link Stage#NOTHING} from now on, however long the closing takes. */
     void cancel();
 
-    /** Whether nothing is open beside the castle any more, and nothing still closes there. */
+    /**
+     * Whether nothing lies behind the doorway any more: no world is open or closing there, and none is being read. After {@link #cancel}
+     * that takes some ticks. Whoever has the game read a new world's data waits for it.
+     */
     boolean closed();
 
     /**
