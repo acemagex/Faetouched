@@ -167,7 +167,7 @@ final class Words {
         d.command("nock setup");
         d.client(() -> mc.player.getInventory().selected = 8);
         d.ticks(20);
-        // the limbs' box lies over their parts and is what the crosshair names; a part is in the middle of it, beside the grip
+        // the limbs' box lies over their parts and is what the crosshair names; a part lies a little under its upper edge, the string below
         final double[] span = {Double.NaN, Double.NaN};
         final int[] n = {0};
         d.until(() -> {
@@ -181,7 +181,8 @@ final class Words {
             return false;
         });
         d.client(() -> Driver.check("the bow's limbs are under the crosshair from " + span[0] + " down to " + span[1], !Double.isNaN(span[0])));
-        aim(() -> new Vec3(-9.15, (span[0] + span[1]) / 2, 0.5));
+        aim(() -> new Vec3(-9.15, span[0] - 0.2, 0.5));
+        shoot("w12-bow-stick-before");
         click(ATTACK);
         d.client(() -> {
             final Optional<Word> said = mc.level.getBlockEntity(new BlockPos(-10, FLOOR, 0)) instanceof final StickEntity s ? s.word() : Optional.empty();

@@ -17,7 +17,7 @@ Short words stand just right of the work a survival player has clicked, and are 
 **Who only looks past reads nothing** (`0.33.0`). The words show to a player
 
 - **who has clicked it,** with either button, or looks closer at a piece on a tracing table, until they have looked away for 3 seconds ([Heddle's rule](../../heddle/docs/station-words.md)). What was last said stands on beside the work for that long. One's own work is no exception: whoever comes back to it reads nothing before the next click;
-- **who holds the tool it asks for:** they read at a look that a right-click starts it or goes on, and nothing else. A piece that asks for no tool, or whose rule this client can't read, waits for the click.
+- **who holds the tool it asks for:** they read at a look that a right-click starts it or goes on, and nothing else. A piece that asks for no tool, or whose rule this client can't read, waits for the click. So does one that several target files would take with different tools, since none is told then: give each file its [`placed_from` or `pattern`](data-formats-crafts.md#which-workpieces-a-target-file-is-for).
 
 | The work | The words |
 |---|---|
