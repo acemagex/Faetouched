@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Blocks;
@@ -76,7 +77,7 @@ class LeafTest {
     @Test
     void whatWasOpenedCanBeToldShutAgain() {
         for (final int wide : new int[] {1, 2, 8, 9}) {
-            final Plan.Gate g = new Plan.Gate(-4, 101, 20, -5 + wide, 103, 22, Set.of("minecraft:dark_oak_fence", "minecraft:oak_stairs"));
+            final Plan.Gate g = new Plan.Gate(-4, 101, 20, -5 + wide, 103, 22, Set.of("minecraft:dark_oak_fence", "minecraft:oak_stairs"), Map.of());
             final List<Leaf> shut = Leaf.ofShut(shut(g), g);
             final Land open = new Land(new HashMap<>());
             for (final Leaf leaf : shut) {
@@ -94,9 +95,20 @@ class LeafTest {
         }
     }
 
+    /** What shines in the gate goes out while it stands open, and is there again in the one that is told shut. */
+    @Test
+    void theOpenGateRests() {
+        final BlockState lamp = Blocks.OCHRE_FROGLIGHT.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z), out = Blocks.YELLOW_STAINED_GLASS.defaultBlockState();
+        final Plan.Gate g = new Plan.Gate(0, 101, 20, 1, 101, 20, Set.of("minecraft:ochre_froglight"), Map.of("minecraft:ochre_froglight[axis=z]", "minecraft:yellow_stained_glass", "minecraft:no_such_thing", "minecraft:stone"));
+        final Land shut = new Land(new HashMap<>(Map.of(new BlockPos(0, 101, 20), lamp, new BlockPos(1, 101, 20), lamp))), open = new Land(new HashMap<>());
+        for (final Leaf leaf : Leaf.ofShut(shut, g)) leaf.blocks().forEach((p, b) -> open.blocks.put(leaf.opened(p), Leaf.turned(leaf.resting(b))));
+        assertEquals(List.of(out, out), List.copyOf(open.blocks.values()));
+        assertEquals(Leaf.ofShut(shut, g), Leaf.ofOpen(open, g));
+    }
+
     @Test
     void theLeavesLetGoOfEachOther() {
-        final Plan.Gate g = new Plan.Gate(-1, 101, 20, 1, 101, 20, Set.of("minecraft:dark_oak_fence"));
+        final Plan.Gate g = new Plan.Gate(-1, 101, 20, 1, 101, 20, Set.of("minecraft:dark_oak_fence"), Map.of());
         final Land l = new Land(new HashMap<>());
         for (int x = -1; x <= 1; x++) l.blocks.put(new BlockPos(x, 101, 20), Blocks.DARK_OAK_FENCE.defaultBlockState().setValue(BlockStateProperties.EAST, true).setValue(BlockStateProperties.WEST, true));
         final BlockPos middle = new BlockPos(0, 101, 20);

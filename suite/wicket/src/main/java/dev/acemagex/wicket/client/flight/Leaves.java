@@ -1,6 +1,7 @@
 package dev.acemagex.wicket.client.flight;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.acemagex.wicket.flight.Plan;
 import dev.acemagex.wicket.room.Leaf;
@@ -32,19 +33,24 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.RenderTypeHelper;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.pipeline.VertexConsumerWrapper;
 
 /**
  * The castle's gate while it opens. In the castle it always stands open ({@link Leaf}). For the flight its blocks are taken out of
  * the land as this game knows it, and drawn: shut at first, then turning, and at last just where they stood. Then they are put back.
+ * What shines in it while it is shut goes out as it comes to rest, or it would outshine everything in the hall.
  */
 public final class Leaves {
 
     /** Half a circle: from across the way to flat against the wall inside. */
     private static final double TURN = Math.PI;
+    /** So far it is open when its light begins to go, and so much of that is left at the end. */
+    private static final double GOES = 0.8, LEFT = 0.2;
 
     private final ClientLevel level;
     private final List<Half> halves;
     private double open;
+    private boolean back;
 
     /** Takes the gate out of the land. What is drawn at once is the same gate, shut. */
     public Leaves(final ClientLevel level, final Plan.Gate gate) {
@@ -61,7 +67,13 @@ public final class Leaves {
     /** The land has its gate again. Drawn in the same place for a moment longer, nobody sees when the land is built anew. */
     public void putBack() {
         open = 1;
+        back = true;
         halves.forEach(h -> h.leaf.stand(level));
+    }
+
+    /** How much of its light it still has. */
+    private float glow() {
+        return (float) (1 - (1 - LEFT) * Math.clamp((open - GOES) / (1 - GOES), 0, 1));
     }
 
     /** Once in a picture, among the game's own moving blocks. */
@@ -77,12 +89,31 @@ public final class Leaves {
         used.forEach(to::endBatch);
     }
 
+    /** The same with less light in its colours. */
+    private static final class Dimmed extends VertexConsumerWrapper {
+
+        private final float left;
+
+        Dimmed(final VertexConsumer to, final float left) {
+            super(to);
+            this.left = left;
+        }
+
+        @Override
+        public VertexConsumer setColor(final int r, final int g, final int b, final int a) {
+            super.setColor(Math.round(r * left), Math.round(g * left), Math.round(b * left), a);
+            return this;
+        }
+    }
+
     /** One leaf, as if it stood alone in the world and shut: every side that may come into view is drawn. */
     private final class Half implements BlockAndTintGetter {
 
         private final Leaf leaf;
         /** How bright it is about the leaf where it really stands, with its own lamps, told for the places of the shut one. */
         private final Map<LightLayer, Map<BlockPos, Integer>> lights = new EnumMap<>(LightLayer.class);
+        /** How bright its own lamps make it, which stand in it only while it is shut. */
+        private final Map<BlockPos, Integer> lamps = new HashMap<>();
         private final double wide, thick;
 
         Half(final Leaf leaf) {
@@ -95,6 +126,10 @@ public final class Leaves {
                 for (final BlockPos p : BlockPos.betweenClosed(g.x0() - 1, g.y0() - 1, g.z0() - 1, g.x1() + 1, g.y1() + 1, g.z1() + 1)) of.put(p.immutable(), level.getBrightness(l, leaf.opened(p)));
                 lights.put(l, of);
             }
+            leaf.blocks().forEach((lamp, b) -> {
+                final int light = leaf.resting(b) == b ? 0 : b.getLightEmission(level, lamp);
+                if (light > 0) lights.get(LightLayer.BLOCK).keySet().forEach(p -> lamps.merge(p, light - p.distManhattan(lamp), Math::max));
+            });
         }
 
         void draw(final PoseStack pose, final MultiBufferSource to, final Set<RenderType> used, final BlockRenderDispatcher models) {
@@ -106,7 +141,9 @@ public final class Leaves {
             pose.translate(leaf.isLeft() ? hinge - aside : hinge + aside, 0, g.z0());
             pose.mulPose(Axis.YP.rotation((float) (leaf.isLeft() ? turn : -turn)));
             pose.translate(-hinge, 0, -g.z0());
-            leaf.blocks().forEach((p, b) -> {
+            leaf.blocks().forEach((p, shut) -> {
+                final BlockState b = back ? leaf.resting(shut) : shut;
+                final boolean goesOut = !back && leaf.resting(shut) != shut;
                 pose.pushPose();
                 pose.translate(p.getX(), p.getY(), p.getZ());
                 if (g.isShared(p.getX()) && !Leaf.reaches(b)) {
@@ -120,7 +157,7 @@ public final class Leaves {
                 for (final RenderType t : m.getRenderTypes(b, RandomSource.create(seed), ModelData.EMPTY)) {
                     final RenderType moving = RenderTypeHelper.getMovingBlockRenderType(t);
                     used.add(moving);
-                    models.getModelRenderer().tesselateBlock(this, m, b, p, pose, to.getBuffer(moving), true, RandomSource.create(), seed, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, t);
+                    models.getModelRenderer().tesselateBlock(this, m, b, p, pose, goesOut ? new Dimmed(to.getBuffer(moving), glow()) : to.getBuffer(moving), true, RandomSource.create(), seed, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, t);
                 }
                 pose.popPose();
             });
@@ -129,7 +166,8 @@ public final class Leaves {
 
         @Override
         public BlockState getBlockState(final BlockPos p) {
-            return leaf.blocks().getOrDefault(p, Blocks.AIR.defaultBlockState());
+            final BlockState b = leaf.blocks().getOrDefault(p, Blocks.AIR.defaultBlockState());
+            return back ? leaf.resting(b) : b;
         }
 
         @Override
@@ -154,8 +192,9 @@ public final class Leaves {
 
         @Override
         public int getBrightness(final LightLayer l, final BlockPos p) {
-            final Integer was = lights.get(l).get(p);
-            return was != null ? was : level.getBrightness(l, p);
+            final Integer there = lights.get(l).get(p);
+            final int was = there != null ? there : level.getBrightness(l, p);
+            return back || l != LightLayer.BLOCK ? was : Math.max(was, Math.round(lamps.getOrDefault(p, 0) * glow()));
         }
 
         @Override

@@ -51,7 +51,9 @@ const PLAN = {
   roam: 90,
   moon: { at: [MOON.x + 0.5, MOON.y + 0.5, MOON.z + 0.5], radius: +MOON.radius.toFixed(1), shines: [shine(150, '93A2EC', 0.34), shine(52, '93A2EC', 0.5), shine(36, 'FFFFFF', 0.3)] },
   // the box the gate stands in, and which of the blocks in it belong to its leaves
-  gate: { from: [-4, 101, GATE - 4], to: [4, 113, GATE - 2], of: ['minecraft:dark_oak_fence', 'minecraft:ochre_froglight', 'minecraft:shroomlight'] },
+  gate: { from: [-4, 101, GATE - 4], to: [4, 113, GATE - 2], of: ['minecraft:dark_oak_fence', 'minecraft:ochre_froglight', 'minecraft:shroomlight'],
+    // open, its light is out: it would outshine the door, which the player is meant to see
+    rests: { 'minecraft:ochre_froglight[axis=z]': 'minecraft:yellow_stained_glass', 'minecraft:shroomlight': 'minecraft:orange_stained_glass' } },
   long: LONG,
   short: SHORT,
 };

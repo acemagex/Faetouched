@@ -5,8 +5,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -24,8 +26,12 @@ public record Plan(int reach, double roam, Moon moon, Gate gate, Way full, Way b
     /** Beyond this the game shows a player no chunk, whatever a server says. */
     private static final int FARTHEST = 23;
 
-    /** A box, both corners included, and the names of the blocks in it that move. It looks south, and its leaves open to the north. */
-    public record Gate(int x0, int y0, int z0, int x1, int y1, int z1, Set<String> of) {
+    /**
+     * A box, both corners included, and the names of the blocks in it that move. It looks south, and its leaves open to the north.
+     *
+     * @param rests what some of these blocks are for as long as the gate stands open, each written with its properties
+     */
+    public record Gate(int x0, int y0, int z0, int x1, int y1, int z1, Set<String> of, Map<String, String> rests) {
 
         /** The middle row of a gate with an odd width, of which each leaf has half. */
         public boolean isShared(final int x) {
@@ -50,7 +56,7 @@ public record Plan(int reach, double roam, Moon moon, Gate gate, Way full, Way b
             final double[] a = numbers(g.get("from")), b = numbers(g.get("to"));
             final Set<String> of = new LinkedHashSet<>();
             for (final JsonElement e : g.getAsJsonArray("of")) of.add(e.getAsString());
-            final Gate gate = new Gate((int) Math.min(a[0], b[0]), (int) Math.min(a[1], b[1]), (int) Math.min(a[2], b[2]), (int) Math.max(a[0], b[0]), (int) Math.max(a[1], b[1]), (int) Math.max(a[2], b[2]), of);
+            final Gate gate = new Gate((int) Math.min(a[0], b[0]), (int) Math.min(a[1], b[1]), (int) Math.min(a[2], b[2]), (int) Math.max(a[0], b[0]), (int) Math.max(a[1], b[1]), (int) Math.max(a[2], b[2]), of, rests(g, of));
             return new Plan(reach, o.has("roam") ? o.get("roam").getAsDouble() : 0, o.has("moon") ? moon(o.getAsJsonObject("moon")) : null, gate, way(o.getAsJsonObject("long"), reach), way(o.getAsJsonObject("short"), reach));
         } catch (final IllegalArgumentException e) {
             throw e;
@@ -58,6 +64,23 @@ public record Plan(int reach, double roam, Moon moon, Gate gate, Way full, Way b
             // the reader's own errors: a word where a number should be, or something that isn't there
             throw new IllegalArgumentException("castle.json can't be read: " + e.getMessage(), e);
         }
+    }
+
+    /** Each must be told back from what it has become: the game draws the gate shut again. */
+    private static Map<String, String> rests(final JsonObject gate, final Set<String> of) {
+        final Map<String, String> rests = new LinkedHashMap<>();
+        if (!gate.has("rests")) return rests;
+        for (final var e : gate.getAsJsonObject("rests").entrySet()) {
+            final String to = e.getValue().getAsString();
+            if (!of.contains(kind(e.getKey()))) throw new IllegalArgumentException(e.getKey() + " rests, but is no part of the gate");
+            if (of.contains(kind(to)) || rests.containsValue(to)) throw new IllegalArgumentException("something else in the gate is " + to + " already");
+            rests.put(e.getKey(), to);
+        }
+        return rests;
+    }
+
+    private static String kind(final String block) {
+        return block.replaceFirst("\\[.*", "");
     }
 
     /** How far from the place of arrival, in blocks. */

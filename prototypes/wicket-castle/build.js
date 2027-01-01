@@ -14,7 +14,7 @@ const ROOT = path.join(__dirname, '..', '..');
 /** Every name is looked up in the game's own list, as AGENTS.md asks. */
 function check(grid) {
   const known = new Set(fs.readFileSync(path.join(ROOT, 'reference/dumps/block.txt'), 'utf8').split(/\r?\n/));
-  const wrong = [...new Set(grid.names.map((n) => n.split('[')[0]))].filter((n) => !known.has(n));
+  const wrong = [...new Set([...grid.names, ...Object.entries(flight.PLAN.gate.rests).flat()].map((n) => n.split('[')[0]))].filter((n) => !known.has(n));
   if (wrong.length) throw new Error('no such block: ' + wrong.join(', '));
 }
 
@@ -63,12 +63,12 @@ function main() {
   // as it stands in the castle: each leaf turned by half a circle (`Leaf.java`). In the file it is shut
   if (args.includes('--open')) {
     if (args.includes('--zip')) throw new Error('the castle\'s file has the gate shut');
-    const { from, to, of } = flight.PLAN.gate, leaves = [];
+    const { from, to, of, rests } = flight.PLAN.gate, leaves = [];
     grid.fill(...from, ...to, (x, y, z) => {
       const b = grid.get(x, y, z);
       if (!of.includes(b.split('[')[0])) return undefined;
-      if (2 * x <= from[0] + to[0]) leaves.push([2 * from[0] - 1 - x, y, 2 * from[2] - 1 - z, b]);
-      if (2 * x >= from[0] + to[0]) leaves.push([2 * to[0] + 1 - x, y, 2 * from[2] - 1 - z, b]);
+      if (2 * x <= from[0] + to[0]) leaves.push([2 * from[0] - 1 - x, y, 2 * from[2] - 1 - z, rests[b] ?? b]);
+      if (2 * x >= from[0] + to[0]) leaves.push([2 * to[0] + 1 - x, y, 2 * from[2] - 1 - z, rests[b] ?? b]);
       return 'air';
     });
     for (const [x, y, z, b] of leaves) grid.set(x, y, z, b);

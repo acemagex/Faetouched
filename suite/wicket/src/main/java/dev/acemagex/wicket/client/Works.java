@@ -63,7 +63,8 @@ final class Works {
     private Works() {
     }
 
-    static void listen() {
+    /** @param anew ends the castle that rests meanwhile: it holds the land as it was */
+    static void listen(final Runnable anew) {
         NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, e -> {
             if (!WicketConfig.on()) return;
             e.getDispatcher().register(Commands.literal("wicket").then(Commands.literal("castle")
@@ -72,7 +73,7 @@ final class Works {
                         Minecraft.getInstance().tell(Works::edit);
                         return 1;
                     }))
-                    .then(Commands.literal("save").executes(c -> save()))));
+                    .then(Commands.literal("save").executes(c -> save(anew)))));
         });
         NeoForge.EVENT_BUS.addListener(LevelEvent.CreateSpawnPosition.class, e -> {
             final MinecraftServer s = e.getLevel().getServer();
@@ -129,7 +130,7 @@ final class Works {
         return WorldPresets.createNormalWorldDimensions(r).replaceOverworldGenerator(r, new FlatLevelSource(flat));
     }
 
-    private static int save() {
+    private static int save(final Runnable anew) {
         final Minecraft mc = Minecraft.getInstance();
         final IntegratedServer s = mc.getSingleplayerServer();
         if (s == null || !isOne(s) || mc.level == null || mc.level.dimension() != Level.OVERWORLD) {
@@ -139,12 +140,14 @@ final class Works {
         final Path file = mc.gameDirectory.toPath().resolve(Building.OWN);
         s.execute(() -> {
             Component answer;
+            boolean done = false;
             Path work = null;
             try {
                 s.saveEverything(true, true, true);
                 work = Files.createTempDirectory("wicket-castle");
                 final int chunks = Building.pack(s.getWorldPath(LevelResource.ROOT), file, work);
                 answer = Component.translatable("wicket.works.saved", chunks, Building.OWN);
+                done = true;
                 LOG.info("Wicket: the castle is saved, {} chunks, {} KB", chunks, Files.size(file) / 1024);
             } catch (final IOException | RuntimeException x) {
                 LOG.error("Wicket: the castle could not be saved, and the last one is as it was", x);
@@ -153,7 +156,11 @@ final class Works {
                 if (work != null) sweep(work);
             }
             final Component said = answer;
-            mc.execute(() -> say(said));
+            final boolean written = done;
+            mc.execute(() -> {
+                if (written) anew.run();
+                say(said);
+            });
         });
         return 1;
     }

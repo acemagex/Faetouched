@@ -78,6 +78,7 @@ And after each world that was closed the trial writes down how many worlds the g
 | For its pictures | Eight of the long way, two of the hall, three of the short way. Look at them |
 | A key in the middle | In the hall within a second |
 | The short way | All of it, and its longest picture |
+| Back from a world | A new world is opened beside the castle and gone into through the door. The castle rests, wakes, and is in view again within 5 seconds; the land that this way shows is there before the picture goes, and the rest follows. The report's lines `memory` say what the castle and the world took |
 
 In the plain start the castle is then built on: `/wicket castle edit`, said in the castle itself, a gold block, `/wicket castle save`, and a second castle out of the saved file, with that block in it.
 

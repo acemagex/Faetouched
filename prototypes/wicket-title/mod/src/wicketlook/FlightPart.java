@@ -1,6 +1,7 @@
 package wicketlook;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import dev.acemagex.wicket.client.door.Beyond;
 import dev.acemagex.wicket.client.flight.View;
 import dev.acemagex.wicket.flight.Plan;
 import dev.acemagex.wicket.flight.Way;
@@ -20,11 +21,17 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.bus.api.EventPriority;
@@ -63,6 +70,8 @@ final class FlightPart {
     private double furthest;
     private int missing, taken, after;
     private long last;
+    /** When the picture began to go, when it was gone, and when the player had control. */
+    private long melts, whole, theirs;
     private double[] sample, first;
     private double darkest;
     /** From each picture to the next: how far apart they are, and at what second. */
@@ -124,6 +133,9 @@ final class FlightPart {
         again("the short way", Watch.TIMES, "short", SHORT);
         s.act("look", () -> { Scene.fact("the short way: all of it", furthest > 2 && furthest < 2.8 && missing == 0, "up to second " + furthest); times("the short way"); });
         again("the short way, for its pictures", Watch.PICTURES, "short", SHORT);
+
+        s.section++;
+        world();
         if (builds) {
             s.section++;
             build();
@@ -140,7 +152,7 @@ final class FlightPart {
         s.act("look", () -> {
             Scene.fact("at its end: the player looks out of their own eyes, and no screen is open", isTheirs(), eyes());
             Scene.fact("at its end: they stand on the floor of the hall", MC.player.onGround() && MC.level.getBlockState(FEET).is(Blocks.PURPLE_WOOL), MC.player.position());
-            Scene.fact("at its end: the gate stands open, with its leaves against the wall", isOpen(), MC.level.getBlockState(GATE) + ", " + MC.level.getBlockState(LEAF));
+            Scene.fact("at its end: the gate stands open, with its leaves against the wall and their light out", isOpen(), MC.level.getBlockState(GATE) + ", " + MC.level.getBlockState(LEAF));
             Scene.fact("at its end: the mouse is the game's, as in any world", MC.mouseHandler.isMouseGrabbed() == MC.isWindowActive(), MC.isWindowActive() ? "the window is active" : "the window isn't active");
             Scene.fact("at its end: the words on Escape can be read", words().contains("Escape"), words());
             z[0] = MC.player.getZ();
@@ -212,6 +224,75 @@ final class FlightPart {
         s.act("look", () -> Scene.fact("the lake: whoever goes on stands in the hall again, and sees it", MC.player.onGround() && Plan.away(MC.player.getX(), MC.player.getZ()) < 1 && flat(grid()) > 6, "at " + MC.player.position() + ", spots differ by " + round(flat(grid()))));
     }
 
+    /** A new world beside the castle, through the door, and back again: what the castle costs meanwhile, and how soon it is in view. */
+    private void world() {
+        final long[] left = {0};
+        s.act("a new world, beside the castle", () -> {
+            Scene.keep("ALWAYS");
+            memory("the castle alone");
+            clear();
+            watch = Watch.NOTHING;
+            LevelSettings l = new LevelSettings("look", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
+            MC.createWorldOpenFlows().createFreshLevel("look", l, new WorldOptions(7, false, false), WorldPresets::createNormalWorldDimensions, null);
+        });
+        s.until("the door is open", 300, () -> { s.repairs(); return door().state().stage() == Beyond.Stage.READY; });
+        s.ticks(100);
+        s.act("look", () -> { memory("a world beside it"); Scene.shot("door"); MC.player.setYRot(180); hold(87, true); });
+        s.until("through the door", 30, () -> !door().inCastle());
+        s.act("stand", () -> hold(87, false));
+        s.inTheWorld();
+        // the castle falls asleep after two seconds
+        s.ticks(300);
+        s.act("look", () -> {
+            memory("in the world, the castle rests");
+            Scene.fact("in a world: the player's own distance holds, and nobody's eye is led", MC.options.getEffectiveRenderDistance() == MC.options.renderDistance().get() && isTheirs(), MC.options.getEffectiveRenderDistance() + " chunks, " + eyes());
+        });
+        s.act("leave it", () -> {
+            clear();
+            s.clear();
+            watch = Watch.TIMES;
+            kind = "short";
+            left[0] = System.nanoTime();
+            MC.level.disconnect();
+            MC.disconnect();
+            Scene.title();
+        });
+        s.until("the castle is in view", 420, () -> flies() && "FLIGHT".equals(stage()) && second() >= 0);
+        s.act("time", () -> {
+            double t = (System.nanoTime() - left[0]) / 1e9;
+            Scene.fact("back from a world: the castle that rested is in view within 5 s", t < 5 && !s.ended(), round(t) + " s");
+        });
+        ends("back from a world", 60);
+        s.act("look", () -> {
+            Scene.fact("back from a world: the short way, all of it, over land that was there", furthest > 2 && furthest < 2.8 && missing == 0 && isTheirs(), stages + ", up to second " + furthest + ", " + missing + " chunks are missing");
+            times("back from a world");
+        });
+        s.until("the rest of the land", 30, () -> missing(13) == 0);
+        s.act("look", () -> { Scene.fact("back from a world: the land beyond follows", true, ""); memory("in the castle again"); });
+        s.ticks(20);
+    }
+
+    private static Beyond door() {
+        try {
+            Field f = Class.forName(WICKET + "door.Choosing").getDeclaredField("IT");
+            f.setAccessible(true);
+            return (Beyond) f.get(null);
+        } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
+    }
+
+    /** What is in use after a cleaning, and what the land that is drawn takes on the graphics card, where Sodium says it. */
+    private static void memory(String when) {
+        System.gc();
+        Runtime r = Runtime.getRuntime();
+        String drawn = "";
+        try {
+            Class<?> c = Class.forName("net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer");
+            Object it = c.getMethod("instanceNullable").invoke(null);
+            if (it != null) drawn = String.valueOf(c.getMethod("getDebugStrings").invoke(it));
+        } catch (ReflectiveOperationException x) { drawn = "no Sodium"; }
+        Scene.line("memory", "when", when, "heapMb", (r.totalMemory() - r.freeMemory()) >> 20, "ofMb", r.totalMemory() >> 20, "chunks", MC.level.getChunkSource().getLoadedChunksCount(), "drawn", drawn);
+    }
+
     /** The last thing in a run: nothing can be played after it. */
     private void leave() {
         s.section++;
@@ -247,7 +328,7 @@ final class FlightPart {
 
     private static List<Boat> boats() { return MC.level.getEntitiesOfClass(Boat.class, new AABB(-12, 90, 30, 13, 100, 60)); }
 
-    private static boolean isOpen() { return MC.level.getBlockState(GATE).isAir() && MC.level.getBlockState(LEAF).is(Blocks.OCHRE_FROGLIGHT); }
+    private static boolean isOpen() { return MC.level.getBlockState(GATE).isAir() && MC.level.getBlockState(LEAF).is(Blocks.YELLOW_STAINED_GLASS); }
 
     private void again(String name, Watch how, String way, double[] at) {
         s.act("fly again, " + name, () -> { clear(); watch = how; kind = way; moments = at; begin(way.equals("short")); });
@@ -307,7 +388,7 @@ final class FlightPart {
         furthest = -99;
         missing = -1;
         taken = after = 0;
-        last = 0;
+        last = melts = whole = theirs = 0;
         sample = first = null;
         darkest = 255;
         steps.clear();
@@ -322,6 +403,8 @@ final class FlightPart {
         if (!stage.equals("FLIGHT")) return;
         if (missing < 0) missing = missing(kind.equals("long") ? 13 : 4);
         furthest = Math.max(furthest, second());
+        if (melts == 0) melts = System.nanoTime();
+        if (whole == 0 && second() >= 0) whole = System.nanoTime();
         if (watch == Watch.TIMES) {
             long now = System.nanoTime();
             if (last != 0) between.add((now - last) / 1e6);
@@ -330,6 +413,7 @@ final class FlightPart {
     }
 
     private void drawn() {
+        if (whole != 0 && theirs == 0 && isTheirs()) theirs = System.nanoTime();
         boolean on = flies() && "FLIGHT".equals(stage());
         if (watch == Watch.PICTURES && on && taken < moments.length && second() >= moments[taken]) {
             Scene.shot(kind + "-" + taken + "-at-" + moments[taken]);
@@ -395,6 +479,7 @@ final class FlightPart {
 
     private void times(String what) {
         List<Double> t = between.stream().sorted().toList();
+        Scene.line("control", "way", what, "fromTheMeltingMs", (theirs - melts) / 1_000_000, "fromThePicturesEndMs", (theirs - whole) / 1_000_000);
         if (t.isEmpty()) { Scene.fact(what + ": its times", false, "no picture was timed"); return; }
         Scene.fact(what + ": no picture takes over 100 ms", t.getLast() <= 100, t.size() + " pictures, half of them within " + round(t.get(t.size() / 2)) + " ms, 99 of 100 within " + round(t.get(t.size() * 99 / 100)) + ", the longest " + round(t.getLast()));
     }

@@ -52,7 +52,7 @@ if (ACCEPT) {
   for (; path.dirname(up) !== up; up = path.dirname(up)) if (['instance.cfg', 'mmc-pack.json'].some((f) => fs.existsSync(path.join(up, f)))) env.fail(`--press-accept is refused inside an instance: ${up}`);
 }
 const game = PACK ? path.join(work, 'pack/client') : path.join(work, 'game'), shared = path.join(work, 'shared');
-const HEAP_MB = PACK ? (DOOR ? 6000 : 5000) : DOOR || FLIGHT ? 3000 : 2000;
+const HEAP_MB = PACK ? (DOOR || FLIGHT ? 6000 : 5000) : DOOR || FLIGHT ? 3000 : 2000;
 const NEEDS_GB = PACK ? 13 : DOOR || FLIGHT ? 8 : 6; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
 const slash = (p) => p.split(path.sep).join('/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -444,6 +444,8 @@ function judge({ part, out }) {
     if (l.kind === 'first') console.log(`time: the first screen (${l.screen}) ${s(l.ms)} after the game was started`);
     if (l.kind === 'castle') console.log(`time: the castle's process was begun ${s(l.aheadMs)} before that`);
     if (l.kind === 'stands' && l.beganMs) console.log(`time: ${l.when}, the castle stood ${s(l.beganMs)} after its process was begun`);
+    if (l.kind === 'control') console.log(`time: ${l.way}, the player has control ${s(l.fromThePicturesEndMs)} after the picture was gone, ${s(l.fromTheMeltingMs)} after it began to melt`);
+    if (l.kind === 'memory') console.log(`memory, ${l.when}: the game's heap holds ${l.heapMb} MB of ${l.ofMb}, ${l.chunks} chunks are there; drawn: ${l.drawn}`);
     if (l.kind === 'in') console.log(`time: ${l.when}, the player was in the castle ${s(l.ms)} after the game was started`);
   }
   for (const l of lines) if (l.kind === 'kept') console.log(`kept in the game after ${l.save} was closed: ${l.what}`);
@@ -452,7 +454,7 @@ function judge({ part, out }) {
   if (fs.existsSync(memory)) {
     const m = fs.readFileSync(memory, 'utf8').split(/\r?\n/).filter(Boolean).map((l) => l.split(' ')), gb = (b) => (b / 2 ** 30).toFixed(2);
     const near = (who, at) => { const x = m.filter((l) => l[1] === who).sort((p, q) => Math.abs(p[0] - at) - Math.abs(q[0] - at))[0]; return x && Math.abs(x[0] - at) < 3000 ? x : null; };
-    for (const l of lines.filter((x) => x.kind === 'stands' || x.kind === 'inside')) for (const who of ['castle', 'game']) {
+    for (const l of lines.filter((x) => x.kind === 'stands' || x.kind === 'inside' || x.kind === 'memory')) for (const who of ['castle', 'game']) {
       const x = near(who, l.at);
       if (x) console.log(`memory, ${l.kind}${l.when ? ', ' + l.when : ''}, ${who}: ${gb(x[2])} GB in use, ${gb(x[3])} GB its own`);
     }

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.server.level.ChunkTrackingView;
 import org.junit.jupiter.api.Test;
@@ -21,7 +22,7 @@ class PlanTest {
     @Test
     void readsWhatPeopleWrite() {
         final Plan p = Plan.read(plan(13, WAY.replace("\"melts\": 1", "\"melts\": 1, \"needs\": 5")));
-        assertEquals(new Plan.Gate(-4, 101, 20, 4, 113, 22, Set.of("minecraft:dark_oak_fence")), p.gate(), "whichever corner comes first");
+        assertEquals(new Plan.Gate(-4, 101, 20, 4, 113, 22, Set.of("minecraft:dark_oak_fence"), Map.of()), p.gate(), "whichever corner comes first");
         assertEquals(4, p.full().seconds());
         assertEquals(13, p.full().needs(), "all of the land where nothing is said");
         assertEquals(5, p.brief().needs());
@@ -35,6 +36,16 @@ class PlanTest {
         final Plan p = Plan.read(plan(13, WAY).replace("\"reach\"", "\"roam\": 100, \"moon\": {\"at\": [1, 2, 3], \"radius\": 4, \"shines\": [[5, \"93A2EC\", 0.5]]}, \"reach\""));
         assertEquals(100, p.roam());
         assertEquals(new Plan.Moon(1, 2, 3, 4, List.of(new Plan.Shine(5, 0x93A2EC, 0.5))), p.moon());
+    }
+
+    @Test
+    void readsWhatTheGateBecomes() {
+        final String s = plan(13, WAY).replace("\"of\"", "\"rests\": {\"a:lamp[lit=true]\": \"a:lamp_out\"}, \"of\"");
+        assertEquals(Map.of("a:lamp[lit=true]", "a:lamp_out"), Plan.read(s.replace("minecraft:dark_oak_fence", "a:lamp")).gate().rests());
+        assertThrows(IllegalArgumentException.class, () -> Plan.read(s), "no part of the gate");
+        // or nobody could tell the gate shut again
+        assertThrows(IllegalArgumentException.class, () -> Plan.read(s.replace("minecraft:dark_oak_fence\"", "a:lamp\", \"a:lamp_out\"")));
+        assertThrows(IllegalArgumentException.class, () -> Plan.read(s.replace("minecraft:dark_oak_fence\"", "a:lamp\", \"a:light\"").replace("lamp_out\"}", "lamp_out\", \"a:light\": \"a:lamp_out\"}")));
     }
 
     /** Whatever is wrong with it, the caller can say so and take Wicket's own castle. */
