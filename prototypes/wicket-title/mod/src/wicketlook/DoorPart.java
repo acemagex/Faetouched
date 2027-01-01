@@ -22,6 +22,7 @@ import java.util.function.LongSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.gui.components.tabs.TabNavigationBar;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.server.IntegratedServer;
@@ -63,7 +64,7 @@ final class DoorPart {
     private static final Minecraft MC = Minecraft.getInstance();
     private static final String DOOR = "dev.acemagex.wicket.client.door.";
     private static final String EMI = "dev.emi.emi.runtime.EmiReloadManager";
-    private static final List<String> COPIES = List.of("normal1", "normal2", "normal3", "door", "givenup", "switched", "again", "short", "late", "own");
+    List<String> copies = List.of("normal1", "normal2", "normal3", "door", "givenup", "switched", "again", "short", "late", "own");
     /** So long is every world played, in ticks. */
     private static final int PLAYED = 100;
     /** So long the land in the door has to be built anew, in ticks. */
@@ -73,9 +74,12 @@ final class DoorPart {
     private final Scene s;
     private final boolean own;
     private final Halves halves;
+    private final WaitPart wayOut;
+    /** Whether the next way out is looked at picture by picture. */
+    private boolean watched;
     /** The world "door" is chosen on the wheel beside it, the others by a call. */
     private final WheelRow wheel;
-    private final Beyond door = (Beyond) field("Choosing", null, "IT");
+    final Beyond door = (Beyond) field("Choosing", null, "IT");
     /** The other half stands in the room: the player can walk through. */
     private static final String HEDDLE = "dev.acemagex.heddle.client.HeddleClient";
     private final boolean doorway = there("dev.acemagex.wicket.client.doorway.Doorstep");
@@ -98,6 +102,7 @@ final class DoorPart {
         this.s = s;
         this.own = own;
         halves = new Halves(s, this);
+        wayOut = new WaitPart(s, this);
         wheel = new WheelRow(s, this, door);
         if (!doorway) set("Beside", "open", true);
         // every picture that kept the player waiting, for run.js to lay beside the crossings
@@ -236,6 +241,7 @@ final class DoorPart {
         s.ticks(5);
         s.act("look", () -> { Scene.fact(save + ": Escape opens the world's own menu", MC.level != null && MC.screen != null && !Scene.onMenu(), MC.screen); MC.setScreen(null); });
         s.ticks(5);
+        s.act("look at the way out", () -> { wayOut.watch(); watched = true; });
         s.act("time", () -> { thereAt = walksAt = 0; leftAt = System.nanoTime(); });
         goOut(save, false);
         s.standsIn("after " + save);
@@ -249,6 +255,7 @@ final class DoorPart {
             Scene.line("back", "save", save, "ms", (walksAt - leftAt) / 1_000_000, "castleMs", (thereAt - leftAt) / 1_000_000);
             leftAt = 0;
         });
+        wayOut.seen(save, true);
         // not on the way: it takes a second or two, and would be counted among it
         written(save);
         halves.castleStill("back from " + save);
@@ -276,14 +283,14 @@ final class DoorPart {
             Scene.fact("waiting: nothing from the castle tried to speak to the world", caught().isEmpty(), caught());
         });
         s.ticks(5);
-        // behind the player's back it stands still, and it goes on when they look again
+        // it goes on behind the player's back too, and only a page that stops the game stops it (WaitPart)
         s.act("turn the back to it", () -> MC.player.setYRot(0));
         s.ticks(130);
         s.act("count", () -> tick[0] = ((IntegratedServer) field("Session", back(), "server")).getTickCount());
         s.ticks(40);
         s.act("turn round again", () -> {
             int n = ((IntegratedServer) field("Session", back(), "server")).getTickCount() - tick[0];
-            Scene.fact("waiting: unseen, the world stands still", n == 0, n + " ticks of 40");
+            Scene.fact("waiting: unseen, the world goes on", n > 30 && n < 50, n + " ticks of 40");
             MC.player.setYRot(180);
         });
         s.ticks(20);
@@ -745,11 +752,22 @@ final class DoorPart {
             // or the trial itself would keep the world in memory
             beyond = null;
             if (castleAgain && !Scene.ACCEPT) s.castle.begin(s.lent = new Lent(s.castleDir));
-            MC.level.disconnect();
-            MC.disconnect();
-            Scene.title();
+            if (watched) wayOut.begin(save);
+            watched = false;
+            byTheMenu();
         });
         s.until("left", 120, () -> MC.level == null || door.inCastle());
+    }
+
+    /** What the button of the game's menu does: the way back through the door begins with it, and with nothing else. */
+    static void byTheMenu() {
+        try {
+            PauseScreen p = new PauseScreen(true);
+            MC.setScreen(p);
+            var leaves = PauseScreen.class.getDeclaredMethod("onDisconnect");
+            leaves.setAccessible(true);
+            leaves.invoke(p);
+        } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
 
     private static boolean emiReady() {
@@ -758,11 +776,12 @@ final class DoorPart {
     }
 
     void written(String save) {
+        s.until("no land is left behind the door", 30, () -> !"LEAVING".equals(String.valueOf(field("Beside", null, "stage"))));
         s.act("write down the save", () -> { Digest.saved(save); Digest.kept(save); });
     }
 
     /** One world somebody has lived in a little, and its copies. */
-    private void source() {
+    void source() {
         s.act("leave the page", () -> { if (Scene.onTerms()) Scene.key(256); });
         s.until("the title", 30, () -> Scene.is("TitleScreen"));
         // run.js puts one there in the whole pack: a copy of the world that was played last
@@ -810,7 +829,7 @@ final class DoorPart {
         s.ticks(60);
         s.act("remember", () -> level = MC.player.experienceLevel);
         leave("source", false);
-        s.act("copies", () -> { for (String n : COPIES) copy(Path.of("saves/source"), Path.of("saves", n)); });
+        s.act("copies", () -> { for (String n : copies) copy(Path.of("saves/source"), Path.of("saves", n)); });
     }
 
     private void command(String c) {
@@ -839,7 +858,7 @@ final class DoorPart {
     static Object field(String c, Object o, String name) {
         try { return open(c, name).get(o); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
-    private static void set(String c, String name, Object value) {
+    static void set(String c, String name, Object value) {
         try { open(c, name).set(null, value); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
     private static Field open(String c, String name) throws ReflectiveOperationException {

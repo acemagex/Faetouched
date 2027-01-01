@@ -1,6 +1,7 @@
 package dev.acemagex.wicket.client.door.mixin;
 
 import dev.acemagex.wicket.client.door.Beside;
+import dev.acemagex.wicket.client.door.Leaving;
 import dev.acemagex.wicket.client.door.Sessions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
@@ -29,6 +30,12 @@ public abstract class MinecraftMixin {
     @Inject(method = "disconnect(Lnet/minecraft/client/gui/screens/Screen;Z)V", at = @At("HEAD"), cancellable = true)
     private void wicket$ends(final Screen s, final boolean transfer, final CallbackInfo ci) {
         if (Sessions.ends()) ci.cancel();
+        else Leaving.begins(s);
+    }
+
+    @Inject(method = "disconnect(Lnet/minecraft/client/gui/screens/Screen;Z)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;updateLevelInEngines(Lnet/minecraft/client/multiplayer/ClientLevel;)V"))
+    private void wicket$letsGo(final Screen s, final boolean transfer, final CallbackInfo ci) {
+        Leaving.letsGo();
     }
 
     @Inject(method = "disconnect(Lnet/minecraft/client/gui/screens/Screen;Z)V", at = @At("RETURN"))

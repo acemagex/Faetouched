@@ -19,6 +19,10 @@ public final class Waiting<T> {
         return true;
     }
 
+    public synchronized int size() {
+        return things.size();
+    }
+
     /**
      * For a thread that reads ahead of the game: what it read before may still lie on the game's list of tasks and be about to
      * queue here. So this one goes through the same list, and gets its place behind it. Nothing waits any more by then: it is done.

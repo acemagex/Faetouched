@@ -38,6 +38,7 @@ In the whole pack it also leaves AStages' stopwatch running before the last two 
 |---|---|
 | A recipe whose sum differs among the ordinary openings too | Its text isn't steady. That it is there, and its kind |
 | How far the loot dice are (`random_sequences.dat`) | They go on with every fruit that falls. Only those of blocks, creatures and trees. That none is lost, and the rest of the file |
+| The next run of a function that sets itself anew every second (`ScheduledEvents`) | It goes with the world's own clock, and who waits lives on. That it stands within a second ahead of that clock. One set for later must stand where it stood |
 | The half tick of the day (`neoDayTimeFraction`) | The pack's day goes at half speed, so every odd tick leaves one over. That the day went on as long as the world did, or not at all where the trial has stopped it |
 | The warden's clock | It goes with the time played, and is compared less that time |
 | "Games Quit" of the world that ran short of memory | It may have been left once more, and the one that was chosen, given up and chosen again twice more. No other world, and not another player's |
@@ -58,6 +59,8 @@ In the whole pack it also leaves AStages' stopwatch running before the last two 
 **The chat's commands** are asked for in every world, after its door or an ordinary opening: the world's `gamemode` and a command of the game's own must be known, all names must be those of the first ordinary opening, `/me` must count as one that is signed, and `/gamemode` must change the mode and change it back. In "door" the list is once taken away as NeoForge does at a login, and the question must notice.
 
 **A new world's preview** (World Preview, in the small client too): with a world waiting in the door, the page to make a new one is opened and its preview drawn. The waiting world must be closed and saved before the page is there, the castle must stay, and its server's settings must still be there once the preview has ended.
+
+**Who waits behind the door:** `run.js door wait` plays the blows against a player whose world stands beside the castle, in copies of one world: too early, while nobody looks, with a page open, a killing one in a hardcore world, a fall, and two in the very moment in which the player chooses another world or gives it up. Nobody may die, and the first blow that counts must bring them into the world. Then it leaves a world through its door, takes a picture every fifth of a second and measures how long it takes.
 
 **The same page beside C2ME:** `run.js door page --fixes <jar>` plays it alone, with no castle and in a few minutes, and leaves the page with Escape once its map is drawn, twice. First it starts the game with the Fixes' [`world_preview_put_away`](../../fixes/docs/worldgen-and-c2me.md) off, and then World Preview's error must come. In the whole pack a run without that fix stays on this page, and everything behind it fails. Once a map was drawn, Load My F***ing Tags says in every later world, ordinary ones too, that "some tags are a bit cooked": the small server behind the map knows no commands, so functions fail there, and that mod remembers it until the game ends.
 
@@ -80,9 +83,15 @@ The doorway's picture must be at least a third as bright as the world is after t
 
 **The way back is timed until the player can walk,** and until the castle is there, which is earlier: the unseen look and the flight come between. The trial looks at the save only after that.
 
+**What the player sees on the way back** is looked at picture by picture (`WaitPart.seen`, in `run.js door wait` too): the last picture of the world stands still until the hall is there, its land lies behind the door, stands there, fades after 3 s and is gone after 4. `wait-3` to `wait-7` in `shots/` show it.
+
 And after each world that was closed the trial writes down how many worlds the game still holds (`kept-*.txt`).
 
 ## The way in
+
+`run.js passage` tries [the two ways at the door](../../suite/wicket/docs/castle.md#the-two-ways-at-the-door) with a real world behind it: drawn back out from three places, and pulled in from the gate, from the side with the menu open, and out of the boat. Each leaves a strip of pictures in `shots/`, and one pull and one way back are measured picture by picture (`PassagePart`). The way back must begin with the world as a flying player saw it last. **Control:** with the hall's field of view it doesn't. And the eye stands still just before and just behind the place where the doorway begins to cut the land: nothing may change there. In the small client with a shader pack something does, since only Immersive Portals lets the doorway cut without moving the near plane, so there it is noted and not judged. `run.js passage plain` leaves the shaders out. `run.js pack passage` does the same in the whole pack (`--minutes 35`). There two facts fail that belong to the step into a world and not to the pull: the half second, and the world's second picture, most likely because a flying player's wider view comes all at once after the halt.
+
+**The world's first picture must be like its second.** Comparing it with the largest step on the way let a broken one pass, since the pull itself makes larger ones. **Control:** with the doorway of Wicket 0.7.1, which left the game drawing into the window, the two are 12.7 of 255 apart without shaders, else 1.4.
 
 `run.js flight` tries [the flight from the waking picture into the hall](../../suite/wicket/docs/castle.md#the-way-in) with few mods, once plain and once with Sodium, Iris and the pack's shader pack; `run.js pack flight` in the whole pack (`--minutes 25`). The castle's server is a lent one. `run.js` gives it Wicket's own Java settings and switches (`CASTLE_JAVA`, `SWITCHED_OFF`), or its times say nothing about Wicket's: with less memory, or with the pack's own land made round it, the castle's land comes late. `FlightPart` flies the way several times, since a picture that is saved halts the game:
 

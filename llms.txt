@@ -53,6 +53,8 @@
 
 - [The Lobby World: the Castle and the Way In](knowledge/gameplay/lobby-castle.md): The author's words on the castle that the loading picture turns into, and what the first draft makes of them: lake, island, hall, gate and flight.
 
+- [The Lobby's Door: Out, Waiting, and Back](knowledge/gameplay/lobby-door.md): How the author's three wishes for the castle's door are met: the way out of a world through it, the player who waits behind it, and the door in the...
+
 - [The Lobby World: Making a World by the Door](knowledge/gameplay/lobby-new-world.md): Plus beside the wheel of worlds opens a menu in the wheel's place: name, kind of game, difficulty, commands and seed about a map of the land, all in...
 
 - [The Lobby World: What the Trials Showed](knowledge/gameplay/lobby-trials.md): Three trials for the lobby: a save seen through a door, a save open beside a lobby, and the door between both alive.
@@ -231,6 +233,8 @@
 
 - [Lessons: Meshes & Shapes](knowledge/lessons/meshes.md): Path-scoped traps in working out and drawing shapes of our own: pictures on faces, the way a face points, and the world a block to be drawn lies in.
 
+- [Lessons: Mixins](knowledge/lessons/mixins.md): Path-scoped traps in hooks into the game's own code: what a hook at a call can still change, and when MixinExtras puts its hooks in.
+
 - [Lessons: Mod Jars & Sources](knowledge/lessons/mod-jars.md): Path-scoped traps when reading mod jars, class files and source clones: nested jars, false empties, commented JSON, hanging clones.
 
 - [Lessons: Node Tools & Scripts](knowledge/lessons/node-tools.md): Path-scoped Node.js vm context, manifest locking, process guards, TZ env, and schema/typings script traps.
@@ -357,9 +361,9 @@
 
 - [Trellis Documentation](suite/trellis/docs/index.md): Canonical standalone technical documentation for Trellis (0.7.0), the Stint-based live-session gardening mod.
 
-- [Wicket Documentation](suite/wicket/docs/index.md): How Wicket (0.7.1) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is...
+- [Wicket Documentation](suite/wicket/docs/index.md): How Wicket (0.8.0) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is...
 
-- [Faetouched Fixes](fixes/docs/index.md): Router for Faetouched Fixes (1.41.0): 55 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.
+- [Faetouched Fixes](fixes/docs/index.md): Router for Faetouched Fixes (1.41.1): 56 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.
 
 ## Contributor & Workflow Guides (v2)
 

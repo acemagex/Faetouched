@@ -1,10 +1,13 @@
 package dev.acemagex.wicket.client.door;
 
 import dev.acemagex.wicket.door.Slots;
+import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.neoforged.bus.api.Event;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.NeoForge;
 
 /** Two mods that keep something of "the" session for themselves. Asked by name, since Wicket needs neither. */
 final class OtherMods {
@@ -30,9 +33,27 @@ final class OtherMods {
         for (final String n : List.of("CLIENT_WORLD_MAP", "WORLD_RENDERER_MAP", "RENDER_HELPER_MAP")) s.map(worlds(), n);
     }
 
+    /** What Immersive Portals tells its own parts when a world is over. It found nothing to end as the player left, since the land was put aside. */
+    static void farewell() throws ReflectiveOperationException {
+        if (!portals() || !(Boolean) worlds().getMethod("getIsInitialized").invoke(null)) return;
+        for (final String n : List.of("ClientCleanupEvent", "ClientExitEvent")) NeoForge.EVENT_BUS.post((Event) Class.forName("de.nick1st.imm_ptl.events." + n).getConstructor().newInstance());
+    }
+
     /** Immersive Portals' worlds of the session whose values lie in the fields, with the renderers it made for them. */
     static void forgetWorlds() throws ReflectiveOperationException {
         if (portals() && (Boolean) worlds().getMethod("getIsInitialized").invoke(null)) worlds().getMethod("cleanUp").invoke(null);
+    }
+
+    /** Where the eye was in the castle says nothing about a step through one of Immersive Portals' portals in the world. */
+    static void forgetTheStep() {
+        if (!portals()) return;
+        try {
+            final Field f = Class.forName("qouteall.imm_ptl.core.teleportation.ClientTeleportationManager").getDeclaredField("lastPlayerEyePos");
+            f.setAccessible(true);
+            f.set(null, null);
+        } catch (final ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /**

@@ -94,7 +94,11 @@ public final class Doorstep {
         // another mod may say that World Preview's map is right: without that word there is none in the castle
         modBus.addListener(InterModProcessEvent.class, e -> e.getIMCStream("true_map"::equals).forEach(m -> Land.vouch(m.senderModId(), m.messageSupplier().get())));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> d.tick());
-        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RenderFrameEvent.Pre.class, e -> d.beforeThePicture(e.getPartialTick()));
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RenderFrameEvent.Pre.class, e -> {
+            d.beforeThePicture(e.getPartialTick());
+            // whatever makes or drops a target in there leaves the game drawing into the window, and this picture's land would go nowhere
+            Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+        });
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, d::draw);
         NeoForge.EVENT_BUS.addListener(InputEvent.InteractionKeyMappingTriggered.class, d.orbs::click);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ScreenEvent.Opening.class, d.orbs::opening);

@@ -1,6 +1,6 @@
 ---
 title: "Wicket Documentation"
-summary: "How Wicket (0.7.1) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is not tried."
+summary: "How Wicket (0.8.0) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is not tried."
 kind: router
 status: active
 updated: 2026-12-31
@@ -10,7 +10,7 @@ covers:
   - suite/wicket/src/**
 ---
 
-# Wicket (`0.7.1`)
+# Wicket (`0.8.0`)
 
 The game starts in a castle instead of the title menu: a small server in a process of its own, which the game starts, joins and ends. **It is off as shipped.** The castle stands on an island in a lake, [a file that is changed in the game](castle.md).
 
@@ -27,6 +27,7 @@ The game starts in a castle instead of the title menu: a small server in a proce
 | A world is chosen | It opens [beside the castle](door.md) and shows in [the door](doorway.md). As the player steps through, the castle [goes to sleep](#while-the-player-is-away) |
 | A server is joined, or there is no door in this run | The castle goes to sleep, and the game's own way in follows |
 | It is left | The castle wakes and the player goes in. If it had ended meanwhile, the waking screen, and it starts again |
+| The castle puts the player out while it stands | They knock once more by themselves. Put out again, the ordinary title, with a line that says why |
 | The game ends or crashes | The castle's process ends by itself: it watches the game's (`boot.Watch`) |
 
 **Without a castle there is the ordinary title,** with a line that says why and a button that tries again: too little memory, no answer to the terms, a castle that couldn't start, took too long, or died. The button takes the first free place beside the title's rows, so it covers no other mod's.
