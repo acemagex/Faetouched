@@ -102,8 +102,11 @@ final class Cover {
     void free() {
         kept = false;
         if (room == null) return;
+        // the game lets go of what it draws into along with it, and the flights end when a picture has just begun: its walls would go nowhere
+        final int into = GlStateManager.getBoundFramebuffer();
         room.destroyBuffers();
         room = null;
+        GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, into);
     }
 
     private static void copy(final RenderTarget from, final RenderTarget to) {

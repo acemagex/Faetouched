@@ -19,7 +19,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.InteractionHand;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -317,14 +316,11 @@ final class Arrival extends Screen {
     /** Also when another screen takes this one's place, or the line to the castle breaks. */
     @Override
     public void removed() {
-        final boolean seen = View.eye() != null;
         View.free();
         settle();
         real.free();
         last.free();
         cursor(InputConstants.CURSOR_NORMAL);
-        // the hand comes up from below instead of being there at once
-        if (seen) minecraft.gameRenderer.itemInHandRenderer.itemUsed(InteractionHand.MAIN_HAND);
     }
 
     @Override

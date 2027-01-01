@@ -10,7 +10,7 @@
 //
 //   node run.js [pack] door   the door: copies of one world opened as always and beside the castle, and what each left behind (saves.js)
 //
-//   node run.js [pack] flight the way from the waking picture into the hall (FlightPart): with few mods once plain and once with the
+//   node run.js [pack] flight the way from the waking picture into the hall (FlightPart): with few mods once plain ("flight plain": that alone) and once with the
 //                        pack's shaders, or in the whole pack
 //
 //   node run.js door page   without a castle: the page for a new world is left after World Preview has drawn its map, beside C2ME;
@@ -520,7 +520,7 @@ function judge({ part, out }) {
   const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : FLIGHT ? '-flight' : '')), played = [];
   fs.rmSync(all, { recursive: true, force: true });
   // the first start finds nothing in the computer's memory yet, so the two whose times are compared come after it
-  const parts = START ? ['start-own', 'asleep-own'] : PAGE ? ['page-unmended', 'page'] : FLIGHT ? (PACK ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? (PACK && ACCEPT ? ['door', 'door-own'] : ['door']) : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
+  const parts = START ? ['start-own', 'asleep-own'] : PAGE ? ['page-unmended', 'page'] : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? (PACK && ACCEPT ? ['door', 'door-own'] : ['door']) : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
   for (const part of parts) {
     played.push(await play(test, part, all));
     if (played.at(-1).why) break; // stopped from outside: the next would fare no better
