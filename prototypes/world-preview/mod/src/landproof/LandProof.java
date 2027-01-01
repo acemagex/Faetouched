@@ -109,6 +109,8 @@ public final class LandProof {
     /** Readings of recipes, commands and the like. */
     private final AtomicInteger readings = new AtomicInteger();
     private MinecraftServer world;
+    /** From the command to its last word. */
+    private volatile boolean underWay;
 
     public LandProof(final IEventBus mods) {
         mods.addListener(FMLLoadCompleteEvent.class, e -> e.enqueueWork(this::beforeAnyWorld));
@@ -117,22 +119,29 @@ public final class LandProof {
         NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, e -> told("stop", e.getServer()));
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> e.getDispatcher().register(Commands.literal("landproof").requires(s -> s.hasPermission(2)).executes(c -> {
             final MinecraftServer server = c.getSource().getServer();
-            new Thread(() -> {
+            underWay = true;
+            final Thread work = new Thread(() -> {
                 try {
                     beside(server);
                     LOG.info("[landproof] done");
                 } catch (final Throwable t) {
                     LOG.error("[landproof] FAILED", t);
                 } finally {
+                    underWay = false;
                     // or its threads keep a stopped server alive
                     WorldPreview.get().workManager().cancel();
                 }
-            }, "landproof").start();
+            }, "landproof");
+            // it waits for answers of a server that may have died
+            work.setDaemon(true);
+            work.start();
             return 1;
         })));
     }
 
     private void told(final String what, final MinecraftServer server) {
+        // whoever waits for the last word would else wait out its whole time
+        if (what.equals("stop") && server.isDedicatedServer() && underWay) LOG.error("[landproof] FAILED, the server ended before the proof");
         if (server.isDedicatedServer()) world = server;
         else {
             foreign.incrementAndGet();
@@ -273,8 +282,8 @@ public final class LandProof {
     }
 
     private void beside(final MinecraftServer server) throws Exception {
-        // a mixin that finds nothing shows with the first map already, and the rest of the run would tell no more
-        for (final var map : maps) if (map.getAsJsonObject().has("error")) throw new IllegalStateException("no map before any world: " + map.getAsJsonObject().get("error").getAsString().lines().findFirst().orElse(""));
+        // a mixin that finds nothing shows with the first map already, and the rest of the run would tell no more. Later ones may fail by a planted fault: an announced end takes other mods' data away
+        if (!maps.isEmpty() && maps.get(0) instanceof JsonObject map && map.has("error")) throw new IllegalStateException("no map before any world: " + map.get("error").getAsString().lines().findFirst().orElse(""));
         final ServerLevel level = server.overworld();
         final JsonObject out = new JsonObject();
         final int ticks = server.getTickCount();
@@ -284,11 +293,17 @@ public final class LandProof {
 
         final Map<String, Object> before = keepers(server);
         final List<Long> seeds = order().reversed();
+        boolean drawn = !seeds.isEmpty();
         for (final long seed : seeds) {
-            maps.add(draw("beside", seed, LevelStem.OVERWORLD));
+            final JsonObject map = draw("beside", seed, LevelStem.OVERWORLD);
+            maps.add(map);
             for (final String what : differ(before, keepers(server))) changed.add(what + " after the map of " + seed);
+            if (map.has("error")) {
+                drawn = false;
+                break;
+            }
         }
-        if (seeds.isEmpty()) land(server, level, BEFORE, DURING, made);
+        if (!drawn) land(server, level, BEFORE, DURING, made);
         else {
             // the map is drawn on and on while the world makes land
             final SampleUtils map = WorldPreview.get().workManager().sampleUtils();
