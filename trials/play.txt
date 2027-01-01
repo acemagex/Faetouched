@@ -1,2 +1,2 @@
 # The scene that tools/play-scene.js plays for this commit: one name from tools/play-scenes.json.
-small-trellis
+small-photon
