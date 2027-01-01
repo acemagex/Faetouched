@@ -1853,6 +1853,13 @@ function splitNamedMissing(missing, gateOpen, gatedFiles) {
   return { missing: missing.filter((m) => !closed(m)), gated: missing.filter(closed).map((m) => ({ ...m, gate: closed(m) })) };
 }
 
+// The pack's recipes that the game's export has and this server hasn't, split the same way: the author's game may have run
+// with a gate open when it wrote the export (the factories', 2027-01-01: every plain run failed on their three recipes).
+function splitExportMissing(baseline, named, gateOpen) {
+  const pack = baseline ? baseline.missing.filter((id) => id.startsWith('faetouched:')) : [];
+  return splitNamedMissing(pack.map((id) => ({ id, file: named.get(id) })), gateOpen, named.gatedFiles);
+}
+
 // The game's own export of recipes (zz_dump_visualizer.js), as a baseline.
 function findBaseline(opts) {
   const candidates = opts.baseline ? [path.resolve(opts.baseline)] : [path.join(opts.pack, 'minecraft', 'local', 'visualizer'), path.resolve(opts.mods, '..', 'local', 'visualizer')];
@@ -1957,12 +1964,15 @@ function analyse(opts, selection, run) {
   a.recipes.pack = recipes.ids.filter((id) => id.startsWith('faetouched:')).length;
   a.recipes.kubejs = recipes.ids.filter((id) => id.startsWith('kubejs:')).length;
   a.recipes.named = scriptRecipeIds(view);
-  const named = splitNamedMissing([...a.recipes.named].filter(([id]) => !recipeIds.has(id)).map(([id, file]) => ({ id, file })), (gate) => fs.existsSync(path.join(serverDir(opts), ...gate.split('/'))), a.recipes.named.gatedFiles);
+  const gateOpen = (gate) => fs.existsSync(path.join(serverDir(opts), ...gate.split('/')));
+  const named = splitNamedMissing([...a.recipes.named].filter(([id]) => !recipeIds.has(id)).map(([id, file]) => ({ id, file })), gateOpen, a.recipes.named.gatedFiles);
   a.recipes.namedMissing = named.missing;
   a.recipes.namedGated = named.gated;
   a.recipes.baseline = compareBaseline(findBaseline(opts), recipeIds);
   const base = a.recipes.baseline;
-  const baseMissingPack = base ? base.missing.filter((id) => id.startsWith('faetouched:')) : [];
+  a.recipes.exportMissing = splitExportMissing(base, a.recipes.named, gateOpen);
+  const baseMissingPack = a.recipes.exportMissing.missing;
+  const baseGated = a.recipes.exportMissing.gated.length;
   a.recipes.problems = recipes.problems || [];
   a.recipes.packProblems = a.recipes.problems.filter((p) => /^(faetouched|kubejs):/.test(p.id));
   a.recipes.logErrors = a.log.recipeErrors;
@@ -1971,7 +1981,7 @@ function analyse(opts, selection, run) {
   check(
     'Every pack recipe resolves',
     packRecipeFails ? 'fail' : 'pass',
-    `${a.recipes.pack} faetouched: recipes loaded; ${base ? `of the ${base.pack} in the game's last export, ${baseMissingPack.length} are missing` : 'no export of the game to compare with'}; of the ${a.recipes.named.size} IDs the scripts write out in full, ${a.recipes.namedMissing.length} are missing${a.recipes.namedGated.length ? ` and ${a.recipes.namedGated.length} are behind a gate closed in this run (${[...new Set(a.recipes.namedGated.map((m) => m.gate))].join(', ')})` : ''}; ${a.recipes.packProblems.length} have an ingredient that matches nothing; ${a.recipes.packLogErrors.length} failed to parse`
+    `${a.recipes.pack} faetouched: recipes loaded; ${base ? `of the ${base.pack} in the game's last export, ${baseMissingPack.length} are missing${baseGated ? ` and ${baseGated} are behind a closed gate` : ''}` : 'no export of the game to compare with'}; of the ${a.recipes.named.size} IDs the scripts write out in full, ${a.recipes.namedMissing.length} are missing${a.recipes.namedGated.length ? ` and ${a.recipes.namedGated.length} are behind a gate closed in this run (${[...new Set(a.recipes.namedGated.map((m) => m.gate))].join(', ')})` : ''}; ${a.recipes.packProblems.length} have an ingredient that matches nothing; ${a.recipes.packLogErrors.length} failed to parse`
   );
   const modRecipeIssues = a.recipes.logErrors.length - a.recipes.packLogErrors.length;
   check(
@@ -2128,8 +2138,9 @@ function buildReport(opts, ctx) {
       const b = r.baseline;
       const ns = (list) => countBy(list, namespaceOf).slice(0, 25).map(([k, n]) => `${k} ${n}`).join(', ') || 'none';
       L.push(`Against the game's export in \`${b.dir}\`${b.exportedAt ? ` (written ${b.exportedAt})` : ''}, ${b.total} recipes, ${b.pack} of them the pack's: ${b.missing.length} are not on the server (${ns(b.missing)}); ${b.extra.length} are on the server only (${ns(b.extra)}). The export came from the full pack in the game, so mods left out of this run, and mods changed since, show up here.`, '');
-      const packMissing = b.missing.filter((id) => id.startsWith('faetouched:'));
-      if (packMissing.length) L.push("The pack's recipes missing on the server:", '', listOf(packMissing, 60, (id) => `- \`${id}\``), '');
+      const { missing: packMissing, gated } = r.exportMissing;
+      if (packMissing.length) L.push("The pack's recipes missing on the server:", '', listOf(packMissing, 60, (m) => `- \`${m.id}\``), '');
+      if (gated.length) L.push(`Of the pack's recipes in the export, ${gated.length} are behind a closed gate and not counted as missing.`, '');
     } else L.push("No export of the game's recipes was found to compare with (`--baseline <dir>`).", '');
     L.push(`Recipes with an ingredient that matches no item (an empty tag or a missing item): ${r.problems.length}, of which the pack's: ${r.packProblems.length}.`, '');
     if (r.packProblems.length) L.push(listOf(r.packProblems, 40, (p) => `- \`${p.id}\`: ${p.problem}`), '');
@@ -3351,7 +3362,7 @@ if (require.main === module) {
   );
 }
 
-module.exports = { readOverrides, FRESH, commandsStopLine, withDropMods, namedRecipeLines, runPort, splitNamedMissing, serverJavaArgs, serverDir, describeRun, addTestWorld, testWorldCommands, parseArgs, parseModList, syncMods, isInside, parseModsToml, readDropLists, selectMods, scanLog, scanKubeLog, resolveIds, compareData, PROBE, serverProperties, editTomlLine, readConfigEdits, applyOverlay, parseCommands, createCommandRunner, snapshotLocal, collectLocal, findClientProcesses, listJavaProcesses, normalisePackPath, parseNameStatus, choosePins, findPins, packView, collectPackIds, scriptRecipeIds, poolLocations, collectTemplateRefs, templateIdOf, packTemplates, resolveTemplates, findVanillaDataJar, prepare, holdProperties, holdLine, isLocalAddress, makeRedactor, lostName, varInt, readVarInt, statusRequest, parseStatusResponse, statusPing, portState, findServerProcesses, makeLogTail, checkNoHold, readHoldLock, holdAlive };
+module.exports = { readOverrides, FRESH, commandsStopLine, withDropMods, namedRecipeLines, runPort, splitNamedMissing, splitExportMissing, serverJavaArgs, serverDir, describeRun, addTestWorld, testWorldCommands, parseArgs, parseModList, syncMods, isInside, parseModsToml, readDropLists, selectMods, scanLog, scanKubeLog, resolveIds, compareData, PROBE, serverProperties, editTomlLine, readConfigEdits, applyOverlay, parseCommands, createCommandRunner, snapshotLocal, collectLocal, findClientProcesses, listJavaProcesses, normalisePackPath, parseNameStatus, choosePins, findPins, packView, collectPackIds, scriptRecipeIds, poolLocations, collectTemplateRefs, templateIdOf, packTemplates, resolveTemplates, findVanillaDataJar, prepare, holdProperties, holdLine, isLocalAddress, makeRedactor, lostName, varInt, readVarInt, statusRequest, parseStatusResponse, statusPing, portState, findServerProcesses, makeLogTail, checkNoHold, readHoldLock, holdAlive };
 // Apart from the list above: that is one long line, and two branches adding to it always conflict.
 Object.assign(module.exports, { checkNoClient, takeSlotNoClient, inSlotAgain, runServer });
 Object.assign(module.exports, { nestedModIds });

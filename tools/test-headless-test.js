@@ -132,6 +132,14 @@ test('gated recipes are not missing on a run with their gate closed (B-144), and
   const closedText = reportOf(named, closed);
   assert.match(closedText, /Behind a closed gate \(not counted\):\n\n- `faetouched:h12_block` \(test_world\/h12_recipes\.js, gate local\/suite-test\.json\)/);
   assert.match(reportOf(new Map(), { missing: [], gated: [] }), /none could be read from the script text/);
+  // the game's export, written with a gate open: its recipes are gated here too, a recipe that is really gone still fails,
+  // and another mod's is none of the pack's
+  const exported = { missing: ['faetouched:bone', 'faetouched:real', 'faetouched:built_from_parts', 'create:milling/bone'] };
+  const fromExport = h.splitExportMissing(exported, named, () => false);
+  assert.deepStrictEqual(fromExport.gated.map((m) => [m.id, m.gate]), [['faetouched:bone', 'local/first-factory.json']]);
+  assert.deepStrictEqual(fromExport.missing.map((m) => m.id), ['faetouched:real', 'faetouched:built_from_parts']);
+  assert.deepStrictEqual(h.splitExportMissing(exported, named, () => true).missing.map((m) => m.id), ['faetouched:bone', 'faetouched:real', 'faetouched:built_from_parts']);
+  assert.deepStrictEqual(h.splitExportMissing(null, named, () => false), { missing: [], gated: [] });
 });
 
 // runPort is async: its cases run at the end, beside the hold's async tests.
