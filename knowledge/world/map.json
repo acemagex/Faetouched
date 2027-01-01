@@ -2395,6 +2395,7 @@
       "covers": [
         "tools/hidden-desktop.js",
         "tools/hidden-desktop.cs",
+        "tools/castle-switch.js",
         "tools/test-hidden-desktop.js"
       ],
       "depends_on": [],
