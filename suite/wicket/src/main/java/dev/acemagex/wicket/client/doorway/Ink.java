@@ -39,7 +39,7 @@ final class Ink {
     /** The game's shaders throw away whatever is less than a tenth there. */
     private static final double LEAST = 0.1;
     /** What lies about a light letter. A dark one, on a light plate, has nothing about it. */
-    private static final int EDGE = 0x101018, LIGHT = 0x60;
+    private static final int EDGE = 0x101018, EDGED_FROM = 0x60;
     /**
      * What plain colours are drawn with. The game has a kind of its own for them, but with a shader pack nothing of that kind is
      * seen once the pack's picture is done, while pictures and words are.
@@ -211,7 +211,7 @@ final class Ink {
     void words(final List<FormattedCharSequence> lines, final double x, final double y, final double near, final double size, final int colour, final int side) {
         if (FastColor.ARGB32.alpha(colour) < LEAST * 255) return;
         if (now != null) dry();
-        final boolean light = FastColor.ARGB32.green(colour) >= LIGHT;
+        final boolean light = FastColor.ARGB32.green(colour) >= EDGED_FROM;
         pose.pushPose();
         pose.translate(x, y, near);
         pose.scale((float) size, (float) size, (float) size);

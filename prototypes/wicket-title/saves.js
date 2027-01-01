@@ -77,6 +77,9 @@ function differences(a, b, ignore = () => false) {
 const SMALL_HEAP = 'chat [Immersive Portals] Memory seems not enough.';
 // Said by Immersive Portals each time the shaders go on: at the first world of a start, and in "again", where the trial switches them off and on. Once there, and nowhere else.
 const SHADERS_ON = 'chat [Immersive Portals] The current shaderpack is incompatible';
+// Load My F***ing Tags says it in every world from World Preview's first map on: the server that draws it knows no commands, so functions fail
+// there, and the mod remembers that until the game ends. Let through only if the ordinary opening at the end was told so too.
+const COOKED = 'chat [Load My F***ing Tags]: It seems that some tags are a bit cooked.';
 const withoutOne = (lines, start) => { const i = lines.findIndex((l) => l.startsWith(start)); return lines.filter((_, k) => k !== i); };
 
 /** texts: { name: [line] }. pack: mods have clocks of their own, and what normal openings differ in is not held against the door. */
@@ -84,7 +87,9 @@ function judge(texts, pack) {
   const out = [], say = (ok, name, more) => out.push({ ok: !!ok, name, more: typeof more === 'string' ? more : JSON.stringify(more) });
   const even = steady(NORMAL.map((n) => texts['tables-' + n] || [])), T = (n) => even(texts['tables-' + n] || []), C = (n) => {
     const l = texts['chat-' + n] && texts['chat-' + n].filter((x) => !x.startsWith(SMALL_HEAP));
-    return l && n === 'again' ? withoutOne(l, SHADERS_ON) : l;
+    const told = (texts['chat-normal3'] || []).some((x) => x.startsWith(COOKED)) && ['again', 'short', 'late'].includes(n);
+    const m = l && told ? withoutOne(l, COOKED) : l;
+    return m && n === 'again' ? withoutOne(m, SHADERS_ON) : m;
   };
   const raw = (n) => texts['saved-' + n] || [], S = (n) => {
     const l = dayGoesOn(dice(byName(asLong(raw(n), raw('normal1'), raw('source'))), raw('source')), raw('source'));
@@ -119,7 +124,8 @@ const COMPLAINT = /moved wrongly|moved too quickly|\/FATAL\]|Wicket: .*(could no
 // the trial makes the player swing in the castle, to see that it is stopped
 const PLANTED = /Wicket: something in the castle spoke to the world beside it and was stopped: ServerboundSwingPacket/;
 // Copycats+ puts its 45 blocks into EMI's list whenever its settings arrive or are read, and fails while EMI holds the list closed. In ordinary openings too, by chance: FATAL is that same failure in a task of the game's.
-const KNOWN = /UnsupportedOperationException[\s\S]*CopycatsEMI\.refreshItemList/;
+// AStages asks EMI for its list while EMI still fills it on a thread of its own. EMI makes that list anew once it is done.
+const KNOWN = /UnsupportedOperationException[\s\S]*CopycatsEMI\.refreshItemList|ConcurrentModificationException[\s\S]*EmiStackList\.bakeFiltered[\s\S]*astages\.AInternalPlugin/;
 
 // AStages' one stopwatch, left running by an error: from then on nobody gets into a world. The trial leaves it so on purpose, and Faetouched Fixes 1.38.0 makes it harmless.
 const STOPWATCH = /This stopwatch is already running/;
@@ -131,6 +137,8 @@ const ONLY_HERE = [
   /\[FTB Teams\/[^\]]*\]: Local player id .* was not found in the known players list/, // the castle knows its player by another ID, and has no teams
   /\[iPortal\/[^\]]*\]: Reset the client stable timer/, // the world's clock isn't the castle's
   /Called in a non-server-main[\s\S]*world_preview/, // World Preview closes the stand-in it draws with on a thread of its own; Immersive Portals says so without Wicket too
+  /^\[[^\]]*\] \[pool-\d+-thread-\d+\/ERROR\] \[net\.minecraft\.server\.ServerFunctionLibrary/, // World Preview's stand-in knows no commands. A world reads its functions on other threads
+  /\[EMI\/\]: (Comparison threw an exception[\s\S]*JemiPlugin\.runtime|Critical error occured during reload[\s\S]*client\.level)" is null|\[EMI\/\]: \[EMI\] World is null/, // the world was left while EMI still filled its list, and JEI had stopped already. Any world left within its first seconds can show it
   /(Exception caught in connection|for debugging only)[\s\S]*(ClosedChannelException|ClientboundLoginDisconnectPacket)/, // the world was given up while its player was still on the way in
 ];
 const HEAD = /^\[[^\]]*\] \[[^\]]*\/(\w+)\] \[([^\]]*)\]: ?(.*)$/;
@@ -181,10 +189,14 @@ function goodLog() {
   const l = (s) => `[31Dec2026 04:00:00.000] [Render thread/INFO] [x/]: ${s}`, emi = (n) => [l(`[EMI] Baked 100 recipes in 5ms`), l(`Baked 0 groups with 0 selectors, ${n} total stacks`)];
   const copycats = (head) => [head, 'java.lang.UnsupportedOperationException: null', '\tat com.copycatsplus.copycats.compat.recipe_viewers.CopycatsEMI.refreshItemList(CopycatsEMI.java:40)'];
   const said = (who, text) => `[31Dec2026 04:00:00.000] [Render thread/ERROR] [${who}/]: ${text}`;
+  const astages = ['java.util.ConcurrentModificationException: null', '\tat dev.emi.emi.registry.EmiStackList.bakeFiltered(Mixins:272)', '\tat com.alessandro.astages.AInternalPlugin.onClientReload(AInternalPlugin.java:72)'];
+  const leftEarly = [said('EMI', 'Comparison threw an exception, disabling'), 'java.lang.NullPointerException: Cannot invoke "x.getIngredientManager()" because "dev.emi.emi.jemi.JemiPlugin.runtime" is null',
+    said('EMI', 'Critical error occured during reload:'), 'java.lang.NullPointerException: Cannot invoke "ClientLevel.registryAccess()" because "client.level" is null', said('EMI', '[EMI] World is null')];
+  const preview = ['[31Dec2026 04:00:00.000] [pool-7-thread-1/ERROR] [net.minecraft.server.ServerFunctionLibrary/]: Failed to load function a:b', 'java.lang.IllegalArgumentException: Unknown or incomplete command'];
   // one that ordinary openings show too, with another number, and those that belong to the door
   const door = [said('a.loot', 'no table 77'), said('FTB Teams', 'Local player id 1 was not found in the known players list [2]!'), said('net.minecraft.network.Connection', 'Exception caught in connection'), 'java.nio.channels.ClosedChannelException: null', '\tat io.netty.channel.local.LocalChannel.doWrite(LocalChannel.java:1)'];
   return [l('STEP 1 open normal1 as always'), said('a.loot', 'no table 5'), ...emi(45), l('STEP 2 leave normal1'), l('STEP 3 open normal2 as always'), ...copycats('[31Dec2026 04:00:00.000] [Render thread/ERROR] [x/FATAL]: Error executing task on Client'), ...emi(90), l('STEP 4 leave normal2'),
-    l('STEP 5 until in the room, before the door'), ...door, l('Wicket: something in the castle spoke to the world beside it and was stopped: ServerboundSwingPacket'), ...emi(7), l('STEP 5 go through'), ...copycats(l('Wicket: a mod failed on what had waited for the player')), ...emi(90), l('STEP 6 leave door')];
+    l('STEP 5 until in the room, before the door'), ...door, ...preview, ...leftEarly, l('Wicket: something in the castle spoke to the world beside it and was stopped: ServerboundSwingPacket'), ...emi(7), l('STEP 5 go through'), l('Wicket: a mod failed on what had waited for the player'), ...astages, ...copycats(l('Wicket: a mod failed on what had waited for the player')), ...emi(90), l('STEP 6 leave door')];
 }
 
 function read(dir) {
@@ -206,7 +218,7 @@ function good(pack) {
       'stats/v.json/stats/minecraft:custom/minecraft:leave_game = 3', 'stats/v.json/stats/minecraft:custom/minecraft:play_time = 9000', `stats/u.json/stats/minecraft:custom/minecraft:play_time = ${500 + (n === 'late' ? 174 : i)}`,
       'player/warden_spawn_tracker/ticks_since_last_warning = 4346', `player/warden_spawn_tracker/ticks_since_last_warning = ${463 + (n === 'late' ? 174 : i)}`, `player/attributes/${a}/base = 3.0d`, `player/attributes/${a}/id = a:near`, `player/attributes/${b}/base = 4.5d`, `player/attributes/${b}/id = a:far`,
       `stats/u.json/stats/minecraft:custom/minecraft:leave_game = ${n === 'late' || n === 'givenup' ? 4 : 3}`, `DIM1/data/raids_end.dat/data/Tick = ${700 + i}`);
-    t['chat-' + n] = ['chat Welcome', ...(n === 'late' ? [SMALL_HEAP + ' If you experience GC lag'] : n === 'again' ? [SHADERS_ON + ' with it'] : [])];
+    t['chat-' + n] = ['chat Welcome', ...(['again', 'late', 'normal3'].includes(n) ? [COOKED + ' Look at the Logs'] : []), ...(n === 'late' ? [SMALL_HEAP + ' If you experience GC lag'] : n === 'again' ? [SHADERS_ON + ' with it'] : [])];
     t['saved-' + n].push(...(pack ? [`level/Data/DayTime = ${Math.floor(i / 2)}L`, `level/Data/neoDayTimeFraction = ${i % 2 / 2}f`, 'level/Data/neoDayTimePerTick = 0.5f'] : [`level/Data/DayTime = ${i}L`, 'level/Data/neoDayTimeFraction = 0.0f', 'level/Data/neoDayTimePerTick = -1.0f']));
     if (n === 'door') t['saved-' + n].push('stats/u.json/stats/minecraft:custom/minecraft:fly_one_cm = 27');
     if (pack) t['saved-' + n].push('player/somemod/clock = ' + i);
@@ -239,6 +251,8 @@ function selfTest() {
     'a line of chat from the castle': (t) => { t['chat-door'].push('chat hello'); },
     'another word of Immersive Portals': (t) => { t['chat-door'].push('chat [Immersive Portals] Something else'); },
     'the shaders went on in another opening': (t) => { t['chat-door'].push(SHADERS_ON + ' with it'); },
+    'cooked tags that an ordinary opening is not told of': (t) => { t['chat-short'].push(COOKED + ' Look'); t['chat-normal3'] = t['chat-normal3'].filter((l) => !l.startsWith(COOKED)); t['chat-again'] = t['chat-again'].filter((l) => !l.startsWith(COOKED)); t['chat-late'] = t['chat-late'].filter((l) => !l.startsWith(COOKED)); },
+    'cooked tags before any map was drawn': (t) => { t['chat-door'].push(COOKED + ' Look'); },
     'the shaders went on twice': (t) => { t['chat-again'].push(SHADERS_ON + ' with it'); },
     'a welcome that never came': (t) => { t['chat-late'] = []; },
     'a file more': (t) => { t['saved-short'].push('file data/castle.dat'); },
@@ -263,7 +277,11 @@ function selfTest() {
   }
   const inTheLog = {
     'another mod that failed': (l) => { l.splice(-3, 0, '[31Dec2026 04:00:00.000] [Render thread/ERROR] [x/]: Wicket: a mod failed on what had waited for the player', 'java.lang.UnsupportedOperationException: null', '\tat a.quest.Book.open(Book.java:1)'); },
-    'the known one at another place': (l) => { l[l.findIndex((x) => x.includes('a mod failed')) + 2] = '\tat com.copycatsplus.copycats.Blocks.place(Blocks.java:4)'; },
+    'EMI compares wrongly for another reason': (l) => { l.splice(-1, 0, '[31Dec2026 04:00:00.000] [Thread-9/ERROR] [EMI/]: Comparison threw an exception, disabling', 'java.lang.IllegalStateException: no data'); },
+    'EMI breaks off for another reason': (l) => { l.splice(-1, 0, '[31Dec2026 04:00:00.000] [Thread-9/ERROR] [EMI/]: Critical error occured during reload:', 'java.lang.IllegalStateException: no data'); },
+    'AStages fails elsewhere': (l) => { l[l.findIndex((x) => x.includes('bakeFiltered'))] = '\tat a.quest.Book.open(Book.java:1)'; },
+    'a function that failed in the world itself': (l) => { l.splice(-1, 0, '[31Dec2026 04:00:00.000] [Worker-ResourceReload-3/ERROR] [net.minecraft.server.ServerFunctionLibrary/]: Failed to load function a:b', 'java.lang.IllegalArgumentException: Unknown or incomplete command'); },
+    'the known one at another place': (l) => { l[l.findIndex((x) => x.includes('CopycatsEMI')) + (l.slice(l.findIndex((x) => x.includes('CopycatsEMI')) + 1).findIndex((x) => x.includes('CopycatsEMI')) + 1)] = '\tat com.copycatsplus.copycats.Blocks.place(Blocks.java:4)'; },
     'a stopwatch that still counts': (l) => { l.push('[31Dec2026 04:00:00.000] [Thread-1/ERROR] [EMI/]: Exception loading plugin provided by astages', 'java.lang.IllegalStateException: This stopwatch is already running.'); },
     'a world that was lost': (l) => { l.push('[31Dec2026 04:00:00.000] [Render thread/ERROR] [x/]: Wicket: the world beside the castle is lost: no'); },
     'things missing in EMI': (l) => { l[l.length - 2] = l[l.length - 2].replace('90 total', '88 total'); },
