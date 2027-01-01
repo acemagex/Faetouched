@@ -3,6 +3,7 @@ package dev.acemagex.wicket.client.doorway;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.GlConst;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.acemagex.wicket.client.door.Beyond;
 import dev.acemagex.wicket.doorway.Doorway;
@@ -15,6 +16,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -38,7 +40,6 @@ public final class Sight {
     /** The last one that began to build all of its land anew. */
     private static LevelRenderer anew;
 
-    private final Doorway door;
     private final Portals portals;
     private final ShaderPacks packs;
     private final Cut cut = Cut.find();
@@ -55,8 +56,7 @@ public final class Sight {
     private boolean cutting;
     private boolean askingForWater;
 
-    Sight(final Doorway door, final Portals portals, final ShaderPacks packs) throws ReflectiveOperationException {
-        this.door = door;
+    Sight(final Portals portals, final ShaderPacks packs) throws ReflectiveOperationException {
         this.portals = portals;
         this.packs = packs;
         final Field f = Minecraft.class.getDeclaredField("mainRenderTarget");
@@ -77,8 +77,18 @@ public final class Sight {
         return picture;
     }
 
+    /**
+     * The game binds the window itself whenever a target is let go, also in the middle of a frame, and the rest of that frame would
+     * be lost. So whatever was drawn into before is bound again.
+     */
+    public static void free(final RenderTarget t) {
+        final int into = GlStateManager.getBoundFramebuffer(), gone = t.frameBufferId;
+        t.destroyBuffers();
+        if (into != gone) GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, into);
+    }
+
     void forget() {
-        if (picture != null) picture.destroyBuffers();
+        if (picture != null) free(picture);
         picture = null;
         anew = null;
     }
@@ -94,8 +104,32 @@ public final class Sight {
         beyond.lookInto(() -> mc.levelRenderer.allChanged());
     }
 
-    /** {@code c} is the castle's camera as it will stand in this frame. The window's own picture is empty and bound again afterwards. */
-    void draw(final Beyond beyond, final Doorway.Arrival arrival, final DeltaTracker t, final float part, final Camera c) {
+    /** The game's camera as it will stand in this picture. */
+    static Camera camera(final float part) {
+        final Minecraft mc = Minecraft.getInstance();
+        final Camera c = mc.gameRenderer.getMainCamera();
+        c.setup(mc.level, mc.getCameraEntity() == null ? mc.player : mc.getCameraEntity(), !mc.options.getCameraType().isFirstPerson(), mc.options.getCameraType().isMirrored(), part);
+        return c;
+    }
+
+    /** Whether anything of what lies beyond the door may be seen through it. */
+    static boolean inView(final Doorway door, final Camera c) {
+        final Vec3 at = c.getPosition();
+        if (door.place(at).ahead() > door.deep()) return false;
+        final Minecraft mc = Minecraft.getInstance();
+        final Frustum f = new Frustum(new Matrix4f().rotation(c.rotation().conjugate(new Quaternionf())), mc.gameRenderer.getProjectionMatrix(Math.max(mc.options.fov().get(), 90)));
+        f.prepare(at.x, at.y, at.z);
+        return f.isVisible(door.box());
+    }
+
+    /**
+     * The window's own picture is empty and bound again afterwards.
+     *
+     * @param door    the one that is looked through, in the world the player is in
+     * @param arrival where it leads
+     * @param c       the camera as it will stand in this picture
+     */
+    void draw(final Beyond beyond, final Doorway door, final Doorway.Arrival arrival, final DeltaTracker t, final float part, final Camera c) {
         final Minecraft mc = Minecraft.getInstance();
         final Vec3 at = c.getPosition();
         to = arrival;

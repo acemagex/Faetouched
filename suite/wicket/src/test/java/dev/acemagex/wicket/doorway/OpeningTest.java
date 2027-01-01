@@ -34,6 +34,18 @@ class OpeningTest {
     }
 
     @Test
+    void behindOneWhoComesBackItStaysOpen() {
+        final Opening back = Opening.open("a");
+        for (int i = 0; i < 300; i++) {
+            assertEquals(0, back.veil(), "no light rises and nothing covers the land");
+            assertTrue(back.passable());
+            back.step(Way.THERE, "a", 1, FRAME);
+        }
+        for (int i = 0; i < 60; i++) back.step(Way.COMING, "b", 0, FRAME);
+        assertFalse(back.passable(), "another world has to come first");
+    }
+
+    @Test
     void aWorldOnItsWayNeverOpensTheDoor() {
         // not even one that says that it has come all the way
         assertEquals(-1, wait(Way.COMING, "a", 60));

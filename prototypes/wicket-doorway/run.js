@@ -3,7 +3,7 @@
 //   node run.js build    compile the test mod only (in a build slot)
 //   node run.js          compile, start the client and the castle's server, play the scene, judge it
 //
-//   --part <door|new|land|left|menus|shaders|step|gold>  only one of the six, or of the door only the ways through it, or of the shaders only the gold
+//   --part <door|new|land|left|free|free-shaded|menus|shaders|step|gold>  only one of the eight, or of the door only the ways through it, or of the shaders only the gold
 //   --wicket <jar> another Wicket than the one that was built here, to see what it did before. The scene is compiled against the built one
 //   --fixes <jar>  another Faetouched Fixes than the pack's: the land needs one that mends World Preview
 //   --work <folder>      results and the small game folder (default ~/faetouched-wicket-doorway)
@@ -38,7 +38,7 @@ const OTHER = argv.includes('--wicket') && path.resolve(argv[argv.indexOf('--wic
 const FIXES = argv.includes('--fixes') && path.resolve(argv[argv.indexOf('--fixes') + 1]);
 const game = path.join(work, 'game'), shared = path.join(work, 'shared');
 /** Played with the pack's shaders, as the pack is. And what the land needs: World Preview, and the mods that its mending names. */
-const SHADED = ['shaders', 'gold', 'land'], MAP = ['world_preview-', 'TerraBlender-neoforge-', 'structurify-neoforge-', 'lithostitched-', 'yet_another_config_lib_v3-'];
+const SHADED = ['shaders', 'gold', 'land', 'free-shaded'], MAP = ['world_preview-', 'TerraBlender-neoforge-', 'structurify-neoforge-', 'lithostitched-', 'yet_another_config_lib_v3-'];
 const HEAP_GB = 3, NEEDS_GB = 8, MINUTES = 16; // the client's heap and about 1.5 beside it, 2 for the castle, the rest to spare
 const slash = (p) => p.split(path.sep).join('/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -205,7 +205,7 @@ function judge(out) {
   fs.mkdirSync(work, { recursive: true });
   const test = withBuildSlot('javac of prototypes/wicket-doorway', build);
   if (argv[0] === 'build') return;
-  const parts = ONE ? [ONE] : ['door', 'new', 'land', 'left', 'menus', 'shaders'];
+  const parts = ONE ? [ONE] : ['door', 'new', 'land', 'left', 'free', 'free-shaded', 'menus', 'shaders'];
   // the pictures of a part that isn't played now are kept
   for (const part of parts) fs.rmSync(path.join(work, 'run', part), { recursive: true, force: true });
   let bad = 0;

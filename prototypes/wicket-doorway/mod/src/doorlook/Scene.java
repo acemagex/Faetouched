@@ -108,7 +108,7 @@ public final class Scene {
     /** On the wheel: those, the one they are copies of, and a damaged one. */
     private static final int WORLDS = NAMES.length + 2;
     /** Which one plays: the door, what lies behind an open screen while JourneyMap is there, or how the door looks with a shader pack. */
-    private static final boolean MENUS = "menus".equals(System.getenv("DOORLOOK_PART")), STEP = "step".equals(System.getenv("DOORLOOK_PART")), SHADERS = "shaders".equals(System.getenv("DOORLOOK_PART")), NEW = "new".equals(System.getenv("DOORLOOK_PART")), LAND = "land".equals(System.getenv("DOORLOOK_PART")), GOLD = "gold".equals(System.getenv("DOORLOOK_PART")), LEFT_ONE = "left".equals(System.getenv("DOORLOOK_PART"));
+    private static final boolean MENUS = "menus".equals(System.getenv("DOORLOOK_PART")), STEP = "step".equals(System.getenv("DOORLOOK_PART")), SHADERS = "shaders".equals(System.getenv("DOORLOOK_PART")), NEW = "new".equals(System.getenv("DOORLOOK_PART")), LAND = "land".equals(System.getenv("DOORLOOK_PART")), GOLD = "gold".equals(System.getenv("DOORLOOK_PART")), LEFT_ONE = "left".equals(System.getenv("DOORLOOK_PART")), FREE = String.valueOf(System.getenv("DOORLOOK_PART")).startsWith("free");
     /** One picture of a film to the next, in the game's own time. */
     private static final long FRAME = 20_000_000;
     private static final int LEFT = 0, RIGHT = 1;
@@ -128,6 +128,8 @@ public final class Scene {
     /** Said in the place of Wicket's other half: whether the player has come out of the world behind the door. And told by the mixins: how often that land had faded, and the way in for each picture of it. */
     public static Beyond.Left leaving = Beyond.Left.NO;
     public static int faded;
+    /** And the doors that stand in the world the player is in. */
+    public static List<Beyond.Standing> doors = List.of();
     public static Doorway.Arrival wayIn;
     /** So far the one who waits is carried with each tick. */
     private Vec3 carried;
@@ -205,6 +207,12 @@ public final class Scene {
             carried();
             leaves();
             falls();
+        }
+        else if (FREE) {
+            // with the pack's shaders they are made while the first pictures are drawn
+            ticks(100);
+            through();
+            free();
         }
         else if (SHADERS) shaders();
         else if (GOLD) {
@@ -1570,6 +1578,122 @@ public final class Scene {
         shot("33-again");
     }
 
+    // ---------------------------------------------------------------- a door that stands free in the world
+
+    /** The one that somebody else came by, as seen from where one comes out. */
+    private Doorway theirs() { return new Doorway(came, cameYaw, Doorway.CASTLE.wide(), Doorway.CASTLE.high(), Doorway.CASTLE.deep()); }
+    private void theirs(int id, boolean goes) { doors = List.of(new Beyond.Standing(id, came, cameYaw, false, goes, Util.getNanos())); }
+
+    /** So far beside and before it, turned by so much from the way one comes out. */
+    private void beside(double right, double ahead, float turn) {
+        command("tp", () -> {
+            Vec3 p = theirs().point(right, 0, ahead);
+            return String.format(Locale.ROOT, "tp @s %.3f %.3f %.3f %.2f 0", p.x, p.y, p.z, cameYaw + turn);
+        });
+        ticks(20);
+    }
+
+    /** How many points have the colour of the mist. At night nothing else has it. */
+    private static int mist(String name) {
+        try (NativeImage i = read(name)) {
+            int n = 0;
+            for (int x = 0; x < i.getWidth(); x++) for (int y = 0; y < i.getHeight(); y++) {
+                int p = i.getPixelRGBA(x, y);
+                if (Math.abs((p & 255) - 199) < 18 && Math.abs((p >> 8 & 255) - 212) < 18 && Math.abs((p >> 16 & 255) - 230) < 18) n++;
+            }
+            return n;
+        } catch (IOException x) { throw new IllegalStateException(x); }
+    }
+    private static List<Integer> mist(String film, int pictures) {
+        List<Integer> l = new ArrayList<>();
+        for (int i = 0; i < pictures; i++) l.add(mist(String.format(Locale.ROOT, "%s-%02d", film, i)));
+        return l;
+    }
+
+    /** Somebody else's door: it fades in, holds mist from both sides, is in nobody's way, and shrinks to a point. */
+    private void free() {
+        section++;
+        for (String c : new String[] {"fill ~-9 ~ ~-9 ~9 ~5 ~9 air", "kill @e[type=!player]"})
+            command(c, () -> String.format(Locale.ROOT, "execute positioned %.3f %.3f %.3f run %s", came.x, came.y, came.z, c));
+        command("time set 6000");
+        beside(0, 4.5, 180);
+        ticks(60);
+        shot("40-before");
+        time("before the place where a door will stand", 120);
+        film("41-comes", 80, 8, n -> { if (n == 2) theirs(1, false); });
+        act("came", () -> {
+            List<Integer> off = new ArrayList<>();
+            for (int i = 0; i < 10; i++) try (NativeImage p = read(String.format(Locale.ROOT, "41-comes-%02d", i))) {
+                int[] c = mean(p, -60, -60, 60, 60);
+                off.add(Math.abs(c[0] - 199) + Math.abs(c[1] - 212) + Math.abs(c[2] - 230));
+            } catch (IOException x) { throw new IllegalStateException(x); }
+            boolean on = true;
+            for (int i = 1; i < 10; i++) on &= off.get(i) <= off.get(i - 1) + 12;
+            fact("a door in the world fades in evenly until there is mist in it", on && off.get(3) > off.get(9) && off.get(3) < off.get(0) && off.get(9) < 30, "away from the mist's colour: " + off);
+        });
+        ticks(20);
+        shot("41-stands");
+        act("its stones", () -> {
+            StringBuilder s = new StringBuilder();
+            boolean all = true;
+            Doorway d = theirs();
+            for (double[] at : new double[][] {{-2, 1.5}, {2, 1.5}, {0, 4.5}, {-2, 4.5}}) try (NativeImage a = read("40-before"); NativeImage b = read("41-stands")) {
+                Vec3 p = d.point(at[0], at[1], 0.5);
+                int[] was = colour(a, worlds(), p), is = colour(b, worlds(), p);
+                int most = Math.max(is[0], Math.max(is[1], is[2])), least = Math.min(is[0], Math.min(is[1], is[2])), by = Math.abs(was[0] - is[0]) + Math.abs(was[1] - is[1]) + Math.abs(was[2] - is[2]);
+                all &= by > 30 && most - least < 40;
+                s.append(Arrays.toString(was)).append(" to ").append(Arrays.toString(is)).append("; ");
+            } catch (IOException x) { throw new IllegalStateException(x); }
+            fact("and its stones stand round it, grey as in the castle", all, s);
+        });
+        time("with somebody's door before the eye", 120);
+        beside(3.2, 3.2, 135);
+        shot("42-aslant");
+        beside(0.9, 1.1, 190);
+        shot("42-near");
+        beside(0, -4.5, 0);
+        shot("43-behind");
+        near("there is mist in it from behind too", new int[] {199, 212, 230}, 18, -60, -60, 60, 60);
+        command("time set 18000");
+        beside(0, 4.5, 180);
+        ticks(60);
+        shot("44-night");
+        // through it from behind, and back from before it
+        for (float turn : new float[] {0, 180}) {
+            double way = turn == 0 ? 1 : -1;
+            beside(0.4, -3 * way, turn);
+            takeTheMouse();
+            double[] to = {0};
+            act("walk", () -> MC.options.keyUp.setDown(true));
+            until("past it", 8, () -> (to[0] = theirs().place(MC.player.position()).ahead()) * way > 1);
+            act("stop", () -> { MC.options.keyUp.setDown(false); fact("anybody walks through somebody else's door as through air, " + (turn == 0 ? "from behind" : "from before it"), to[0] * way > 1 && !door.inCastle() && MC.getSingleplayerServer() != null, to[0]); });
+            ticks(10);
+        }
+        act("none", () -> doors = List.of());
+        beside(0, 4.5, 180);
+        shot("45-none");
+        act("put it there", () -> theirs(2, false));
+        ticks(60);
+        film("46-goes", 40, 4, n -> { if (n == 3) theirs(2, true); });
+        act("went", () -> {
+            List<Integer> n = mist("46-goes", 10);
+            boolean less = true;
+            for (int i = 1; i < 10; i++) less &= n.get(i) <= n.get(i - 1) + 50;
+            fact("at its end it shrinks from picture to picture, and nothing is left of it", less && n.get(0) > 5000 && n.get(4) < n.get(0) && n.get(4) > 0 && n.get(9) == 0, n);
+        });
+        ticks(10);
+        shot("47-gone");
+        act("gone", () -> same("and the land behind it is as it was", "45-none", "47-gone", true));
+        act("none again", () -> doors = List.of());
+        ticks(5);
+        film("48-runs", 120, 6, n -> { if (n == 2) theirs(3, false); if (n == 20) theirs(3, true); });
+        act("ran", () -> {
+            List<Integer> n = mist("48-runs", 20);
+            fact("a door whose owner has run on comes whole before it goes", n.stream().mapToInt(i -> i).max().orElse(0) > 5000 && n.get(19) == 0, n);
+        });
+        act("no more", () -> doors = List.of());
+    }
+
     /** Whoever steps through while the one over there falls goes on falling as fast, without a stop or a jump of the picture. */
     private void falls() {
         section++;
@@ -2440,6 +2564,7 @@ public final class Scene {
             endFilm();
             uncovered = false;
             leaving = Beyond.Left.NO;
+            doors = List.of();
             carried = null;
             undrawn = hard = unturned = ungilded = still = numb = loose = stiff = limp = false;
             pressed = null;

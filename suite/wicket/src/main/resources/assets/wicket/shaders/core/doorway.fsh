@@ -8,6 +8,7 @@ uniform float Level;   // how high the light stands, 0 at the sill to 1 at the t
 uniform float Glow;    // how strongly it burns
 uniform float Veil;    // how much of what lies behind is covered
 uniform float Seen;    // 1: there is a picture, 0: mist
+uniform float There;   // how much there is to be seen of the door itself
 uniform float Seconds;
 
 in vec2 place;         // across and up the doorway, 0 to 1
@@ -36,5 +37,5 @@ void main() {
     vec3 cover = DARK + mix(EMBER, DAY, Level * Level) * strength;
 
     vec3 beyond = Seen > 0.5 ? texture(Sampler0, gl_FragCoord.xy / ScreenSize).rgb : MIST + 0.05 * wave;
-    fragColor = vec4(mix(beyond, cover, Veil), 1.0);
+    fragColor = vec4(mix(beyond, cover, Veil), There);
 }

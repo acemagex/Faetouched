@@ -78,6 +78,22 @@ public record Doorway(Vec3 sill, float yaw, double wide, double high, double dee
         return p.ahead() >= 0 && p.ahead() <= deep + SLACK && Math.abs(p.right()) < wide / 2 && p.up() > 0 && p.up() < high;
     }
 
+    /** The middle of the door with the stones over its opening: what it shrinks to where it stands free. */
+    public Vec3 middle() {
+        return point(0, (high + 1) / 2, 0);
+    }
+
+    /**
+     * Where somebody of this size stands who would come out at {@code p} on this side: in the opening and free of its stones,
+     * neither in the floor nor behind the plane, however the land lay that they came from.
+     */
+    public Vec3 standing(final Vec3 p, final double broad, final double tall) {
+        final Place at = place(p);
+        final double aside = (wide - broad) / 2 - 0.01;
+        // the corners under the lintel are filled
+        return point(Math.clamp(at.right(), -aside, aside), Math.clamp(at.up(), 0, Math.max(0, high - 1 - tall)), Math.min(at.ahead(), 0));
+    }
+
     /** The whole opening, for the question whether it is in view. */
     public AABB box() {
         return new AABB(point(-wide / 2, 0, 0), point(wide / 2, high, deep));

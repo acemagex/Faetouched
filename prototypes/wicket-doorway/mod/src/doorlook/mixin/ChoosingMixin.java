@@ -2,6 +2,7 @@ package doorlook.mixin;
 
 import dev.acemagex.wicket.client.door.Beyond;
 import doorlook.Scene;
+import java.util.List;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -15,6 +16,10 @@ abstract class ChoosingMixin implements Beyond {
 
     @Override
     public void faded() { Scene.faded++; }
+
+    /** And which doors stand free in the world the player is in. */
+    @Override
+    public List<Beyond.Standing> standing(float part) { return Scene.doors; }
 
     @Inject(method = "view", at = @At("RETURN"), cancellable = true, remap = false)
     private void doorlook$still(CallbackInfoReturnable<Beyond.View> ci) {

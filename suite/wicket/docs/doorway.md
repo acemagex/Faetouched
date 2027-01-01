@@ -16,7 +16,7 @@ depends_on:
 
 # The Doorway and the Orbs Beside It
 
-One great door in the castle's wall, and an orb in the air on each side of it: Singleplayer and Multiplayer. An orb opens into a wheel of the player's worlds or servers, and what is chosen there opens behind the door ([the author's design](../../../knowledge/gameplay/lobby-wheel.md), 2026-12-30). This half of the door shows and asks; [the other half](door.md) opens worlds. All that the two know of each other is `client.door.Beyond`.
+One great door in the castle's wall, and an orb in the air on each side of it: Singleplayer and Multiplayer. An orb opens into a wheel of the player's worlds or servers, and what is chosen there opens behind the door ([the author's design](../../../knowledge/gameplay/lobby-wheel.md), 2026-12-30). This half of the door shows and asks; [the other half](door.md) opens worlds. All that the two know of each other is `client.door.Beyond`. In the world one came into, the same door [stands free for a while](free-door.md).
 
 ## What the Player Does
 
