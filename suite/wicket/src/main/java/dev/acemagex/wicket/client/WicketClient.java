@@ -106,6 +106,8 @@ public final class WicketClient {
         container.registerConfig(ModConfig.Type.STARTUP, WicketConfig.SPEC, "wicket-client.toml");
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         new Bare(modBus, () -> visiting != null);
+        Arrival.listen(this::inside);
+        Works.listen(castle::end);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, ScreenEvent.Opening.class, this::opening);
         // last, so that the buttons of other mods are there already
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ScreenEvent.Init.Post.class, e -> {
@@ -330,7 +332,10 @@ public final class WicketClient {
         }
         if (!arrived) {
             arrived = inside() && mc.screen == null;
-            if (arrived) castle.visited();
+            if (arrived) {
+                castle.visited();
+                Arrival.begin(waking);
+            }
         } else if (!inside()) {
             visiting = null;
         }

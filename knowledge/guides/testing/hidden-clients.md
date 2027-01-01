@@ -3,7 +3,7 @@ title: Hidden Test Clients
 summary: How a test client runs on a Windows desktop that nobody sees, why it can't take the mouse, how to end it from outside, and what the proof showed.
 kind: guide
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - tools/hidden-desktop.js
   - tools/hidden-desktop.cs
@@ -36,6 +36,13 @@ The first three hide by themselves. `--visible` keeps a runner's window on the d
 **The other rules stay:** a client takes a [`whole` turn](whole-computer.md), starts with `java.exe` and is muted. The turn itself doesn't look at free memory, so a runner refuses by itself (exit code 7) and the turn is spent: wait until there is enough, and ask for the turn then. Another session's Java may hold 13 GB long after its own turn (2026-12-31).
 
 **No sound:** set `soundCategory_master:0.0` in the copy's `options.txt`, never in the author's own (on 2026-12-23 they heard a client whose settings were copied from theirs). `whole` can't check this, since it doesn't see what its command starts: the script that starts the client refuses a copy that isn't muted, unless the run says why it needs sound.
+
+## A Stand-In for Something a Mod Starts
+
+**A stand-in gets everything from the same source as the real thing, the switches as well as the memory,** or its figures say nothing about the mod. Wicket's trial lends the game a castle's server, and that server had half the heap and lacked the switches that Wicket turns off in its own. So other mods made land round the castle, its own was still incomplete after 15 s, and a sound version was nearly held back (2026-12-31). With the real settings all of it was there after 1.3 s.
+
+- **Ask the stand-in itself** in each run whether it is what the real one would be: the trial has it say which land it makes.
+- **Look at the pictures before you blame the mod:** a forest that nobody had built stood on the horizon.
 
 ## Looking at It and Ending It
 

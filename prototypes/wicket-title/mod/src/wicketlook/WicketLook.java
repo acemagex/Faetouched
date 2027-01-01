@@ -1,10 +1,12 @@
 package wicketlook;
 
+import dev.acemagex.wicket.start.Folder;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.common.Mod;
@@ -26,10 +28,13 @@ public final class WicketLook {
         // the castle that Wicket started by itself is left as it is
         if (System.getProperty("wicket.game") != null) return;
         put("pid.txt", String.valueOf(ProcessHandle.current().pid()));
+        settings();
         // the test client has an offline name, and headless-test.js binds this server to 127.0.0.1
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> e.getServer().setUsesAuthentication(false));
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (ServerStartedEvent e) -> {
             e.getServer().getPlayerList().setUsingWhiteList(false);
+            var land = e.getServer().overworld().getChunkSource().getGenerator();
+            put("land.txt", land instanceof FlatLevelSource f && f.settings().getLayers().stream().allMatch(b -> b == null || b.isAir()) ? "nothing" : land.getClass().getSimpleName());
             put("stands.txt", String.valueOf(System.currentTimeMillis() - ManagementFactory.getRuntimeMXBean().getStartTime()));
         });
         // on a thread of its own: a castle that rests has no ticks, and hears no console
@@ -48,6 +53,15 @@ public final class WicketLook {
             Runtime r = Runtime.getRuntime();
             if (t % 100 == 0) LOG.info("tick {} players {} heap used {} MB of {}", t, e.getServer().getPlayerCount(), (r.totalMemory() - r.freeMemory()) >> 20, r.maxMemory() >> 20);
         });
+    }
+
+    /** The settings of Wicket's own castle, an empty world above all. The server reads them after its mods are there. The port stays the lender's. */
+    private static void settings() {
+        Path here = Path.of("").toAbsolutePath();
+        try {
+            String port = Files.readAllLines(here.resolve("server.properties")).stream().filter(l -> l.startsWith("server-port=")).findFirst().orElseThrow();
+            Folder.settings(here, Integer.parseInt(port.substring(port.indexOf('=') + 1).trim()));
+        } catch (IOException x) { throw new IllegalStateException(x); }
     }
 
     static Path shared(String file) { return Path.of(System.getenv("WICKETLOOK_DIR"), file); }

@@ -51,6 +51,8 @@
 
 - [Gases — Testing & Open Items](knowledge/gameplay/gases/testing-and-open-items.md): Placing gas and building the test rig in game, the recordings of the script engine, remaining in-game checks, and open design questions.
 
+- [The Lobby World: the Castle and the Way In](knowledge/gameplay/lobby-castle.md): The author's words on the castle that the loading picture turns into, and what the first draft makes of them: lake, island, hall, gate and flight.
+
 - [The Lobby World: What the Trials Showed](knowledge/gameplay/lobby-trials.md): Three trials for the lobby: a save seen through a door, a save open beside a lobby, and the door between both alive.
 
 - [The Lobby World: Choosing a World by the Door](knowledge/gameplay/lobby-wheel.md): How a player picks a world or server in the castle: two orbs beside the door, each opening into a wheel of thumbnails that is turned by hand.
@@ -327,7 +329,7 @@
 
 - [Hand and Hearth Documentation](suite/handandhearth/docs/index.md): Documentation of Hand and Hearth (0.9.0): what goes on while nobody looks, and stacks, surfaces, vessels and sites worked by hand, from mods or scripts.
 
-- [Heddle Documentation](suite/heddle/docs/index.md): Canonical standalone technical documentation for Heddle (0.36.0), the shared library beneath the systems suite.
+- [Heddle Documentation](suite/heddle/docs/index.md): Canonical standalone technical documentation for Heddle (0.36.1), the shared library beneath the systems suite.
 
 - [Helve Documentation](suite/helve/docs/index.md): Router for Helve: parts in the world that a player looks at and works by hand, with every use checked by the server.
 
@@ -351,7 +353,7 @@
 
 - [Trellis Documentation](suite/trellis/docs/index.md): Canonical standalone technical documentation for Trellis (0.7.0), the Stint-based live-session gardening mod.
 
-- [Wicket Documentation](suite/wicket/docs/index.md): How Wicket (0.5.0) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is...
+- [Wicket Documentation](suite/wicket/docs/index.md): How Wicket (0.6.1) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is...
 
 - [Faetouched Fixes](fixes/docs/index.md): Router for Faetouched Fixes (1.41.0): 55 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.
 

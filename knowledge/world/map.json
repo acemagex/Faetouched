@@ -997,6 +997,23 @@
       "depends_on": [],
       "relates_to": []
     },
+    "knowledge/gameplay/lobby-castle.md": {
+      "id": "knowledge/gameplay/lobby-castle.md",
+      "title": "The Lobby World: the Castle and the Way In",
+      "summary": "The author's words on the castle that the loading picture turns into, and what the first draft makes of them: lake, island, hall, gate and flight.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-31",
+      "depth": 1,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/lobby-world.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/lobby-wheel.md",
+        "suite/wicket/docs/castle.md"
+      ]
+    },
     "knowledge/gameplay/lobby-trials.md": {
       "id": "knowledge/gameplay/lobby-trials.md",
       "title": "The Lobby World: What the Trials Showed",
@@ -2299,7 +2316,7 @@
       "summary": "How a test client runs on a Windows desktop that nobody sees, why it can't take the mouse, how to end it from outside, and what the proof showed.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "tools/hidden-desktop.js",
@@ -2630,7 +2647,7 @@
       "summary": "Path-scoped traps when reading mod jars, class files and source clones: nested jars, false empties, commented JSON, hanging clones.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [
         "tools/jar.js",
@@ -5362,7 +5379,7 @@
     "suite/heddle/docs/index.md": {
       "id": "suite/heddle/docs/index.md",
       "title": "Heddle Documentation",
-      "summary": "Canonical standalone technical documentation for Heddle (0.36.0), the shared library beneath the systems suite.",
+      "summary": "Canonical standalone technical documentation for Heddle (0.36.1), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-31",

@@ -373,6 +373,15 @@ Snag, the hitch recorder.
 | `/snag costs [<seconds>] [<name>]` | Watches for 30 seconds, or as many as you say, and adds a table to the page: what each mod costs in a frame and in a tick. The name stands above it; the page keeps the last twelve. Example: `/snag costs 60` | client, anyone |
 | `/snag on\|off` | Looks for hitches, or stops until you restart the game. | client, anyone |
 
+## Wicket: build on the castle
+
+The castle in which the game begins, as a world to change. Only while the castle is switched on.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/wicket castle edit` | Leaves the world you are in and opens the castle as a creative world, "Wicket's Castle". It is made the first time, and opened as you left it after that. | client, anyone |
+| `/wicket castle save` | In that world: writes the castle into `config/wicket/castle.zip`. It stands from the castle's next start on. | client, anyone |
+
 ## Pack tools
 
 Scripts of the pack itself (KubeJS), and two commands of Faetouched Fixes.
