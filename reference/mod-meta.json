@@ -8788,13 +8788,13 @@
         "mod_ids":  [
                         "faetouched_fixes"
                     ],
-        "version":  "1.41.0",
+        "version":  "1.41.2",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "faetouched_fixes-1.41.0.jar",
+        "file":  "faetouched_fixes-1.41.2.jar",
         "description":  "The Faetouched modpack's own compatibility fixes. Each fix applies only when the mods it patches are loaded at the versions it was tested with, and can be turned off in config/faetouched_fixes.properties.",
         "authors":  "acemagex",
         "license":  "MIT AND Apache-2.0",
@@ -20053,13 +20053,13 @@
         "mod_ids":  [
                         "wicket"
                     ],
-        "version":  "0.8.0",
+        "version":  "0.10.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "wicket-0.8.0.jar",
+        "file":  "wicket-0.10.0.jar",
         "description":  "The game starts in a castle to walk in instead of the title menu, on a server of its own that starts and ends with the game.",
         "authors":  "acemagex",
         "license":  "MIT",

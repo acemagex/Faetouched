@@ -3,7 +3,7 @@ title: "Faetouched Fixes: Closed Worlds Leave Memory"
 summary: "Seven fixes for what keeps a closed singleplayer world in memory, who else holds one, and how to find a holder."
 kind: reference
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/rhino/**
   - fixes/src/main/java/net/faetouched/fixes/fix/fabricapi/**
@@ -93,6 +93,27 @@ One world of the whole pack, opened from the list and closed again, over and ove
 - **Fix:** once a singleplayer server has stopped, its `StructureTemplateManager` is emptied the way `/reload` does it. It mends no holder; it makes a held server lighter, whoever holds it. Beside ModernFix the gain is that the memory is free at once, not only when Java is close to its limit.
 - **Remove when:** no closed server adds up any more.
 
+## What a Held Server Still Weighs
+
+A heap dump after five closings with all the fixes above (2027-01-01, Fixes 1.40.0, a heap of 8 GB): each further world leaves about 177 MB.
+
+- **97 MB hang on the closed server alone,** and go if it goes.
+- **About 40 MB stay without Streams Reflowing too** (the last three rows of the table at the top).
+- **About 40 MB more go only without that mod,** but don't hang on the server. Whether they are its own is unknown: its licence forbids a look.
+
+So the cure is a server that nobody holds. Until then a held one could be made lighter. Nothing of this is built:
+
+| Part | MB a world | Emptying it once the mods know that the server has stopped |
+|---|---:|---|
+| KubeJS' tag lists for its recipe event (`RecipeSchemaStorage`) | 15 | Low risk: used only while that manager's recipes load, and each world makes its own manager |
+| Recipes | 12 | Low risk: `RecipeManager.replaceRecipes` with an empty list; who asks late is told "none" |
+| Rhino's contexts in our own `OwnedPerThread` | 11 | Low risk: a thread that asks late gets a new one |
+| Creatures in `EntityTickList` | 5 to 6 | Low risk: what is left there is the spare list, which the game empties itself before use |
+| Loot tables | 10 | Not worth it: a frozen registry has no empty state, so a late question could crash |
+| Advancements | 0 alone, 19 with the player's progress | **Never the progress:** `PlayerAdvancements.save` writes what it has, so a late save of an empty one loses the player's advancements |
+
+The four parts with a low risk are about 43 MB, a quarter. The sizes are what the dump says goes with each part; the risks are read in the game's code and KubeJS' class files, and no run has tried them. Before building, look for mixins of other mods on these classes.
+
 ## Who Else Holds a World
 
 - **Streams Reflowing `3.0.0-pre218` keeps every closed server** and its levels. A heap dump names it as a holder, and the count agrees: with the fixes above, five servers are left with the mod and one without it. Its licence forbids reading its code, so no fix touches it.
@@ -103,8 +124,9 @@ One world of the whole pack, opened from the list and closed again, over and ove
 
 1. `prototypes/performance/scenes/closed-worlds.txt` opens and closes a world five times in a hidden client and counts what is left after a full collection. With `LAST=dump <file>` it writes a heap dump.
 2. `prototypes/performance/HeapHolders.java` reads it. `holders <class> <n>` finds the shortest path from a root, cuts it at the first field of a mod, and looks again until nothing leads there any more. One path alone names one holder, and mending that one frees nothing while another is left.
-3. Weak references hold nothing. Soft ones hold until memory runs short: ask once with `soft on`.
-4. After a mend, write one more dump, even when the count is right. With one server left, the client's half of every connection still stood in Fabric's maps: no count named it, the dump did.
+3. `tree <MB> <depth> <id>...` shows what these objects alone hold, part by part: what emptying each would set free.
+4. Weak references hold nothing. Soft ones hold until memory runs short: ask once with `soft on`.
+5. After a mend, write one more dump, even when the count is right. With one server left, the client's half of every connection still stood in Fabric's maps: no count named it, the dump did.
 
 A dump takes several GB and holds the player's name and chat. It stays on the computer and goes to the Recycle Bin once read.
 

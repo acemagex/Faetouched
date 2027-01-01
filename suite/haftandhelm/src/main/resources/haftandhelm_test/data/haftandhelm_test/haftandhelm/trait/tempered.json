@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "name": "Tempered",
+  "places": "wrap",
+  "when": { "type": "item_is", "item": "minecraft:lime_carpet" },
+  "lasts": { "edge": 2, "sleeve": 3 },
+  "mining_speed": 1.25,
+  "damage": 1.5
+}
