@@ -39,6 +39,18 @@
       "summary": "Equipment that wears by part (haftandhelm). Built: tools, armour, wear, symptoms, mending bench, assembly from nested pieces, cloth linings and dyes."
     },
     {
+      "id": "textiles-built",
+      "category": "gameplay",
+      "date": "2027-01-01",
+      "title": "Textiles as Built (Flax, Wool, Thistledown)",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/textiles-built.md",
+      "summary": "Flax, wool and thistledown as the game has them: every step by hand and by machine from the raw stuff to the cloth, and what decides grade and quality."
+    },
+    {
       "id": "custom-mob-engineering",
       "category": "world",
       "date": "2027-01-01",
@@ -205,18 +217,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
       "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client,..."
-    },
-    {
-      "id": "textiles-built",
-      "category": "gameplay",
-      "date": "2026-12-31",
-      "title": "Textiles as Built (Flax, Wool, Thistledown)",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/textiles-built.md",
-      "summary": "Flax, wool and thistledown as the game has them: every step by hand and by machine from the raw stuff to the cloth, and what decides grade and quality."
     },
     {
       "id": "textiles-moon-silk",
