@@ -15,7 +15,7 @@ public interface StintRecording {
 
     ResourceLocation sequence();
 
-    /** The ticks from its beginning to its last act. */
+    /** The ticks the player took from its beginning to its last act. Nothing that plays it goes by them (0.32.0). */
     int ticks();
 
     /** How many acts it holds. */

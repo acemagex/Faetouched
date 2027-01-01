@@ -37,7 +37,22 @@ public final class TestOpen implements StepType<Unit, Integer, TestOpen.Score> {
     /** The rows' switch: whether its state cannot go along with a lifted piece. */
     static boolean stays;
 
+    /** The golem rows' switch: when its work is ready for a worker's act, by the game's time, and from when on it is past it. */
+    public static long ready;
+    public static long past = Long.MAX_VALUE;
+
     private TestOpen() {
+    }
+
+    @Override
+    public java.util.Optional<dev.acemagex.stint.api.ActForm<Unit, Score>> recorded() {
+        return java.util.Optional.of(dev.acemagex.stint.api.ActForm.of(Codec.DOUBLE.xmap(Score::new, Score::value)));
+    }
+
+    @Override
+    public dev.acemagex.stint.api.Moment moment(final StepContext<Unit, Integer> ctx, final Score act) {
+        if (ctx.now() >= past) return dev.acemagex.stint.api.Moment.never(net.minecraft.network.chat.Component.literal("the row says it is past it"));
+        return ctx.now() < ready ? dev.acemagex.stint.api.Moment.NOT_YET : dev.acemagex.stint.api.Moment.NOW;
     }
 
     @Override

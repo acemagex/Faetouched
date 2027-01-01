@@ -15,7 +15,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 
 /** What an item says of the recording it names: the recording itself is a file of the server ({@link Shelf}). */
-public record Craft(UUID id, ResourceLocation sequence, String maker, int ticks, double score, List<Use> uses) {
+public record Craft(UUID id, ResourceLocation sequence, String maker, double score, List<Use> uses) {
 
     /** So many of an item for each piece. */
     public record Use(ResourceLocation item, int count) {
@@ -32,14 +32,13 @@ public record Craft(UUID id, ResourceLocation sequence, String maker, int ticks,
             UUIDUtil.STRING_CODEC.fieldOf("id").forGetter(Craft::id),
             ResourceLocation.CODEC.fieldOf("sequence").forGetter(Craft::sequence),
             Codec.STRING.fieldOf("maker").forGetter(Craft::maker),
-            Codec.INT.fieldOf("ticks").forGetter(Craft::ticks),
             Codec.DOUBLE.fieldOf("score").forGetter(Craft::score),
             Use.CODEC.listOf().fieldOf("uses").forGetter(Craft::uses)).apply(i, Craft::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, Craft> STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistries(CODEC);
 
     static Craft of(final UUID id, final StintRecording rec, final String maker) {
-        return new Craft(id, rec.sequence(), maker, rec.ticks(), rec.scores().values().stream().mapToDouble(Double::doubleValue).average().orElse(1),
+        return new Craft(id, rec.sequence(), maker, rec.scores().values().stream().mapToDouble(Double::doubleValue).average().orElse(1),
                 rec.used().stream().map(u -> new Use(u.item(), u.count())).toList());
     }
 

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Stint pace file",
+  "description": "How fast a worker such as a golem does a kind of work (Stint 0.32.0): data/<namespace>/stint/pace/<path>.json (suite/stint/docs/acts-and-replay.md). Of two files for the same, the first by ID counts.",
+  "type": "object",
+  "required": [
+    "format",
+    "step",
+    "ticks"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1,
+      "description": "The file format: 1."
+    },
+    "step": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "description": "The step type it is for."
+    },
+    "sequence": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "description": "The one sequence it is for: it goes before a file with none."
+    },
+    "ticks": {
+      "type": "number",
+      "minimum": 0.05,
+      "maximum": 1200,
+      "description": "The ticks for each measure of work, in the step type's own: a block of line for stint:trace, a chip for stint:carve, a link for stint:link, else an act."
+    },
+    "between": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1200,
+      "default": 0,
+      "description": "The ticks before each stroke, for a step type that has strokes (stint:trace, stint:carve; for stint:link once, before the first link)."
+    }
+  }
+}
