@@ -1303,7 +1303,8 @@ public final class Scene {
     private int landsDrawn;
     /** What the map said of a place. */
     private record Place(int x, int y, int z, String name) {}
-    private static final Pattern WHERE = Pattern.compile("X=(-?\\d+) Y=(-?\\d+) Z=(-?\\d+)");
+    /** World Preview parts the three with spaces that do not break, which are no ordinary spaces. */
+    private static final Pattern WHERE = Pattern.compile("X=(-?\\d+).Y=(-?\\d+).Z=(-?\\d+)");
     /** Places on the map, from its middle: 1 is its edge. */
     private static final double[][] LOOKS = {{0, 0}, {-0.8, 0.8}, {0.8, 0.8}, {-0.8, -0.8}, {0.8, -0.8}, {-0.4, 0.1}, {0.4, -0.1}, {0.1, 0.6}, {-0.1, -0.6}, {-0.9, 0}, {0.9, 0.3}, {0.5, 0.5}};
 
