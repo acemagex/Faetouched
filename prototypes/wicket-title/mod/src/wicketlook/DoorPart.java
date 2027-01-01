@@ -82,6 +82,8 @@ final class DoorPart {
     /** The player's level in the world that was copied, -1 if this start didn't copy one. */
     private int level = -1;
     private String wrong = "";
+    /** The way back: when they left, when the castle was there under their feet, and when they could walk in it. */
+    private long leftAt, thereAt, walksAt;
 
     DoorPart(Scene s, boolean own) {
         this.s = s;
@@ -96,6 +98,14 @@ final class DoorPart {
             if (last[0] != 0 && ms > 100) Scene.line("slow", "ms", ms);
             last[0] = now;
         });
+        // the castle is there long before its player can walk: an unseen look and a flight come between, and a clock that stops at the first is too kind
+        NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> {
+            if (leftAt == 0 || MC.level == null || MC.player == null || !door.inCastle()) return;
+            if (thereAt == 0 && !MC.level.getBlockState(MC.player.blockPosition().below()).isAir()) thereAt = System.nanoTime();
+            // a page that opens after all, and be it for one picture, starts this anew
+            if (thereAt == 0 || MC.screen != null) walksAt = 0;
+            else if (walksAt == 0) walksAt = System.nanoTime();
+        });
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> { if (!(e.getServer() instanceof IntegratedServer)) standIns++; });
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> { if (!(e.getServer() instanceof IntegratedServer)) standInsGone++; });
         // as the doorway does it: between two pictures
@@ -106,7 +116,8 @@ final class DoorPart {
         });
     }
 
-    void play() {
+    /** all: false ends it after the first way back, as far as a start without some fix is compared (run.js, --without). */
+    void play(boolean all) {
         s.first();
         if (own) {
             s.in("with the player's own settings");
@@ -123,6 +134,7 @@ final class DoorPart {
         halves.castleAtFirst();
         s.section++;
         through("door", true);
+        if (!all) return;
         s.section++;
         givenUp();
         s.section++;
@@ -204,16 +216,21 @@ final class DoorPart {
         s.ticks(5);
         s.act("look", () -> { Scene.fact(save + ": Escape opens the world's own menu", MC.level != null && MC.screen != null && !Scene.onMenu(), MC.screen); MC.setScreen(null); });
         s.ticks(5);
-        long[] left = {0};
-        s.act("time", () -> left[0] = System.nanoTime());
-        leave(save, false);
+        s.act("time", () -> { thereAt = walksAt = 0; leftAt = System.nanoTime(); });
+        goOut(save, false);
         s.standsIn("after " + save);
         s.act("time", () -> {
-            Scene.line("back", "save", save, "ms", (System.nanoTime() - left[0]) / 1_000_000);
             Scene.fact(save + ": the same castle let them in again", !s.ended() && !s.castle.rests() && s.castle.state() == Castle.State.STANDS, s.castle.state());
             Scene.keep("NEVER");
         });
         s.flown("after " + save);
+        s.act("time", () -> {
+            Scene.fact(save + ": the way back was timed until the player could walk", leftAt != 0 && thereAt >= leftAt && walksAt >= thereAt, "");
+            Scene.line("back", "save", save, "ms", (walksAt - leftAt) / 1_000_000, "castleMs", (thereAt - leftAt) / 1_000_000);
+            leftAt = 0;
+        });
+        // not on the way: it takes a second or two, and would be counted among it
+        written(save);
         halves.castleStill("back from " + save);
     }
 
@@ -643,6 +660,11 @@ final class DoorPart {
     }
 
     private void leave(String save, boolean castleAgain) {
+        goOut(save, castleAgain);
+        written(save);
+    }
+
+    private void goOut(String save, boolean castleAgain) {
         s.act("leave " + save, () -> {
             s.clear();
             // or the trial itself would keep the world in memory
@@ -653,6 +675,9 @@ final class DoorPart {
             Scene.title();
         });
         s.until("left", 120, () -> MC.level == null || door.inCastle());
+    }
+
+    private void written(String save) {
         s.act("write down the save", () -> { Digest.saved(save); Digest.kept(save); });
     }
 
