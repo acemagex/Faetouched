@@ -571,11 +571,11 @@ public final class Scene {
             });
         }
     }
-    /** So many of a hundred points in the lower right corner, where the arm is, have another colour in the other picture. */
+    /** So many of a hundred points in the lower right corner, where the arm is, have another colour in the other picture. Only below the foot of the door, whose stars twinkle. */
     private static double moved(String a, String b) {
         try (NativeImage i = read(a); NativeImage j = read(b)) {
             int other = 0, all = 0;
-            for (int x = i.getWidth() * 3 / 5; x < i.getWidth(); x += 2) for (int y = i.getHeight() / 2; y < i.getHeight(); y += 2, all++) {
+            for (int x = i.getWidth() * 3 / 5; x < i.getWidth(); x += 2) for (int y = (int) (i.getHeight() * 0.87); y < i.getHeight(); y += 2, all++) {
                 int p = i.getPixelRGBA(x, y), q = j.getPixelRGBA(x, y), off = 0;
                 for (int c = 0; c < 24; c += 8) off += Math.abs((p >> c & 255) - (q >> c & 255));
                 if (off > 60) other++;
