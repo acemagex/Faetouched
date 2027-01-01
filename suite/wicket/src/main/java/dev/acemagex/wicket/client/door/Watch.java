@@ -160,6 +160,8 @@ public final class Watch {
         final Vec3 at = p.position();
         there.setOldPosAndRot();
         there.setPos(at);
+        // whoever walks through while the one over there is falling falls on
+        there.setDeltaMovement(p.getDeltaMovement());
         there.setOnGround(p.onGround());
     }
 
