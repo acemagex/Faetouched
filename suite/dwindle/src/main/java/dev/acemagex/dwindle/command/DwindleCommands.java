@@ -11,10 +11,9 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.acemagex.dwindle.api.DwindleApi;
 import dev.acemagex.dwindle.api.SizeChange;
 import dev.acemagex.dwindle.body.Settings;
-import dev.acemagex.dwindle.cells.Trial;
+import dev.acemagex.dwindle.cells.House;
 import dev.acemagex.dwindle.rules.Num;
 import dev.acemagex.dwindle.rules.Numbers;
-import dev.acemagex.dwindle.rules.Pace;
 import dev.acemagex.dwindle.test.Rows;
 import dev.acemagex.heddle.api.TestSwitch;
 import java.util.Arrays;
@@ -68,10 +67,7 @@ public final class DwindleCommands {
                 .then(Commands.literal("look").requires(DwindleCommands::operator)
                         .executes(c -> look(c, c.getSource().getPlayerOrException()))
                         .then(Commands.argument("player", EntityArgument.player()).executes(c -> look(c, EntityArgument.getPlayer(c, "player")))))
-                .then(Commands.literal("pace").requires(DwindleCommands::operator).then(Commands.argument("pace", StringArgumentType.word())
-                        .suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(Pace.values()).map(Pace::key), b))
-                        .executes(DwindleCommands::pace)))
-                .then(trial())
+                .then(house())
                 .then(tries()));
     }
 
@@ -127,10 +123,10 @@ public final class DwindleCommands {
         return 1;
     }
 
-    // ---- two sizes of tiny blocks -------------------------------------------------------------------------------------
+    // ---- a house of tiny blocks ---------------------------------------------------------------------------------------
 
-    private static LiteralArgumentBuilder<CommandSourceStack> trial() {
-        return Commands.literal("trial").requires(DwindleCommands::operator)
+    private static LiteralArgumentBuilder<CommandSourceStack> house() {
+        return Commands.literal("house").requires(DwindleCommands::operator)
                 .executes(c -> {
                     final ServerPlayer player = c.getSource().getPlayerOrException();
                     final SizeChange came = DwindleApi.shrink(player);
@@ -138,23 +134,23 @@ public final class DwindleCommands {
                         c.getSource().sendFailure(says(player, came));
                         return 0;
                     }
-                    if (Trial.down(player).isEmpty()) {
+                    if (House.down(player).isEmpty()) {
                         if (came == SizeChange.DONE) DwindleApi.grow(player);
-                        c.getSource().sendFailure(Component.translatable("dwindle.trial.no_room"));
+                        c.getSource().sendFailure(Component.translatable("dwindle.house.no_room"));
                         return 0;
                     }
-                    c.getSource().sendSuccess(() -> Component.translatable("dwindle.trial.down"), false);
+                    c.getSource().sendSuccess(() -> Component.translatable("dwindle.house.down"), false);
                     return 1;
                 })
                 .then(Commands.literal("away").executes(c -> {
                     final ServerPlayer player = c.getSource().getPlayerOrException();
-                    final int gone = Trial.away(player);
+                    final int gone = House.away(player);
                     if (gone == 0) {
-                        c.getSource().sendFailure(Component.translatable("dwindle.trial.none"));
+                        c.getSource().sendFailure(Component.translatable("dwindle.house.none"));
                         return 0;
                     }
                     if (DwindleApi.sizeOf(player) < 1) DwindleApi.grow(player);
-                    c.getSource().sendSuccess(() -> Component.translatable("dwindle.trial.away"), false);
+                    c.getSource().sendSuccess(() -> Component.translatable("dwindle.house.away"), false);
                     return gone;
                 }));
     }
@@ -206,16 +202,6 @@ public final class DwindleCommands {
 
     private static int stays(final CommandContext<CommandSourceStack> c, final Numbers to) {
         return change(c, to, line(to));
-    }
-
-    private static int pace(final CommandContext<CommandSourceStack> c) {
-        final String key = StringArgumentType.getString(c, "pace");
-        final Optional<Pace> pace = Pace.of(key);
-        if (pace.isEmpty()) {
-            c.getSource().sendFailure(Component.translatable("dwindle.pace.unknown", key));
-            return 0;
-        }
-        return change(c, pace.get().in(Settings.server()), Component.translatable("dwindle.pace.now", key));
     }
 
     /** A look alone changes nothing, and other operators aren't told of it. */

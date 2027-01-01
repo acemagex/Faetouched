@@ -10,7 +10,7 @@
 //   --flight                only how fast one flies on open wings, against what the limit in Faetouched Fixes should give (about four minutes)
 //   --numbers               only whether the player's own game goes by /faetouched_flight; nobody flies (under two minutes)
 //   --outside               only the far hills (about two minutes)
-//   --houses                only step 4's trial: the same house of 1/16 and of 1/32 blocks, lived in, and what a village of each costs (about twelve minutes)
+//   --houses                only step 4: the house of tiny blocks lived in, its small furniture beside another mod's, and what a hundred houses cost (about seven minutes)
 //   --rooms                 of --houses all but the villages (about three minutes)
 //   --held                  only what a burning piece of Anneal gives off in the hand (about a minute); needs Anneal and Stint built
 //   --spells                only what leaves the hand as one casts (about a minute); needs Cantrip and Helve built, and takes their libraries from the pack
@@ -28,12 +28,21 @@ const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const env = require('../performance/env.js');
 const { listJavaProcesses } = require(path.join(env.repo, 'tools/headless-test.js'));
-const isNeighbour = require(path.join(env.repo, 'tools/headless-slots.js')).neighbours(); // the other test client, when the line lets two run
+const slots = require(path.join(env.repo, 'tools/headless-slots.js'));
+const isNeighbour = slots.neighbours(); // the other test client, when the line lets two run
 const { inSlot } = require(path.join(env.repo, 'tools/build-in-slot.js'));
 const hidden = require(path.join(env.repo, 'tools/hidden-desktop.js'));
 const { missing } = require('./needs.js');
 
 const argv = process.argv.slice(2);
+// a word it doesn't know once began the whole scene, outside the line and beside another session's client: `--help`, on 2027-01-01
+const WITH = ['--fixes', '--mods', '--work'], ALONE = ['--lift', '--among', '--moves', '--flight', '--numbers', '--outside', '--houses', '--rooms', '--held', '--spells', '--golem', '--visible'];
+const unknown = argv.filter((a, i) => !(i === 0 && a === 'build') && !ALONE.includes(a) && !WITH.includes(a) && !WITH.includes(argv[i - 1]));
+if (unknown.length) {
+  console.log((unknown.some((a) => /^(--help|-h)$/.test(a)) ? '' : `unknown: ${unknown.join(' ')}\n`) + fs.readFileSync(__filename, 'utf8').split(/\r?\n/).filter((l) => /^\/\/ /.test(l)).map((l) => l.slice(3)).join('\n'));
+  process.exit(2);
+}
+if (argv[0] !== 'build' && !process.env[slots.WHOLE_ENV]) env.fail('a scene is played in a turn of the whole computer: see the head of this file');
 if (argv[0] !== 'build' && hidden.again(argv)) return;
 const option = (k) => { const i = argv.indexOf('--' + k); return i < 0 ? null : path.resolve(argv[i + 1] || env.fail(`--${k} wants a value`)); };
 const work = option('work') || path.join(os.homedir(), 'faetouched-truly-tiny');
@@ -55,7 +64,7 @@ function built(mod) {
   if (!fs.existsSync(jar)) env.fail(`no ${jar}: run "node tools/suite.js gradle :${mod}:build"`);
   return jar;
 }
-const among = argv.includes('--among'), moves = argv.includes('--moves'), flight = argv.includes('--flight'), held = argv.includes('--held'), spells = argv.includes('--spells'), golem = argv.includes('--golem');
+const among = argv.includes('--among'), moves = argv.includes('--moves'), flight = argv.includes('--flight'), held = argv.includes('--held'), spells = argv.includes('--spells'), golem = argv.includes('--golem'), houses = argv.includes('--houses') || argv.includes('--rooms');
 const dwindle = built('dwindle'), heddle = built('heddle'), fixes = option('fixes') || packJar('faetouched_fixes-');
 // what draws, what else patches the same methods, and what a small body may not get along with
 const jars = [dwindle, heddle, fixes, ...['immersive_portals-', 'iris-neoforge-', 'cloth-config-', 'sodium-neoforge-', 'steppy-neoforge-', 'create-1.21.1-', 'amendments-', 'moonlight-'].map(packJar),
@@ -64,6 +73,8 @@ const jars = [dwindle, heddle, fixes, ...['immersive_portals-', 'iris-neoforge-'
   // step 3: whatever pushes a player through the air
   ...(moves || flight ? ['walljump-', 'better_climbing-', 'HangGlider-', 'puzzleslib-', 'oilcanister-', 'Icarus-NeoForge-', 'Sparkweave-NeoForge-', 'icarusrewinged-', 'curios-neoforge-', 'caelus-neoforge-', 'aileron-', 'common-networking-neoforge-', 'resourcefulconfig-neoforge-'].map(packJar) : []),
   ...(held ? [built('anneal'), built('stint')] : []),
+  // a door and a lantern that are not the game's
+  ...(houses ? ['mcw-doors-', 'mcw-lights-'].map(packJar) : []),
   ...(golem ? ['stint', 'nock'].map(built) : []),
   ...(spells ? [built('cantrip'), built('helve'), ...['ldlib2-neoforge-', 'photon-neoforge-'].map(packJar)] : [])];
 for (const j of jars) if (!fs.existsSync(j)) env.fail('no such jar: ' + j);
