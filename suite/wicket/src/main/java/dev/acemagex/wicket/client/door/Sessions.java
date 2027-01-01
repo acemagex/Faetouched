@@ -50,6 +50,8 @@ public final class Sessions {
     static volatile Session arriving;
     /** The one whose values lie in the game's fields now. Written by the game's own thread only. */
     private static volatile Session current;
+    /** The one that is being closed from outside it: its world and its player never lie in the fields, {@link #current} or not. */
+    private static volatile Session ending;
     /** The world's session before a world is chosen: it only keeps the game's own objects. */
     private static Session waiting;
     /** The castle's things lie in the fields already, but the way in hasn't begun: the player is still leaving a world. */
@@ -284,9 +286,8 @@ public final class Sessions {
     static Beyond.View view() {
         final Session s = back;
         if (s == null || s.isCastle()) return null;
-        final boolean live = s == current;
-        final ClientLevel l = (ClientLevel) (live ? slots.live(level) : s.kept.get(level));
-        final LocalPlayer p = (LocalPlayer) (live ? slots.live(player) : s.kept.get(player));
+        final ClientLevel l = level(s);
+        final LocalPlayer p = player(s);
         return l == null || p == null ? null : s.left ? new Beyond.View(l, p, true, Leaving.at()) : new Beyond.View(l, p);
     }
 
@@ -299,9 +300,51 @@ public final class Sessions {
 
     private static void change(final Session to) {
         synchronized (GATE) {
-            slots.change(current.kept, to.kept);
+            if (ending != null && (current == ending || to == ending)) slots.change(current.kept, to.kept, level, player);
+            else slots.change(current.kept, to.kept);
             current = to;
         }
+    }
+
+    /**
+     * Closes something of a session: what the game keeps of it lies in the fields meanwhile, as in {@link #in}, but for its world and its
+     * player. Threads of other mods read those two whenever they like, and take what they find for the player's own. EMI wrote hundreds of
+     * recipes with the castle's enchantments so, which the world's list has no number for. Whoever closes asks {@link #level} and
+     * {@link #player}.
+     */
+    static void closing(final Session s, final Runnable r) {
+        // it ends from within, in the middle of a message of its own: then all of it lies there already
+        if (back == null || current == s || ending != null) {
+            in(s, r);
+            return;
+        }
+        synchronized (GATE) {
+            ending = s;
+        }
+        try {
+            in(s, r);
+        } finally {
+            synchronized (GATE) {
+                ending = null;
+            }
+        }
+    }
+
+    /** What a session has in one of the places, wherever that is now. */
+    private static Object has(final Session s, final int slot) {
+        final Session e = ending;
+        final boolean live = e != null && (slot == level || slot == player) ? s != e : s == current;
+        return live ? slots.live(slot) : s.kept.get(slot);
+    }
+
+    /** The world of a session. */
+    static ClientLevel level(final Session s) {
+        return (ClientLevel) has(s, level);
+    }
+
+    /** The player of a session. */
+    static LocalPlayer player(final Session s) {
+        return (LocalPlayer) has(s, player);
     }
 
     static void in(final Session s, final Runnable r) {
@@ -381,7 +424,7 @@ public final class Sessions {
     private static Object seen(final int slot) {
         synchronized (GATE) {
             final Session s = of();
-            return s == null || s == current ? slots.live(slot) : s.kept.get(slot);
+            return s == null ? slots.live(slot) : has(s, slot);
         }
     }
 

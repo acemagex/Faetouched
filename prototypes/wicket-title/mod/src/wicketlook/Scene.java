@@ -99,7 +99,7 @@ final class Scene {
     private Scene() {
         switch (PART) {
             case "off" -> { switchedOff(); quit(); }
-            case "door", "door-own", "door-without" -> { new DoorPart(this, PART.equals("door-own")).play(!PART.equals("door-without")); quit(); }
+            case "door", "door-own", "door-without", "door-once" -> { new DoorPart(this, PART.equals("door-own")).play(!PART.equals("door-without") && !PART.equals("door-once")); quit(); }
             case "menu" -> { new DoorPart(this, false).menu(); quit(); }
             case "start-own" -> { new DoorPart(this, false).start(); quit(); }
             case "asleep-own" -> { new DoorPart(this, false).asleep(); killedGame(); }

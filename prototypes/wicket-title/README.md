@@ -87,6 +87,8 @@ The doorway's picture must be at least a third as bright as the world is after t
 
 And after each world that was closed the trial writes down how many worlds the game still holds (`kept-*.txt`).
 
+**A thread of another mod** is played by `Glance`: it reads `Minecraft.level` and `.player` without a pause while the castle is closed behind the player, and while a world is closed that was given up. It must find the player's own each time ([why](../../suite/wicket/docs/sessions.md#what-another-mods-thread-finds)). **Control:** while a world waits it finds both. `run.js door once` ends after the first way back. Wicket 0.8.1 fails it. In the whole pack EMI is such a thread, and its log may not say "no ID available".
+
 ## The way in
 
 `run.js passage` tries [the two ways at the door](../../suite/wicket/docs/castle.md#the-two-ways-at-the-door) with a real world behind it: drawn back out from three places, and pulled in from the gate, from the side with the menu open, and out of the boat. Each leaves a strip of pictures in `shots/`, and one pull and one way back are measured picture by picture (`PassagePart`). The way back must begin with the world as a flying player saw it last. **Control:** with the hall's field of view it doesn't. And the eye stands still just before and just behind the place where the doorway begins to cut the land: nothing may change there. In the small client with a shader pack something does, since only Immersive Portals lets the doorway cut without moving the near plane, so there it is noted and not judged. `run.js passage plain` leaves the shaders out. `run.js pack passage` does the same in the whole pack (`--minutes 35`). How long the step into the world takes after the pull is noted and not judged: in the whole pack it is 0.8 s.
