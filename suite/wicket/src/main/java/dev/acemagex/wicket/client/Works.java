@@ -5,7 +5,6 @@ import dev.acemagex.wicket.room.Building;
 import dev.acemagex.wicket.room.Room;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
@@ -98,8 +97,9 @@ final class Works {
         final boolean there = Stream.of(LevelResource.LEVEL_DATA_FILE, LevelResource.OLD_LEVEL_DATA_FILE).anyMatch(r -> Files.isRegularFile(world.resolve(r.getId())));
         try {
             if (!there) {
-                // what a world leaves behind that was never finished: the game neither opens nor lists it
-                if (Files.isDirectory(world, LinkOption.NOFOLLOW_LINKS)) sweep(world);
+                // a folder without these files is no world to the game: it neither opens nor lists it
+                final Path left = Building.aside(world);
+                if (left != null) LOG.warn("Wicket: {} holds no world that the game could open. It is kept as {}", world, left.getFileName());
                 Building.put(mc.gameDirectory.toPath(), world);
             }
         } catch (final IOException | IllegalArgumentException x) {

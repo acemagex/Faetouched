@@ -135,7 +135,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | [EntityJS](../technical/mods/core-and-tooling/entityjs.md) | `entityjs` | 1.5.5 | modrinth |
 | Explorer's Compass Enhance | `explorerscompass` | 1.21.1-neoforge-2.1.0 | curseforge |
 | Extended Wrenches | `extendedwrenches` | 2.0.2 | modrinth |
-| [Faetouched Fixes](../../fixes/docs/index.md) | `faetouched_fixes` | 1.40.1 | manual |
+| [Faetouched Fixes](../../fixes/docs/index.md) | `faetouched_fixes` | 1.41.0 | manual |
 | Fairy Lights | `fairylights` | 1.2.4 | modrinth |
 | FancyMenu | `fancymenu` | 3.11.2 | modrinth |
 | Farmer's Cutting: Biomes O' Plenty | `fcbop` | 2.0.0 | modrinth |
@@ -164,7 +164,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | [Hand and Hearth](../../suite/handandhearth/docs/index.md) | `handandhearth` | 0.9.0 | manual |
 | Hang Glider | `hangglider` | 21.1.0 | modrinth |
 | Harvest with ease | `harvest_with_ease` | 9.4.0 | modrinth |
-| [Heddle](../../suite/heddle/docs/index.md) | `heddle` | 0.35.0 | manual |
+| [Heddle](../../suite/heddle/docs/index.md) | `heddle` | 0.36.1 | manual |
 | [Helve](../../suite/helve/docs/index.md) | `helve` | 0.7.1 | manual |
 | Highlight | `highlight` | 3.0.0 | modrinth |
 | Huge Structure Blocks | `hugestructureblocks` | 1.1.6 | modrinth |
@@ -285,13 +285,13 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | [The Twilight Forest](../technical/mods/mobs-and-combat/twilightforest.md) | `twilightforest` | 4.8.3345 | curseforge |
 | Tooltip overhaul | `tooltipoverhaul` | 2.2.0 | modrinth |
 | TrashSlot | `trashslot` | 21.1.11 | modrinth |
-| [Trellis](../../suite/trellis/docs/index.md) | `trellis` | 0.6.0 | manual |
+| [Trellis](../../suite/trellis/docs/index.md) | `trellis` | 0.7.0 | manual |
 | Underground Rivers | `underground_rivers` | 1.0.3 | modrinth |
 | [Unium](../technical/mods/performance/unium.md) | `unium` | 2.1 | curseforge |
 | Wall-Jump TXF | `walljump` | 1.21.1-1.3.8-neoforge | modrinth |
 | Waystones | `waystones` | 21.1.48 | modrinth |
 | What Are They Up To (Watut) | `watut` | 1.21.0-1.2.7 | modrinth |
-| [Wicket](../../suite/wicket/docs/index.md) | `wicket` | 0.6.0 | manual |
+| [Wicket](../../suite/wicket/docs/index.md) | `wicket` | 0.7.0 | manual |
 | WITS | `wits` | 1.3.1 | modrinth |
 | World Preview NeoForged | `world_preview` | 1.3.1 | modrinth |
 | WorldWeaver | `wover` | 21.0.37 | modrinth |

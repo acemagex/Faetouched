@@ -7,6 +7,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.wicket.Wicket;
+import dev.acemagex.wicket.client.doorway.Sight;
 import dev.acemagex.wicket.client.doorway.mixin.MouseHandlerAccessor;
 import dev.acemagex.wicket.doorway.Line;
 import java.util.List;
@@ -333,7 +334,7 @@ public final class Land {
 
         @Override
         public void close() {
-            of.destroyBuffers();
+            Sight.free(of);
         }
     }
 }

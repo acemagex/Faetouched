@@ -1,6 +1,8 @@
 package dev.acemagex.wicket.client.flight;
 
 import dev.acemagex.wicket.flight.Way;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.InteractionHand;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -37,6 +39,9 @@ public final class View {
         eye = at;
         View.field = field;
         View.own = own;
+        // the hand waits below and comes up once the eye is the player's. Told at every picture: the game draws it between two
+        // ticks, and told at the end alone it would stand there whole for one picture
+        Minecraft.getInstance().gameRenderer.itemInHandRenderer.itemUsed(InteractionHand.MAIN_HAND);
     }
 
     public static void free() {

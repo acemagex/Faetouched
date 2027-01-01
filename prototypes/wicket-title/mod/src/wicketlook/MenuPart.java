@@ -79,8 +79,9 @@ final class MenuPart {
     }
 
     /**
-     * A world made in the menu while there is no map in it, before this game has drawn any. It has the seed of the one made after
-     * the maps, so the player stands at the same place in both: what differs there comes from the map, and the rest doesn't.
+     * A world made in the menu while there is no map in it. It has the seed of the one made after the maps, so the player stands
+     * near the same place in both: what differs there comes from the map, and the rest doesn't. It comes last, since a player's
+     * first world of a session may well be the one they made after a map.
      */
     private void bare() {
         s.section++;
@@ -140,8 +141,6 @@ final class MenuPart {
     }
 
     void play() {
-        bare();
-        s.section++;
         open();
         plus("the first time");
         s.act("a map", () -> Scene.fact("menu: World Preview's map stands in its middle", Land.mayBeShown() && board().map() && land() != null, fresh()));
@@ -212,6 +211,7 @@ final class MenuPart {
         s.ticks(60);
         visit(NAME, "9-once-more");
         home(NAME, "after the new world once more");
+        bare();
     }
 
     // ---------------------------------------------------------------- steps
@@ -371,7 +371,7 @@ final class MenuPart {
     }
 
     /** What World Preview draws its map with: the server that stands in for the world, or what that has found out. */
-    private static Object works(String what) {
+    static Object works(String what) {
         try {
             Object preview = Class.forName("com.caeruleusTait.world.preview.WorldPreview").getMethod("get").invoke(null), works = preview.getClass().getMethod("workManager").invoke(preview);
             return works.getClass().getMethod(what).invoke(works);

@@ -13,6 +13,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import dev.acemagex.wicket.client.doorway.Sight;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
@@ -102,7 +103,8 @@ final class Cover {
     void free() {
         kept = false;
         if (room == null) return;
-        room.destroyBuffers();
+        // the flights end when a picture has just begun
+        Sight.free(room);
         room = null;
     }
 
