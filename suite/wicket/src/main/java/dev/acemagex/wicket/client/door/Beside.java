@@ -43,16 +43,14 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.EntityInvulnerabilityCheckEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 /** The world beside the castle: opened and joined step by step from the game's tick, and closed again, while the player walks about in the castle. */
 public final class Beside {
 
-    /** What a world does beside the castle. READY: its land is there and drawn. */
-    enum Stage { NONE, STARTING, JOINING, JOINED, READY, CLOSING }
+    /** What a world does beside the castle. READY: its land is there and drawn. LEAVING: the player comes from it, and only its land is left. */
+    enum Stage { NONE, STARTING, JOINING, JOINED, READY, LEAVING, CLOSING }
 
     /** The land is waited for this long at most, and then taken as it is. */
     private static final long LONGEST_WAIT_NS = 60_000_000_000L;
@@ -72,9 +70,6 @@ public final class Beside {
     private static boolean told;
     /** How far its server is with the land about the spawn. */
     private static volatile LoggerChunkProgressListener spawn;
-    /** The waiting world stands still this long after the last look at it. Each stop also stores it, so not at every turn of the head. */
-    private static final long LOOKED_AWAY_NS = 5_000_000_000L;
-    private static long looked;
     private static volatile boolean asleep;
     /** The folder of the save that is open beside the castle, until it is closed. */
     private static volatile Path held;
@@ -105,17 +100,12 @@ public final class Beside {
         if (!Hooks.hold()) return beyond;
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> {
             if (Sessions.arriving != null) arrive(A_PICTURES_SHARE_NS);
+            else Watch.picture();
+            Choosing.IT.rush();
         });
         modBus.addListener(RegisterClientReloadListenersEvent.class, e -> e.registerReloadListener((ResourceManagerReloadListener) Sessions::reloaded));
-        // the player of the world stands still on both sides until they are there: gravity, water and hunger would change the save
-        NeoForge.EVENT_BUS.addListener(EntityTickEvent.Pre.class, e -> {
-            if (Sessions.back == null) return;
-            if (e.getEntity() instanceof ServerPlayer p && Sessions.isBeside(p.server) || e.getEntity() instanceof LocalPlayer && Sessions.inBack()) e.setCanceled(true);
-        });
-        NeoForge.EVENT_BUS.addListener(EntityInvulnerabilityCheckEvent.class, e -> {
-            if (Sessions.back != null && e.getEntity() instanceof ServerPlayer p && Sessions.isBeside(p.server)) e.setInvulnerable(true);
-        });
-        // a player who stands still is never told these, and the first picture after the crossing shows them
+        Watch.listen();
+        // until the way is open nobody tells them these, and a world may be looked at before
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, e -> {
             if (!(e.getEntity() instanceof ServerPlayer p) || !Sessions.isBeside(p.server)) return;
             p.connection.send(new ClientboundSetHealthPacket(p.getHealth(), p.getFoodData().getFoodLevel(), p.getFoodData().getSaturationLevel()));
@@ -143,7 +133,7 @@ public final class Beside {
             case STARTING -> 0.05 + (l == null ? 0 : 0.004 * Math.clamp(l.getProgress(), 0, 100));
             case JOINING -> 0.5;
             case JOINED -> 0.55 + 0.4 * Math.min(1, chunks / wanted);
-            case READY -> 1;
+            case READY, LEAVING -> 1;
         };
     }
 
@@ -153,9 +143,22 @@ public final class Beside {
         return 0.75 * side * side;
     }
 
-    /** The way into the castle has begun. */
-    public static void enter() {
+    /** The way into the castle begins. {@code connects} ends whatever the game is in first, and that is not what stands behind the door. */
+    public static void enter(final Runnable connects) {
+        Sessions.goesIn = true;
+        try {
+            connects.run();
+        } finally {
+            Sessions.goesIn = false;
+        }
         if (open) Sessions.enter();
+    }
+
+    /** The player comes out of a world whose land stays for a moment. */
+    static void left() {
+        since = System.nanoTime();
+        told = true;
+        stage(Stage.LEAVING);
     }
 
     // ---------------------------------------------------------------- opening
@@ -195,6 +198,7 @@ public final class Beside {
             if (Sessions.back != null) Sessions.dropBack();
             return false;
         }
+        Watch.begin(s);
         newWorld = created;
         held = access.getLevelDirectory().path();
         Choosing.IT.opens(access.getLevelId());
@@ -241,17 +245,12 @@ public final class Beside {
                     // as long as something waits, both must be there: with one session nobody asks any more whose a message is
                     if (Sessions.arriving == null && ended(s)) closed(s);
                 }
-                case NONE -> {
+                case NONE, LEAVING -> {
                 }
             }
         } catch (final RuntimeException e) {
             lost("it failed", e);
         }
-    }
-
-    /** The other world is drawn. */
-    static void look() {
-        looked = System.nanoTime();
     }
 
     /** Asked by the world's own server, once a tick: whether it stands still as with the game's menu open. */
@@ -260,11 +259,11 @@ public final class Beside {
         return asleep && s != null && s.server != null && Thread.currentThread() == s.server.getRunningThread();
     }
 
-    /** Only a world that is seen lives on while its player waits: nothing they dropped rots and no night falls behind their back. */
+    /** From the moment its land is there the world goes on, seen or not. Only the menu stops it, as it would stop it over there. */
     private static boolean restsNow() {
         if (stage != Stage.READY) return false;
         final Screen open = Minecraft.getInstance().screen;
-        return open != null && open.isPauseScreen() || System.nanoTime() - looked > LOOKED_AWAY_NS;
+        return open != null && open.isPauseScreen();
     }
 
     /** What the game's tick does for a world, without the player's hands and without the screens. */
@@ -282,6 +281,7 @@ public final class Beside {
             steady = 0;
             joined = System.nanoTime();
         }
+        Watch.follow(s);
         level.tickRateManager().tick();
         mc.gameMode.tick();
         mc.gameRenderer.lightTexture().tick();
@@ -293,7 +293,10 @@ public final class Beside {
         level.getChunkSource().getLightEngine().runLightUpdates();
         level.animateTick(mc.player.getBlockX(), mc.player.getBlockY(), mc.player.getBlockZ());
         mc.particleEngine.tick();
-        if (stage == Stage.JOINED && landIsThere(mc)) stage(Stage.READY);
+        if (stage == Stage.JOINED && landIsThere(mc)) {
+            stage(Stage.READY);
+            s.vigil.open();
+        }
     }
 
     private static long joined;
@@ -323,11 +326,12 @@ public final class Beside {
      */
     static void cross(final Beyond.Step step) {
         final Session world = Sessions.back;
-        if (stage != Stage.READY || world == null || world.isCastle()) return;
+        if (stage != Stage.READY || world == null || world.isCastle() || !world.vigil.through()) return;
         asleep = false;
         final Minecraft mc = Minecraft.getInstance();
         final long begun = System.nanoTime();
         final LocalPlayer here = mc.player;
+        final int waiting = world.in.size();
         ClientHooks.firePlayerLogout(mc.gameMode, here);
         final long toldOut = System.nanoTime();
         NeoForge.EVENT_BUS.post(new LevelEvent.Unload(mc.level));
@@ -361,7 +365,7 @@ public final class Beside {
         final long told = System.nanoTime();
         hangUp(Sessions.back);
         mc.updateTitle();
-        Sessions.LOG.info("Wicket: the player went through the door, in {} ms: farewell {}, world {}, sounds {}, step {}, first word {}, line {}", ms(begun, System.nanoTime()), ms(begun, toldOut), ms(toldOut, toldGone), ms(toldGone, silent), ms(silent, stepped), ms(stepped, told), ms(told, System.nanoTime()));
+        Sessions.LOG.info("Wicket: the player went through the door, in {} ms: farewell {}, world {}, sounds {}, step {}, first word {}, line {}; {} things had waited for them, and {} ms have gone since a blow", ms(begun, System.nanoTime()), ms(begun, toldOut), ms(toldOut, toldGone), ms(toldGone, silent), ms(silent, stepped), ms(stepped, told), ms(told, System.nanoTime()), waiting, Watch.sinceTheBlow());
     }
 
     private static long ms(final long from, final long to) {
@@ -405,6 +409,12 @@ public final class Beside {
     static void close() {
         final Session s = Sessions.back;
         if (s == null || stage == Stage.CLOSING) return;
+        if (s.left) {
+            // no server and no line: it goes at once
+            closed(s);
+            return;
+        }
+        s.vigil.shut();
         since = System.nanoTime();
         stage(Stage.CLOSING);
         hangUp(s);
@@ -447,6 +457,7 @@ public final class Beside {
         // whoever is about to hear of the end has heard of the beginning
         if (Sessions.arriving != null) arrive(Long.MAX_VALUE);
         close();
+        if (Sessions.back != s) return;
         // its server hands the game tasks while it ends
         Minecraft.getInstance().managedBlock(() -> ended(s));
         closed(s);
@@ -467,10 +478,11 @@ public final class Beside {
             final Minecraft mc = Minecraft.getInstance();
             try {
                 if (mc.level != null) {
-                    // of the castle's end mods were told at the crossing
-                    if (!s.isCastle()) NeoForge.EVENT_BUS.post(new LevelEvent.Unload(mc.level));
+                    // of the castle's end mods were told at the crossing, and of a world's that was played as it ended
+                    if (!s.isCastle() && !s.left) NeoForge.EVENT_BUS.post(new LevelEvent.Unload(mc.level));
                     forgetParticles(mc);
                 }
+                if (s.left) OtherMods.farewell();
                 OtherMods.forgetWorlds();
             } catch (final ReflectiveOperationException | RuntimeException e) {
                 Sessions.LOG.error("Wicket: not all of the closed world could be cleaned up", e);
@@ -482,8 +494,12 @@ public final class Beside {
             mc.levelRenderer.setLevel(null);
             mc.gui.getChat().clearMessages(true);
         });
-        if (s.isCastle()) Sessions.dropCastle();
-        else Sessions.dropBack();
+        if (s.isCastle()) {
+            Sessions.dropCastle();
+        } else {
+            Sessions.dropBack();
+            Watch.end();
+        }
         held = null;
         stage(Stage.NONE);
     }

@@ -52,6 +52,10 @@ public final class Sessions {
     private static volatile Session current;
     /** The world's session before a world is chosen: it only keeps the game's own objects. */
     private static Session waiting;
+    /** The castle's things lie in the fields already, but the way in hasn't begun: the player is still leaving a world. */
+    private static boolean entering;
+    /** The way into the castle is being begun: what the game ends first is not the land behind the door. */
+    static boolean goesIn;
     /** Held while the two change places: a thread that asks in between would get the other session's connection. */
     private static final Object GATE = new Object();
     /** Which session a network thread is reading for. */
@@ -60,6 +64,7 @@ public final class Sessions {
     private static Minecraft mc;
     private static Slots slots;
     private static int level;
+    private static int screen;
     private static int player;
     private static int server;
     private static int local;
@@ -85,7 +90,8 @@ public final class Sessions {
         player = s.field(mc, m, "player", null);
         server = s.field(mc, m, "singleplayerServer", null);
         local = s.field(mc, m, "isLocalServer", false);
-        for (final String n : List.of("screen", "gameMode", "pendingConnection", "cameraEntity", "crosshairPickEntity", "hitResult")) s.field(mc, m, n, null);
+        screen = s.field(mc, m, "screen", null);
+        for (final String n : List.of("gameMode", "pendingConnection", "cameraEntity", "crosshairPickEntity", "hitResult")) s.field(mc, m, n, null);
         particles = s.field(mc.particleEngine, ParticleEngine.class, "level", null);
         s.field(mc.getBlockEntityRenderDispatcher(), BlockEntityRenderDispatcher.class, "level", null);
         s.field(mc.getEntityRenderDispatcher(), EntityRenderDispatcher.class, "level", null);
@@ -120,12 +126,14 @@ public final class Sessions {
      * castle's values, and its own objects wait for the world. False: no door in this run, and the castle is as it always was.
      */
     public static boolean enter() {
+        if (entering) {
+            entering = false;
+            return true;
+        }
         if (!Hooks.hold() || front != null) return false;
         try {
             collect();
-            final LevelRenderer r = new LevelRenderer(mc, mc.getEntityRenderDispatcher(), mc.getBlockEntityRenderDispatcher(), mc.renderBuffers());
-            r.onResourceManagerReload(mc.getResourceManager());
-            final Object[] guests = {r, new LightTexture(mc.gameRenderer, mc), new ChatComponent(mc), new PlayerTabOverlay(mc, mc.gui), new BossHealthOverlay(mc)};
+            final Object[] guests = guests();
             final Session castle = new Session(Session.CASTLE, slots.fresh()), world = new Session("world", slots.fresh());
             final int[] own = own();
             for (int i = 0; i < own.length; i++) {
@@ -140,6 +148,62 @@ public final class Sessions {
             LOG.error("Wicket: the game can't hold two sessions, so there is no door", e);
             return false;
         }
+    }
+
+    private static Object[] guests() {
+        final LevelRenderer r = new LevelRenderer(mc, mc.getEntityRenderDispatcher(), mc.getBlockEntityRenderDispatcher(), mc.renderBuffers());
+        r.onResourceManagerReload(mc.getResourceManager());
+        return new Object[] {r, new LightTexture(mc.gameRenderer, mc), new ChatComponent(mc), new PlayerTabOverlay(mc, mc.gui), new BossHealthOverlay(mc)};
+    }
+
+    /** What the game's fields hold of the session it is in. */
+    static Slots.Kept look() throws ReflectiveOperationException {
+        collect();
+        return slots.look();
+    }
+
+    /**
+     * The same as {@link #enter} while a world is being left, just before the game lets go of its land: that one becomes the session
+     * beside the castle, and what the game lets go of are the castle's empty things.
+     *
+     * @param last what the fields held before the game began to empty them
+     */
+    static boolean enterFrom(final Slots.Kept last) {
+        if (!Hooks.hold() || front != null) return false;
+        try {
+            final Object[] guests = guests();
+            final Session castle = new Session(Session.CASTLE, slots.fresh()), world = new Session("world", slots.fresh()), leaves = new Session("world", slots.fresh());
+            leaves.left = true;
+            // the game is in the middle of leaving, with a page of its own on the screen
+            final Object page = slots.live(screen);
+            slots.change(leaves.kept, castle.kept);
+            slots.remember(leaves.kept, last);
+            leaves.kept.put(screen, null);
+            leaves.kept.put(server, null);
+            leaves.kept.put(local, false);
+            slots.put(screen, page);
+            final int[] own = own();
+            for (int i = 0; i < own.length; i++) {
+                world.kept.put(own[i], leaves.kept.get(own[i]));
+                slots.put(own[i], guests[i]);
+            }
+            waiting = world;
+            current = castle;
+            front = castle;
+            back = leaves;
+            entering = true;
+            return true;
+        } catch (final RuntimeException e) {
+            LOG.error("Wicket: the land of the world could not be kept, so it goes as it always did", e);
+            return false;
+        }
+    }
+
+    /** The castle's things lie in the fields, but it isn't gone into after all. Its land, if any, is let go before. */
+    static void neverEntered() {
+        if (!entering) return;
+        entering = false;
+        if (back == null) leave();
     }
 
     /** The player has left the castle, and no world is open beside it: the game gets its own objects back. */
@@ -357,6 +421,11 @@ public final class Sessions {
     /** The session in the fields is to end. True: it is the world's, which ends in its own way. */
     public static boolean ends() {
         if (front == null || !mc.isSameThread()) return false;
+        if (entering) {
+            // the way into the castle begins with this, and there is nothing in it yet. Any other way leads past it
+            if (!goesIn) Leaving.giveUp();
+            return false;
+        }
         if (inBack()) {
             Beside.lost("its server sent the player away", null);
             return true;
@@ -368,6 +437,7 @@ public final class Sessions {
 
     /** It has ended. */
     public static void ended() {
-        if (front != null && back == null) leave();
+        if (back == null) Watch.end();
+        if (front != null && back == null && !entering) leave();
     }
 }

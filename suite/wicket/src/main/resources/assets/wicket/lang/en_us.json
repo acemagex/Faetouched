@@ -24,6 +24,7 @@
   "wicket.works.not_here": "This works in the world that /wicket castle edit makes, in its overworld",
   "wicket.works.saved": "The castle is saved, %s chunks, in %s. It stands from the castle's next start on.",
   "wicket.works.not_saved": "The castle isn't saved, and the last one is as it was: %s",
+  "wicket.leaving.saving": "Saving the world",
   "wicket.menu.title": "The castle",
   "wicket.menu.worlds": "Worlds",
   "wicket.menu.escape": "Escape: back to the castle",

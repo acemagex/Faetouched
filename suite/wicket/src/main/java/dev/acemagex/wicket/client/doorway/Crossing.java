@@ -47,7 +47,7 @@ public final class Crossing {
      * The keys of movement that are held. To be asked before the two worlds change places: from then on the waiting one's loading
      * screen counts as open, and while a screen is open the game calls no such key held.
      */
-    static Set<KeyMapping> held() {
+    public static Set<KeyMapping> held() {
         final Options o = Minecraft.getInstance().options;
         final Set<KeyMapping> s = new HashSet<>(List.of(o.keyUp, o.keyDown, o.keyLeft, o.keyRight, o.keyJump, o.keyShift));
         s.removeIf(k -> !k.isDown());
@@ -104,6 +104,18 @@ public final class Crossing {
         there.setSprinting(walks && here.isSprinting());
         sway(here, there);
         portals.forgetTheStep();
+    }
+
+    /** Somebody who was brought through and didn't walk. They stand where they are already; what is left is their look, their hands and the keys. */
+    public static void brought(final Set<KeyMapping> held, final LocalPlayer here, final LocalPlayer there) {
+        hold(Minecraft.getInstance().options, held, there.isPassenger());
+        there.setXRot(here.getXRot());
+        there.xRotO = there.xBob = there.xBobO = there.getXRot();
+        there.yRotO = there.yBob = there.yBobO = there.getYRot();
+        there.yHeadRot = there.yHeadRotO = there.yBodyRot = there.yBodyRotO = there.getYRot();
+        if (there.isPassenger()) here.input.shiftKeyDown = false;
+        there.input = here.input;
+        rest = Vec3.ZERO;
     }
 
     private static int side(final Set<KeyMapping> held, final KeyMapping one, final KeyMapping other) {
