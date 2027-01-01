@@ -31,9 +31,6 @@ import org.junit.jupiter.api.Test;
 /** What the staff stand says of each part: never more than Helve shows, each state with a mark, and differences where there are any. */
 class StandWordsTest {
 
-    /** Its records' codecs are made from its own, so it is loaded first, as the game does when it registers the message. */
-    @SuppressWarnings("unused")
-    private static final Object FIRST = StationView.TYPE;
     private static final ResourceLocation DAMAGE = StatDef.DAMAGE;
     private static final ResourceLocation RANGE = ResourceLocation.fromNamespaceAndPath("cantrip", "range");
     private static final StationView.Face NONE = new StationView.Face(Optional.empty(), Optional.empty(), Design.NO_GLYPH, List.of(), List.of(), Map.of());

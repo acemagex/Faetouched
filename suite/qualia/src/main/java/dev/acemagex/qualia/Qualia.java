@@ -22,6 +22,9 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import dev.acemagex.qualia.net.FormatPayload;
+import dev.acemagex.qualia.placed.Kept;
+import dev.acemagex.qualia.placed.PlacedBlocks;
+import dev.acemagex.qualia.placed.PlacedLoot;
 import dev.acemagex.qualia.quale.Definitions;
 import dev.acemagex.qualia.quale.DefinitionsValue;
 import dev.acemagex.qualia.quale.QualeLoader;
@@ -53,9 +56,11 @@ import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -70,7 +75,12 @@ import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.CommandEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.event.entity.player.UseItemOnBlockEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.ChunkEvent;
+import net.neoforged.neoforge.event.level.PistonEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -123,6 +133,19 @@ public final class Qualia {
     static final DeferredHolder<AttachmentType<?>, AttachmentType<AppliedEffects>> APPLIED_EFFECTS = ATTACHMENTS.register("effects",
             () -> AttachmentType.builder(() -> AppliedEffects.EMPTY).serialize(AppliedEffects.CODEC, a -> !a.isEmpty()).build());
 
+    /** {@code qualia:placed} (0.12.0), on chunks: the values of the blocks placed there. Saved (never when empty), not synced. */
+    static final DeferredHolder<AttachmentType<?>, AttachmentType<Kept<Block>>> PLACED = ATTACHMENTS.register("placed",
+            () -> AttachmentType.<Kept<Block>>builder(() -> new Kept<>()).serialize(PlacedBlocks.CODEC, k -> !k.isEmpty()).build());
+
+    private static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> LOOT =
+            DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MOD_ID);
+
+    static {
+        LOOT.register("placed", () -> PlacedLoot.CODEC);
+    }
+
+    private static final PlacedBlocks PLACED_BLOCKS = new PlacedBlocks(PLACED::get, VALUES::get);
+
     private final Shapes shapes = Shapes.withBuiltins();
     private volatile SyncChannel<DefinitionsValue> channel;
     private volatile SyncChannel<DefinitionsValue> effectChannel;
@@ -135,6 +158,11 @@ public final class Qualia {
     /** The entity attachment's type, for Qualia's own commands. Internal. */
     public static AttachmentType<QualiaValues> entityValuesType() {
         return ENTITY_VALUES.get();
+    }
+
+    /** The placed blocks' values (0.12.0), for the loot modifier and the server rows. Internal. */
+    public static PlacedBlocks placed() {
+        return PLACED_BLOCKS;
     }
 
     /** The demand marker's component type (0.8.0), for the recipe ingredient and the tooltip. Internal. */
@@ -161,6 +189,7 @@ public final class Qualia {
     public Qualia(final IEventBus modBus, final ModContainer container) {
         COMPONENTS.register(modBus);
         ATTACHMENTS.register(modBus);
+        LOOT.register(modBus);
         QualiaRecipes.register(modBus);
         final Definitions definitions = new Definitions(new QualeReader(shapes), () -> {
             final SyncChannel<DefinitionsValue> c = channel;
@@ -219,6 +248,14 @@ public final class Qualia {
         NeoForge.EVENT_BUS.addListener(PlayerEvent.Clone.class, life::onClone);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerRespawnEvent.class, life::onRespawn);
         NeoForge.EVENT_BUS.addListener(TagsUpdatedEvent.class, e -> life.rules().tagsChanged());
+        // Placed blocks (0.12.0): the values of the item go into the chunk, along with a piston, and back onto the drop (PlacedLoot).
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, UseItemOnBlockEvent.class, PLACED_BLOCKS::onUse);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, BlockEvent.EntityPlaceEvent.class, PLACED_BLOCKS::onPlacing);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, BlockEvent.EntityPlaceEvent.class, PLACED_BLOCKS::onPlace);
+        NeoForge.EVENT_BUS.addListener(PistonEvent.Post.class, PLACED_BLOCKS::onPiston);
+        NeoForge.EVENT_BUS.addListener(ChunkEvent.Load.class, PLACED_BLOCKS::onChunkLoad);
+        NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> PLACED_BLOCKS.afterTick());
+        NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, e -> PLACED_BLOCKS.afterTick());
         // Carry rules: a mod that posts Heddle's made notice for a process gets the rule whose target is that process.
         NeoForge.EVENT_BUS.addListener(MadeEvent.class, core.carrying()::onMade);
         // The item tooltip, in common code: getTooltipLines posts the event on whichever side calls it.

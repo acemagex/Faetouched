@@ -3,7 +3,7 @@ title: "Faetouched Fixes: Status of Every Fix"
 summary: "Every fix of Faetouched Fixes with its side, its state, the mod versions it is made for and the page that explains it."
 kind: reference
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 covers:
   - fixes/src/main/java/net/faetouched/fixes/core/Fixes.java
 depends_on:
@@ -54,6 +54,7 @@ As `Fixes.java` declares them. A fix arms only when every mod it targets is load
 | `world_preview_cooked_tags` | both | Active | `world_preview 1.3.1`, `lmft 1.1.1+1.21.9` | [page](worldgen-and-c2me.md) |
 | `world_preview_put_away` | both | Active | `world_preview 1.3.1`, `c2me 0.4.0-alpha.0.124` | [page](worldgen-and-c2me.md) |
 | `neoforge_cancelled_hits` | both | Active | `neoforge 21.1.265 / 21.1.268` | [page](cancelled-hits.md) |
+| `neoforge_quiet_tab_event` | client | Active | `neoforge 21.1.265 / 21.1.268` | [page](item-groups.md) |
 | `neoforge_edge_reactions` | both | Active | `neoforge 21.1.265`-`268` | [page](liquid-reactions.md) |
 | `flywheel_helpers` | client | Active | `flywheel 1.0.6` | [page](flywheel-helpers.md) |
 | `iris_near_distance` | client | Active | `iris 1.8.14-beta.1` | [page](small-players.md) |

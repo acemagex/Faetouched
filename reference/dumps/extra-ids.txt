@@ -1419,8 +1419,8 @@ faetouched:textures/entity/leshy_glow.png
 # EntityJS 1.5.2's builder type for a script mob (B-213): EntityJSPlugin.java registers it ("entityjs:mob", MobEntityJSBuilder), and faetouched_leshy.js uses it
 entityjs:mob
 
-# B-220 (Cantrip 0.5.0, the workstation): the block and items minecraft/kubejs/startup_scripts/faetouched_cantrip.js registers itself: the workstation, a raw gem of each of the five types, the spellbook, and the seven test curios (three that start an effect, four that add to one). In no dump until the plan session installs Cantrip 0.5.0 and regenerates them.
-faetouched:cantrip_workstation
+# B-220 (Cantrip 0.5.0, the workstation): the block and items minecraft/kubejs/startup_scripts/faetouched_cantrip.js registers itself: a raw gem of each of the five types, the spellbook, and the seven test curios (three that start an effect, four that add to one). In no dump until the plan session installs Cantrip 0.5.0 and regenerates them.
+faetouched:cantrip_workstation  # held by nothing: the old staff station's name, which the staff stand answers to (faetouched_cantrip.js)
 faetouched:cantrip_raw_j1
 faetouched:cantrip_raw_j2
 faetouched:cantrip_raw_j3

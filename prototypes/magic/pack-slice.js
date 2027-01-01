@@ -166,13 +166,6 @@ put(path.join(DATA, 'cantrip/tags/damage_type/not_weapon_hits.json'), {
 
 for (const [slot, items] of Object.entries(SLOTS)) put(path.join(DATA, `curios/tags/item/${slot}.json`), { values: items.map((x) => `faetouched:cantrip_${x}`) });
 
-// An axe breaks the workstation faster. Not required: without Cantrip the block is not registered.
-// Other blocks of the pack stand in the same file, so theirs are kept.
-const AXE = path.join(DATA, 'minecraft/tags/block/mineable/axe.json');
-const station = 'faetouched:cantrip_workstation';
-const others = fs.existsSync(AXE) ? JSON.parse(fs.readFileSync(AXE, 'utf8')).values.filter((v) => (v.id || v) !== station) : [];
-put(AXE, { values: [{ id: station, required: false }, ...others] });
-
 const RECORD = path.join(__dirname, 'pack-slice.json');
 const sum = (text) => require('crypto').createHash('sha256').update(text).digest('hex').slice(0, 16);
 const onDisk = (f) => (fs.existsSync(path.join(ROOT, f)) ? fs.readFileSync(path.join(ROOT, f), 'utf8').split('\r\n').join('\n') : null);
