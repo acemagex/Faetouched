@@ -577,6 +577,15 @@ public final class Fixes {
             "A singleplayer server that has stopped lets go of its structure templates, the largest thing it holds, as the game "
                     + "does at /reload; a mod that keeps the server keeps less with it");
 
+    /** Both sides: World Preview loads on a server as well. */
+    public static final Fix WORLD_PREVIEW_PUT_AWAY = new Fix(
+            "world_preview_put_away",
+            Fix.Side.BOTH,
+            Map.of("world_preview", List.of("1.3.1"), "c2me", List.of("0.4.0-alpha.0.124+1.21.1")),
+            List.of("worldpreview.ChunkThreadAccess", "worldpreview.ClosingThreadMixin"),
+            "A map of World Preview that was drawn can be closed beside C2ME; the error kept the page for a new world open, or "
+                    + "ended the game");
+
     public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, REGISTRATE_LISTENER_DEDUPE,
             REGISTRATE_TABLE_LOCK, CREATE_ITEM_RESCUE, BOP_CHEST_BOAT_CONTENTS, BOP_BOAT_LEASH, FERMENTER_PACKAGES,
             EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
@@ -586,6 +595,7 @@ public final class Fixes {
             C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
             RHINO_CLOSED_WORLDS, FABRIC_LOCAL_RECEIVERS, FABRIC_LOCAL_RECEIVERS_CLIENT, CONNECTIVITY_CLOSED_WORLDS, WATUT_CLOSED_WORLDS, ALEXSCAVES_CLOSED_WORLDS,
             CLOSED_SERVER_TEMPLATES,
+            WORLD_PREVIEW_PUT_AWAY,
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, FLYWHEEL_HELPERS,
             IRIS_NEAR_DISTANCE, AMENDMENTS_SMALL_SWIMMERS, NEOFORGE_EDGE_REACTIONS,
             WALLJUMP_SMALL_PLAYERS, ICARUS_SMALL_PLAYERS, AILERON_SMALL_PLAYERS, AILERON_SMALL_SMOKE, HANGGLIDER_SMALL_PLAYERS, HANGGLIDER_SMALL_PICTURE,
