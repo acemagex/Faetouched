@@ -1,0 +1,49 @@
+# How much memory a world needs, and whether the game makes one, flies and closes: on a copy that has no world yet, so also on another computer.
+# It makes its own world (the folder must not be there yet), seed 4242. About eight minutes. Needs perfrecord.jar and perfdrive.jar in the mods folder.
+# Started without run.js, the game's options.txt needs two lines first, or nobody is there to click them away:
+#   onboardAccessibility:false   a first start asks about reading aids before anything else
+#   pauseOnLostFocus:false       else the game pauses behind another window, and the player stands still in a run that seems to pass
+# It flies at 185: over everything in its lane with this seed (162 at the most), and low enough that the land is drawn. From 300 all of it lay out of sight.
+# It flew if the three "STATE ... client pos=" lines of the log show three places. Nothing ends a game that hangs: stop it from outside after 20 minutes.
+window keep
+opt maxFps 260
+opt vsync off
+opt renderDistance 12
+opt simulationDistance 8
+phase newworld
+world bench_4242 4242
+waitworld
+phase in
+opt hideGui on
+cmd gamerule doDaylightCycle false
+cmd gamerule doWeatherCycle false
+cmd time set 6000
+cmd weather clear
+fly on
+cmd tp @s ~ 185 ~
+look 90 20
+settle 120
+sleep 20
+state start
+measure still 30
+shot still
+forward on
+sprint on
+measure flynew 120
+forward off
+sprint off
+state flynew
+shot flynew
+settle 60
+look -90 20
+forward on
+sprint on
+measure flymade 60
+forward off
+sprint off
+state flymade
+shot flymade
+gc end
+savequit
+wait 100
+quit

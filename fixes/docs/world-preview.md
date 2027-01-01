@@ -1,9 +1,9 @@
 ---
 title: "Faetouched Fixes: World Preview"
-summary: "Four fixes that make World Preview's map the land its seed gives, keep a running world untouched by it, and shorten the wait."
+summary: "Five fixes that make World Preview's map the land its seed gives, keep a running world untouched by it, and shorten the wait."
 kind: reference
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/worldpreview/**
   - fixes/src/main/java/net/faetouched/fixes/mixin/worldpreview/**
@@ -26,7 +26,7 @@ Two more, `world_preview_put_away` (a map can be closed beside C2ME) and `world_
 ## `world_preview_quiet_server` (both sides)
 
 - **Targets:** `world_preview 1.3.1`, `terrablender 4.1.0.8`, `structurify 2.0.43`.
-- **Problem:** the stand-in is announced as if it were a world: `ServerLifecycleHooks.handleServerAboutToStart` when it is made, `handleServerStopped` when it is put away. That makes it the game's current server, reads every mod's server settings anew and tells every mod. At the end all of it is taken away again. Beside a running world, the world then has no settings and is no longer the current server.
+- **Problem:** the stand-in is announced as if it were a world: `ServerLifecycleHooks.handleServerAboutToStart` when it is made, `handleServerStopped` when it is put away. That makes it the game's current server, reads every mod's server settings anew and tells every mod. At the end all of it is taken away again. Beside a running world, the world then has no settings and is no longer the current server. AStages drops its data at the announced end, so the next reading fails: no second map can be drawn before there is a world.
 - **What the map needs of it is little:** TerraBlender lays out its regions there (`LevelUtils.initializeOnServerStart`), and Structurify learns the names of the structures (`StructurifyRegistryUpdater`).
 - **Fix:** `StandIn.prepare` does these two for the stand-in alone, and neither announcement is made.
 - **The biomes of each structure are looked up at once** (`StandIn.settle`, the last step, after Lithostitched's changes). Structurify does that on first use, in a record of the registries that belongs to the running world again by then, and keeps the answer. A structure would otherwise match none of the map's biomes.
@@ -47,8 +47,15 @@ Two more, `world_preview_put_away` (a map can be closed beside C2ME) and `world_
 - **Fix:** `RunningWorld` notes these places and puts them back, once around the reading of a map's data (`ReadingMixin`) and once around the making of its stand-in (`RunningWorldMixin`).
 - **Two lists.** `READ` holds what each reading of all data writes. It is put back with no world running too, since the world made after the map plays on with it. `WORLD` holds the rest, and is put back only while a world runs: the next one sets these anew, and the maps of the Nether and the End ask Wover and BetterEnd for the stand-in's data.
 - **Never over what is newer.** `AnyReadingMixin` counts the readings of the whole game (`WorldLoader.load`). If a world or a page for a new one began to read after the map did, the map's note of `READ` is old and stays unused. So is either list once the world that ran has ended.
-- **While data is read or a stand-in is made** (seconds) the places do hold the map's. A mod that asks in that time gets it.
+- **While data is read or a stand-in is made** (seconds) the places do hold the map's. A mod that asks in that time gets it. Immersive Portals asks in every tick, so it has a fix of its own, below.
 - **A map put away too early:** "Create New World" pressed while the map was still being read let a stand-in come up beside the new world, and it stayed for as long as that was played. `PutAwayMixin` drops the reading.
+
+## `world_preview_portals_server` (both sides)
+
+- **Targets:** `world_preview 1.3.1`, `immersive_portals_core 6.0.7`.
+- **Problem:** Immersive Portals notes each server as it is constructed (`MiscGlobals.refMinecraftServer`) and asks that one for its overworld in every tick. The stand-in has none. It is noted about 2 seconds before it is done and the note is put back, so the next tick of a running world failed (`getOverWorldOnServer()` is null), and the world ended.
+- **Fix:** `MiscHelper.getServer`, the one place that reads the note, gives back the last server that was no stand-in, as long as it runs (`PortalsServerMixin`). With no world running it gives back the stand-in as before.
+- **Where it matters:** wherever a map is drawn beside a running world. Wicket closes a world that waits behind its door before any data is read for a new one.
 
 ## `world_preview_one_reading` (both sides)
 
@@ -67,6 +74,8 @@ What is sent is a `BooleanSupplier`: whether data is being read for a map right 
 ## What Stays
 
 - **Each map leaves about 200 MB in memory** until the game ends. After three maps with the whole pack three of its levels were still there, and their data with them: recipes, tags, KubeJS's scripts. The level is closed as it should be. What holds on to it isn't known.
+- **Structures on a map are not always those of the world.** Of two seeds that were held against their worlds, one map shows a canyon of Alex's Caves that its world lacks. On a map of another seed than the running world's, many of that mod's structures are missing. The land is right in both cases, and a world gets the same structures whether maps were drawn before it or not. The cause isn't known. World Preview shows structures only with its setting `sampleStructures` on (off in this pack).
+- **Maps of the Nether and the End are not those of the world,** not even before there is one: at most places the biome is another.
 - **Beside a running world, maps of the Nether and the End are not safe.** BetterNether keeps its caves, paths and cities in static fields, and BetterEnd its islands (`TerrainGenerator.initNoise`). A map of the overworld touches none of them.
 - **KubeJS runs all server scripts anew with each reading** of the data, as it does for the game's own screen for a new world. What a mod's own data listener keeps is likewise what the map's reading gave; it comes from the same files.
 - **"Create New World" pressed on World Preview's own page during a reading** (the first seconds of a map) may leave Wover, LDLib2 and Structurify with the map's registries in that new world, until it is opened again. Nobody waits there for the word above.

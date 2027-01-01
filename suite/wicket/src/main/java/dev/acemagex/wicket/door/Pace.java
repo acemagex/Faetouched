@@ -22,9 +22,11 @@ public final class Pace {
     private static final double SURE = 0.25;
     /** Seconds from the last piece of land until the way is open. */
     private static final double LAST = 0.6;
+    /** Never less is left than this. */
+    private static final double LEAST = 0.1;
     /** The longest step that is taken at once: after a hitch it goes on from where it stood. */
     private static final double LONGEST = 0.1;
-    private static final double END = 0.999;
+    private static final double END = 0.99999;
 
     private final double[] old = USUAL_OLD.clone(), made = USUAL_NEW.clone();
     private final double[] took = new double[PARTS];
@@ -33,12 +35,17 @@ public final class Pace {
     private double at, whole = CHUNKS;
     /** How much of the square in view really comes: a mod may send another shape than the game does. */
     private double filled = 1;
+    /** How many chunks there were the last time, and for how long no other has come. */
+    private int seen;
+    private double quiet;
 
     public void begin() {
         Arrays.fill(took, 0);
         part = Part.READING;
         isNew = false;
         at = 0;
+        seen = 0;
+        quiet = 0;
     }
 
     /** What it is at. Nothing goes back to an earlier part. */
@@ -59,10 +66,12 @@ public final class Pace {
         if (seconds <= 0) return at;
         took[part.ordinal()] += seconds;
         whole = Math.max(1, all);
+        quiet = land == seen ? quiet + seconds : 0;
+        seen = land;
         double left = part == Part.LAND ? land(land) : unseen(usual(part), took[part.ordinal()]), rest = 0;
         for (int i = part.ordinal() + 1; i < PARTS; i++) rest += usual(Part.values()[i]);
         left += rest * slower();
-        at = Math.min(END, at + (1 - at) * Math.min(1, Math.min(seconds, LONGEST) / Math.max(left, LAST)));
+        at = Math.min(END, at + (1 - at) * Math.min(0.5, Math.min(seconds, LONGEST) / Math.max(left, LEAST)));
         return at;
     }
 
@@ -100,6 +109,6 @@ public final class Pace {
         final double share = Math.clamp(there / (whole * filled), 0, 1), t = took[Part.LAND.ordinal()], guess = unseen(usual(Part.LAND), t);
         if (share == 0) return guess;
         final double sure = Math.min(1, share / SURE);
-        return sure * (t * (1 - share) / share + LAST) + (1 - sure) * guess;
+        return sure * (t * (1 - share) / share + (share < 1 ? LAST : unseen(LAST, quiet))) + (1 - sure) * guess;
     }
 }
