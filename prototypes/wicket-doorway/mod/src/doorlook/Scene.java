@@ -1209,7 +1209,7 @@ public final class Scene {
         ticks(5);
     }
 
-    private static Set<String> saves() {
+    private static Set<String> savesThere() {
         try (var all = Files.list(Path.of("saves"))) {
             Set<String> names = new HashSet<>();
             all.forEach(p -> names.add(p.getFileName().toString()));
@@ -1225,7 +1225,7 @@ public final class Scene {
         ticks(6);
         shot("23-" + name.replaceAll("[^A-Za-z]+", "-"));
         act("what is there", () -> {
-            before.addAll(saves());
+            before.addAll(savesThere());
             pages.clear();
             frames.clear();
             wanted = Integer.MAX_VALUE;
