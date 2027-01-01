@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * Fix {@code world_preview_cooked_tags}: the server that World Preview draws a map with knows no commands, so functions fail
+ * Fix {@code world_preview_cooked_tags}: the server that World Preview draws a map with allows no command that needs a right, so functions fail
  * in it, and Load My F***ing Tags finds tags that name them. It keeps that in one mark for the whole game, and every world
  * opened later is told that "some tags are a bit cooked". The mark is put back as it was before that server read its data.
  * A real world reads its tags itself, and what is wrong there sets the mark as before.

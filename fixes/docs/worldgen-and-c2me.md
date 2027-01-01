@@ -67,7 +67,7 @@ Covers the 6 active worldgen/preview fixes, 1 dormant OpenCL fix, and 2 parked f
 ### `world_preview_cooked_tags` (both sides)
 
 - **Targets:** `world_preview 1.3.1` beside `lmft 1.1.1+1.21.9`.
-- **Problem:** the server behind a drawn map knows no commands, so functions fail there, and tags that name them lack an entry (`minecraft:load` of No Villager Trades). Load My F***ing Tags keeps one mark for the whole game, which only `/reload` lifts. So from the first drawn map on, every world says in the chat that "some tags are a bit cooked", though its own are whole.
+- **Problem:** the server behind a drawn map allows no command that needs a right (level 0), so functions fail there, and tags that name them lack an entry (`minecraft:load` of No Villager Trades). Load My F***ing Tags keeps one mark for the whole game, which only `/reload` lifts. So from the first drawn map on, every world says in the chat that "some tags are a bit cooked", though its own are whole.
 - **Fix:** the mark is put back as it was once that server has read its data (`CookedTagsMixin`, `CookedTagsAccess`). The log still names the functions that failed. A real world reads its tags itself and sets the mark as before, and so does the page for a new world.
 - **Tests:** `node prototypes/wicket-title/run.js pack door`: the map is drawn between worlds, and the chat of those that follow must not hold the line.
 - **Remove when:** World Preview gives that server its commands, or the tag mod asks anew for each world.

@@ -586,6 +586,40 @@ public final class Fixes {
             "A singleplayer server that has stopped lets go of its structure templates, the largest thing it holds, as the game "
                     + "does at /reload; a mod that keeps the server keeps less with it");
 
+    /** Both sides: World Preview loads on a server as well, where the fix is tested. */
+    public static final Fix WORLD_PREVIEW_QUIET_SERVER = new Fix(
+            "world_preview_quiet_server",
+            Fix.Side.BOTH,
+            Map.of("world_preview", List.of("1.3.1"), "terrablender", List.of("4.1.0.8"), "structurify", List.of("2.0.43")),
+            List.of("worldpreview.AnnouncementMixin", "worldpreview.SettledMixin"),
+            "World Preview's stand-in server is no longer announced to every mod at its start and its end, which took a running "
+                    + "world's settings away; it gets TerraBlender's regions and Structurify's names and nothing more");
+
+    public static final Fix WORLD_PREVIEW_OWN_LAND = new Fix(
+            "world_preview_own_land",
+            Fix.Side.BOTH,
+            Map.of("world_preview", List.of("1.3.1"), "lithostitched", List.of("1.8.1")),
+            List.of("worldpreview.LandMixin", "worldpreview.BiomeSourceMixin", "worldpreview.StandInSeedMixin",
+                    "lithostitched.WorldSeedMixin", "lithostitched.CellularSeedMixin"),
+            "World Preview's map has the land that Lithostitched gives a world, for each seed its own; it was never told of the "
+                    + "stand-in, and keeps one seed for the whole game");
+
+    public static final Fix WORLD_PREVIEW_RUNNING_WORLD = new Fix(
+            "world_preview_running_world",
+            Fix.Side.BOTH,
+            Map.of("world_preview", List.of("1.3.1"), "wover", List.of("21.0.37"), "betterend", List.of("21.0.44")),
+            List.of("worldpreview.AnyReadingMixin", "worldpreview.ReadingMixin", "worldpreview.RunningWorldMixin",
+                    "worldpreview.PutAwayMixin"),
+            "A map of World Preview leaves what KubeJS, Wover, BetterEnd, Structurify, Immersive Portals and others know of the "
+                    + "world as it was; and a map put away while it is read makes no stand-in any more");
+
+    public static final Fix WORLD_PREVIEW_ONE_READING = new Fix(
+            "world_preview_one_reading",
+            Fix.Side.BOTH,
+            Map.of("world_preview", List.of("1.3.1")),
+            List.of("worldpreview.ReadBeforeMixin", "worldpreview.ReadOnceMixin"),
+            "World Preview reads the game's data once for each map, in the background, and no second time while the game waits");
+
     /** Both sides: World Preview loads on a server as well. */
     public static final Fix WORLD_PREVIEW_PUT_AWAY = new Fix(
             "world_preview_put_away",
@@ -621,6 +655,7 @@ public final class Fixes {
             C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
             RHINO_CLOSED_WORLDS, FABRIC_LOCAL_RECEIVERS, FABRIC_LOCAL_RECEIVERS_CLIENT, FABRIC_EARLY_PACKETS, CONNECTIVITY_CLOSED_WORLDS, WATUT_CLOSED_WORLDS, ALEXSCAVES_CLOSED_WORLDS,
             CLOSED_SERVER_TEMPLATES,
+            WORLD_PREVIEW_QUIET_SERVER, WORLD_PREVIEW_OWN_LAND, WORLD_PREVIEW_RUNNING_WORLD, WORLD_PREVIEW_ONE_READING,
             WORLD_PREVIEW_PUT_AWAY, WORLD_PREVIEW_COOKED_TAGS, COPYCATS_IDLE_REFRESH,
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, FLYWHEEL_HELPERS,
             IRIS_NEAR_DISTANCE, AMENDMENTS_SMALL_SWIMMERS, NEOFORGE_EDGE_REACTIONS,

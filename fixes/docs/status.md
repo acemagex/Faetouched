@@ -46,6 +46,10 @@ As `Fixes.java` declares them. A fix arms only when every mod it targets is load
 | `bettercaves_world_floor` | both | Active | `bettercaves 3.1.7` | [page](worldgen-and-c2me.md) |
 | `unium_dt_preview` | both | Active | `unium 2.1 / 2.0.1`, `dynamictrees 1.7.2` | [page](worldgen-and-c2me.md) |
 | `structurify_height_cache` | both | Active | `structurify 2.0.43` | [page](worldgen-and-c2me.md) |
+| `world_preview_quiet_server` | both | Active | `world_preview 1.3.1`, `terrablender 4.1.0.8`, `structurify 2.0.43` | [page](world-preview.md) |
+| `world_preview_own_land` | both | Active | `world_preview 1.3.1`, `lithostitched 1.8.1` | [page](world-preview.md) |
+| `world_preview_running_world` | both | Active | `world_preview 1.3.1`, `wover 21.0.37`, `betterend 21.0.44` | [page](world-preview.md) |
+| `world_preview_one_reading` | both | Active | `world_preview 1.3.1` | [page](world-preview.md) |
 | `world_preview_cooked_tags` | both | Active | `world_preview 1.3.1`, `lmft 1.1.1+1.21.9` | [page](worldgen-and-c2me.md) |
 | `world_preview_put_away` | both | Active | `world_preview 1.3.1`, `c2me 0.4.0-alpha.0.124` | [page](worldgen-and-c2me.md) |
 | `neoforge_cancelled_hits` | both | Active | `neoforge 21.1.265 / 21.1.268` | [page](cancelled-hits.md) |
