@@ -1689,7 +1689,7 @@
       "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1774,7 +1774,7 @@
       "summary": "Master map of Faetouched's built NeoForge suite mods, the suite's architecture policies, and the mods begun or planned.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "suite/README.md",
@@ -2783,7 +2783,7 @@
       "summary": "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults and shipped data files.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [
         "suite/*/testing/**",
@@ -4324,10 +4324,10 @@
     "knowledge/technical/suite-bridges/suite-qualia.md": {
       "id": "knowledge/technical/suite-bridges/suite-qualia.md",
       "title": "Qualia (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Qualia (0.11.3), linking its canonical standalone docs under suite/qualia/docs/.",
+      "summary": "Faetouched pack integration notes for Qualia (0.12.0), linking its canonical standalone docs under suite/qualia/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "suite/qualia/gradle.properties",
@@ -6136,7 +6136,7 @@
       "summary": "Core terminology, shape/combine/remainder contracts, storage defaults, unified formatter, EMI/Jade hooks, entities, effects, and client looks.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/qualia/src/main/java/dev/acemagex/qualia/api/**"
@@ -6295,10 +6295,10 @@
     "suite/qualia/docs/index.md": {
       "id": "suite/qualia/docs/index.md",
       "title": "Qualia Documentation",
-      "summary": "Canonical standalone technical documentation for Qualia (0.11.3), data-driven properties on items, fluids, gases, and entities.",
+      "summary": "Canonical standalone technical documentation for Qualia (0.12.0), data-driven properties on items, fluids, gases, and entities.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/qualia/gradle.properties",
@@ -6335,6 +6335,23 @@
       "covers": [
         "suite/qualia/schemas/look.schema.json",
         "suite/qualia/src/main/java/dev/acemagex/qualia/client/**"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/architecture.md"
+      ],
+      "relates_to": []
+    },
+    "suite/qualia/docs/placed-blocks.md": {
+      "id": "suite/qualia/docs/placed-blocks.md",
+      "title": "Placed Blocks",
+      "summary": "How a placed block keeps the qualia of its item and gives them back: where they lie, what moves or ends them, what it costs, and what is not kept.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2027-01-01",
+      "depth": 3,
+      "covers": [
+        "suite/qualia/src/main/java/dev/acemagex/qualia/placed/**",
+        "suite/qualia/src/main/resources/data/**"
       ],
       "depends_on": [
         "suite/qualia/docs/architecture.md"
@@ -6460,7 +6477,7 @@
       "summary": "Plain JUnit test suite, build rule and mixin checks, JSON Schema and KubeJS typing checks, and bare-server verification for Qualia.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/qualia/src/test/java/**",

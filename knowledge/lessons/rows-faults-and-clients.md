@@ -3,7 +3,7 @@ title: "Lessons: Server Rows & Shipped Data"
 summary: "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults and shipped data files."
 kind: reference
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 covers:
   - suite/*/testing/**
   - suite/*/src/test/**
@@ -62,3 +62,4 @@ Which rows get a planted fault, and when full sets run: [How Much Is Tested](../
 - **Plant a fault that would break the real game, not just the stand-in's copy of a client:** a script's `e.cancel()` on the server is never told to the client, which goes on and reports its click as unused, so the step still works in play, and C4 would have "caught" a fault that is none. A block that uses the click up on both sides (the tracing table made a `CraftingTableBlock`) is the true one: C4 stopped there, and C3, which calls Stint itself, passed. (2026-12-31)
 - **After a client look, search `latest.log` for ERROR lines that name your own things,** not only KubeJS's logs: GeckoLib refused the moon moth's `rest` clip in two looks (`Unable to parse animation: animation.moon_moth.rest`), the pictures showed a moth all the same, and only another session's trial saw it. (2026-12-31)
 - **A test mod's thread that waits for the server must end with it:** a proof's server crashed after a minute, and the run held its slot for 28. Make the thread a daemon, and say FAILED at `ServerStoppedEvent`. (2026-12-31)
+- **A chunk that is out of sight is not unloaded yet:** Qualia's row about saving let a chunk go, saw `getChunkNow` give null, and asked for it again. The same object came back from memory, with no load event, so no save was read. Wait for `ChunkEvent.Unload` of that chunk, and check that another object comes back. (2027-01-01)
