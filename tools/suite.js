@@ -79,8 +79,9 @@
 //      tools/suite-patches.js holds it to its own rules).
 //   5. Mixin targets exist (B-114, tools/mixin-targets.js): each mixin's @Mixin class, method selectors and @At
 //      targets, read from the class file's annotations, name members NeoForge's patched game classes have (the merged
-//      jar in suite/heddle/build/moddev/artifacts). The mixins fail silent in game, so this is the only automated
-//      check that a target has not drifted. A mod's patches of another mod are held against that mod's own jar.
+//      jar in suite/heddle/build/moddev/artifacts), or, for an @At target, NeoForge's event bus. The mixins fail
+//      silent in game, so this is the only automated check that a target has not drifted. A mod's patches of another
+//      mod are held against that mod's own jar.
 //   6. Every translation key a mod's classes name in full is in its assets/<mod>/lang/en_us.json, when it has one
 //      (B-114). Keys built from a prefix at run time are kept in the file by hand.
 //   7. The schemas and typings travel in the jar (B-161): META-INF/<mod>/schemas/ and typings/<mod>.d.ts hold exactly
@@ -1099,6 +1100,7 @@ function checkJars(jars, stamp, suiteDir = path.join(ROOT, 'suite'), mods = SUIT
   // The workspace's version of each mod, for the version-range rule (B-144).
   const versions = Object.fromEntries(jars.map((j) => [j.mod.id, j.props && j.props.mod_version]));
   let classes = null;
+  const libraries = mixinTargets.libraryClasses(suiteDir);
   const gameLookup = () => {
     if (!classes) {
       const merged = mixinTargets.findMergedJar(suiteDir);
@@ -1125,7 +1127,7 @@ function checkJars(jars, stamp, suiteDir = path.join(ROOT, 'suite'), mods = SUIT
         problems.push(`${j.mod.id}: ${e.name}: a mixin, and no merged game jar under ${path.join(suiteDir, 'heddle', 'build', 'moddev', 'artifacts')} to check its targets against`);
         continue;
       }
-      for (const p of mixinTargets.mixinTargetProblems(e.name, b, classes)) problems.push(`${j.mod.id}: ${p}`);
+      for (const p of mixinTargets.mixinTargetProblems(e.name, b, classes, libraries)) problems.push(`${j.mod.id}: ${p}`);
     }
     if (patchPkg) for (const p of patchesOf(buf, j.mod, gameLookup(), suiteDir)) problems.push(`${j.mod.id}: ${p}`);
   }
@@ -1269,6 +1271,7 @@ const MUTANTS = [
   { rule: '4 a patch for one side alone', mod: 'cotter', replace: ['resources/cotter.mixins.json', '"mixins": [', '"client": ["RecipeApplierPatch"], "mixins": [ "GonePatch",'], expect: /^cotter: cotter\.mixins\.json: lists RecipeApplierPatch under "client"/m },
   { rule: '4 a patch config that lists what is not there', mod: 'cotter', shares: '4 a patch for one side alone', expect: /^cotter: cotter\.mixins\.json: lists GonePatch, which is no patch in /m },
   { rule: '4 patches of any version of the other mod', mod: 'cotter', replace: ['templates/META-INF/neoforge.mods.toml', 'versionRange="[6.0.10]"', 'versionRange="[6.0.10,)"'], expect: /^cotter: mods\.toml asks for create \[6\.0\.10,\), and its patches were checked against 6\.0\.10 alone/m },
+  { rule: '5 a mixin\'s @At target on the event bus exists', mod: 'wicket', replace: ['dev/acemagex/wicket/client/door/mixin/TagCollectorMixin.java', 'IEventBus;post(', 'IEventBus;posted('], expect: /^wicket: dev\/acemagex\/wicket\/client\/door\/mixin\/TagCollectorMixin\.class: \S+'s @At target "Lnet\/neoforged\/bus\/api\/IEventBus;posted\(.*" names a method that/m },
   { rule: '5 a patch\'s method exists once', mod: 'cotter', replace: ['dev/acemagex/cotter/patch/BeltDeployerPatch.java', 'method = "activate"', 'method = "activat"'], expect: /^cotter: dev\/acemagex\/cotter\/patch\/BeltDeployerPatch\.class: cotter\$held selects "activat", and .* declares 0 such methods/m },
   { rule: '5 a patch wraps a call that the method makes', mod: 'cotter', replace: ['dev/acemagex/cotter/patch/FillingBySpoutPatch.java', 'method = "fillItem"', 'method = "canItemBeFilled"'], expect: /^cotter: dev\/acemagex\/cotter\/patch\/FillingBySpoutPatch\.class: cotter\$filled wraps .*rollResults.*, which canItemBeFilled does not call/m },
   { rule: '5 a patch wraps a call that exists', mod: 'cotter', replace: ['dev/acemagex/cotter/patch/SequencedAssemblyPatch.java', 'enforceNextResult(', 'enforceNextResults('], expect: /^cotter: dev\/acemagex\/cotter\/patch\/SequencedAssemblyPatch\.class: cotter\$step wraps .*enforceNextResults.*, which does not exist/m },
