@@ -43,9 +43,15 @@ final class PagePart {
         s.until("the title", 60, () -> Scene.is("TitleScreen"));
         switch (start) {
             case "page-unmended" -> part.page(false);
-            case "page-waits" -> { aWorld(false); theOtherSeed(); }
-            default -> { aWorld(true); madeMeanwhile(); typedMeanwhile(); leftMeanwhile(); part.page(true); }
+            case "page-waits" -> { aWorld(false); theOtherSeed(); readOnce(); }
+            default -> { aWorld(true); madeMeanwhile(); typedMeanwhile(); leftMeanwhile(); part.page(true); readOnce(); }
         }
+    }
+
+    /** What was read for a map must still be there when its server comes for it, also if the player left in between. */
+    private void readOnce() {
+        s.section++;
+        s.act("the readings", () -> Scene.fact("page: no map's server reads the game's data a second time", Held.read() == 0, Held.read() + " did"));
     }
 
     /** A map, and a world made from the page once it is drawn. */

@@ -12,6 +12,8 @@ public final class Held {
     private static volatile int before;
     private static long since;
     private static volatile boolean runs;
+    private static final AtomicInteger READ = new AtomicInteger();
+    private static volatile Thread maker;
     /** Of the last one that was held. */
     static volatile int pictures = -1;
     static volatile long ms;
@@ -26,8 +28,13 @@ public final class Held {
     static boolean runs() { return runs; }
     static void picture() { DRAWN.incrementAndGet(); }
 
+    /** How often a maker has read all of the game's data on its own, in place of taking what was read for its map. */
+    static int read() { return READ.get(); }
+    public static void reads() { if (Thread.currentThread() == maker) READ.incrementAndGet(); }
+
     /** On the maker's own thread, as the end is. */
     public static void begins() {
+        maker = Thread.currentThread();
         long hold = next;
         if (hold == 0) return;
         next = 0;
@@ -37,6 +44,7 @@ public final class Held {
         try { Thread.sleep(hold); } catch (InterruptedException x) { throw new IllegalStateException(x); }
     }
     public static void ends() {
+        maker = null;
         if (!runs) return;
         pictures = DRAWN.get() - before;
         ms = (System.nanoTime() - since) / 1_000_000;

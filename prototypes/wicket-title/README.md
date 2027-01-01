@@ -66,7 +66,7 @@ In the whole pack it also leaves AStages' stopwatch running before the last two 
 
 - **Without [`world_preview_put_away`](../../fixes/docs/worldgen-and-c2me.md)** (not in the whole pack): World Preview's error must come when the page is left. In the whole pack a run without that fix stays on this page, and everything behind it fails.
 - **Without [`world_preview_no_standstill`](../../fixes/docs/world-preview.md):** the trial holds the making of the map's server for three seconds and counts the pictures meanwhile. There may be one at most.
-- **With both:** there must be more than 20. Then "Create New World" is pressed, another seed typed and the page left while that server is being made, and at last a drawn map is put away with Escape, twice.
+- **With both:** there must be more than 20. Then "Create New World" is pressed, another seed typed and the page left while that server is being made, and at last a drawn map is put away with Escape, twice. No map's server may read the game's data on its own: what was read for its map must still be there when it comes for it.
 
 The last two starts must agree, at twelve places: on the maps of two seeds, and on a world made from the page, by its biome, its climate and the height of its ground. That holds for the world made once its map is drawn and for the one made in the middle of the making. The map must also be right about the world. The pictures are counted and no time is judged, so the trial needs no quiet computer.
 
