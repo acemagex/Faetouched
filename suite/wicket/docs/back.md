@@ -23,6 +23,7 @@ Two steps lead back, and neither loads anything. For both the castle and the wor
 
 - is two blocks or more away from the door's opening (`Doorway.NEAR`), however they got there,
 - goes to another dimension or dies,
+- opens the world to others (LAN), since from then on it can't stand still for its owner alone,
 - or when memory runs short, or the castle's line ends.
 
 **One who walks back** (`Beside.goBack`) stands in the hall in the very next picture, and the living world is behind its door as it was before the first step. Their body stays over there (`Vigil.AWAY`): it can be hurt, a blow brings them back to it, and the castle's menu stops that world.
@@ -67,7 +68,7 @@ By `prototypes/wicket-title/run.js`, 2027-01-01, in the small game, and `door` i
 | Part | What it plays |
 |---|---|
 | `door back` | Back and in again, gone two blocks away, hurt and killed from the castle, another world chosen, the menu |
-| `door stand` | Back in after "Save and Quit", with the castle closed and still open, faded, held open, another world chosen, and the save as a killed game leaves it |
+| `door stand` | Back in after "Save and Quit", with the castle closed and still open, faded, held open, another world chosen, the world opened to others, the game closed while the castle is being joined, and the save as a killed game leaves it |
 | `door` | A world that was walked out of and stepped back into in both ways leaves the save, the settings and the chat of an ordinary opening |
 
 **In the whole pack:**
@@ -80,5 +81,6 @@ By `prototypes/wicket-title/run.js`, 2027-01-01, in the small game, and `door` i
 - How long it takes to let the castle go in the whole pack, now that it can fall into play.
 - Whether JEI's start and EMI's item groups could come before the first step, while the door is still loading.
 - Why EMI once began again by itself, 67 ms after a walk back and in again. Wicket hadn't asked for it, and it cost no slow picture.
+- **A world with settings of its own for a SpectreLib mod** (Comforts): a file in the world's `serverconfig` folder. After a step back in it goes on with the settings for all worlds until it is opened anew, since the castle's are thrown away with the world's (`OtherMods.forgetTheCastlesSettings`). The file stays as it is.
 - Going back to a castle from a server. The castle ends before a server is joined.
 - Other players who see the door.

@@ -24,6 +24,16 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
+// What the game's own code calls and no jar of the game holds: NeoForge's event bus, the very one this build resolved.
+// A mixin may name such a call, and `node tools/suite.js check` looks it up here (tools/mixin-targets.js).
+def calledLibraries = tasks.register('calledLibraries', Sync) {
+    from configurations.compileClasspath.incoming.artifactView {
+        componentFilter { it instanceof ModuleComponentIdentifier && it.group == 'net.neoforged' && it.module == 'bus' }
+    }.files
+    into layout.buildDirectory.dir('called-libraries')
+}
+tasks.named('assemble') { dependsOn calledLibraries }
+
 test {
     useJUnitPlatform()
     testLogging {

@@ -89,8 +89,14 @@ public final class Watch {
 
     private static Vigil of(final Entity e) {
         final Session s = watched;
-        // the hands of a machine are a player too, and nobody waits in them
-        return s != null && e instanceof ServerPlayer p && p.server == s.server && !(p instanceof FakePlayer) ? s.vigil : null;
+        // the hands of a machine are a player too, and nobody waits in them. Nor does a guest
+        return s != null && e instanceof ServerPlayer p && p.server == s.server && !(p instanceof FakePlayer) && s.server.isSingleplayerOwner(p.getGameProfile()) ? s.vigil : null;
+    }
+
+    /** They died over there just before they were away, and the game hasn't heard of it: nobody would tell it any more. */
+    static void bringsTheDead(final Session s, final LocalPlayer there) {
+        final ServerPlayer p = onTheServer(s, there);
+        if (p != null && p.isDeadOrDying()) strike(s.vigil, "as they walked away");
     }
 
     private static void strike(final Vigil v, final String by) {
