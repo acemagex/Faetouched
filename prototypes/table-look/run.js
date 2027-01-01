@@ -2,6 +2,7 @@
 //
 //   node run.js build         compile the test mod only (takes a build slot by itself)
 //   node run.js               compile, play the scene, say what held; the pictures lie in the run's folder
+//   --scene words             the other scene: when a staff stand, a stave and Nock's blocks have words (default: table)
 //   --work <folder>           results and the small game folder (default local/temp/table-look)
 //   --visible                 on the author's desktop. Without it nobody sees the client (tools/hidden-desktop.js)
 //
@@ -25,6 +26,8 @@ if (argv[0] !== 'build' && hidden.again(argv)) return;
 const option = (k) => { const i = argv.indexOf('--' + k); return i < 0 ? null : argv[i + 1] || env.fail(`--${k} wants a value`); };
 const work = path.resolve(option('work') || path.join(tempRoot(), 'table-look'));
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
+const scene = option('scene') || 'table';
+if (!['table', 'words'].includes(scene)) env.fail('--scene is table or words');
 const NEEDS_GB = 7.5; // 3 of heap, about 1.5 beside it, 3 to spare
 const MINUTES = 8;
 const pack = path.join(env.main, 'minecraft');
@@ -34,10 +37,10 @@ const slash = (p) => p.split(path.sep).join('/');
 function built(mod) {
   const at = path.join(env.repo, 'suite', mod);
   const jar = path.join(at, 'build/libs', `${mod}-${/^mod_version=(\S+)/m.exec(fs.readFileSync(path.join(at, 'gradle.properties'), 'utf8'))[1]}.jar`);
-  if (!fs.existsSync(jar)) env.fail(`no ${jar}: run "node tools/suite.js gradle :heddle:jar :helve:jar :cantrip:jar :stint:jar" first`);
+  if (!fs.existsSync(jar)) env.fail(`no ${jar}: run "node tools/suite.js gradle :heddle:jar :helve:jar :cantrip:jar :stint:jar :nock:jar" first`);
   return jar;
 }
-const ours = ['heddle', 'helve', 'cantrip', 'stint'].map(built);
+const ours = ['heddle', 'helve', 'cantrip', 'stint', 'nock'].map(built);
 function packJar(start) {
   const hit = fs.readdirSync(path.join(pack, 'mods')).filter((f) => f.startsWith(start) && f.endsWith('.jar'));
   if (hit.length !== 1) env.fail(`${hit.length} jars in the pack start with ${start}`);
@@ -119,7 +122,7 @@ function commandLine(game) {
   }
   cp.add(`${base}/com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar`);
   const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
-  return ['-Xms512m', '-Xmx3g',
+  return ['-Xms512m', '-Xmx3g', `-Dtablelook.scene=${scene}`,
     ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
     '--username', 'TableLook', '--version', '1.21.1', '--gameDir', game, '--assetsDir', path.join(env.prism, 'assets'), '--assetIndex', '17', '--uuid', '00000000000040008000000000000031',
     '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1600', '--height', '900'];

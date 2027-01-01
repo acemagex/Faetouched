@@ -1,15 +1,15 @@
 ---
 title: "Heddle Documentation"
-summary: "Canonical standalone technical documentation for Heddle (0.36.1), the shared library beneath the systems suite."
+summary: "Canonical standalone technical documentation for Heddle (0.37.0), the shared library beneath the systems suite."
 kind: router
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 covers:
   - suite/heddle/gradle.properties
   - suite/heddle/src/main/java/dev/acemagex/heddle/api/**
 ---
 
-# Heddle (`0.36.1`)
+# Heddle (`0.37.0`)
 
 Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version `"13"`, MIT). Supplies rule registries, cross-mod hooks, world actions, activities, scenes, carving, and client services with zero pack content.
 
@@ -61,6 +61,7 @@ Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version
 | [spell-files.md](spell-files.md) | spec | A spell's visuals made in Photon (`.spellfx`): moments, spell colours, and the plain mark where one can't be played |
 | [client-cues-and-hud.md](client-cues-and-hud.md) | spec | Block-face cues, shared HUD row, `heddle-client.toml`, `/heddle cue` |
 | [client-outlines.md](client-outlines.md) | spec | Block outlines, face-set outlines (`NEAR`/`FACING`/`ALL`), and see-through pass order |
+| [station-words.md](station-words.md) | spec | `Accessed`: a station's words show from a click or a closer look until 3 seconds after the player looks away |
 
 ## Scripting, Schemas, Commands & Testing
 

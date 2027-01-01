@@ -120,6 +120,7 @@ public final class SurfaceService implements Surfaces {
     private SurfaceHandle put(final ServerLevel level, final UUID only, final SurfaceId id, final Vec3 origin, final Collection<Part> parts, final SurfaceOwner owner) {
         if (!(origin.distanceTo(Vec3.atCenterOf(id.pos())) <= MAX_OFFSET)) throw new IllegalArgumentException("a surface's origin is at most " + MAX_OFFSET + " blocks from its position: " + origin + ", " + id);
         final Surface s = new Surface(level, only, id, origin, owner);
+        s.speaks = ask(s, "speaksAtOnce", owner::speaksAtOnce, false);
         parts.forEach(s::draw);
         final Map<SurfaceId, Surface> here = levels.computeIfAbsent(level, l -> new LinkedHashMap<>());
         final Surface was = here.get(id);
@@ -163,6 +164,7 @@ public final class SurfaceService implements Surfaces {
         private final SurfaceOwner owner;
         private final PartBook<Part> parts = new PartBook<>(MAX_PARTS, () -> ++revision);
         private boolean live = true;
+        private boolean speaks;
 
         Surface(final ServerLevel level, final UUID only, final SurfaceId id, final Vec3 origin, final SurfaceOwner owner) {
             this.level = Objects.requireNonNull(level, "level");
@@ -246,7 +248,7 @@ public final class SurfaceService implements Surfaces {
         }
 
         SurfaceMessages.Show shown() {
-            return new SurfaceMessages.Show(level.dimension(), id, origin, parts.all().stream().map(e -> new SurfaceMessages.Seen(e.part(), e.revision())).toList());
+            return new SurfaceMessages.Show(level.dimension(), id, origin, speaks, parts.all().stream().map(e -> new SurfaceMessages.Seen(e.part(), e.revision())).toList());
         }
     }
 

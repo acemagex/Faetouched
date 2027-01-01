@@ -3,7 +3,7 @@ title: "Hand and Hearth Process Sites: Handles, Water and What Grows"
 summary: "The process site: places of any shape, handles worked by holding the use key, work that begins by itself, water, anchors set by the world, and how to add one."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2027-01-01
 covers:
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/site/**
 depends_on:
@@ -30,7 +30,7 @@ What the pool does then is for the process files, with nothing new in [the core]
 - A turn counts once its time is full, never at the press, so tapping is no faster than holding.
 - A turn goes in as far as the pool has room. A full pool takes no more, and holding on tops it up.
 - A tool wears by one for each turn that filled anything.
-- Whoever looks at a handle reads its name, how full its pool is, and whether it wants a tool.
+- Whoever looks at a handle, once they have clicked the site or looked closer at it, reads its name, how full its pool is, and whether it wants a tool.
 - While the pool of any handle holds something the block's state `working` is true, so its model can turn. It stops within a second of the pool running dry; one that was copied while it turned, within five.
 
 Every turn that fills anything, a hand's or a machine's, goes through one method on the server, `SlotsBlock.turn`, with the player, the station and the handle's name. Nothing is posted there yet; keep it the only way in, so that something can listen.

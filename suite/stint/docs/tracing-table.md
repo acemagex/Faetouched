@@ -92,7 +92,7 @@ What is clicked of an arrow is a small bent sheet over it, not a box: Heddle dra
 
 Three classes hold what somebody may want otherwise: how a piece lies and rolls (`Resting`), which key goes which way (`Way`), and the view (`Above`).
 
-[The words beside the piece](words-beside-the-work.md) say what to do next: trace this side, look closer (until the player has done so once), this side is done, every side is done and how to take it off. `/stint client` tells what lies on each table.
+[The words beside the piece](words-beside-the-work.md) say what to do next, to the player who works there or has just clicked it: trace this side, look closer (until the player has done so once), this side is done, every side is done and how to take it off. `/stint client` tells what lies on each table.
 
 ## Art to Draw
 

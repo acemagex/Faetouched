@@ -40,6 +40,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -229,6 +230,11 @@ final class TableClient implements SceneListener {
         return record(s).filter(r -> r.holders().contains(player)).isPresent();
     }
 
+    /** Whether a piece lies on the table there. */
+    boolean on(final GlobalPos at) {
+        return tables.values().stream().anyMatch(s -> s.pos.equals(at.pos()) && s.level.dimension().equals(at.dimension()));
+    }
+
     /** The place of the table whose piece the keys turn. */
     Optional<BlockPos> subject() {
         return Optional.ofNullable(subject).map(s -> s.pos);
@@ -396,10 +402,15 @@ final class TableClient implements SceneListener {
 
     // ---- words -----------------------------------------------------------------------------------------------------
 
+    /** Whether this player is at work on the piece they look at, or looks closer at it: they need no click to read its words. */
+    boolean atWork(final LocalPlayer player) {
+        return subject != null && (mine(subject, player.getUUID()) || TableInput.INSTANCE.closer());
+    }
+
     /** What is said beside a piece, and where the piece is. */
     record Words(AABB box, Component text) { }
 
-    /** The words beside the piece looked at; empty for none. {@code use}: what the use button is called. */
+    /** The words beside the piece looked at; empty for none. {@code use}: what the use button is called. Whether they may show, {@link BesideWork} says. */
     Optional<Words> words(final LocalPlayer player, final Component use) {
         final Shown s = subject;
         if (s == null || s.turning(now())) return Optional.empty();

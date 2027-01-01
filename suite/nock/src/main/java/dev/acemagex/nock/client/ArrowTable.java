@@ -28,7 +28,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -106,8 +105,8 @@ final class ArrowTable implements StepClient<TrueStep.Act> {
         o.head = Fittings.head(id(tag, "head")).colour();
         o.wood = Fittings.wood(id(tag, "wood")).colour();
         o.feathers = Fittings.feathers(id(tag, "feathers")).colour();
-        // words are for what a player does: a golem's taps are heard and seen, and nothing is said of them
-        if (before != null && o.arrow.taps() == before.taps() + 1 && !o.record.replayed()) told(o, before);
+        // words are for the player who taps: a golem's taps and somebody else's are heard and seen, and nothing is said of them
+        if (before != null && o.arrow.taps() == before.taps() + 1 && !o.record.replayed() && works(o)) told(o, before);
         put(o);
     }
 
@@ -154,12 +153,15 @@ final class ArrowTable implements StepClient<TrueStep.Act> {
         for (final Open o : open.values()) if (mayTap(o) && HeddleClientApi.scenes().get(ArrowPicks.SCENE, o.record.identity()).isEmpty()) put(o);
     }
 
+    /** Whether this player is the one who works there. */
+    private static boolean works(final Open o) {
+        final Minecraft mc = Minecraft.getInstance();
+        return mc.player != null && o.record.holders().contains(mc.player.getUUID());
+    }
+
     /** The one who works there; or, once they are gone, anyone. */
     private static boolean mayTap(final Open o) {
-        final Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) return false;
-        final UUID me = mc.player.getUUID();
-        return o.record.holders().isEmpty() || o.record.holders().contains(me);
+        return Minecraft.getInstance().player != null && (o.record.holders().isEmpty() || works(o));
     }
 
     private static void put(final Open o) {

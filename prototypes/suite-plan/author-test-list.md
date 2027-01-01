@@ -347,14 +347,14 @@ In survival, with Icarus' wings, a hang glider and `/give @s dwindle:draught 8`.
 
 Known: the leap off a wall and the second jump go by `jump`, the hang glider and the jetpack by `gravity`.
 
-### A28. The staff workshop (Cantrip 0.27.0, Helve 0.7.1)
+### A28. The staff workshop (Cantrip 0.27.0, Helve 0.8.0)
 
 Any world, open ground, your main hand empty. Run `/function faetouched:try/workshop`. Place the two staff stands with the cutting block between them, and the attuning stone and the reading stand beside them.
 
-1. **Staff stand.** Set one staff on each stand with a click; the one with the empty face is yours. Look at the shaft, the head, the grip and each face: the words stand beside the part. Click a gem with an empty hand to take it off and click again to set it. Click the ring at the foot: the staff turns.
+1. **Staff stand.** Set one staff on each stand with a click; the one with the empty face is yours. Walk past and look about: nothing has words. Click the foot of a stand, then look at the shaft, the head, the grip and each face: the words stand beside the part. Look away: they go after 3 seconds. Click a gem with an empty hand to take it off and click again to set it. Click the ring at the foot: the staff turns.
 2. **Looking closer.** Look at a gem and press M: the view comes nearer, and a sheet stands left of the gem with everything the words leave out. Look at another face, then walk round: the sheet comes along. M again ends it.
-3. **Cutting block.** Lay the first kind of raw gem on it. Its cuts hang over it in an arc, with a last mark for those you haven't found. Hold the button on a cut until it is done.
-4. **Sending.** Look at the arrow beside the tray: it marks the empty face of your staff. Click it: the gem flies there. A left click points it at another place first.
+3. **Cutting block.** Lay the first kind of raw gem on it. Its cuts hang over it in an arc, with a last mark for those you haven't found. Click one: now each tells its name as you look at it. Hold the button on a cut until it is done.
+4. **Sending.** Look at the arrow beside the tray: it marks the empty face of your staff, with words if you have just worked there. Click it: the gem flies there. A left click points it at another place first.
 5. **Attuning stone.** Take the other staff to the stone and hold the button: it is yours now. Cast with it, and click the stone: it is full again.
 6. **Reading stand.** Look at the book and press M, click its halves to turn the page, and click a bookmark. Then put the curio on, use the spellbook from your bag and press "What you wear".
 7. **An old station.** Only if one still stands in a world of yours. Go to it by day: a staff stand is in its place, with the staff on it. Is the stand as bright as the blocks around it, or dark? Then click what lies at its foot, if anything does: all of it goes into your bag.

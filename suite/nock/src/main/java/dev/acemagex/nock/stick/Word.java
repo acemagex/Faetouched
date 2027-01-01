@@ -2,7 +2,7 @@ package dev.acemagex.nock.stick;
 
 import dev.acemagex.nock.rules.Grade;
 
-/** What stands beside the bow for a moment, seen by everyone near. Sent by its place in this list. */
+/** What stands beside the bow for a moment, for the one who works it. Sent by its place in this list. */
 public enum Word {
     /** By the string: let go. */
     CREAKS(true, 30),
