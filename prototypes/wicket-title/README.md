@@ -38,6 +38,7 @@ In the whole pack it also leaves AStages' stopwatch running before the last two 
 |---|---|
 | A recipe whose sum differs among the ordinary openings too | Its text isn't steady. That it is there, and its kind |
 | How far the loot dice are (`random_sequences.dat`) | They go on with every fruit that falls. Only those of blocks, creatures and trees. That none is lost, and the rest of the file |
+| The next run of a function that sets itself anew every second (`ScheduledEvents`) | It goes with the world's own clock, and who waits lives on. That it stands within a second ahead of that clock. One set for later must stand where it stood |
 | The half tick of the day (`neoDayTimeFraction`) | The pack's day goes at half speed, so every odd tick leaves one over. That the day went on as long as the world did, or not at all where the trial has stopped it |
 | The warden's clock | It goes with the time played, and is compared less that time |
 | "Games Quit" of the world that ran short of memory | It may have been left once more, and the one that was chosen, given up and chosen again twice more. No other world, and not another player's |

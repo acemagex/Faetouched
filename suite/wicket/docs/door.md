@@ -118,12 +118,13 @@ The ten or so places in the game are changed by mixins (`wicket.mixins.json`), a
 |---|---|
 | A world is ready | 1.5 s after it was chosen |
 | The change of places | 1 to 4 ms |
+| The way out, until the player can walk | 2.5 to 2.8 s; in the whole pack 4.1 s |
 
 **In the whole pack with its shaders,** the same day, on a copy of a world that has been played: all 71 checks of two games held, and the saves were as after an ordinary opening. The second game had the launcher's own heap.
 
 **Memory that stays after a world is closed,** in the whole pack: about 115 MB for each ordinary opening, since some mod holds every closed server, and about 35 MB more for each through the door. For a while it can be 200 MB more, until two later worlds have been closed.
 
-**One number differs:** if memory runs short while a world waits, it is closed and opened once more, and the game's own statistic "Games Quit" counts that.
+**One number differs:** if memory runs short while a world waits, it is closed and opened once more, and the game's own statistic "Games Quit" counts that. It also counts a world that is given up once its player is in it.
 
 **After the step single pictures still take long in the whole pack,** up to 1.1 s within the first three seconds, while what had waited is let go. JEI starts and builds the creative tabs, EMI sometimes builds them again, and Copycats+ has them built once more (`FeatureToggle.refreshItemVisibility`).
 
