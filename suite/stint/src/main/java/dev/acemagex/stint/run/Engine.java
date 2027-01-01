@@ -23,6 +23,7 @@ import dev.acemagex.stint.api.ActResult;
 import dev.acemagex.stint.api.ActSource;
 import dev.acemagex.stint.api.DrawResult;
 import dev.acemagex.stint.api.InputReturn;
+import dev.acemagex.stint.api.Moment;
 import dev.acemagex.stint.api.OnFail;
 import dev.acemagex.stint.api.RecordView;
 import dev.acemagex.stint.api.StepAct;
@@ -49,6 +50,7 @@ import dev.acemagex.stint.data.Readers;
 import dev.acemagex.stint.data.StintData;
 import dev.acemagex.stint.record.Rec;
 import dev.acemagex.stint.record.RecordFile;
+import dev.acemagex.stint.replay.ActForms;
 import dev.acemagex.stint.seq.Progress;
 import dev.acemagex.stint.table.TracingTableEntity;
 import dev.acemagex.stint.table.TracingTables;
@@ -1407,6 +1409,51 @@ public final class Engine implements Stints, StintRecords {
         }
         call(r, seq, i, player, c -> actRaw(type, c, act, source));
         return new ActResult.Taken();
+    }
+
+    /**
+     * 0.32.0: whether the work is ready for a worker's recorded act ({@link StepType#moment}). Not yet, while a step that runs by itself comes
+     * before the act's own. Now, where the act would be refused: then the act says why. A step that throws is never ready.
+     */
+    public Moment moment(final ServerPlayer worker, final TargetIdentity target, final String step, final Object act) {
+        final Rec r = file().get(target).filter(x -> !x.released && sessions.holds(worker, x)).orElse(null);
+        final SequenceFile seq = r == null ? null : sequenceOf(r);
+        final int i = seq == null ? -1 : seq.index(step);
+        if (i < 0) return Moment.NOW;
+        if (!Progress.open(seq.optionals(), states(r)).contains(i) || !begun(r.steps.get(i))) {
+            final OptionalInt cur = Progress.current(seq.optionals(), states(r));
+            return cur.isPresent() && cur.getAsInt() < i && begun(r.steps.get(cur.getAsInt())) && !ActForms.has(seq.steps().get(cur.getAsInt()).typeId()) ? Moment.NOT_YET : Moment.NOW;
+        }
+        final StepDef d = seq.steps().get(i);
+        final Optional<ServerLevel> level = level(r);
+        if (level.isEmpty() || !d.type().actType().isInstance(act)) return Moment.NOW;
+        final Ctx<?, ?> c = new Ctx<>(this, r, i, d, level.get(), Optional.of(worker));
+        c.readOnly = true;
+        try {
+            final Moment m = momentRaw(d.type(), c, act);
+            // who waits for the work is not idle
+            if (m instanceof Moment.NotYet) sessions.touch(worker, r);
+            return m;
+        } catch (final RuntimeException ex) {
+            LOG.error("Stint: step {} of {} threw asking whether it is the moment: {}", d.id(), r.identity().asKey(), ex.toString(), ex);
+            return Moment.never(Component.literal("its step threw " + ex));
+        } finally {
+            c.close();
+        }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static Moment momentRaw(final StepType type, final Ctx c, final Object act) {
+        return type.moment(c, act);
+    }
+
+    /** 0.32.0: the ticks a step still has, by its own time or the sequence's clock; empty for one with no limit. */
+    public OptionalLong left(final TargetIdentity target, final String step) {
+        final Rec r = file().get(target).filter(x -> !x.released).orElse(null);
+        final SequenceFile seq = r == null ? null : sequenceOf(r);
+        final int i = seq == null ? -1 : seq.index(step);
+        final OptionalLong at = i < 0 ? OptionalLong.empty() : deadline(r, i);
+        return at.isEmpty() ? at : OptionalLong.of(at.getAsLong() - now());
     }
 
     /**
