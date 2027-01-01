@@ -4,7 +4,7 @@ summary: "One page for the author: the staff workshop's four blocks, how they fe
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-30
+updated: 2027-01-01
 depends_on:
   - knowledge/gameplay/diegetic-ui/staff-station.md
   - knowledge/gameplay/diegetic-ui/library.md
@@ -65,9 +65,12 @@ Partly. **Diegesis** is free to use and close to the idea, with a view that flie
 - **A small throwaway test may be built.**
 - **One click sends a finished thing to a block nearby.** Your words: "Workshop blocks near each other should have a way a player can move an output with one click to a near compatible workshop block. That will feel the best and keep player interaction true."
 - **Words stand beside the part you look at,** and always in front (2026-12-23, after the test).
+- **A station speaks only when it is used** (2027-01-01), so that nothing clutters the world when you glance around.
+- **The long page beside a part stays in the world** (2027-01-01). Helve's settings can put it on the screen.
+- **A quest from an NPC teaches the way from a tree to a staff,** and the quest chapter says it again (2027-01-01). You write both.
 
 ## What Comes First
 
 The **small throwaway test** is done: two stands, a cutting block and a stone, with real staves and nothing saved. You tried it on 2026-12-23, preferred the words beside the part and always in front, and said that everything else works. None of it is kept.
 
-All four real blocks are built, and a cut gem can be sent from one to another. The old staff station and its menu stay until you have played the workshop and say that they may go.
+All four real blocks are built, and a cut gem can be sent from one to another. On 2027-01-01 you said that the old staff station and its menu can go: each one in a world is a staff stand now, with its staff on it and the rest at its foot.

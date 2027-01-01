@@ -3,7 +3,7 @@ title: Diegetic UI (Hands Instead of Menus)
 summary: "Router and author's rule for in-world interfaces across our own systems, with the staff workshop and the shared library."
 kind: router
 status: draft
-updated: 2026-12-30
+updated: 2027-01-01
 relates_to:
   - knowledge/ideas.md
   - knowledge/gameplay/magic.md
@@ -25,14 +25,16 @@ It holds for **all of our own systems**, and not for other mods.
 - 2026-12-22, on blocks near each other: "Workshop blocks near each other should have a way a player can move an output with one click to a near compatible workshop block. That will feel the best and keep player interaction true."
 - 2026-12-23, after trying the throwaway workshop: "I prefer the workshop words beside the part." and "The text should always render in front." Apart from two drawing bugs: "Everything else works."
 - 2026-12-24, on the garden's ring of choices: the author chose "In the world, in front", not flat on the screen.
-- 2026-12-30: the author chose the staff workshop as the next thing to build, as [the design](staff-station.md) has it. The present station and its screen stay until they have played it.
+- 2026-12-30: the author chose the staff workshop as the next thing to build, as [the design](staff-station.md) has it.
+- 2027-01-01, on the old staff station and its screen: "It can go now".
+- 2027-01-01, **a rule for every station of ours:** "The stations should only inform their status as text when they are accessed, so it doesn't clutter the world when glancing around." So words appear while somebody works at a station, not when somebody merely looks past it. What counts as "accessed" is not settled. Today a look alone brings up words at the staff workshop, at Hand and Hearth's surfaces, sites and vessels, and at Stint's workpieces; Anneal and Haft and Helm speak only after a click.
 
 ## Pages
 
 | Page | Read when you need... |
 |---|---|
 | [Plain words and decisions](plain-words.md) | The whole proposal on one page, with what the author has decided |
-| [The staff workshop](staff-station.md) | The four blocks, every action of the present screen and where it goes, and what code stays |
+| [The staff workshop](staff-station.md) | The four blocks, every action of the old screen and where it went, and how players learn the order |
 | [Helve, the shared library](library.md) | The parts other systems need, where they live, build pieces, and trials |
 | [The fan](fan.md) | A ring of choices in the air, and surfaces that only one player sees, as the garden needs them |
 | [Drawn in front](draw-in-front.md) | What Heddle must add so that nothing covers the ring: a wall, night, shader packs, and the checks |

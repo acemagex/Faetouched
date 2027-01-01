@@ -14,7 +14,6 @@ faetouched:stave_1
 faetouched:staff_making/carving_tool
 faetouched:staff_making/tracing_table
 faetouched:staff_making/study
-faetouched:staff_making/workstation
 faetouched:staff_making/staff_stand
 faetouched:staff_making/cutting_block
 faetouched:staff_making/attuning_stone

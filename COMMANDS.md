@@ -153,7 +153,7 @@ Confer, remove and end knacks on a player. The open ones (list, held, state, end
 
 ## Cantrip: staves and spells
 
-A staff set up and looked at by command, until the workstation.
+A staff set up and looked at by command.
 
 | Command | What it does | Needs |
 |---|---|---|
@@ -167,13 +167,12 @@ A staff set up and looked at by command, until the workstation.
 | `/cantrip set glyph\|gem <face 1-4> <id>\|none` | Sets a glyph, or the cut gem of a spell, on a face of the held staff. Example: `/cantrip set gem 4 none` | op 2 |
 | `/cantrip charges full\|empty` | Fills or empties your attuned staff. | op 2 |
 | `/cantrip gem <spell>` | Gives you a gem cut into that spell. | op 2 |
-| `/cantrip learn <spell>\|all` | You know that cut, or every cut: a raw gem can then be cut into it at a workstation. Example: `/cantrip learn all` | op 2 |
+| `/cantrip learn <spell>\|all` | You know that cut, or every cut: a raw gem can then be cut into it on a cutting block. Example: `/cantrip learn all` | op 2 |
 | `/cantrip forget <spell>\|all` | You no longer know that cut, or any. Example: `/cantrip forget all` | op 2 |
 | `/cantrip test pens` | In the test world: four pens of test creatures and you on the lane above them, in survival. | op 2 |
 | `/cantrip test pens again\|clear` | Fills the pens anew, or empties them and gives your game mode back. Example: `/cantrip test pens clear` | op 2 |
 | `/cantrip test staff <1-2>` | In the test world: a ready staff in your hand, yours and full; the second has other glyphs and the summons. Example: `/cantrip test staff 1` | op 2 |
-| `/cantrip test station` | In the test world: a workstation on the lane with both ready staves in it, and raw gems, test curios and the spellbook in your bag. | op 2 |
-| `/cantrip test workshop` | In the test world: two staff stands on the lane, a ready staff on each, the left one yours, with an attuning stone to their left and a cutting block with raw gems and a reading stand to their right. | op 2 |
+| `/cantrip test workshop` | In the test world: two staff stands on the lane, a ready staff on each, the left one yours, with an attuning stone, a cutting block with raw gems and a reading stand beside them; more raw gems, test curios and the spellbook in your bag. | op 2 |
 | `/cantrip test row <name>` | Runs one of Cantrip's server test rows. | test switch: cantrip, op 2 |
 
 ## Make a stave pattern
