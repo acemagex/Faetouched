@@ -13,7 +13,7 @@ depends_on:
 
 # Placed Blocks
 
-A block placed from an item with qualia keeps them, and the item it drops has them again. It works for every block of every mod and for every quale with the carrier `item`, with nothing to declare.
+A block placed from an item with qualia keeps them, and the item it drops has them again. It works for the blocks of every mod that are placed by using their item, and for every quale with the carrier `item`, with nothing to declare.
 
 **One good block never makes two.** Where it can't be told whether a value would be lost or come twice, it is lost.
 
@@ -23,6 +23,7 @@ In the chunk: the attachment `qualia:placed`, a list of places and of the values
 
 - **Saved form:** `{format: 1, entries: [{block, each: [values, ...]}], at: [I; ...], which: [I; ...]}`. `at` is each place in its chunk as one number, `which` the entry that belongs to it. Equal blocks with equal values share one entry. `each` holds one set of values for each item that went into the block.
 - **An entry names its block,** since nothing tells a mod that a block is gone. One that doesn't fit what stands there gives nothing. It goes at the next placing there, when that place's loot is rolled, or when the chunk is loaded.
+- **A list that can't be read,** saved by a newer Qualia or damaged, is refused whole, with the reason in the log, and is gone when that chunk is next saved. A block that is no longer in the game takes only its own places with it.
 - **On the server alone.** Clients are sent nothing, so Jade shows no line for a placed block.
 
 ## What Happens To Them
@@ -30,7 +31,8 @@ In the chunk: the attachment `qualia:placed`, a list of places and of the values
 | What | The values |
 |---|---|
 | Broken by hand, explosion, water, piston, Create's drill or saw | Go onto the drop, where the block's loot is rolled (`PlacedLoot`, the loot modifier `qualia:placed`). NeoForge's event for block drops would miss explosions and Create |
-| Several items in one block (slabs, candles) | Each comes back with its own. A plain one stays plain |
+| Several items in one block (slabs, candles) | Each comes back with its own. A plain one stays plain. Turtle eggs break one by one: the first has its own, those of the others are lost |
+| One item, several blocks | Both halves of a door, a bed or a tall plant have them, and the one item that drops gets them. Of a stretch of Create's tracks only the first block does |
 | More drops than items placed (Fortune, a crop's seeds) | Only as many get values as were put in |
 | The block drops another item (ore without silk touch) | Lost, unless the block is [on the list](#blocks-that-grade-all-they-drop) |
 | Its loot is rolled and it stays (a crop harvested by a click) | Given once, and gone from the block |
@@ -43,7 +45,7 @@ In the chunk: the attachment `qualia:placed`, a list of places and of the values
 | The quale's file is missing | Stay, and count again once it is back |
 | The world opened without Qualia | Gone as soon as that chunk is saved |
 
-**Not kept:** a block that falls (sand, gravel, anvils), one that an enderman carries, one that rides on a Create contraption, and one set by a dispenser, Create's schematicannon or wand of symmetry, or a building mod that sets blocks by itself.
+**Not kept:** a block that falls (sand, gravel, anvils), one that an enderman carries, one that rides on a Create contraption, and one set by a dispenser, Create's schematicannon or wand of symmetry, or a building mod that sets blocks by itself. Lily pads, frogspawn and bamboo planted in the ground lose them too: the game places them another way, or as another block.
 
 ## Blocks That Grade All They Drop
 
@@ -58,12 +60,12 @@ NeoForge's event for a placed block names who placed it, not the item. Qualia no
 
 ## Pistons
 
-A piston that draws back posts its event while its head still stands in the way, so it can't be asked what it will move. Qualia looks afterwards: from the piston's front it goes from one moving block to the next. One that has never ticked was set moving in this same tick.
+A piston that draws back posts its event while its head still stands in the way, so it can't be asked what it will move. Qualia looks afterwards: from the piston's front it goes from one moving block to the next. One that has never ticked was set moving in this same tick, and one that another piston's turn has dealt with is left alone: pistons side by side all move in one tick.
 
 ## What It Costs
 
 - **A block without qualia stores nothing,** and a chunk without a graded block has no list.
-- **No work by the tick:** a tick's end clears two fields.
+- **No work by the tick:** a tick's end clears three fields.
 - **A graded block** takes about 16 bytes in memory (its number and a reference in a table that is half full) and 8 bytes in the save before it is packed.
 - **One short look** when a block is placed, when any loot is rolled, when a chunk is loaded, and at up to 9 chunks when a piston moves. The row `placed-cost` writes what each takes into the log.
 - **Nothing at all** where a mod sets blocks without using an item, as Create's schematicannon does, and while land is made: no event is posted there. A finished chunk is looked at once.

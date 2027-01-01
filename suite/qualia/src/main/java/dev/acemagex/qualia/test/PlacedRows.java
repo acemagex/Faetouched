@@ -166,6 +166,27 @@ final class PlacedRows {
             level.removeBlock(at.east(2), false);
             return both.equals("90 and -") ? null : "the placed wool and the one set in answer to it have " + both;
         });
+        // As a stretch of Create's tracks: one item in the hand, many blocks, and the bag pays for the others.
+        steps.accept(1, () -> {
+            Qualia.placed().onUse(new UseItemOnBlockEvent(use(pure(Items.WHITE_WOOL, 1, 90), at.below()), UseItemOnBlockEvent.UsePhase.ITEM_AFTER_BLOCK));
+            final List<BlockPos> stretch = List.of(at, at.east(), at.east(2));
+            final List<BlockSnapshot> was = stretch.stream().map(p -> BlockSnapshot.create(level.dimension(), level, p)).toList();
+            stretch.forEach(p -> level.setBlockAndUpdate(p, Blocks.WHITE_WOOL.defaultBlockState()));
+            EventHooks.onMultiBlockPlace(hand, was, Direction.UP);
+            final List<String> each = stretch.stream().map(this::purity).toList();
+            stretch.forEach(p -> hand.gameMode.destroyBlock(p));
+            fallen();
+            return each.equals(List.of("90", "-", "-")) ? null : "three blocks set with one pure item have " + each;
+        });
+        // Whichever half is broken, the other one may be the one that drops the item.
+        steps.accept(1, () -> {
+            place(pure(Items.RED_BED, 1, 90), at.below());
+            return falls("a pure bed, broken at its foot", () -> hand.gameMode.destroyBlock(at), "1 red_bed 90");
+        });
+        steps.accept(1, () -> {
+            place(pure(Items.OAK_DOOR, 1, 90), at.below());
+            return falls("a pure door, broken at its top", () -> hand.gameMode.destroyBlock(at.above()), "1 oak_door 90");
+        });
         steps.accept(1, () -> {
             place(pure(Items.BOOKSHELF, 1, 90), at.below());
             return falls("a pure bookshelf, which is on no list", () -> hand.gameMode.destroyBlock(at), "3 book -");
@@ -222,27 +243,40 @@ final class PlacedRows {
         steps.accept(1, () -> Qualia.placed().held(level, at) == 0 ? null : "the chunk still holds " + Qualia.placed().held(level, at));
     }
 
-    /** A sticky piston with slime pushes a block before it and one at its side, and draws both back. */
+    /**
+     * A sticky piston with slime pushes a block before it and one at its side, and draws both back. Beside it two more, one
+     * next to the other, each move a block of their own in the same tick.
+     */
     void pushed(final ServerLevel in, final BlockPos where, final BiConsumer<Integer, Supplier<String>> steps) {
         begin(in, where);
         final BlockPos ahead = at.east(2);
         final BlockPos beside = at.east().north();
+        final BlockPos second = at.south(2);
+        final BlockPos third = at.south(3);
         steps.accept(1, () -> {
             level.setBlockAndUpdate(at, Blocks.STICKY_PISTON.defaultBlockState().setValue(DirectionalBlock.FACING, Direction.EAST));
             level.setBlockAndUpdate(at.east(), Blocks.SLIME_BLOCK.defaultBlockState());
             place(pure(Items.WHITE_WOOL, 1, 90), ahead.below());
             place(pure(Items.WHITE_WOOL, 1, 40), beside.below());
             if (!purity(ahead).equals("90") || !purity(beside).equals("40")) return "before the push: " + purity(ahead) + " ahead, " + purity(beside) + " beside";
-            level.setBlockAndUpdate(at.west(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+            for (final BlockPos p : List.of(second, third)) {
+                level.setBlockAndUpdate(p, Blocks.STICKY_PISTON.defaultBlockState().setValue(DirectionalBlock.FACING, Direction.EAST));
+                place(pure(Items.WHITE_WOOL, 1, p == second ? 90 : 40), p.east().below());
+            }
+            for (final BlockPos p : List.of(at, second, third)) level.setBlockAndUpdate(p.west(), Blocks.REDSTONE_BLOCK.defaultBlockState());
             return null;
         });
         steps.accept(SOON, () -> moved(ahead.east(), ahead, beside.east(), beside));
+        steps.accept(1, () -> moved(second.east(2), second.east(), third.east(2), third.east()));
         steps.accept(1, () -> {
-            level.setBlockAndUpdate(at.west(), Blocks.AIR.defaultBlockState());
+            for (final BlockPos p : List.of(at, second, third)) level.setBlockAndUpdate(p.west(), Blocks.AIR.defaultBlockState());
             return null;
         });
         steps.accept(SOON, () -> moved(ahead, ahead.east(), beside, beside.east()));
-        steps.accept(1, () -> level.getBlockState(ahead).is(Blocks.WHITE_WOOL) ? falls("the wool that was moved twice", () -> hand.gameMode.destroyBlock(ahead), "1 white_wool 90") : null);
+        steps.accept(1, () -> moved(second.east(), second.east(2), third.east(), third.east(2)));
+        steps.accept(1, () -> falls("the wool that was moved twice", () -> List.of(ahead, beside, second.east(), third.east()).forEach(p -> hand.gameMode.destroyBlock(p)),
+                "1 white_wool 40, 1 white_wool 40, 1 white_wool 90, 1 white_wool 90"));
+        steps.accept(1, () -> Qualia.placed().held(level, at) == 0 ? null : "the chunk still holds " + Qualia.placed().held(level, at));
     }
 
     private String moved(final BlockPos ahead, final BlockPos aheadBefore, final BlockPos beside, final BlockPos besideBefore) {
@@ -293,6 +327,7 @@ final class PlacedRows {
         begin(in, where);
         final BlockPos middle = at.above(20);
         steps.accept(1, () -> {
+            if (Qualia.placed().list(level, at) != null) return "the chunk holds " + Qualia.placed().held(level, at) + " from a row before";
             level.setBlockAndUpdate(at, Blocks.WHITE_WOOL.defaultBlockState());
             final LootContext plain = loot(at);
             final ItemStack wool = new ItemStack(Items.WHITE_WOOL);

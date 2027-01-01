@@ -14,7 +14,6 @@ import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -28,8 +27,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.piston.PistonMovingBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -41,6 +42,7 @@ import net.neoforged.neoforge.event.entity.player.UseItemOnBlockEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.level.PistonEvent;
+import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
 
 /**
  * Blocks that keep the values of the item they were placed from, and give them back when they are broken (0.12.0). On the
@@ -71,8 +73,8 @@ public final class PlacedBlocks {
 
     private final Supplier<AttachmentType<Kept<Block>>> type;
     private final Supplier<DataComponentType<QualiaValues>> values;
-    /** Where a block with values came to stand in this tick, pushed by a piston. */
-    private final Set<GlobalPos> arrived = new HashSet<>();
+    /** The moving blocks whose values have gone along in this tick: a piston beside theirs must not take them for its own. */
+    private final Set<PistonMovingBlockEntity> handled = new HashSet<>();
     /** The last item used on a block in this tick. */
     private UseOnContext using;
     /** The placing that came of that use. */
@@ -155,7 +157,10 @@ public final class PlacedBlocks {
         Block b = bare == null ? block : bare;
         int left = MOST_STAGES;
         for (Block p = DataMapHooks.getPreviousOxidizedStage(b); p != null && left-- > 0; p = DataMapHooks.getPreviousOxidizedStage(b)) b = p;
-        final BlockState stripped = AxeItem.getAxeStrippingState(b.defaultBlockState());
+        final BlockState bark = b.defaultBlockState();
+        // The game asks a block without an entry in the data map for its axis, and throws if it has none.
+        if (!bark.hasProperty(RotatedPillarBlock.AXIS) && b.builtInRegistryHolder().getData(NeoForgeDataMaps.STRIPPABLES) == null) return b;
+        final BlockState stripped = AxeItem.getAxeStrippingState(bark);
         return stripped == null ? b : stripped.getBlock();
     }
 
@@ -182,28 +187,38 @@ public final class PlacedBlocks {
         if (e instanceof BlockEvent.EntityMultiPlaceEvent many) {
             // A place that was set twice is there twice; its first is how it was before.
             final LongSet seen = new LongOpenHashSet();
+            boolean given = false;
             for (final BlockSnapshot s : many.getReplacedBlockSnapshots()) {
-                if (seen.add(s.getPos().asLong())) onPlaced(level, s, e == its);
+                if (!seen.add(s.getPos().asLong())) continue;
+                // One item is one block, or the two halves of one. A stretch of Create's tracks is paid out of the whole bag.
+                given |= onPlaced(level, s, e == its && (!given || isHalf(level.getBlockState(s.getPos()))));
             }
         } else {
             onPlaced(level, e.getBlockSnapshot(), e == its);
         }
     }
 
-    private void onPlaced(final ServerLevel level, final BlockSnapshot before, final boolean ofItem) {
+    /** Half of a door, a bed or a tall plant; only one of the two drops the item, and which one is the block's own affair. */
+    private static boolean isHalf(final BlockState state) {
+        return state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) || state.hasProperty(BlockStateProperties.BED_PART);
+    }
+
+    /** Says whether the block got the item's values. */
+    private boolean onPlaced(final ServerLevel level, final BlockSnapshot before, final boolean ofItem) {
         final BlockPos pos = before.getPos();
         final LevelChunk chunk = chunk(level, pos);
-        if (chunk == null) return;
+        if (chunk == null) return false;
         final Block now = chunk.getBlockState(pos).getBlock();
         final Kept<Block> kept = chunk.getExistingDataOrNull(type.get());
         // NeoForge makes the stack whole again for the event, so the last block of a stack still has its item.
         final QualiaValues given = ofItem && places(using.getItemInHand(), now) ? using.getItemInHand().get(values.get()) : null;
-        if (kept == null && given == null) return;
+        if (kept == null && given == null) return false;
         Kept.Entry<Block> entry = kept == null ? null : kept.get(place(pos));
         // Still the same thing: a slab on a slab, or a log that lost its bark. Otherwise what was kept there is over.
         if (entry != null && !(fits(entry, before.getState().getBlock()) && fits(entry, now))) entry = null;
         if (given != null) entry = entry == null ? new Kept.Entry<>(now, List.of(given)) : entry.and(given);
         write(chunk, pos, entry);
+        return given != null;
     }
 
     private static boolean places(final ItemStack stack, final Block block) {
@@ -228,8 +243,10 @@ public final class PlacedBlocks {
         final Kept<Block> kept = chunk == null ? null : chunk.getExistingDataOrNull(type.get());
         final Kept.Entry<Block> entry = kept == null ? null : kept.get(place(pos));
         if (entry == null) return loot;
-        write(chunk, pos, null);
-        if (!fits(entry, state.getBlock())) return loot;
+        final boolean own = fits(entry, state.getBlock());
+        // A machine may roll another block's loot where it stands itself: then its own values stay.
+        if (own || !fits(entry, standing(chunk, pos))) write(chunk, pos, null);
+        if (!own) return loot;
         giveBack(loot, state.getBlock().asItem(), entry.each());
         if (state.is(GRADES_ALL_DROPS)) {
             for (final ItemStack drop : loot) {
@@ -259,7 +276,7 @@ public final class PlacedBlocks {
     public void afterTick() {
         using = null;
         its = null;
-        if (!arrived.isEmpty()) arrived.clear();
+        if (!handled.isEmpty()) handled.clear();
     }
 
     // ---------- pistons ----------
@@ -283,7 +300,7 @@ public final class PlacedBlocks {
             if (chunk == null || !chunk.getBlockState(pos).is(Blocks.MOVING_PISTON)) continue;
             // One that has never ticked was set moving in this tick; the pistons' own heads are none of ours.
             if (!(chunk.getBlockEntity(pos) instanceof PistonMovingBlockEntity moving) || moving.isSourcePiston()
-                    || moving.getLastTicked() != 0 || moving.getMovementDirection() != to) continue;
+                    || moving.getLastTicked() != 0 || moving.getMovementDirection() != to || !handled.add(moving)) continue;
             final BlockPos from = pos.relative(to.getOpposite());
             moves.add(new Move(from, pos, left(level, from, moving.getMovedState().getBlock())));
             for (final Direction d : Direction.values()) next.add(pos.relative(d));
@@ -293,18 +310,16 @@ public final class PlacedBlocks {
             move(level, m.to(), null);
         }
         for (final Move m : moves) {
-            if (m.entry() == null) continue;
-            move(level, m.to(), m.entry());
-            arrived.add(GlobalPos.of(level.dimension(), m.to()));
+            if (m.entry() != null) move(level, m.to(), m.entry());
         }
     }
 
-    /** The entry a moved block left behind; not that of a block another piston put there in this same tick. */
+    /** The entry a moved block left behind. */
     private Kept.Entry<Block> left(final ServerLevel level, final BlockPos from, final Block moved) {
         final LevelChunk chunk = chunk(level, from);
         final Kept<Block> kept = chunk == null ? null : chunk.getExistingDataOrNull(type.get());
         final Kept.Entry<Block> entry = kept == null ? null : kept.get(place(from));
-        return entry != null && fits(entry, moved) && !arrived.contains(GlobalPos.of(level.dimension(), from)) ? entry : null;
+        return entry != null && fits(entry, moved) ? entry : null;
     }
 
     private void move(final ServerLevel level, final BlockPos pos, final Kept.Entry<Block> entry) {

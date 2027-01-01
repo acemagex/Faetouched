@@ -101,6 +101,22 @@
       "to": "using != null && places("
     },
     {
+      "name": "placed: one item gives its values to every block of a stretch",
+      "key": "qualia/placed",
+      "row": "placed",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/placed/PlacedBlocks.java",
+      "from": "(!given || ",
+      "to": "(true || "
+    },
+    {
+      "name": "placed: a piston takes the blocks of the one beside it for its own",
+      "key": "qualia/placed-pushed",
+      "row": "placed-pushed",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/placed/PlacedBlocks.java",
+      "from": " || !handled.add(moving)",
+      "to": ""
+    },
+    {
       "name": "placed: a piston leaves the values behind",
       "key": "qualia/placed-pushed",
       "row": "placed-pushed",
