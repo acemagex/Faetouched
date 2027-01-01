@@ -57,7 +57,7 @@ Each time a world opens, the groups of the creative menu are built on the drawin
 - **JEI and EMI agree only because of the order of the login:** the server sends the recipes before the rights, so JEI starts without rights, as EMI does. Code that holds messages back keeps that order, or somebody in creative with cheats gets everything built twice.
 - **The search group** gathers all others, can't be split and takes 0.08 to 0.16 s. It is built after the ordinary ones, or ModernFix forgets it.
 - **AgriCraft's group reads the plants from `Minecraft.level`,** not from what it is handed.
-- **Two log lines take 42% of the building.** NeoForge writes "Firing event for phase" and "Fired event for phase" for every mod, group and priority (`ModContainer.acceptEvent`). Its log settings let all that is marked LOADING through, so the text is put together and then dropped, since no log takes that level.
+- **Two log lines take 42% of the building.** NeoForge writes "Firing event for phase" and "Fired event for phase" for every mod, group and priority (`ModContainer.acceptEvent`). Its log settings let all that is marked LOADING through, so the text is put together and then dropped, since no log takes that level. [Faetouched Fixes leaves the two lines out](../../fixes/docs/item-groups.md).
 - **The rest of JEI's start** is mostly Create's recipes, 0.1 to 0.5 s, spread over many small steps.
 
 Read from samples of the drawing thread in 14 joins of the whole pack (2027-01-01).

@@ -3,7 +3,7 @@ title: "Cantrip Rules Engine"
 summary: "Eight elements, unified tags, 19 stats and additive pipeline, 9-step damage function, charges/recharge, events/budgets, curios, and CC clarity."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2027-01-01
 covers:
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/engine/**
 depends_on:
@@ -78,7 +78,7 @@ Every spell hit runs through one function carrying `(target, amount, element, ca
 
 - **Charges spent on the staff:** Stored per spell as *charges spent* (`current = max(0, max_charges - spent)`), so toggling a max-charge buff never creates free charges and swapping a gem back into a staff retains its spell's spent debt. Cooldowns and recharge timers live beside charges on the staff and rebase across players via `ChargeBook.handOver` on handoff.
 - **Tempo on the player:** Global `recovery` (default `10` ticks) between paid casts and `combat_until` (`combat_linger` default `100` ticks after dealing/taking living damage or being targeted within 16 blocks).
-- **Recharge profiles (`data/<ns>/cantrip/recharge/`):** Data-driven combination of `time` (`every`, `amount`, `in_combat`), `rest` (full bed sleep), `site` (workstation or `#cantrip:recharge_sites`), `items` (`cantrip:restore_charges` outcome), `triggers`, and `respawn` (`keep` default, `all`, or `empty`).
+- **Recharge profiles (`data/<ns>/cantrip/recharge/`):** Data-driven combination of `time` (`every`, `amount`, `in_combat`), `rest` (full bed sleep), `site` (an attuning stone or `#cantrip:recharge_sites`), `items` (`cantrip:restore_charges` outcome), `triggers`, and `respawn` (`keep` default, `all`, or `empty`).
 
 ## Events, Triggers, Curios & Budgets
 
