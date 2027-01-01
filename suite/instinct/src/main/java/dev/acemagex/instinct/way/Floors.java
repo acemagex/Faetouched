@@ -17,6 +17,10 @@ public final class Floors {
     public static final int SOLID = 0;
     public static final int HARM = 1;
     public static final int WATER = 2;
+    /** Water too, but it runs, or bubbles rise or sink in it. */
+    public static final int STREAM = 3;
+    /** Water that falls, and has more of it over it or under it. It carries nobody: to one that swims it is none at all, to everybody else it is water. */
+    public static final int FALLS = 4;
     /** Cubes that a map may be wide and high at the most: a place then fits in one number. */
     public static final int MOST = 32;
 
@@ -133,6 +137,11 @@ public final class Floors {
         boolean gone;
         /** The cube that is missing. */
         int wants;
+        /** How deep whoever asks lies in the water as it floats, in sixteenths; 0 for one that does not swim. What it floats at is {@link #top} to it, where that is higher than the ground. */
+        int draft;
+        /** Whether it floats there, and does not stand; and whether the water there is a {@link #STREAM}. */
+        boolean floats;
+        boolean streams;
     }
 
     /** The first cube on each axis, and how many there are. Only {@link #grow} makes them others. */
@@ -311,8 +320,10 @@ public final class Floors {
                     if (box != null && !under(c.foot[i], x * BLOCK, z * BLOCK, box)) continue;
                 }
                 final int top = base + c.high[i];
-                if (c.kind[i] == WATER) {
+                if (c.kind[i] >= WATER) {
+                    if (c.kind[i] == FALLS && out.draft > 0) continue;
                     if (out.water == NONE) {
+                        out.streams = c.kind[i] == STREAM;
                         out.water = top;
                         out.bed = base + c.low[i];
                     } else if (top >= out.bed) out.bed = Math.min(out.bed, base + c.low[i]);
@@ -331,7 +342,18 @@ public final class Floors {
             out.top = NONE;
             out.harm = false;
         }
+        if (out.draft > 0) floats(out, limit, limit - down);
         return true;
+    }
+
+    /** To one that swims the surface is a floor, as far beneath it as the body lies in the water; where the ground is higher than that it stands. */
+    private static void floats(final Column out, final int limit, final int least) {
+        out.floats = false;
+        final int high = out.water - out.draft;
+        if (out.water == NONE || high > limit || high < least || high <= out.top || high < out.bed) return;
+        out.harm &= out.top > high - OVER;
+        out.top = high;
+        out.floats = true;
     }
 
     /** Whoever is handed the things of a column. */
@@ -382,6 +404,7 @@ public final class Floors {
 
     private static boolean wall(final Column out) {
         out.end = true;
+        out.floats = false;
         out.top = NONE;
         out.roof = NONE;
         return true;

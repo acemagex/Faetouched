@@ -39,6 +39,7 @@ final class Joins {
 
     /** The way from where the body stands now, or null where it cannot get onto it. */
     List<Leg> from(final double x, final double y, final double z) {
+        if (!way.isEmpty() && way.get(0).way() instanceof Ways.Under) return way; // under water its follower finds the way onto that
         final List<Leg> out = new ArrayList<>();
         double px = x;
         int py = (int) Math.round(y * Floors.BLOCK);

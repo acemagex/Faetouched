@@ -3,7 +3,7 @@ title: Instinct's Debug View
 summary: See in the game what a creature thinks, senses and means to do, now or up to 30 seconds ago; each layer, the cost, and why it changes nothing.
 kind: reference
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - suite/instinct/src/main/java/dev/acemagex/instinct/core/show/**
   - suite/instinct/src/main/java/dev/acemagex/instinct/client/show/**
@@ -54,7 +54,7 @@ The panel, the ranges, the home and the area are shown for one pinned creature: 
 
 **Route**: the way it follows in blue, darker where it has been, its next point marked, its goal green, or red where the way does not lead there. White is a straight line with no search for a way. A crossing (a leap, a climb) is a pink arc with its name, "may cross here" while it is only offered.
 
-A creature that finds [its own way](way-finding-walk.md) shows it stretch by stretch, in the colour of how it goes there: **blue** walks, **dark blue** wades, **orange** drops or goes down, **yellow** climbs, **pink** jumps and leaps. All but walking are named too. While it still looks and has set out on the best way so far, the line is **dashed**, and its goal yellow. Where no way leads there and it stands, a dashed red line runs to the goal.
+A creature that finds [its own way](way-finding-walk.md) shows it stretch by stretch, in the colour of how it goes there: **blue** walks, **dark blue** wades, **sea green** swims, **violet** goes under water, **orange** drops or goes down, **yellow** climbs, **pink** jumps and leaps. All but walking are named too. While it still looks and has set out on the best way so far, the line is **dashed**, and its goal yellow. Where no way leads there and it stands, a dashed red line runs to the goal.
 
 **Search**, for one that finds its own way: every place its last search looked at, as a small square, from violet for the first over green to red for the last. Over its head stands how many it looked at, what that took of the server's time, over how many ticks, and why it ended ("a way", "walled in", "too far, or its map ended" and so on), in green for a way, in red for any other end, and in yellow while it still looks. "As another found": it knew from another search that no way leads there, and goes to the nearest place that one had found. A long search shows every second place, or every fourth, eighth and so on, so that it is all there and its order too. One that went straight there has no squares: it only tried the line. The next search takes the place of the last, often a second later: `/tick freeze` of the game holds both still to be looked at, and `/tick unfreeze` lets them go on.
 

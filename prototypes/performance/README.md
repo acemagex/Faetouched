@@ -92,6 +92,7 @@ On a busy computer two separate runs differ by more than most causes do. What ca
 | `collectors.txt` | nothing within the run: one path for runs with different collectors, the last part beside a full computer |
 | `newland-liquid.txt` | nothing: one glide over new land on the seed given with `--set SEED=`, for `perfliquid` |
 | `instinct-show.txt` | nothing timed: a picture of each layer of Instinct's debug view with shaders, and what looking on takes of the server |
+| `instinct-show-water.txt` | nothing timed: the way of a creature that swims, over and under water, from above and through the glass wall of its pool |
 | `unseen-prepare.txt`, `unseen.txt` | the same views and pictures on the hidden desktop and, with `--visible`, on the one in use; the first makes the world `unseen` once |
 | `unseen-front.txt` | nothing timed: the game in front on its hidden desktop, holding its mouse, until `tools/hidden-desktop.js close` ends it from outside |
 | `closed-worlds.txt` | nothing timed: opens and closes one world five times and counts the servers and worlds still in memory (`KEPT` in the log); its last step can write a heap dump for `HeapHolders.java` |
