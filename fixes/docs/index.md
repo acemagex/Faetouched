@@ -1,6 +1,6 @@
 ---
 title: "Faetouched Fixes"
-summary: "Router for Faetouched Fixes (1.40.1): 48 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked."
+summary: "Router for Faetouched Fixes (1.40.2): 49 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked."
 kind: router
 status: active
 updated: 2026-12-31
@@ -11,7 +11,7 @@ depends_on:
   - knowledge/decisions/0017-faetouched-fixes.md
 ---
 
-# Faetouched Fixes (`1.40.1`)
+# Faetouched Fixes (`1.40.2`)
 
 Pack-owned patches (`faetouched_fixes`). Policy: [ADR 0017](../../knowledge/decisions/0017-faetouched-fixes.md).
 
