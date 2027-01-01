@@ -53,6 +53,8 @@
 
 - [The Lobby World: the Castle and the Way In](knowledge/gameplay/lobby-castle.md): The author's words on the castle that the loading picture turns into, and what the first draft makes of them: lake, island, hall, gate and flight.
 
+- [The Lobby World: Making a World by the Door](knowledge/gameplay/lobby-new-world.md): Plus beside the wheel of worlds opens a menu in the wheel's place: name, kind of game, difficulty, commands and seed about a map of the land, all in...
+
 - [The Lobby World: What the Trials Showed](knowledge/gameplay/lobby-trials.md): Three trials for the lobby: a save seen through a door, a save open beside a lobby, and the door between both alive.
 
 - [The Lobby World: Choosing a World by the Door](knowledge/gameplay/lobby-wheel.md): How a player picks a world or server in the castle: two orbs beside the door, each opening into a wheel of thumbnails that is turned by hand.
@@ -235,6 +237,8 @@
 
 - [Lessons: Modpack & Registry Traps](knowledge/lessons/pack.md): Always-loaded pack pitfalls covering modlist.csv quoting, CRLF dumps, visualizer data paths, biome tags, and EMI cache reloads.
 
+- [Lessons: Trials That Play the Game](knowledge/lessons/play-trials.md): Path-scoped traps in long trials that start the game by script, play through worlds and compare saves and pictures afterwards.
+
 - [Lessons: PowerShell 5.1 & Git Hooks](knowledge/lessons/powershell.md): Path-scoped PowerShell 5.1 BOM, variable-colon, here-string newline, Start-Process, and Write-Output traps.
 
 - [Lessons: Server Rows & Shipped Data](knowledge/lessons/rows-faults-and-clients.md): Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults and shipped data files.
@@ -329,7 +333,7 @@
 
 - [Hand and Hearth Documentation](suite/handandhearth/docs/index.md): Documentation of Hand and Hearth (0.9.0): what goes on while nobody looks, and stacks, surfaces, vessels and sites worked by hand, from mods or scripts.
 
-- [Heddle Documentation](suite/heddle/docs/index.md): Canonical standalone technical documentation for Heddle (0.36.0), the shared library beneath the systems suite.
+- [Heddle Documentation](suite/heddle/docs/index.md): Canonical standalone technical documentation for Heddle (0.36.1), the shared library beneath the systems suite.
 
 - [Helve Documentation](suite/helve/docs/index.md): Router for Helve: parts in the world that a player looks at and works by hand, with every use checked by the server.
 
@@ -353,9 +357,9 @@
 
 - [Trellis Documentation](suite/trellis/docs/index.md): Canonical standalone technical documentation for Trellis (0.7.0), the Stint-based live-session gardening mod.
 
-- [Wicket Documentation](suite/wicket/docs/index.md): How Wicket (0.6.0) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is...
+- [Wicket Documentation](suite/wicket/docs/index.md): How Wicket (0.7.0) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is...
 
-- [Faetouched Fixes](fixes/docs/index.md): Router for Faetouched Fixes (1.40.1): 48 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.
+- [Faetouched Fixes](fixes/docs/index.md): Router for Faetouched Fixes (1.41.0): 55 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.
 
 ## Contributor & Workflow Guides (v2)
 

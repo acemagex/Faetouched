@@ -19,6 +19,9 @@
 //   node run.js pack door start --press-accept   Wicket's own castle and nothing lent: the yes, its process, the hall, one world through the door
 //                        and back; then a second start, where the game is killed while the castle sleeps behind that world
 //
+//   node run.js pack door menu   the menu for a new world in the wheel's place (MenuPart): World Preview's map, the game's own page behind its
+//                        three dots, and a world made in it, held against the map and gone through
+//
 //   --without <fix>      with "pack door": a second start with this one of the Fixes off, as far as the first way back, and the pictures at
 //                        the step and what EMI holds of both. Say what the fix is called in fixes/docs/status.md
 //   --press-accept       the test game presses "I accept the terms" on Wicket's page, so that Wicket starts its own castle and a
@@ -51,10 +54,11 @@ if (!['build', 'server', 'check'].includes(argv[0]) && hidden.again(argv)) retur
 const at = argv.indexOf('--work');
 const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-title') : argv[at + 1] || env.fail('--work wants a folder'));
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
-const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), START = DOOR && argv.includes('start'), FLIGHT = argv.includes('flight'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK || DOOR ? 20 : 10;
+const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), START = DOOR && argv.includes('start'), MENU = DOOR && argv.includes('menu'), FLIGHT = argv.includes('flight'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK || DOOR ? 20 : 10;
 if (START && !(ACCEPT && PACK)) env.fail('"start" is played with "pack" and --press-accept only');
+if (MENU && (!PACK || START || PAGE || ACCEPT)) env.fail('"menu" is played with "pack door", and in a castle that is lent');
 const WITHOUT = argv.includes('--without') ? argv[argv.indexOf('--without') + 1] || '' : null;
-if (WITHOUT !== null && (!/^[a-z0-9_]+$/.test(WITHOUT) || !PACK || !DOOR || START || PAGE)) env.fail('--without wants the name of a fix, and "pack door"');
+if (WITHOUT !== null && (!/^[a-z0-9_]+$/.test(WITHOUT) || !PACK || !DOOR || START || PAGE || MENU)) env.fail('--without wants the name of a fix, and "pack door"');
 if (ACCEPT) {
   // a game that somebody plays is never answered for: not in the launcher's folder, not under any instance
   const real = (p) => { let q = p; while (!fs.existsSync(q)) q = path.dirname(q); return path.join(fs.realpathSync.native(q), path.relative(q, p)).toLowerCase() + path.sep; };
@@ -189,7 +193,8 @@ function prepare(test) {
     fs.rmSync(path.join(game, 'mods/.index'), { recursive: true, force: true });
     const r = spawnSync(process.execPath, [path.join(env.repo, 'prototypes/performance/run.js'), 'copy', '--work', path.join(work, 'pack')], { stdio: 'inherit' });
     if (r.status !== 0) env.fail('the pack was not copied');
-    for (const d of fs.readdirSync(game)) if (d !== 'mods') fs.rmSync(path.join(game, d), { recursive: true, force: true });
+    // .cache: Just Enough Structures fills its list of loot minutes after the first world, and EMI then shows more pages than before
+    for (const d of fs.readdirSync(game)) if (d !== 'mods' && d !== '.cache') fs.rmSync(path.join(game, d), { recursive: true, force: true });
     fs.cpSync(path.join(work, 'pack/pristine'), game, { recursive: true });
     // what the script leaves behind and Wicket reads: the launcher's word on which mods are the player's alone, and the switches of the pack's scripts
     const from = path.join(env.main, 'minecraft');
@@ -540,7 +545,7 @@ function judge({ part, out }) {
   const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : FLIGHT ? '-flight' : '')), played = [];
   fs.rmSync(all, { recursive: true, force: true });
   // the first start finds nothing in the computer's memory yet, so the two whose times are compared come after it
-  const parts = START ? ['start-own', 'asleep-own'] : PAGE ? ['page-unmended', 'page'] : FLIGHT ? (PACK ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
+  const parts = START ? ['start-own', 'asleep-own'] : MENU ? ['menu'] : PAGE ? ['page-unmended', 'page'] : FLIGHT ? (PACK ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
   for (const part of parts) {
     played.push(await play(test, part, all));
     if (played.at(-1).why) break; // stopped from outside: the next would fare no better

@@ -48,7 +48,7 @@ The wheel turns round and round: after the last world the first comes up again. 
 | Left clicks a world beside the centre | The wheel turns to it quickly |
 | Left clicks the world in the centre | It loads, and the door opens to it when it is ready. The gold about its picture shows both |
 | Clicks the button on the right, left or right | The wheel turns to the world played last |
-| Clicks plus | The game's normal screen for a new world or a new server |
+| Clicks plus | [The menu for a new world](lobby-new-world.md) grows in the wheel's place. For a server it is the game's normal screen |
 | Clicks minus | The game's own question about deleting the one in the centre |
 | Punches outside | Everything shrinks into the wheel's centre, and the orb is back |
 
@@ -62,7 +62,7 @@ These follow from the design without being said in it. The author can overrule e
 
 - **The bubbles** are the two orbs: glass that is densest near its rim and fades into nothing there. Arrows, plus, minus and the new button are flat signs and stay as they are.
 - **The wheel turns once, as it opens,** to where the player stands. It stays so while they walk about, and everything on it turns along. From far to the side it turns 48 degrees at most: any more, and its words would reach into the wall.
-- **The selected world** is the one in the centre: it always has a thin, even gold outline. The one the door leads to has a wider one with a glow about it, which goes along with it when the wheel is turned.
+- **The selected world** is the one in the centre: it always has an even gold outline, plain to see without a glow. The one the door leads to has a wider one with a glow about it, which goes along with it when the wheel is turned.
     - While it loads, that outline fills from below up both sides, as high as the light in the door, and a gleam runs round it.
     - Once the world is there, the whole outline is bright and swells and sinks calmly.
     - If it fails, the light goes out with the one in the door, and the plain outline is back.

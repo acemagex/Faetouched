@@ -7,12 +7,15 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Locale;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.InterModComms;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.InterModEnqueueEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
@@ -28,7 +31,12 @@ public final class DoorLook {
 
     public DoorLook(IEventBus bus, Dist dist) {
         if (System.getenv("DOORLOOK_DIR") == null) return;
-        if (dist == Dist.CLIENT) { Scene.listen(bus); return; }
+        if (dist == Dist.CLIENT) {
+            // in the pack Faetouched Fixes says so. Here not all of the mods that it names are there
+            if ("land".equals(System.getenv("DOORLOOK_PART"))) bus.addListener((InterModEnqueueEvent e) -> InterModComms.sendTo("wicket", "true_map", () -> "world_preview"));
+            Scene.listen(bus);
+            return;
+        }
         put("pid.txt", String.valueOf(ProcessHandle.current().pid()));
         // the test client has an offline name, and headless-test.js binds this server to 127.0.0.1
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> e.getServer().setUsesAuthentication(false));
@@ -38,6 +46,14 @@ public final class DoorLook {
                     c.getSource().getPlayerOrException().teleportTo(c.getSource().getLevel(), of(c, "x"), 101, of(c, "z"), (float) of(c, "yaw"), (float) of(c, "pitch"));
                     return 1;
                 })))))));
+        // it goes the way of the creatures on the screen, and not that of the blocks
+        NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> e.getDispatcher().register(Commands.literal("doorthing").then(number("x").then(number("y").then(number("z").executes(c -> {
+            var server = c.getSource().getServer();
+            var at = server.createCommandSourceStack().withLevel(c.getSource().getLevel());
+            server.getCommands().performPrefixedCommand(at, "kill @e[type=block_display]");
+            server.getCommands().performPrefixedCommand(at, String.format(Locale.ROOT, "summon block_display %.1f %.1f %.1f {block_state:{Name:gold_block},brightness:{sky:15,block:15}}", of(c, "x"), of(c, "y"), of(c, "z")));
+            return 1;
+        }))))));
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> { if (e.getServer().getTickCount() % 20 == 0 && Files.exists(shared("stop.txt"))) LOG.info("CASTLE OVER"); });
     }
 

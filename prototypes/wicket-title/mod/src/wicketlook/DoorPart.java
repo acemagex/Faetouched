@@ -10,9 +10,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
@@ -23,6 +26,10 @@ import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.SignableCommand;
 import net.minecraft.network.protocol.game.ServerboundSwingPacket;
@@ -37,6 +44,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
@@ -162,6 +170,17 @@ final class DoorPart {
         s.act("a picture of the hall", () -> { Scene.line("inside"); Scene.shot("own-castle"); });
         halves.castleAtFirst();
         through("own", true);
+    }
+
+    /** The menu for a new world in the wheel's place, and a world made in it. */
+    void menu() {
+        s.first();
+        s.lend();
+        s.in("before the door");
+        halves.castleAtFirst();
+        s.act("the castle may sleep", () -> Scene.keep("ALWAYS"));
+        new MenuPart(s, this, wheel, door).play();
+        halves.castleStill("back from the new world");
     }
 
     /** The next start: the castle begins by itself, and sleeps behind a world when the game is killed (Scene, run.js). */
@@ -304,12 +323,12 @@ final class DoorPart {
         s.act("look", () -> Scene.fact("new world: the one that waited is closed and free by then", field("Sessions", null, "back") == null && !locked(save) && door.state().stage() == Beyond.Stage.NOTHING, door.state()));
         if (there("com.caeruleusTait.world.preview.WorldPreview")) {
             s.act("open its preview", DoorPart::preview);
-            s.until("the preview's own server", 180, () -> standIns > 0);
+            s.until("the preview's own server", 180, DoorPart::mapStands);
             s.ticks(100);
             s.act("a picture of it", () -> { Scene.shot("door-new-world"); castleHolds("new world: with its preview drawn"); });
         }
         s.act("think better of it", () -> MC.screen.onClose());
-        s.until("the preview's server is gone", 60, () -> MC.screen == null && standInsGone == standIns);
+        s.until("the preview's server is gone", 60, () -> MC.screen == null && !mapStands());
         s.ticks(20);
         s.act("look", () -> castleHolds("new world: given up again"));
     }
@@ -323,7 +342,7 @@ final class DoorPart {
             s.act("make a new world", () -> CreateWorldScreen.openFresh(MC, MC.screen));
             s.until("the page to make one", 180, () -> MC.screen instanceof CreateWorldScreen);
             s.act("open its preview", DoorPart::preview);
-            s.until("the preview's own server", 180, () -> standIns >= n);
+            s.until("the preview's own server", 180, DoorPart::mapStands);
             s.ticks(100);
             s.act("a picture of it", () -> Scene.shot("page-" + n));
             if (!mended) {
@@ -336,11 +355,14 @@ final class DoorPart {
                 return;
             }
             s.act("Escape", () -> Scene.key(256));
-            s.until("the title again", 60, () -> Scene.is("TitleScreen") && standInsGone == n);
-            s.act("look", () -> Scene.fact("new world: Escape leaves the page after its map was drawn, time " + n, standIns == n, standIns + " stand-ins made, " + standInsGone + " gone"));
+            s.until("the title again", 60, () -> Scene.is("TitleScreen") && !mapStands());
+            s.act("look", () -> Scene.fact("new world: Escape leaves the page after its map was drawn, time " + n, standIns == standInsGone, standIns + " stand-ins announced, " + standInsGone + " gone"));
             s.ticks(20);
         }
     }
+
+    /** Asked of World Preview itself: with world_preview_quiet_server its server is announced to nobody. */
+    private static boolean mapStands() { return there("com.caeruleusTait.world.preview.WorldPreview") && MenuPart.works("sampleUtils") != null; }
 
     private static void preview() {
         var bar = (TabNavigationBar) MC.screen.children().stream().filter(c -> c instanceof TabNavigationBar).findFirst().orElseThrow();
@@ -543,11 +565,16 @@ final class DoorPart {
 
     private static boolean onTheWheel(String save) { return save.equals("door") && WheelRow.there(); }
 
-    private void choose(String save) {
+    /** Another world is on its way: how far the last one was counts no more. */
+    void begins() {
+        furthest = 0;
+        wrong = "";
+    }
+
+    void choose(String save) {
         if (onTheWheel(save)) wheel.choose(save);
         s.act("choose " + save, () -> {
-            furthest = 0;
-            wrong = "";
+            begins();
             s.clear();
             Scene.fact(save + ": there is a way", door.noWay() == null, door.noWay());
             Scene.line("chosen", "save", save);
@@ -557,7 +584,7 @@ final class DoorPart {
         });
     }
 
-    private void ready(String save) {
+    void ready(String save) {
         long[] since = {0};
         s.until("the way to " + save + " is open", 300, () -> {
             if (since[0] == 0) since[0] = System.nanoTime();
@@ -576,7 +603,7 @@ final class DoorPart {
         s.ticks(20);
     }
 
-    private void cross(String save, boolean walks) {
+    void cross(String save, boolean walks) {
         s.act("go through", () -> { s.clear(); if (doorway && walks) MC.options.keyUp.setDown(true); else crossNow = true; });
         s.until("through the door", 60, () -> !door.inCastle() && MC.getSingleplayerServer() != null);
         s.act("stand", () -> { MC.options.keyUp.setDown(false); Scene.line("crossed", "save", save); Scene.shot("door-" + save + "-first-picture");
@@ -597,7 +624,7 @@ final class DoorPart {
         leave(save, false);
     }
 
-    private void playedIn(String save) {
+    void playedIn(String save) {
         s.ticks(PLAYED);
         commands(save);
         s.act("look at the player", () -> {
@@ -606,8 +633,53 @@ final class DoorPart {
             onServer(p -> Scene.fact(save + ": game and server agree about the player", p.position().distanceTo(here) < 0.5 && Math.abs(p.getHealth() - mine) <= 1 && p.isAlive() && (level < 0 || p.experienceLevel == level) && MC.player.experienceLevel == p.experienceLevel, p.position() + " and " + here + ", " + p.getHealth() + " and " + mine));
             Digest.chat(save);
         });
+        s.act("look at what the land is called", () -> alike(save, MC.level, MC.player.blockPosition()));
         tables(save);
         halves.world(save);
+    }
+
+    /**
+     * The server speaks of biomes and the like by their numbers only. So both sides must have them in the same order, or the land gets
+     * another one's name, fog, colours and music on the player's side while the world itself is right.
+     */
+    static void alike(String when, ClientLevel level, BlockPos at) {
+        Map<String, List<String>> mine = lists(level.registryAccess());
+        List<String> wrong = new ArrayList<>();
+        int[] both = {0};
+        onServer(p -> {
+            lists(p.server.registryAccess()).forEach((kind, theirs) -> {
+                List<String> here = mine.get(kind);
+                if (here == null) return;
+                both[0]++;
+                for (int i = 0; i < Math.max(here.size(), theirs.size()); i++) {
+                    String a = i < here.size() ? here.get(i) : "nothing", b = i < theirs.size() ? theirs.get(i) : "nothing";
+                    if (a.equals(b)) continue;
+                    wrong.add(kind + " number " + i + ": " + a + " here, " + b + " on the server");
+                    break;
+                }
+            });
+            String here = named(level.getBiome(at)) + ", " + looks(level.getBiome(at).value()), there = named(p.serverLevel().getBiome(at)) + ", " + looks(p.serverLevel().getBiome(at).value());
+            Scene.fact(when + ": game and server have the same kinds of things in the same order", wrong.isEmpty() && both[0] > 10, both[0] + " lists, wrong: " + wrong);
+            Scene.fact(when + ": game and server call the land alike, and give it the same colours", here.equals(there), at.toShortString() + " is " + here + " here, " + there + " on the server");
+        });
+    }
+
+    private static String looks(Biome b) {
+        return String.format("sky %06x, fog %06x, water %06x, leaves %06x", b.getSkyColor(), b.getFogColor(), b.getWaterColor(), b.getFoliageColor());
+    }
+
+    private static String named(Holder<?> h) { return h.unwrapKey().map(k -> k.location().toString()).orElse("nameless"); }
+
+    private static Map<String, List<String>> lists(RegistryAccess all) {
+        Map<String, List<String>> m = new TreeMap<>();
+        all.registries().forEach(e -> m.put(e.key().location().toString(), inOrder(e.value())));
+        return m;
+    }
+
+    private static <T> List<String> inOrder(Registry<T> r) {
+        List<String> l = new ArrayList<>();
+        for (T t : r) l.add(r.getId(t) + " " + r.getKey(t));
+        return l;
     }
 
     /** What the chat knows, and whether it works. The same in every world, so that all saves have gone through the same. */
@@ -665,7 +737,7 @@ final class DoorPart {
         written(save);
     }
 
-    private void goOut(String save, boolean castleAgain) {
+    void goOut(String save, boolean castleAgain) {
         // EMI asks the world for every tooltip: one that is left before complains a few thousand times
         s.until("EMI is ready", 120, DoorPart::emiReady);
         s.act("leave " + save, () -> {
@@ -685,7 +757,7 @@ final class DoorPart {
         try { return (Boolean) Class.forName(EMI).getMethod("isLoaded").invoke(null); } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
 
-    private void written(String save) {
+    void written(String save) {
         s.act("write down the save", () -> { Digest.saved(save); Digest.kept(save); });
     }
 
@@ -748,7 +820,7 @@ final class DoorPart {
 
     // ---------------------------------------------------------------- looking
 
-    private static Object back() { return field("Sessions", null, "back"); }
+    static Object back() { return field("Sessions", null, "back"); }
     /** The player on the world's own server, whether it stands beside the castle or in front. */
     static void onServer(Consumer<ServerPlayer> r) {
         Object b = back();
@@ -764,7 +836,7 @@ final class DoorPart {
     private static boolean hooks() { try { return (Boolean) Class.forName("dev.acemagex.wicket.door.Hooks").getMethod("hold").invoke(null); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); } }
     static boolean there(String c) { try { Class.forName(c, false, DoorPart.class.getClassLoader()); return true; } catch (ClassNotFoundException x) { return false; } }
 
-    private static Object field(String c, Object o, String name) {
+    static Object field(String c, Object o, String name) {
         try { return open(c, name).get(o); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
     private static void set(String c, String name, Object value) {

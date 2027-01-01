@@ -29,7 +29,7 @@ One great door in the castle's wall, and an orb in the air on each side of it: S
 | Left click a world beside the centre | The wheel turns to it |
 | Left click the world in the centre | It is chosen, and the light in the door begins to rise. The wheel stays. Another one that is chosen takes its place |
 | Click the clock on the right, left or right | The wheel of worlds turns to the one played last, the shorter way round. Nothing is loaded |
-| Click plus | The game's own screen for a new world or a new server |
+| Click plus | On the wheel of worlds the [menu for a new world](new-world.md) grows in the wheel's place. For a server it is the game's own screen |
 | Click minus | The game's own question about deleting the one in the centre. The world that is open behind the door says no |
 | Punch beside the menu, the other orb included | All of it shrinks into its middle, and the orb is back |
 | Walk into the open door | They step through |
@@ -49,7 +49,9 @@ One great door in the castle's wall, and an orb in the air on each side of it: S
 - **The game's own reader** says what is looked at, and which world came to stand in the centre.
 - **The game's warning** about online play comes before the first server, until the player switches it off there.
 
-**Over the door** stands which click comes next while nothing is chosen. After that it is the name of what was chosen, and under it what is being done, that one may step through, or why it failed.
+**Over the door** stands which click comes next while nothing is chosen. After that it is the name of what was chosen, and under it what is being done, that one may step through, or why it failed. All of it is in view from where one arrives (`Feel.OVER_DOOR`, and a test for it).
+
+**Every light letter has a dark edge,** as on a glowing sign, so it can be read before a lantern or a bright world too.
 
 **An orb fades** before an eye that comes close, and from inside it nothing of it is seen: it hangs where people walk.
 
@@ -75,7 +77,7 @@ One great door in the castle's wall, and an orb in the air on each side of it: S
 
 ## The Gold
 
-The world in the centre has a thin, even gold outline. The one the door leads to has a wider one with a soft glow about it, wherever on the wheel it stands. `Gilt` takes that one's state from the light in the door (`Opening`), so the two always agree:
+The world in the centre has an even gold outline, wide enough to be seen on the brown stones without any glow. The one the door leads to has a wider one with a soft glow about it, wherever on the wheel it stands. `Gilt` takes that one's state from the light in the door (`Opening`), so the two always agree:
 
 | The light in the door | The outline |
 |---|---|
@@ -84,6 +86,8 @@ The world in the centre has a thin, even gold outline. The one the door leads to
 | Dies | Fades back to the plain one, or to none beside the centre |
 
 **What fades has a shader of its own** (`shaders/core/soft.*`): the orbs, the outline and its glow. The game's shader for words, which draws the rest, throws away every point that is less than a tenth there, and a soft rim would end in a hard edge.
+
+**The order is `Ink`'s own.** What is drawn later lies on top, so everything of one kind goes to the screen before another kind begins. The game does that by itself, but ImmediatelyFast gathers all of a kind first, and the dark plate behind a picture would then lie over its gold.
 
 ## What the Door Shows
 

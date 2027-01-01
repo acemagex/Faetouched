@@ -3,7 +3,7 @@ title: "Lessons"
 summary: "Categorized engineering, pack, and workflow traps that could repeat — split into always-loaded core rules, path-scoped domain rules, and archive."
 kind: router
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 relates_to:
   - knowledge/maintainer/knowledge-tools.md
 ---
@@ -56,6 +56,7 @@ They load when the Read tool opens a matching file, never through Grep, Glob or 
 | [Client Drawing & Hidden-Client Trials](client-drawing.md) | `suite/**/client/**` |
 | [Meshes & Shapes](meshes.md) | `suite/**/client/**` |
 | [Test Clients & Installs](test-clients.md) | `suite/*/testing/**`, `suite/*/src/test/**`, `tools/*-mutants.js`, `prototypes/performance/**` |
+| [Trials That Play the Game](play-trials.md) | `prototypes/wicket-title/**`, `prototypes/truly-tiny/**` |
 | [Server Rows & Shipped Data](rows-faults-and-clients.md) | `suite/*/testing/**`, `suite/*/src/test/**`, the rows in `suite/*/src/main/java/**/test/**`, `tools/*-mutants.js` |
 
 ## Retired Lessons

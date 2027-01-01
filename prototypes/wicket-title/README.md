@@ -38,9 +38,9 @@ In the whole pack it also leaves AStages' stopwatch running before the last two 
 |---|---|
 | A recipe whose sum differs among the ordinary openings too | Its text isn't steady. That it is there, and its kind |
 | How far the loot dice are (`random_sequences.dat`) | They go on with every fruit that falls. Only those of blocks, creatures and trees. That none is lost, and the rest of the file |
-| The half tick of the day (`neoDayTimeFraction`) | The pack's day goes at half speed, so every odd tick leaves one over. That the day went on as long as the world did |
+| The half tick of the day (`neoDayTimeFraction`) | The pack's day goes at half speed, so every odd tick leaves one over. That the day went on as long as the world did, or not at all where the trial has stopped it |
 | The warden's clock | It goes with the time played, and is compared less that time |
-| "Games Quit" of the world that ran short of memory | It may have been left once more. No other world, and not another player's |
+| "Games Quit" of the world that ran short of memory | It may have been left once more, and the one that was chosen, given up and chosen again twice more. No other world, and not another player's |
 | Up to a block flown by who went through | They walk on beside their last place, and the first bit counts before their feet are down |
 
 **The log** may hold no complaint about the two worlds but one that is known ([the door's page](../../suite/wicket/docs/door.md)), and EMI must hold as many recipes and things in every world as in the game's first ([`copycats_idle_refresh`](../../fixes/docs/start-races.md)). Immersive Portals' "Memory seems not enough" in the chat comes from the trial's small heap and is let pass. So is its "The current shaderpack is incompatible", once, in "again": it says so whenever the shaders go on, and there the trial switches them.
@@ -62,6 +62,10 @@ In the whole pack it also leaves AStages' stopwatch running before the last two 
 **The same page beside C2ME:** `run.js door page --fixes <jar>` plays it alone, with no castle and in a few minutes, and leaves the page with Escape once its map is drawn, twice. First it starts the game with the Fixes' [`world_preview_put_away`](../../fixes/docs/worldgen-and-c2me.md) off, and then World Preview's error must come. In the whole pack a run without that fix stays on this page, and everything behind it fails. Once a map was drawn, Load My F***ing Tags says in every later world, ordinary ones too, that "some tags are a bit cooked": the small server behind the map knows no commands, so functions fail there, and that mod remembers it until the game ends.
 
 **EMI fills its list for 6 to 17 s after a world opens.** A world that is left sooner leaves two errors of EMI's in the log ("Comparison threw an exception", "Critical error occured during reload"); `saves.js` knows them by their cause.
+
+**The menu for a new world:** `run.js pack door menu --fixes <jar>` plays [it](../../suite/wicket/docs/new-world.md) among all the pack's mods (`MenuPart`): World Preview's map, kind of game and difficulty switched, the game's own page behind the three dots and back, a second seed typed in, and a world made. "Make it" is pressed while the data is read for a map, and must wait. Twelve places of its map must be those of the world. Then the player goes through the door into it and back, and into it once more. No world may be told of cooked tags after a map.
+
+**What the land is called:** the first world of the session is the one made after the maps, as it may well be for a player. At the end the same trial makes one of the same seed without a map. In each world the game's lists of biomes and the like must have the order of the server's, and the biome under the player the same name and colours. The minimap is a closed mod, so what it says stands in the pictures alone, beside the game's own words (F3).
 
 **Wicket's own castle, in a few minutes:** `run.js pack door start --press-accept`, for what a lent server can't show. The yes, Wicket's own process, the hall, one world through the door and back, with the heap and `free_mb` as the player has them. A second start kills the game while the castle sleeps behind that world: nothing of it may be left.
 

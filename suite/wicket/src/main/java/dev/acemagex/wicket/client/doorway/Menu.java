@@ -23,9 +23,9 @@ final class Menu {
 
     /** Stand-ins, until the castle has its own look. An orb's middle, rim and shine, and the same while it is looked at. */
     private static final int CORE = 0x4A8FB4E8, RIM = 0xD8D6E8FF, SHINE = 0xF0FFFFFF, CORE_GREEN = 0x6A46D860, RIM_GREEN = 0xF08CFF9A;
-    private static final int GLASS = 0x99E4EEFF, GREEN = 0xF07CF58A, WHITE = 0xFFFFFFFF, PALE = 0xFFC4C8D4, DULL = 0xFF666666, BACK = 0x70101018, VEIL = 0xB8101018;
+    static final int GLASS = 0x99E4EEFF, GREEN = 0xF07CF58A, WHITE = 0xFFFFFFFF, PALE = 0xFFC4C8D4, DULL = 0xFF666666, BACK = 0x70101018, VEIL = 0xB8101018;
     /** The plain outline of the one in the centre, and the least and the most that the outline of the one the door leads to shines. */
-    private static final int GOLD = 0xD8E6B04A, DIM = 0xB4744E1C, BRIGHT = 0xFFFFEBA6;
+    private static final int GOLD = 0xF0E6B04A, DIM = 0xB4744E1C, BRIGHT = 0xFFFFEBA6;
     /** So much of that is in the glow about it, right beside it. */
     private static final double GLOWS = 0.55;
     /** The size of one point of the letters, in metres. */
@@ -72,6 +72,8 @@ final class Menu {
     /** The one that was played last, or -1 where nobody can say, as with servers. */
     private int last = -1;
     Wheel wheel = new Wheel(0, 0);
+    /** How much of the open wheel is left while something else grows out of it in its place, 0 to 1. */
+    double left = 1;
 
     /** @param none what is said where there is no thing yet */
     Menu(final Stand home, final Component name, final Component none, final Say say) {
@@ -129,6 +131,13 @@ final class Menu {
         if (last >= 0) wheel.turnTo(wheel.placeOf(last));
     }
 
+    /** Turns to the one the door leads to. False: it isn't on the wheel yet. */
+    boolean toChosen() {
+        final int i = index(say::chosen);
+        if (i >= 0) wheel.turnTo(wheel.placeOf(i));
+        return i >= 0;
+    }
+
     private boolean lastThere() {
         return Stand.last(wheel, last) > 0.5;
     }
@@ -155,12 +164,12 @@ final class Menu {
 
     /** Whether the orb or anything of the wheel is what the eye looks at, also while the one becomes the other. */
     boolean before(final Vec3 eye, final Vec3 look) {
-        return bloom.isOpen() || bloom.wheel() > 0 ? stand.wheel(eye, look, wheel, lastThere()) != null : home.orb(eye, look) != null;
+        return bloom.isOpen() || bloom.wheel() > 0 ? left > 0 && stand.wheel(eye, look, wheel, lastThere()) != null : home.orb(eye, look) != null;
     }
 
     Stand.Spot spot(final Vec3 eye, final Vec3 look) {
         // on its way it is neither: a click then would hit what isn't there yet
-        if (bloom.isOpen()) return bloom.wheel() > 0.5 ? stand.wheel(eye, look, wheel, lastThere()) : null;
+        if (bloom.isOpen()) return bloom.wheel() * left > 0.5 ? stand.wheel(eye, look, wheel, lastThere()) : null;
         return bloom.orb() > 0.5 ? home.orb(eye, look) : null;
     }
 
@@ -168,7 +177,7 @@ final class Menu {
 
     void draw(final Ink ink) {
         if (bloom.orb() > 0) orb(ink, bloom.orb());
-        if (bloom.wheel() > 0) wheel(ink, bloom.wheel());
+        if (bloom.wheel() * left > 0) wheel(ink, bloom.wheel() * left);
     }
 
     private void orb(final Ink ink, final double there) {
