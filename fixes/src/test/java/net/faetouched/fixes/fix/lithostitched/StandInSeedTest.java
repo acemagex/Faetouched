@@ -28,7 +28,16 @@ class StandInSeedTest {
 
     @Test
     void aFunctionWithoutASeedOfItsOwnTakesTheWorlds() {
-        final StandInSeed.Own own = worldSeed -> 5;
+        final StandInSeed.Own own = new StandInSeed.Own() {
+            @Override
+            public long faetouched_fixes$seedOr(long worldSeed) {
+                return 5;
+            }
+
+            @Override
+            public void faetouched_fixes$keep(long seed) {
+            }
+        };
         assertEquals(5, StandInSeed.of(own, 7));
         assertEquals(7, StandInSeed.of(new Object(), 7));
     }

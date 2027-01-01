@@ -30,6 +30,7 @@ relates_to:
 4. Add a `Fix` entry to `Fixes.java` (lower_snake_case ID, side, `Map.of("<modid>", List.of("<fml-version>"))`, mixin names relative to `net.faetouched.fixes.mixin`, one-line summary) and place code in `fix/<target>/` and `mixin/<target>/`.
    - Prefer MixinExtras (`@ModifyExpressionValue`, `@WrapOperation`, `@WrapWithCondition`) over `@Redirect`/`@Overwrite`.
    - Prefix handler methods with `faetouched_fixes$`; keep lambdas out of mixin classes (delegate to static helpers in `fix/<target>/`).
+   - Where a class has several constructors or methods of one name, write the target with its full descriptor: a bare `method = "<init>"` means only the one that stands first, and the mixin then finds nothing and stops the class (World Preview's `SampleUtils`, 2026-12-31).
    - For mixin-free Mixin extensions, pass `List.of()`, register in `Fixes.WITHOUT_MIXINS`, and install from `FixesMixinPlugin.onLoad`.
    - For exactness-critical speed fixes, add a verify mode (`FixSwitches.verify`, `VerifyCounter`, optional `*VerifyMixin` class) and bit-for-bit unit tests against a copy of the original logic.
 5. Document the fix in [runtime-and-ui.md](runtime-and-ui.md), [worldgen-and-c2me.md](worldgen-and-c2me.md), [world-preview.md](world-preview.md), [immersive-portals.md](immersive-portals.md), [item-losses.md](item-losses.md), [small-players.md](small-players.md) or [flywheel-helpers.md](flywheel-helpers.md) and add its row to [status.md](status.md).

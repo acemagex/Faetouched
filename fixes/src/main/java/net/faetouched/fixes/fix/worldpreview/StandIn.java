@@ -1,11 +1,13 @@
 package net.faetouched.fixes.fix.worldpreview;
 
+import com.faboslav.structurify.common.api.StructurifyStructure;
 import com.faboslav.structurify.common.events.common.UpdateRegistriesEvent;
 import com.faboslav.structurify.common.registry.StructurifyRegistryManagerProvider;
 import com.faboslav.structurify.common.registry.StructurifyRegistryUpdater;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import terrablender.util.LevelUtils;
 
 /**
@@ -25,10 +27,19 @@ public final class StandIn {
     public static void prepare(MinecraftServer standIn) {
         LevelUtils.initializeOnServerStart(standIn);
         final RegistryAccess registries = standIn.registryAccess();
-        // Structurify asks this record while structures are placed. A running world's stays.
-        if (ServerLifecycleHooks.getCurrentServer() == null) {
-            StructurifyRegistryManagerProvider.setRegistryManager(registries);
-        }
+        StructurifyRegistryManagerProvider.setRegistryManager(registries);
         StructurifyRegistryUpdater.updateRegistries(new UpdateRegistriesEvent(registries));
+    }
+
+    /**
+     * Structurify looks the biomes of a structure up in its record of the registries on first use, and then keeps them.
+     * Beside a running world that record is the world's again once the stand-in is made, and a structure that matches none
+     * of the map's own biomes would be missing there. So all of them are looked up now, after Lithostitched's changes.
+     */
+    public static void settle(MinecraftServer standIn) {
+        for (Structure structure : standIn.registryAccess().registryOrThrow(Registries.STRUCTURE)) {
+            structure.biomes();
+            ((StructurifyStructure) structure).structurify$getStructureBlacklistedBiomes();
+        }
     }
 }

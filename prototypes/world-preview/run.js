@@ -20,6 +20,7 @@ const RUNS = {
   'fault-land': { order: '123', world: 2, off: ['world_preview_own_land'], fails: 'land' },
   'fault-announced': { order: '123', world: 2, off: ['world_preview_quiet_server'], fails: 'announced' },
   'fault-world': { order: '123', world: 2, off: ['world_preview_running_world'], fails: 'world' },
+  'fault-reading': { order: '123', world: 2, off: ['world_preview_one_reading'], fails: 'readings' },
   'as-it-was': { order: '123', world: 2, off: ['world_preview_own_land', 'world_preview_quiet_server', 'world_preview_running_world', 'world_preview_one_reading'], fails: 'land' },
 };
 const MUST = ['second', 'first', 'untouched'];
@@ -53,7 +54,7 @@ function build() {
   const libraries = JSON.parse(fs.readFileSync(path.join(work, 'version.json'), 'utf8')).libraries.map((l) => path.join(env.libraries, l.downloads.artifact.path));
   const game = JSON.parse(fs.readFileSync(path.join(env.prism, 'meta/net.minecraft/1.21.1.json'), 'utf8')).libraries.filter((l) => l.downloads && l.downloads.artifact)
     .map((l) => { const [g, n, v] = l.name.split(':'); return path.join(env.libraries, ...g.split('.'), n, v, `${n}-${v}.jar`); });
-  const cp = [merged, preview(), ...new Set([...libraries, ...game])].filter((j) => fs.existsSync(j));
+  const cp = [merged, preview(), fixes(), ...new Set([...libraries, ...game])].filter((j) => fs.existsSync(j));
   const src = path.join(__dirname, 'mod/src'), out = path.join(work, 'classes'), args = path.join(work, 'javac.args');
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
@@ -71,7 +72,7 @@ function play(name) {
   fs.writeFileSync(commands, JSON.stringify([{ cmd: 'landproof', waitFor: '\\[landproof\\] (done|FAILED)', failOn: '\\[landproof\\] FAILED', timeoutMin: 25 }]));
   const props = { 'landproof.order': run.order || '0', 'landproof.world': run.world, 'landproof.many': run.many || 0 };
   for (const id of run.off || []) props[`faetouched.fixes.${id}`] = 'false';
-  const r = spawnSync(process.execPath, [path.join(env.repo, 'tools/headless-test.js'), 'run', '--mods', mods, '--drop-mod', 'faetouched_fixes', '--extra-mod', fixes(), '--extra-mod', preview(), '--extra-mod', proof,
+  const r = spawnSync(process.execPath, [path.join(env.repo, 'tools/headless-test.js'), 'run', '--tier', 'full', '--memory', '8', '--mods', mods, '--drop-mod', 'faetouched_fixes', '--extra-mod', fixes(), '--extra-mod', preview(), '--extra-mod', proof,
     '--seed', SEEDS[run.world - 1], ...Object.entries(props).flatMap(([k, v]) => ['--jvm-prop', `${k}=${v}`]),
     '--commands', commands, '--collect-dir', results, '--report', path.join(work, `report-${name}.md`), '--wait', wait, '--timeout', '45'],
   { cwd: env.repo, stdio: 'inherit', windowsHide: true });
@@ -94,6 +95,8 @@ function facts(name) {
   if (!r) return [['run', 'the run left a result', false, '']];
   const say = (group, what, holds, figures) => out.push([group, what, holds, figures === undefined ? '' : String(figures)]);
   say('run', 'the world has the seed it was given', r.seed === SEEDS[RUNS[name].world - 1], r.seed);
+  const off = RUNS[name].off || [], asleep = r.fixes.filter((f) => f.endsWith(' off')).map((f) => f.split(' ')[0]);
+  say('run', 'every fix for World Preview is at work, but those left out', r.fixes.length === 4 && asleep.sort().join() === [...off].sort().join(), r.fixes.join(', '));
   const broken = r.maps.filter((m) => m.error);
   say('run', 'every map was drawn', !broken.length, broken.length ? broken.map((m) => `${m.when} ${m.seed} ${m.dimension}: ${m.error.split('\n').slice(0, 2).join(' ')}`).join('; ') : `${r.maps.length} maps`);
   const maps = r.maps.filter((m) => m.places && m.dimension === 'overworld');
@@ -124,10 +127,12 @@ function facts(name) {
   if (maps.length) {
     say('announced', 'no stand-in was announced to the mods', r.announced === 0, `${r.announced} times`);
     say('announced', 'the game\'s current server and all server settings stay the world\'s', !r.changed.some((c) => /current server|the settings/.test(c)), r.changed.filter((c) => /current server|the settings/.test(c)).slice(0, 4).join('; '));
-    say('world', 'what Wover, BetterEnd, Lithostitched and Immersive Portals know of the world stays', !r.changed.some((c) => /Wover|BetterEnd|Lithostitched|Immersive/.test(c)), [...new Set(r.changed.filter((c) => /Wover|BetterEnd|Lithostitched|Immersive/.test(c)).map((c) => c.replace(/ after .*/, '')))].join('; '));
+    const known = r.changed.filter((c) => !/current server|the settings/.test(c));
+    say('world', 'what the other mods know of the world, and of the data read last, stays', !known.length, [...new Set(known.map((c) => c.replace(/ after the map of .*/, '')))].join('; '));
     say('world', 'Wover writes into the world\'s own folder', r.woverSaves.length > 0, r.woverSaves.join(', '));
     say('land', 'a map that is drawn while the world makes land stays right', r.roundsBeside > 0 && r.roundsWrong === 0, `${r.roundsWrong} of ${r.roundsBeside} rounds wrong`);
     say('readings', 'the data is read once for each map', r.maps.every((m) => m.error || m.readings === 1), r.maps.map((m) => m.readings).join(' '));
+    say('readings', 'and the scripts run once', r.maps.every((m) => m.error || !m.scriptsAgain), `${r.maps.filter((m) => m.scriptsAgain).length} maps had them run again`);
     say('run', 'the world went on meanwhile', r.ticks > 100, `${r.ticks} ticks, ${r.notes} notes compared`);
   }
   return out;
@@ -137,8 +142,10 @@ function judge(names) {
   let bad = 0;
   for (const name of names) {
     const all = facts(name), fails = RUNS[name].fails, r = read(name);
+    const unplayed = MUST.filter((o) => o !== name && !read(o));
     console.log(`\n${name}${RUNS[name].off ? ` (without ${RUNS[name].off.join(', ')})` : ''}`);
     for (const [group, what, holds, figures] of all) console.log(`  ${holds ? 'ok  ' : 'FAIL'} ${what}${figures ? ': ' + figures : ''}`);
+    if (unplayed.length) console.log(`  --   not compared with ${unplayed.join(' and ')}: not played yet`);
     if (r) for (const m of r.maps) console.log(`       ${m.when} ${m.seed} ${m.dimension}: read ${m.msRead} ms, made ${m.msMake} ms, 1200 samples ${m.msSample} ms`);
     if (r && r.memory) console.log(`       memory after each further map (MB, threads): ${r.memory.map((x) => x.join('/')).join(' ')}`);
     const failed = all.filter(([group, , holds]) => !holds && group !== 'other').map(([group]) => group);

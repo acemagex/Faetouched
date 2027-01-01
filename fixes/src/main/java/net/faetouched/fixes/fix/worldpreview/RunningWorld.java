@@ -8,13 +8,17 @@ import java.util.List;
 import java.util.Map;
 
 import net.faetouched.fixes.core.FixesMixinPlugin;
+import net.minecraft.server.MinecraftServer;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 /**
- * Fix {@code world_preview_running_world}: some mods take whatever server or level is constructed last for the running
- * one, with no announcement at all, and World Preview's stand-in constructs both. While a world runs, what they had
- * noted of it is put back as soon as the stand-in is made. With no world running nothing is touched: the maps of the
- * Nether and the End ask these mods for the stand-in's data.
+ * Fix {@code world_preview_running_world}: some mods take whatever data was read last, or whatever server or level was
+ * constructed last, for the running world's, with no announcement at all. World Preview reads all data anew for a map
+ * and constructs both for its stand-in. What those mods had noted is put back after the reading, and again as soon as
+ * the stand-in is made.
+ *
+ * <p>With no world running only {@link #READ} is put back. The rest is set anew by the next world that starts, and the
+ * maps of the Nether and the End ask Wover and BetterEnd for the stand-in's data.
  */
 public final class RunningWorld {
 
@@ -25,7 +29,17 @@ public final class RunningWorld {
         }
     }
 
-    static final List<Place> PLACES = List.of(
+    /** Written by a reading alone. The world made after a map plays on with these, from the data its own screen had read. */
+    static final List<Place> READ = List.of(
+            // KubeJS: the registries that its scripts read and write items with.
+            new Place("dev.latvian.mods.kubejs.util.RegistryAccessContainer", "current"),
+            new Place("com.httpedro.attributesetter.Attributesetter", "ra"),
+            new Place("com.httpedro.attributesetter.api.RemovalRegistry", "recipeManager"),
+            new Place("com.httpedro.attributesetter.api.RemovalRegistry", "registries"),
+            new Place("snownee.kiwi.util.KUtil", "recipeManager"));
+
+    /** What belongs to the world that runs. */
+    static final List<Place> WORLD = List.of(
             // Wover: the world's registries, its folder, and the settings it writes back into that folder.
             new Place("org.betterx.wover.state.impl.WorldStateImpl", "INSTANCE", "currentRegistryAccess"),
             new Place("org.betterx.wover.state.impl.WorldStateImpl", "INSTANCE", "currentAllStageRegistryAccess"),
@@ -36,18 +50,28 @@ public final class RunningWorld {
             new Place("org.betterx.betterend.registry.EndBiomes", "CAVE_BIOMES"),
             new Place("org.betterx.betterend.registry.EndBiomes", "caveBiomeMap"),
             new Place("org.betterx.betterend.registry.EndBiomes", "lastSeed"),
+            new Place("com.lowdragmc.lowdraglib2.Platform", "SERVER_REGISTRY_ACCESS"),
+            // Structurify: asked when its settings are saved in the game.
+            new Place("com.faboslav.structurify.common.registry.StructurifyRegistryManagerProvider", "registryManager"),
             // Immersive Portals: the server its portals belong to.
             new Place("qouteall.q_misc_util.MiscGlobals", "refMinecraftServer"));
-
-    private static final Runnable NOTHING = () -> {
-    };
 
     private RunningWorld() {
     }
 
-    /** Notes what the mods hold of the running world, and gives back how to restore it. */
+    /** Notes what the mods hold, before a map's data is read or its stand-in is made, and gives back how to restore it. */
     public static Runnable remember() {
-        return ServerLifecycleHooks.getCurrentServer() == null ? NOTHING : remember(PLACES, RunningWorld.class.getClassLoader());
+        final MinecraftServer running = ServerLifecycleHooks.getCurrentServer();
+        final ClassLoader loader = RunningWorld.class.getClassLoader();
+        final Runnable read = remember(READ, loader);
+        final Runnable world = running == null ? null : remember(WORLD, loader);
+        return () -> {
+            read.run();
+            // A world that began meanwhile has these of its own.
+            if (world != null && ServerLifecycleHooks.getCurrentServer() == running) {
+                world.run();
+            }
+        };
     }
 
     static Runnable remember(List<Place> places, ClassLoader loader) {
@@ -56,7 +80,7 @@ public final class RunningWorld {
             try {
                 back.add(note(place, loader));
             } catch (ClassNotFoundException e) {
-                // Immersive Portals may be missing. The other two are there: the gate asks for them.
+                // The gate asks for Wover and BetterEnd. Each of the others may be missing.
                 FixesMixinPlugin.LOG.debug("Fix world_preview_running_world: no {}", place.owner());
             } catch (ReflectiveOperationException | RuntimeException e) {
                 FixesMixinPlugin.LOG.error("Fix world_preview_running_world cannot keep {}", place, e);

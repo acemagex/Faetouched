@@ -30,6 +30,9 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
+import net.faetouched.fixes.core.FixesMixinPlugin;
+import net.faetouched.fixes.fix.worldpreview.OneReading;
+import net.faetouched.fixes.fix.worldpreview.RunningWorld;
 import net.minecraft.Util;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -101,7 +104,7 @@ public final class LandProof {
     private record Data(LayeredRegistryAccess<RegistryLayer> layers, WorldDimensions.Complete dimensions, ReloadableServerResources resources) {
     }
 
-    private final JsonArray maps = new JsonArray();
+    private final JsonArray maps = new JsonArray(), changed = new JsonArray();
     private final AtomicInteger foreign = new AtomicInteger();
     /** Readings of recipes, commands and the like. */
     private final AtomicInteger readings = new AtomicInteger();
@@ -120,6 +123,9 @@ public final class LandProof {
                     LOG.info("[landproof] done");
                 } catch (final Throwable t) {
                     LOG.error("[landproof] FAILED", t);
+                } finally {
+                    // or its threads keep a stopped server alive
+                    WorldPreview.get().workManager().cancel();
                 }
             }, "landproof").start();
             return 1;
@@ -145,7 +151,16 @@ public final class LandProof {
 
     private void beforeAnyWorld() {
         final List<Long> seeds = order();
-        for (final long seed : seeds) maps.add(draw("title", seed, LevelStem.OVERWORLD));
+        final Map<String, Object> before = new LinkedHashMap<>(), after = new LinkedHashMap<>();
+        try {
+            lastRead(before);
+            for (final long seed : seeds) maps.add(draw("title", seed, LevelStem.OVERWORLD));
+            lastRead(after);
+        } catch (final Exception e) {
+            LOG.error("[landproof] what was read last can't be seen", e);
+        }
+        if (after.isEmpty()) changed.add("KubeJS's registries can't be seen before any world");
+        for (final String what : differ(before, after)) changed.add(what + " after the maps before any world");
         if (!seeds.isEmpty()) {
             final long own = SEEDS[Integer.getInteger("landproof.world", 1) - 1];
             maps.add(draw("title", own, LevelStem.NETHER));
@@ -164,7 +179,6 @@ public final class LandProof {
             long t = System.nanoTime();
             final int before = readings.get();
             final Data data = CompletableFuture.supplyAsync(() -> load(own), Util.backgroundExecutor()).get();
-            note(data);
             out.addProperty("msRead", ms(t));
             t = System.nanoTime();
             final WorkManager works = WorldPreview.get().workManager();
@@ -172,6 +186,8 @@ public final class LandProof {
                 new WorldOptions(seed, true, false), WorldDataConfiguration.DEFAULT, new NoCache(), Proxy.NO_PROXY, null, null), WorldPreview.get().serverThreadPoolExecutor()).get();
             out.addProperty("msMake", ms(t));
             out.addProperty("readings", readings.get() - before);
+            // whoever opens the files has KubeJS run all scripts; it waits there for a reading, which a second opening doesn't bring
+            out.addProperty("scriptsAgain", field("dev.latvian.mods.kubejs.server.ServerScriptManager", null, "staticInstance") != null);
             final SampleUtils map = works.sampleUtils();
             t = System.nanoTime();
             out.add("places", places(map));
@@ -213,19 +229,19 @@ public final class LandProof {
         final PackRepository packs = new PackRepository(new ServerPacksSource(new DirectoryValidator(p -> true)));
         ResourcePackLoader.populatePackRepository(packs, PackType.SERVER_DATA, false);
         final var config = new WorldLoader.InitConfig(new WorldLoader.PackConfig(packs, WorldDataConfiguration.DEFAULT, false, true), Commands.CommandSelection.INTEGRATED, 2);
-        return WorldLoader.load(config, c -> new WorldLoader.DataLoadOutput<>(WorldPresets.createNormalWorldDimensions(c.datapackWorldgen()), c.datapackDimensions()), (files, resources, layers, dimensions) -> {
+        final WorldLoader.ResultFactory<WorldDimensions, Data> result = (files, resources, layers, dimensions) -> {
             files.close();
             final var complete = dimensions.bake(layers.getLayer(RegistryLayer.DIMENSIONS).registryOrThrow(Registries.LEVEL_STEM));
             return new Data(layers.replaceFrom(RegistryLayer.DIMENSIONS, complete.dimensionsRegistryAccess()), complete, resources);
-        }, own, own).join();
-    }
-
-    /** In a client the fix takes this from World Preview's page, which a server doesn't have. An older Fixes has no such class. */
-    private static void note(final Data data) throws ReflectiveOperationException {
+        };
+        // in a client the fixes do these two on World Preview's page, which a server doesn't have
+        final Runnable putBack = atWork("world_preview_running_world") ? RunningWorld.remember() : () -> {
+        };
         try {
-            Class.forName("net.faetouched.fixes.fix.worldpreview.OneReading").getMethod("note", LayeredRegistryAccess.class, ReloadableServerResources.class).invoke(null, data.layers, data.resources);
-        } catch (final ClassNotFoundException e) {
-            LOG.info("[landproof] this Faetouched Fixes reads twice");
+            return WorldLoader.load(config, c -> new WorldLoader.DataLoadOutput<>(WorldPresets.createNormalWorldDimensions(c.datapackWorldgen()), c.datapackDimensions()),
+                atWork("world_preview_one_reading") ? OneReading.keeping(result) : result, own, own).join();
+        } finally {
+            putBack.run();
         }
     }
 
@@ -247,10 +263,22 @@ public final class LandProof {
 
     // --- the world
 
+    /** Which of Fixes' four for World Preview are at work here: one whose mods are missing sleeps, and a run without it proves less. */
+    private static JsonArray fixes() {
+        final JsonArray out = new JsonArray();
+        for (final var d : FixesMixinPlugin.decisions()) if (d.fix().id().startsWith("world_preview_")) out.add(d.fix().id() + (d.active() ? " armed" : " off"));
+        return out;
+    }
+
+    private static boolean atWork(final String fix) {
+        return FixesMixinPlugin.decisions().stream().anyMatch(d -> d.active() && d.fix().id().equals(fix));
+    }
+
     private void beside(final MinecraftServer server) throws Exception {
+        // a mixin that finds nothing shows with the first map already, and the rest of the run would tell no more
+        for (final var map : maps) if (map.getAsJsonObject().has("error")) throw new IllegalStateException("no map before any world: " + map.getAsJsonObject().get("error").getAsString().lines().findFirst().orElse(""));
         final ServerLevel level = server.overworld();
         final JsonObject out = new JsonObject();
-        final JsonArray changed = new JsonArray();
         final int ticks = server.getTickCount();
         out.addProperty("seed", Long.toString(level.getSeed()));
         final JsonArray made = new JsonArray();
@@ -311,6 +339,7 @@ public final class LandProof {
 
         out.add("changed", changed);
         out.addProperty("announced", foreign.get());
+        out.add("fixes", fixes());
         out.addProperty("ticks", server.getTickCount() - ticks);
         out.addProperty("notes", before.size());
         out.add("woverSaves", woverSaves(server));
@@ -347,8 +376,19 @@ public final class LandProof {
         notes.put("Wover's folder", field("org.betterx.wover.state.impl.WorldConfigImpl", null, "dataDir"));
         ((Map<?, ?>) field("org.betterx.wover.state.impl.WorldConfigImpl", null, "TAGS")).forEach((mod, tag) -> notes.put("Wover's settings of " + mod, tag));
         for (final String f : List.of("CAVE_BIOMES", "caveBiomeMap", "lastSeed")) notes.put("BetterEnd's " + f, field("org.betterx.betterend.registry.EndBiomes", null, f));
+        notes.put("LDLib2's registries", field("com.lowdragmc.lowdraglib2.Platform", null, "SERVER_REGISTRY_ACCESS"));
+        notes.put("Structurify's registries", field("com.faboslav.structurify.common.registry.StructurifyRegistryManagerProvider", null, "registryManager"));
+        lastRead(notes);
         notes.put("Immersive Portals' server", ((java.lang.ref.WeakReference<?>) field("qouteall.q_misc_util.MiscGlobals", null, "refMinecraftServer")).get());
         return notes;
+    }
+
+    /** What is written whenever all data is read, and by nothing else: a world plays on with it. */
+    private static void lastRead(final Map<String, Object> notes) throws Exception {
+        notes.put("KubeJS's registries", field("dev.latvian.mods.kubejs.util.RegistryAccessContainer", null, "current"));
+        notes.put("Attribute Setter's registries", field("com.httpedro.attributesetter.Attributesetter", null, "ra"));
+        for (final String f : List.of("recipeManager", "registries")) notes.put("Attribute Setter's " + f, field("com.httpedro.attributesetter.api.RemovalRegistry", null, f));
+        notes.put("Kiwi's recipes", field("snownee.kiwi.util.KUtil", null, "recipeManager"));
     }
 
     private static List<String> differ(final Map<String, Object> before, final Map<String, Object> now) {

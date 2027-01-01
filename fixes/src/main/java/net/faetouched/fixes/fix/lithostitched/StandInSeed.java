@@ -44,5 +44,7 @@ public final class StandInSeed {
     /** Every cell function, once the fix is armed. */
     public interface Own {
         long faetouched_fixes$seedOr(long worldSeed);
+
+        void faetouched_fixes$keep(long seed);
     }
 }

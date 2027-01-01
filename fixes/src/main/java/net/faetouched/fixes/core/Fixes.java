@@ -582,7 +582,7 @@ public final class Fixes {
             "world_preview_quiet_server",
             Fix.Side.BOTH,
             Map.of("world_preview", List.of("1.3.1"), "terrablender", List.of("4.1.0.8"), "structurify", List.of("2.0.43")),
-            List.of("worldpreview.AnnouncementMixin"),
+            List.of("worldpreview.AnnouncementMixin", "worldpreview.SettledMixin"),
             "World Preview's stand-in server is no longer announced to every mod at its start and its end, which took a running "
                     + "world's settings away; it gets TerraBlender's regions and Structurify's names and nothing more");
 
@@ -599,9 +599,9 @@ public final class Fixes {
             "world_preview_running_world",
             Fix.Side.BOTH,
             Map.of("world_preview", List.of("1.3.1"), "wover", List.of("21.0.37"), "betterend", List.of("21.0.44")),
-            List.of("worldpreview.RunningWorldMixin", "worldpreview.PutAwayMixin"),
-            "While a world runs, making World Preview's stand-in leaves what Wover, BetterEnd and Immersive Portals know of "
-                    + "that world as it was; and a map put away while it is read makes no stand-in any more");
+            List.of("worldpreview.ReadingMixin", "worldpreview.RunningWorldMixin", "worldpreview.PutAwayMixin"),
+            "A map of World Preview leaves what KubeJS, Wover, BetterEnd, Structurify, Immersive Portals and others know of the "
+                    + "world as it was; and a map put away while it is read makes no stand-in any more");
 
     public static final Fix WORLD_PREVIEW_ONE_READING = new Fix(
             "world_preview_one_reading",
