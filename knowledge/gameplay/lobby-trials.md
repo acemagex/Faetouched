@@ -37,7 +37,9 @@ The marks set from it: no picture over 100 ms at the step through the door, and 
 >
 > When a world is loaded and the player is technically started on the other side, which is prior to when the player steps through, the player should still be vulnerable. If they take damage, it quickly rushes the player by force through the door and into the world.
 
-This overrules two earlier rules: "waking screen, then castle" after a world, and that the one who waits in the save is safe.
+And whether the waiting world also goes on while they look away from the door: "Yes, always", from the moment it has loaded.
+
+This overrules three earlier rules: "waking screen, then castle" after a world, that the one who waits in the save is safe, and that a world lives on only while the player looks.
 
 ## The Way Out and the One Who Waits (planned, not built)
 
