@@ -5,6 +5,7 @@ import dev.acemagex.wicket.door.Hooks;
 import dev.acemagex.wicket.door.Slots;
 import java.lang.reflect.Field;
 import java.util.List;
+import java.util.concurrent.ForkJoinWorkerThread;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.Gui;
@@ -548,6 +549,15 @@ public final class Sessions {
             final Session k = known, castle = castle();
             return k == null || castle == null || k.isCastle() || level(castle) != asked ? null : level(k);
         }
+    }
+
+    /**
+     * Whether the land itself is hidden from whoever asks: from the same threads, since the names of the one and the land of the other
+     * would be a land that doesn't exist. JourneyMap painted squares of the castle into the map of the player's world. The game's own workers
+     * build the hall's picture, and need what they ask for.
+     */
+    public static boolean hidesTheLand(final ClientLevel asked) {
+        return answersFor(asked) != null && !(Thread.currentThread() instanceof ForkJoinWorkerThread);
     }
 
     public static boolean askedFromElsewhere() {

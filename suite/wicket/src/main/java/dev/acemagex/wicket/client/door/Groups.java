@@ -22,8 +22,11 @@ import net.minecraft.world.item.CreativeModeTab;
  */
 final class Groups {
 
-    /** The trial turns it off, to see what difference it makes. */
-    static volatile boolean ahead = true;
+    /**
+     * Off: it gains nothing that can be shown. In the whole pack the slow pictures at the step came to 697 and 825 ms with it, and to 773 and
+     * 722 without. The trial turns it on and compares.
+     */
+    static volatile boolean ahead;
 
     private final CreativeModeTab.ItemDisplayParameters asked;
     private final Queue<CreativeModeTab> left = new ArrayDeque<>();

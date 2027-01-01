@@ -45,7 +45,6 @@ class WicketConfigTest {
         assertFalse(WicketConfig.on(), "shipped off");
         assertEquals(WicketConfig.Flight.LONG, WicketConfig.FLIGHT.get());
         assertEquals(WicketConfig.Keep.AUTOMATIC, WicketConfig.KEEP.get());
-        assertEquals(1.0, WicketConfig.DOOR_SHARPNESS.get(), "the door looks as it always did");
         assertEquals(2560, WicketConfig.HEAP_MB.get());
         assertEquals(List.of("unium.leadOnServer=false"), WicketConfig.JAVA.get());
         assertTrue(WicketConfig.NEVER.get().contains("kubejs/config/web_server.json"));

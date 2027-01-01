@@ -12,7 +12,6 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
-import java.util.function.DoubleSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -162,20 +161,10 @@ public final class Beside {
     private static final double MOST = 0.75;
 
     private static ServerData castle;
-    private static DoubleSupplier sharpness = () -> 1;
 
     /** Whether the game means the castle by this, and none of the player's servers. */
     public static boolean isTheCastle(final ServerData d) {
         return d != null && d == castle;
-    }
-
-    /** What the player has chosen for the picture of the world behind the door, as a share of the window's width and height. */
-    public static void sharpness(final DoubleSupplier chosen) {
-        sharpness = chosen;
-    }
-
-    static float sharpness() {
-        return (float) sharpness.getAsDouble();
     }
 
     /** The way into the castle begins. {@code connects} ends whatever the game is in first, and that is not what stands behind the door. */

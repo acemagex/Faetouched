@@ -5,6 +5,7 @@
   "plugin": "dev.acemagex.wicket.door.Hooks",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "ClientChunkCacheMixin",
     "ClientCommonPacketListenerImplMixin",
     "ClientLevelMixin",
     "ClientPacketListenerMixin",

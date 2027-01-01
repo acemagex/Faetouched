@@ -6,6 +6,8 @@ import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 
 /**
  * A thread like those of other mods: it reads the game's world and the game's player straight out of their fields, whenever it likes. It
@@ -43,6 +45,20 @@ final class Glance {
             if (LEVEL.getVolatile(Minecraft.getInstance()) != theirs) otherWorld++;
             if (!(PLAYER.getVolatile(Minecraft.getInstance()) instanceof LocalPlayer p) || p.level() != theirs) otherPlayer++;
         }
+    }
+
+    /** Whether the land under the player is there for whoever asks: for a thread of its own, as a map mod has one, or for the game itself. */
+    static boolean findsLand(boolean elsewhere) {
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel l = mc.level;
+        ChunkPos at = mc.player.chunkPosition();
+        boolean[] found = new boolean[1];
+        Runnable look = () -> found[0] = l.getChunkSource().getChunk(at.x, at.z, ChunkStatus.FULL, false) != null;
+        if (!elsewhere) { look.run(); return found[0]; }
+        Thread t = new Thread(look, "a mod that paints a map");
+        t.start();
+        try { t.join(5000); } catch (InterruptedException x) { throw new IllegalStateException(x); }
+        return found[0];
     }
 
     /** Ends it. */

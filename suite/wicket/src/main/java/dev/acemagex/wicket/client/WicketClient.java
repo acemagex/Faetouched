@@ -111,7 +111,6 @@ public final class WicketClient {
         // of this kind it is read here and now, which the early start needs. The file keeps the name it always had
         container.registerConfig(ModConfig.Type.STARTUP, WicketConfig.SPEC, "wicket-client.toml");
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
-        Beside.sharpness(() -> WicketConfig.SPEC.isLoaded() ? WicketConfig.DOOR_SHARPNESS.get() : 1);
         // while it stands behind a world the player has that one's hearts and hands
         new Bare(modBus, () -> visiting != null && !Beside.staysBehind());
         // before the doorway listens: both do it first of all, and the door's picture is drawn from where the eye is set here

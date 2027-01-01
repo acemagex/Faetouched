@@ -437,6 +437,7 @@ final class DoorPart {
         s.act("walk back", () -> backNow = true);
         s.until("in the castle", 10, door::inCastle);
         s.ticks(40);
+        s.act("the castle's land, asked by a mod's own thread", () -> Scene.fact("walked back: another mod's thread finds no land of the castle while mods know the world, and the game finds it", !Glance.findsLand(true) && Glance.findsLand(false), ""));
         s.act("and in again", () -> crossNow = true);
         s.until("in the world", 10, () -> !door.inCastle());
         leavesTheDoor();

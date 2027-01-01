@@ -47,19 +47,24 @@ Somebody who came by the castle's door [can walk back through it](back.md), so t
 | `registryAccess()` | EMI for enchantments, results and tags; EMI Ores for biomes | Yes |
 | `getRecipeManager()` | EMI, for each kind of recipe; add-ons through it | Yes |
 | `potionBrewing()`, `enabledFeatures()` | EMI, once each | Yes |
+| The land's blocks (`ClientChunkCache.getChunk`) | JourneyMap, for its map | There is none, as where nothing is loaded (`Sessions.hidesTheLand`). Otherwise it paints the castle into the map of the player's world: with the names of the one it has the land of the other |
 | The land itself, handed on | EMI Loot, on threads of its own: it makes one creature of each kind in it | No method reaches this. The creatures would keep the castle's land in memory as long as the book holds them |
 | `player.connection.enabledFeatures()` | EMI, once | No, and nothing is known to differ |
 
-**The game's own threads that build the hall's picture are answered so too.** They work for no session either. At worst a stone of the hall has a wrong shade.
+**The door that stands in a world is the same case:** there too mods know the world, and the castle's values lie in the fields for its picture. **The other way round nothing is hidden:** while mods know the castle and a world waits behind its door, a map mod may paint squares of that world into its map of the castle. Nobody uses that one, and no world is touched by it.
+
+**The game's own threads that build the hall's picture are answered so too.** They work for no session either. At worst a stone of the hall has a wrong shade. Only the land's blocks they get as they are.
 
 Which other mods read the two fields on threads of their own is not looked up yet.
 
-## The Item Groups Are Built Before the Step
+## The Item Groups at the Step
 
-JEI and EMI have the game build every item group (the pages of the creative menu) when the player comes into a world. In a big pack that is one picture of a quarter to half a second. Two things keep it out of the step:
+JEI and EMI have the game build every item group (the pages of the creative menu) when the player comes into a world. In a big pack that is one picture of a quarter to half a second. One thing keeps it from happening twice, and another was to take it out of the step:
 
 - **The player's rights wait behind the recipes** (`LocalPlayerMixin`). Whoever asks for the groups names the player's rights, and the groups count as others when those change. The server sends the rights first and the recipes later, and the recipes wait for the step. Without the mixin the rights were there too early, and the groups were built twice.
-- **The groups are built one by one while the door loads** (`Groups`), with the world's values in the fields, as soon as its player is in it. The ones of the ordinary kind come first: ModernFix forgets the others when one of those is built.
+- **The groups can be built one by one while the door loads** (`Groups.ahead`, off), with the world's values in the fields, as soon as its player is in it. The ones of the ordinary kind come first: ModernFix forgets the others when one of those is built.
+
+**It is off, since it gains nothing that can be shown.** In the whole pack with shaders, 2027-01-01, four copies of one world: the pictures of more than 100 ms at the step and in the ten seconds after it came to 697 and 825 ms with it, and to 773 and 722 ms without. The longest were 266 and 328 ms with it, 292 and 293 without. The hall was as smooth either way. Most of that time goes elsewhere.
 
 **Only with ModernFix.** It remembers what a group was built for. Without it each question builds them anew, and building ahead is of no use. The door never waits for it: who walks through early finds the rest built at the step.
 

@@ -98,7 +98,7 @@ Everything is in `wicket/castle` of the game's folder. The server is never told 
 |---|---|
 | `mods/` | Hard links to the player's jars, or copies where they lie on another disk or it knows no links. A linked jar is the same file, so a mod that rewrote a jar in place would change the player's too (nobody has looked for such a mod) |
 | `libraries/` | Links to the four files of the player's libraries that NeoForge asks for by name, and Minecraft's classes a second time under the server's name: Connector asks a server for those, and a player's game has them only as the client's. They are the same classes, and nothing is put among the player's libraries |
-| The folders in `folders` | Copies, made new from the player's at each start. What `never_copy` names is left out, such as files that hold a password. Some switches are off in these copies: Immersive Portals' warnings in the chat; WorldWeaver's `force_default_world_preset`, which would give the castle the pack's own land instead of an empty world; Streams Reflowing's four, since an empty world has no rivers to plan and the castle would ask the player's game to help with them. In the castle's own folder JourneyMap's server may have no map drawn of it (`Folder.noMap`): the player's game wrote one at each step into a world, and stood still for it |
+| The folders in `folders` | Copies, made new from the player's at each start. What `never_copy` names is left out, such as files that hold a password. Some switches are off in these copies: Immersive Portals' warnings in the chat; WorldWeaver's `force_default_world_preset`, which would give the castle the pack's own land instead of an empty world; Streams Reflowing's four, since an empty world has no rivers to plan and the castle would ask the player's game to help with them. In the castle's own folder JourneyMap's server allows no map of it (`Folder.noMap`): the player's game wrote one at each step into a world, and stood still for it. Now and then a few pictures of it are written all the same |
 | `world/` | Deleted before each start, and then filled from [the castle's file](castle.md). Links in it are removed and never followed |
 | `console.txt` | What the server said: the first place to look when there is no castle |
 
@@ -119,7 +119,6 @@ A player who joins a server gets that server's numbers for blocks and items. So 
 | `castle` | `false` | The switch |
 | `flight` | `LONG` | [The way in](castle.md#the-way-in): `LONG` at the game's start and short after a world, always `SHORT`, or `NONE` |
 | `keep` | `AUTOMATIC` | Whether it [sleeps or ends](#while-the-player-is-away) while the player is in a world |
-| `door_sharpness` | `1.0` | The share of the window's width and height at which the world behind the door is drawn, 0.25 to 1. Less is easier on the graphics card |
 | `heap_mb` | `2560` | The server's heap. It takes about 1200 MB more outside it |
 | `free_mb` | `4500` | Free memory it needs to start. On Windows also what the system can still promise |
 | `folders` | `config`, `defaultconfigs`, `kubejs`, `ldlib2`, `trees`, `local/*` | What it gets a copy of; with `/*` only the files right in a folder. A script that registers something only when a file is there needs that file here too, or the castle lacks the name |

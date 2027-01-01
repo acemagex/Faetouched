@@ -49,6 +49,7 @@
 //   --fixes <jar>        this Faetouched Fixes in place of the pack's own
 //   --add <jar>          with "pack": this jar in place of the installed one of the same mod (may repeat). Wicket and the Fixes too
 //   --overlay <folder>   with "pack": this tree over the copy's game folder, e.g. <folder>/kubejs/... (may repeat)
+//   --own-castle         with "pack": the castle that the player has built (config/wicket) comes along; only for parts that hold with any castle
 //   --heap <MB>          the game's heap in place of the trial's own (HEAP_MB below); not for a part that plays with the launcher's
 //   --castle-heap <MB>   the same for the castle that is lent. Both end at once when they run out of it, and the trial fails
 //   --beside <folder>    lets one other test client run beside this one: the one whose --work is that folder (../performance/neighbour.js).
@@ -65,6 +66,7 @@ const fs = require('fs');
 const os = require('os');
 const crypto = require('crypto');
 const zlib = require('zlib');
+const maps = require('./maps.js');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const env = require('../performance/env.js');
@@ -247,6 +249,9 @@ function prepare(test) {
   }
   // whatever a player has answered in their own game is not taken along
   fs.rmSync(path.join(game, 'wicket'), { recursive: true, force: true });
+  // nor the castle they have built, unless it is wanted: the trial knows the one that Wicket ships
+  if (!argv.includes('--own-castle')) fs.rmSync(path.join(game, 'config/wicket'), { recursive: true, force: true });
+  if (PACK) console.log(`the castle: ${fs.existsSync(path.join(game, 'config/wicket/castle.zip')) ? "the player's own" : "Wicket's"}`);
   // the ones that are installed come along with the pack
   if (PACK) new Set([wicket, fixes, ...added]).forEach(swap);
   for (const j of [test, ...(PACK ? [] : [wicket]), ...both, ...clientOnly]) fs.copyFileSync(j, path.join(game, 'mods', path.basename(j)));
@@ -384,7 +389,8 @@ function castleSwitch(on, freeMb) {
 /** The world that was played last, as a copy: real quests, stages and what mods keep. The game's own folder is only read. */
 function bringWorld() {
   const saves = path.join(env.main, 'minecraft/saves'), played = (d) => fs.statSync(path.join(saves, d, 'level.dat')).mtimeMs;
-  const last = fs.readdirSync(saves).filter((d) => fs.existsSync(path.join(saves, d, 'level.dat'))).sort((a, b) => played(b) - played(a))[0];
+  // the world in which they build their castle is no world to play in
+  const last = fs.readdirSync(saves).filter((d) => d !== 'wickets_castle' && fs.existsSync(path.join(saves, d, 'level.dat'))).sort((a, b) => played(b) - played(a))[0];
   if (!last) env.fail('no world to copy');
   fs.rmSync(path.join(game, 'saves'), { recursive: true, force: true });
   fs.cpSync(path.join(saves, last), path.join(game, 'saves/source'), { recursive: true, filter: (f) => path.basename(f) !== 'session.lock' });
@@ -392,7 +398,12 @@ function bringWorld() {
 
 async function play(test, part, all) {
   if (authorPlays() || otherClient()) { console.log('NOT STARTED, a game client is running'); process.exit(6); }
-  const free = os.freemem() / 2 ** 30;
+  let free = os.freemem() / 2 ** 30;
+  const first = free, since = Date.now();
+  // what ran before this, and the copying of the pack just now, give their memory back only after a while
+  if (free < NEEDS_GB) console.log(`memory: SHORT, ${free.toFixed(2)} GB free, wants ${NEEDS_GB}; waiting up to 5 minutes`);
+  while (free < NEEDS_GB && Date.now() - since < 300_000) { await sleep(3000); free = os.freemem() / 2 ** 30; }
+  if (free !== first) console.log(`memory: ${first.toFixed(1)} GB free at first, ${free.toFixed(1)} after ${Math.round((Date.now() - since) / 1000)} s`);
   if (free < NEEDS_GB) { console.log(`NOT STARTED, ${free.toFixed(1)} GB free, wants ${NEEDS_GB}`); process.exit(7); }
   for (const f of ['pid.txt', 'stop.txt', 'go.txt', 'kill-game.txt', 'stands.txt', 'land.txt']) fs.rmSync(path.join(shared, f), { force: true });
   for (const f of ['wicketlook', 'crash-reports']) fs.rmSync(path.join(game, f), { recursive: true, force: true });
@@ -483,6 +494,8 @@ async function play(test, part, all) {
   }
   const pid = ACCEPT && fs.existsSync(path.join(shared, 'pid.txt')) && Number(fs.readFileSync(path.join(shared, 'pid.txt'), 'utf8'));
   if (pid && pid !== killed) { await sleep(5000); fact('no castle outlives the game', !alive(pid), pid); }
+  // only these open several copies of one world, whose maps can be laid beside each other
+  if (PACK && ['door', 'hall'].includes(part)) for (const f of maps.judge(path.join(game, 'journeymap/data'), begun)) fact(f.name, f.ok, f.more);
   // told to stop and left to it: killing the tool would leave its server behind
   fs.writeFileSync(path.join(shared, 'stop.txt'), '');
   for (let i = 0; server && i < 90 && !serverEnded; i++) await sleep(1000);
@@ -490,20 +503,7 @@ async function play(test, part, all) {
   for (const f of ['logs/latest.log', 'crash-reports', 'wicketlook', 'wicket/castle/console.txt', 'wicket/castle/start.args', 'wicket/castle/logs', 'wicket/castle/crash-reports', ...(fs.existsSync(path.join(game, 'wicket/castle')) ? fs.readdirSync(path.join(game, 'wicket/castle')) : []).filter((f) => /^gc-\d+\.txt$/.test(f)).map((f) => 'wicket/castle/' + f)]) if (fs.existsSync(path.join(game, f))) fs.cpSync(path.join(game, f), path.join(out, path.basename(f)), { recursive: true });
   console.log(`${part}: exit ${code} after ${Math.round((Date.now() - begun) / 1000)} s, ${free.toFixed(1)} GB was free, ${least.toFixed(1)} at the lowest${why ? ', STOPPED: ' + why : ''}`);
   if (/author/.test(why)) process.exit(6);
-  if (PACK && DOOR && !MENU && !PAGE) maps(begun);
   return { part, out, why };
-}
-
-/** The pictures that JourneyMap has written since: none of the castle, and those of the worlds as ever. */
-function maps(since) {
-  const data = path.join(game, 'journeymap/data'), n = { castle: 0, worlds: 0 };
-  if (!fs.existsSync(data)) return;
-  for (const f of fs.readdirSync(data, { recursive: true })) {
-    if (!f.endsWith('.png') || fs.statSync(path.join(data, f)).mtimeMs < since) continue;
-    if (slash(f).startsWith('sp/')) n.worlds++; else n.castle++;
-  }
-  fact('JourneyMap writes no map of the castle', n.castle === 0, `${n.castle} pictures`);
-  fact('control: it writes those of the worlds', n.worlds > 0, `${n.worlds} pictures`);
 }
 
 /** The castle's own word on its hitches, at each of its starts in this part. A server owns up from 2 s on. */
@@ -535,7 +535,6 @@ function judge({ part, out }) {
     if (l.kind === 'control') console.log(`time: ${l.way}, the player has control ${s(l.fromThePicturesEndMs)} after the picture was gone, ${s(l.fromTheMeltingMs)} after it began to melt`);
     if (l.kind === 'memory') console.log(`memory, ${l.when}: the game's heap holds ${l.heapMb} MB of ${l.ofMb}, ${l.chunks} chunks are there; drawn: ${l.drawn}`);
     if (l.kind === 'hall') console.log(`the hall, ${l.save}, ${l.ahead ? 'WITH' : 'without'} the building: usual picture ${l.usual} ms, one in twenty over ${l.slow20}, longest ${l.longest}; ${l.over33} over 33 and ${l.over50} over 50 of ${l.pictures} in ${l.seconds} s; the slowest ${l.slowest.join(', ')}${l.built ? `; ${l.built} of them held a building, and it pushed ${l.pushedOver33} over 33 ms and ${l.pushedOver50} over 50, in ms: ${l.slowestBuilt.join(', ')}` : ''}`);
-    if (l.kind === 'sharpness') console.log(`the open door drawn at ${l.share}${l.again ? ', again' : ''}: ${l.rate} pictures a second, usual picture ${l.usual} ms, window ${l.window}, ${l.shaders ? 'with' : 'without'} shaders`);
     if (l.kind === 'unsteady') console.log(`item groups that come out otherwise each time they are built, ${l.save}: ${l.groups.join('; ') || 'none'}`);
     if (l.kind === 'groups') console.log(`the item groups, ${l.save}: built anew in ${l.ms} ms; the slowest ${l.slowest.join(', ')}`);
     if (l.kind === 'group failed') console.log(`the item group ${l.name} could not be built anew: ${l.why}`);

@@ -21,12 +21,13 @@ const CLOCKS = [
   /^([^/]+\/)*data\/raids(_end)?\.dat\/data\/Tick = /,
 ];
 const clock = (l) => CLOCKS.some((r) => r.test(l));
-// The player's own clock. It goes with the time they played, which the game counts too: a world that ran longer after the door may be further on, but only by that.
+// The player's own clock. It goes with the time they played, which the game counts too: a world that ran longer after the door may be further on, but only by that. At 12,000 it begins again with 0.
+const ROUND = 12001;
 const OWN_CLOCK = /^((?:level\/Data\/Player|player)\/warden_spawn_tracker\/ticks_since_last_warning) = (\d+)$/;
 const played = (lines) => lines.reduce((sum, l) => sum + Number((/^stats\/.*\/minecraft:custom\/minecraft:play_time = (\d+)$/.exec(l) || [])[1] || 0), 0);
 /** Each own clock as it would stand if this one had been played as long as the other. One that stands as before belongs to a player who wasn't there. */
-const asLong = (lines, other, before) => { const by = played(lines) - played(other), stood = new Set(before); return lines.map((l) => { const m = OWN_CLOCK.exec(l); return m && !stood.has(l) ? `${m[1]} = ${m[2] - by}` : l; }); };
-const closeTo = (l, others) => { const m = OWN_CLOCK.exec(l); return !!m && others.some((o) => { const n = OWN_CLOCK.exec(o); return n && n[1] === m[1] && Math.abs(n[2] - m[2]) <= 20; }); };
+const asLong = (lines, other, before) => { const by = played(lines) - played(other), stood = new Set(before); return lines.map((l) => { const m = OWN_CLOCK.exec(l); return m && !stood.has(l) ? `${m[1]} = ${((m[2] - by) % ROUND + ROUND) % ROUND}` : l; }); };
+const closeTo = (l, others) => { const m = OWN_CLOCK.exec(l); return !!m && others.some((o) => { const n = OWN_CLOCK.exec(o); const apart = n && Math.abs(n[2] - m[2]); return n && n[1] === m[1] && Math.min(apart, ROUND - apart) <= 20; }); };
 // How far the game's dice for loot are: they go on with every fruit that falls and every creature that dies, so with the time a world runs. None may be lost, and nothing else in that file changes: a chest's dice, say, are thrown by a player.
 const DICE = /^(data\/random_sequences\.dat\/data\/sequences\/[^:/]+:(?:blocks|entities|trees)\/.+\/source) = /;
 function dice(lines, before) {
@@ -156,6 +157,8 @@ const ONLY_HERE = [
 // it reads once more after a step back in, and "EMI holds as much" below is strict about that.
 const LEAVES = /Wicket: the player leaves the world through the door/, ARRIVED = /Wicket: the (castle has the player back|player is back in the hall|player went through the door)/, NO_LAND = /\/ERROR\] \[EMI\/\]: (Exception (loading plugin|thrown adding)|Critical error occured during reload)/,
   NO_LAND_FOR_A_THING = /^\[[^\n]*\/ERROR\] \[EMI\/\]: (Stack threw error while baking|Exception loading late recipes)[^\n]*\r?\njava\.lang\.NullPointerException/;
+// and what other mods say of it in their own words, when EMI asks them for their pages just then
+const NO_LAND_IN_THEIR_WORDS = /^\[[^\n]*\/ERROR\] \[[^\n]*\r?\njava\.lang\.NullPointerException[^\n]*level" is null[\s\S]*dev\.emi\.emi\.runtime\.EmiReloadManager/;
 const HEAD = /^\[[^\]]*\] \[[^\]]*\/(\w+)\] \[([^\]]*)\]: ?(.*)$/;
 const ids = (s) => s.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, '#').replace(/-?\d+(\.\d+)?/g, '#');
 /** What an entry complains of, without its numbers: who said it, the words, the error and the first place in a mod's code. Null for one that is no error. */
@@ -197,7 +200,7 @@ function judgeLog(text) {
     else {
       const error = errorKind(e);
       if (error && !beside) usual.add(error);
-      else if (error && !(between && (NO_LAND.test(head) || NO_LAND_FOR_A_THING.test(e))) && !PLANTED.test(head) && !KNOWN.test(e) && !ONLY_HERE.some((r) => r.test(e))) here.set(error, (here.get(error) || 0) + 1);
+      else if (error && !(between && (NO_LAND.test(head) || NO_LAND_FOR_A_THING.test(e) || NO_LAND_IN_THEIR_WORDS.test(e))) && !PLANTED.test(head) && !KNOWN.test(e) && !ONLY_HERE.some((r) => r.test(e))) here.set(error, (here.get(error) || 0) + 1);
     }
   }
   const strange = [...here].filter(([k]) => !usual.has(k));
@@ -258,6 +261,15 @@ function dayStands(t) {
   for (const k of Object.keys(t)) if (k.startsWith('saved-')) t[k] = [...t[k].map((l) => l.replace(/\/DayTime = .*/, '/DayTime = 3000L').replace(/Fraction = .*/, 'Fraction = 0.5f')), STILL];
 }
 
+/** The own clocks as if they stood right before their end: those of the worlds that ran longer have begun again. */
+function clockBeganAgain(t) {
+  for (const k of Object.keys(t)) if (k.startsWith('saved-')) t[k] = t[k].map((l) => { const m = OWN_CLOCK.exec(l); return m ? `${m[1]} = ${(Number(m[2]) + 11400) % ROUND}` : l; });
+}
+
+/** A mod that says in its own words that EMI asked it for its pages when there was no land. */
+const INTO_THE_GAP = ['[31Dec2026 04:00:00.000] [Thread-9/ERROR] [a.mod.ItsEmiPlugin/]: Its pages could not be made', 'java.lang.NullPointerException: Cannot invoke "ClientLevel.registryAccess()" because "client.level" is null', '\tat a.mod.ItsEmiPlugin.register(ItsEmiPlugin.java:5)', '\tat dev.emi.emi.runtime.EmiReloadManager$ReloadWorker.run(Mixins:195)'];
+const gap = (l) => l.findIndex((x) => x.includes('the castle has the player back'));
+
 function selfTest() {
   const faults = {
     'a changed id': (t) => { t['tables-door'][3] = 'id block a:3 77'; },
@@ -310,6 +322,10 @@ function selfTest() {
     dayStands(still);
     const refused = judge(still, pack).rows.filter((x) => !x.ok);
     if (refused.length) { failed++; console.log('FAILED: good results with a day that stands still are refused: ' + refused.map((x) => x.name).join('; ')); }
+    const round = good(pack);
+    clockBeganAgain(round);
+    const late = judge(round, pack).rows.filter((x) => !x.ok);
+    if (late.length) { failed++; console.log('FAILED: good results whose own clock began again are refused: ' + late.map((x) => x.name + ': ' + x.more).join('; ')); }
     for (const [name, plant] of Object.entries(faults)) {
       const t = good(pack);
       plant(t);
@@ -322,6 +338,8 @@ function selfTest() {
     'EMI compares wrongly for another reason': (l) => { l.splice(-1, 0, '[31Dec2026 04:00:00.000] [Thread-9/ERROR] [EMI/]: Comparison threw an exception, disabling', 'java.lang.IllegalStateException: no data'); },
     'EMI breaks off for another reason': (l) => { l.splice(-1, 0, '[31Dec2026 04:00:00.000] [Thread-9/ERROR] [EMI/]: Critical error occured during reload:', 'java.lang.IllegalStateException: no data'); },
     'EMI leaves out a mod though there is a world': (l) => { l.splice(-1, 0, '[31Dec2026 04:00:00.000] [Thread-9/ERROR] [EMI/]: Exception loading plugin provided by a_mod', 'java.lang.NullPointerException: level must not be null.'); },
+    'a mod without its pages though there is a world': (l) => { l.splice(-1, 0, ...INTO_THE_GAP); },
+    'a mod that fails in the gap for another reason': (l) => { l.splice(gap(l), 0, INTO_THE_GAP[0], 'java.lang.IllegalStateException: no data', ...INTO_THE_GAP.slice(2)); },
     'EMI loses a thing though there is a world': (l) => { l.splice(-1, 0, '[31Dec2026 04:00:00.000] [Thread-9/ERROR] [EMI/]: Stack threw error while baking', 'java.lang.NullPointerException: null'); },
     'EMI loses a thing in the gap for another reason': (l) => { l.splice(l.findIndex((x) => x.includes('the castle has the player back')), 0, '[31Dec2026 04:00:00.000] [Thread-9/ERROR] [EMI/]: Stack threw error while baking', 'java.lang.IllegalStateException: no data'); },
     'EMI loses its late recipes though there is a world': (l) => { l.splice(-1, 0, '[31Dec2026 04:00:00.000] [Thread-9/ERROR] [EMI/]: Exception loading late recipes for plugins: ', 'java.lang.NullPointerException: null'); },
@@ -337,7 +355,9 @@ function selfTest() {
     'a connection that failed on something else': (l) => { l.splice(-1, 0, '[31Dec2026 04:00:00.000] [Netty Client IO #1/ERROR] [net.minecraft.network.Connection/]: Exception caught in connection', 'java.util.ConcurrentModificationException: null', '\tat java.base/java.util.HashMap.forEach(HashMap.java:1)'); },
     'a warning with a failure in it': (l) => { l.splice(-1, 0, '[31Dec2026 04:00:00.000] [Render thread/WARN] [a.mod/]: skipped', 'java.lang.NullPointerException: no world', '\tat a.mod.Sounds.tick(Sounds.java:5)'); },
   };
-  const wrong = judgeLog(goodLog().join('\n')).filter((x) => !x.ok);
+  const usual = goodLog();
+  usual.splice(gap(usual), 0, ...INTO_THE_GAP);
+  const wrong = judgeLog(usual.join('\n')).filter((x) => !x.ok);
   if (wrong.length) { failed++; console.log('FAILED: a good log is refused: ' + JSON.stringify(wrong)); }
   for (const [name, plant] of Object.entries(inTheLog)) {
     const l = goodLog();
