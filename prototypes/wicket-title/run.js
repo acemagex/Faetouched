@@ -41,6 +41,7 @@
 //   --add <jar>          with "pack": this jar in place of the installed one of the same mod (may repeat). Wicket and the Fixes too
 //   --overlay <folder>   with "pack": this tree over the copy's game folder, e.g. <folder>/kubejs/... (may repeat)
 //   --heap <MB>          the game's heap in place of the trial's own (HEAP_MB below); not for a part that plays with the launcher's
+//   --castle-heap <MB>   the same for the castle that is lent. Both end at once when they run out of it, and the trial fails
 //   --beside <folder>    lets one other test client run beside this one: the one whose --work is that folder (../performance/neighbour.js).
 //                        Only for the trial of two at once: in a client's turn the PC's line names it. Neither goes with a castle of
 //                        Wicket's own: that is a javaw.exe, which stops the other
@@ -85,14 +86,18 @@ if (ACCEPT) {
 }
 const game = PACK ? path.join(work, 'pack/client') : path.join(work, 'game'), shared = path.join(work, 'shared');
 // "pack door" opens 13 worlds in one start, and each leaves 120 to 200 MB behind: 6000 was too little (2026-12-31)
-const GIVEN = argv.includes('--heap') ? Number(argv[argv.indexOf('--heap') + 1]) : 0;
-if (argv.includes('--heap') && !(GIVEN >= 1000 && GIVEN <= 16000)) env.fail('--heap wants megabytes, 1000 to 16000');
+const megabytes = (name) => { const n = Number(argv[argv.indexOf(name) + 1]); return !argv.includes(name) ? 0 : n >= 100 && n <= 16000 ? n : env.fail(name + ' wants megabytes, 100 to 16000'); };
+const GIVEN = megabytes('--heap'), CASTLE_MB = megabytes('--castle-heap') || 2560;
 const USUAL_MB = PACK ? (DOOR ? 8000 : FLIGHT ? 6000 : 5000) : DOOR || FLIGHT ? 3000 : 2000, HEAP_MB = GIVEN || USUAL_MB;
 const NEEDS_GB = (PACK ? (DOOR ? 15 : 13) : DOOR || FLIGHT ? 8 : 6) + (HEAP_MB - USUAL_MB) / 1000; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
 const slash = (p) => p.split(path.sep).join('/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // what Wicket's own start gives its server (start/Launch.java), save that the terms were settled for this one by whoever set it up
-const CASTLE_JAVA = ['-Xmx2560M', '-XX:+UseSerialGC', '-XX:TieredStopAtLevel=1', '-XX:ReservedCodeCacheSize=192M', '-XX:MetaspaceSize=256M', '-XX:MaxNewSize=640M', '-XX:+UseCompactObjectHeaders'];
+const CASTLE_JAVA = [`-Xmx${CASTLE_MB}M`, '-XX:+UseSerialGC', '-XX:TieredStopAtLevel=1', '-XX:ReservedCodeCacheSize=192M', '-XX:MetaspaceSize=256M', '-XX:MaxNewSize=640M', '-XX:+UseCompactObjectHeaders'];
+// Without memory a game goes on half alive and its scene never ends. With this Java ends it at the first lack, with exit code 3 and one line, but
+// no crash report. For the trial's own two only, never in what Wicket ships. A lack of direct memory it doesn't see: that one is thrown by Java's library
+const ENDS_WITHOUT_MEMORY = '-XX:+ExitOnOutOfMemoryError';
+const lastWord = (file) => (fs.existsSync(file) && /Terminating due to java\.lang\.OutOfMemoryError: ([^\r\n]*)/.exec(fs.readFileSync(file, 'utf8')) || [])[1];
 
 const every = (name) => argv.flatMap((a, i) => (a === name ? [path.resolve(argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : env.fail(name + ' wants a value'))] : []));
 /** What isn't in the pack yet: jars, and pack files. Laid into the copy, from which Wicket takes its castle's too. */
@@ -249,11 +254,12 @@ function shaders() {
   for (const j of ['sodium-neoforge-', 'iris-neoforge-'].map(packJar)) fs.copyFileSync(j, path.join(game, 'mods', path.basename(j)));
 }
 
+const heapOf = (part) => (/own$/.test(part) ? env.heapMax : HEAP_MB);
 /** What Prism's launcher hands to Java. No account is read: an offline test name. */
 function commandLine(part) {
   const { v, base, jars } = classPath();
   const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
-  return ['-Xms512m', `-Xmx${/own$/.test(part) ? env.heapMax : HEAP_MB}m`, ...(PACK ? env.jvmArgs : []), ...(part === 'page-unmended' ? ['-Dfaetouched.fixes.world_preview_put_away=false'] : []), ...(part === 'door-without' ? [`-Dfaetouched.fixes.${WITHOUT}=false`] : []), ...v.arguments.jvm.map(sub), '-cp', jars.join(';'), v.mainClass, ...v.arguments.game,
+  return [`-Xms${Math.min(512, HEAP_MB)}m`, `-Xmx${heapOf(part)}m`, ENDS_WITHOUT_MEMORY, ...(PACK ? env.jvmArgs : []), ...(part === 'page-unmended' ? ['-Dfaetouched.fixes.world_preview_put_away=false'] : []), ...(part === 'door-without' ? [`-Dfaetouched.fixes.${WITHOUT}=false`] : []), ...v.arguments.jvm.map(sub), '-cp', jars.join(';'), v.mainClass, ...v.arguments.game,
     '--username', 'LobbyTest', '--version', '1.21.1', '--gameDir', game, '--assetsDir', path.join(env.prism, 'assets'), '--assetIndex', '17', '--uuid', '00000000000040008000000000000001',
     '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1280', '--height', '720'];
 }
@@ -335,7 +341,7 @@ function lendServer(test, out, log) {
   const kind = PACK ? [...PACK_SERVER, '--mods', castleMods(test), '--overlay', machines()] : ['--bare', ...both.flatMap((j) => ['--extra-mod', j])];
   const castle = fs.readFileSync(path.join(shared, 'go.txt'), 'utf8').trim();
   // Java reads this variable last, so its heap wins over the tool's
-  const options = [...CASTLE_JAVA, `-Dwicket.castle=${slash(castle)}`].join(' ');
+  const options = [...CASTLE_JAVA, ENDS_WITHOUT_MEMORY, `-Dwicket.castle=${slash(castle)}`].join(' ');
   return spawn(process.execPath, [path.join(env.repo, 'tools/headless-test.js'), 'run', ...kind, ...JAVA, '--wait', '1', '--extra-mod', wicket, '--extra-mod', test, '--commands', commands, '--timeout', String(MINUTES + 2)],
     { env: { ...process.env, WICKETLOOK_DIR: shared, _JAVA_OPTIONS: options }, stdio: ['ignore', log('castle.log'), log('castle-errors.log')] });
 }
@@ -401,6 +407,9 @@ async function play(test, part, all) {
       server = lendServer(test, out, log);
       server.on('exit', (code) => {
         serverEnded = true;
+        // the server's own words lie where its tool says at its end
+        const words = /^console output: (.*\S)/m.exec(fs.readFileSync(path.join(out, 'castle.log'), 'utf8')), lack = words && lastWord(words[1]);
+        if (lack) return stop(`the lent castle ran out of memory, ${CASTLE_MB} MB (${lack})`);
         // without a castle every fact behind it fails, and the computer is held for nothing
         if (!fs.existsSync(path.join(shared, 'stands.txt'))) stop(`no castle could be lent (exit ${code}), see castle.log and castle-errors.log`);
       });
@@ -445,7 +454,8 @@ async function play(test, part, all) {
     const plans = text.split('\n').filter((l) => l.includes('SR-PLANTIME')), rivers = plans.filter((l) => !/ total, 0 segs, 0 lakes,/.test(l)).length;
     fact('the castle plans no rivers and reads no loot', !rivers && !n(/Found mod file "JustEnoughStructures/g), `${rivers} of ${plans.length} regions with a river or lake, Just Enough Structures loaded ${n(/Found mod file "JustEnoughStructures/g)} times`);
   };
-  const code = await new Promise((r) => java.on('exit', r));
+  const code = await new Promise((r) => java.on('exit', r)), lack = lastWord(path.join(out, 'console.log'));
+  if (lack) why = `the game ran out of memory, ${heapOf(part)} MB (${lack})`;
   clearInterval(poll); clearInterval(guard); clearInterval(lowest); clearInterval(look); clearTimeout(limit);
   if (PACK) idle();
   if (server) {
@@ -574,5 +584,5 @@ function judge({ part, out }) {
     played.push(await play(test, part, all));
     if (played.at(-1).why) break; // stopped from outside: the next would fare no better
   }
-  process.exit(played.map(judge).some(Boolean) || played.length < parts.length ? 1 : 0); // the meter runs for ever, and would keep this open with the whole computer held
+  process.exit(played.map(judge).some(Boolean) || played.some((p) => p.why) || played.length < parts.length ? 1 : 0); // the meter runs for ever, and would keep this open with the whole computer held
 })();
