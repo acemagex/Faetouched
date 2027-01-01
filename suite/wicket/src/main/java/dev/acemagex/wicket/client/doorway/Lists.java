@@ -2,6 +2,7 @@ package dev.acemagex.wicket.client.doorway;
 
 import com.mojang.logging.LogUtils;
 import dev.acemagex.wicket.client.door.Beyond;
+import dev.acemagex.wicket.doorway.InTurn;
 import java.io.IOException;
 import java.net.UnknownHostException;
 import java.nio.file.Files;
@@ -37,6 +38,8 @@ final class Lists {
 
     private List<Hung> worlds = List.of(), servers = List.of();
     private CompletableFuture<List<Read>> reading;
+    /** Two readings at once would try the same lock file. Java refuses the second within one game, and the game leaves that world out of its list. Kept over forget(). */
+    private final InTurn readings = new InTurn();
     private ServerStatusPinger pinger = new ServerStatusPinger();
     private long asked;
 
@@ -51,13 +54,13 @@ final class Lists {
     /** Read beside the game. A save that this game holds open counts as taken there: the other half of the door answers for it. */
     void readWorlds() {
         final LevelStorageSource source = Minecraft.getInstance().getLevelSource();
-        reading = CompletableFuture.supplyAsync(() -> {
+        reading = readings.then(() -> CompletableFuture.supplyAsync(() -> {
             try {
                 return source.findLevelCandidates();
             } catch (final LevelStorageException e) {
                 throw new IllegalStateException(e);
             }
-        }, Util.ioPool()).thenCompose(source::loadLevelSummaries).thenApply(l -> l.stream().map(s -> new Read(s, picture(s))).toList());
+        }, Util.ioPool()).thenCompose(source::loadLevelSummaries).thenApply(l -> l.stream().map(s -> new Read(s, picture(s))).toList()));
     }
 
     void readServers() {
