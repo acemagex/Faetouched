@@ -14,7 +14,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -60,13 +59,16 @@ public final class Passage extends Screen {
     /**
      * Where a camera was in a world, as seen from the feet of the one who stood there and the way they faced.
      *
-     * @param yaw how far it was turned from that way, in degrees
+     * @param yaw   how far it was turned from that way, in degrees
+     * @param field how much the picture showed from its top to its bottom, in degrees: whoever runs, flies or swims sees another
+     *              piece of the world than somebody in the hall. 0: as much as in the hall
      */
-    public record From(Doorway.Place at, float yaw, float pitch) {
+    public record From(Doorway.Place at, float yaw, float pitch, double field) {
 
+        /** As the picture that was drawn last shows it. */
         public static From of(final Vec3 feet, final float faced, final Camera c) {
             final Doorway d = Doorway.CASTLE;
-            return new From(new Doorway(feet, faced, d.wide(), d.high(), d.deep()).place(c.getPosition()), c.getYRot() - faced, c.getXRot());
+            return new From(new Doorway(feet, faced, d.wide(), d.high(), d.deep()).place(c.getPosition()), c.getYRot() - faced, c.getXRot(), View.shown());
         }
     }
 
@@ -134,6 +136,12 @@ public final class Passage extends Screen {
     /** Nobody can aim on that way, so nothing helps them to. */
     public static boolean goesBack() {
         return now != null && now.stage != Stage.PULLED;
+    }
+
+    /** How much there is already of the dark border that the game draws round its picture, 0 to 1. The world left behind was seen last without it. */
+    public static double border() {
+        if (now == null || now.stage == Stage.SKIPPED) return 1;
+        return now.stage == Stage.BACK ? now.back.passed(now.second) : 0;
     }
 
     public static boolean isPulling() {
@@ -236,7 +244,7 @@ public final class Passage extends Screen {
                 }
                 back = Way.to(first(p), BACK);
                 next(Stage.REST);
-                see(back.at(0, Double.NaN, own(p)));
+                leads(p);
             }
             case REST -> {
                 if (hurried) {
@@ -249,12 +257,17 @@ public final class Passage extends Screen {
             }
             case BACK -> {
                 if (second >= BACK) arrive();
-                else see(back.at(second, Double.NaN, own(p)));
+                else leads(p);
             }
             case SKIPPED -> {
                 if (second >= SKIP) arrive();
             }
         }
+    }
+
+    /** On the way back. The player's own field of view comes with the hall. */
+    private void leads(final LocalPlayer p) {
+        View.set(back.at(second, Double.NaN, own(p)), from.field(), from.field() == 0 ? 1 : back.passed(second));
     }
 
     private void next(final Stage s) {
@@ -326,8 +339,6 @@ public final class Passage extends Screen {
     private void end() {
         final Minecraft mc = Minecraft.getInstance();
         if (now == this) now = null;
-        // the hand comes up from below instead of being there at once
-        if (View.eye() != null) mc.gameRenderer.itemInHandRenderer.itemUsed(InteractionHand.MAIN_HAND);
         View.free();
         last.free();
         if (mc.screen == this) mc.setScreen(null);

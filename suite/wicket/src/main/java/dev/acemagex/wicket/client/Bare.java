@@ -56,7 +56,7 @@ final class Bare {
             e.setCanceled(true);
             // on the way in there is no hand yet that could aim
             if (Minecraft.getInstance().screen instanceof Arrival a) border(e, a.border());
-            else if (Passage.goesBack()) border(e, 1);
+            else if (Passage.goesBack()) border(e, Passage.border());
             else draw(e);
             if (Minecraft.getInstance().screen != null) cover.keep(e.getGuiGraphics());
         });

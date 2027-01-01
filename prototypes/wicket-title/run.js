@@ -10,7 +10,7 @@
 //
 //   node run.js [pack] door   the door: copies of one world opened as always and beside the castle, and what each left behind (saves.js)
 //
-//   node run.js [pack] passage the eye's two ways at the door (PassagePart): pulled in, and drawn back out; films of each in shots/
+//   node run.js [pack] passage the eye's two ways at the door (PassagePart): pulled in, and drawn back out; films of each in shots/. "plain" here too
 //   node run.js [pack] flight the way from the waking picture into the hall (FlightPart): with few mods once plain ("flight plain": that alone) and once with the
 //                        pack's shaders, or in the whole pack
 //
