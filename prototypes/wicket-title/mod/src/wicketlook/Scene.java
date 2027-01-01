@@ -62,7 +62,7 @@ final class Scene {
     static final boolean ACCEPT = "yes".equals(System.getenv("WICKETLOOK_ACCEPT"));
     static final boolean PACK = "yes".equals(System.getenv("WICKETLOOK_PACK"));
     /** Which start of the game this is: "first" (nobody has answered the terms yet), "own" (the launcher's heap, Wicket as shipped), "off" or "early". */
-    private static final String PART = System.getenv().getOrDefault("WICKETLOOK_PART", "first");
+    static final String PART = System.getenv().getOrDefault("WICKETLOOK_PART", "first");
     private record Step(int section, String name, BooleanSupplier run) {}
 
     private final List<Step> steps = new ArrayList<>();

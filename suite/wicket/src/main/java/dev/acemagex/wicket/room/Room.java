@@ -1,6 +1,7 @@
 package dev.acemagex.wicket.room;
 
 import com.mojang.logging.LogUtils;
+import dev.acemagex.wicket.doorway.Doorway;
 import dev.acemagex.wicket.flight.Plan;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -55,6 +56,8 @@ public final class Room {
 
     /** How often somebody has come into this castle. */
     private static int visits;
+    /** In this visit all of the land is sent. */
+    private static boolean whole;
 
     private Room() {
     }
@@ -104,7 +107,7 @@ public final class Room {
         });
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, e -> {
             if (!(e.getEntity() instanceof ServerPlayer p)) return;
-            visits++;
+            whole = ++visits == 1;
             see(p, plan);
             intoTheHall(p);
             // nobody sees their hearts or their breath here, and there is a lake
@@ -137,10 +140,12 @@ public final class Room {
 
     /**
      * The whole castle, however near the player's own settings draw a world. Whoever comes back from one is sent what the short way in
-     * shows, and the rest later; a castle that had to start anew sends all of it at once.
+     * shows, and the rest later; a castle that had to start anew sends all of it at once. Nothing more comes while they stand in the
+     * open door: they have only just stepped into a world, and the castle is what lies behind them.
      */
     private static void see(final ServerPlayer p, final Plan plan) {
-        final int far = visits > 1 && p.tickCount < LAND_FOLLOWS ? Plan.distance(plan.brief().needs()) : plan.distance();
+        if (!whole) whole = p.tickCount >= LAND_FOLLOWS && !Doorway.CASTLE.within(p.getEyePosition());
+        final int far = whole ? plan.distance() : Plan.distance(plan.brief().needs());
         if (p.requestedViewDistance() != far) p.updateOptions(farther(p.clientInformation(), far));
     }
 

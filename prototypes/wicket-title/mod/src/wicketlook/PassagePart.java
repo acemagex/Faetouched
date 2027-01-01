@@ -1,14 +1,23 @@
 package wicketlook;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import dev.acemagex.wicket.client.door.Beyond;
 import dev.acemagex.wicket.client.flight.Passage;
+import dev.acemagex.wicket.client.flight.View;
 import dev.acemagex.wicket.doorway.Doorway;
 import dev.acemagex.wicket.flight.Pull;
+import dev.acemagex.wicket.flight.Way;
+import java.io.IOException;
 import java.lang.reflect.Field;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.GameRules;
@@ -32,6 +41,8 @@ final class PassagePart {
     private static final String SAVE = "pull";
     /** The parts of a pull at which a picture is taken; one more is the first of the world. And those of the way back. */
     private static final double[] PULL = {0, 0.25, 0.45, 0.65, 0.82, 0.95}, BACK = {0, 0.2, 0.4, 0.6, 0.8, 0.95};
+    /** So many pictures of the player's own eyes are looked at after the way back. */
+    private static final int AFTER = 30;
     private static final Vec3 DOOR = new Vec3(0.5, 102.62, -0.5);
 
     private enum Watch { NOTHING, FILM, SAMPLES }
@@ -48,6 +59,15 @@ final class PassagePart {
     private double[] last, begin;
     private double crossing, darkest;
     private final List<Double> steps = new ArrayList<>(), blocks = new ArrayList<>();
+    /** The way back, picture by picture: how far apart, and when. Those after 10 are the player's own eyes. */
+    private final List<double[]> way = new ArrayList<>();
+    private int after;
+    private final Map<String, NativeImage> kept = new HashMap<>();
+    private double largest;
+    private NativeImage before;
+    /** The world as its player saw it last, how still it stands there, and how the way back begins with the hall's field of view. */
+    private double[] world, still, wrong;
+    private Passage.From from;
     private Vec3 eye;
 
     PassagePart(Scene s) {
@@ -65,13 +85,20 @@ final class PassagePart {
 
         s.section++;
         s.act("a new world, beside the castle", () -> {
+            // or the castle ends as the player goes into the world, and the lent one can't be started again
+            Scene.keep("ALWAYS");
             s.clear();
-            LevelSettings l = new LevelSettings(SAVE, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
+            // the sun stands still: pictures of this world are compared that lie minutes apart
+            GameRules r = new GameRules();
+            r.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
+            r.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
+            LevelSettings l = new LevelSettings(SAVE, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, r, WorldDataConfiguration.DEFAULT);
             MC.createWorldOpenFlows().createFreshLevel(SAVE, l, new WorldOptions(7, false, false), WorldPresets::createNormalWorldDimensions, null);
         });
         opens();
 
         s.section++;
+        stands();
         back("back", new Doorway.Place(0, 1.62, 0), 0, 10, DOOR, Watch.FILM, false);
         back("from behind the player", new Doorway.Place(0.8, 2.6, -3.5), 10, 15, Doorway.CASTLE.point(0.8, 2.6, -3.5), Watch.NOTHING, false);
         back("from before their face", new Doorway.Place(0, 1.6, 3), 180, 5, DOOR, Watch.NOTHING, true);
@@ -79,9 +106,11 @@ final class PassagePart {
         s.section++;
         goes(0.5, 17, 180);
         pull("gate", Watch.FILM, "");
+        lastSight();
 
         s.section++;
         home();
+        asTheyLeft();
         goes(0.5, 17, 180);
         pull("gate, every picture", Watch.SAMPLES, "");
         s.act("look", () -> {
@@ -132,14 +161,19 @@ final class PassagePart {
     }
 
     private void back(String what, Doorway.Place from, float yaw, float pitch, Vec3 begins, Watch how, boolean key) {
+        back(what, () -> new Passage.From(from, yaw, pitch, 0), begins, how, key);
+    }
+
+    private void back(String what, Supplier<Passage.From> from, Vec3 begins, Watch how, boolean key) {
         s.act("draw back: " + what, () -> {
             begin(what, how);
-            Passage.out(new Passage.From(from, yaw, pitch), () -> { seen++; asked = System.nanoTime(); }, () -> { done++; there = System.nanoTime(); });
+            Passage.out(from.get(), () -> { seen++; asked = System.nanoTime(); }, () -> { done++; there = System.nanoTime(); });
         });
         s.until("it is seen: " + what, 20, () -> seen > 0);
         if (key) s.act("press a key", () -> Scene.key(32));
         s.until("in the hall: " + what, 20, () -> done > 0);
         s.ticks(5);
+        s.until("the pictures after it", 20, () -> how != Watch.SAMPLES || after > AFTER);
         s.act("look", () -> {
             watch = Watch.NOTHING;
             double took = (there - asked) / 1e9;
@@ -162,6 +196,67 @@ final class PassagePart {
         darkest = 255;
         steps.clear();
         blocks.clear();
+        way.clear();
+        after = 0;
+        largest = 0;
+    }
+
+    // ---------------------------------------------------------------- the world and its picture in the door
+
+    /** Where the eye has gone back a tenth of a block the doorway begins to cut away what lies before it. Nothing else may change there. */
+    private void stands() {
+        double[] far = {0.02, 0.07, 0.13, 0.18};
+        List<double[]> pictures = new ArrayList<>();
+        for (double d : far) {
+            s.act("the eye " + d + " before the door", () -> {
+                Vec3 v = Doorway.CASTLE.point(0, 1.62, -d);
+                View.set(new Way.Eye(v.x, v.y, v.z, Doorway.CASTLE.yaw(), 0), 0, 1);
+            });
+            s.ticks(20);
+            s.act("look", () -> {
+                pictures.add(FlightPart.grid());
+                Scene.shot("stands-" + d);
+            });
+        }
+        s.act("look", () -> {
+            View.free();
+            double[] near = FlightPart.pair(pictures.get(0), pictures.get(1)), at = FlightPart.pair(pictures.get(1), pictures.get(2)), on = FlightPart.pair(pictures.get(2), pictures.get(3));
+            boolean holds = at[1] <= 2 + 2 * Math.max(near[1], on[1]);
+            String told = "before it " + FlightPart.both(near) + ", there " + FlightPart.both(at) + ", behind it " + FlightPart.both(on);
+            // without Immersive Portals a shader pack's air is wrong in the door: known, and the pack has it
+            if (Scene.PART.equals("passage-shaders")) Scene.line("known", "the land in the door stays as it is where the cutting begins", holds, "detail", told);
+            else Scene.fact("the land in the door stays as it is where the cutting begins", holds, told);
+        });
+    }
+
+    /** As the lobby keeps it: from the player's own eyes, without the hand and the game's signs. They fly, so they see more than somebody in the hall. */
+    private void lastSight() {
+        s.act("they fly", () -> { MC.player.getAbilities().flying = true; MC.player.setPos(MC.player.position().add(0, 0.6, 0)); MC.player.onUpdateAbilities(); MC.options.hideGui = true; });
+        s.ticks(60);
+        s.act("the world", () -> world = FlightPart.grid());
+        s.ticks(40);
+        s.act("its last sight", () -> {
+            Scene.shot("left-0-world");
+            still = FlightPart.pair(world, world = FlightPart.grid());
+            from = Passage.From.of(MC.player.getPosition(1), MC.player.getViewYRot(1), MC.gameRenderer.getMainCamera());
+            MC.options.hideGui = false;
+            Scene.fact("they see more of the world than somebody in the hall", from.field() > MC.options.fov().get() + 5, from);
+        });
+    }
+
+    private void asTheyLeft() {
+        back("as in the hall", () -> new Passage.From(from.at(), from.yaw(), from.pitch(), 0), DOOR, Watch.SAMPLES, false);
+        s.act("look", () -> wrong = FlightPart.pair(world, begin));
+        s.ticks(20);
+        back("as they left", () -> from, DOOR, Watch.SAMPLES, false);
+        s.act("look", () -> {
+            double[] same = FlightPart.pair(world, begin), cut = FlightPart.cut(way);
+            String told = FlightPart.both(same) + ", the world and itself two seconds later " + FlightPart.both(still) + ", with the hall's field of view " + FlightPart.both(wrong);
+            Scene.line("back", "pictures", way.size(), "apart", way.stream().map(FlightPart::told).toList());
+            Scene.fact("the way back begins with the world as it was seen last", same[0] <= 2 + 2 * still[0] && same[1] <= 6 + 2 * still[1], told);
+            Scene.fact("control: with the hall's field of view it doesn't", wrong[0] > same[0] * 1.5, told);
+            Scene.fact("the way back: no cut, at its end neither", cut == null, way.size() + " steps, the largest " + FlightPart.largest(way) + (cut == null ? "" : ", a cut " + FlightPart.told(cut)));
+        });
     }
 
     // ---------------------------------------------------------------- between them
@@ -232,7 +327,42 @@ final class PassagePart {
             eye = at;
             if (pulls) goesOn(now);
         }
+        if (watch == Watch.SAMPLES && (back || done > 0 && MC.screen == null && after++ <= AFTER)) goesBack(back ? now : null);
         went = pulls || back;
+    }
+
+    /** The first picture, and the two about the largest step, are written down once the way is over: writing one takes longer than ten pictures. */
+    private void goesBack(Object now) {
+        NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget());
+        double[] g = FlightPart.grid(i);
+        String n = name.replace(' ', '-');
+        if (begin == null) {
+            begin = g;
+            keep(n + "-first", i);
+        } else {
+            double d = FlightPart.apart(last, g);
+            way.add(new double[] {d, now != null ? (Double) get(now, "second") : 10 + after / 60.0});
+            if (d > largest) {
+                largest = d;
+                keep(n + "-largest-0", before);
+                keep(n + "-largest-1", i);
+            }
+        }
+        last = g;
+        if (before != null && !kept.containsValue(before)) before.close();
+        before = i;
+        if (now != null) { goesOn(now); return; }
+        if (after <= AFTER) return;
+        kept.forEach((k, p) -> { try { p.writeToFile(Path.of("wicketlook/shots", k + ".png")); } catch (IOException x) { throw new IllegalStateException(x); } });
+        if (!kept.containsValue(before)) before.close();
+        kept.values().stream().distinct().forEach(NativeImage::close);
+        kept.clear();
+        before = null;
+    }
+
+    private void keep(String as, NativeImage i) {
+        NativeImage old = kept.put(as, i);
+        if (old != null && old != i && old != before && !kept.containsValue(old)) old.close();
     }
 
     /** What taking a picture costs is no time of the way. */
