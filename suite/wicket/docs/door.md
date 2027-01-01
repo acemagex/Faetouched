@@ -64,7 +64,7 @@ In the whole pack a world beside the castle takes nearly 3 GB more of the comput
 
 **Making a new world gives up the one that waits** (`Beside.giveUpNow`): it is saved and closed before the page opens. For that page the game reads all its data anew, and a preview of the new world runs beside it.
 
-**A server that only draws doesn't count as a world** (`Sessions.standsIn`). World Preview makes one for its picture, and tells NeoForge that a server starts and ends. Up to Wicket 0.3.2 the castle was ended by that word, as if a world opened, and the player stood in front of the ordinary title. Two more things hang on it: with the stand-in's end NeoForge throws away the settings that the castle's server sent, and forgets which server runs. Both are kept now (`ServerLifecycleHooksMixin`). **Whoever opens such a preview anywhere but on the game's own page** calls `Beside.giveUpNow` first.
+**A server that only draws doesn't count as a world** (`Sessions.standsIn`). World Preview makes one for its picture, and tells NeoForge that a server starts and ends. Up to Wicket 0.4.0 the castle was ended by that word, as if a world opened, and the player stood in front of the ordinary title. Two more things hang on it: with the stand-in's end NeoForge throws away the settings that the castle's server sent, and forgets which server runs. Both are kept now (`ServerLifecycleHooksMixin`). **Whoever opens such a preview anywhere but on the game's own page** calls `Beside.giveUpNow` first.
 
 **Two other mods are helped by name:** Immersive Portals keeps the worlds of the client by dimension, and SpectreLib a server's settings once for the whole game.
 

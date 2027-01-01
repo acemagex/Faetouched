@@ -987,10 +987,10 @@
     "knowledge/gameplay/lobby-wheel.md": {
       "id": "knowledge/gameplay/lobby-wheel.md",
       "title": "The Lobby World: Choosing a World by the Door",
-      "summary": "How a player picks a world or server in the castle: two floating orbs beside the door, each opening into a wheel of thumbnails that is grabbed, flicked and clicked.",
+      "summary": "How a player picks a world or server in the castle: two orbs beside the door, each opening into a wheel of thumbnails that is turned by hand.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [],
       "depends_on": [
@@ -2513,7 +2513,7 @@
       "summary": "Path-scoped knowledge authoring, date/clock, rendered-index, link-safety, and author-verification traps.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [
         "knowledge/**",
