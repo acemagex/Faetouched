@@ -18,6 +18,8 @@ final class Session {
     volatile Connection connection;
     /** The world's own server; the castle's runs in another process. */
     volatile IntegratedServer server;
+    /** Its line is cut: what was read from it and still lies on the game's list is not run any more. What its server asks for still is. */
+    volatile boolean cut;
     /** Its tasks are thrown away from here on. */
     volatile boolean closed;
     /** The player has played it and left: its server has ended and mods have heard of it. Only its land is still here. */

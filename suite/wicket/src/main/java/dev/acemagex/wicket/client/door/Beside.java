@@ -641,6 +641,7 @@ public final class Beside {
 
     /** Never through {@code Minecraft.disconnect}: that one ends the session in front. Whatever fails here, its server is still waited for. */
     private static void hangUp(final Session s) {
+        s.cut = true;
         tidy(s, () -> {
             final LocalPlayer p = Sessions.player(s);
             if (s.connection != null) s.connection.disconnect(Component.translatable("multiplayer.disconnect.generic"));

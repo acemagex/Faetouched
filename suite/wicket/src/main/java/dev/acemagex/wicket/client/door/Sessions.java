@@ -493,12 +493,17 @@ public final class Sessions {
         return b != null && of() == b;
     }
 
-    /** A task put on the game's list runs in the session that put it there, or not at all once that one is closed. */
+    /**
+     * A task put on the game's list runs in the session that put it there, or not at all once that one is closed. What was read from its line
+     * goes as soon as that is cut, so that its world needn't come into the fields again. A task of the world's server stays until the end: that
+     * thread may be waiting for it, and would never save.
+     */
     public static Runnable tag(final Runnable r) {
         final Session s = of();
         if (s == null) return r;
+        final boolean read = READING.get() == s && (s.server == null || Thread.currentThread() != s.server.getRunningThread());
         return () -> {
-            if (s.closed) return;
+            if (s.closed || read && s.cut) return;
             in(s, r);
         };
     }

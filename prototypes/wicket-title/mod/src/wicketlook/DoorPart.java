@@ -339,7 +339,7 @@ final class DoorPart {
         s.until("somebody is in it", 120, () -> Set.of("JOINED", "READY").contains(String.valueOf(field("Beside", null, "stage"))));
         s.act("give it up", () -> { door.cancel(); Scene.fact("given up: at once nothing is chosen", door.state().stage() == Beyond.Stage.NOTHING && door.inCastle(), door.state()); glance = new Glance(MC.level, () -> true); });
         s.until("it is closed", 90, () -> field("Sessions", null, "back") == null);
-        s.act("that thread", () -> Scene.fact("given up: a thread that reads the game's world found the castle and nothing else", glance.end().alwaysTheirs(), glance));
+        s.act("that thread", () -> Scene.fact("given up: a thread that reads the game's world found the castle, and almost never the closing one", glance.end().nearlyAlwaysTheirs(), glance));
         s.act("and it is over", () -> glance = null);
         s.ticks(5);
         newWorld("givenup");

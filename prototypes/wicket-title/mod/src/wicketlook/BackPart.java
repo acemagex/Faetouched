@@ -185,8 +185,14 @@ final class BackPart {
         s.act("look", () -> Scene.fact("another: mods have left the world, and are in the castle", out == was[1] + 1 && in == was[0] + 1 && unloads == was[2] + 1 && DoorPart.field("Sessions", null, "known") == DoorPart.field("Sessions", null, "front"), (in - was[0]) + " in, " + (out - was[1]) + " out, " + (unloads - was[2]) + " lands gone"));
         d.ready("menu");
         d.written("other");
-        s.act("given up", () -> door.cancel());
+        // what three threads put on the game's list: the world's network, the castle's network and the world's server
+        boolean[] ran = new boolean[3];
+        s.act("three tasks while it waits", () -> posted(ran));
+        s.ticks(3);
+        s.act("look", () -> { Scene.fact("control: while a world waits, what its line, the castle's line and its server put on the list all run", ran[0] && ran[1] && ran[2], List.of(ran[0], ran[1], ran[2])); java.util.Arrays.fill(ran, false); });
+        s.act("given up, with the same three on the list", () -> { posted(ran); door.cancel(); });
         s.until("it is closed", 60, () -> DoorPart.back() == null);
+        s.act("look", () -> Scene.fact("given up: what was read from its line is not run any more, and the castle's and its server's is", !ran[0] && ran[1] && ran[2], List.of(ran[0], ran[1], ran[2])));
         s.act("look", () -> Scene.fact("another: the castle goes on", door.inCastle() && s.castle.state() == Castle.State.STANDS && door.noWay() == null, s.castle.state()));
     }
 
@@ -195,6 +201,29 @@ final class BackPart {
         enter("menu");
         leave("menu");
         s.act("look", () -> Scene.fact("by the menu: the castle has them back", door.inCastle() && door.noWay() == null && DoorPart.field("Sessions", null, "known") == DoorPart.field("Sessions", null, "front"), door.noWay()));
+    }
+
+    /** One task each on the game's list, as the threads that do so in the game. They lie there when this returns. */
+    private static void posted(boolean[] ran) {
+        Object world = DoorPart.back(), castle = DoorPart.field("Sessions", null, "front");
+        try {
+            Method reading = Class.forName("dev.acemagex.wicket.client.door.Sessions").getDeclaredMethod("reading", Class.forName("dev.acemagex.wicket.client.door.Session"));
+            reading.setAccessible(true);
+            Throwable[] failed = {null};
+            Thread net = new Thread(() -> {
+                try {
+                    reading.invoke(null, world);
+                    MC.execute(() -> ran[0] = true);
+                    reading.invoke(null, castle);
+                    MC.execute(() -> ran[1] = true);
+                } catch (ReflectiveOperationException x) { failed[0] = x; }
+            }, "a network thread of the trial");
+            net.start();
+            net.join(5000);
+            if (failed[0] != null || net.isAlive()) throw new IllegalStateException("the trial's thread put nothing on the list", failed[0]);
+            net.minecraft.server.MinecraftServer server = (net.minecraft.server.MinecraftServer) DoorPart.field("Session", world, "server");
+            server.submit(() -> { MC.execute(() -> ran[2] = true); }).get(10, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (ReflectiveOperationException | InterruptedException | java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException x) { throw new IllegalStateException(x); }
     }
 
     // ---------------------------------------------------------------- the steps
