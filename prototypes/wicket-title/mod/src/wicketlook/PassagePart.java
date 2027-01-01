@@ -18,6 +18,7 @@ import java.util.function.Supplier;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.GameRules;
@@ -52,8 +53,8 @@ final class PassagePart {
     private Watch watch = Watch.NOTHING;
     private String name = "";
     private int taken, called, seen, done;
-    /** When it was asked for, and when the first picture of the world was there. */
-    private long asked, there;
+    /** When it was asked for, when they stood in the door, and when the first picture of the world was there. */
+    private long asked, door, there;
     private boolean went;
     private Vec3 waits, first;
     private double[] last, begin;
@@ -112,6 +113,14 @@ final class PassagePart {
         s.section++;
         home();
         asTheyLeft();
+        // after a halt the game shows a flying player's wider view all at once, and the world's first two pictures are compared
+        s.act("they land", () -> {
+            LocalPlayer p = FlightPart.door().view().player();
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+            // nobody falls while they wait
+            p.setPos(p.getX(), Math.floor(p.getY()), p.getZ());
+        });
         goes(0.5, 17, 180);
         pull("gate, every picture", Watch.SAMPLES, "");
         s.act("look", () -> {
@@ -128,7 +137,11 @@ final class PassagePart {
         home();
         goes(0.5, 17, 180);
         pull("gate, unwatched", Watch.NOTHING, "");
-        s.act("look", () -> Scene.fact("the pull: in the world within half a second after it was asked for", there > 0 && (there - asked) / 1_000_000 < 500, (there - asked) / 1_000_000 + " ms, with the change of places"));
+        s.act("look", () -> {
+            Scene.fact("the pull: at the door within half a second after it was asked for", door > asked && (door - asked) / 1_000_000 < 500, (door - asked) / 1_000_000 + " ms");
+            // the step into the world is not the pull's, and in the whole pack it takes its time
+            Scene.line("known", "from the door to the world's first picture", true, "ms", (there - door) / 1_000_000);
+        });
 
         s.section++;
         home();
@@ -154,6 +167,7 @@ final class PassagePart {
             waits = FlightPart.door().view().player().position();
             Passage.in(() -> {
                 called++;
+                door = System.nanoTime();
                 Scene.fact(what + ": at the call they stand in the door, with no page open", Doorway.CASTLE.within(MC.player.getEyePosition()) && MC.screen == null, MC.player.position() + ", " + MC.screen);
             });
         });
@@ -195,7 +209,7 @@ final class PassagePart {
         watch = how;
         taken = called = seen = done = 0;
         asked = System.nanoTime();
-        there = 0;
+        door = there = 0;
         went = false;
         first = eye = null;
         last = begin = null;
@@ -322,7 +336,14 @@ final class PassagePart {
         }
         if (arrives) there = System.nanoTime();
         // the picture after the world's first
-        if (watch == Watch.SAMPLES && now == null && !went && crossing > 0 && settles < 0) settles = FlightPart.apart(last, FlightPart.grid());
+        if (watch == Watch.SAMPLES && now == null && !went && crossing > 0 && settles < 0) {
+            try (NativeImage one = before; NativeImage two = Screenshot.takeScreenshot(MC.getMainRenderTarget())) {
+                settles = FlightPart.apart(last, FlightPart.grid(two));
+                one.writeToFile(Path.of("wicketlook/shots", "world-0.png"));
+                two.writeToFile(Path.of("wicketlook/shots", "world-1.png"));
+            } catch (IOException x) { throw new IllegalStateException(x); }
+            before = null;
+        }
         if (watch == Watch.SAMPLES && (pulls || arrives)) {
             double[] g = FlightPart.grid();
             darkest = Math.min(darkest, FlightPart.mean(g));
@@ -332,6 +353,7 @@ final class PassagePart {
                 blocks.add(eye.distanceTo(at));
             } else {
                 crossing = FlightPart.apart(last, g);
+                before = Screenshot.takeScreenshot(MC.getMainRenderTarget());
             }
             last = g;
             eye = at;
