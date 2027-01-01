@@ -53,6 +53,11 @@ public final class Way {
         this.needs = needs;
     }
 
+    /** From one place to the player: no picture melts before it, and no gate opens. */
+    public static Way to(final Eye from, final double seconds) {
+        return new Way(List.of(new double[] {0, from.x, from.y, from.z, from.yaw, from.pitch}, new double[] {seconds}), seconds, new Span(0, seconds), 0);
+    }
+
     public double melts() {
         return melts;
     }
