@@ -107,6 +107,7 @@ The world in the centre has an even gold outline, wide enough to be seen on the 
 Before each picture of the castle, `Sight` draws the other world with the game's own renderer, from where the player's eye would be if the door were one place. That picture has the window's size, or the share of it that the other half names, and each point of the doorway shows its own spot of it (`shaders/core/doorway.*`). So the door needs no portal of another mod.
 
 - **Nothing between the eye and the door over there is drawn:** the near plane is laid into the door. With a shader pack another way is needed (below).
+- **Where the plane of the door runs through solid blocks over there, it shows their cut faces** (`Section`, `Rock`), as bright as the place where one comes out. The game draws nothing between two solid blocks, so from a tunnel that is narrower than the door one would look into the rock beside it, with every cave in it.
 - **While a world loads it is drawn all the time,** since the game builds land only where it draws. Once it is ready, only while the door is in view.
 - **The opening is drawn as a shallow box,** not as a flat plane, so an eye right in the plane still sees it.
 - **The one who waits over there may move:** they fall, or a current or a minecart carries them along. The door goes with them, smoothly between two ticks, and who steps through goes on as fast as they did.

@@ -158,7 +158,7 @@ final class FreeDoors {
         final List<Shown> whole = seen.stream().filter(d -> d.look.there() == 1).toList();
         if (stones) whole.forEach(d -> frame.draw(level, eye, d.door, d.look.size()));
         final boolean openings = pane.isTheMoment(e.getStage());
-        Pane.plainly(e, () -> {
+        Pane.plainly(e.getProjectionMatrix(), () -> {
             if (end) seen.stream().filter(d -> d.look.there() < 1).forEach(d -> faintly(level, e.getModelViewMatrix(), eye, d));
             // the stones appear in a pack's light all at once, so they come in under those that were there before
             if (end && pane.inAPack()) whole.stream().filter(d -> d.look.plain() > 0).forEach(d -> once(() -> plain(level, e.getModelViewMatrix(), eye, d)));

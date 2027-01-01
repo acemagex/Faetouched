@@ -5,14 +5,17 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import dev.acemagex.wicket.doorway.Doorway;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.jetbrains.annotations.Nullable;
@@ -69,19 +72,30 @@ final class Pane {
     }
 
     /** Draws with nothing but the picture's own view and lens. */
-    static void plainly(final RenderLevelStageEvent e, final Runnable drawing) {
+    static void plainly(final Matrix4f lens, final Runnable drawing) {
         final Matrix4fStack stack = RenderSystem.getModelViewStack();
         stack.pushMatrix();
         stack.identity();
         RenderSystem.applyModelViewMatrix();
         RenderSystem.backupProjectionMatrix();
-        RenderSystem.setProjectionMatrix(e.getProjectionMatrix(), VertexSorting.DISTANCE_TO_ORIGIN);
+        RenderSystem.setProjectionMatrix(lens, VertexSorting.DISTANCE_TO_ORIGIN);
         // the pack's last picture leaves it off
         RenderSystem.depthMask(true);
         drawing.run();
         RenderSystem.restoreProjectionMatrix();
         stack.popMatrix();
         RenderSystem.applyModelViewMatrix();
+    }
+
+    /** Blocks in the light that the game itself gives them, whatever a shader pack does. For {@link #plainly}. */
+    static void inPlainLight(final MeshData mesh) {
+        final Minecraft mc = Minecraft.getInstance();
+        RenderSystem.setShader(GameRenderer::getRendertypeTranslucentShader);
+        mc.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).setFilter(false, true);
+        RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
+        mc.gameRenderer.lightTexture().turnOnLightLayer();
+        BufferUploader.drawWithShader(mesh);
+        mc.gameRenderer.lightTexture().turnOffLightLayer();
     }
 
     /** All of it, where it stands. */

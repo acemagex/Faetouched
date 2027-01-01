@@ -2,7 +2,6 @@ package dev.acemagex.wicket.client.doorway;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -18,12 +17,10 @@ import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -128,17 +125,11 @@ final class Frame implements BlockAndTintGetter {
         each(in, eye, door, size, pose, t -> faint);
         final MeshData mesh = b.build();
         if (mesh == null) return;
-        final Minecraft mc = Minecraft.getInstance();
         RenderSystem.enableDepthTest();
         RenderSystem.enableCull();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        RenderSystem.setShader(GameRenderer::getRendertypeTranslucentShader);
-        mc.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).setFilter(false, true);
-        RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
-        mc.gameRenderer.lightTexture().turnOnLightLayer();
-        BufferUploader.drawWithShader(mesh);
-        mc.gameRenderer.lightTexture().turnOffLightLayer();
+        Pane.inPlainLight(mesh);
         RenderSystem.disableBlend();
     }
 

@@ -12,6 +12,8 @@ Tries [the doorway and the orbs beside it](../../suite/wicket/docs/doorway.md) i
 1. `node tools/suite.js gradle :wicket:build`
 2. `node tools/line.js add --what "Wicket: the castle's doorway" -- node tools/headless-test.js whole --what "Wicket: the castle's doorway" --minutes 28 -- node prototypes/wicket-doorway/run.js`
 
+**Leave `mod/` alone while a run waits for its turn:** the mod is compiled when the run starts, not when it is queued. A half-written mixin laid there ended a turn of three parts after 6 seconds. (2026-12-31)
+
 Results and pictures go to `~/faetouched-wicket-doorway/run`, or into the folder given with `--work`. **Look at the pictures too:** the judge only knows the facts below.
 
 **Nobody says yes to Minecraft's terms here.** The page is left with Escape, as in [the trial of the title](../wicket-title/README.md), and the castle's server is one of `tools/headless-test.js`.
@@ -32,6 +34,7 @@ Results and pictures go to `~/faetouched-wicket-doorway/run`, or into the folder
 - **The world played last:** one save says that it was played later than all others. The button brings it to the centre with either mouse button, opens nothing, and is gone while that world is there. The wheel of servers has none.
 - **The gold:** the outline is measured at 48 places all the way round. Plain, it is even, and light enough that nothing can lie over it. While a world loads (a film) the gleam goes round as fast as it should, the lower part is filled, and turned away the outline goes along. Once it is there, all of it is bright and swells and sinks. The scene itself says here how far the world is, so that each state lasts while it is measured.
 - **Loading:** a left click on the world in the centre, then a picture of the door every 0.6 seconds until it is open.
+- **In a tunnel** (at the beginning of the two parts with a free door): the one who waits stands in a tunnel one block wide and two high, and round its rock glows a shell. None of that may be seen beside the tunnel, from five blocks away and from right before the door, and nothing may stand before the tunnel itself. Planted fault: the rock is left hollow.
 - **Open:** the door from seven places. All that is magenta over there lies between the eye and the door, so none of it may be seen in the doorway. Beside the doorway nothing is counted: the castle has a purple carpet.
 - **Another world** chosen while one is open.
 - **Minus and plus:** the question with the name, no, yes, and the world that is in use. The menu for a new world, and the game's screen for a new server.

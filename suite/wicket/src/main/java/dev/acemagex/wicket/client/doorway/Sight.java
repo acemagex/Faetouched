@@ -55,6 +55,8 @@ public final class Sight {
     /** The land before the door is left out by {@link #cut} and not by the near plane. */
     private boolean cutting;
     private boolean askingForWater;
+    /** With which this picture was taken, before {@link #clip}, and what turns places about the eye into it. Null until then. */
+    private Matrix4f lens, view;
 
     Sight(final Portals portals, final ShaderPacks packs) throws ReflectiveOperationException {
         this.portals = portals;
@@ -140,6 +142,7 @@ public final class Sight {
         roll = c.getRoll();
         distance = -door.place(at).ahead();
         cutting = distance >= AT_THE_DOOR && packs.inUse() && cut.isThere();
+        lens = null;
         final LocalPlayer here = mc.player;
         final RenderTarget own = mc.getMainRenderTarget();
         final int wide = Math.max(1, Math.round(own.width * beyond.fineness())), high = Math.max(1, Math.round(own.height * beyond.fineness()));
@@ -171,6 +174,10 @@ public final class Sight {
                 mc.gameRenderer.renderLevel(t);
                 portals.after();
                 mc.levelRenderer.doEntityOutline();
+                if (distance > 0 && lens != null) {
+                    picture.bindWrite(true);
+                    Rock.draw(lens, view, eye, distance, door, to);
+                }
             } finally {
                 drawing = null;
                 there.hurtTime = hurt;
@@ -251,7 +258,12 @@ public final class Sight {
      */
     public static Matrix4f clip(final Matrix4f p, final Camera c) {
         final Sight s = drawing;
-        if (s == null || s.distance < AT_THE_DOOR || s.cutting) return p;
+        if (s == null) return p;
+        if (s.lens == null && !s.portals.insideAPortal()) {
+            s.lens = new Matrix4f(p);
+            s.view = new Matrix4f().rotation(c.rotation().conjugate(new Quaternionf()));
+        }
+        if (s.distance < AT_THE_DOOR || s.cutting) return p;
         final Vector3f n = Doorway.ahead(s.to.yaw()).toVector3f();
         c.rotation().conjugate(new Quaternionf()).transform(n);
         final Vector4f plane = new Vector4f(n.x, n.y, n.z, (float) -s.distance);

@@ -260,7 +260,7 @@ public final class Doorstep {
         if (!pane.isTheMoment(e.getStage()) || Sight.isDrawing() || portals != null && portals.insideAPortal()) return;
         final Vec3 at = e.getCamera().getPosition();
         if (door.place(at).ahead() > door.deep()) return;
-        Pane.plainly(e, () -> {
+        Pane.plainly(e.getProjectionMatrix(), () -> {
             final RenderTarget picture = seen ? sight.picture() : null;
             // without a picture of the land that was left there is nothing to fade: no mist either
             final double veil = picture == null && opening.isLeft() ? 1 : opening.veil();
