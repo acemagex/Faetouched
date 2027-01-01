@@ -24,6 +24,8 @@ They chose from a menu (2026-12-31): the flight **"Long, then short"** (long at 
 
 On building it themselves (2027-01-01): "Make a lobby world variant that I can use to edit and save the lobby world in creative mode. The door should be invulnerable, but nothing else." The world for that is there ([how](../../suite/wicket/docs/castle.md#changing-it-in-the-game)); its door can't be harmed, and all else can.
 
+On the door in the hall they chose from a menu (2027-01-01): the two stairs in its upper corners **"Take them out"**, and the place of arrival **"Farther back"**, so that the whole frame is in view and the world's name doesn't cover it. A castle that they have built and saved themselves keeps the place it was saved with.
+
 ## What the Draft Makes of It
 
 These are readings and stand-ins, not decisions of the author's. The place is a file that they change in the game ([how](../../suite/wicket/docs/castle.md)), and the final look is theirs.

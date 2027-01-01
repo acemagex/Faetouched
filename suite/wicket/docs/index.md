@@ -1,16 +1,16 @@
 ---
 title: "Wicket Documentation"
-summary: "How Wicket (0.10.0) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is not tried."
+summary: "How Wicket (0.11.0) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is not tried."
 kind: router
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 covers:
   - suite/wicket/gradle.properties
   - suite/wicket/build.gradle
   - suite/wicket/src/**
 ---
 
-# Wicket (`0.10.0`)
+# Wicket (`0.11.0`)
 
 The game starts in a castle instead of the title menu: a small server in a process of its own, which the game starts, joins and ends. **It is off as shipped.** The castle stands on an island in a lake, [a file that is changed in the game](castle.md).
 

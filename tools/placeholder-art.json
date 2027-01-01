@@ -775,11 +775,6 @@
    "palette": "cantrip_glyph"
   },
   {
-   "id": "faetouched:block/cantrip_workstation",
-   "template": "block",
-   "palette": "cantrip_staff"
-  },
-  {
    "id": "faetouched:block/cantrip_staff_stand",
    "template": "block",
    "palette": "cantrip_staff"

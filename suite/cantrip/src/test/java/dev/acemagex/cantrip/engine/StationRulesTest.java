@@ -17,7 +17,7 @@ import java.util.stream.IntStream;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
-/** What the workstation says of a staff and of what is worn [contract 3.8], as far as it needs no game. */
+/** What the workshop says of a staff and of what is worn [contract 3.8], as far as it needs no game. */
 class StationRulesTest {
 
     private static final Definitions DEFS = EngineRulesTest.with(

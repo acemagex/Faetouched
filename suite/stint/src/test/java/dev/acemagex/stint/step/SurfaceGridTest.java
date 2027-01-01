@@ -31,21 +31,30 @@ class SurfaceGridTest {
 
     @Test
     void whatARayHitsIsWhereTheServerPlacesIt() {
-        for (final Direction side : Direction.values()) {
-            final TraceSurface s = new TraceSurface(MIDDLE, side, 3.5, 1.25);
-            final PickVolume v = SurfaceGrid.volume(s, PickInput.hold(PickButton.USE));
-            final AnchorFrame.Frame frame = placed(v);
-            for (final double[] uv : new double[][] {{0.01, 0.01}, {-1.7, -0.6}, {1.7, 0.6}, {1.2, -0.3}}) {
-                final Vec3 aim = s.point(uv[0], uv[1]);
-                final Vec3 from = AnchorFrames.worldToModel(frame, v.pose().scale(), v.pose().pivot(), aim.add(out(side).scale(2)));
-                final Vec3 to = AnchorFrames.worldToModel(frame, v.pose().scale(), v.pose().pivot(), aim.subtract(out(side)));
-                final ShapeHit hit = v.shape().clip(from, to).orElseThrow(() -> new AssertionError(side + ": the ray missed"));
-                final Vec3 at = SurfaceGrid.at(s, hit.part()).orElseThrow();
-                assertTrue(at.distanceTo(aim) <= Math.sqrt(2) / 2 / SurfaceGrid.RESOLUTION + 1e-4, side + ": " + at + " for " + aim);
-                assertEquals(0, at.subtract(aim).dot(out(side)), 1e-4, side + ": it lies on the surface");
-                assertEquals(0, frame.origin().add(AnchorFrames.directionToWorld(frame, hit.point())).subtract(aim).dot(out(side)), 1e-3, side + ": so does what the ray hits");
-                assertTrue(SurfaceGrid.world(s, hit.point()).distanceTo(aim) < 1e-3, side + ": the client's own point");
-            }
+        for (final Direction side : Direction.values()) whatARayHits(side, new TraceSurface(MIDDLE, side, 3.5, 1.25), 1, SurfaceGrid.RESOLUTION);
+    }
+
+    /** 0.31.0: a staff's side is two cells of a log wide: its line is picked four times finer. */
+    @Test
+    void aNarrowSurfaceHasFinerCells() {
+        for (final Direction side : Direction.values()) whatARayHits(side, new TraceSurface(MIDDLE, side, 0.125, 1), 0.03, 4 * SurfaceGrid.RESOLUTION);
+        assertEquals(SurfaceGrid.RESOLUTION, SurfaceGrid.fineness(new TraceSurface(MIDDLE, Direction.UP, 0.5, 0.5)));
+        assertEquals(8 * SurfaceGrid.RESOLUTION, SurfaceGrid.fineness(new TraceSurface(MIDDLE, Direction.UP, 0.125, 0.25)));
+    }
+
+    private static void whatARayHits(final Direction side, final TraceSurface s, final double part, final double fine) {
+        final PickVolume v = SurfaceGrid.volume(s, PickInput.hold(PickButton.USE));
+        final AnchorFrame.Frame frame = placed(v);
+        for (final double[] uv : new double[][] {{0.01, 0.01}, {-1.7, -0.6}, {1.7, 0.6}, {1.2, -0.3}}) {
+            final Vec3 aim = s.point(uv[0] * part, uv[1] * part);
+            final Vec3 from = AnchorFrames.worldToModel(frame, v.pose().scale(), v.pose().pivot(), aim.add(out(side).scale(2)));
+            final Vec3 to = AnchorFrames.worldToModel(frame, v.pose().scale(), v.pose().pivot(), aim.subtract(out(side)));
+            final ShapeHit hit = v.shape().clip(from, to).orElseThrow(() -> new AssertionError(side + ": the ray missed"));
+            final Vec3 at = SurfaceGrid.at(s, hit.part()).orElseThrow();
+            assertTrue(at.distanceTo(aim) <= Math.sqrt(2) / 2 / fine + 1e-4, side + ": " + at + " for " + aim);
+            assertEquals(0, at.subtract(aim).dot(out(side)), 1e-4, side + ": it lies on the surface");
+            assertEquals(0, frame.origin().add(AnchorFrames.directionToWorld(frame, hit.point().scale(v.pose().scale()))).subtract(aim).dot(out(side)), 1e-3, side + ": so does what the ray hits");
+            assertTrue(SurfaceGrid.world(s, hit.point()).distanceTo(aim) < 1e-3, side + ": the client's own point");
         }
     }
 

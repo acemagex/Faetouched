@@ -120,7 +120,19 @@ final class FlightPart {
 
         s.section++;
         again("for its pictures", Watch.PICTURES, "long", LONG);
-        s.act("the hall", () -> { Scene.fact("pictures of the long way", taken == LONG.length, taken); Scene.shot("hall"); MC.player.setYRot(0); });
+        s.act("the hall", () -> {
+            Scene.fact("pictures of the long way", taken == LONG.length, taken);
+            Scene.fact("the hall: they stand where the castle's file says", MC.player.position().distanceTo(castle().arrives()) < 0.01, MC.player.position());
+            Scene.shot("hall");
+            MC.getWindow().setWindowed(1720, 720);
+        });
+        s.ticks(20);
+        s.act("the hall in a wide window", () -> {
+            Scene.fact("the window is wide", MC.getWindow().getWidth() > 2.3 * MC.getWindow().getHeight(), MC.getWindow().getWidth() + " by " + MC.getWindow().getHeight());
+            Scene.shot("hall-wide");
+            MC.getWindow().setWindowed(1280, 720);
+            MC.player.setYRot(0);
+        });
         s.ticks(10);
         s.act("the hall, looking back", () -> { Scene.shot("hall-back"); MC.player.setYRot(180); });
         s.ticks(5);
@@ -218,7 +230,7 @@ final class FlightPart {
         s.act("out", () -> hold(32, true));
         s.until("far out", 10, () -> {
             // the far edge of what is allowed
-            if (Plan.away(MC.player.getX(), MC.player.getZ()) > 88) return true;
+            if (castle().away(MC.player.getX(), MC.player.getZ()) > castle().roam() - 2) return true;
             MC.player.setPos(MC.player.getX(), MC.player.getY(), MC.player.getZ() + Math.min(4, 93 - MC.player.getZ()));
             return false;
         });
@@ -228,7 +240,12 @@ final class FlightPart {
         s.act("and farther", () -> { hold(32, false); MC.player.setPos(MC.player.getX(), MC.player.getY(), MC.player.getZ() + 4); });
         s.until("led back", 5, () -> MC.player.getZ() < 10);
         s.ticks(40);
-        s.act("look", () -> Scene.fact("the lake: whoever goes on stands in the hall again, and sees it", MC.player.onGround() && Plan.away(MC.player.getX(), MC.player.getZ()) < 1 && flat(grid()) > 6, "at " + MC.player.position() + ", spots differ by " + round(flat(grid()))));
+        s.act("look", () -> Scene.fact("the lake: whoever goes on stands in the hall again, and sees it", MC.player.onGround() && castle().away(MC.player.getX(), MC.player.getZ()) < 1 && flat(grid()) > 6, "at " + MC.player.position() + ", spots differ by " + round(flat(grid()))));
+    }
+
+    /** What the castle's file says of itself. */
+    private Plan castle() {
+        try { return Building.plan(s.castleDir); } catch (IOException x) { throw new IllegalStateException(x); }
     }
 
     /** A new world beside the castle, through the door, and back again: what the castle costs meanwhile, and how soon it is in view. */

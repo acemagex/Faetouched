@@ -2,8 +2,11 @@
 'use strict';
 const { EYE, UP, GATE, MOON } = require('./eye.js');
 
-/** Where the player's eyes are when they arrive: `Room` puts them there, 1.62 above the floor. */
-const PLAYER = { x: 0.5, y: 102.62, z: 4.5, yaw: 180, pitch: 0 };
+/**
+ * Where the player's feet are when they arrive, and their eyes. From there the whole frame of the door is in view in the game's own
+ * field of view, and the words over it hang free of its gold. Farther back the words beside the door would only get smaller.
+ */
+const ARRIVES = [0.5, 101, 6], PLAYER = { x: ARRIVES[0], y: ARRIVES[1] + 1.62, z: ARRIVES[2], yaw: 180, pitch: 0 };
 
 /**
  * A key: the second, the place, and where the eye looks (yaw 180 is north, a pitch below 0 is up). The first key of `long` is the
@@ -46,9 +49,10 @@ const PLAN = {
   about: 'What Wicket needs to know of this castle. The blocks lie in region/. See suite/wicket/docs/castle.md',
   // how many chunks from the player the land goes
   reach: 13,
+  arrives: ARRIVES,
   // so many blocks from the place of arrival the mist on the lake leads back: before the far shore, which is built to be seen from
-  // afar, and so near that a server still sends the moon to somebody at the other end
-  roam: 90,
+  // afar, and before z 96, or a server wouldn't send the moon any more
+  roam: 88,
   moon: { at: [MOON.x + 0.5, MOON.y + 0.5, MOON.z + 0.5], radius: +MOON.radius.toFixed(1), shines: [shine(150, '93A2EC', 0.34), shine(52, '93A2EC', 0.5), shine(36, 'FFFFFF', 0.3)] },
   // the box the gate stands in, and which of the blocks in it belong to its leaves
   gate: { from: [-4, 101, GATE - 4], to: [4, 113, GATE - 2], of: ['minecraft:dark_oak_fence', 'minecraft:ochre_froglight', 'minecraft:shroomlight'],

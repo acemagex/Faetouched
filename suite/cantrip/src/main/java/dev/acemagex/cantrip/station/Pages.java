@@ -91,7 +91,7 @@ public final class Pages {
         return out;
     }
 
-    /** A glyph's list, at the workstation too: each gem type it works with, then what it does with each cut the reader knows. */
+    /** A glyph's list: each gem type it works with, then what it does with each cut the reader knows. */
     public static List<Line> glyph(final PartsValue parts, final PairWords words, final Set<ResourceLocation> known, final ResourceLocation glyph) {
         final List<Line> out = new ArrayList<>();
         for (final Codex.GlyphLine l : Codex.glyph(parts, known, glyph)) {
