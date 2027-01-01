@@ -285,7 +285,7 @@
 
 - [Dwindle (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-dwindle.md): What the pack adds to Dwindle: the items refused while tiny, what a tiny player can climb, and which other mods' pushes Faetouched Fixes cuts to size.
 
-- [Haft and Helm (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-haftandhelm.md): How Faetouched uses Haft and Helm (0.5.1): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the...
+- [Haft and Helm (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-haftandhelm.md): How Faetouched uses Haft and Helm (0.7.0): three test tools and two garments, their pieces, a smith's grades, linings and dyes, wear, mending, and the...
 
 - [Heddle (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-heddle.md): Faetouched pack integration notes for Heddle (0.36.1), linking its canonical standalone docs under suite/heddle/docs/.
 
@@ -293,7 +293,7 @@
 
 - [Lode (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-lode.md): Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art.
 
-- [Qualia (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-qualia.md): Faetouched pack integration notes for Qualia (0.11.3), linking its canonical standalone docs under suite/qualia/docs/.
+- [Qualia (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-qualia.md): Faetouched pack integration notes for Qualia (0.12.0), linking its canonical standalone docs under suite/qualia/docs/.
 
 - [Stint (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-stint.md): Faetouched pack integration notes for Stint (0.29.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.
 
@@ -351,17 +351,17 @@
 
 - [Pollard Documentation](suite/pollard/docs/index.md): Technical documentation for Pollard (0.8.0): Dynamic Trees that lean and are felled by hand, the way they fall, the log left, and how good its wood is.
 
-- [Qualia Documentation](suite/qualia/docs/index.md): Canonical standalone technical documentation for Qualia (0.11.3), data-driven properties on items, fluids, gases, and entities.
+- [Qualia Documentation](suite/qualia/docs/index.md): Canonical standalone technical documentation for Qualia (0.12.0), data-driven properties on items, fluids, gases, and entities.
 
 - [Snag Documentation](suite/snag/docs/index.md): Standalone technical documentation for Snag (0.1.1): the hitch recorder that says in plain words what stuttered, and the table of what each mod costs.
 
-- [Stint Documentation](suite/stint/docs/index.md): Canonical standalone technical documentation for Stint (0.30.0), the library for in-world physical crafting and gathering stints.
+- [Stint Documentation](suite/stint/docs/index.md): Canonical standalone technical documentation for Stint (0.31.0), the library for in-world physical crafting and gathering stints.
 
 - [Tendon](suite/tendon/docs/index.md): Standalone client-side inverse kinematics mod fitting GeckoLib creatures to terrain height, steps, slopes, quadrupedal sprints, and arm clearance.
 
 - [Trellis Documentation](suite/trellis/docs/index.md): Canonical standalone technical documentation for Trellis (0.7.0), the Stint-based live-session gardening mod.
 
-- [Wicket Documentation](suite/wicket/docs/index.md): How Wicket (0.10.0) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what...
+- [Wicket Documentation](suite/wicket/docs/index.md): How Wicket (0.10.1) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what...
 
 - [Faetouched Fixes](fixes/docs/index.md): Router for Faetouched Fixes (1.41.2): 56 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.
 

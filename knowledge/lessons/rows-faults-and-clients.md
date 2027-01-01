@@ -3,7 +3,7 @@ title: "Lessons: Server Rows & Shipped Data"
 summary: "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults and shipped data files."
 kind: reference
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 covers:
   - suite/*/testing/**
   - suite/*/src/test/**
@@ -61,4 +61,6 @@ Which rows get a planted fault, and when full sets run: [How Much Is Tested](../
 - **Whole numbers in a list are saved as an int array, and `execute if data` never matches one with a plain list:** the marks of Anneal's plate, a codec's `listOf` of ints, stand in the save as `[I;3,2,2,0,0,0]`. A scene's check for `hits:[3,2,2]` stayed silent, though the half-done plate was right. Ask once with `/data get`, then write the whole array: it must be equal in form and in length. (2026-12-31)
 - **Plant a fault that would break the real game, not just the stand-in's copy of a client:** a script's `e.cancel()` on the server is never told to the client, which goes on and reports its click as unused, so the step still works in play, and C4 would have "caught" a fault that is none. A block that uses the click up on both sides (the tracing table made a `CraftingTableBlock`) is the true one: C4 stopped there, and C3, which calls Stint itself, passed. (2026-12-31)
 - **After a client look, search `latest.log` for ERROR lines that name your own things,** not only KubeJS's logs: GeckoLib refused the moon moth's `rest` clip in two looks (`Unable to parse animation: animation.moon_moth.rest`), the pictures showed a moth all the same, and only another session's trial saw it. (2026-12-31)
+- **A row that plays a stroke sends it as a client does:** Heddle's `PickReport` takes exactly one sample with a `PRESS` and at most 16 with `SAMPLES`. Two rows and a pack test that handed over a whole line of 31 and 50 threw, which looked like a fault of the mod. And stop once the record is gone: the last sample ends a line before the stroke does. (2027-01-01)
 - **A test mod's thread that waits for the server must end with it:** a proof's server crashed after a minute, and the run held its slot for 28. Make the thread a daemon, and say FAILED at `ServerStoppedEvent`. (2026-12-31)
+- **A chunk that is out of sight is not unloaded yet:** Qualia's row about saving let a chunk go, saw `getChunkNow` give null, and asked for it again. The same object came back from memory, with no load event, so no save was read. Wait for `ChunkEvent.Unload` of that chunk, and check that another object comes back. (2027-01-01)

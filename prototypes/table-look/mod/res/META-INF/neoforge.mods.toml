@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "tablelook"
+version = "1"
+displayName = "A look at the tracing table (a test, not for play)"
+
+[[dependencies.tablelook]]
+modId = "stint"
+type = "required"
+versionRange = "[0.31,)"
+ordering = "AFTER"
+side = "BOTH"

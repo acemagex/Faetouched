@@ -8,6 +8,7 @@ RecipeViewerEvents.addInformation('item', function (e) {
     ['faetouched:cantrip_carving_tool', 'carving_tool'],
     ['faetouched:cantrip_staff', 'staff'],
     ['faetouched:cantrip_tracing_table', 'tracing_table'],
+    ['stint:tracing_table', 'table_of_sides'],
     ['faetouched:cantrip_study', 'study'],
     ['faetouched:cantrip_staff_stand', 'staff_stand'],
     ['faetouched:cantrip_cutting_block', 'cutting_block'],

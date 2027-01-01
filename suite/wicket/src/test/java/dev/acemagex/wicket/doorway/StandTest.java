@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 class StandTest {
 
     /** Where the player's eye is when they come into the castle. */
-    private static final Vec3 ENTRY = new Vec3(0.5, 102.62, 4.5);
+    private static final Vec3 ENTRY = new Vec3(0.5, 102.62, 6);
     private static final Stand[] BOTH = {Stand.LEFT, Stand.RIGHT};
 
     private static Vec3 towards(final Vec3 eye, final Vec3 p) {

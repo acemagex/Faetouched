@@ -125,7 +125,7 @@
     {"name":"crafts: a tag that chooses before an item","key":"stint/inputs-drawn-together","row":"craft-make","file":"stint/src/main/java/dev/acemagex/stint/run/Inputs.java","from":"if (exact.test(k) != named) continue;","to":"if (!named) continue;"},
     {"name":"crafts: a name nobody can read","key":"stint/inputs-named","row":"craft-make","file":"stint/src/main/java/dev/acemagex/stint/run/Engine.java","from":"b.itemSubject(in.name().get(), in.stack());","to":"{ }"},
     {"name":"crafts: a name lost with a save","key":"stint/inputs-named","row":"craft-kept","file":"stint/src/main/java/dev/acemagex/stint/record/Rec.java","from":"i.name().ifPresent(n -> it.putString(\"name\", n));","to":""},
-    {"name":"crafts: a result never given","key":"stint_sequence.results","row":"craft-make","file":"stint/src/main/java/dev/acemagex/stint/run/Engine.java","from":"outputs.item(n).ifPresent(st -> give.addAll(stacks(st)));","to":"{ }"},
+    {"name":"crafts: a result never given","key":"stint_sequence.results","row":"craft-make","file":"stint/src/main/java/dev/acemagex/stint/run/Engine.java","from":"                give.addAll(stacks(st));\n            }","to":"            }"},
     {"name":"crafts: a result lost with no room","key":"stint_sequence.results","row":"craft-full","file":"stint/src/main/java/dev/acemagex/stint/run/Engine.java","from":"e.setNoPickUpDelay();\n            p.level().addFreshEntity(e);","to":"e.setNoPickUpDelay();"},
     {"name":"crafts: a result paid again from inside","key":"stint_sequence.results","row":"craft-make","file":"stint/src/main/java/dev/acemagex/stint/run/Engine.java","from":"if (r.paying) return;","to":""},
     {"name":"crafts: a result of a target still standing","key":"stint/results-only-whole","row":"craft-refused","file":"stint/src/main/java/dev/acemagex/stint/run/Engine.java","from":"whole = h.refused() == 0;","to":"whole = true;"},
@@ -274,6 +274,18 @@
       "from": "        if (!may(player, pos, TouchKind.EXTRACT)) return false;\n", "to": "" },
     { "name": "linking: a visit left for creative costs the next one a press", "key": "stint/link-one-at-a-time", "row": "link-shared",
       "file": "stint/src/main/java/dev/acemagex/stint/link/LinkPicks.java",
-      "from": "        if (Stint.engine().at(player.serverLevel().dimension(), at.pos()).isEmpty()) begun(player, board);\n", "to": "" }
+      "from": "        if (Stint.engine().at(player.serverLevel().dimension(), at.pos()).isEmpty()) begun(player, board);\n", "to": "" },
+    { "name": "table: a side done gives the piece to the player too", "key": "stint/table-side-by-side", "row": "table-sides",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java",
+      "from": "seq, st.split(1));", "to": "seq, st.copyWithCount(1));" },
+    { "name": "table: a turn forgets what is traced", "key": "stint/table-keeps", "row": "table-kept",
+      "file": "stint/src/main/java/dev/acemagex/stint/table/TracingTables.java",
+      "from": "        keep(level, table);\n", "to": "" },
+    { "name": "table: a piece is lifted from under somebody", "key": "stint/table-one-at-a-time", "row": "table-shared",
+      "file": "stint/src/main/java/dev/acemagex/stint/table/TracingTables.java",
+      "from": "table.held().isEmpty() || !may(player, pos, TouchKind.EXTRACT)", "to": "table.held().isEmpty()" },
+    { "name": "table: a piece is taken from far away", "key": "stint/table-within-reach", "row": "table-shared",
+      "file": "stint/src/main/java/dev/acemagex/stint/table/TracingTables.java",
+      "from": " && player.canInteractWithBlock(pos, SLACK)", "to": "" }
   ]
 }

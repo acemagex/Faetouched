@@ -132,7 +132,7 @@ Every `/qualia` command answers in chat, logs, and returns a number. A carrier i
 | `/qualia ingredient check <item> <json>` | Tests a `qualia:quale` ingredient given as text on an item. | op 2 |
 | `/qualia recipe index [network]` | Builds the recipe viewer's index and gives its summary. | op 2 |
 | `/qualia recipe demands <recipe> [network]` | One recipe's demands as the index finds them. | op 2 |
-| `/qualia test row describer\|gas\|effect-follows\|conversion-keeps\|inline-tag` | Runs one of Qualia's rows on a bare server: its lines through Heddle, a gas in a tank and in a rule, a mob's attack following a quale, a drowned as tough as the zombie was, or a tag named in a file's own predicate. | test switch: qualia, op 2 |
+| `/qualia test row describer\|gas\|effect-follows\|conversion-keeps\|inline-tag\|placed\|placed-pushed\|placed-saved\|placed-cost` | Runs one of Qualia's rows on a bare server: its lines through Heddle, a gas in a tank and in a rule, a mob's attack following a quale, a drowned as tough as the zombie was, a tag named in a file's own predicate, or what a placed block keeps: broken, pushed by a piston, saved, and what that costs. | test switch: qualia, op 2 |
 | `/qualia lines <carrier>` | The lines Qualia draws for a carrier, as text. | op 2 |
 | `/qualia lines item\|fluid\|entity\|block ...` | The same for an item, fluid, entity or a block's tanks. | op 2 |
 | `/qualia sync [client]` | The definitions sent to clients; `client`: how many this game received. | op 2 |
@@ -253,6 +253,7 @@ What wears tools made of parts, and how worn the held one is. Full page: suite/h
 | `/haftandhelm kit pieces` | Gives what the test tools are put together from, a mending bench, and what takes them apart. | op 2 |
 | `/haftandhelm kit armour` | Gives a sound test doublet, one that is nearly worn out, a cap, and what they are put together from and mended with. | op 2 |
 | `/haftandhelm kit cloth` | Gives a test doublet lined with a fine dyed cloth, linings of other cloths and dyes, and what to change them with. | op 2 |
+| `/haftandhelm kit graded` | Gives a test sword and a test pickaxe each of a poor, a middling and two fine pieces of metal, to feel what a smith's grades do. | op 2 |
 | `/haftandhelm test <row>` | Runs one of the server rows with a test tool and prints whether it held. | test switch: haftandhelm, op 2 |
 
 ## Check Effluvia

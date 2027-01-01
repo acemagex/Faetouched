@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class WayTest {
 
     private static final double[][] KEYS = {{0, 2, 99, 190, 180, -8}, {2, 1.5, 98, 150, 180, -7}, {3, 0.5, 103, 40, 170, -3}, {5}};
-    private static final Way.Eye PLAYER = new Way.Eye(0.5, 102.62, 4.5, 180, 0);
+    private static final Way.Eye PLAYER = new Way.Eye(0.5, 102.62, 6, 180, 0);
     private static final Way.Span OPENS = new Way.Span(1, 3);
 
     private static Way way(final double[]... keys) {
@@ -27,8 +27,8 @@ class WayTest {
     void isTheCurveThatTheScriptChecked() {
         final Way w = way(KEYS);
         same(new double[] {1.938750, 98.505917, 186.692500, 180.530833, -7.983667}, w.at(0.7, Double.NaN, PLAYER));
-        same(new double[] {0.852000, 101.146240, 80.904000, 173.200000, -4.584000}, w.at(2.6, Double.NaN, PLAYER));
-        same(new double[] {0.425750, 103.124630, 8.793000, 175.747500, -0.756000}, w.at(4.1, Double.NaN, PLAYER));
+        same(new double[] {0.852000, 101.146240, 80.832000, 173.200000, -4.584000}, w.at(2.6, Double.NaN, PLAYER));
+        same(new double[] {0.425750, 103.124630, 9.766500, 175.747500, -0.756000}, w.at(4.1, Double.NaN, PLAYER));
     }
 
     @Test
@@ -49,7 +49,7 @@ class WayTest {
             double before = w.at(0, Double.NaN, PLAYER).yaw();
             for (int i = 0; i <= 500; i++) {
                 final double t = i / 100.0;
-                final double now = w.at(t, Double.NaN, new Way.Eye(0.5, 102.62, 4.5, yaw, 0)).yaw();
+                final double now = w.at(t, Double.NaN, new Way.Eye(0.5, 102.62, 6, yaw, 0)).yaw();
                 assertTrue(Math.abs(now - before) < 1, "from " + before + " to " + now + " at " + t + " for a player at " + yaw);
                 before = now;
             }
@@ -78,10 +78,10 @@ class WayTest {
     @Test
     void drawsBackFromTheDoorToThePlayer() {
         final Way.Eye door = new Way.Eye(0.5, 102.62, -0.5, 178, 25);
-        final Way w = Way.to(door, 1.2);
+        final Way w = Way.to(door, 1.5);
         same(new double[] {0.5, 102.62, -0.5, 178, 25}, w.at(0, Double.NaN, PLAYER));
-        same(new double[] {0.5, 102.62, 2, 179, 12.5}, w.at(0.6, Double.NaN, PLAYER));
-        same(new double[] {0.5, 102.62, 4.5, 180, 0}, w.at(1.2, Double.NaN, PLAYER));
+        same(new double[] {0.5, 102.62, 2.75, 179, 12.5}, w.at(0.75, Double.NaN, PLAYER));
+        same(new double[] {0.5, 102.62, 6, 180, 0}, w.at(1.5, Double.NaN, PLAYER));
     }
 
     @Test

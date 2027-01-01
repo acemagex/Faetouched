@@ -164,7 +164,7 @@ The spellbook lies open on it, and its pages are turned by hand: cuts by gem typ
 | Later work | Place |
 |---|---|
 | Cutting a gem as a stint | **In the workshop:** the cutting block. The stint replaces step 4 |
-| Tracing a glyph onto a face, which is how a glyph is carved | **Beside it:** Stint's own tracing station, which serves every mod (Q99 = B). You carry the staff there and set it on |
+| Tracing a glyph onto a face, which is how a glyph is carved | **Beside it:** Stint's own [tracing table](../../../suite/stint/docs/tracing-table.md), which serves every mod (Q99 = B). You carry the staff there and set it on |
 | Carving a staff's shape from a log | **Outside it:** the work is done on a felled log, which needs room |
 | Putting an enchantment on a staff | Not designed, so no place is kept for it |
 
@@ -200,4 +200,4 @@ Each block starts as a plain cube with one flat texture. Final art is the author
 
 ## Not Decided Here
 
-- **Left for later:** spell names, art and sound; recipes for the blocks; the gem-cutting stint; the tracing station's own design.
+- **Left for later:** spell names, art and sound; recipes for the blocks; the gem-cutting stint.

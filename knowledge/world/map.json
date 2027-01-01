@@ -1689,7 +1689,7 @@
       "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1729,7 +1729,7 @@
       "summary": "Equipment that wears by part (haftandhelm). Built: tools, armour, wear, symptoms, mending bench, assembly from nested pieces, cloth linings and dyes.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1792,7 +1792,7 @@
       "summary": "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, lifting off, breaking and crashes.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-23",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -2372,7 +2372,7 @@
       "summary": "Which tests a change needs to show that it works, which wait for a release, when a result still counts, and what a failing test gets.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "tools/suite-world.js",
@@ -2501,7 +2501,7 @@
       "summary": "Always-loaded web, Grep/Glob, browser preview, subagent forecasting, approval etiquette, and Claude/Antigravity harness traps.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2783,7 +2783,7 @@
       "summary": "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults and shipped data files.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [
         "suite/*/testing/**",
@@ -4190,7 +4190,8 @@
         "minecraft/kubejs/client_scripts/faetouched_staff_making.js",
         "minecraft/kubejs/data/faetouched/stint/sequence/staff/**",
         "minecraft/kubejs/data/faetouched/stint/target/staff/**",
-        "minecraft/kubejs/data/faetouched/stint/pattern/**"
+        "minecraft/kubejs/data/faetouched/stint/pattern/**",
+        "minecraft/kubejs/data/faetouched/stint/piece/staff/**"
       ],
       "depends_on": [
         "suite/cantrip/docs/data-formats-making.md"
@@ -4249,17 +4250,18 @@
     "knowledge/technical/suite-bridges/suite-haftandhelm.md": {
       "id": "knowledge/technical/suite-bridges/suite-haftandhelm.md",
       "title": "Haft and Helm (Faetouched Pack Integration)",
-      "summary": "How Faetouched uses Haft and Helm (0.5.1): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the art to come.",
+      "summary": "How Faetouched uses Haft and Helm (0.7.0): three test tools and two garments, their pieces, a smith's grades, linings and dyes, wear, mending, and the art to come.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_haft.js",
         "minecraft/kubejs/server_scripts/faetouched_haft.js",
         "minecraft/kubejs/data/faetouched/haftandhelm/**",
         "minecraft/kubejs/data/faetouched/qualia/quale/haft_*.json",
-        "prototypes/haft/commands.json"
+        "prototypes/haft/commands.json",
+        "minecraft/kubejs/server_scripts/test_world/tests/hh1_metal_grades.js"
       ],
       "depends_on": [
         "suite/haftandhelm/docs/index.md"
@@ -4323,10 +4325,10 @@
     "knowledge/technical/suite-bridges/suite-qualia.md": {
       "id": "knowledge/technical/suite-bridges/suite-qualia.md",
       "title": "Qualia (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Qualia (0.11.3), linking its canonical standalone docs under suite/qualia/docs/.",
+      "summary": "Faetouched pack integration notes for Qualia (0.12.0), linking its canonical standalone docs under suite/qualia/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "suite/qualia/gradle.properties",
@@ -6135,7 +6137,7 @@
       "summary": "Core terminology, shape/combine/remainder contracts, storage defaults, unified formatter, EMI/Jade hooks, entities, effects, and client looks.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/qualia/src/main/java/dev/acemagex/qualia/api/**"
@@ -6294,10 +6296,10 @@
     "suite/qualia/docs/index.md": {
       "id": "suite/qualia/docs/index.md",
       "title": "Qualia Documentation",
-      "summary": "Canonical standalone technical documentation for Qualia (0.11.3), data-driven properties on items, fluids, gases, and entities.",
+      "summary": "Canonical standalone technical documentation for Qualia (0.12.0), data-driven properties on items, fluids, gases, and entities.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/qualia/gradle.properties",
@@ -6334,6 +6336,23 @@
       "covers": [
         "suite/qualia/schemas/look.schema.json",
         "suite/qualia/src/main/java/dev/acemagex/qualia/client/**"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/architecture.md"
+      ],
+      "relates_to": []
+    },
+    "suite/qualia/docs/placed-blocks.md": {
+      "id": "suite/qualia/docs/placed-blocks.md",
+      "title": "Placed Blocks",
+      "summary": "How a placed block keeps the qualia of its item and gives them back: where they lie, what moves or ends them, what it costs, and what is not kept.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2027-01-01",
+      "depth": 3,
+      "covers": [
+        "suite/qualia/src/main/java/dev/acemagex/qualia/placed/**",
+        "suite/qualia/src/main/resources/data/**"
       ],
       "depends_on": [
         "suite/qualia/docs/architecture.md"
@@ -6459,7 +6478,7 @@
       "summary": "Plain JUnit test suite, build rule and mixin checks, JSON Schema and KubeJS typing checks, and bare-server verification for Qualia.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/qualia/src/test/java/**",
@@ -6514,7 +6533,7 @@
       "summary": "Act-driven vs live stints, world record storage, multiplayer sync, world clock, sessions, held zones, yields, and public library API.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/api/**"
@@ -6528,7 +6547,7 @@
       "summary": "stint:workpiece exact voxel collision, stint:carve cube/plane chipping, x-ray guide rules, ruin/remains, patterns, and stint:trace.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/work/**",
@@ -6579,7 +6598,7 @@
       "summary": "Schema-validated JSON formats for Stint target files, held-zone rules, hard limits, and sequence files.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/stint/schemas/target.schema.json",
@@ -6667,10 +6686,10 @@
     "suite/stint/docs/index.md": {
       "id": "suite/stint/docs/index.md",
       "title": "Stint Documentation",
-      "summary": "Canonical standalone technical documentation for Stint (0.30.0), the library for in-world physical crafting and gathering stints.",
+      "summary": "Canonical standalone technical documentation for Stint (0.31.0), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/stint/gradle.properties",
@@ -6747,6 +6766,28 @@
       ],
       "relates_to": []
     },
+    "suite/stint/docs/tracing-table.md": {
+      "id": "suite/stint/docs/tracing-table.md",
+      "title": "Stint: The Tracing Table",
+      "summary": "stint:tracing_table: a piece lies flat on it and is rolled over by quarter turns, to trace each side; arrows, keys, a view from above, piece files, stint:side.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2027-01-01",
+      "depth": 3,
+      "covers": [
+        "suite/stint/src/main/java/dev/acemagex/stint/table/**",
+        "suite/stint/src/main/java/dev/acemagex/stint/client/TableClient.java",
+        "suite/stint/src/main/java/dev/acemagex/stint/client/TableInput.java",
+        "suite/stint/src/main/java/dev/acemagex/stint/client/Closer.java",
+        "suite/stint/src/main/java/dev/acemagex/stint/client/Above.java",
+        "suite/stint/schemas/piece.schema.json"
+      ],
+      "depends_on": [
+        "suite/stint/docs/carving-and-tracing.md",
+        "knowledge/gameplay/suite-roadmap/station-contract.md"
+      ],
+      "relates_to": []
+    },
     "suite/stint/docs/typings.md": {
       "id": "suite/stint/docs/typings.md",
       "title": "Stint KubeJS TypeScript Typings",
@@ -6785,7 +6826,7 @@
       "summary": "Settled 4-way branch-break rule, Pollard as the one woodcutting mod, companion system mods, build status, and open technical questions.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/api/**"
@@ -6801,7 +6842,7 @@
       "summary": "The short words a survival player reads beside a workpiece: which work shows which words, where they stand, and their client settings.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/client/BesideWork.java",
