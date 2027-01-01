@@ -64,7 +64,7 @@ Tests, with planted faults and real older copies: `node tools/test-two-clients.j
 | The pack with a heap of 8 GB, no castle and no server: the scene `prototypes/performance/scenes/fresh-world.txt` | 10 | 9.3 GB alone, about 9.5 beside `door` |
 
 - **A pack run beside a small client only for tests that pass or fail.** That scene was played beside `flight plain` and beside `door`, once each. Every verdict was as alone, the pair took 1.1 times as long as the scene alone, and at least 7.7 GB stayed free. But beside `door` its slowest 1% of frames over new land was a quarter slower, with one frame of 273 ms: whatever measures takes `whole`.
-- **The whole pack with a castle** (`pack door`) takes `whole`: the two together need more than a pair can have, 11.6 and 12.1 GB with a heap of 8 GB. Without the castle the pack is the row above.
+- **The whole pack with a castle** (`pack door`) takes `whole`: the two together need more than a pair can have, [12.2 to 12.6 GB](../../gameplay/lobby-trials.md#memory) with a heap of 8 GB. Without the castle the pack is the row above.
 - **Measure** with `prototypes/two-clients/`: it notes the free memory twice a second. A size counts from the free memory before the start down to the least.
 
 ### Builds Beside a Client

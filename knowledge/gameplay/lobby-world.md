@@ -82,7 +82,7 @@ These are a first world's times without a lobby beside it; with both at work it 
 
 **Coming back:** the view draws back [out through the door](lobby-trials.md#the-author-after-playing-it) (the author, 2026-12-31). Without a lobby that sleeps, the waking screen comes and its server starts anew.
 
-**Memory and time:** a second modded process beside the game, 3.2 GB. With both worlds open the two take [about 12 GB with a heap of 8 GB for the game](lobby-trials.md#memory). The process starts while the game loads, and the waking screen fills the rest. In play it is gone.
+**Memory and time:** a second modded process beside the game, 3.2 GB. With both worlds open and the pack's 8 GB they take [about 12.5 GB at the most](lobby-trials.md#memory), which leaves about 5 of 32. The process starts while the game loads, and the waking screen fills the rest. In play it is gone.
 
 **Two points about the second process:**
 

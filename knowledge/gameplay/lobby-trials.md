@@ -159,7 +159,7 @@ In an empty room the lobby drew 696 pictures a second alone, 397 with the overwo
 | The lobby's server, with a heap of 2 GB | 3.2 GB |
 | Together | 12.0 GB |
 
-**With a heap of 8 GB, the author's setting since 2027-01-01, it fits into 32 GB but is tight.** Two runs of the whole pack with Wicket's castle and its door took 11.6 and 12.1 GB of the free memory, and 4.5 and 5.8 GB stayed free (2027-01-01). This lasts only from the start of the game to the crossing; the lobby's process then ends.
+**With a heap of 8 GB, the pack's own setting, game, castle and world took 12.2 to 12.6 GB together at the most** (how far the free memory fell in five runs of the whole pack, 2027-01-01). On a computer with 32 GB and 13.5 GB in other programs about 5 GB stay free. With 17 GB in them Wicket opens the world the old way, with the loading screen: reckoned from these figures and the 1.5 GB that Wicket wants to stay free, not played. This lasts only from the start of the game to the crossing; the lobby's process then ends.
 
 So the real lobby should look at the free memory before it starts its process, and go to the ordinary title when it is short. The lobby's server can hardly shrink: idle, it uses 1.0 GB of its heap, and 1.2 GB more lie outside it.
 
