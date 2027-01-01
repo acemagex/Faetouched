@@ -168,6 +168,18 @@ function selfTest() {
   t('carry: the chest is empty', (o) => { o('carried')['in its chest'] = '[]'; }, 1, judgeCarry, goodCarry);
   t('carry: a bag of them stops the picture', (o) => { o('bag').houses[1] = 12; }, 1, judgeCarry, goodCarry);
   t('carry: it broke off', (o, all) => { all.splice(1, 0, { part: 'stopped', what: 'in the hand', why: 'x' }); }, 1, judgeCarry, goodCarry);
+  t('hands: nothing wrong', () => {}, 0, judgeHands, goodHands);
+  t('hands: a stone costs a whole one each', (o) => { o('built')['left of the stone'] = '14 and 0'; }, 1, judgeHands, goodHands);
+  t('hands: a door is set down', (o) => { o('built')['a door'] = true; }, 1, judgeHands, goodHands);
+  t('hands: the fence stands alone', (o) => { o('built')['the fence joins'] = false; }, 1, judgeHands, goodHands);
+  t('hands: one comes off at a touch', (o) => { o('built')['ticks to the first'] = 1; }, 1, judgeHands, goodHands);
+  t('hands: none comes off', (o) => { Object.assign(o('built'), { 'ticks to the first': 0, 'ticks to the second': 61 }); }, 1, judgeHands, goodHands);
+  t('hands: a heap stays beside the pouch', (o) => { o('pouch')['heaps beside it'] = 1; }, 1, judgeHands, goodHands);
+  t('hands: the wheel turns the hotbar', (o) => { o('pouch')['the hotbar stays'] = false; }, 1, judgeHands, goodHands);
+  t('hands: the wheel chooses nothing', (o) => { o('pouch')['chosen then'] = o('pouch')['chosen first']; }, 1, judgeHands, goodHands);
+  t('hands: a click in creative takes two', (o) => { o('creative')['left standing'] = 2; }, 1, judgeHands, goodHands);
+  t('hands: a large hand builds', (o) => { o('large').more = 1; }, 1, judgeHands, goodHands);
+  t('hands: it broke off', (o, all) => { all.splice(1, 0, { part: 'stopped', what: 'the pouch', why: 'x' }); }, 1, judgeHands, goodHands);
   t('held: nothing wrong', () => {}, 0, judgeHeld, goodHeld);
   t('held: a full-size spark in a tiny hand', (o) => { o('held', { what: 'LavaParticle', size: SIZE }).wide = 0.5; }, 1, judgeHeld, goodHeld);
   t('held: smoke of a spark at full size', (o) => { o('held', { what: 'SmokeParticle', size: SIZE }).wide = 0.29; }, 1, judgeHeld, goodHeld);
@@ -528,11 +540,36 @@ function judgeCarry(all) {
   return out;
 }
 
+const goodHands = () => [{ part: 'built', 'a stone': true, 'a fence beside it': true, stairs: true, earth: true, 'a stone against a stone': true, 'a flower on the real grass': true, 'the fence joins': true, 'left of the stone': '15 and 4094', 'a door': false,
+  'ticks to the first': 7, 'ticks to the second': 12, 'stones then': '16 and 0', 'the fence lets go': true }, { part: 'pouch', 'heaps beside it': 0, 'chosen first': 'minecraft:oak_fence', 'chosen then': 'minecraft:spruce_stairs', 'the hotbar stays': true, 'a stone out of it': true },
+{ part: 'creative', 'left standing': 3 }, { part: 'large', more: 0, 'looks at tiny blocks': true }, { part: 'over' }];
+
+/** A tiny player builds with the real buttons. How heaps and the pouch look is for eyes. */
+function judgeHands(all) {
+  const out = [], say = (ok, name, row) => out.push({ kind: ok ? 'PASS' : 'FAIL', name, row: JSON.stringify(row) || 'missing' });
+  const [b, p, c, g] = ['built', 'pouch', 'creative', 'large'].map((part) => all.find((o) => o.part === part) || {});
+  say(['a stone', 'a fence beside it', 'stairs', 'earth', 'a stone against a stone', 'a flower on the real grass'].every((k) => b[k] === true), 'each click sets one down, on the ground and against another', b);
+  say(b['a door'] === false, 'a door is refused', b);
+  say(b['the fence joins'] === true && b['the fence lets go'] === true, 'a fence joins the stone beside it and lets go of it', b);
+  say(b['left of the stone'] === '15 and 4094' && b['stones then'] === '16 and 0', 'two of a stone\'s 4,096 are used, and taken up they are a whole one again', [b['left of the stone'], b['stones then']]);
+  // a quarter of a second each, and the way to the server and back
+  const first = b['ticks to the first'], then = b['ticks to the second'] - first;
+  say(first >= 5 && first <= 12 && then >= 4 && then <= 9, 'held, the button takes one after the other, each after a quarter of a second', [first, b['ticks to the second']]);
+  say(p['heaps beside it'] === 0 && p['a stone out of it'] === true, 'the pouch takes the heaps in and sets down what it holds', p);
+  say(p['chosen first'] && p['chosen then'] && p['chosen first'] !== p['chosen then'] && p['the hotbar stays'] === true, 'the wheel chooses another kind, and the hotbar stays', p);
+  // stone, fence, stairs, earth and flower stood there
+  say(c['left standing'] === 3, 'in creative a click takes one', c);
+  say(g.more === 0 && g['looks at tiny blocks'] === true, 'a large hand sets none down', g);
+  const broke = all.filter((o) => o.part === 'stopped').map((o) => `${o.what}: ${o.why}`);
+  say(all.at(-1).part === 'over' && !broke.length, 'the scene was played to its end', broke.length ? broke : all.at(-1));
+  return out;
+}
+
 if (process.argv[2] === '--self-test') selfTest();
 
 const lines = fs.readFileSync(path.join(process.argv[2], 'results.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 const golem = process.argv.includes('--golem') || lines.some((l) => l.part === 'golem');
-const out = golem ? judgeGolem(lines) : lines.some((l) => l.part === 'carried' || l.part === 'bag') ? judgeCarry(lines) : lines.some((l) => l.part === 'numbers') ? judgeNumbers(lines) : lines.some((l) => l.part === 'ride') ? judgeLift(lines) : lines.some((l) => l.part === 'flight') ? judgeFlights(lines) : lines.some((l) => l.part === 'among') ? judgeAmong(lines) : lines.some((l) => l.part === 'held') ? judgeHeld(lines) : lines.some((l) => l.part === 'spell') ? judgeSpells(lines) : lines.some((l) => l.part === 'move') ? judgeMoves(lines) : lines.some((l) => l.part === 'house' || l.part === 'set down') ? judgeHouses(lines) : lines.some((l) => l.part === 'hills') && !lines.some((l) => l.part === 'view') ? judgeOutside(lines) : judge(lines);
+const out = golem ? judgeGolem(lines) : lines.some((l) => l.part === 'carried' || l.part === 'bag') ? judgeCarry(lines) : lines.some((l) => l.part === 'built' || l.part === 'pouch') ? judgeHands(lines) : lines.some((l) => l.part === 'numbers') ? judgeNumbers(lines) : lines.some((l) => l.part === 'ride') ? judgeLift(lines) : lines.some((l) => l.part === 'flight') ? judgeFlights(lines) : lines.some((l) => l.part === 'among') ? judgeAmong(lines) : lines.some((l) => l.part === 'held') ? judgeHeld(lines) : lines.some((l) => l.part === 'spell') ? judgeSpells(lines) : lines.some((l) => l.part === 'move') ? judgeMoves(lines) : lines.some((l) => l.part === 'house' || l.part === 'set down') ? judgeHouses(lines) : lines.some((l) => l.part === 'hills') && !lines.some((l) => l.part === 'view') ? judgeOutside(lines) : judge(lines);
 for (const x of out) console.log(`${x.kind}  ${x.name}  ${x.row.slice(0, 600)}`);
 const failed = out.filter((x) => x.kind === 'FAIL').length;
 console.log(failed ? `${failed} FAILED` : 'all passed');

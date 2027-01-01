@@ -51,6 +51,30 @@
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyBlockEntity.java",
       "from": "more.size() > Carried.MOST",
       "to": "more.size() > 64 * Carried.MOST"
+    },
+    {
+      "name": "a tiny flower stands on nothing",
+      "key": "dwindle/tiny-hands-build",
+      "row": "dwindle-tiny-sets",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Hands.java",
+      "from": "                next.add(beside);",
+      "to": "                small.note(beside, s);"
+    },
+    {
+      "name": "a pouch that comes back counts a heap twice",
+      "key": "dwindle/no-tiny-block-is-doubled-or-lost",
+      "row": "dwindle-tiny-circle",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Bag.java",
+      "from": "            Pouch.put(all.getItem(pouch), in.with(heap.kind(), heap.count()));\n            all.setItem(i, ItemStack.EMPTY);",
+      "to": "            Pouch.put(all.getItem(pouch), in.with(heap.kind(), heap.count()));"
+    },
+    {
+      "name": "a tiny heap on the ground is taken twice",
+      "key": "dwindle/what-comes-back-is-what-went-in",
+      "row": "dwindle-tiny-same",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Hands.java",
+      "from": "            stack.setCount(0);",
+      "to": "            stack.setCount(1);"
     }
   ]
 }

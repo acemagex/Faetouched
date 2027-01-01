@@ -18,7 +18,7 @@ public final class Spot {
     /** What can stand in one tiny block: itself, or eight small pieces. */
     static final int PARTS = 9;
     /** How many there are. */
-    static final int ALL = TinyCells.SIZE * PARTS;
+    public static final int ALL = TinyCells.SIZE * PARTS;
 
     private Spot() {
     }
