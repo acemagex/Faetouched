@@ -25,7 +25,7 @@ final class Menu {
     private static final int CORE = 0x4A8FB4E8, RIM = 0xD8D6E8FF, SHINE = 0xF0FFFFFF, CORE_GREEN = 0x6A46D860, RIM_GREEN = 0xF08CFF9A;
     static final int GLASS = 0x99E4EEFF, GREEN = 0xF07CF58A, WHITE = 0xFFFFFFFF, PALE = 0xFFC4C8D4, DULL = 0xFF666666, BACK = 0x70101018, VEIL = 0xB8101018;
     /** The plain outline of the one in the centre, and the least and the most that the outline of the one the door leads to shines. */
-    private static final int GOLD = 0xD8E6B04A, DIM = 0xB4744E1C, BRIGHT = 0xFFFFEBA6;
+    private static final int GOLD = 0xF0E6B04A, DIM = 0xB4744E1C, BRIGHT = 0xFFFFEBA6;
     /** So much of that is in the glow about it, right beside it. */
     private static final double GLOWS = 0.55;
     /** The size of one point of the letters, in metres. */

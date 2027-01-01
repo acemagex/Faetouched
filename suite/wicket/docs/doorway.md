@@ -75,7 +75,7 @@ One great door in the castle's wall, and an orb in the air on each side of it: S
 
 ## The Gold
 
-The world in the centre has a thin, even gold outline. The one the door leads to has a wider one with a soft glow about it, wherever on the wheel it stands. `Gilt` takes that one's state from the light in the door (`Opening`), so the two always agree:
+The world in the centre has an even gold outline, wide enough to be seen on the brown stones without any glow. The one the door leads to has a wider one with a soft glow about it, wherever on the wheel it stands. `Gilt` takes that one's state from the light in the door (`Opening`), so the two always agree:
 
 | The light in the door | The outline |
 |---|---|

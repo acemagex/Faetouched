@@ -16,7 +16,8 @@ abstract class InkMixin {
     @Shadow(remap = false)
     abstract void dry();
 
-    @Redirect(method = {"begin", "words"}, at = @At(value = "INVOKE", target = "Ldev/acemagex/wicket/client/doorway/Ink;dry()V"), remap = false)
+    // an older Wicket, played for comparison, has nothing to redirect. Were it so in this one, the control in the scene would fail
+    @Redirect(method = {"begin", "words"}, at = @At(value = "INVOKE", target = "Ldev/acemagex/wicket/client/doorway/Ink;dry()V"), remap = false, require = 0)
     private void doorlook$gathered(@Coerce Object ink) { if (!Scene.gathered) dry(); }
 
     @Inject(method = "dry", at = @At("TAIL"), remap = false)

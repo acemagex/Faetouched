@@ -5,7 +5,7 @@ Tries [the doorway and the orbs beside it](../../suite/wicket/docs/doorway.md) i
 | File | What it does |
 |---|---|
 | `mod/` | The test mod. `Scene` plays the trial and takes the pictures. `Lent` hands Wicket a server that is already allowed to run. |
-| `run.js` | Compiles the mod, then plays five parts one after the other, each with its own client and castle: the door, a new world, its land on World Preview's map, the menus with JourneyMap beside them, and how the door looks with Iris and the pack's own shaders. `--part door`, `new`, `land`, `menus` or `shaders` plays one, and `--part step` only the ways through the door into a world. `--fixes <jar>` takes another Faetouched Fixes than the pack's. |
+| `run.js` | Compiles the mod, then plays five parts one after the other, each with its own client and castle: the door, a new world, its land on World Preview's map, the menus with JourneyMap beside them, and how the door looks with Iris and the pack's own shaders. `--part door`, `new`, `land`, `menus` or `shaders` plays one, and `--part step` only the ways through the door into a world. `--part gold` is the shortest: the gold with the shaders on, and the block in the castle with them off. With `--wicket <jar>` another Wicket plays the same, for a look at what it did before. `--fixes <jar>` takes another Faetouched Fixes than the pack's. |
 
 ## Steps
 

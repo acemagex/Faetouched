@@ -105,7 +105,7 @@ public final class Scene {
     /** On the wheel: those, the one they are copies of, and a damaged one. */
     private static final int WORLDS = NAMES.length + 2;
     /** Which one plays: the door, what lies behind an open screen while JourneyMap is there, or how the door looks with a shader pack. */
-    private static final boolean MENUS = "menus".equals(System.getenv("DOORLOOK_PART")), STEP = "step".equals(System.getenv("DOORLOOK_PART")), SHADERS = "shaders".equals(System.getenv("DOORLOOK_PART")), NEW = "new".equals(System.getenv("DOORLOOK_PART")), LAND = "land".equals(System.getenv("DOORLOOK_PART"));
+    private static final boolean MENUS = "menus".equals(System.getenv("DOORLOOK_PART")), STEP = "step".equals(System.getenv("DOORLOOK_PART")), SHADERS = "shaders".equals(System.getenv("DOORLOOK_PART")), NEW = "new".equals(System.getenv("DOORLOOK_PART")), LAND = "land".equals(System.getenv("DOORLOOK_PART")), GOLD = "gold".equals(System.getenv("DOORLOOK_PART"));
     /** One picture of a film to the next, in the game's own time. */
     private static final long FRAME = 20_000_000;
     private static final int LEFT = 0, RIGHT = 1;
@@ -193,6 +193,14 @@ public final class Scene {
         else if (NEW) newWorlds();
         else if (LAND) lands();
         else if (SHADERS) shaders();
+        else if (GOLD) {
+            // the pack's shaders are made while the first pictures are drawn
+            ticks(100);
+            gold();
+            act("without shaders", () -> shaders(false));
+            ticks(80);
+            stays();
+        }
         else {
             shut();
             hovered();
@@ -744,7 +752,7 @@ public final class Scene {
     }
 
     private static final int ROUND = 48;
-    /** So light the plain outline is at least, on the mean: about 145 as it should be, and below 100 with the plate behind the pictures over it. */
+    /** So light the plain outline is at least, on the mean: about 150 as it should be, and below 100 with the plate behind the pictures over it. */
     private static final double GOLDEN = 125;
 
     /** An outline once round, from the middle of its lower edge to the right, up and on: how light it is, and how much more red than blue. */
