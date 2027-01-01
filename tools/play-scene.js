@@ -390,8 +390,9 @@ async function build(jdk, until) {
   return stamps;
 }
 
-const OPTIONS = ['version:3955', 'soundCategory_master:0.0', 'onboardAccessibility:false', 'tutorialStep:none', 'skipMultiplayerWarning:true', 'joinedFirstServer:true', 'pauseOnLostFocus:false',
-  'narrator:0', 'fullscreen:false', 'renderDistance:12', 'simulationDistance:8', 'maxFps:60', 'enableVsync:false', 'lang:en_us', ''].join('\n');
+/** The game's settings. render: the render distance in chunks, which a row may set where memory is short. */
+const options = (render = 12) => ['version:3955', 'soundCategory_master:0.0', 'onboardAccessibility:false', 'tutorialStep:none', 'skipMultiplayerWarning:true', 'joinedFirstServer:true', 'pauseOnLostFocus:false',
+  'narrator:0', 'fullscreen:false', `renderDistance:${render}`, 'simulationDistance:8', 'maxFps:60', 'enableVsync:false', 'lang:en_us', ''].join('\n');
 
 const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
@@ -442,7 +443,7 @@ async function run(asked, { say, words }) {
       if (own.includes('minecraft/shaderpacks')) { if (fs.existsSync(packs)) fs.cpSync(packs, path.join(ROOT, 'minecraft/shaderpacks'), { recursive: true }); else fs.mkdirSync(path.join(ROOT, 'minecraft/shaderpacks')); }
       if (own.includes('minecraft/local')) fs.mkdirSync(path.join(ROOT, 'minecraft/local'));
       if (own.includes('minecraft/config/wicket-client.toml')) fs.writeFileSync(path.join(ROOT, 'minecraft/config/wicket-client.toml'), 'castle = false\n');
-      fs.writeFileSync(path.join(ROOT, 'minecraft/options.txt'), OPTIONS);
+      fs.writeFileSync(path.join(ROOT, 'minecraft/options.txt'), options(scene.render));
       fs.writeFileSync(path.join(ROOT, 'instance.cfg'), ['[General]', `name=${MARK}`, `JavaPath=${path.join(jdk.home, 'bin/javaw.exe').split(path.sep).join('/')}`, `MaxMemAlloc=${memory || 4096}`, 'MinMemAlloc=512', `JvmArgs="${JAVA[java || 'usual'].join(' ')}"`, ''].join('\n'));
       Object.assign(stamps, await build(jdk, until));
       for (const j of ours) { fs.copyFileSync(j.src, path.join(mods, path.basename(j.src))); sums[path.basename(j.src)] = sha256(j.src); }
@@ -478,7 +479,7 @@ async function run(asked, { say, words }) {
 
 async function main(argv) {
   if (argv[0] === 'list' && argv.length === 1) {
-    for (const s of readList()) console.log(`${s.name}  (${s.minutes} min${s.memory ? `, ${s.memory} MB` : ''}${s.castle ? ', needs the terms' : ''}${s.shaders ? ', needs the shader pack' : ''})\n    ${s.plays}\n    passed: ${s.passed}`);
+    for (const s of readList()) console.log(`${s.name}  (${s.minutes} min${s.memory ? `, ${s.memory} MB` : ''}${s.castle ? ', needs the terms' : ''}${s.shaders ? ', needs the shader pack' : ''})\n    ${s.plays}\n    passed: ${s.passed}${s.not ? `\n    not for: ${s.not}` : ''}`);
     return 0;
   }
   if (argv[0] === 'restore' && argv.length === 1) {

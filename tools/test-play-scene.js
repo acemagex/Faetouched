@@ -34,6 +34,7 @@ async function parts(tmp) {
         assert(!s.some((a) => /accept/.test(a)), `${r.name}: nobody is answered for`);
         for (const a of s.slice(1)) if (a.startsWith('prototypes/')) assert(fs.existsSync(path.join(ROOT, a)), a);
       }
+      assert(r.render === undefined || (r.memory && Number.isInteger(r.render) && r.render >= 4 && r.render <= 16), `${r.name}: render`);
       // a runner that lends a castle needs a server, and the row must say so
       const lends = r.steps.some((s) => /wicket-(title|doorway)|lobby-door/.test(s[0]));
       assert.strictEqual(!!r.castle, lends, `${r.name}: castle`);
@@ -166,7 +167,7 @@ const fs = require('fs'), path = require('path'), os = require('os'), { spawn } 
 const [what, , work] = process.argv.slice(2), root = path.resolve(__dirname, '../..'), run = path.join(work, 'runs/one');
 fs.mkdirSync(path.join(run, 'shots'), { recursive: true });
 const mods = path.join(root, 'minecraft/mods'), jars = fs.existsSync(mods) ? fs.readdirSync(mods).filter((f) => f.endsWith('.jar')) : [];
-fs.writeFileSync(path.join(run, 'seen.json'), JSON.stringify({ jars: jars.length, own: jars.filter((f) => fs.readFileSync(path.join(mods, f), 'utf8') === 'ours').length, cfg: fs.existsSync(path.join(root, 'instance.cfg')) && fs.readFileSync(path.join(root, 'instance.cfg'), 'utf8'),
+fs.writeFileSync(path.join(run, 'seen.json'), JSON.stringify({ jars: jars.length, own: jars.filter((f) => fs.readFileSync(path.join(mods, f), 'utf8') === 'ours').length, options: fs.existsSync(path.join(root, 'minecraft/options.txt')) && fs.readFileSync(path.join(root, 'minecraft/options.txt'), 'utf8'), cfg: fs.existsSync(path.join(root, 'instance.cfg')) && fs.readFileSync(path.join(root, 'instance.cfg'), 'utf8'),
   prism: require('../performance/env.js').prism, castle: fs.existsSync(path.join(root, 'minecraft/config/wicket-client.toml')) }));
 fs.writeFileSync(path.join(run, 'shots/a.png'), Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10]), Buffer.alloc(100)]));
 console.log('I am ' + os.userInfo().username + ' in ' + root + ' with ' + process.argv.length);
@@ -184,7 +185,7 @@ if (!stamp.test(process.argv.filter((a) => a.startsWith('-PsourceTree=')).pop())
 for (const j of require(path.join(root, 'tools/dev-setup.js')).expectedCustomJars(root)) if (j.src.startsWith(process.cwd() + path.sep)) { fs.mkdirSync(path.dirname(j.src), { recursive: true }); fs.writeFileSync(j.src, 'ours'); }
 `;
 const row = (name, steps, more) => ({ name, plays: 'x', passed: 'x', minutes: 1, steps: steps.map((s) => ['prototypes/stand-in/run.js', s, '--work', '{work}']), keep: ['{work}/runs'], ...more });
-const SCENES = [row('good', ['ok'], { memory: 5000 }), row('bad', ['bad', 'ok']), row('on', ['bad', 'ok'], { goOn: true }), row('full', ['full']), row('touch', ['touch']), row('hang', ['hang'], { pack: false, minutes: 0.15 }),
+const SCENES = [row('good', ['ok'], { memory: 5000, render: 7 }), row('bad', ['bad', 'ok']), row('on', ['bad', 'ok'], { goOn: true }), row('full', ['full']), row('touch', ['touch']), row('hang', ['hang'], { pack: false, minutes: 0.15 }),
   row('cut', ['hang'], { pack: false, minutes: 5 }), row('castle', ['ok'], { castle: true, pack: false }), row('bare', ['ok'], { pack: false }), row('shaded', ['ok'], { shaders: true })];
 
 /** A clone with the tools as they are here, and beside it a launcher's folder with a test pack. */
@@ -233,6 +234,7 @@ const RUNS = {
     const seen = JSON.parse(fs.readFileSync(path.join(w.out('good'), 'runs/one/seen.json.txt'), 'utf8')), ours = setup.expectedCustomJars(w.clone).length;
     assert.deepStrictEqual([seen.jars, seen.own], [w.thirdParty.length + ours, ours], 'the pack\'s jars, and ours in place of its old ones');
     assert(/^MaxMemAlloc=4500$/m.test(seen.cfg) && /^JvmArgs="-XX:\+UseZGC -XX:\+ZGenerational"$/m.test(seen.cfg) && seen.castle, seen.cfg);
+    assert(/^renderDistance:7$/m.test(seen.options) && /^soundCategory_master:0\.0$/m.test(seen.options), seen.options);
     assert.strictEqual(seen.prism, '<prism>', 'the runners find the launcher of the test pack');
     assert(fs.existsSync(path.join(w.out('good'), 'runs/one/shots/a.png')));
     const text = allText(w.out('good')) + r.text, me = require('os').userInfo().username;
