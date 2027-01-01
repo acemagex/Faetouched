@@ -1,0 +1,24 @@
+package doorlook.mixin;
+
+import dev.acemagex.wicket.client.door.Beyond;
+import doorlook.Scene;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/** The scene says by hand that the player has come out of the world behind the door, and hears when its land has faded. */
+@Mixin(targets = "dev.acemagex.wicket.client.door.Choosing", remap = false)
+abstract class ChoosingMixin implements Beyond {
+    @Override
+    public Beyond.Left left() { return Scene.leaving; }
+
+    @Override
+    public void faded() { Scene.faded++; }
+
+    @Inject(method = "view", at = @At("RETURN"), cancellable = true, remap = false)
+    private void doorlook$still(CallbackInfoReturnable<Beyond.View> ci) {
+        Beyond.View v = ci.getReturnValue();
+        if (v != null && Scene.leaving != Beyond.Left.NO) ci.setReturnValue(new Beyond.View(v.level(), v.player(), true, 1));
+    }
+}
