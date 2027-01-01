@@ -79,7 +79,7 @@ Placeholder numbers in `minecraft/kubejs/data/faetouched/thistledown.json`; test
 
 | Step | Where | What decides |
 |---|---|---|
-| Seeds | Short grass, one tuft in 40 | Nothing yet: no thistle grows wild |
+| Seeds | Wild thistles, one or two each. They stand in small patches in meadows, flower fields, highlands and windswept hills (biome tag `faetouched:wild_thistle_lands`) | Only land made after they came has them |
 | Growing | Farmland, in light of 9 or more | Four stages in still air, on wet ground twice as fast. A ripe plant left standing turns **silver** |
 | Blowing | A Create fan, pushing or pulling | A ripe thistle gives 2 layers (250 mB) of plain down, a silvered one of fine down: that is the **grade**. Both are young again |
 | Collecting | Gas collector, under a roof | Plain down mixed into fine makes it plain sooner or later |
