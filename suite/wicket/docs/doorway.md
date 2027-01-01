@@ -49,7 +49,9 @@ One great door in the castle's wall, and an orb in the air on each side of it: S
 - **The game's own reader** says what is looked at, and which world came to stand in the centre.
 - **The game's warning** about online play comes before the first server, until the player switches it off there.
 
-**Over the door** stands which click comes next while nothing is chosen. After that it is the name of what was chosen, and under it what is being done, that one may step through, or why it failed.
+**Over the door** stands which click comes next while nothing is chosen. After that it is the name of what was chosen, and under it what is being done, that one may step through, or why it failed. All of it is in view from where one arrives (`Feel.OVER_DOOR`, and a test for it).
+
+**Every light letter has a dark edge,** as on a glowing sign, so it can be read before a lantern or a bright world too.
 
 **An orb fades** before an eye that comes close, and from inside it nothing of it is seen: it hangs where people walk.
 

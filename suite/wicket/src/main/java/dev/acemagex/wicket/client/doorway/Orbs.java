@@ -5,6 +5,7 @@ import dev.acemagex.wicket.client.door.Beyond;
 import dev.acemagex.wicket.client.newworld.Typing;
 import dev.acemagex.wicket.doorway.Board;
 import dev.acemagex.wicket.doorway.Doorway;
+import dev.acemagex.wicket.doorway.Feel;
 import dev.acemagex.wicket.doorway.Gilt;
 import dev.acemagex.wicket.doorway.Grip;
 import dev.acemagex.wicket.doorway.Opening;
@@ -31,6 +32,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.DirectoryLock;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent;
@@ -49,8 +51,7 @@ final class Orbs implements Menu.Say {
     /** So many milliseconds minus says why it did nothing. */
     private static final long WHY = 3000;
     private static final int WHITE = 0xFFFFFFFF, PALE = 0xFFB8BCC8;
-    /** The size of one point of the letters over the door, in metres, and how wide those are at most. */
-    private static final double OVER_DOOR = 0.024, UNDER_THAT = 0.014;
+    /** So many points of the lower lines go side by side over the door. */
     private static final int OVER_DOOR_WIDE = 230;
 
     private record Target(Menu menu, Stand.Spot spot) {
@@ -517,9 +518,11 @@ final class Orbs implements Menu.Say {
             }
         }
         final Doorway d = Doorway.CASTLE;
-        ink.sheet(d.point(0, d.high() + 0.62, -0.52), d.yaw(), () -> {
-            ink.words(ink.cut(name, (int) (OVER_DOOR_WIDE * UNDER_THAT / OVER_DOOR), 1), 0, -0.24, 0, OVER_DOOR, WHITE, 0);
-            ink.words(ink.font.split(line, OVER_DOOR_WIDE), 0, 0.02, 0, UNDER_THAT, PALE, 0);
+        final List<FormattedCharSequence> under = ink.font.split(line, OVER_DOOR_WIDE);
+        final double up = ink.high(under.size(), Feel.OVER_DOOR_WORDS), over = up + Feel.OVER_DOOR_FREE + ink.high(1, Feel.OVER_DOOR_NAME);
+        ink.sheet(d.point(0, d.high() + Feel.OVER_DOOR, -Feel.BEFORE_DOOR), d.yaw(), () -> {
+            ink.words(ink.cut(name, (int) (OVER_DOOR_WIDE * Feel.OVER_DOOR_WORDS / Feel.OVER_DOOR_NAME), 1), 0, -over, 0, Feel.OVER_DOOR_NAME, WHITE, 0);
+            ink.words(under, 0, -up, 0, Feel.OVER_DOOR_WORDS, PALE, 0);
         });
     }
 
