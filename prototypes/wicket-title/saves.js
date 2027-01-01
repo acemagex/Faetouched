@@ -154,7 +154,7 @@ const ONLY_HERE = [
 ];
 // EMI fills its book on a thread of its own, and between a world that the player leaves and the castle the game has no land to ask. What it lacks then
 // it reads once more after a step back in, and "EMI holds as much" below is strict about that.
-const LEAVES = /Wicket: the player leaves the world through the door/, ARRIVED = /Wicket: the (castle has the player back|player is back in the hall|player went through the door)/, NO_LAND = /\/ERROR\] \[EMI\/\]: Exception (loading plugin|thrown adding)/;
+const LEAVES = /Wicket: the player leaves the world through the door/, ARRIVED = /Wicket: the (castle has the player back|player is back in the hall|player went through the door)/, NO_LAND = /\/ERROR\] \[EMI\/\]: (Exception (loading plugin|thrown adding)|Critical error occured during reload)/;
 const HEAD = /^\[[^\]]*\] \[[^\]]*\/(\w+)\] \[([^\]]*)\]: ?(.*)$/;
 const ids = (s) => s.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, '#').replace(/-?\d+(\.\d+)?/g, '#');
 /** What an entry complains of, without its numbers: who said it, the words, the error and the first place in a mod's code. Null for one that is no error. */
@@ -219,7 +219,7 @@ function goodLog() {
   // one that ordinary openings show too, with another number, and those that belong to the door
   const door = [said('a.loot', 'no table 77'), said('FTB Teams', 'Local player id 1 was not found in the known players list [2]!'), said('net.minecraft.network.Connection', 'Exception caught in connection'), 'java.nio.channels.ClosedChannelException: null', '\tat io.netty.channel.local.LocalChannel.doWrite(LocalChannel.java:1)'];
   return [l('STEP 1 open normal1 as always'), said('a.loot', 'no table 5'), ...emi(90), l('STEP 2 leave normal1'), l('STEP 3 open normal2 as always'), ...copycats('[31Dec2026 04:00:00.000] [Render thread/ERROR] [x/FATAL]: Error executing task on Client'), ...emi(90), l('STEP 4 leave normal2'),
-    l('STEP 5 until in the room, before the door'), ...door, ...preview, ...leftEarly, l('Wicket: the player leaves the world through the door; its last picture took 5 ms'), said('EMI', 'Exception loading plugin provided by a_mod'), 'java.lang.NullPointerException: level must not be null.', l('Wicket: the castle has the player back, 1900 ms after they left the world'), l('Wicket: something in the castle spoke to the world beside it and was stopped: ServerboundSwingPacket'), ...emi(7), l('STEP 5 go through'), l('Wicket: a mod failed on what had waited for the player'), ...astages, ...copycats(l('Wicket: a mod failed on what had waited for the player')), ...emi(90), l('STEP 6 leave door')];
+    l('STEP 5 until in the room, before the door'), ...door, ...preview, ...leftEarly, l('Wicket: the player leaves the world through the door; its last picture took 5 ms'), said('EMI', 'Exception loading plugin provided by a_mod'), 'java.lang.NullPointerException: level must not be null.', said('EMI', 'Critical error occured during reload:'), 'java.lang.NullPointerException: Cannot invoke "RecipeHolder.id()" because "recipeHolder" is null', l('Wicket: the castle has the player back, 1900 ms after they left the world'), l('Wicket: something in the castle spoke to the world beside it and was stopped: ServerboundSwingPacket'), ...emi(7), l('STEP 5 go through'), l('Wicket: a mod failed on what had waited for the player'), ...astages, ...copycats(l('Wicket: a mod failed on what had waited for the player')), ...emi(90), l('STEP 6 leave door')];
 }
 
 function read(dir) {

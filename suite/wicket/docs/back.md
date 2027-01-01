@@ -57,12 +57,12 @@ Two steps lead back, and neither loads anything. For both the castle and the wor
 
 - **What mods send to the castle while they know the world** isn't sent, and what the castle's server tells them waits until the world is closed (`Guard`).
 - **The castle can't change what the game has only once.** Joining a server puts its tags, settings, data maps and numbers of blocks in the place of the game's own, and a world that is open uses those. While one is, the castle's are left out (`Sessions.sparesTheWorld`). A mod that sends such things of its own while a player joins isn't covered; SpectreLib's are thrown away at the step back in.
-- **EMI begins its book again** if it was still filling it at "Save and Quit" and the player steps back in (`OtherMods.emiReadsAgain`). It reads for some seven seconds after one comes into a world, on a thread of its own, and until the castle is there the game has no land to ask. In the whole pack it lacked 30,000 of 109,000 recipes. In an ordinary start the next world has it read everything anew; here none comes.
+- **EMI begins its book again** if it was still filling it at "Save and Quit" and the player steps back in (`OtherMods.emiReadsAgain`). It reads for some seven seconds after one comes into a world, on a thread of its own, and until the castle is there the game has no land to ask. In the whole pack it then lacked 30,000 of 109,000 recipes, or broke off. In an ordinary start the next world has it read everything anew; here none comes.
 - **What the world still had to say** as the player leaves is heard in the world and not in the castle (`Sessions.finish`).
 
 ## What Was Tried
 
-In the small game, 2027-01-01, by `prototypes/wicket-title/run.js`:
+By `prototypes/wicket-title/run.js`, 2027-01-01, in the small game, and `door` in the whole pack too:
 
 | Part | What it plays |
 |---|---|
@@ -70,8 +70,15 @@ In the small game, 2027-01-01, by `prototypes/wicket-title/run.js`:
 | `door stand` | Back in after "Save and Quit", with the castle closed and still open, faded, held open, another world chosen, and the save as a killed game leaves it |
 | `door` | A world that was walked out of and stepped back into in both ways leaves the save, the settings and the chat of an ordinary opening |
 
+**In the whole pack:**
+
+- After "Save and Quit" the player is back in the hall in 2.8 to 4.2 s (three times; at most 5 are allowed).
+- No picture takes longer than 100 ms in the seconds after a step back in, though EMI reads again. After the first step into a world two do, 0.5 to 0.9 s each: JEI starts then (about 0.35 s), and EMI has the game build its item groups (0.5 to 0.9 s). The second time these are ready, and take 9 to 41 ms.
+
 ## Not Tried Yet
 
 - How long it takes to let the castle go in the whole pack, now that it can fall into play.
+- Whether JEI's start and EMI's item groups could come before the first step, while the door is still loading.
+- Why EMI once began again by itself, 67 ms after a walk back and in again. Wicket hadn't asked for it, and it cost no slow picture.
 - Going back to a castle from a server. The castle ends before a server is joined.
 - Other players who see the door.
