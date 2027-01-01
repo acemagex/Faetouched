@@ -95,6 +95,8 @@ public final class Rec {
         public final Map<String, Double> scores;
         public int next;
         public int elapsed;
+        /** 0.32.0: the ticks of work since the act before the next one. */
+        public int since;
 
         public Played(final UUID recording, final UUID worker, final net.minecraft.world.level.block.Rotation turn, final Map<String, Double> scores) {
             this.recording = Objects.requireNonNull(recording, "recording");
@@ -116,6 +118,7 @@ public final class Rec {
             t.putString("turn", turn.getSerializedName());
             t.putInt("next", next);
             t.putInt("elapsed", elapsed);
+            t.putInt("since", since);
             final CompoundTag s = new CompoundTag();
             scores.forEach(s::putDouble);
             t.put("scores", s);
@@ -132,6 +135,8 @@ public final class Rec {
             final Played p = new Played(t.getUUID("recording"), t.getUUID("worker"), turn, scores);
             p.next = t.getInt("next");
             p.elapsed = t.getInt("elapsed");
+            // none in a record from before 0.32.0: the hand sets to anew
+            p.since = t.getInt("since");
             return p;
         }
     }

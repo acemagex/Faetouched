@@ -68,7 +68,7 @@ public final class CharmItem extends Item {
     }
 
     private static Component line(final Craft craft) {
-        return Component.translatable("stint.golem.charm.piece", craft.name(), Math.round(craft.score() * 100), Math.max(1, craft.ticks() / 20));
+        return Component.translatable("stint.golem.charm.piece", craft.name(), Math.round(craft.score() * 100));
     }
 
     @Override

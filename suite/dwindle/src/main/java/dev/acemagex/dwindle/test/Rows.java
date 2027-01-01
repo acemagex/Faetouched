@@ -199,7 +199,7 @@ public final class Rows {
         s.later(1, () -> {
             is(s, p, Attributes.MOVEMENT_SPEED, 0.05);
             s.check(s.types("dwindle try gravity 0") == 0, "a number that lets everybody float is refused");
-            s.check(s.types("dwindle pace stately") == 1, "a pace is set");
+            s.check(s.types("dwindle try walk 0.0625") == 1 && s.types("dwindle try gravity 0.0625") == 1, "two more are changed");
             s.later(1, () -> {
                 is(s, p, Attributes.MOVEMENT_SPEED, 0.1 * 0.0625);
                 is(s, p, Attributes.GRAVITY, 0.08 * 0.0625);

@@ -1,13 +1,12 @@
 ---
 title: "Dwindle: The Body"
-summary: "What follows from a small player's size: the numbers of taste and their limits, paces, pushes, the camera, and trying numbers while playing."
+summary: "What follows from a small player's size: the numbers of taste and their limits, pushes, the camera, and trying numbers while playing."
 kind: spec
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/rules/Num.java
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/rules/Numbers.java
-  - suite/dwindle/src/main/java/dev/acemagex/dwindle/rules/Pace.java
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/body/Body.java
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/body/Floor.java
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/body/Settings.java
@@ -58,16 +57,7 @@ A small player's sounds go by three more: `tempo` (1.5, from 0.25 to 4), how qui
 
 A value that isn't allowed is refused by the command, and in the file set back to the shipped one. A file from before 1/32 calls the first number `size`: that line is dropped, and `tiny_size` stands in its place as shipped. **As shipped** a player of a sixteenth or less walks 0.54 blocks a second, sprints 1.40, climbs 0.59, and jumps 0.156 blocks high, five blocks of somebody of 1/32.
 
-`falls` alone goes in a straight line to 1, since no power leads there from nothing. `hop` is a height and no factor, and the push up a ladder has to win against the gravity of the moment: both are worked out from it, so a change of pace never makes a trap of a pond or a ladder.
-
-### Paces
-
-| Pace | `walk` | `sprint` | `jump` | `gravity` | `step` | How it feels |
-|---|---|---|---|---|---|---|
-| `snug` | 0.03125 | 0.03125 | 0.03125 | 0.03125 | 0.03125 | The true proportion of a thirty-second: at home in [a house of 1/32 blocks](tiny-blocks.md), and the world is endless |
-| `stately` | 0.0625 | 0.0625 | 0.0625 | 0.0625 | 0.0625 | The same for a house of 1/16 blocks |
-| `brisk` | 0.125 | 0.25 | 0.167 | 0.25 | 0.0625 | As shipped |
-| `quick` | 0.25 | 0.25 | 0.167 | 0.25 | 0.0625 | Four of a normal player's steps in one |
+`falls` alone goes in a straight line to 1, since no power leads there from nothing. `hop` is a height and no factor, and the push up a ladder has to win against the gravity of the moment: both are worked out from it, so another gravity never makes a trap of a pond or a ladder.
 
 ## Who Knows the Numbers
 
@@ -95,7 +85,7 @@ Where a method is named, it is a mixin on the client, since a player's own compu
 
 ## Dust
 
-The dust of a sprint and of a landing is the game's own: bits of the block below, up to 0.2 blocks wide, that fly up to a block high. The game and other mods make such specks in dozens of places, all beside the body. So a speck is known by where it is born: within two widths of the way that a small player went in the last ten ticks, an arm's length,, since a server's word comes late. It is made as small as they are and falls by their `gravity`; its speed is cut by the root of both together, so it flies as many of their heights high as at full size (`Specks`, where `ParticleEngine` makes it).
+The dust of a sprint and of a landing is the game's own: bits of the block below, up to 0.2 blocks wide, that fly up to a block high. The game and other mods make such specks in dozens of places, all beside the body. So a speck is known by where it is born: within two widths of the way that a small player went in the last ten ticks, an arm's length, since a server's word comes late. It is made as small as they are and falls by their `gravity`; its speed is cut by the root of both together, so it flies as many of their heights high as at full size (`Specks`, where `ParticleEngine` makes it).
 
 Two of the game's begin at a fixed distance, which is cut too: a sprint's a tenth of a block above the ground, and crumbs before the mouth. What a small speck leaves behind as it flies, such as the smoke of a spark, is as small, however far it has gone. A speck that belongs to a block or a creature and is born that close to them, such as a torch's flame, is small for once.
 
