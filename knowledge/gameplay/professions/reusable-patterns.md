@@ -25,7 +25,7 @@ The author, 2026-12-24: *"We will pick how a machine affects replacing a handwor
 
 1. **Chosen for each process.** The author picks whether a machine may take a process over, and how. Some processes may stay handwork for good.
 2. **A grade limit at first.** A machine's first form can't make the best grades, so handwork keeps its place.
-3. **Upgrades lift the limit.** Frames, fillers and modules ([Factories](../factories.md#factory-module-design-author-spec)) raise the best grade a machine can make.
+3. **Upgrades lift the limit.** They are better parts that are built onto the machine, so that one sees in the world what it can do (the author, 2027-01-01). Brass in all four corners of a textile machine is the first. In factories, frames, fillers and modules do it ([Factories](../factories.md#factory-module-design-author-spec)).
 4. **Up to full replacement.** With its last upgrades, a machine makes every grade of a process that may be automated.
 
 **The first pick** (the author, 2026-12-24): the first machines make [only stock](grades-by-craft.md#machines), and everything finished stays handmade.
