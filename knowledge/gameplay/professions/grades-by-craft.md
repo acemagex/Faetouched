@@ -79,6 +79,12 @@ The same three grades from the same anvil, read by a pickaxe, axe or shovel.
 
 **Missing:** the anvil makes a blade and no tool head, so graded heads come only from `/haftandhelm kit graded`.
 
+**What Anneal needs for it:** today one blank leads to one work, and a second work file for the same blank is refused.
+
+- **A choice** of what a lump becomes, made by the smith before the first blow. How it is made is open, and the author's to settle.
+- **Both heads as works,** each with the `finish` of `plain_blade.json`, which writes the three grades.
+- **An item tag for the forged heads** in the pack's pieces, as `#faetouched:smith_blades` is for the sword. The grades' own files need nothing.
+
 ## Felled Log
 
 | What the feller did | What the log is (`Soundness`) | What it is good for |
