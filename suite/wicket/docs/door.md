@@ -1,6 +1,6 @@
 ---
 title: "Wicket: a World Beside the Castle"
-summary: "Two sessions in one game: how a chosen world opens beside the castle, what guards the save until the player goes there, the hooks and when they are left out."
+summary: "Two sessions in one game: how a chosen world opens beside the castle, what guards the save and the player who waits in it, the way out, the hooks."
 kind: spec
 status: active
 updated: 2026-12-31
@@ -32,11 +32,9 @@ The game keeps every value of "the" session in one field each: the world, the pl
 2. Its server starts in the game, and the game joins it unseen. The world ticks and its land is drawn in the background (`Beside`).
 3. It is `READY` when most of the land in view is there, nothing new has come for half a second and all of it is drawn, or after a minute.
 
-**The player steps through** (`Beside.cross`): between two pictures the castle says goodbye, the two change places, what has waited for the world is let go in its order, and the castle is closed in the ticks after. What waited gets 30 ms of each picture, over as many as it needs (`Beside.arrive`), and what the world says meanwhile queues behind it. The word that the player has joined always comes in the first. The log says how long each part took.
+**The player steps through** (`Beside.cross`): between two pictures the castle says goodbye, the two change places, what has waited for the world is let go in its order, and the castle is closed in the ticks after. What waited gets 30 ms of each picture, over as many as it needs (`Beside.arrive`), and what the world says meanwhile queues behind it. The word that the player has joined always comes in the first. The log says how long each part took, and how many things had waited.
 
 **Nobody is told of the castle's recipes** (`Guard.castlesRecipes`). JEI and EMI build their books when they hear of recipes, so they build them for the world alone and not for the castle first.
-
-Leaving the world leads to the castle again, as after any world.
 
 **A server is joined in the game's own way** when the player steps through, with the joining screen. Nothing of it is seen in the door before.
 
@@ -52,7 +50,7 @@ In the whole pack a world beside the castle takes nearly 3 GB more of the comput
 |---|---|
 | Something done in the castle reaches the world | `Guard` lets only what keeps the line alive go out (`door.Passes`). What another session sends there is stopped and named in the log |
 | Mods take the world's messages for the castle's | The world's join, recipes and messages to mods wait until the player is there, in the order in which the game would have come to them (`Waiting.addInTurn`): the network thread reads mods' messages ahead of the recipes before them, and a mod may rely on the recipes being there. So does what mods want to tell the world |
-| The waiting player starves, falls or is hunted | On their world's server they don't tick, can't be hurt and aren't seen as prey. Nothing of that is stored. **The author has overruled this:** they are to be [as vulnerable as anybody](../../../knowledge/gameplay/lobby-trials.md#the-way-out-and-the-one-who-waits-planned-not-built), which isn't built yet |
+| The player dies in a world they can't get into | `door.Vigil`, below |
 | The game's list of worlds takes the open one for broken, and leaves it out | It counts as taken, as one that another game has open |
 | The castle or the game ends meanwhile | The world is closed first, as after playing, and the game waits until its server is gone |
 | The settings of the castle's server are thrown away as the world closes | They are kept |
@@ -64,9 +62,7 @@ In the whole pack a world beside the castle takes nearly 3 GB more of the comput
 - **Heddle up to 0.36.0 loses its list of the entities near the player** (`ClientEntities`), at the castle's farewell and again at the login: they joined before both. Until one of them comes into view anew, Heddle doesn't find it by its ID. Seen in the whole pack.
 - **The other mods of the pack** haven't been searched for such listeners.
 
-**One message is let through for ModernFix,** `modernfix:mark_client_load_finished`. ModernFix stops a world of one's own until the game has heard it, and the doorway would show a still picture. The world's player doesn't tick all the same.
-
-**The waiting world lives for as long as it is seen** (`Beside.restsNow`; the author's choice, 2026-12-31): days pass, animals move and plants grow, and what lies on the ground there may rot. Its player is left out of all that, as the table says, however long it lasts. Unseen it stands still as with the game's menu open: five seconds after the last look, or at once behind the menu. So nothing the player dropped is gone and no night has fallen because they walked about in the castle. **The author has overruled the rest when unseen** (the same day): the world is to go on always, which isn't built yet.
+**One message is let through for ModernFix,** `modernfix:mark_client_load_finished`. ModernFix stops a world of one's own until the game has heard it, and the doorway would show a still picture.
 
 **Making a new world gives up the one that waits** (`Beside.giveUpNow`): it is saved and closed before the page opens. For that page the game reads all its data anew, and a preview of the new world runs beside it.
 
@@ -74,12 +70,46 @@ In the whole pack a world beside the castle takes nearly 3 GB more of the comput
 
 **Two other mods are helped by name:** Immersive Portals keeps the worlds of the client by dimension, and SpectreLib a server's settings once for the whole game.
 
+## Who Waits Lives There
+
+**The author's choice (2026-12-31):** from the moment its land is there the world goes on always, seen or not, and the player in it is as vulnerable as anybody. They grow hungry, drift, fall and are hunted. The first blow pulls the player out of the castle and into the world, whatever they were doing. Only a page that stops the game stops the world too, as it would over there.
+
+**Nobody dies in a world they can't get into** (`door.Vigil`, and `client.door.Watch` on the world's own server). Each step is taken whole, since the world's thread strikes while the game's thread decides.
+
+| State | From | What may happen to them |
+|---|---|---|
+| `COMING` | The world opens | Nothing: no tick, no blow, not even the one of `/kill`, and pushes don't add up |
+| `OPEN` | The way is open | All but death. A killing blow leaves half a heart and counts as the first one |
+| `STRUCK` | The first blow | No second one until they are through |
+| `THROUGH` | The player has crossed | Nothing until the second picture after all that had waited is told |
+| `OVER` | They have seen where they are | Everything, as in any world |
+| `SHUT` | The world is closed without them, also in the tick of a blow | Nothing any more. Hurt as they are, they are saved alive |
+
+- **The menu stops their world,** as it would over there, also the castle's own, though the castle itself goes on (`Beside.restsNow`).
+- **The half heart is the only mercy.** A hardcore world would be over by a death nobody saw.
+- **Some mods take the last heart without a blow.** Whoever is dead at their next tick, or as they are saved, and wasn't when they came is brought back to half a heart.
+- **They can't leave through a portal,** or the land in the door would be another one than theirs.
+- **Nobody steers them,** so the world's server alone moves them, and the door follows (`Watch.follow`). The server would put them back to where their own game last had them, which no game says here (`ServerGamePacketListenerImplMixin`).
+- **The rush** (`Choosing.rush`) closes whatever page is open in its own way, since some hold a save open, and then the castle leads the eye to the door (`client.flight.Passage`). If that takes over 1.5 s, the player goes from where they are. They stand where they stood, and a key that was held counts again only once it was let go.
+- **How far it is** (`door.Pace`) goes by the time that is left, so it never stands or jumps.
+
+## The Way Out
+
+**A world of one's own is left through the door by which it was entered** (`client.door.Leaving`), if the castle rests behind it and 1.5 GB are free. Otherwise, and from a server, the way is as it always was, over the waking picture.
+
+1. The game draws the world once more without the menu, and that picture stands still over everything (`LastSight`), with "Saving the world" at its foot.
+2. The game leaves the world as ever: mods are told, its server saves and ends. **Only its last step, letting go of the land, finds the castle's empty things in the game's fields.** So the land stays as a session beside the castle, without a server and without a line, and nothing moves in it.
+3. The castle takes the player back. Once the hall is drawn the still picture melts, and the eye is drawn back out of the door to where the player stands.
+4. They have control. The land stands behind the door for 3 s more, just as its last picture had it, then fades in one and is let go. Nobody can step into it, and choosing a world lets it go at once.
+
+Escape leads from the still picture to the ordinary title, as it does from the waking one. If no castle follows, or the player turns back while the game still connects to it, the land goes at once and the game gets its own things back (`Leaving.giveUp`). Nothing may cover the picture for longer than 90 s, whatever went wrong.
+
 ## The Hooks
 
 The ten or so places in the game are changed by mixins (`wicket.mixins.json`), and `door.Hooks` decides about them before the game loads:
 
 - **With the castle's switch off none is put in.** A switch turned on in the running game gives the castle at once and the door from the next start.
-- **A hook that finds no place closes the door for that run,** with a line in the log. Another mod may have changed that spot, and a guard with a hole is worse for a save than no door.
+- **A hook that finds no place closes the door for that run,** with a line in the log. Another mod may have changed that spot, and a guard with a hole is worse for a save than no door. It looks before MixinExtras puts its own kind in, so the door's hooks are of Mixin's kinds alone.
 
 ## What Was Tried
 
@@ -89,12 +119,13 @@ The ten or so places in the game are changed by mixins (`wicket.mixins.json`), a
 |---|---|
 | A world is ready | 1.5 s after it was chosen |
 | The change of places | 1 to 4 ms |
+| The way out, until the player can walk | 2.5 to 2.8 s; in the whole pack 4.1 s |
 
 **In the whole pack with its shaders,** the same day, on a copy of a world that has been played: all 71 checks of two games held, and the saves were as after an ordinary opening. The second game had the launcher's own heap.
 
 **Memory that stays after a world is closed,** in the whole pack: about 115 MB for each ordinary opening, since some mod holds every closed server, and about 35 MB more for each through the door. For a while it can be 200 MB more, until two later worlds have been closed.
 
-**One number differs:** if memory runs short while a world waits, it is closed and opened once more, and the game's own statistic "Games Quit" counts that.
+**One number differs:** if memory runs short while a world waits, it is closed and opened once more, and the game's own statistic "Games Quit" counts that. It also counts a world that is given up once its player is in it.
 
 **After the step single pictures still take long in the whole pack,** up to 1.1 s within the first three seconds, while what had waited is let go. JEI starts and builds the creative tabs, EMI sometimes builds them again, and Copycats+ has them built once more (`FeatureToggle.refreshItemVisibility`).
 
@@ -116,5 +147,6 @@ Faetouched Fixes mends it from `1.38.0` on ([`astages_stopwatch`](../../../fixes
 ## Not Tried Yet
 
 - Quitting while a world loads, and a castle that dies meanwhile.
-- A server, chosen in the castle.
+- A server, chosen in the castle. The way out of one through the door.
+- The player who waits beside a mod that kills without the game's own word for it.
 - **Known gap:** if the castle dies while the game asks a question about a chosen save (a backup, experimental settings), that save stays locked until the game is started again. Nothing in it is harmed.

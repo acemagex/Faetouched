@@ -1,14 +1,23 @@
 package dev.acemagex.wicket.client.door;
 
+import dev.acemagex.wicket.client.doorway.Crossing;
+import dev.acemagex.wicket.door.Pace;
+import dev.acemagex.wicket.door.Vigil;
 import dev.acemagex.wicket.door.Word;
 import dev.acemagex.wicket.start.Memory;
+import java.io.IOException;
+import java.nio.channels.OverlappingFileLockException;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.LongSupplier;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.DirectoryLock;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -29,6 +38,9 @@ public final class Choosing implements Beyond {
     /** The game may take a moment between two of its steps, with nothing on the screen. */
     private static final int SILENT_TICKS = 20;
 
+    /** Should the way to the door not end by itself. */
+    private static final long LONGEST_RUSH_NS = 1_500_000_000L;
+
     static final Choosing IT = new Choosing();
     /** A trial puts its own figure here. */
     private static LongSupplier freeMb = Memory::freeMb;
@@ -41,6 +53,8 @@ public final class Choosing implements Beyond {
     private boolean asked;
     /** So many ticks the game has shown nothing of it. */
     private int silent;
+    /** So many ticks in a row somebody in this game was looking at its lock. */
+    private int looked;
     /** This one time the world opens as it always did. */
     private boolean ordinarily;
     private long free = Long.MAX_VALUE;
@@ -48,6 +62,9 @@ public final class Choosing implements Beyond {
     private long least = Long.MAX_VALUE;
     private int ticks;
     private @Nullable Word word;
+    /** How far the chosen world is, and when that was asked last. */
+    private final Pace pace = new Pace();
+    private long paced;
 
     private Choosing() {
     }
@@ -80,8 +97,20 @@ public final class Choosing implements Beyond {
     }
 
     @Override
+    public Left left() {
+        return !Leaving.isOn() ? Left.NO : Leaving.fades() ? Left.FADES : Left.OPEN;
+    }
+
+    @Override
+    public void faded() {
+        // something may have been chosen in the same moment
+        if (Leaving.isOn()) cancel();
+    }
+
+    @Override
     public float fineness() {
-        return free < SHORT_MB ? 0.5F : 1;
+        // the land they have just left follows its own last picture, and would turn blurred before their eyes
+        return free < SHORT_MB && !Leaving.isOn() ? 0.5F : 1;
     }
 
     @Override
@@ -89,7 +118,9 @@ public final class Choosing implements Beyond {
         asked = false;
         ordinarily = false;
         next = choice;
+        looked = 0;
         word = null;
+        setsOut();
         state = new State(Stage.LOADING, choice, 0, text(Sessions.back == null ? Word.READING : Word.CLOSING));
         Beside.close();
     }
@@ -113,7 +144,6 @@ public final class Choosing implements Beyond {
     public void lookInto(final Runnable drawing) {
         if (Sessions.inBack()) throw new IllegalStateException("the world beside the castle is looked into already");
         if (view() == null) return;
-        Beside.look();
         Sessions.in(Sessions.back, drawing);
     }
 
@@ -121,7 +151,7 @@ public final class Choosing implements Beyond {
     public void cross(final Step step) {
         if (Sessions.inBack()) throw new IllegalStateException("nobody crosses from within a look");
         // one of the game's screens may hold another save open, and it lets go of it only when it is closed itself
-        if (state.stage() != Stage.READY || !inCastle() || Minecraft.getInstance().screen != null) return;
+        if (state.stage() != Stage.READY || !inCastle() || Leaving.isOn() || Minecraft.getInstance().screen != null) return;
         final Choice c = state.choice();
         state = State.NOTHING;
         if (c instanceof Server s) {
@@ -131,6 +161,60 @@ public final class Choosing implements Beyond {
             Sessions.LOG.info("Wicket: the player goes into the world; {} MB were free at least while it was open beside the castle", least);
             Beside.cross(step);
         }
+    }
+
+    // ---------------------------------------------------------------- the first blow
+
+    /** Who leads the player to the door, and then runs what it was given. By itself it happens where they stand. */
+    private static Consumer<Runnable> leads = Runnable::run;
+    /** When the last rush began, 0 while none is on its way. */
+    private long rushed;
+
+    public static void rushesBy(final Consumer<Runnable> way) {
+        leads = way;
+    }
+
+    /** Before each picture. Whoever waits over there was hurt: the player goes to them at once, whatever they are doing in the castle. */
+    void rush() {
+        final Session s = Sessions.back;
+        if (s == null || s.isCastle() || Sessions.inBack() || s.vigil.state() != Vigil.State.STRUCK || state.stage() != Stage.READY || !inCastle()) {
+            rushed = 0;
+            return;
+        }
+        if (rushed != 0) {
+            if (System.nanoTime() - rushed < LONGEST_RUSH_NS) return;
+            Sessions.LOG.warn("Wicket: nobody led the player to the door, so they go from where they are");
+            // once more in as long a time, should this fail too
+            rushed = System.nanoTime();
+            if (Minecraft.getInstance().screen != null) Minecraft.getInstance().setScreen(null);
+            go();
+            return;
+        }
+        final Minecraft mc = Minecraft.getInstance();
+        // while the game loads its pictures anew nothing can be shown, and nothing harms them until they are there
+        if (mc.getOverlay() != null) return;
+        // in its own way, since one of the game's screens may hold another save open. Each leads to the one before it
+        for (int i = 0; i < 10 && mc.screen != null; i++) mc.screen.onClose();
+        if (mc.screen != null) mc.setScreen(null);
+        if (state.stage() != Stage.READY) return;
+        rushed = System.nanoTime();
+        leads.accept(this::go);
+    }
+
+    /**
+     * Not as somebody who walked: they stand where they stood, and nothing that was held in the castle goes on over there. They look the way
+     * the door has shown that world, up or down as they did before it.
+     */
+    private void go() {
+        final Session s = Sessions.back;
+        if (s == null || s.isCastle()) return;
+        // asked for before the two change places, as for a step on foot
+        final Set<KeyMapping> held = Crossing.held();
+        cross((here, there) -> {
+            Watch.asTheyStand(s, there);
+            Crossing.brought(held, here, there);
+            OtherMods.forgetTheStep();
+        });
     }
 
     // ---------------------------------------------------------------- what Beside tells
@@ -155,7 +239,39 @@ public final class Choosing implements Beyond {
     void opens(final String folder) {
         asked = false;
         next = null;
-        if (!(state.choice() instanceof Save s) || !s.folder().equals(folder) || state.stage() != Stage.LOADING) state = new State(Stage.LOADING, new Save(folder), 0, text(Word.STARTING));
+        if (!(state.choice() instanceof Save s) || !s.folder().equals(folder) || state.stage() != Stage.LOADING) {
+            setsOut();
+            state = new State(Stage.LOADING, new Save(folder), 0, text(Word.STARTING));
+        }
+    }
+
+    private void setsOut() {
+        pace.begin();
+        paced = System.nanoTime();
+    }
+
+    /** While the game asks the player something its way stands still: how long they think says nothing of the world. */
+    private void goesOn() {
+        final long before = paced;
+        paced = System.nanoTime();
+        if (asked && Minecraft.getInstance().screen != null) return;
+        pace.reaches(switch (Beside.stage()) {
+            case STARTING -> Pace.Part.STARTING;
+            case JOINING -> Pace.Part.JOINING;
+            case JOINED, READY -> Pace.Part.LAND;
+            default -> Pace.Part.READING;
+        }, Beside.stage() != Beside.Stage.CLOSING && Sessions.back != null && Beside.isNew());
+        state = new State(state.stage(), state.choice(), pace.step((paced - before) / 1e9, Beside.land(), Beside.inView()), state.line());
+    }
+
+    /** The player comes back from there: it lies behind the open door until it has faded. */
+    void leaves(final String folder) {
+        asked = false;
+        ordinarily = false;
+        next = null;
+        word = null;
+        free = Long.MAX_VALUE;
+        state = new State(Stage.READY, new Save(folder), 1, Component.empty());
     }
 
     /** It ended by itself. */
@@ -166,7 +282,7 @@ public final class Choosing implements Beyond {
     /** Once a tick, with the castle's values in the game's fields. */
     void tick() {
         final Choice c = state.choice();
-        if (c == null) return;
+        if (c == null || Leaving.isOn()) return;
         if (!inCastle()) {
             // it opened as it always did, or the castle is gone
             next = null;
@@ -176,6 +292,7 @@ public final class Choosing implements Beyond {
             return;
         }
         if (state.stage() == Stage.FAILED) return;
+        if (state.stage() == Stage.LOADING) goesOn();
         if (next != null) return;
         if (asked) {
             // no question on the screen, no word of "no", nothing being read, and no world: the game has said why
@@ -195,7 +312,8 @@ public final class Choosing implements Beyond {
         }
         final Beside.Stage b = Beside.stage();
         final Stage s = b == Beside.Stage.READY ? Stage.READY : Stage.LOADING;
-        final double p = Math.max(state.progress(), Beside.progress());
+        if (s == Stage.READY && state.stage() != Stage.READY) pace.arrived(Beside.land());
+        final double p = s == Stage.READY ? 1 : state.progress();
         final Word w = switch (b) {
             case JOINING -> Word.JOINING;
             case JOINED -> Word.LAND;
@@ -225,13 +343,52 @@ public final class Choosing implements Beyond {
             state = new State(Stage.READY, c, 1, text(Word.SERVER));
             return;
         }
+        final Save s = (Save) c;
+        if (isLookedAt(s)) {
+            again(s);
+            return;
+        }
         asked = true;
         silent = 0;
         // one that opens as it always did shows what it always showed
         if (!ordinarily && Beside.open && freeMb.getAsLong() >= wantedMb()) Reading.begin();
         else Reading.end();
         final Minecraft mc = Minecraft.getInstance();
-        mc.createWorldOpenFlows().openWorld(((Save) c).folder(), () -> {
+        try {
+            open(mc, s);
+            looked = 0;
+        } catch (final OverlappingFileLockException e) {
+            // in the blink since it was free. The game would end over it
+            Reading.end();
+            asked = false;
+            if (mc.screen != null) mc.setScreen(null);
+            again(s);
+        }
+    }
+
+    /**
+     * Whether another thread of this game looks at the save's lock right now. The list of worlds does when it is read, for a blink, and
+     * the game couldn't open the save then: it takes that for a fault.
+     */
+    private static boolean isLookedAt(final Save s) {
+        try {
+            DirectoryLock.isLocked(Minecraft.getInstance().getLevelSource().getLevelPath(s.folder()));
+        } catch (final OverlappingFileLockException e) {
+            return true;
+        } catch (final IOException e) {
+            // the game will say what is wrong with it
+        }
+        return false;
+    }
+
+    /** At the next tick. */
+    private void again(final Save s) {
+        if (++looked > SILENT_TICKS) fail(Word.NOT_OPENED);
+        else next = s;
+    }
+
+    private void open(final Minecraft mc, final Save c) {
+        mc.createWorldOpenFlows().openWorld(c.folder(), () -> {
             // "no" to one of the game's questions
             mc.setScreen(null);
             if (asked && state.choice() == c) state = State.NOTHING;

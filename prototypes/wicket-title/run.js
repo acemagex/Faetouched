@@ -10,8 +10,12 @@
 //
 //   node run.js [pack] door   the door: copies of one world opened as always and beside the castle, and what each left behind (saves.js)
 //
+//   node run.js [pack] passage the eye's two ways at the door (PassagePart): pulled in, and drawn back out; films of each in shots/. "plain" here too
 //   node run.js [pack] flight the way from the waking picture into the hall (FlightPart): with few mods once plain ("flight plain": that alone) and once with the
 //                        pack's shaders, or in the whole pack
+//
+//   node run.js door wait   who waits behind the door can be hurt, and the first blow brings the player there; and the way out of a world
+//                        through its door (WaitPart)
 //
 //   node run.js door page   without a castle: the page for a new world is left after World Preview has drawn its map, beside C2ME;
 //                        first with the Fixes' world_preview_put_away off, where that must fail (--fixes <jar> for Fixes that have it)
@@ -56,7 +60,7 @@ if (!['build', 'server', 'check'].includes(argv[0]) && hidden.again(argv)) retur
 const at = argv.indexOf('--work');
 const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-title') : argv[at + 1] || env.fail('--work wants a folder'));
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
-const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), START = DOOR && argv.includes('start'), MAPS = DOOR && argv.includes('maps'), MENU = MAPS || DOOR && argv.includes('menu'), FLIGHT = argv.includes('flight'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK || DOOR ? 20 : 10;
+const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), START = DOOR && argv.includes('start'), MAPS = DOOR && argv.includes('maps'), MENU = MAPS || DOOR && argv.includes('menu'), PASSAGE = argv.includes('passage'), FLIGHT = PASSAGE || argv.includes('flight'), WAIT = DOOR && argv.includes('wait'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK && PASSAGE ? 30 : PACK || DOOR ? 20 : 10;
 if (START && !(ACCEPT && PACK)) env.fail('"start" is played with "pack" and --press-accept only');
 if (MENU && (!PACK || START || PAGE || ACCEPT)) env.fail('"menu" is played with "pack door", and in a castle that is lent');
 const WITHOUT = argv.includes('--without') ? argv[argv.indexOf('--without') + 1] || '' : null;
@@ -362,7 +366,7 @@ async function play(test, part, all) {
   for (const f of ['wicketlook', 'crash-reports']) fs.rmSync(path.join(game, f), { recursive: true, force: true });
   fs.mkdirSync(path.join(game, 'wicketlook'), { recursive: true });
   castleSwitch(part !== 'off' && !PAGE, /own$/.test(part) ? 4500 : 500);
-  if (part === 'flight-shaders') shaders();
+  if (part.endsWith('-shaders')) shaders();
   if (part === 'door-without') bringWorld(); // it opens the same worlds as the start it is compared with
   const out = path.join(all, part), begun = Date.now();
   fs.mkdirSync(out, { recursive: true });
@@ -544,10 +548,10 @@ function judge({ part, out }) {
   if (authorPlays() || otherClient()) { console.log('NOT STARTED, a game client is running'); process.exit(6); }
   prepare(test);
   if (argv[0] === 'check') { console.log(`checked: ${fs.readdirSync(path.join(game, 'mods')).filter((f) => f.endsWith('.jar')).length} jars stand in ${game}, and no game was started`); process.exit(0); }
-  const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : FLIGHT ? '-flight' : '')), played = [];
+  const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : PASSAGE ? '-passage' : FLIGHT ? '-flight' : '')), played = [];
   fs.rmSync(all, { recursive: true, force: true });
   // the first start finds nothing in the computer's memory yet, so the two whose times are compared come after it
-  const parts = START ? ['start-own', 'asleep-own'] : MENU ? [MAPS ? 'maps' : 'menu'] : PAGE ? ['page-unmended', 'page'] : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
+  const parts = START ? ['start-own', 'asleep-own'] : MENU ? [MAPS ? 'maps' : 'menu'] : PAGE ? ['page-unmended', 'page'] : WAIT ? ['wait'] : PASSAGE ? (PACK || argv.includes('plain') ? ['passage'] : ['passage', 'passage-shaders']) : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
   for (const part of parts) {
     played.push(await play(test, part, all));
     if (played.at(-1).why) break; // stopped from outside: the next would fare no better

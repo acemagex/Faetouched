@@ -3,8 +3,11 @@ package dev.acemagex.wicket.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.wicket.client.flight.Air;
+import dev.acemagex.wicket.client.flight.Cover;
 import dev.acemagex.wicket.client.flight.Leaves;
+import dev.acemagex.wicket.client.flight.Passage;
 import dev.acemagex.wicket.client.flight.View;
+import dev.acemagex.wicket.client.flight.Words;
 import dev.acemagex.wicket.flight.Plan;
 import dev.acemagex.wicket.flight.Way;
 import dev.acemagex.wicket.picture.Night;
@@ -95,6 +98,7 @@ final class Arrival extends Screen {
         Air.listen(inside);
         View.listen();
         Outside.listen();
+        Passage.listen();
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> {
             if (Minecraft.getInstance().screen instanceof Arrival a) a.step();
             if (leaves != null && leavesUntil != 0 && Util.getNanos() > leavesUntil) leaves = null;
@@ -119,14 +123,7 @@ final class Arrival extends Screen {
         }
         Outside.begin(plan);
         if (waking != null && WicketConfig.FLIGHT.get() != WicketConfig.Flight.NONE) mc.setScreen(new Arrival(waking, plan, brief));
-        else greet(mc);
-    }
-
-    /** The first words in the hall, when the player can see them. */
-    private static void greet(final Minecraft mc) {
-        final Component words = Component.translatable("wicket.castle.way_back");
-        mc.gui.setOverlayMessage(words, false);
-        mc.getNarrator().sayNow(words);
+        else Words.greet();
     }
 
     // ---------------------------------------------------------------- before each picture
@@ -279,7 +276,7 @@ final class Arrival extends Screen {
     @Override
     public void onClose() {
         super.onClose();
-        if (Air.isHere()) greet(minecraft);
+        if (Air.isHere()) Words.greet();
     }
 
     private void skip() {

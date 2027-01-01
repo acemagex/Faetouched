@@ -51,6 +51,18 @@
       "summary": "The author's words on the castle that the loading picture turns into, and what the first draft makes of them: lake, island, hall, gate and flight."
     },
     {
+      "id": "lobby-door",
+      "category": "gameplay",
+      "date": "2026-12-31",
+      "title": "The Lobby's Door: Out, Waiting, and Back",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/lobby-door.md",
+      "summary": "How the author's wishes for the castle's door are met: the way out through it, who waits behind it, what it shows while loading, and the door in the..."
+    },
+    {
       "id": "lobby-new-world",
       "category": "gameplay",
       "date": "2026-12-31",

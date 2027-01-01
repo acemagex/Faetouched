@@ -4,9 +4,10 @@ summary: "Three trials for the lobby: a save seen through a door, a save open be
 kind: reference
 status: active
 date: 2026-12-26
-updated: 2026-12-30
+updated: 2027-01-01
 relates_to:
   - knowledge/gameplay/lobby-world.md
+  - knowledge/gameplay/lobby-door.md
 ---
 
 # The Lobby World: What the Trials Showed
@@ -37,29 +38,35 @@ The marks set from it: no picture over 100 ms at the step through the door, and 
 >
 > When a world is loaded and the player is technically started on the other side, which is prior to when the player steps through, the player should still be vulnerable. If they take damage, it quickly rushes the player by force through the door and into the world.
 
+And a third wish, the same evening:
+
+> Another thing, when a world is loaded, I'd like the door to fade in and appear in the joined world, just visually, client and server side, and when walked through, it shrinks to a point and vanishes. The door can't be walked back through by other players on a server, but the owner of the door has say, 5 seconds to walk back through it to go back into the castle smoothly.
+
+Then, to the plan for it:
+
+> Actually, instead of 5 seconds, it's two blocks away from the door before it vanishes.
+
+After walking back, the world keeps waiting behind the castle's door. While a world is saved on the way out, it stands still with a small "Saving" in it, "so long as that standing still view is what continues to show through the castle door as and after it pulls you back in".
+
+How each is done: [The Lobby's Door](lobby-door.md).
+
 And whether the waiting world also goes on while they look away from the door: "Yes, always", from the moment it has loaded.
+
+After the way out was built (Wicket 0.8.0, 2027-01-01): "Exiting the world looks great". And a fourth wish:
+
+> The period before the 3 second fade after leaving a world should act as a period where the player can freely re-enter through the doorway before the world actually unloads.
 
 This overrules three earlier rules: "waking screen, then castle" after a world, that the one who waits in the save is safe, and that a world lives on only while the player looks.
 
-## The Way Out and the One Who Waits (planned, not built)
+**In the night to 2027-01-01,** after playing Wicket 0.8.0 ("Exiting the world looks great", "The world generation menu looks great"), word for word:
 
-**The way out.** The world is saved and its server ends first, as after any world. Only its land stays in the game, standing still, and the player goes on seeing it through their own eyes. The castle wakes, the view draws back through the door into the hall, and the land behind the door fades and is let go.
+> Can we get a progress bar for world loading/generation? [...] The black background of the unopened door should be replaced with some cute sparkly empty portal-esque effect.
+>
+> The period before the 3 second fade after leaving a world should act as a period where the player can freely re-enter through the doorway before the world actually unloads.
+>
+> Make a lobby world variant that I can use to edit and save the lobby world in creative mode. The door should be invulnerable, but nothing else.
 
-- **The save is on the disk before the game joins the castle,** so nothing of the castle can reach it. Two servers never run side by side here, and mods hear farewell and greeting in the order they know.
-- **From a server** it goes the same way: its land is in the game too. If that server numbers blocks in another way, or brought a resource pack, the land can't be drawn rightly any more, and the short flight comes instead.
-- **What a mod draws may vanish from the land that stays.** 45 of the pack's jars listen for the farewell (searched on 2026-12-31, two closed ones left out), and some may let go then of what they draw with. To be looked at in the whole pack.
-- **The short flight stays** for a castle that isn't there, for too little memory, and for a server's own page that says why the line ended.
-
-**The one who waits** ticks, is prey, starves, burns and drowns like anybody, and is pushed and carried along. Their keys stay in the castle. Any real loss of health brings them through the door from wherever they stand in the castle, and a hit that kills them ends at the world's own death screen. In a hardcore world that is the end of it.
-
-| Step | Seconds on the first evening with Wicket 0.6.0 |
-|---|---|
-| From "Save and Quit" until the save is on the disk | 0.2 to 0.5 |
-| The castle is joined | 1.3 to 1.9 |
-| Its land is there | 0 to 0.6 |
-| Until the player can walk, with the flight of 3.3 s | 6.6 to 7.1 |
-| The change of places at the door | 0.11 to 0.28 |
-| The longest picture after it, while mods hear what had waited | 0.4 to 1.2 |
+A new world's door stays closed until all the land in view is there ("Wait for all of it"). What the door is to show meanwhile: [its look](lobby-door.md#what-the-door-shows-before-it-opens-chosen-not-built).
 
 ## The Door Between Two Living Sessions
 

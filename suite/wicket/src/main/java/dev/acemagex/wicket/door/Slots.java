@@ -73,6 +73,18 @@ public final class Slots {
         }
     }
 
+    /** What the fields hold now, to be remembered beside them. Of the maps nothing is taken. */
+    public Kept look() {
+        final Kept k = fresh();
+        for (int i = 0; i < slots.size(); i++) k.values[i] = live(i);
+        return k;
+    }
+
+    /** The remembered values of the fields take the place of those that lie here. The maps stay. */
+    public void remember(final Kept here, final Kept remembered) {
+        System.arraycopy(remembered.values, 0, here.values, 0, here.values.length);
+    }
+
     /** What lies in the places goes to the one, and the other's comes in. */
     public void change(final Kept from, final Kept to) {
         for (int i = 0; i < slots.size(); i++) {

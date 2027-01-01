@@ -11,6 +11,7 @@ import dev.acemagex.wicket.doorway.Grip;
 import dev.acemagex.wicket.doorway.Opening;
 import dev.acemagex.wicket.doorway.Stand;
 import java.io.IOException;
+import java.nio.channels.OverlappingFileLockException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -81,6 +82,8 @@ final class Orbs implements Menu.Say {
     private boolean here, screen, held, used, before;
     /** What waited behind the door was given up, and may still be closing. */
     private boolean givenUp;
+    /** The player has just come out of the world that the state names. */
+    private boolean out;
     private Component why;
     private long whyUntil;
 
@@ -102,6 +105,7 @@ final class Orbs implements Menu.Say {
     void tick(final Beyond.State now) {
         final Beyond.Stage before = state.stage();
         state = now;
+        out = beyond.left() != Beyond.Left.NO;
         final Minecraft mc = Minecraft.getInstance();
         if (!beyond.inCastle() || mc.player == null) {
             forget();
@@ -390,7 +394,8 @@ final class Orbs implements Menu.Say {
     private static boolean taken(final Hung.World w) {
         try {
             return DirectoryLock.isLocked(Minecraft.getInstance().getLevelSource().getLevelPath(w.of.getLevelId()));
-        } catch (final IOException e) {
+            // the second: the list is being read at this moment
+        } catch (final IOException | OverlappingFileLockException e) {
             LOG.warn("Wicket: whether the world {} is in use can't be seen: {}", w.of.getLevelId(), e.toString());
             return true;
         }
@@ -513,7 +518,7 @@ final class Orbs implements Menu.Say {
             }
             case READY -> {
                 name = name(state.choice());
-                line = Menu.gold(Component.translatable(beyond.view() == null ? "wicket.doorway.ready.joining" : "wicket.doorway.ready"));
+                line = out ? state.line() : Menu.gold(Component.translatable(beyond.view() == null ? "wicket.doorway.ready.joining" : "wicket.doorway.ready"));
             }
             case FAILED -> {
                 name = name(state.choice());

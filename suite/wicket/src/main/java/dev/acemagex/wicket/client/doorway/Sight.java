@@ -31,6 +31,8 @@ public final class Sight {
 
     /** An eye this near to the plane has nothing before it that could be in the way. */
     private static final double AT_THE_DOOR = 0.1;
+    /** The game tilts the view of a dead player from tick 0 on, and it adds up to one to this. */
+    private static final int NOT_DEAD = -1;
 
     /** While the world beyond is being drawn; the game's hooks ask for it. */
     private static Sight drawing;
@@ -124,7 +126,15 @@ public final class Sight {
         if (other) picture.setFilterMode(wide == own.width && high == own.height ? GlConst.GL_NEAREST : GlConst.GL_LINEAR);
         beyond.lookInto(() -> {
             if (other) mc.levelRenderer.resize(wide, high);
-            Crossing.sway(here, mc.player);
+            final LocalPlayer there = mc.player;
+            Crossing.sway(here, there, c.getPartialTickTime());
+            // what tilts or twists the view of the one over there is not seen by the one who stands here, or the land would not fit the door
+            final int hurt = there.hurtTime, dead = there.deathTime;
+            final float spins = there.spinningEffectIntensity, span = there.oSpinningEffectIntensity;
+            there.hurtTime = 0;
+            there.deathTime = NOT_DEAD;
+            there.spinningEffectIntensity = here.spinningEffectIntensity;
+            there.oSpinningEffectIntensity = here.oSpinningEffectIntensity;
             final boolean cull = mc.smartCull;
             drawing = this;
             try {
@@ -140,6 +150,10 @@ public final class Sight {
                 mc.levelRenderer.doEntityOutline();
             } finally {
                 drawing = null;
+                there.hurtTime = hurt;
+                there.deathTime = dead;
+                there.spinningEffectIntensity = spins;
+                there.oSpinningEffectIntensity = span;
                 mc.smartCull = cull;
                 mc.gameRenderer.setRenderHand(true);
                 mc.gameRenderer.setRenderBlockOutline(true);

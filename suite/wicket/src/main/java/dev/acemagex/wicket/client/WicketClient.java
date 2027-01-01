@@ -5,8 +5,11 @@ import com.mojang.logging.LogUtils;
 import dev.acemagex.wicket.Wicket;
 import dev.acemagex.wicket.client.door.Beside;
 import dev.acemagex.wicket.client.door.Beyond;
+import dev.acemagex.wicket.client.door.Choosing;
+import dev.acemagex.wicket.client.door.Leaving;
 import dev.acemagex.wicket.client.door.Sessions;
 import dev.acemagex.wicket.client.doorway.Doorstep;
+import dev.acemagex.wicket.client.flight.Passage;
 import dev.acemagex.wicket.room.Numbers;
 import dev.acemagex.wicket.start.Castle;
 import dev.acemagex.wicket.start.Folder;
@@ -87,6 +90,8 @@ public final class WicketClient {
     /** The page with the terms comes once in a run of the game. */
     private boolean asked;
     private boolean hooked;
+    /** This castle has put its guest out once, and they went in again. */
+    private boolean knockedAgain;
     /** From the moment the castle can take the player until they are somewhere else. */
     private ServerData visiting;
     /** They have stood in it: from here on the game's own screens are those of another place. */
@@ -98,6 +103,7 @@ public final class WicketClient {
     private final List<Component> steps = Arrays.stream(Progress.Step.values()).<Component>map(s -> Component.translatable("wicket.waking." + s.name().toLowerCase(Locale.ROOT))).toList();
     /** The picture of the last way in. */
     private WakingScreen waking;
+    private final LastSight lastSight = new LastSight();
     /** What breaks off the way in, on the screen that is hidden behind Wicket's. */
     private Button cancel;
 
@@ -106,6 +112,7 @@ public final class WicketClient {
         container.registerConfig(ModConfig.Type.STARTUP, WicketConfig.SPEC, "wicket-client.toml");
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         new Bare(modBus, () -> visiting != null);
+        // before the doorway listens: both do it first of all, and the door's picture is drawn from where the eye is set here
         Arrival.listen(this::inside);
         Works.listen(castle::end);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, ScreenEvent.Opening.class, this::opening);
@@ -159,6 +166,10 @@ public final class WicketClient {
         });
         NeoForge.EVENT_BUS.addListener(GameShuttingDownEvent.class, e -> castle.end());
         final Beyond beyond = Beside.listen(modBus, this::inside);
+        // it must stand already: a world is left faster than a castle is built
+        Leaving.listen(() -> WicketConfig.on() && !ordinary && castle.rests(), lastSight);
+        Choosing.rushesBy(Passage::in);
+        Leaving.leadsBy(Passage::out);
         // without a doorway that shows it no world opens beside the castle, and each opens as it always did
         if (WicketConfig.on() && Doorstep.listen(modBus, beyond)) Beside.openFromNowOn();
         modBus.addListener(FMLCommonSetupEvent.class, e -> {
@@ -193,10 +204,20 @@ public final class WicketClient {
             }
             if (next instanceof DisconnectedScreen) {
                 visiting = null;
+                Leaving.giveUp();
                 if (castle.rests() || castle.state() == Castle.State.NONE) {
                     // it stood once: a new one is worth the wait, and that one may fail with a reason
                     LOG.warn("Wicket: the castle that had rested didn't let the player in, so it starts anew");
                     castle.end();
+                    final Screen again = insteadOfTheTitle();
+                    e.setNewScreen(again == null ? new TitleScreen() : again);
+                    return;
+                }
+                // a server's first guest can be put out over a mod's packet that came before its server half listened (Do a
+                // Barrel Roll under Forgified Fabric API); whoever comes after them never is
+                if (castle.state() == Castle.State.STANDS && !knockedAgain) {
+                    knockedAgain = true;
+                    LOG.warn("Wicket: the castle put the player out, so they knock once more: {}", next.getNarrationMessage().getString());
                     final Screen again = insteadOfTheTitle();
                     e.setNewScreen(again == null ? new TitleScreen() : again);
                     return;
@@ -214,6 +235,8 @@ public final class WicketClient {
         if (WicketConfig.on() && !met) return;
         final Screen ours = insteadOfTheTitle();
         if (ours != null) e.setNewScreen(ours);
+        // a castle that has to start anew takes too long to look at a still picture meanwhile
+        if (!(ours instanceof WakingScreen) || !castle.rests() && castle.state() != Castle.State.STANDS) Leaving.giveUp();
     }
 
     /** Null where the ordinary title has its place: without a castle, or because the player wants it. */
@@ -319,6 +342,7 @@ public final class WicketClient {
         final Server server = new Server(game, numbers);
         progress = server.progress();
         begun = Util.getMillis();
+        knockedAgain = false;
         castle.begin(server);
     }
 
@@ -327,6 +351,8 @@ public final class WicketClient {
         // the game's own loading screen lies over the waking one until it has faded away
         if (mc.screen != null && mc.screen == waking && mc.getOverlay() == null) goIn();
         if (visiting == null) {
+            // some other page stands where the way into the castle should begin
+            if (Leaving.isOn() && mc.screen != waking) Leaving.giveUp();
             look();
             return;
         }
@@ -334,7 +360,8 @@ public final class WicketClient {
             arrived = inside() && mc.screen == null;
             if (arrived) {
                 castle.visited();
-                Arrival.begin(waking);
+                if (Leaving.isOn()) Leaving.arrived();
+                else Arrival.begin(waking);
             }
         } else if (!inside()) {
             visiting = null;
@@ -373,9 +400,7 @@ public final class WicketClient {
         LOG.info("Wicket: the player goes in, {} ms after the castle was begun", Util.getMillis() - begun);
         arrived = false;
         visiting = new ServerData(I18n.get("wicket.castle.name"), at, ServerData.Type.OTHER);
-        ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(at), visiting, false, null);
-        // after it: the first thing it does is to end the last session
-        Beside.enter();
+        Beside.enter(() -> ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(at), visiting, false, null));
     }
 
     /** One of the game's own screens between the waking screen and the castle: Wicket's picture goes on over it. */

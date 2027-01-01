@@ -4,7 +4,7 @@ summary: "The author's words on the castle that the loading picture turns into, 
 kind: proposal
 status: draft
 date: 2026-12-31
-updated: 2026-12-31
+updated: 2027-01-01
 depends_on:
   - knowledge/gameplay/lobby-world.md
 relates_to:
@@ -21,6 +21,8 @@ On the castle and the moment of arrival (2026-12-31):
 > Get a session working on making an environment and structures that match the castle loading screen we see, so that, when that loads, the castle doors open, the player zooms in, and is seamlessly inside.
 
 They chose from a menu (2026-12-31): the flight **"Long, then short"** (long at the start of the game, short after a world), the moon **"A glowing ball"**, the hall **"Overgrown cathedral"**, the gate **"Stay open to walk out"**, and for quitting **"A boat at the shore"**.
+
+On building it themselves (2027-01-01): "Make a lobby world variant that I can use to edit and save the lobby world in creative mode. The door should be invulnerable, but nothing else." The world for that is there ([how](../../suite/wicket/docs/castle.md#changing-it-in-the-game)); the door in it isn't protected yet.
 
 ## What the Draft Makes of It
 

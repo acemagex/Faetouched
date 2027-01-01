@@ -101,6 +101,53 @@ class OpeningTest {
     }
 
     @Test
+    void aWorldThatWasLeftIsOpenAtOnceAndNobodyStepsThrough() {
+        door.step(Way.LEFT, "a", 1, 0);
+        assertEquals(0, door.veil());
+        assertEquals(1, door.there());
+        for (int i = 0; i < 600; i++) {
+            door.step(Way.LEFT, "a", 1, FRAME);
+            assertFalse(door.passable());
+        }
+        assertEquals(0, door.veil());
+    }
+
+    @Test
+    void itFadesIntoTheDarkAndStaysThere() {
+        run(Way.LEFT, "a", 1, 1);
+        double before = 0;
+        for (double t = 0; t < Opening.FADE - 2 * FRAME; t += FRAME) {
+            door.step(Way.FADING, "a", 1, FRAME);
+            assertTrue(door.veil() > before && door.veil() < 1, "at " + t + " s it went from " + before + " to " + door.veil());
+            assertEquals(1 - door.veil(), door.there(), 1e-9);
+            assertEquals(0, door.glow(), "no light may cover it");
+            assertFalse(door.passable());
+            before = door.veil();
+        }
+        run(Way.FADING, "a", 1, 0.2);
+        assertEquals(1, door.veil());
+        assertEquals(0, door.there());
+    }
+
+    @Test
+    void afterItTheSameWorldBeginsAtTheSill() {
+        run(Way.LEFT, "a", 1, 1);
+        run(Way.FADING, "a", 1, 2);
+        run(Way.SHUT, null, 0, FRAME);
+        door.step(Way.COMING, "a", 0, FRAME);
+        assertTrue(door.level() < 0.05, "it stands at " + door.level());
+        assertEquals(1, door.veil());
+    }
+
+    @Test
+    void anotherWorldCoversItSoon() {
+        run(Way.LEFT, "a", 1, 1);
+        run(Way.COMING, "b", 0.5, Opening.COVER + FRAME);
+        assertEquals(1, door.veil());
+        assertFalse(door.passable());
+    }
+
+    @Test
     void aLongStandstillIsNoLeap() {
         run(Way.COMING, "a", 0.5, 3);
         final double before = door.level();

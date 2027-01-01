@@ -84,6 +84,8 @@ Long at the start of the game, short after a world (`flight` in the settings: `L
 | `flight.Way`, `flight.Plan` | The curve and `castle.json`, without the game |
 | `client.Arrival` | The moment itself, from the opaque picture to the player's eyes |
 | `client.flight.View` | Where the camera stands meanwhile |
+| `flight.Pull` | The curve of somebody who is pulled, without the game |
+| `client.flight.Passage` | The two ways at the door |
 | `client.Ferry` | The boat that ends the game |
 | `room.Mooring` | An empty boat comes back to where it lay |
 | `room.Leaf` | A leaf of the gate, shut and open: the castle's server opens it, the game draws it shut |
@@ -92,9 +94,17 @@ Long at the start of the game, short after a world (`flight` in the settings: `L
 | `client.flight.Air` | How far and through which air the castle is seen |
 | `client.Works` | The two commands |
 
+# The Two Ways at the Door
+
+`client.flight.Passage` moves the eye between the hall and the doorway. Nothing in Wicket calls it yet: [what it is for](../../../knowledge/gameplay/lobby-trials.md#the-way-out-and-the-one-who-waits-planned-not-built) is being built.
+
+- **Pulled in** (`in`): from wherever the player is in the castle to the door in 0.25 to 0.4 s, by distance and turn. The eye gathers speed all the way, looks at the door while it is still slow, and comes in from the front. If walls are in the way, the last picture dissolves within 0.15 s into the hall, up to 14 blocks before the door, and the pull goes on from there. An open page closes, and whoever sits in the boat is out of it. At the end the player stands in the door, and its usual step takes them through.
+- **Drawn back out** (`out`): the hall is built and drawn unseen for about half a second, while something else covers the picture. Then the eye goes from where the camera was in the world to the player's own eyes, in 1.2 s. It begins with the field of view that the world was last seen with (whoever flies, runs or swims sees more or less than somebody in the hall) and gives it back along the way, so the land in the door goes on as it was seen. The game's dark border, which that last sight doesn't have, comes in along the way. A camera that stood before the player's face would be in the wall, so that way begins in the door. Any key ends it.
+- **On both** the keys and the mouse do nothing else. If the castle goes meanwhile, the camera is the player's again.
+
 # Tests
 
-`WayTest` holds the curve against the script's numbers, `PlanTest` the reading and the distance by the game's own rule, `BuildingTest` a castle that is saved and put up again, a file that tries to write elsewhere, and a broken one, `LeafTest` a gate that is opened and told shut again. `NightTest` lays the real castle's measures over the painting's.
+`WayTest` holds the curve against the script's numbers, `PullTest` that a pull gathers speed and passes the door's post, `PlanTest` the reading and the distance by the game's own rule, `BuildingTest` a castle that is saved and put up again, a file that tries to write elsewhere, and a broken one, `LeafTest` a gate that is opened and told shut again. `NightTest` lays the real castle's measures over the painting's.
 
 [The trial](../../../prototypes/wicket-title/README.md#the-way-in) flies both ways in a test game: no black picture, no cut, no picture over 100 ms, no land missing as the painting goes, and the player in control in the hall. It walks out to the boat and into the mist, and builds on the castle with both commands.
 
@@ -115,13 +125,27 @@ Three flights, 2026-12-31, on one computer, in a window of 1280 by 720. The cast
 - **Wicket's own castle** in the whole pack, in a run of its own: it stood after 44 s at a first launch, and was in view 5.0 s after a world.
 - **Land of another mod round the castle makes its own late.** With the switches on that Wicket turns off in [the castle's folder](index.md#its-folder), 147 of 676 chunks were missing after 15 s.
 
+**The two ways at the door,** the same day, in the same window:
+
+| | Few mods | Few mods, a shader pack | The whole pack, its shader pack |
+|---|---|---|---|
+| The pull, from 18 blocks away to the door | 0.38 s | 0.38 s | 0.38 s |
+| From the door until the world's first picture | 0.01 s | 0.01 s | 0.8 s |
+| The way back: its first picture against the last sight of the world, of 255 | 0.4 | 2.4 | 2.4 |
+| The largest step between two pictures on it | 4.9 | 3.6 | 3.7 |
+
+All three held with the player at the gate, beside the hall with the menu open, and in the boat.
+
 # Known and Left
+
+- **In the whole pack the picture stands still at the end of the pull,** for about 0.8 s. That is [the step into a world itself](door.md#what-was-tried), which every player takes so: mods say goodbye to the castle and begin the world. Whoever flies there most likely sees their wider view come all at once after it; the numbers say so, no picture of it was taken yet.
 
 - **Without a shader pack** the sky is darker than the painting, and the game's blocky clouds stand in it.
 - **What the player's options and mods show, shows here too:** subtitles, or northern lights over the castle.
 
 # Not Tried Yet
 
+- The two ways at the door as they are called in play: until then only the trial asks for them.
 - Both commands in the whole pack. With few mods they hold.
 - A window of another shape than 16 by 9; only `NightTest` covers it. Another shader pack than the modpack's.
 - A castle of somebody's own with a gate, ways or a reach of its own.
