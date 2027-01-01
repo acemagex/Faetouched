@@ -88,6 +88,17 @@ public final class Choosing implements Beyond {
     }
 
     @Override
+    public Left left() {
+        return !Leaving.isOn() ? Left.NO : Leaving.fades() ? Left.FADES : Left.OPEN;
+    }
+
+    @Override
+    public void faded() {
+        // something may have been chosen in the same moment
+        if (Leaving.isOn()) cancel();
+    }
+
+    @Override
     public float fineness() {
         // the land they have just left follows its own last picture, and would turn blurred before their eyes
         return free < SHORT_MB && !Leaving.isOn() ? 0.5F : 1;
@@ -220,7 +231,7 @@ public final class Choosing implements Beyond {
         if (!(state.choice() instanceof Save s) || !s.folder().equals(folder) || state.stage() != Stage.LOADING) state = new State(Stage.LOADING, new Save(folder), 0, text(Word.STARTING));
     }
 
-    /** The player comes back from there: it lies behind the open door until they stand in the hall. */
+    /** The player comes back from there: it lies behind the open door until it has faded. */
     void leaves(final String folder) {
         asked = false;
         ordinarily = false;

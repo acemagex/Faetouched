@@ -287,7 +287,7 @@ public final class Sessions {
         final boolean live = s == current;
         final ClientLevel l = (ClientLevel) (live ? slots.live(level) : s.kept.get(level));
         final LocalPlayer p = (LocalPlayer) (live ? slots.live(player) : s.kept.get(player));
-        return l == null || p == null ? null : new Beyond.View(l, p);
+        return l == null || p == null ? null : s.left ? new Beyond.View(l, p, true, Leaving.at()) : new Beyond.View(l, p);
     }
 
     static void useServer(final IntegratedServer s) {

@@ -17,7 +17,7 @@ import net.neoforged.neoforge.common.NeoForge;
  * The way out of a world through the door it was entered by. The game leaves the world as it always does: mods are told, the server
  * saves and ends. Only its last step, letting go of the land, finds the castle's empty things in the game's fields instead. So the
  * land stays as a session beside the castle, without a server and without a line, and nothing in it moves. Once the castle has the
- * player it is seen in the doorway, and when they stand in the hall it is let go.
+ * player it is seen in the doorway, as it was last. It stands for a moment when they are in the hall again, and then it fades.
  */
 public final class Leaving {
 
@@ -45,6 +45,8 @@ public final class Leaving {
     private static final long LEAST_MB = 1500;
     /** Without a leader: when the hall is surely drawn, and how long the land is seen behind the door. And with one the longest it may take. In seconds. */
     private static final double HALL_COMES = 0.5, LAND_GOES = 1.7, LONGEST = 20;
+    /** So long the land stands behind the door once they are in the hall, and so long its fading may take at most. In seconds. */
+    private static final double STANDS = 3, FADES = 3;
 
     private static BooleanSupplier castleWaits = () -> false;
     private static Picture picture;
@@ -56,10 +58,14 @@ public final class Leaving {
     private static String folder;
     private static Slots.Kept last;
     private static Passage.From from;
+    /** The moment between two ticks at which the last picture stood. */
+    private static float at;
     private static long since;
     /** When the castle had the player back, 0 before; and whether the picture was told to melt. */
     private static long back;
     private static boolean melts;
+    /** When they stood in the hall again, 0 before. */
+    private static long hall;
 
     private Leaving() {
     }
@@ -70,6 +76,7 @@ public final class Leaving {
         picture = shows;
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> {
             if (back != 0) look();
+            else if (hall != 0) stand();
         });
     }
 
@@ -84,6 +91,7 @@ public final class Leaving {
     /** The game is about to leave what it is in. Nothing of it has ended yet. */
     public static void begins(final Screen next) {
         begun = false;
+        hall = 0;
         final Minecraft mc = Minecraft.getInstance();
         if (!Hooks.hold() || !Beside.open || picture == null || Sessions.front != null || !mc.isSameThread() || !goesToTheTitle(next)) return;
         if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null || !castleWaits.getAsBoolean()) return;
@@ -98,7 +106,7 @@ public final class Leaving {
             folder = mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().getFileName().toString();
             draw(mc);
             // where that picture had the player, between two ticks: the door goes on showing the land from there
-            final float at = mc.getTimer().getGameTimeDeltaPartialTick(true);
+            at = mc.getTimer().getGameTimeDeltaPartialTick(true);
             from = Passage.From.of(mc.player.getPosition(at), mc.player.getViewYRot(at), mc.gameRenderer.getMainCamera());
             picture.keep();
             begun = true;
@@ -174,7 +182,27 @@ public final class Leaving {
         back = 0;
         if (!isOn()) return;
         Sessions.LOG.info("Wicket: the player is back in the hall, {} ms after they left the world", (System.nanoTime() - since) / 1_000_000);
-        Choosing.IT.cancel();
+        hall = System.nanoTime();
+    }
+
+    /** Whether the land that stands behind the door is to fade now. */
+    static boolean fades() {
+        return hall != 0 && (System.nanoTime() - hall) / 1e9 >= STANDS;
+    }
+
+    /** At which moment between its last two ticks the land stands. */
+    static float at() {
+        return at;
+    }
+
+    /** The land is let go by whoever sees it fade. Without them it goes by itself. */
+    private static void stand() {
+        if (!isOn()) hall = 0;
+        else if ((System.nanoTime() - hall) / 1e9 > STANDS + FADES) {
+            Sessions.LOG.warn("Wicket: nobody said that the land behind the door has faded, so it goes now");
+            hall = 0;
+            Choosing.IT.cancel();
+        }
     }
 
     /** Nothing may stay before the player's eyes or behind the door because somebody forgot to say so. */
@@ -188,6 +216,7 @@ public final class Leaving {
     public static void giveUp() {
         begun = false;
         back = 0;
+        hall = 0;
         forget();
         if (picture != null) picture.drop();
         if (isOn()) Choosing.IT.cancel();

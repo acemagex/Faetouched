@@ -67,6 +67,11 @@ final class WaitPart {
             if (holds) MC.options.keyUp.setDown(true);
             if (blow != 0 && rushMs < 0 && !door.inCastle()) rushMs = (System.nanoTime() - blow) / 1_000_000;
         });
+        watch();
+    }
+
+    /** The pictures of the way out, for the other trials of the door too. */
+    void watch() {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, RenderFrameEvent.Post.class, e -> { if (left != 0 && walks == 0) onTheWayOut(); });
     }
 
@@ -113,7 +118,7 @@ final class WaitPart {
             Scene.fact("control: once they are there, a blow hurts as ever", hit && near(p.getHealth(), h - 1), p.getHealth() + " of " + h);
         }));
         d.playedIn("hurt");
-        goOut("hurt");
+        goOut("hurt", true);
         s.act("look", () -> d.written("hurt"));
     }
 
@@ -144,7 +149,7 @@ final class WaitPart {
             MC.options.keyUp.setDown(false);
             leads("as it was");
         });
-        goOut("killed");
+        goOut("killed", false);
     }
 
     /** Nobody steers them: the ground goes, they fall, the picture in the door falls with them, and the fall is the blow. */
@@ -179,7 +184,7 @@ final class WaitPart {
             Scene.fact("fallen: between two ticks the door knows where they were, so the picture can glide", apart[2] > 0.3, apart[2] + " blocks in one tick at most");
             DoorPart.onServer(p -> Scene.fact("fallen: the fall hurt them, and brought the player there", near(p.getY(), stood.y - 10) && p.getHealth() < health && p.isAlive() && deathsOf(p) == deaths, p.position() + " from " + stood + ", " + p.getHealth() + " of " + health));
         });
-        goOut("fallen");
+        goOut("fallen", true);
     }
 
     /** The blow falls in the tick in which the player decides for something else. */
@@ -352,22 +357,33 @@ final class WaitPart {
 
     // ---------------------------------------------------------------- the way out
 
+    /** Right before the button of the menu is pressed. */
+    void begin(String save) {
+        goes = walks = 0;
+        stills = shots = 0;
+        still = null;
+        drifted = 0;
+        landSeen = false;
+        out = save;
+        left = System.nanoTime();
+    }
+
     private void leave(String save) {
         s.act("leave " + save, () -> {
             s.clear();
-            goes = walks = 0;
-            stills = shots = 0;
-            still = null;
-            drifted = 0;
-            landSeen = false;
-            out = save;
-            left = System.nanoTime();
+            begin(save);
             DoorPart.byTheMenu();
         });
     }
 
-    private void goOut(String save) {
+    /** @param stays whether the land behind the door is given its time, or the next world is chosen at once */
+    private void goOut(String save, boolean stays) {
         leave(save);
+        seen(save, stays);
+    }
+
+    /** What the player saw on the way, and in the door afterwards. @param stays as above */
+    void seen(String save, boolean stays) {
         s.until("in the hall, from " + save, 60, () -> walks != 0);
         s.act("look", () -> {
             Scene.line("out", "save", save, "goesMs", (goes - left) / 1_000_000, "walksMs", (walks - left) / 1_000_000, "pictures", stills);
@@ -376,8 +392,18 @@ final class WaitPart {
             Scene.fact(save + ", the way out: its land lay behind the door", landSeen, "");
             Scene.fact(save + ", the way out: back within 5 s", (walks - left) / 1_000_000 < 5000, (walks - left) / 1_000_000 + " ms");
             left = 0;
+            Scene.fact(save + ", the way out: the land still stands behind the door, and nobody is told to step through", door.left() == Beyond.Left.OPEN && door.view() != null && door.view().still() && door.state().line().getString().isEmpty(), door.left() + ", " + door.state());
+            Scene.shot("wait-5-stands-" + save);
         });
-        s.ticks(20);
+        if (!stays) return;
+        s.ticks(30);
+        s.act("look", () -> { Scene.fact(save + ", the way out: it stands long enough to be seen", door.left() == Beyond.Left.OPEN, door.left()); Scene.shot("wait-6-still-stands-" + save); });
+        s.until("the land fades", 10, () -> door.left() != Beyond.Left.OPEN);
+        s.ticks(8);
+        s.act("a picture while it fades", () -> { Scene.fact(save + ", the way out: then it fades", door.left() == Beyond.Left.FADES, door.left()); Scene.shot("wait-7-fades-" + save); });
+        s.until("the land is gone", 10, () -> DoorPart.back() == null);
+        s.act("how long", () -> { long ms = (System.nanoTime() - walks) / 1_000_000; Scene.fact(save + ", the way out: it was gone by itself, 4 s after they could walk", ms > 3700 && ms < 4900, ms + " ms"); });
+        s.ticks(5);
         s.act("look", () -> Scene.fact(save + ", the way out: then it is gone, and the castle is as it was", !here() && DoorPart.back() == null && door.view() == null && door.state().stage() == Beyond.Stage.NOTHING && door.inCastle() && door.noWay() == null && s.castle.state() == Castle.State.STANDS, door.state()));
     }
 
@@ -394,7 +420,7 @@ final class WaitPart {
             if (door.view() != null && door.inCastle()) landSeen = true;
             double since = (System.nanoTime() - goes) / 1e9;
             if (shots < 6 && since > shots * 0.25) Scene.shot("wait-4-back-" + out + "-" + shots++);
-            if (door.inCastle() && MC.screen == null && DoorPart.back() == null) walks = System.nanoTime();
+            if (door.inCastle() && MC.screen == null && (Long) DoorPart.field("Leaving", null, "hall") != 0) walks = System.nanoTime();
         }
     }
 

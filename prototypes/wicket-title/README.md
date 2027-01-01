@@ -82,6 +82,8 @@ The doorway's picture must be at least a third as bright as the world is after t
 
 **The way back is timed until the player can walk,** and until the castle is there, which is earlier: the unseen look and the flight come between. The trial looks at the save only after that.
 
+**What the player sees on the way back** is looked at picture by picture (`WaitPart.seen`, in `run.js door wait` too): the last picture of the world stands still until the hall is there, its land lies behind the door, stands there, fades after 3 s and is gone after 4. `wait-3` to `wait-7` in `shots/` show it.
+
 And after each world that was closed the trial writes down how many worlds the game still holds (`kept-*.txt`).
 
 ## The way in

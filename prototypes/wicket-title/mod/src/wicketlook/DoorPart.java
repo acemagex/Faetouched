@@ -74,6 +74,9 @@ final class DoorPart {
     private final Scene s;
     private final boolean own;
     private final Halves halves;
+    private final WaitPart wayOut;
+    /** Whether the next way out is looked at picture by picture. */
+    private boolean watched;
     /** The world "door" is chosen on the wheel beside it, the others by a call. */
     private final WheelRow wheel;
     final Beyond door = (Beyond) field("Choosing", null, "IT");
@@ -99,6 +102,7 @@ final class DoorPart {
         this.s = s;
         this.own = own;
         halves = new Halves(s, this);
+        wayOut = new WaitPart(s, this);
         wheel = new WheelRow(s, this, door);
         if (!doorway) set("Beside", "open", true);
         // every picture that kept the player waiting, for run.js to lay beside the crossings
@@ -237,6 +241,7 @@ final class DoorPart {
         s.ticks(5);
         s.act("look", () -> { Scene.fact(save + ": Escape opens the world's own menu", MC.level != null && MC.screen != null && !Scene.onMenu(), MC.screen); MC.setScreen(null); });
         s.ticks(5);
+        s.act("look at the way out", () -> { wayOut.watch(); watched = true; });
         s.act("time", () -> { thereAt = walksAt = 0; leftAt = System.nanoTime(); });
         goOut(save, false);
         s.standsIn("after " + save);
@@ -250,6 +255,7 @@ final class DoorPart {
             Scene.line("back", "save", save, "ms", (walksAt - leftAt) / 1_000_000, "castleMs", (thereAt - leftAt) / 1_000_000);
             leftAt = 0;
         });
+        wayOut.seen(save, true);
         // not on the way: it takes a second or two, and would be counted among it
         written(save);
         halves.castleStill("back from " + save);
@@ -746,6 +752,8 @@ final class DoorPart {
             // or the trial itself would keep the world in memory
             beyond = null;
             if (castleAgain && !Scene.ACCEPT) s.castle.begin(s.lent = new Lent(s.castleDir));
+            if (watched) wayOut.begin(save);
+            watched = false;
             byTheMenu();
         });
         s.until("left", 120, () -> MC.level == null || door.inCastle());
@@ -768,6 +776,7 @@ final class DoorPart {
     }
 
     void written(String save) {
+        s.until("no land is left behind the door", 30, () -> !"LEAVING".equals(String.valueOf(field("Beside", null, "stage"))));
         s.act("write down the save", () -> { Digest.saved(save); Digest.kept(save); });
     }
 

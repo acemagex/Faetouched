@@ -99,7 +99,7 @@ In the whole pack a world beside the castle takes nearly 3 GB more of the comput
 1. The game draws the world once more without the menu, and that picture stands still over everything (`LastSight`), with "Saving the world" at its foot.
 2. The game leaves the world as ever: mods are told, its server saves and ends. **Only its last step, letting go of the land, finds the castle's empty things in the game's fields.** So the land stays as a session beside the castle, without a server and without a line, and nothing moves in it.
 3. The castle takes the player back. Once the hall is drawn the still picture melts, and the eye is drawn back out of the door to where the player stands.
-4. They have control, and the land is let go.
+4. They have control. The land stands behind the door for 3 s more, just as its last picture had it, then fades in one and is let go. Nobody can step into it, and choosing a world lets it go at once.
 
 Escape leads from the still picture to the ordinary title, as it does from the waking one. If no castle follows, or the player turns back while the game still connects to it, the land goes at once and the game gets its own things back (`Leaving.giveUp`). Nothing may cover the picture for longer than 90 s, whatever went wrong.
 
