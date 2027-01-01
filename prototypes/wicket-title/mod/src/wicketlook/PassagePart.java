@@ -18,7 +18,6 @@ import java.util.function.Supplier;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.GameRules;
@@ -114,13 +113,9 @@ final class PassagePart {
         home();
         asTheyLeft();
         // after a halt the game shows a flying player's wider view all at once, and the world's first two pictures are compared
-        s.act("they land", () -> {
-            LocalPlayer p = FlightPart.door().view().player();
-            p.getAbilities().flying = false;
-            p.onUpdateAbilities();
-            // nobody falls while they wait
-            p.setPos(p.getX(), Math.floor(p.getY()), p.getZ());
-        });
+        // whoever waits is moved by the world's own server, and the game only follows
+        s.act("they land", () -> DoorPart.onServer(p -> { p.getAbilities().flying = false; p.onUpdateAbilities(); }));
+        s.until("they have landed", 10, () -> FlightPart.door().view().player().onGround());
         goes(0.5, 17, 180);
         pull("gate, every picture", Watch.SAMPLES, "");
         s.act("look", () -> {
@@ -200,7 +195,7 @@ final class PassagePart {
             double took = (there - asked) / 1e9;
             Scene.fact("back, " + what + ": it begins where it should", first != null && first.distanceTo(begins) < 0.1, first + " and " + begins);
             Scene.fact("back, " + what + ": each is told once, and the player has control", seen == 1 && done == 1 && MC.screen == null && FlightPart.isTheirs() && FlightPart.door().inCastle(), seen + " and " + done + "; " + FlightPart.eyes());
-            if (how == Watch.NOTHING) Scene.fact("back, " + what + ": its time", key ? took < 0.6 : took > 1.1 && took < 1.5, took);
+            if (how == Watch.NOTHING) Scene.fact("back, " + what + ": its time", key ? took < 0.6 : took > 1.4 && took < 1.8, took);
         });
     }
 
