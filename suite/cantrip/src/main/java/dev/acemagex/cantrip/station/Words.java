@@ -17,7 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 
-/** The workstation's and the codex's sentences. What a pack has written a line for says that line; the rest is made from the
+/** The workshop's and the codex's sentences. What a pack has written a line for says that line; the rest is made from the
  *  files, so it is never wrong, if plain. */
 public final class Words {
 

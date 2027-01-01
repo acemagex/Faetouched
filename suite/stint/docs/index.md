@@ -1,17 +1,17 @@
 ---
 title: "Stint Documentation"
-summary: "Canonical standalone technical documentation for Stint (0.30.0), the library for in-world physical crafting and gathering stints."
+summary: "Canonical standalone technical documentation for Stint (0.32.0), the library for in-world physical crafting and gathering stints."
 kind: router
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - suite/stint/gradle.properties
   - suite/stint/src/main/java/dev/acemagex/stint/api/**
 ---
 
-# Stint (`0.30.0`)
+# Stint (`0.32.0`)
 
-Standalone NeoForge 1.21.1 library (`stint`, `dev.acemagex.stint`, network version `"7"`, requires Heddle `>= 0.35.0`, MIT). Powers both data-only stints (tiered ore veins, carving, tracing) and system mods requiring `dev.acemagex.stint.api` (such as Trellis live sessions).
+Standalone NeoForge 1.21.1 library (`stint`, `dev.acemagex.stint`, network version `"8"`, requires Heddle `>= 0.35.0`, MIT). Powers both data-only stints (tiered ore veins, carving, tracing) and system mods requiring `dev.acemagex.stint.api` (such as Trellis live sessions).
 
 ## Architecture & Mechanics
 
@@ -20,10 +20,11 @@ Standalone NeoForge 1.21.1 library (`stint`, `dev.acemagex.stint`, network versi
 | [architecture.md](architecture.md) | spec | Act-driven vs live stints, world records, multiplayer sync, world clock, held zones, public API |
 | [veins.md](veins.md) | spec | Tiered ore vein mechanics: wireframe reveal, sphere spikes, chisel, hammer, lit finish |
 | [carving-and-tracing.md](carving-and-tracing.md) | spec | `stint:workpiece` exact voxel collision, `stint:carve`, x-ray guides, ruin/`remains`, patterns, `stint:trace` |
+| [tracing-table.md](tracing-table.md) | spec | The tracing table: a piece that lies flat, is rolled over and traced on each side, piece files, `stint:side` |
 | [linking.md](linking.md) | spec | `stint:link` and the link board: a sheet of rings linked along a lit path, its settings, what a look takes, half-done sheets |
 | [marks-on-a-sheet.md](marks-on-a-sheet.md) | spec | A sheet struck mark by mark, which bends as it is: the plan, a blow, dents, and the rings that are shown |
 | [words-beside-the-work.md](words-beside-the-work.md) | spec | The short words a player reads beside a workpiece, and when they are gone |
-| [acts-and-replay.md](acts-and-replay.md) | spec | A stint's acts recorded, and played again by a worker with the same luck and scores; how a step type takes part; what many cost |
+| [acts-and-replay.md](acts-and-replay.md) | spec | A stint's acts recorded, and played again by a worker with the same luck and scores; the pace files and the right moment; how a step type takes part; what many cost |
 | [golems.md](golems.md) | spec | Golems that make a recorded piece again, a part that ships switched off: the switch, charm, recordings, hearth, where every item is |
 | [pattern-editor.md](pattern-editor.md) | guide | In-game `stint:pattern_editor` block controls and `/stint pattern` commands |
 | [woodcutting-and-roadmap.md](woodcutting-and-roadmap.md) | spec | Settled woodcutting branch-break rules, companion system mods, build status, and open items |

@@ -89,7 +89,7 @@ public final class GolemCommands {
         }
         final Golem g = near.get();
         final String hands = g.work().hands().stream().map(ItemStack::toString).collect(Collectors.joining(", "));
-        source.sendSuccess(() -> Component.empty().append(g.says()).append(Component.literal("; acts played: " + g.work().played() + "; in its hands: " + (hands.isEmpty() ? "nothing" : hands))), false);
+        source.sendSuccess(() -> Component.empty().append(g.says()).append(Component.literal("; acts played: " + g.work().played() + (g.work().waiting() ? ", and it waits for the right moment" : "") + "; in its hands: " + (hands.isEmpty() ? "nothing" : hands))), false);
         return 1;
     }
 }

@@ -47,7 +47,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * {@code /cantrip}: a staff set up and looked at by command, until the workstation (the sketch of 0.4.0, section 11). Each
+ * {@code /cantrip}: a staff set up and looked at by command (the sketch of 0.4.0, section 11). Each
  * returns a number a script can read; 0 says it did nothing, with why. Looking needs no permission, changing needs 2.
  */
 public final class CantripCommands {

@@ -3,6 +3,7 @@ package dev.acemagex.stint.replay;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.heddle.api.Anchor;
@@ -14,6 +15,7 @@ import dev.acemagex.heddle.api.CellSnapshot;
 import dev.acemagex.heddle.api.CellWorld;
 import dev.acemagex.heddle.api.PickSample;
 import dev.acemagex.stint.TestEnv;
+import dev.acemagex.stint.api.Moment;
 import dev.acemagex.stint.data.Defs.SequenceFile;
 import dev.acemagex.stint.api.StintRecording.Used;
 import dev.acemagex.stint.api.StrokeEnd;
@@ -39,6 +41,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.Vec3;
@@ -147,10 +150,15 @@ class ReplayTest {
         return new Rec.Played(new UUID(5, 6), CARVER, turn, Map.of());
     }
 
+    /** A replay with the player's own times. */
+    private static Replay replay(final Recording rec, final BlockPos at, final Rec.Played played, final Replay.Work work) {
+        return new Replay(rec, Replay.acts(rec, new Frame(at, played.turn)), played, work, Timing.recorded(rec));
+    }
+
     /** A replay at a like piece at the origin, each act first changed so. */
     private static Replay changed(final Recording rec, final UnaryOperator<CarveStep.Chips> change, final BooleanSupplier ended) {
         final CellGrid grid = block();
-        final Replay play = new Replay(rec, BlockPos.ZERO, played(Rotation.NONE), work((step, c) -> {
+        final Replay play = replay(rec, BlockPos.ZERO, played(Rotation.NONE), work((step, c) -> {
             final CarveStep.Chips now = change.apply(c);
             carve(grid, BlockPos.ZERO, now);
             if (now != c) c.refused().addAll(now.refused());
@@ -205,7 +213,7 @@ class ReplayTest {
                 final int[] played = {0};
                 final long begun = 77_000;
                 final long[] now = {begun};
-                final Replay play = new Replay(rec, there, played(turn), work((step, c) -> {
+                final Replay play = replay(rec, there, played(turn), work((step, c) -> {
                     assertEquals("carve", step);
                     carve(grid, there, c);
                     final Done want = was.done.get(played[0]);
@@ -273,7 +281,7 @@ class ReplayTest {
         // a step that took the acts and did nothing, as on a piece whose chunk is gone
         final CellMask whole = block().mask();
         final List<Recording.Act> taken = rec.acts().stream().map(a -> new Recording.Act(a.at(), a.step(), a.kept(), 0)).toList();
-        final Replay idle = new Replay(new Recording(FILE, SEQUENCE, STEPS, rec.start(), rec.luck(), rec.used(), rec.scores(), taken, rec.left(), Optional.empty()), BlockPos.ZERO, played(Rotation.NONE),
+        final Replay idle = replay(new Recording(FILE, SEQUENCE, STEPS, rec.start(), rec.luck(), rec.used(), rec.scores(), taken, rec.left(), Optional.empty()), BlockPos.ZERO, played(Rotation.NONE),
                 work((step, c) -> Optional.empty(), () -> true, () -> whole));
         for (int t = 0; t < 200; t++) idle.tick();
         assertEquals(Optional.of("every act was played, and the piece is not as the recorded one was left"), idle.stopped());
@@ -315,7 +323,7 @@ class ReplayTest {
     void itStopsAtTheFirstActRefusedAndSaysWhich() {
         final Recording rec = carved(BlockPos.ZERO, Rotation.NONE).recording();
         final int[] handed = {0};
-        final Replay play = new Replay(rec, BlockPos.ZERO, played(Rotation.NONE),
+        final Replay play = replay(rec, BlockPos.ZERO, played(Rotation.NONE),
                 work((step, c) -> ++handed[0] == 3 ? Optional.of("too far") : Optional.empty(), () -> false, () -> null));
         for (int t = 0; t < 200; t++) play.tick();
         assertTrue(play.over());
@@ -324,11 +332,9 @@ class ReplayTest {
     }
 
     @Test
-    void anActThatCannotBeReadStopsItToo() {
+    void anActThatCannotBeReadIsNamedBeforeAnythingBegins() {
         final Recording rec = new Recording(FILE, SEQUENCE, STEPS, new Recording.Start(Optional.empty(), Map.of()), 0, List.of(), Map.of(), List.of(new Recording.Act(0, "carve", new CompoundTag(), 0)), Optional.empty(), Optional.empty());
-        final Replay play = new Replay(rec, BlockPos.ZERO, played(Rotation.NONE), work((step, c) -> Optional.empty(), () -> true, () -> null));
-        play.tick();
-        assertEquals(Optional.of("act 1 of 1 was not taken: it cannot be read"), play.stopped());
+        assertEquals("act 1 of 1 cannot be read", assertThrows(IllegalStateException.class, () -> Replay.acts(rec, new Frame(BlockPos.ZERO, Rotation.NONE))).getMessage());
     }
 
     private static CarveStep.Chips chips(final Anchor hit) {
@@ -421,16 +427,60 @@ class ReplayTest {
             when.add(calls[0]);
             return Optional.empty();
         }, () -> when.size() == 3, grid::mask);
-        final Replay first = new Replay(rec, BlockPos.ZERO, at, work);
+        final Replay first = replay(rec, BlockPos.ZERO, at, work);
         for (; calls[0] < 6; calls[0]++) first.tick();
         assertEquals(List.of(0, 4), when);
         assertEquals(6, first.elapsed());
         // another in its place, as after a restart: it goes by the record's count alone
-        final Replay second = new Replay(rec, BlockPos.ZERO, at, work);
+        final Replay second = replay(rec, BlockPos.ZERO, at, work);
         for (; calls[0] < 20; calls[0]++) second.tick();
         assertEquals(List.of(0, 4, 8), when);
         assertTrue(second.over());
         assertEquals(Optional.empty(), second.stopped());
+    }
+
+    /** 0.32.0: it waits for the work at an act, and what follows comes as long after it as ever; what is past it stops it, and nothing is handed over. */
+    @Test
+    void itWaitsForTheRightMomentAndStopsPastIt() {
+        final Bench c = new Bench(BlockPos.ZERO, Rotation.NONE);
+        for (int i = 0; i < 3; i++) {
+            c.now = 5_000 + 4 * i;
+            c.chip(new CellReplay.StrokeTally(), new Vec3(0.5, 1.6, 3), c.grid.index(8, 4 + i, 15), Direction.SOUTH, 1, 0);
+        }
+        final Recording rec = c.recording();
+        final int[] now = {0};
+        final int[] past = {1_000};
+        final List<Integer> when = new ArrayList<>();
+        final CellGrid[] grid = {block()};
+        final Replay.Work work = new Replay.Work() {
+            @Override public Optional<String> hand(final String step, final Object act) {
+                carve(grid[0], BlockPos.ZERO, (CarveStep.Chips) act);
+                when.add(now[0]);
+                return Optional.empty();
+            }
+            @Override public Moment moment(final String step, final Object act) {
+                if (now[0] >= past[0]) return Moment.never(Component.literal("it is cold"));
+                return when.size() == 1 && now[0] < 20 ? Moment.NOT_YET : Moment.NOW;
+            }
+            @Override public boolean ended() { return when.size() == 3; }
+            @Override public Optional<CellMask> cells() { return Optional.of(grid[0].mask()); }
+        };
+        final Replay play = replay(rec, BlockPos.ZERO, played(Rotation.NONE), work);
+        for (; now[0] < 40; now[0]++) {
+            play.tick();
+            assertEquals(now[0] >= 4 && now[0] < 20, play.waiting(), "at " + now[0]);
+        }
+        assertEquals(List.of(0, 20, 24), when);
+        assertEquals(Optional.empty(), play.stopped());
+        when.clear();
+        grid[0] = block();
+        now[0] = 0;
+        past[0] = 22;
+        final Replay late = replay(rec, BlockPos.ZERO, played(Rotation.NONE), work);
+        for (; now[0] < 40; now[0]++) late.tick();
+        assertEquals(List.of(0, 20), when);
+        assertEquals(Optional.of("act 3 of 3 can no longer be done: it is cold"), late.stopped());
+        assertFalse(late.waiting());
     }
 
     /** 0.25.0: what a held button drew, at a table that stands another way. */

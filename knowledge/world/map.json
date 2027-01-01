@@ -160,10 +160,10 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router for Faetouched Fixes (1.41.2): 56 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
+      "summary": "Router for Faetouched Fixes (1.41.3): 57 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "fixes/gradle.properties",
@@ -173,6 +173,25 @@
         "knowledge/decisions/0017-faetouched-fixes.md"
       ],
       "relates_to": []
+    },
+    "fixes/docs/item-groups.md": {
+      "id": "fixes/docs/item-groups.md",
+      "title": "Fixes: Creative Tabs Built Faster",
+      "summary": "neoforge_quiet_tab_event: building a creative tab no longer puts two log lines together for every mod that no log takes.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2027-01-01",
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/neoforge/QuietTabEvent.java",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/neoforge/QuietTabEventMixin.java"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": [
+        "knowledge/technical/hitches.md"
+      ]
     },
     "fixes/docs/item-losses.md": {
       "id": "fixes/docs/item-losses.md",
@@ -315,7 +334,7 @@
       "summary": "Every fix of Faetouched Fixes with its side, its state, the mod versions it is made for and the page that explains it.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/core/Fixes.java"
@@ -752,7 +771,7 @@
       "summary": "Seven small parts for in-world interfaces, their home in a mod over Heddle, who needs which, build pieces with sizes, and trials to run first.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -770,7 +789,7 @@
       "summary": "One page for the author: the staff workshop's four blocks, how they feel, what is lost, and what is decided.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -782,10 +801,10 @@
     "knowledge/gameplay/diegetic-ui/staff-station.md": {
       "id": "knowledge/gameplay/diegetic-ui/staff-station.md",
       "title": "The Staff Workshop, Worked by Hand",
-      "summary": "Replaces Cantrip's staff menu with four blocks, one for each job: what is done at each, how they work together, and what code stays.",
+      "summary": "Cantrip's staff workshop: four blocks, one for each job, what is done at each, how they work together, and how players learn the order.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1103,7 +1122,7 @@
       "summary": "Pack-level magic design over Cantrip: four schools, what may be taken from Rift Wizard 3, sandbox ethos, typed weapons, dungeons, solo towers, Segments 5-7.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [
         "prototypes/magic/pack-slice.js"
@@ -1390,7 +1409,7 @@
       "summary": "Design of golems: a player's recorded stint repeated at one station; what the author settled, recording, luck, items, hearth, and work done by handles.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1689,7 +1708,7 @@
       "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1774,7 +1793,7 @@
       "summary": "Master map of Faetouched's built NeoForge suite mods, the suite's architecture policies, and the mods begun or planned.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "suite/README.md",
@@ -1792,7 +1811,7 @@
       "summary": "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, lifting off, breaking and crashes.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-23",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1834,7 +1853,7 @@
       "summary": "Moon silk as built: moths that come by night, the leaf-lined frame they lay on, worms and cocoons, steam, boiling, the reeler and the cloth.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_moon_moth.js",
@@ -2329,7 +2348,7 @@
       "summary": "Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and runtime traps.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "tools/headless-test.js",
@@ -2501,7 +2520,7 @@
       "summary": "Always-loaded web, Grep/Glob, browser preview, subagent forecasting, approval etiquette, and Claude/Antigravity harness traps.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2783,7 +2802,7 @@
       "summary": "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults and shipped data files.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [
         "suite/*/testing/**",
@@ -4182,7 +4201,7 @@
       "summary": "The pack's placeholder way from a tree to a staff that casts, in survival: what it takes, each step, what to replace, how to remove it, its tests.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_staff_making.js",
@@ -4190,7 +4209,8 @@
         "minecraft/kubejs/client_scripts/faetouched_staff_making.js",
         "minecraft/kubejs/data/faetouched/stint/sequence/staff/**",
         "minecraft/kubejs/data/faetouched/stint/target/staff/**",
-        "minecraft/kubejs/data/faetouched/stint/pattern/**"
+        "minecraft/kubejs/data/faetouched/stint/pattern/**",
+        "minecraft/kubejs/data/faetouched/stint/piece/staff/**"
       ],
       "depends_on": [
         "suite/cantrip/docs/data-formats-making.md"
@@ -4212,10 +4232,10 @@
     "knowledge/technical/suite-bridges/suite-cantrip.md": {
       "id": "knowledge/technical/suite-bridges/suite-cantrip.md",
       "title": "Cantrip (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Cantrip (0.26.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
+      "summary": "Faetouched pack integration notes for Cantrip (0.27.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "suite/cantrip/gradle.properties",
@@ -4324,10 +4344,10 @@
     "knowledge/technical/suite-bridges/suite-qualia.md": {
       "id": "knowledge/technical/suite-bridges/suite-qualia.md",
       "title": "Qualia (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Qualia (0.11.3), linking its canonical standalone docs under suite/qualia/docs/.",
+      "summary": "Faetouched pack integration notes for Qualia (0.12.0), linking its canonical standalone docs under suite/qualia/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "suite/qualia/gradle.properties",
@@ -4989,7 +5009,7 @@
       "summary": "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v6 payloads, configs, and public API.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/**"
@@ -5023,7 +5043,7 @@
       "summary": "Five Heddle outcomes that make a staff, carve a glyph, enchant, cut a gem and teach a cut; two conditions that ask before the work; the broken staff.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java",
@@ -5062,7 +5082,7 @@
       "summary": "Schema-validated JSON formats for Cantrip glyph pairs, frames, woods, enchantments, named effects, curios, statuses, control groups, recharge, and boons.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/pair.schema.json",
@@ -5096,10 +5116,10 @@
     "suite/cantrip/docs/index.md": {
       "id": "suite/cantrip/docs/index.md",
       "title": "Cantrip Documentation",
-      "summary": "Canonical standalone technical documentation for Cantrip (0.26.0), the carved-staff real-time magic and enemy-break mod.",
+      "summary": "Canonical standalone technical documentation for Cantrip (0.27.0), the carved-staff real-time magic and enemy-break mod.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/cantrip/gradle.properties",
@@ -5129,11 +5149,11 @@
     },
     "suite/cantrip/docs/playable-core.md": {
       "id": "suite/cantrip/docs/playable-core.md",
-      "title": "Cantrip Playable Core, Workstation & Client UX",
-      "summary": "Staff/gem/spellbook items, casting prediction/buffering, held spells, targeting pieces, summons, LDLib2 workstation/codex, curios, and HUD.",
+      "title": "Cantrip Playable Core & Client UX",
+      "summary": "Staff/gem/spellbook items, casting prediction/buffering, held spells, targeting pieces, summons, the spellbook, curios, and HUD.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/world/**",
@@ -5150,7 +5170,7 @@
       "summary": "The pages Cantrip gives EMI for cuts, frames, woods, enchantments and glyphs, what a player who has not learned a cut sees, and the words a pack writes.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/compat/emi/**",
@@ -5169,7 +5189,7 @@
       "summary": "Eight elements, unified tags, 19 stats and additive pipeline, 9-step damage function, charges/recharge, events/budgets, curios, and CC clarity.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/engine/**"
@@ -5185,7 +5205,7 @@
       "summary": "Built-in -Dcantrip.test=true placeholder slice, automated RandomLoadoutTest ceilings, Stint handoffs, and segments 5-7.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/resources/cantrip_slice/**",
@@ -5202,7 +5222,7 @@
       "summary": "Plain JUnit oracle and random-loadout tests, cantrip mutants, Rule 8 world faults, schema validation, and -Dcantrip.test=true.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/test/java/**",
@@ -5220,7 +5240,7 @@
       "summary": "The workshop's blocks, worked by hand in the world with no screen: staff stand, cutting block, attuning stone, reading stand, sending a gem, and who may touch them.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/workshop/**",
@@ -6136,7 +6156,7 @@
       "summary": "Core terminology, shape/combine/remainder contracts, storage defaults, unified formatter, EMI/Jade hooks, entities, effects, and client looks.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/qualia/src/main/java/dev/acemagex/qualia/api/**"
@@ -6295,10 +6315,10 @@
     "suite/qualia/docs/index.md": {
       "id": "suite/qualia/docs/index.md",
       "title": "Qualia Documentation",
-      "summary": "Canonical standalone technical documentation for Qualia (0.11.3), data-driven properties on items, fluids, gases, and entities.",
+      "summary": "Canonical standalone technical documentation for Qualia (0.12.0), data-driven properties on items, fluids, gases, and entities.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/qualia/gradle.properties",
@@ -6335,6 +6355,23 @@
       "covers": [
         "suite/qualia/schemas/look.schema.json",
         "suite/qualia/src/main/java/dev/acemagex/qualia/client/**"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/architecture.md"
+      ],
+      "relates_to": []
+    },
+    "suite/qualia/docs/placed-blocks.md": {
+      "id": "suite/qualia/docs/placed-blocks.md",
+      "title": "Placed Blocks",
+      "summary": "How a placed block keeps the qualia of its item and gives them back: where they lie, what moves or ends them, what it costs, and what is not kept.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2027-01-01",
+      "depth": 3,
+      "covers": [
+        "suite/qualia/src/main/java/dev/acemagex/qualia/placed/**",
+        "suite/qualia/src/main/resources/data/**"
       ],
       "depends_on": [
         "suite/qualia/docs/architecture.md"
@@ -6460,7 +6497,7 @@
       "summary": "Plain JUnit test suite, build rule and mixin checks, JSON Schema and KubeJS typing checks, and bare-server verification for Qualia.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/qualia/src/test/java/**",
@@ -6491,17 +6528,19 @@
     "suite/stint/docs/acts-and-replay.md": {
       "id": "suite/stint/docs/acts-and-replay.md",
       "title": "Stint Acts: Recorded and Replayed",
-      "summary": "A stint's acts recorded as a player works and played again by a worker (0.25.0): its luck, its scores, a step type's form, restarts, limits and cost.",
+      "summary": "A stint's acts recorded as a player works and played again by a worker: its pace and the right moment (0.32.0), luck, scores, a step type's form, limits and cost.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/replay/**",
         "suite/stint/src/main/java/dev/acemagex/stint/run/ActNotice.java",
         "suite/stint/src/main/java/dev/acemagex/stint/record/Luck.java",
         "suite/stint/src/main/java/dev/acemagex/stint/api/Recordings.java",
-        "suite/stint/src/main/java/dev/acemagex/stint/api/ActForm.java"
+        "suite/stint/src/main/java/dev/acemagex/stint/api/ActForm.java",
+        "suite/stint/src/main/java/dev/acemagex/stint/api/Measure.java",
+        "suite/stint/src/main/java/dev/acemagex/stint/api/Moment.java"
       ],
       "depends_on": [
         "suite/stint/docs/architecture.md",
@@ -6515,7 +6554,7 @@
       "summary": "Act-driven vs live stints, world record storage, multiplayer sync, world clock, sessions, held zones, yields, and public library API.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/api/**"
@@ -6529,7 +6568,7 @@
       "summary": "stint:workpiece exact voxel collision, stint:carve cube/plane chipping, x-ray guide rules, ruin/remains, patterns, and stint:trace.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/work/**",
@@ -6580,7 +6619,7 @@
       "summary": "Schema-validated JSON formats for Stint target files, held-zone rules, hard limits, and sequence files.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/stint/schemas/target.schema.json",
@@ -6651,7 +6690,7 @@
       "summary": "A part of Stint that ships switched off: the charm, recordings, the hearth, what a golem does each second, where every item is, and the files to replace.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/golem/**",
@@ -6668,10 +6707,10 @@
     "suite/stint/docs/index.md": {
       "id": "suite/stint/docs/index.md",
       "title": "Stint Documentation",
-      "summary": "Canonical standalone technical documentation for Stint (0.30.0), the library for in-world physical crafting and gathering stints.",
+      "summary": "Canonical standalone technical documentation for Stint (0.32.0), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/stint/gradle.properties",
@@ -6748,6 +6787,28 @@
       ],
       "relates_to": []
     },
+    "suite/stint/docs/tracing-table.md": {
+      "id": "suite/stint/docs/tracing-table.md",
+      "title": "Stint: The Tracing Table",
+      "summary": "stint:tracing_table: a piece lies flat on it and is rolled over by quarter turns, to trace each side; arrows, keys, a view from above, piece files, stint:side.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2027-01-01",
+      "depth": 3,
+      "covers": [
+        "suite/stint/src/main/java/dev/acemagex/stint/table/**",
+        "suite/stint/src/main/java/dev/acemagex/stint/client/TableClient.java",
+        "suite/stint/src/main/java/dev/acemagex/stint/client/TableInput.java",
+        "suite/stint/src/main/java/dev/acemagex/stint/client/Closer.java",
+        "suite/stint/src/main/java/dev/acemagex/stint/client/Above.java",
+        "suite/stint/schemas/piece.schema.json"
+      ],
+      "depends_on": [
+        "suite/stint/docs/carving-and-tracing.md",
+        "knowledge/gameplay/suite-roadmap/station-contract.md"
+      ],
+      "relates_to": []
+    },
     "suite/stint/docs/typings.md": {
       "id": "suite/stint/docs/typings.md",
       "title": "Stint KubeJS TypeScript Typings",
@@ -6786,7 +6847,7 @@
       "summary": "Settled 4-way branch-break rule, Pollard as the one woodcutting mod, companion system mods, build status, and open technical questions.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/api/**"
@@ -6802,7 +6863,7 @@
       "summary": "The short words a survival player reads beside a workpiece: which work shows which words, where they stand, and their client settings.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/client/BesideWork.java",

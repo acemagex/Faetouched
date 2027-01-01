@@ -2,7 +2,7 @@ package dev.acemagex.cantrip.workshop;
 
 import dev.acemagex.cantrip.Cantrip;
 import dev.acemagex.cantrip.staff.CantripItems;
-import dev.acemagex.cantrip.station.Stations;
+import dev.acemagex.cantrip.station.RechargeSites;
 import dev.acemagex.cantrip.station.Words;
 import dev.acemagex.heddle.api.TouchKind;
 import dev.acemagex.helve.api.Answer;
@@ -81,7 +81,7 @@ public final class AttuningHands implements SurfaceOwner {
         final Optional<Act> act = act(player);
         if (use.phase() == Use.Phase.PRESS) began.put(player.getUUID(), held(player).copy());
         final ItemStack first = use.phase() == Use.Phase.END ? began.remove(player.getUUID()) : began.get(player.getUUID());
-        if (use.phase() == Use.Phase.PRESS && act.equals(Optional.of(Act.FILL)) && Stations.refill(player)) here.sound(SoundEvents.AMETHYST_BLOCK_CHIME);
+        if (use.phase() == Use.Phase.PRESS && act.equals(Optional.of(Act.FILL)) && RechargeSites.refill(player)) here.sound(SoundEvents.AMETHYST_BLOCK_CHIME);
         if (use.phase() != Use.Phase.HELD || !act.equals(Optional.of(Act.ATTUNE))) return;
         if (first == null || !ItemStack.matches(first, held(player))) return;
         Cantrip.staves().write(player);                                                       // the staff before keeps what was spent of it this tick
@@ -101,7 +101,7 @@ public final class AttuningHands implements SurfaceOwner {
             return Look.words(staff.getHoverName(), Component.translatable("cantrip.staff.newer").withStyle(ChatFormatting.RED));
         } else if (own(player, staff)) {
             Cantrip.staves().look(player);
-            final int spent = Stations.spent(Cantrip.staves().of(player.getUUID()));
+            final int spent = RechargeSites.spent(Cantrip.staves().of(player.getUUID()));
             out.add(Component.translatable("cantrip.workshop.yours", staff.getHoverName()));
             out.add(Component.translatable(spent > 0 ? "cantrip.workshop.fill" : "cantrip.workshop.full").withStyle(ChatFormatting.GRAY));
         } else {

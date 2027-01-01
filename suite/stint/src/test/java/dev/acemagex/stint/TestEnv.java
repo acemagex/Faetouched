@@ -62,7 +62,8 @@ public final class TestEnv {
     }
 
     private static Optional<dev.acemagex.stint.api.TracePathSource> points(final ResourceLocation id) {
-        return id.equals(dev.acemagex.stint.step.PointsSource.ID) ? Optional.of(dev.acemagex.stint.step.PointsSource.INSTANCE) : Optional.empty();
+        return id.equals(dev.acemagex.stint.step.PointsSource.ID) ? Optional.of(dev.acemagex.stint.step.PointsSource.INSTANCE)
+                : id.equals(dev.acemagex.stint.table.SideSource.ID) ? Optional.of(new dev.acemagex.stint.table.SideSource()) : Optional.empty();
     }
 
     public static final Readers.Env ENV = new Readers.Env(RULES, id -> Optional.ofNullable(TYPES.get(id)), TestEnv::target);

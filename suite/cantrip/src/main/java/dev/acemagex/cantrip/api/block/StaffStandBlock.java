@@ -15,9 +15,9 @@ public class StaffStandBlock extends WorkshopBlock {
     }
 
     /**
-     * For a pack that gives its {@link WorkstationBlock} up: from now on the workstation's name is one more name of a stand, in worlds,
-     * chests and commands alike, for the block and for its item. What lay in a workstation stays: one staff stands on the stand, and the
-     * rest lies at its foot until somebody takes it. Called while blocks are registered, and instead of registering the workstation.
+     * For a pack that had a staff workstation, a block of Cantrip's before 0.27.0: from now on its name is one more name of a stand, in
+     * worlds, chests and commands alike, for the block and for its item. What lay in a workstation stays: one staff stands on the stand,
+     * and the rest lies at its foot until somebody takes it. Called while blocks are registered.
      */
     public static void takesOver(final ResourceLocation workstation, final ResourceLocation stand) {
         BuiltInRegistries.BLOCK.addAlias(workstation, stand);

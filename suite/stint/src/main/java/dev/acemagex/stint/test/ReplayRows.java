@@ -15,6 +15,7 @@ import dev.acemagex.stint.pattern.Patterns;
 import dev.acemagex.stint.replay.Frame;
 import dev.acemagex.stint.replay.Recording;
 import dev.acemagex.stint.replay.Replay;
+import dev.acemagex.stint.replay.Timing;
 import dev.acemagex.stint.replay.Turn;
 import dev.acemagex.stint.step.CarveStep;
 import dev.acemagex.stint.step.Carving;
@@ -231,7 +232,7 @@ final class ReplayRows {
             final String wrong = lay(level, pos, turn);
             if (wrong != null) return at + wrong;
             // it stands on the same side whichever way the piece is turned: the recording's own eye must judge the chips
-            final Replay.Begun b = Replay.begin(Stint.engine(), standing(level, WORKER, pos, NEAR), c.log, pos, turn);
+            final Replay.Begun b = Replay.begin(Stint.engine(), standing(level, WORKER, pos, NEAR), UUID.randomUUID(), c.log, pos, turn, seq -> Timing.recorded(c.log));
             final Optional<RecordView> r = Stint.engine().at(level.dimension(), pos);
             if (b.replay().isEmpty() || r.isEmpty()) return at + "the replay did not begin: " + b.why();
             CarveStep.TEST_REFUSED.remove(key(r.get()));
@@ -268,7 +269,7 @@ final class ReplayRows {
         final String wrong = lay(level, pos, turn);
         if (wrong != null) return wrong;
         final UUID id = UUID.randomUUID();
-        final Replay.Begun b = Replay.begin(Stint.engine(), standing(level, WORKER, pos, NEAR), id, c.log, pos, turn);
+        final Replay.Begun b = Replay.begin(Stint.engine(), standing(level, WORKER, pos, NEAR), id, c.log, pos, turn, seq -> Timing.recorded(c.log));
         if (b.replay().isEmpty()) return "the replay did not begin: " + b.why();
         return toTheMiddle(level, row, pos, c, id, b.replay().get(), restart);
     }
@@ -287,7 +288,7 @@ final class ReplayRows {
         if (restart) {
             Stint.restartForTest();
             if (!Replay.resume(Stint.engine(), worker, UUID.randomUUID(), c.log, pos).why().equals(TAKEN)) return "another recording went on with it";
-            final Replay.Begun b = Replay.resume(Stint.engine(), worker, id, c.log, pos);
+            final Replay.Begun b = Replay.resume(Stint.engine(), worker, id, c.log, pos, seq -> Timing.recorded(c.log));
             if (b.replay().isEmpty()) return "after a restart it did not go on: " + b.why();
             if (b.replay().get().elapsed() != replay.elapsed()) return "after a restart it stands at tick " + b.replay().get().elapsed() + ", not " + replay.elapsed();
             CarveRows.later(row, 1, () -> rest(level, row, pos, c, b.replay().get()));

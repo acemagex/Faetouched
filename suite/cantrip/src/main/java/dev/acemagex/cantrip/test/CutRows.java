@@ -141,6 +141,7 @@ final class CutRows {
             r.check(cut(r, block, p, "s1").yes(), "a cut they know is refused");
             r.equal(List.of(2, 1), List.of(block.raw().getCount(), block.tray().getCount()), "raw gems and cut gems after one cut");
             r.equal(Optional.of(slice("s1")), CantripItems.spellOf(block.tray()), "the cut gem");
+            r.check(block.tray().getItem() == StaffRows.gem("s1").getItem(), "the item is not its gem type's cut one");
             r.equal("flawed", block.tray().getHoverName().getString(), "what the raw gem had on it");
             final Answer other = cut(r, block, p, "s7");
             r.check(!other.yes() && other.reason().isPresent(), "another cut goes onto a tray that isn't free, or no reason is given");

@@ -75,6 +75,62 @@
       "file": "qualia/src/main/java/dev/acemagex/qualia/Qualia.java",
       "from": "e.getServerResources().getRegistryLookup()",
       "to": "e.getRegistryAccess()"
+    },
+    {
+      "name": "placed: a broken block gives nothing back",
+      "key": "qualia/placed",
+      "row": "placed",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/placed/PlacedBlocks.java",
+      "from": "giveBack(loot, state.getBlock().asItem(), entry.each());",
+      "to": ""
+    },
+    {
+      "name": "placed: what was given back once is given again",
+      "key": "qualia/placed",
+      "row": "placed",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/placed/PlacedBlocks.java",
+      "from": "write(chunk, pos, null);",
+      "to": ""
+    },
+    {
+      "name": "placed: a block set in answer to another takes its values too",
+      "key": "qualia/placed",
+      "row": "placed",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/placed/PlacedBlocks.java",
+      "from": "ofItem && places(",
+      "to": "using != null && places("
+    },
+    {
+      "name": "placed: one item gives its values to every block of a stretch",
+      "key": "qualia/placed",
+      "row": "placed",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/placed/PlacedBlocks.java",
+      "from": "(!given || ",
+      "to": "(true || "
+    },
+    {
+      "name": "placed: a piston takes the blocks of the one beside it for its own",
+      "key": "qualia/placed-pushed",
+      "row": "placed-pushed",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/placed/PlacedBlocks.java",
+      "from": " || !handled.add(moving)",
+      "to": ""
+    },
+    {
+      "name": "placed: a piston leaves the values behind",
+      "key": "qualia/placed-pushed",
+      "row": "placed-pushed",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/placed/PlacedBlocks.java",
+      "from": "left(level, from, moving.getMovedState().getBlock())",
+      "to": "null"
+    },
+    {
+      "name": "placed: the list is not saved",
+      "key": "qualia/placed-saved",
+      "row": "placed-saved",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/Qualia.java",
+      "from": ".serialize(PlacedBlocks.CODEC, k -> !k.isEmpty())",
+      "to": ""
     }
   ]
 }

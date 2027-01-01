@@ -318,8 +318,8 @@ final class ArrowRows {
     }
 
     /**
-     * A sheaf tapped as it comes, by the arrow that luck glued, and then made again by a worker: at each tick its arrow is as the first one was, and the
-     * arrows are the same. The first score would not show another luck, since parts are glued off by whole pixels; the ones after a tap do.
+     * A sheaf tapped as it comes, by the arrow that luck glued, and then made again by a worker: after each tap its arrow is as the first one was, the
+     * taps come at the pace of Nock's own file, and the arrows are the same. The first score would not show another luck, since parts are glued off by whole pixels; the ones after a tap do.
      */
     private static void again(final Scene s) {
         table(s);
@@ -365,17 +365,23 @@ final class ArrowRows {
     private static void playedAgain(final Scene s, final Worker w, final Made first, final StintReplay replay, final List<Map<String, Double>> seen, final List<Map<String, Double>> taught) {
         replay.tick();
         seen.add(state(s));
-        final int i = seen.size() - 1;
-        s.check(i < taught.size() && seen.get(i).equals(taught.get(i)), "at tick " + i + " its arrow is as the first one was: " + seen.get(i) + ", " + (i < taught.size() ? taught.get(i) : "over"));
         if (!replay.over()) {
             s.later(1, () -> playedAgain(s, w, first, replay, seen, taught));
             return;
         }
-        s.check(replay.stopped().isEmpty() && seen.size() == taught.size(), "it comes to its end as the first did: " + replay.stopped());
+        s.check(replay.stopped().isEmpty() && changes(seen).equals(changes(taught)), "after each tap its arrow is as the first one was: " + replay.stopped() + ", " + changes(seen) + ", " + changes(taught));
+        s.check(seen.size() - 1 == 12 * recorded.size(), recorded.size() + " taps, each after 12 ticks: " + (seen.size() - 1));
         s.check(count(w, Arrows.ARROW.get()) == 4 && first.equals(carried(w)), "four of the same arrows: " + carried(w) + ", " + first);
         s.check(count(w, Items.FLINT) == 1 && count(w, Items.STICK) == 1 && count(w, Items.FEATHER) == 1, "one of each part is used");
         w.dismiss();
-        s.ok("in " + (taught.size() - 1) + " ticks, " + first);
+        s.ok("in " + (seen.size() - 1) + " ticks, by hand " + (taught.size() - 1) + ", " + first);
+    }
+
+    /** What was seen, without the ticks in which nothing changed. */
+    private static List<Map<String, Double>> changes(final List<Map<String, Double>> seen) {
+        final List<Map<String, Double>> out = new ArrayList<>();
+        for (final Map<String, Double> s : seen) if (out.isEmpty() || !out.get(out.size() - 1).equals(s)) out.add(s);
+        return out;
     }
 
     // ---- shooting ---------------------------------------------------------------------------------------------------

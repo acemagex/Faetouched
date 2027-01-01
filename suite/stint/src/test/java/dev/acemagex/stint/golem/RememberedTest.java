@@ -3,6 +3,8 @@ package dev.acemagex.stint.golem;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -12,7 +14,7 @@ import org.junit.jupiter.api.Test;
 class RememberedTest {
 
     private static Craft craft(final int n) {
-        return new Craft(new UUID(0, n), ResourceLocation.fromNamespaceAndPath("pack", "piece"), "maker", 20, 1, List.of());
+        return new Craft(new UUID(0, n), ResourceLocation.fromNamespaceAndPath("pack", "piece"), "maker", 1, List.of());
     }
 
     private static Remembered of(final int pieces) {
@@ -34,6 +36,14 @@ class RememberedTest {
         assertEquals(Optional.of(craft(1)), of(3).turned(-1).choice());
         assertEquals(Optional.of(craft(3)), of(3).turned(3).choice());
         assertEquals(Optional.empty(), Remembered.NONE.turned(1).choice());
+    }
+
+    /** 0.32.0: items from before say how long their maker took, which nothing reads any more. */
+    @Test
+    void anOlderItemIsStillRead() {
+        final JsonObject old = Craft.CODEC.encodeStart(JsonOps.INSTANCE, craft(1)).getOrThrow().getAsJsonObject();
+        old.addProperty("ticks", 400);
+        assertEquals(craft(1), Craft.CODEC.parse(JsonOps.INSTANCE, old).getOrThrow());
     }
 
     /** Only the file of a piece that falls out and that no recording names may go. */

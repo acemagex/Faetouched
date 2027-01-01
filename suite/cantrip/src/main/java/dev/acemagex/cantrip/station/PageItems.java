@@ -1,7 +1,6 @@
 package dev.acemagex.cantrip.station;
 
 import dev.acemagex.cantrip.api.block.CuttingBlock;
-import dev.acemagex.cantrip.api.block.WorkstationBlock;
 import dev.acemagex.cantrip.api.item.StaffItem;
 import dev.acemagex.cantrip.data.Defs;
 import dev.acemagex.cantrip.staff.CantripItems;
@@ -74,7 +73,7 @@ public final class PageItems {
     }
 
     /** Every block there is where a gem is cut. */
-    public static List<ItemStack> workstations() {
-        return BuiltInRegistries.BLOCK.stream().filter(b -> b instanceof WorkstationBlock || b instanceof CuttingBlock).map(ItemLike::asItem).filter(i -> i != Items.AIR).map(ItemStack::new).toList();
+    public static List<ItemStack> cuttingBlocks() {
+        return BuiltInRegistries.BLOCK.stream().filter(b -> b instanceof CuttingBlock).map(ItemLike::asItem).filter(i -> i != Items.AIR).map(ItemStack::new).toList();
     }
 }

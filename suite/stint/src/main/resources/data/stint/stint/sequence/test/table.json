@@ -1,0 +1,8 @@
+{ "format": 1, "harvest": false,
+  "steps": [
+    { "id": "trace", "type": "stint:trace",
+      "needs": { "type": "heddle:all", "conditions": [
+        { "type": "heddle:item_is", "item": "minecraft:bone", "subject": "workpiece" },
+        { "type": "heddle:compare", "left": { "type": "heddle:target_number", "name": "side" }, "op": "<", "right": 6 } ] },
+      "settings": { "path": { "type": "stint:side", "lines": [ [[-0.08, -0.08], [0.08, 0.08]] ] }, "tolerance": 0.03, "complete": 0.9 } } ],
+  "yield": [ { "run": { "type": "stint:test_double", "subject": "workpiece" } } ] }

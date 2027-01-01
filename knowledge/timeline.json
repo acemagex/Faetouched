@@ -3,6 +3,30 @@
   "generator": "tools/gen-docs-index.js",
   "entries": [
     {
+      "id": "magic",
+      "category": "gameplay",
+      "date": "2027-01-01",
+      "title": "Magic (Faetouched Pack Design)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/magic.md",
+      "summary": "Pack-level magic design over Cantrip: four schools, what may be taken from Rift Wizard 3, sandbox ethos, typed weapons, dungeons, solo towers, Segments 5-7."
+    },
+    {
+      "id": "deferred-and-compat",
+      "category": "gameplay",
+      "date": "2027-01-01",
+      "title": "Deferred Suite Features, Compat Mods & Parked Work",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
+      "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
+    },
+    {
       "id": "haft-and-helm",
       "category": "gameplay",
       "date": "2027-01-01",
@@ -13,6 +37,18 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
       "summary": "Equipment that wears by part (haftandhelm). Built: tools, armour, wear, symptoms, mending bench, assembly from nested pieces, cloth linings and dyes."
+    },
+    {
+      "id": "textiles-moon-silk",
+      "category": "gameplay",
+      "date": "2027-01-01",
+      "title": "Moon Silk (Moths, Worms, Cocoons)",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/textiles-moon-silk.md",
+      "summary": "Moon silk as built: moths that come by night, the leaf-lined frame they lay on, worms and cocoons, steam, boiling, the reeler and the cloth."
     },
     {
       "id": "custom-mob-engineering",
@@ -111,18 +147,6 @@
       "summary": "Plus beside the wheel of worlds opens a menu in the wheel's place: name, kind of game, difficulty, commands and seed about a map of the land, all in..."
     },
     {
-      "id": "magic",
-      "category": "gameplay",
-      "date": "2026-12-31",
-      "title": "Magic (Faetouched Pack Design)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/magic.md",
-      "summary": "Pack-level magic design over Cantrip: four schools, what may be taken from Rift Wizard 3, sandbox ethos, typed weapons, dungeons, solo towers, Segments 5-7."
-    },
-    {
       "id": "contracts-and-choices",
       "category": "gameplay",
       "date": "2026-12-31",
@@ -183,18 +207,6 @@
       "summary": "Stage 2 Merchant's dual buy/sell role, settled Easy NPC + FTB Quests delivery stack, Stage 3-4 bulk contract board option, and No Villager Trades notes."
     },
     {
-      "id": "deferred-and-compat",
-      "category": "gameplay",
-      "date": "2026-12-31",
-      "title": "Deferred Suite Features, Compat Mods & Parked Work",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
-      "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
-    },
-    {
       "id": "hand-and-hearth",
       "category": "gameplay",
       "date": "2026-12-31",
@@ -217,18 +229,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/textiles-built.md",
       "summary": "Flax, wool and thistledown as the game has them: every step by hand and by machine from the raw stuff to the cloth, and what decides grade and quality."
-    },
-    {
-      "id": "textiles-moon-silk",
-      "category": "gameplay",
-      "date": "2026-12-31",
-      "title": "Moon Silk (Moths, Worms, Cocoons)",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/textiles-moon-silk.md",
-      "summary": "Moon silk as built: moths that come by night, the leaf-lined frame they lay on, worms and cocoons, steam, boiling, the reeler and the cloth."
     },
     {
       "id": "textiles",
@@ -912,7 +912,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/diegetic-ui/staff-station.md",
-      "summary": "Replaces Cantrip's staff menu with four blocks, one for each job: what is done at each, how they work together, and what code stays."
+      "summary": "Cantrip's staff workshop: four blocks, one for each job, what is done at each, how they work together, and how players learn the order."
     },
     {
       "id": "enchantment-ledger",

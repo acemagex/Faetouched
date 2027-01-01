@@ -3,7 +3,7 @@ title: Headless Server & Slots
 summary: Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and runtime traps.
 kind: guide
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - tools/headless-test.js
   - tools/build-in-slot.js
@@ -71,7 +71,7 @@ A timed run, a scripted client or a quiet gap needs a turn in which nothing else
 |---|---|
 | `--tier full \| test \| light` | Mod subset. **Always use `--tier full` for worldgen** — `test` drops C2ME (2–2.5× slower generation and shifts surface biome shares by ~9.64 points) and drops Paxi (hiding `config/paxi/datapacks/`). Use `test` / `light` for script/recipe/ID checks. |
 | `--bare` | Loads only NeoForge + named jars in the `bare` slot (`1 GB` heap); used by `node tools/suite.js server` to prove standalone suite mods load with only declared dependencies. |
-| `--test-world <ids\|all>` | Injects `faetouched:testlab` dimension, runs `/testworld start <ids>`, and waits for completion. Combine with `--flat`, `--extra-mod <jar>`, `--use-working`, and `--collect-dir <dir>` (keeps `latest.json`). **Always read the `finished: N pass, M error` summary line** — exit code `0` alone does not guarantee every row passed. |
+| `--test-world <ids\|all>` | Injects `faetouched:testlab` dimension, runs `/testworld start <ids>`, and waits for completion. Brings the stand-in player by itself (`--jvm-prop cantrip.standin=false`: none), and names what was skipped for want of one. Combine with `--flat`, `--extra-mod <jar>`, `--use-working`, and `--collect-dir <dir>` (keeps `latest.json`). **Always read the `finished: N pass, M error` summary line** — exit code `0` alone does not guarantee every row passed. |
 | `--drop-mod <id>` / `--jvm-prop k=v` / `--min-memory <GB>` | A/B mod testing and heap pinning (repeatable). Note dedicated-server mode differences (e.g., Unium requires `--jvm-prop unium.leadOnServer=false` to mirror single-player chunk scheduling beside C2ME). |
 | `hold` / `stop` | Starts a persistent `full`-tier server (`127.0.0.1:25565`, flat, peaceful, survival, auto-op on localhost login) alongside the game client for manual multiplayer/client checks. Restores `holdKeep` jars in `tools/headless-test.json` (e.g., Photon) so NeoForge channel handshakes succeed. |
 | Quick surface check | `/biome share 20000` (~130 s, 97,969 samples) catches surface regressions after cave/underground changes (compare only with a baseline of the same radius, seed and tier; keep 50,000 radius for final biome distribution decisions). Generation timing varies ±25 s per run — only benchmark heavy changes and run twice. |
@@ -81,7 +81,7 @@ A timed run, a scripted client or a quiet gap needs a turn in which nothing else
 - **ID check:** Validates every quoted `namespace:path` in `kubejs/` and `datapacks/` against server registries, and checks template-pool `location` targets against `data/<ns>/structure/<path>.nbt`.
   - A name that no registry holds, or only behind a gate, gets `# held by nothing: <what it is>` behind it in its `extra-ids` file; `tools/id-check.js` asks for that [at every commit](../../maintainer/knowledge-tools.md). Older ones stand under `ignoreIds` in `tools/headless-test.d/<mod or system>.json`, which counts the same.
   - A suite mod's own names (e.g., Cantrip's effect pieces) go under `modNames` there (`tools/test-headless-test.js` checks its source); a part the pack writes for it counts by its file.
-- **Recipe check:** Verifies every explicit `.id('...')` in KubeJS scripts (excluding `server_scripts/test_world/tests/`). A script behind a gate (a file under `minecraft/local/` listed in `GATES` of `tools/headless-test.js`) is excluded while its gate is absent and checked when an `--overlay` brings it. A new gate goes into that list, or every plain run counts its recipes as missing.
+- **Recipe check:** Verifies every explicit `.id('...')` in KubeJS scripts (excluding `server_scripts/test_world/tests/`). A script behind a gate (a file under `minecraft/local/` listed in `GATES` of `tools/headless-test.js`) is excluded while its gate is absent and checked when an `--overlay` brings it. The same holds for the recipes of the last export of the author's game, which may have run with a gate open. A new gate goes into that list, or every plain run counts its recipes as missing.
 - **Fail-on rule:** Any `--commands` entry whose `waitFor` matches `FAIL` must also include `FAIL` in `failOn`. Lines matching `[<mod>-test] ... FAIL` fail runs automatically.
 
 ## Known Runtime & Test Traps

@@ -552,8 +552,12 @@
     },
     { "name": "golem-remembers", "says": "the charm keeps the last ten finished pieces, one of them chosen, and throws away only the file of a piece that nobody recorded",
       "file": "stint/src/main/java/dev/acemagex/stint/golem/CharmItem.java" },
-    { "name": "golem-made-again", "says": "a golem makes the piece again act for act, as fast and with the same scores, while its hearth burns fuel",
+    { "name": "golem-made-again", "says": "a golem makes the piece again act for act and with the same scores, while its hearth burns fuel",
       "file": "stint/src/main/java/dev/acemagex/stint/golem/Work.java" },
+    { "name": "golem-own-pace", "says": "a golem works at the rate that the work's pace file gives, whatever time and pauses its teacher took (0.32.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/replay/Timing.java" },
+    { "name": "golem-right-moment", "says": "a golem does an act when its work is ready for it, waits before that, and stops when it is past it (0.32.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/replay/Replay.java" },
     { "name": "golem-shows-why", "says": "its stance shows why it stands still, turned to its chest with what is missing or what it made; the words stay on the server (0.27.0)",
       "file": "stint/src/main/java/dev/acemagex/stint/golem/Golem.java" },
     { "name": "golem-nothing-lost", "says": "at the end of every tick each item is in the chest, in the stint, in its hands or on the ground, once",
@@ -581,6 +585,14 @@
     { "name": "link-keeps", "says": "a sheet linked in part keeps its links when it is lifted, laid again, saved or its board is broken",
       "file": "stint/src/main/java/dev/acemagex/stint/link/LinkBoardEntity.java" },
     { "name": "link-one-at-a-time", "says": "whoever links a sheet has it alone, and once they leave anyone goes on with it",
-      "file": "stint/src/main/java/dev/acemagex/stint/link/LinkBoards.java" }
+      "file": "stint/src/main/java/dev/acemagex/stint/link/LinkBoards.java" },
+    { "name": "table-side-by-side", "says": "a piece on a tracing table is worked side by side: what a side gives is on the piece, which stays there, and the rest is the player's",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java" },
+    { "name": "table-keeps", "says": "a line half traced stays on its side of the piece when it is turned, lifted, saved or its table is broken",
+      "file": "stint/src/main/java/dev/acemagex/stint/table/TracingTables.java" },
+    { "name": "table-one-at-a-time", "says": "whoever traces at a table has the piece alone, and once they leave the next one goes on with it from any side of the table",
+      "file": "stint/src/main/java/dev/acemagex/stint/table/TracingTables.java" },
+    { "name": "table-within-reach", "says": "a piece on a tracing table is clicked, turned and lifted only by whoever can reach the table, whatever their client says",
+      "file": "stint/src/main/java/dev/acemagex/stint/table/TracingTables.java" }
   ]
 }
