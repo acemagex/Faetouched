@@ -13,6 +13,7 @@
     "ConnectionMixin",
     "DirectoryLockMixin",
     "LevelMixin",
+    "LocalPlayerMixin",
     "MinecraftMixin",
     "PauseScreenMixin",
     "PlayerMixin",

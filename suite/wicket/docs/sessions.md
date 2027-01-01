@@ -8,6 +8,9 @@ covers:
   - suite/wicket/src/main/java/dev/acemagex/wicket/door/Slots.java
   - suite/wicket/src/main/java/dev/acemagex/wicket/client/door/Session.java
   - suite/wicket/src/main/java/dev/acemagex/wicket/client/door/Sessions.java
+  - suite/wicket/src/main/java/dev/acemagex/wicket/door/Rests.java
+  - suite/wicket/src/main/java/dev/acemagex/wicket/client/door/Groups.java
+  - suite/wicket/src/main/java/dev/acemagex/wicket/client/door/mixin/LocalPlayerMixin.java
 depends_on:
   - suite/wicket/docs/door.md
 ---
@@ -50,6 +53,19 @@ Somebody who came by the castle's door [can walk back through it](back.md), so t
 **The game's own threads that build the hall's picture are answered so too.** They work for no session either. At worst a stone of the hall has a wrong shade.
 
 Which other mods read the two fields on threads of their own is not looked up yet.
+
+## The Item Groups Are Built Before the Step
+
+JEI and EMI have the game build every item group (the pages of the creative menu) when the player comes into a world. In a big pack that is one picture of a quarter to half a second. Two things keep it out of the step:
+
+- **The player's rights wait behind the recipes** (`LocalPlayerMixin`). Whoever asks for the groups names the player's rights, and the groups count as others when those change. The server sends the rights first and the recipes later, and the recipes wait for the step. Without the mixin the rights were there too early, and the groups were built twice.
+- **The groups are built one by one while the door loads** (`Groups`), with the world's values in the fields, as soon as its player is in it. The ones of the ordinary kind come first: ModernFix forgets the others when one of those is built.
+
+**Only with ModernFix.** It remembers what a group was built for. Without it each question builds them anew, and building ahead is of no use. The door never waits for it: who walks through early finds the rest built at the step.
+
+**The hall comes first,** since the player walks about in it meanwhile. Between two groups there is a rest, several times as long as what was built before it (`Rests`).
+
+Each group holds what it holds when it is built in the world itself. The trial's part ["hall"](../../../prototypes/wicket-title/README.md) compares them by what would be sent over the line: two things of one name from the castle and from the world look alike to every other comparison.
 
 ## Whose a Task Is
 

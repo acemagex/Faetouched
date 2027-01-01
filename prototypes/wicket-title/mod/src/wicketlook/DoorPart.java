@@ -107,9 +107,10 @@ final class DoorPart {
         wheel = new WheelRow(s, this, door);
         if (!doorway) set("Beside", "open", true);
         // every picture that kept the player waiting, for run.js to lay beside the crossings
-        long[] last = {0};
+        long[] last = {0, 0};
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> {
-            long now = System.nanoTime(), ms = (now - last[0]) / 1_000_000;
+            long now = System.nanoTime(), ms = (now - last[0] - (Scene.mine - last[1])) / 1_000_000;
+            last[1] = Scene.mine;
             if (last[0] != 0 && ms > 100) Scene.line("slow", "ms", ms);
             last[0] = now;
         });
@@ -829,7 +830,7 @@ final class DoorPart {
         } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
 
-    private static boolean emiReady() {
+    static boolean emiReady() {
         if (!there(EMI)) return true;
         try { return (Boolean) Class.forName(EMI).getMethod("isLoaded").invoke(null); } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }

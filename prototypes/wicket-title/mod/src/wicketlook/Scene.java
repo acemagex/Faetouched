@@ -102,6 +102,7 @@ final class Scene {
             case "door", "door-own", "door-without", "door-once" -> { new DoorPart(this, PART.equals("door-own")).play(!PART.equals("door-without") && !PART.equals("door-once")); quit(); }
             case "menu" -> { new DoorPart(this, false).menu(); quit(); }
             case "maps" -> { new DoorPart(this, false).maps(); quit(); }
+            case "hall" -> { new HallPart(this, new DoorPart(this, false)).play(); quit(); }
             case "start-own" -> { new DoorPart(this, false).start(); quit(); }
             case "asleep-own" -> { new DoorPart(this, false).asleep(); killedGame(); }
             case "flight", "flight-shaders" -> { new FlightPart(this, PART.equals("flight") && !PACK).play(); quit(); }
@@ -443,6 +444,14 @@ final class Scene {
         section++;
         until("the first screen", 300, () -> MC.level == null && MC.screen != null);
         act("time", () -> line("first", "screen", MC.screen.getClass().getSimpleName(), "ms", System.currentTimeMillis() - ManagementFactory.getRuntimeMXBean().getStartTime()));
+        act("no complaint of a mod", () -> {
+            if (!is("LoadingErrorScreen")) return;
+            shot("loading-errors");
+            // it waits for a click for ever, and may be no more than a warning
+            fact("no mod complains while the game loads", false, "the page is on the picture loading-errors");
+            at = steps.size();
+            MC.stop();
+        });
         act("the switch", () -> {
             final boolean on = config("CASTLE"), wanted = !PART.equals("off") && !PART.startsWith("page");
             fact("the switch is as this start wants it", on == wanted, on ? "on" : "off");
@@ -632,7 +641,17 @@ final class Scene {
         fact(when + ": everything fits", bad.isEmpty(), MC.screen.width + "x" + MC.screen.height + " " + String.join("; ", bad));
     }
 
-    static void shot(String name) {
+    /** Nanoseconds that the trial itself has taken from the game's pictures so far. No player waits for them, so no figure may hold them. */
+    static long mine;
+
+    static void own(Runnable r) {
+        long from = System.nanoTime();
+        try { r.run(); } finally { mine += System.nanoTime() - from; }
+    }
+
+    static void shot(String name) { own(() -> write(name)); }
+
+    private static void write(String name) {
         try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) {
             Files.createDirectories(OUT.resolve("shots"));
             i.writeToFile(OUT.resolve("shots").resolve(name + ".png"));
@@ -641,6 +660,12 @@ final class Scene {
 
     /** How bright the middle of the picture is, of 255: from where the player comes in, the great door fills it. */
     static double light() {
+        double[] l = {0};
+        own(() -> l[0] = brightness());
+        return l[0];
+    }
+
+    private static double brightness() {
         try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) {
             long sum = 0, n = 0;
             for (int x = i.getWidth() * 42 / 100; x < i.getWidth() * 58 / 100; x += 3) for (int y = i.getHeight() * 32 / 100; y < i.getHeight() * 65 / 100; y += 3) {

@@ -38,6 +38,9 @@
 //   node run.js pack door menu   the menu for a new world in the wheel's place (MenuPart): World Preview's map, the game's own page behind its
 //                        three dots, and a world made in it, held against the map and gone through
 //
+//   node run.js door hall   four worlds gone through, by turns with the item groups built while the door loads and without (HallPart), with ModernFix:
+//                        the pictures of the hall, those at the step, and every group held against one built anew. "pack" too: that is where it counts
+//
 //   --without <fix>      with "pack door": a second start with this one of the Fixes off, as far as the first way back, and the pictures at
 //                        the step and what EMI holds of both. Say what the fix is called in fixes/docs/status.md
 //   --press-accept       the test game presses "I accept the terms" on Wicket's page, so that Wicket starts its own castle and a
@@ -78,7 +81,7 @@ const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-ti
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
 const beside = folder(argv, work, env.fail), isNeighbour = neighbour(beside);
 if ((beside || process.env.FAETOUCHED_CLIENT_TURN) && argv.includes('--press-accept')) env.fail('--press-accept starts a javaw.exe, which stops a neighbour: not with --beside or in a client\'s turn');
-const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), START = DOOR && argv.includes('start'), MAPS = DOOR && argv.includes('maps'), MENU = MAPS || DOOR && argv.includes('menu'), ONCE = DOOR && argv.includes('once'), PASSAGE = argv.includes('passage'), WORKS = argv.includes('works'), FLIGHT = PASSAGE || WORKS || argv.includes('flight'), WAIT = DOOR && argv.includes('wait'), BACK = DOOR && argv.includes('back'), STAND = DOOR && argv.includes('stand'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK && (PASSAGE || WORKS) ? 30 : PACK || DOOR ? 20 : 10;
+const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), START = DOOR && argv.includes('start'), MAPS = DOOR && argv.includes('maps'), MENU = MAPS || DOOR && argv.includes('menu'), ONCE = DOOR && argv.includes('once'), PASSAGE = argv.includes('passage'), WORKS = argv.includes('works'), FLIGHT = PASSAGE || WORKS || argv.includes('flight'), WAIT = DOOR && argv.includes('wait'), BACK = DOOR && argv.includes('back'), STAND = DOOR && argv.includes('stand'), HALL = DOOR && argv.includes('hall'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK && (PASSAGE || WORKS) ? 30 : PACK || DOOR ? 20 : 10;
 if (START && !(ACCEPT && PACK)) env.fail('"start" is played with "pack" and --press-accept only');
 if (MENU && (!PACK || START || PAGE || ACCEPT)) env.fail('"menu" is played with "pack door", and in a castle that is lent');
 const WITHOUT = argv.includes('--without') ? argv[argv.indexOf('--without') + 1] || '' : null;
@@ -171,7 +174,7 @@ function packJar(start) {
 }
 // Immersive Portals keeps worlds of its own beside the game's, so the door is tried with it. Without our fixes it stops the game beside this Sodium
 const fixes = DOOR || PACK ? fixesJar() : null;
-const both = DOOR && !PACK ? [...['immersive_portals-', 'cloth-config-'].map(packJar), fixes] : [], clientOnly = both.length ? [packJar('sodium-neoforge-'), packJar('world_preview-'), ...(PAGE ? [packJar('c2me-neoforge-mc')] : [])] : [];
+const both = DOOR && !PACK ? [...['immersive_portals-', 'cloth-config-'].map(packJar), fixes] : [], clientOnly = both.length ? [packJar('sodium-neoforge-'), packJar('world_preview-'), ...(PAGE ? [packJar('c2me-neoforge-mc')] : []), ...(HALL ? ['modernfix-neoforge-', 'ferritecore-'].map(packJar) : [])] : [];
 
 /** The libraries of the game and its loader, from the installer and the metadata Prism downloaded. */
 function classPath() {
@@ -514,6 +517,10 @@ function judge({ part, out }) {
     if (l.kind === 'stands' && l.beganMs) console.log(`time: ${l.when}, the castle stood ${s(l.beganMs)} after its process was begun`);
     if (l.kind === 'control') console.log(`time: ${l.way}, the player has control ${s(l.fromThePicturesEndMs)} after the picture was gone, ${s(l.fromTheMeltingMs)} after it began to melt`);
     if (l.kind === 'memory') console.log(`memory, ${l.when}: the game's heap holds ${l.heapMb} MB of ${l.ofMb}, ${l.chunks} chunks are there; drawn: ${l.drawn}`);
+    if (l.kind === 'hall') console.log(`the hall, ${l.save}, ${{ ALL: 'WITH the building', NO_SEARCH: 'WITH the building but for the search', NONE: 'without the building' }[l.how]}: usual picture ${l.usual} ms, one in twenty over ${l.slow20}, longest ${l.longest}; ${l.over33} over 33 and ${l.over50} over 50 of ${l.pictures} in ${l.seconds} s; the slowest ${l.slowest.join(', ')}${l.built ? `; ${l.built} of them held a building, in ms: ${l.slowestBuilt.join(', ')}` : ''}`);
+    if (l.kind === 'unsteady') console.log(`item groups that come out otherwise each time they are built, ${l.save}: ${l.groups.join('; ') || 'none'}${l.andNotTheSameThings.length ? '. NOT EVEN THE SAME THINGS in another order: ' + l.andNotTheSameThings.join(', ') : ''}`);
+    if (l.kind === 'groups') console.log(`the item groups, ${l.save}: built anew in ${l.ms} ms; the slowest ${l.slowest.join(', ')}`);
+    if (l.kind === 'group failed') console.log(`the item group ${l.name} could not be built anew: ${l.why}`);
     if (l.kind === 'in') console.log(`time: ${l.when}, the player was in the castle ${s(l.ms)} after the game was started`);
   }
   for (const l of lines) if (l.kind === 'kept') console.log(`kept in the game after ${l.save} was closed: ${l.what}`);
@@ -585,7 +592,7 @@ function judge({ part, out }) {
   const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : PASSAGE ? '-passage' : WORKS ? '-works' : FLIGHT ? '-flight' : '')), played = [];
   fs.rmSync(all, { recursive: true, force: true });
   // the first start finds nothing in the computer's memory yet, so the two whose times are compared come after it
-  const parts = START ? ['start-own', 'asleep-own'] : MENU ? [MAPS ? 'maps' : 'menu'] : PAGE ? ['page-unmended', 'page'] : WAIT ? ['wait'] : BACK ? ['back'] : STAND ? ['stand'] : ONCE ? ['door-once'] : WORKS ? ['works', 'works-next'] : PASSAGE ? (PACK || argv.includes('plain') ? ['passage'] : ['passage', 'passage-shaders']) : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
+  const parts = START ? ['start-own', 'asleep-own'] : MENU ? [MAPS ? 'maps' : 'menu'] : PAGE ? ['page-unmended', 'page'] : WAIT ? ['wait'] : BACK ? ['back'] : STAND ? ['stand'] : HALL ? ['hall'] : ONCE ? ['door-once'] : WORKS ? ['works', 'works-next'] : PASSAGE ? (PACK || argv.includes('plain') ? ['passage'] : ['passage', 'passage-shaders']) : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
   for (const part of parts) {
     played.push(await play(test, part, all));
     if (played.at(-1).why) break; // stopped from outside: the next would fare no better
