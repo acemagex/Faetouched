@@ -380,7 +380,7 @@ final class NewWorld {
     }
 
     private void part(final Ink ink, final Part p, final double there, final boolean grows, final Runnable drawing) {
-        ink.sheet(board.middle(p, there), board.stand().yaw(), 0, (grows ? hovers.get(p).size() : 1) * there, drawing);
+        ink.sheet(board.middle(p, there), board.stand().yaw(), 0, (grows ? hovers.get(p).size() : 1) * there * board.size(), drawing);
     }
 
     private int colour(final Part p, final double there) {
@@ -410,7 +410,7 @@ final class NewWorld {
         ink.plate(-plate, up - plate, plate, up + plate, -0.004, Ink.faint(Ink.between(hovers.get(p).now(), Menu.BACK, 0xA0306838), seen));
         if (p == Part.COMMANDS) ink.words(List.of(Component.literal("/").getVisualOrderText()), 0, up - ICON * 0.9, 0, ICON * 0.24, wish.commands() ? Ink.faint(GOLD, seen) : Ink.faint(Menu.DULL, seen), 0);
         else ink.image(icon(p), -ICON, up - ICON, ICON, up + ICON, 0, white);
-        ink.words(ink.cut(value(p), (int) (2.1 * Part.MODE.wide / LABEL), 1), 0, up + plate + 0.018, 0, LABEL, Ink.faint(Ink.between(hovers.get(p).now(), Menu.WHITE, Menu.GREEN), seen), 0);
+        ink.words(ink.cut(value(p), (int) (2 * Part.MODE.wide / LABEL), 2), 0, up + plate + 0.018, 0, LABEL, Ink.faint(Ink.between(hovers.get(p).now(), Menu.WHITE, Menu.GREEN), seen), 0);
     }
 
     /** The game's own pictures. */

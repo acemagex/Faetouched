@@ -29,7 +29,7 @@ class BoardTest {
             for (final Part p : Part.values()) {
                 if (!b.has(p)) continue;
                 for (final double k : new double[] {-0.95, 0, 0.95}) {
-                    final Board.Spot s = at(b, ENTRY, b.right(p) + k * p.wide, b.up(p) + k * p.high);
+                    final Board.Spot s = at(b, ENTRY, b.right(p) + k * p.wide * b.size(), b.up(p) + k * p.high * b.size());
                     assertNotNull(s, p + " " + map);
                     assertSame(p, s.part(), p + " at " + k + ", map " + map);
                     assertEquals(k, s.right(), 1e-6);
@@ -37,7 +37,7 @@ class BoardTest {
                 }
             }
         }
-        assertNull(at(before(ENTRY, false), ENTRY, 0.1, -0.29).part(), "beside its parts, and still the menu");
+        assertNull(at(before(ENTRY, false), ENTRY, 0.1, -0.41).part(), "beside its parts, and still the menu");
         assertNull(at(before(ENTRY, true), ENTRY, 1.2, 0), "beside it all");
         assertNull(at(before(ENTRY, true), ENTRY, 0, 1), "over it");
     }
@@ -48,7 +48,7 @@ class BoardTest {
             final Board b = before(ENTRY, map);
             for (final Part p : Part.values()) for (final Part q : Part.values()) {
                 if (p == q || !b.has(p) || !b.has(q)) continue;
-                assertTrue(Math.abs(b.right(p) - b.right(q)) >= p.wide + q.wide || Math.abs(b.up(p) - b.up(q)) >= p.high + q.high, p + " over " + q + ", map " + map);
+                assertTrue(Math.abs(b.right(p) - b.right(q)) >= (p.wide + q.wide) * b.size() - 1e-9 || Math.abs(b.up(p) - b.up(q)) >= (p.high + q.high) * b.size() - 1e-9, p + " over " + q + ", map " + map);
             }
         }
     }
@@ -61,14 +61,16 @@ class BoardTest {
             for (double z = 0.3; z <= 9.7; z += 0.2) {
                 final Vec3 eye = new Vec3(x, 102.62, z);
                 if (eye.subtract(Stand.LEFT.middle()).horizontalDistance() < Feel.INSIDE) continue;
-                final Board b = before(eye, true);
-                assertTrue(b.out() > 0 && b.out() <= Feel.BUTTON_OUT);
-                if (b.out() < Feel.BUTTON_OUT) near++;
-                for (final int side : new int[] {-1, 1}) {
-                    for (final Part p : Part.values()) {
-                        final Vec3 edge = b.stand().point(b.right(p) + side * p.wide, b.up(p), b.out());
-                        assertTrue(edge.z > 0, p + " in the wall, read from " + eye);
-                        assertTrue(Math.abs(Doorway.CASTLE.place(edge).right()) > Doorway.CASTLE.wide() / 2, p + " in the way through, read from " + eye);
+                for (final Board b : new Board[] {before(eye, true), before(eye, false)}) {
+                    assertTrue(b.out() > 0 && b.out() <= Feel.BUTTON_OUT);
+                    if (b.out() < Feel.BUTTON_OUT) near++;
+                    for (final int side : new int[] {-1, 1}) {
+                        for (final Part p : Part.values()) {
+                            if (!b.has(p)) continue;
+                            final Vec3 edge = b.stand().point(b.right(p) + side * p.wide * b.size(), b.up(p), b.out());
+                            assertTrue(edge.z > 0, p + " in the wall, read from " + eye);
+                            assertTrue(Math.abs(Doorway.CASTLE.place(edge).right()) > Doorway.CASTLE.wide() / 2, p + " in the way through, read from " + eye);
+                        }
                     }
                 }
             }

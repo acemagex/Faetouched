@@ -78,6 +78,7 @@ import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.storage.LevelSummary;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -1040,6 +1041,14 @@ public final class Scene {
                 && wish().mode() == Wish.Mode.SURVIVAL && wish().difficulty() == Wish.Difficulty.NORMAL && !wish().commands() && says("seed").isEmpty() && says("name").equals(u.getName()),
                 u.getName() + ", " + u.getGameMode() + ", " + u.getDifficulty() + ", commands " + u.isAllowCommands() + ", seed \"" + u.getSeed() + "\"; " + fresh());
             fact("without World Preview there is no map, and no gap for one", !((Board) board()).map() && get(fresh(), "land") == null, board());
+            int wide = (int) (2 * Board.Part.MODE.wide / (double) get(fresh(), "LABEL"));
+            List<Component> all = new ArrayList<>();
+            for (Wish.Mode m : Wish.Mode.values()) all.add(WorldCreationUiState.SelectedGameMode.valueOf(m.name()).displayName);
+            for (Difficulty d : Difficulty.values()) all.add(d.getDisplayName());
+            for (String s : List.of("wicket.new.commands", "wicket.new.no_commands")) all.add(Component.translatable(s));
+            List<String> cut = new ArrayList<>();
+            for (Component c : all) for (String word : c.getString().split(" ")) if (MC.font.width(word) > wide || MC.font.split(c, wide).size() > 2) cut.add(c.getString());
+            fact("no word of a choice is cut off", cut.isEmpty(), cut + ", room for " + wide);
         });
         look("beside its parts", () -> stand(worlds()).point(0.25, -0.05, ((Board) board()).out()));
         shot("20-menu");
@@ -1079,6 +1088,11 @@ public final class Scene {
         pick(Board.Part.BACK, 1);
         ticks(15);
         act("back", () -> fact("the arrow leads back to the wheel", grown() == 0 && open(worlds()) && inside(), fresh()));
+        act("the one given up", () -> {
+            List<String> held = new ArrayList<>();
+            for (Object h : (List<?>) get(get(orbs, "lists"), "worlds")) if (((LevelSummary) get(h, "of")).isLocked()) held.add(((LevelSummary) get(h, "of")).getLevelName());
+            fact("no world on the wheel is said to be in another game's hands, the one just given up neither", held.isEmpty(), held);
+        });
         shot("21-back");
         look("plus", () -> sign(worlds(), 1));
         takeTheMouse();

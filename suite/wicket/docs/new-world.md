@@ -50,7 +50,7 @@ Plus on the wheel of worlds has the wheel shrink into its middle, and the menu f
 
 The map is [World Preview](https://modrinth.com/mod/world-preview-neoforged-unofficial)'s own, with its colours, its settings and its words. The mod hangs a tab on the game's page, and its map is a widget of the game's kind. So `Land` needs two names of that mod, and nothing in it is changed or copied: the tab is chosen as a click would, and the map draws itself, into a picture of its own instead of the window.
 
-- **Only where a mod vouches for it.** By itself World Preview's map is wrong for most lands of a modpack. A mod that mends it sends Wicket a message of NeoForge's (`InterModComms`, method `true_map`), as [Faetouched Fixes](../../../fixes/docs/world-preview.md) does. Without World Preview or without that word, the menu closes up and has no map. It never shows a wrong one.
+- **Only where a mod vouches for it.** By itself World Preview's map is wrong for most lands of a modpack. A mod that mends it sends Wicket a message of NeoForge's (`InterModComms`, method `true_map`), as [Faetouched Fixes](../../../fixes/docs/world-preview.md) does. Without World Preview or without that word, the menu has no map: the rest moves together and is a fifth larger. It never shows a wrong one.
 - **An empty seed line** says "any", and the page gets a seed all the same. So the land that is shown is the land that is made.
 - **What is looked at** has its name under the map: a biome, or a structure where World Preview's settings show those.
 - **Held with either button,** the map is dragged with the look. A click brings out the biome under it, as on World Preview's page.

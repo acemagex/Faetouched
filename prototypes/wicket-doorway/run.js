@@ -24,6 +24,10 @@ const { watcher } = require('../wicket-title/author.js');
 const hidden = require(path.join(env.repo, 'tools/hidden-desktop.js'));
 
 const argv = process.argv.slice(2);
+// a word it doesn't know starts nothing: what it would start takes the whole computer
+const WITH = ['--part', '--fixes', '--work'];
+const odd = argv.filter((a, i) => !['build', '--visible', ...WITH].includes(a) && !WITH.includes(argv[i - 1]));
+if (odd.length) env.fail(`unknown: ${odd.join(' ')}. The options stand at the top of this file`);
 if (argv[0] !== 'build' && hidden.again(argv)) return;
 const at = argv.indexOf('--work');
 const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-doorway') : argv[at + 1] || env.fail('--work wants a folder'));

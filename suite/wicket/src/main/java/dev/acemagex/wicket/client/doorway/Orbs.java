@@ -77,6 +77,8 @@ final class Orbs implements Menu.Say {
     private Grip grip;
     private String told = "";
     private boolean here, screen, held, used, before;
+    /** What waited behind the door was given up, and may still be closing. */
+    private boolean givenUp;
     private Component why;
     private long whyUntil;
 
@@ -108,6 +110,12 @@ final class Orbs implements Menu.Say {
             lists.readServers();
             lists.readWorlds();
         } else if (state.stage() != before && (state.stage() == Beyond.Stage.READY || state.stage() == Beyond.Stage.FAILED)) lists.readWorlds();
+        // or else the list goes on saying that another game holds it
+        if (before != Beyond.Stage.NOTHING && state.stage() == Beyond.Stage.NOTHING) givenUp = true;
+        if (givenUp && beyond.closed()) {
+            givenUp = false;
+            lists.readWorlds();
+        }
         if (state.choice() != null) lit = state.choice();
         if (state.choice() instanceof Beyond.Save s && !s.equals(listed)) {
             listed = s;
