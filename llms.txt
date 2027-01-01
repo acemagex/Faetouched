@@ -53,7 +53,7 @@
 
 - [The Lobby World: the Castle and the Way In](knowledge/gameplay/lobby-castle.md): The author's words on the castle that the loading picture turns into, and what the first draft makes of them: lake, island, hall, gate and flight.
 
-- [The Lobby's Door: Out, Waiting, and Back](knowledge/gameplay/lobby-door.md): How the author's three wishes for the castle's door are met: the way out of a world through it, the player who waits behind it, and the door in the...
+- [The Lobby's Door: Out, Waiting, and Back](knowledge/gameplay/lobby-door.md): How the author's wishes for the castle's door are met: the way out through it, who waits behind it, what it shows while loading, and the door in the...
 
 - [The Lobby World: Making a World by the Door](knowledge/gameplay/lobby-new-world.md): Plus beside the wheel of worlds opens a menu in the wheel's place: name, kind of game, difficulty, commands and seed about a map of the land, all in...
 
@@ -363,7 +363,7 @@
 
 - [Wicket Documentation](suite/wicket/docs/index.md): How Wicket (0.8.1) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is...
 
-- [Faetouched Fixes](fixes/docs/index.md): Router for Faetouched Fixes (1.41.0): 55 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.
+- [Faetouched Fixes](fixes/docs/index.md): Router for Faetouched Fixes (1.41.1): 56 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.
 
 ## Contributor & Workflow Guides (v2)
 
