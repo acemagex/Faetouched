@@ -327,7 +327,7 @@ final class PassagePart {
         boolean arrives = now == null && went;
         if (watch == Watch.FILM) {
             double[] when = back ? BACK : PULL;
-            if ((pulls || back) && taken < when.length && (Double) get(now, "second") >= when[taken] * (back ? 1.2 : ((Pull) get(now, "pull")).seconds())) {
+            if ((pulls || back) && taken < when.length && (Double) get(now, "second") >= when[taken] * (back ? 1.5 : ((Pull) get(now, "pull")).seconds())) {
                 Scene.shot(name.replace(' ', '-') + "-" + taken++);
                 goesOn(now);
             } else if (arrives) {

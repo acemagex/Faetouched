@@ -4,7 +4,7 @@ summary: "Always-loaded web, Grep/Glob, browser preview, subagent forecasting, a
 kind: reference
 status: active
 load: always
-updated: 2026-12-31
+updated: 2027-01-01
 relates_to:
   - knowledge/lessons/index.md
   - knowledge/maintainer/model-routing.md
@@ -39,6 +39,7 @@ Always loaded into every agent session. One line per lesson: rule, why, and date
 - `TaskStop` on a background shell once left the script that the shell had started alive, and it went on to take its turn in the queue (2026-12-23, cause unknown): give a long chain a stop file that it checks before each step, and look for its process after stopping it. (2026-12-24)
 - The PDF reader fails on this computer because `pdftoppm` is missing (a researcher, 2026-12-23): Git Bash has `pdftotext <file> -`, which gives a PDF's text; to see its pages, let Windows' own reader draw them (`Windows.Data.Pdf` in PowerShell 5.1, `RenderToStreamAsync` to one PNG a page). (2026-12-24, -30)
 - The notice "[mods-guard] ... mods are still not loaded in this session (no ID guard, command checks or usage meter)" is not the whole truth: in a nested session that got it, the `heredoc-script` command check still refused three commands. Cause unknown. Do the checks by hand as it says, and expect refusals all the same. (2026-12-23)
+- Look at `node tools/headless-test.js slots` in a call of its own, and read the answer before the next one: a look chained with a walk through 31,000 files ran on into another session's timed turn, since nobody had read "whole" yet. A long clean-up looks again before each piece. (2027-01-01)
 - Java started by hand (`javac`, a test JVM) takes no slot, so nobody sees it, and it spoils the figures of another session's `whole` turn: look at `node tools/headless-test.js slots` first, and wait while such a turn is held. `tools/line.js add --kind build` doesn't see to it: it starts the job, and the job takes the slot itself or not at all (a 9-second `javac` ran inside a stutter measurement). Let the script take one with `withBuildSlot` of `tools/headless-slots.js`, or `inSlot` of `tools/build-in-slot.js`; don't read the text of `slots` instead: a script that looked there for "whole turn" missed the line `pack-1  whole by pid ...`, and a compile ran 10 seconds inside a timed turn. Its last line said "a new build may start now" in such a turn until 2026-12-30, and three light tests ran into measurements; it now names the holder and the time. `verify.js`, a search over every jar and a commit's hooks take no slot either: four runs of `verify.js` fell into ShipCoop's timed turn. (2026-12-24, -25, -28)
 - Before saying "no background wait", look for your own waiting scripts too, not only for your jobs in the PC's line: one slept five hours for jars that nobody built any more, and its end woke the session as a failure. Stop such a script when its work moves elsewhere. (2026-12-25)
 - An answer that the delegating session passes on does not lift a block that auto mode has set in another session: the author must answer there. Starting a cloud session is refused while the author's latest message came over Remote Control. (2026-12-24)

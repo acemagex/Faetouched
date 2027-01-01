@@ -37,7 +37,7 @@ The great door is never black. Shut, it is a deep blue night. While a world load
 - **The progress is never turned back** for one and the same world, and the last bit of it belongs to the moment at which the world is really there. In between it goes on gently, as on [the waking screen](screens.md).
 - **The land that was left** stands for as long as the other half says (`Beyond.left`). A step back into it counts while `Beyond.mayStepBack` allows it, and for whoever arrives in the niche only once they have come out of it. `Beyond.nearTheDoor` tells the other half whether the player is within two blocks, and `Beyond.faded` that the land is covered.
 
-**Over the door** stands the name of what was chosen, under it a slim gold bar, and under that what is being done and how far it has come in percent. The bar and the gold on the stones show the same number. `Lintel` hangs all of it over the frame for whoever stands far enough away, and lower the closer they come. Where they hang before the gold they have a dark plate behind them, as the game's own name tags do. From where one arrives all of it is in view at the game's own field of view (`LintelTest`); from right before the door one looks up to it.
+**Over the door** stands the name of what was chosen, under it a slim gold bar, and under that what is being done and how far it has come in percent. The bar and the gold on the stones show the same number. `Lintel` hangs all of it over the frame for whoever stands far enough away, and lower the closer they come. Where they hang before the gold they have a dark plate behind them, as the game's own name tags do. From where one arrives the whole frame is in view at the game's own field of view, and all of it over the frame (`LintelTest`); from right before the door one looks up to it.
 
 ## How It Is Made
 
@@ -65,4 +65,4 @@ The great door is never black. Shut, it is a deep blue night. While a world load
 
 ## Placeholders
 
-The frame's strands and colours are drawn by the shader, over the blocks of [the castle's file](castle.md). No file of art is used. In that file two stairs fill the upper corners of the opening, which the drawing doesn't have: the gold stays off them.
+The frame's strands and colours are drawn by the shader, over the blocks of [the castle's file](castle.md). No file of art is used. Somebody's own castle that was saved before 0.10.1 has two stairs in the upper corners of the opening: the gold stays off them.

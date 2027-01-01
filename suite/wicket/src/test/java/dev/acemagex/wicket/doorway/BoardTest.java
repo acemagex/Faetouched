@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 class BoardTest {
 
-    private static final Vec3 ENTRY = new Vec3(0.5, 102.62, 4.5);
+    private static final Vec3 ENTRY = new Vec3(0.5, 102.62, 6);
 
     private static Board before(final Vec3 eye, final boolean map) {
         return Board.before(Stand.LEFT.facing(eye), eye, map);
