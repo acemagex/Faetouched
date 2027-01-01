@@ -57,7 +57,8 @@ final class PassagePart {
     private boolean went;
     private Vec3 waits, first;
     private double[] last, begin;
-    private double crossing, darkest;
+    /** From the last picture of the castle to the first of the world, and from that one to the next. */
+    private double crossing, settles, darkest;
     private final List<Double> steps = new ArrayList<>(), blocks = new ArrayList<>();
     /** The way back, picture by picture: how far apart, and when. Those after 10 are the player's own eyes. */
     private final List<double[]> way = new ArrayList<>();
@@ -117,11 +118,17 @@ final class PassagePart {
             double largest = steps.stream().mapToDouble(d -> d).max().orElse(0), way = blocks.stream().mapToDouble(d -> d).sum();
             Scene.line("pull", "pictures", steps.size(), "apart", steps.stream().map(FlightPart::round).toList(), "blocks", blocks.stream().map(FlightPart::round).toList(), "crossing", FlightPart.round(crossing), "ms", (there - asked) / 1_000_000);
             Scene.fact("the pull: many pictures, and none goes a fifth of the way", steps.size() >= 8 && blocks.stream().allMatch(d -> d < way / 5), steps.size() + " pictures over " + FlightPart.round(way) + " blocks");
-            Scene.fact("the pull: in the world within 0.7 s after it was asked for", (there - asked) / 1_000_000 < 700, (there - asked) / 1_000_000 + " ms, with the change of places");
+            Scene.fact("the pull: the world's first picture is whole, as the next one shows", settles >= 0 && settles < 3, FlightPart.round(settles));
             Scene.fact("the pull: from the castle into the world there is no larger step than on the way", crossing <= largest * 1.2, FlightPart.round(crossing) + ", the largest before it " + FlightPart.round(largest));
             Scene.fact("control: the castle at its beginning and the world are far apart", FlightPart.apart(begin, last) > largest * 1.2, FlightPart.round(FlightPart.apart(begin, last)));
             Scene.fact("the pull: no picture is black", darkest > 3, FlightPart.round(darkest));
         });
+
+        s.section++;
+        home();
+        goes(0.5, 17, 180);
+        pull("gate, unwatched", Watch.NOTHING, "");
+        s.act("look", () -> Scene.fact("the pull: in the world within half a second after it was asked for", there > 0 && (there - asked) / 1_000_000 < 500, (there - asked) / 1_000_000 + " ms, with the change of places"));
 
         s.section++;
         home();
@@ -193,6 +200,7 @@ final class PassagePart {
         first = eye = null;
         last = begin = null;
         crossing = 0;
+        settles = -1;
         darkest = 255;
         steps.clear();
         blocks.clear();
@@ -312,6 +320,9 @@ final class PassagePart {
                 Scene.shot(name.replace(' ', '-') + "-" + taken++);
             }
         }
+        if (arrives) there = System.nanoTime();
+        // the picture after the world's first
+        if (watch == Watch.SAMPLES && now == null && !went && crossing > 0 && settles < 0) settles = FlightPart.apart(last, FlightPart.grid());
         if (watch == Watch.SAMPLES && (pulls || arrives)) {
             double[] g = FlightPart.grid();
             darkest = Math.min(darkest, FlightPart.mean(g));
@@ -321,7 +332,6 @@ final class PassagePart {
                 blocks.add(eye.distanceTo(at));
             } else {
                 crossing = FlightPart.apart(last, g);
-                there = System.nanoTime();
             }
             last = g;
             eye = at;

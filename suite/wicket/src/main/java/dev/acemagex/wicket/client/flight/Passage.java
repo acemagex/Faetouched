@@ -138,6 +138,12 @@ public final class Passage extends Screen {
         return now != null && now.stage != Stage.PULLED;
     }
 
+    /** How much there is already of the dark border that the game draws round its picture, 0 to 1. The world left behind was seen last without it. */
+    public static double border() {
+        if (now == null || now.stage == Stage.SKIPPED) return 1;
+        return now.stage == Stage.BACK ? now.back.passed(now.second) : 0;
+    }
+
     public static boolean isPulling() {
         return now != null && now.stage == Stage.PULLED || next != null && next.stage == Stage.PULLED;
     }
