@@ -4629,10 +4629,10 @@
     "knowledge/world/creatures/sheerie-jar.md": {
       "id": "knowledge/world/creatures/sheerie-jar.md",
       "title": "The Sheerie in a Jar",
-      "summary": "Catching a Sheerie in the glass jar of Supplementaries: what the jar does by itself, what the pack adds, how it looks, what the author decided, and its test.",
+      "summary": "Catching a Sheerie in the glass jar of Supplementaries, a lantern in the hand: what the pack adds, what the light costs, what the author decided, its test.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/client_scripts/faetouched_sheerie_jar.js",
