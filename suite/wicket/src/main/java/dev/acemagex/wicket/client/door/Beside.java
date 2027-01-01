@@ -200,7 +200,9 @@ public final class Beside {
             world = Sessions.front;
             Sessions.crossBack();
         } else {
+            final boolean reads = OtherMods.emiReads();
             world = Sessions.stepOut(mc.getConnection().getConnection(), server);
+            if (world != null) world.bookHasHoles = reads;
         }
         if (world == null) {
             asleep = false;
@@ -470,6 +472,10 @@ public final class Beside {
         if (waited != null && !(waited instanceof ReceivingLevelScreen)) mc.setScreen(waited);
         final long stepped = System.nanoTime();
         if (again) forgetTheCastlesSettings();
+        if (again && world.bookHasHoles) {
+            world.bookHasHoles = false;
+            OtherMods.emiReadsAgain();
+        }
         if (!first) ClientHooks.firePlayerRespawn(mc.gameMode, here, there, world.connection);
         arrive(A_PICTURES_SHARE_NS);
         final long told = System.nanoTime();
