@@ -3,6 +3,30 @@
   "generator": "tools/gen-docs-index.js",
   "entries": [
     {
+      "id": "custom-mob-engineering",
+      "category": "world",
+      "date": "2027-01-01",
+      "title": "Custom Mob Engineering",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/custom-mob-engineering.md",
+      "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement..."
+    },
+    {
+      "id": "roster-and-spawns",
+      "category": "world",
+      "date": "2027-01-01",
+      "title": "Mob Roster & Spawns",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/roster-and-spawns.md",
+      "summary": "Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022)."
+    },
+    {
       "id": "factories",
       "category": "gameplay",
       "date": "2026-12-31",
@@ -507,18 +531,6 @@
       "summary": "Case-by-case decorative carving guidelines (post-deprecation of strict tracks), Create casing/copycat findings, and building-mod overlap notes."
     },
     {
-      "id": "custom-mob-engineering",
-      "category": "world",
-      "date": "2026-12-30",
-      "title": "Custom Mob Engineering",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/custom-mob-engineering.md",
-      "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement..."
-    },
-    {
       "id": "guardians",
       "category": "world",
       "date": "2026-12-30",
@@ -553,18 +565,6 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/leshy-rig-and-ik.md",
       "summary": "Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for..."
-    },
-    {
-      "id": "roster-and-spawns",
-      "category": "world",
-      "date": "2026-12-30",
-      "title": "Mob Roster & Spawns",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/roster-and-spawns.md",
-      "summary": "Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022)."
     },
     {
       "id": "sheerie-jar",

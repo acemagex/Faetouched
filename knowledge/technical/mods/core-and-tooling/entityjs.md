@@ -3,7 +3,7 @@ title: EntityJS
 summary: "KubeJS addon that registers new entities from scripts, with AI goals, GeckoLib models and animation, and spawn control."
 kind: reference
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 ---
 
 # EntityJS
@@ -16,7 +16,7 @@ updated: 2026-12-30
 - Script-side AI: goals and goal selectors added from server scripts, any Java goal class handed in, and a public `CustomGoal` a script can build itself and give movement flags.
 - GeckoLib models, textures and animations from the default `kubejs` asset paths, with clips a server script can trigger; hitbox-only body parts; synced values between server and client.
 - Copies of existing mobs (`createCustom` on a mob's class), with single methods overridden from script.
-- Registers no items, blocks or entities of its own: everything comes from scripts. It does ship example assets under `assets/kubejs/` (81 files in the 1.5.2 jar, counted 2026-11-26): 72 GeckoLib models, mostly named after vanilla mobs (`cow.geo.json`) plus `npc`, `sasuke`, `vehicle` and `wyrm`; animations only for `sasuke` and `wyrm`; and 7 textures (`sasuke`, `wyrm`, and arrow and projectile textures for items and entities). Also one biome modifier file (`data/entityjs/neoforge/biome_modifier/event_based.json`) of EntityJS's own modifier type, probably how script spawn rules reach biomes (not checked).
+- Registers no items, blocks or entities of its own: everything comes from scripts. It does ship example assets under `assets/kubejs/` (81 files in the 1.5.2 jar, counted 2026-11-26): 72 GeckoLib models, mostly named after vanilla mobs (`cow.geo.json`) plus `npc`, `sasuke`, `vehicle` and `wyrm`; animations only for `sasuke` and `wyrm`; and 7 textures (`sasuke`, `wyrm`, and arrow and projectile textures for items and entities). Also one biome modifier file (`data/entityjs/neoforge/biome_modifier/event_based.json`) of EntityJS's own modifier type: through it `EntityJSEvents.biomeSpawns` adds spawns to biomes and takes them out (read in the source, untried in the pack; [how](../../../world/creatures/custom-mob-engineering.md#from-an-idea-to-a-living-creature)).
 
 ## Role in the pack
 

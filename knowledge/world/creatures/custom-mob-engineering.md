@@ -3,7 +3,7 @@ title: Custom Mob Engineering
 summary: EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement checklist.
 kind: reference
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - prototypes/custom-mobs/smoke-test/server_scripts/smoke_goals.js
 depends_on:
@@ -27,9 +27,37 @@ relates_to:
 - **Builders:** `entityjs:mob` (`PathfinderMob`), `living`, `animal`, `tamable`, `watercreature` (defaults to ground nav — override both nav and move control for swimmers), `arrow`, `projectile`, `geckolib_projectile`, 31 vanilla class subclasses, and `event.createCustom(id, class, ...)` (ASM subclassing of any non-final entity class/method).
 - **Callbacks (~130):** Ticking, damage/death, interaction, movement, taming, riding, spawning, rendering. Callbacks run on **both client and server** — always guard with `entity.level.clientSide`. `onInteract` can't use up the click: the game's own interaction always runs after it. `modifyEntity` gives an existing creature the same callbacks, except for methods its own class overrides.
 - **Synced state:** `addSyncedData` / `setSyncedData` / `getSyncedData` persist per entity UUID in world save and sync via EntityJS packets (note: source shows no dead-mob cleanup; monitor growth in long saves).
-- **GeckoLib & telegraphs:** `triggerAnimation(controller, id)` fires server-triggered clips over GeckoLib packets for readable wind-ups. Models load from `kubejs:geo/entity/<name>.geo.json` (missing model crashes client).
+- **GeckoLib & telegraphs:** `triggerAnimation(controller, id)` fires server-triggered clips over GeckoLib packets for readable wind-ups. Files load from the creature's own namespace: for `faetouched:<name>` that is `assets/faetouched/geo/entity/<name>.geo.json`, `animations/entity/<name>.animation.json` and `textures/entity/<name>.png` (missing model crashes client).
 - **Hitbox-only body parts:** `addPartEntity(name, w, h)` creates NeoForge `PartEntity` hitboxes moved via `tickPart(name, dx, dy, dz)` (no separate part renderer).
 - **Mixins caveat:** EntityJS marks its mixins `"required": false`, so failed mixins log warnings instead of crashing — check `latest.log` after version bumps.
+
+## From an Idea to a Living Creature
+
+1. **Model and clips:** [Blockbench](../../guides/blockbench/index.md), then [Cascadeur](../../guides/cascadeur/index.md) for the moves; `tools/mob-export.js` writes the files above.
+2. **Its body,** in a startup script of its own. The smallest whole one in the pack is `faetouched_hound.js`, which also picks walk or run by its speed:
+
+```js
+StartupEvents.registry('entity_type', event => {
+  let mob = event.create('faetouched:<name>', 'entityjs:mob')
+  mob.mobCategory('creature')
+  mob.sized(0.8, 0.95)
+  mob.attributes(a => {
+    a.add('minecraft:generic.max_health', 20.0)
+    a.add('minecraft:generic.movement_speed', 0.3)
+  })
+  mob.addAnimationController('main', 2, e => {
+    e.thenLoop('animation.<name>.idle')
+    return true
+  })
+})
+```
+
+3. **What it does:** a tree and a body file in `data/faetouched/instinct/` ([Writing a Creature](../../../suite/instinct/docs/writing-a-creature.md)).
+4. **How it comes into the world.** Nothing spawns by itself, so choose one:
+   - **A server script** that puts it down near players: the Sheerie and the moon moth (`faetouched_sheerie_appears.js`, `faetouched_moon_moth.js`), each with its numbers in a data file. It can ask for more than a biome, such as a building near by. Let it heed the game rule `doMobSpawning`, as they do.
+   - **A guardian of one place:** [Guardians](guardians.md).
+   - **The game's own spawning:** `EntityJSEvents.biomeSpawns` in a server script, `e.addSpawn('faetouched:<name>', ['#<biome tag>'], weight, least, most)`, with the builder's `spawnPlacement(...)` for the ground it needs. Read in EntityJS's source; no creature of the pack uses it, so it is untried.
+5. **Try it:** restart, then `/summon`.
 
 ## Flagged Script Goals & Borrowing (Proven in Game)
 
