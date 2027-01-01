@@ -3,7 +3,7 @@ title: "Wicket: a World Beside the Castle"
 summary: "Two sessions in one game: how a chosen world opens beside the castle, what guards the save and the player who waits in it, the way out, the hooks."
 kind: spec
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 covers:
   - suite/wicket/src/main/java/dev/acemagex/wicket/door/**
   - suite/wicket/src/main/java/dev/acemagex/wicket/client/door/**
@@ -28,7 +28,7 @@ The game keeps every value of "the" session in one field each, and the two [take
 
 1. **Wicket takes over at the last step** of the game's own way, `Minecraft.doWorldLoad`. Every question has been asked by then: BCLib's repair, a backup, experimental settings.
 2. Its server starts in the game, and the game joins it unseen. The world ticks and its land is drawn in the background (`Beside`).
-3. It is `READY` when most of the land in view is there, nothing new has come for half a second and all of it is drawn, or after a minute.
+3. It is `READY` when most of the land in view is there, nothing new has come for half a second and all of it is drawn. A world that is stuck is taken as it is: once no new land has come for a minute, or after five minutes in all.
 
 **The player steps through** (`Beside.cross`): between two pictures the castle says goodbye, the two change places, what has waited for the world is let go in its order, and the castle is closed in the ticks after. What waited gets 30 ms of each picture, over as many as it needs (`Beside.arrive`), and what the world says meanwhile queues behind it. The word that the player has joined always comes in the first. The log says how long each part took, and how many things had waited.
 

@@ -3,7 +3,7 @@ title: MBD2 KubeJS & Testing
 summary: Multiblocked2 KubeJS builders, MBDMachineEvents, setCanceled(true) cancellation rule, traits, recipe schemas, creative tabs, reloading, and save safety.
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2027-01-01
 relates_to:
   - knowledge/technical/mbd2/mbd2-machine-design.md
   - knowledge/technical/mbd2/mbd2-file-format.md
@@ -40,7 +40,11 @@ Keyed by machine definition ID (`MBDMachineEvents.onTick('faetouched:<id>', e =>
 
 ## Writing MBD2 Recipes From KubeJS
 
-Each registered recipe type gets a zero-argument fluent KubeJS schema under its ID (`MBDKubeJSPlugin`). A type is registered in a startup script (`MBDRegistryEvents.recipeType`, as `suite_test.js` does) or by an `.rt` file. The form that runs in `test_world/h12_recipes.js`:
+Each registered recipe type gets a zero-argument fluent KubeJS schema under its ID (`MBDKubeJSPlugin`). A type is registered in a startup script (`MBDRegistryEvents.recipeType`, as `suite_test.js` does) or by an `.rt` file. In a startup script:
+```js
+MBDRegistryEvents.recipeType(e => { e.createRecipeType('faetouched:<path>') })
+```
+The form that runs in `test_world/h12_recipes.js`:
 ```js
 event.recipes.<namespace>.<path>()
   .id('faetouched:<recipe_id>')
@@ -48,14 +52,14 @@ event.recipes.<namespace>.<path>()
   .inputItems(ingredient)
   .outputItems('minecraft:iron_ingot')
 ```
-Supported chain methods include `.duration`, `.priority`, `.inputItems`, `.outputItems`, `.inputFluids`, `.outputFluids`, `.inputStress`, `.inputRPM`, `.perTick`, `.chance`, and conditions such as `.rotationCondition(minRPM, maxRPM, minStress, maxStress)`.
+Supported chain methods include `.duration`, `.priority`, `.inputItems`, `.outputItems`, `.inputFluids`, `.outputFluids`, `.inputStress`, `.inputRPM`, `.perTick`, `.chance`, and conditions such as `.rotationCondition(minRPM, maxRPM, minStress, maxStress)`. To let a recipe run only at night, or beside a certain block, add [Heddle's rule](../../../suite/heddle/docs/rules-in-machine-recipes.md#a-machine-recipe-that-asks-a-rule-0360).
 
 ## Names, Creative Tabs & EMI
 
 - **Localization:** Machine definitions have no name field. Blocks and items use vanilla key `block.<namespace>.<path>` (e.g., `block.faetouched.gas_vent`) from `minecraft/kubejs/assets/faetouched/lang/en_us.json`.
 - **Creative tab:** `itemProperties.creativeTab` places the machine into any registered tab ID (default `minecraft:redstone_blocks`).
 - **EMI visibility:** `MBDEMIPlugin` adds only recipe/multiblock categories; machine items appear in EMI via their creative tab (`index-source: creative;` in `minecraft/config/emi.css`).
-- **A script's recipe type has no page:** `createRecipeType(id)` leaves its `uiTemplate` empty, so MBD2 draws a page without slots and EMI finds no way from an item to it (seen in a client, 2026-12-30). Give it one with `setUiTemplate` on the client in `StartupEvents.postInit`, with item slots named `@item_import_0` and `@item_export_0` (`faetouched_textile_machines.js`). Its title is `recipe_type.<namespace>.<path>`.
+- **A script's recipe type has no page:** `createRecipeType(id)` leaves its `uiTemplate` empty, so MBD2 draws a page without slots and EMI finds no way from an item to it (seen in a client, 2026-12-30). Give it one with `setUiTemplate` on the client in `StartupEvents.postInit`, with item slots named `@item_import_0` and `@item_export_0` (`faetouched_textile_machines.js`). Its title is `recipe_type.<namespace>.<path>`. An element named `@condition` lists the recipe's conditions when it is pointed at, and hides itself where there are none; `textilePage` has none, so a page drawn with it shows no condition (read in the source).
 - **LDLib2 hides calls from scripts** with `@HideFromJS` (`flexDirection`, one-argument `setText`), and Rhino then says "Cannot find function". `javap` lists them all the same: read the annotation with `javap -v` or in the source. Open are `setFlexDirection('ROW')` and `setText('', false)`. An error in `postInit` stops the rest of that handler, so catch it.
 
 ## Reloading & World-Save Safety

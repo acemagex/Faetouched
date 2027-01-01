@@ -3,7 +3,7 @@ title: "Trellis (Faetouched Pack Integration)"
 summary: "Faetouched pack integration notes for Trellis (0.7.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/."
 kind: reference
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - suite/trellis/gradle.properties
   - suite/trellis/docs/index.md
@@ -70,5 +70,7 @@ How a survival player really comes to a first garden belongs to the progression,
 
 - **The gardening tool:** two sticks, a flint and a string, in any order. Only the game's own things, so changes to the pack's materials don't reach it.
 - **The four first seeds** (Dewcap, Glimmerbean, Hushmoss, Thimbleroot): one tuft of short grass in 20 gives one of them, never to shears. Thistle seeds (one in 40) and AgriCraft's seeds (one in 5) come from the same tufts as before.
+
+**What wins that first garden:** these four make two pairs, Dewcap with Glimmerbean (Moonbell) and Thimbleroot with Hushmoss (Fernwhistle). Either child, planted and kept alive until it is grown, wins it, though both are of a higher tier than the garden. Harvesting in a running garden gives mana only; seeds come from the plants that are left once it has ended.
 
 **To take it out:** delete that script, `minecraft/kubejs/server_scripts/test_world/tests/g2_garden_start.js`, `reference/dumps/extra-ids-garden-start.txt` and this section. Tools and seeds that players already hold go on working.
