@@ -68,7 +68,16 @@ The same three grades from the same anvil, read by a pickaxe, axe or shovel.
 
 **Never a deeper mining level.** What a tool can break stays with its metal, so a grade never locks anyone out of an ore.
 
-**Missing for both:** [Haft and Helm](../suite-roadmap/haft-and-helm.md) gives every edge of a kind the same life. It needs a way for a grade on the item to stretch a part's life and to change its damage or speed. Until heads are put on hafts, the grades sit on the finished tool.
+## Blade and Head: What Is Built
+
+**Both tables work on the pack's test tools** ([Haft and Helm in the pack](../../technical/suite-bridges/suite-haftandhelm.md#how-well-a-blade-or-a-head-was-made)). The grades stay on the blade or the head, and the tool reads them there: a new blade in an old hilt brings its own.
+
+- **Forging runs evenly** from 75% at 0% to 150% at 100%, so a piece forged at a third is as good as a plain one.
+- **Between straw and blue** (a placeholder): bronze bites 5% more and wears an eighth sooner, purple is in every way plain.
+- **A piece with no grade** is plain. So is one that was forged at 0% and never tempered, since neither leaves a mark on it.
+- **The tooltip says it in words,** a line for each grade: "well forged, stays keen longer", "tempered to straw, hits harder, dulls sooner".
+
+**Missing:** the anvil makes a blade and no tool head, so graded heads come only from `/haftandhelm kit graded`.
 
 ## Felled Log
 
