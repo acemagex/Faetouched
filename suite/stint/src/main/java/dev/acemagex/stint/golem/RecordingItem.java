@@ -19,7 +19,7 @@ public final class RecordingItem extends Item {
         final Craft craft = stack.get(GolemThings.CRAFT);
         if (craft == null) return;
         lines.add(Component.translatable("stint.golem.recording.of", craft.name(), craft.maker()).withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable("stint.golem.recording.takes", Math.max(1, craft.ticks() / 20), Math.round(craft.score() * 100)).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("stint.golem.recording.well", Math.round(craft.score() * 100)).withStyle(ChatFormatting.GRAY));
         for (final Craft.Use use : craft.uses()) lines.add(use.words().copy().withStyle(ChatFormatting.DARK_GRAY));
     }
 }

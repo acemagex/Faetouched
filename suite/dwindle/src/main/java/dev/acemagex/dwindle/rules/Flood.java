@@ -8,6 +8,8 @@ import java.util.Arrays;
  */
 public final class Flood {
 
+    /** Cells to an edge of the cube. */
+    public static final int SIDE = 16;
     public static final int MOST = 15;
 
     /** What a cell does to light: lets it through, takes it in and passes none on (a stair, a slab), or keeps it out. */
@@ -19,18 +21,18 @@ public final class Flood {
     }
 
     /** A cell's place in an array: along x, then z, then up. */
-    public static int index(final int side, final int x, final int y, final int z) {
-        return (y * side + z) * side + x;
+    public static int index(final int x, final int y, final int z) {
+        return (y * SIDE + z) * SIDE + x;
     }
 
     /** Daylight in each cell. Beyond the cube everything is open sky. */
-    public static byte[] day(final int side, final byte[] cells) {
+    public static byte[] day(final byte[] cells) {
         final byte[] light = new byte[cells.length];
         final Queue next = new Queue(cells.length);
-        for (int z = 0; z < side; z++) {
-            for (int x = 0; x < side; x++) {
-                for (int y = side - 1; y >= 0; y--) {
-                    final int i = index(side, x, y, z);
+        for (int z = 0; z < SIDE; z++) {
+            for (int x = 0; x < SIDE; x++) {
+                for (int y = SIDE - 1; y >= 0; y--) {
+                    final int i = index(x, y, z);
                     if (cells[i] == SOLID) break;
                     light[i] = MOST;
                     next.add(i);
@@ -38,16 +40,16 @@ public final class Flood {
                 }
             }
         }
-        for (int a = 0; a < side; a++) {
-            for (int y = 0; y < side; y++) {
-                for (final int i : new int[] {index(side, a, y, 0), index(side, a, y, side - 1), index(side, 0, y, a), index(side, side - 1, y, a)}) {
+        for (int a = 0; a < SIDE; a++) {
+            for (int y = 0; y < SIDE; y++) {
+                for (final int i : new int[] {index(a, y, 0), index(a, y, SIDE - 1), index(0, y, a), index(SIDE - 1, y, a)}) {
                     if (cells[i] == SOLID || light[i] >= MOST - 1) continue;
                     light[i] = MOST - 1;
                     next.add(i);
                 }
             }
         }
-        spread(side, cells, light, next);
+        spread(cells, light, next);
         return light;
     }
 
@@ -56,33 +58,33 @@ public final class Flood {
      *
      * @param lamps how strongly each cell shines by itself
      */
-    public static byte[] lamps(final int side, final byte[] cells, final byte[] lamps) {
+    public static byte[] lamps(final byte[] cells, final byte[] lamps) {
         final byte[] light = lamps.clone();
         final Queue next = new Queue(cells.length);
         for (int i = 0; i < light.length; i++) if (light[i] > 0) next.add(i);
-        spread(side, cells, light, next, lamps);
+        spread(cells, light, next, lamps);
         return light;
     }
 
-    private static void spread(final int side, final byte[] cells, final byte[] light, final Queue next) {
-        spread(side, cells, light, next, null);
+    private static void spread(final byte[] cells, final byte[] light, final Queue next) {
+        spread(cells, light, next, null);
     }
 
-    private static void spread(final int side, final byte[] cells, final byte[] light, final Queue next, final byte[] lamps) {
+    private static void spread(final byte[] cells, final byte[] light, final Queue next, final byte[] lamps) {
         while (!next.isEmpty()) {
             final int i = next.take();
             final int weaker = light[i] - 1;
             // a lamp shines out of its own block, however solid
             if (weaker <= 0 || cells[i] != OPEN && (lamps == null || lamps[i] == 0)) continue;
-            final int x = i % side;
-            final int z = i / side % side;
-            final int y = i / side / side;
+            final int x = i % SIDE;
+            final int z = i / SIDE % SIDE;
+            final int y = i / SIDE / SIDE;
             if (x > 0) reach(i - 1, weaker, cells, light, next);
-            if (x < side - 1) reach(i + 1, weaker, cells, light, next);
-            if (z > 0) reach(i - side, weaker, cells, light, next);
-            if (z < side - 1) reach(i + side, weaker, cells, light, next);
-            if (y > 0) reach(i - side * side, weaker, cells, light, next);
-            if (y < side - 1) reach(i + side * side, weaker, cells, light, next);
+            if (x < SIDE - 1) reach(i + 1, weaker, cells, light, next);
+            if (z > 0) reach(i - SIDE, weaker, cells, light, next);
+            if (z < SIDE - 1) reach(i + SIDE, weaker, cells, light, next);
+            if (y > 0) reach(i - SIDE * SIDE, weaker, cells, light, next);
+            if (y < SIDE - 1) reach(i + SIDE * SIDE, weaker, cells, light, next);
         }
     }
 

@@ -47,6 +47,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -123,6 +124,7 @@ public final class ClientLook {
     static volatile boolean glowRan;
     static volatile boolean colourRan;
     static volatile boolean recolourRan;
+    static volatile boolean fleeceRan;
     // what has drawn since the last resource reload
     static volatile boolean drewRecolour;
     static volatile boolean drewTint;
@@ -130,10 +132,12 @@ public final class ClientLook {
     static volatile boolean drewGlow;
     static volatile boolean spawnedParticles;
     static volatile boolean showedName;
+    static volatile boolean drewFleece;
     // switched off for the session after a throw
     private static volatile boolean tintOff;
     private static volatile boolean recolourOff;
     private static volatile boolean glowOff;
+    private static volatile boolean fleeceOff;
     private static final Set<EntityType<?>> LAYER_OFF = ConcurrentHashMap.newKeySet();
     private static final Set<ResourceLocation> PARTICLES_OFF = ConcurrentHashMap.newKeySet();
     private static final Set<String> LOGGED = ConcurrentHashMap.newKeySet();
@@ -163,6 +167,7 @@ public final class ClientLook {
         drewGlow = false;
         spawnedParticles = false;
         showedName = false;
+        drewFleece = false;
     }
 
     /** The client's tags changed: the next tick builds a new snapshot, whose tag cache starts empty. */
@@ -242,7 +247,9 @@ public final class ClientLook {
                     refused.put(e.getKey(), why);
                     LOG.warn("Qualia: the look file is left out until the definitions change: {}", why);
                 } else {
-                    files.add(read.getOrThrow());
+                    final ResourceManager textures = Minecraft.getInstance().getResourceManager();
+                    files.add(read.getOrThrow().withFleecesThatExist(t -> textures.getResource(t).isPresent(),
+                            t -> LOG.warn("Qualia: {}: there is no texture {}, so that fleece entry is left out", LookReader.fileOf(e.getKey()), t)));
                 }
             }
         }
@@ -475,6 +482,29 @@ public final class ClientLook {
         }
     }
 
+    // ---- the fleece (SheepFurLayerMixin)
+
+    /**
+     * The texture a sheep's wool, or its outline, is drawn with: the first fleece entry that holds, else {@code original}.
+     * Never throws: the first throw switches the fleece off for the session.
+     */
+    public static ResourceLocation fleeceFor(final Entity sheep, final ResourceLocation original) {
+        if (!fleeceRan) fleeceRan = true; // read before writing: no memory fence on every draw
+        if (fleeceOff || !ClientConfig.fleece()) return original;
+        try {
+            final List<LookFile> files = index.forType(sheep.getType());
+            if (files.isEmpty()) return original;
+            final ResourceLocation texture = LookPlan.fleece(files, qualia, core().entities().get(sheep));
+            if (texture == null) return original;
+            if (!drewFleece) drewFleece = true;
+            return texture;
+        } catch (final RuntimeException | LinkageError e) {
+            fleeceOff = true;
+            LOG.error("Qualia: the fleece failed on {} and is off for this session", BuiltInRegistries.ENTITY_TYPE.getKey(sheep.getType()), e);
+            return original;
+        }
+    }
+
     // ---- L7, the glow (MinecraftMixin, LevelRendererMixin)
 
     /** Whether a look file's glow holds for the entity: one get on the snapshot, safe from any thread. */
@@ -587,6 +617,10 @@ public final class ClientLook {
 
     static boolean glowOff() {
         return glowOff;
+    }
+
+    static boolean fleeceOff() {
+        return fleeceOff;
     }
 
     static Set<EntityType<?>> layersOff() {

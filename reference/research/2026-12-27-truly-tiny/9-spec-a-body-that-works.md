@@ -79,7 +79,7 @@ They stand in `config/dwindle-server.toml`. NeoForge reads the file again when i
 | `/dwindle size <players> <0.0625 to 1>` | One player to a size of their own |
 | `/dwindle look [player]` | Size, every factor, both safe places, what else changes their size. Tests read this line too |
 
-So the author walks about, types `/dwindle try walk 0.18`, and feels it. What they like best becomes the shipped value.
+`/dwindle pace` left with Dwindle 0.7.0: the author chose brisk everywhere. So the author walks about, types `/dwindle try walk 0.18`, and feels it. What they like best becomes the shipped value.
 
 ## The Camera (Client)
 

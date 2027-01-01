@@ -3,6 +3,7 @@ package dev.acemagex.dwindle.cells;
 import dev.acemagex.heddle.api.SmallBodies;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -37,6 +38,8 @@ public final class TinyBlock extends Block implements EntityBlock {
 
     /** Inside the block that was hit, not on its face. */
     private static final double SKIN = 1e-4;
+    /** What is underfoot begins at most so far down: a carpet is stepped over for what it lies on, as in the game. */
+    private static final double UNDERFOOT = 0.1 / TinyCells.SIDE;
 
     TinyBlock() {
         super(BlockBehaviour.Properties.of().strength(0.6f).sound(SoundType.WOOD).noOcclusion().dynamicShape().noLootTable()
@@ -66,15 +69,16 @@ public final class TinyBlock extends Block implements EntityBlock {
         return Mth.ceil((float) cells.brightest() / WEAKER);
     }
 
-    /** Which tiny block a place in the world lies in; the nearest one, for a place on the edge. */
-    public static BlockPos at(final TinyCells cells, final BlockPos pos, final Vec3 place) {
-        final int last = cells.side() - 1;
-        return new BlockPos(Math.clamp(Mth.floor((place.x - pos.getX()) * cells.side()), 0, last), Math.clamp(Mth.floor((place.y - pos.getY()) * cells.side()), 0, last),
-                Math.clamp(Mth.floor((place.z - pos.getZ()) * cells.side()), 0, last));
+    /** The {@link Spot} of what stands nearest to a place in the world, in the tiny block that this place lies in. */
+    public static int at(final TinyCells cells, final BlockPos pos, final Vec3 place) {
+        final Vec3 in = place.subtract(Vec3.atLowerCornerOf(pos)).scale(TinyCells.SIDE);
+        final int last = TinyCells.SIDE - 1;
+        final int cell = Spot.whole(Math.clamp(Mth.floor(in.x), 0, last), Math.clamp(Mth.floor(in.y), 0, last), Math.clamp(Mth.floor(in.z), 0, last));
+        return cells.nearest(cell, in.subtract(Spot.corner(cell)));
     }
 
-    /** The tiny block that a look or a click meets. */
-    public static BlockPos at(final TinyCells cells, final BlockHitResult hit) {
+    /** What a look or a click meets. */
+    public static int at(final TinyCells cells, final BlockHitResult hit) {
         return at(cells, hit.getBlockPos(), hit.getLocation().subtract(Vec3.atLowerCornerOf(hit.getDirection().getNormal()).scale(SKIN)));
     }
 
@@ -128,8 +132,7 @@ public final class TinyBlock extends Block implements EntityBlock {
     public SoundType getSoundType(final BlockState state, final LevelReader level, final BlockPos pos, final Entity entity) {
         final TinyCells cells = in(level, pos);
         if (entity == null || cells == TinyCells.NONE) return super.getSoundType(state, level, pos, entity);
-        final BlockPos under = at(cells, pos, entity.position().subtract(0, 0.5 / cells.side(), 0));
-        final BlockState on = cells.state(cells.index(under.getX(), under.getY(), under.getZ()));
+        final BlockState on = cells.state(at(cells, pos, entity.position().subtract(0, UNDERFOOT, 0)));
         return on.isAir() ? super.getSoundType(state, level, pos, entity) : on.getSoundType();
     }
 
@@ -137,10 +140,16 @@ public final class TinyBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hit) {
         if (!SmallBodies.tiny(player) || !(level.getBlockEntity(pos) instanceof TinyBlockEntity here)) return InteractionResult.PASS;
-        final BlockPos at = at(here.cells(), hit);
-        if (!TinyWorks.works(here.cells().state(at.getX(), at.getY(), at.getZ()))) return InteractionResult.PASS;
+        final int at = at(here.cells(), hit);
+        if (!TinyWorks.works(here.cells().state(at))) return InteractionResult.PASS;
         if (!level.isClientSide) TinyWorks.use(here, at, player);
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** On a client now and then, for each real block near by. */
+    @Override
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        TinyFlame.burn(level, pos, in(level, pos));
     }
 
     @Override

@@ -1,6 +1,6 @@
 ---
 title: "Qualia Documentation"
-summary: "Canonical standalone technical documentation for Qualia (0.12.0), data-driven properties on items, fluids, gases, and entities."
+summary: "Canonical standalone technical documentation for Qualia (0.13.0), data-driven properties on items, fluids, gases, and entities."
 kind: router
 status: active
 updated: 2027-01-01
@@ -9,7 +9,7 @@ covers:
   - suite/qualia/src/main/java/dev/acemagex/qualia/api/**
 ---
 
-# Qualia (`0.12.0`)
+# Qualia (`0.13.0`)
 
 Standalone NeoForge 1.21.1 mod (`qualia`, `dev.acemagex.qualia`, network version `"5"`, requires Heddle `>= 0.21.0`, MIT). Attaches pack-defined properties (**qualia**) to items, fluids, gases, and entities with carry rules, recipes, effects, client looks, and unified display.
 
@@ -43,7 +43,7 @@ Standalone NeoForge 1.21.1 mod (`qualia`, `dev.acemagex.qualia`, network version
 | [effects-attributes.md](effects-attributes.md) | reference | Schema-validated `data/<ns>/qualia/effect/` format and entity/item attribute modifiers |
 | [effects-status-and-particles.md](effects-status-and-particles.md) | reference | Mob effects, server particles, reconciliation lifecycle, and worked examples |
 | [look-tints.md](look-tints.md) | reference | Schema-validated `assets/<ns>/qualia/look/` format and cached texture tint modes |
-| [look-overlays-and-items.md](look-overlays-and-items.md) | reference | Overlays, glow, particles, names, item model properties, EntityJS helpers, `qualia-client.toml` |
+| [look-overlays-and-items.md](look-overlays-and-items.md) | reference | Overlays, a sheep's fleece, glow, particles, names, item model properties, EntityJS helpers, `qualia-client.toml` |
 
 ## Scripting, Schemas, Commands & Testing
 
