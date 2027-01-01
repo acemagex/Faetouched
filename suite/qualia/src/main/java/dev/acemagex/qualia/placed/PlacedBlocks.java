@@ -17,10 +17,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -47,13 +47,17 @@ import net.neoforged.neoforge.event.level.PistonEvent;
  * server alone: a client is told nothing.
  *
  * <p>The values lie in the chunk ({@link Kept}). Nothing tells a mod that a block is gone, so an entry names its block,
- * and one that no longer fits what stands there counts for nothing. Nothing here runs by the tick: a tick's end looks at
- * the places whose drops were rolled in it, and mostly there are none.
+ * and one that no longer fits what stands there counts for nothing. Nothing here runs by the tick.
+ *
+ * <p>Where it can't be told whether a value would be lost or come twice, it is lost: one good block must never make two.
  */
 public final class PlacedBlocks {
 
     /** The saved form: {@link Kept#codec}. */
     public static final Codec<Kept<Block>> CODEC = Kept.codec(BuiltInRegistries.BLOCK::getOptional, BuiltInRegistries.BLOCK::getKey);
+
+    /** Blocks that give their values to everything they drop, and not to themselves alone. Empty as it ships. */
+    public static final TagKey<Block> GRADES_ALL_DROPS = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("qualia", "grades_all_drops"));
 
     /** How far from its piston a block can come to stand: 12 pushed ones, and the piston's own head. */
     private static final int PISTON_REACH = 14;
@@ -63,17 +67,16 @@ public final class PlacedBlocks {
     /** The game's copper weathers in 4 stages; a pack's own list could go round in a ring. */
     private static final int MOST_STAGES = 8;
 
-    private record Look(ServerLevel level, BlockPos pos) { }
-
     private record Move(BlockPos from, BlockPos to, Kept.Entry<Block> entry) { }
 
     private final Supplier<AttachmentType<Kept<Block>>> type;
     private final Supplier<DataComponentType<QualiaValues>> values;
-    private final List<Look> looks = new ArrayList<>();
     /** Where a block with values came to stand in this tick, pushed by a piston. */
     private final Set<GlobalPos> arrived = new HashSet<>();
     /** The last item used on a block in this tick. */
     private UseOnContext using;
+    /** The placing that came of that use. */
+    private BlockEvent.EntityPlaceEvent its;
 
     public PlacedBlocks(final Supplier<AttachmentType<Kept<Block>>> type, final Supplier<DataComponentType<QualiaValues>> values) {
         this.type = type;
@@ -160,7 +163,17 @@ public final class PlacedBlocks {
 
     /** Which item is used: the event for the placed block names only who placed it, and the other hand may hold that block too. */
     public void onUse(final UseItemOnBlockEvent e) {
-        if (e.getLevel() instanceof ServerLevel) using = e.getUseOnContext();
+        if (!(e.getLevel() instanceof ServerLevel)) return;
+        using = e.getUseOnContext();
+        its = null;
+    }
+
+    /**
+     * Before every other mod: the first placing after an item was used is that item's. What is placed in answer to it, as
+     * by Create's wand of symmetry, comes out of the bag, and the item in use has nothing to give to it.
+     */
+    public void onPlacing(final BlockEvent.EntityPlaceEvent e) {
+        if (using != null && its == null && using.getPlayer() == e.getEntity() && using.getLevel() == e.getLevel()) its = e;
     }
 
     /** After every mod that may still refuse the block. */
@@ -170,42 +183,27 @@ public final class PlacedBlocks {
             // A place that was set twice is there twice; its first is how it was before.
             final LongSet seen = new LongOpenHashSet();
             for (final BlockSnapshot s : many.getReplacedBlockSnapshots()) {
-                if (seen.add(s.getPos().asLong())) onPlaced(level, s, e.getEntity());
+                if (seen.add(s.getPos().asLong())) onPlaced(level, s, e == its);
             }
         } else {
-            onPlaced(level, e.getBlockSnapshot(), e.getEntity());
+            onPlaced(level, e.getBlockSnapshot(), e == its);
         }
     }
 
-    private void onPlaced(final ServerLevel level, final BlockSnapshot before, final Entity who) {
+    private void onPlaced(final ServerLevel level, final BlockSnapshot before, final boolean ofItem) {
         final BlockPos pos = before.getPos();
         final LevelChunk chunk = chunk(level, pos);
         if (chunk == null) return;
         final Block now = chunk.getBlockState(pos).getBlock();
         final Kept<Block> kept = chunk.getExistingDataOrNull(type.get());
-        final QualiaValues given = placedFrom(level, who, now);
+        // NeoForge makes the stack whole again for the event, so the last block of a stack still has its item.
+        final QualiaValues given = ofItem && places(using.getItemInHand(), now) ? using.getItemInHand().get(values.get()) : null;
         if (kept == null && given == null) return;
         Kept.Entry<Block> entry = kept == null ? null : kept.get(place(pos));
         // Still the same thing: a slab on a slab, or a log that lost its bark. Otherwise what was kept there is over.
         if (entry != null && !(fits(entry, before.getState().getBlock()) && fits(entry, now))) entry = null;
         if (given != null) entry = entry == null ? new Kept.Entry<>(now, List.of(given)) : entry.and(given);
         write(chunk, pos, entry);
-    }
-
-    /**
-     * The values of the item that this block is placed from, or null: of the one in use, and where a mod places a block
-     * without using an item, of the one in a hand. NeoForge makes the stack whole again for the event.
-     */
-    private QualiaValues placedFrom(final ServerLevel level, final Entity who, final Block block) {
-        if (using != null && using.getPlayer() == who && using.getLevel() == level) {
-            return places(using.getItemInHand(), block) ? using.getItemInHand().get(values.get()) : null;
-        }
-        if (!(who instanceof LivingEntity holder)) return null;
-        for (final InteractionHand hand : InteractionHand.values()) {
-            final ItemStack stack = holder.getItemInHand(hand);
-            if (places(stack, block)) return stack.get(values.get());
-        }
-        return null;
     }
 
     private static boolean places(final ItemStack stack, final Block block) {
@@ -217,6 +215,9 @@ public final class PlacedBlocks {
     /**
      * Gives the values back to what a block drops. Every way to break one rolls its loot: by hand, an explosion, water,
      * Create's drills.
+     *
+     * <p>Once, and then they are gone from the block, whether it goes or not: a crop that is harvested by a click rolls its
+     * loot and stands there still, and would give a good seed each time.
      */
     ObjectArrayList<ItemStack> onLoot(final ObjectArrayList<ItemStack> loot, final LootContext context) {
         final BlockState state = context.getParamOrNull(LootContextParams.BLOCK_STATE);
@@ -226,10 +227,15 @@ public final class PlacedBlocks {
         final LevelChunk chunk = chunk(context.getLevel(), pos);
         final Kept<Block> kept = chunk == null ? null : chunk.getExistingDataOrNull(type.get());
         final Kept.Entry<Block> entry = kept == null ? null : kept.get(place(pos));
-        if (entry == null || !fits(entry, state.getBlock())) return loot;
+        if (entry == null) return loot;
+        write(chunk, pos, null);
+        if (!fits(entry, state.getBlock())) return loot;
         giveBack(loot, state.getBlock().asItem(), entry.each());
-        // Whether the block goes now, is gone already or was only asked about is not to be seen here.
-        looks.add(new Look(context.getLevel(), pos));
+        if (state.is(GRADES_ALL_DROPS)) {
+            for (final ItemStack drop : loot) {
+                if (!drop.isEmpty() && !drop.has(values.get())) drop.set(values.get(), entry.each().getFirst());
+            }
+        }
         return loot;
     }
 
@@ -239,7 +245,7 @@ public final class PlacedBlocks {
         // What is split off goes to the end of the list, and its turn comes there.
         for (int i = 0; i < loot.size() && next < each.size(); i++) {
             final ItemStack drop = loot.get(i);
-            if (!drop.is(item) || drop.has(values.get())) continue;
+            if (drop.isEmpty() || !drop.is(item) || drop.has(values.get())) continue;
             final QualiaValues own = each.get(next);
             int alike = 1;
             while (alike < drop.getCount() && next + alike < each.size() && each.get(next + alike).equals(own)) alike++;
@@ -249,22 +255,11 @@ public final class PlacedBlocks {
         }
     }
 
-    /** At a tick's end: an entry whose drops were rolled goes if its block did, or the next block there could have it too. */
+    /** At a tick's end, and when the server stops: lets go of what was true for that tick alone. */
     public void afterTick() {
         using = null;
+        its = null;
         if (!arrived.isEmpty()) arrived.clear();
-        if (looks.isEmpty()) return;
-        for (final Look l : looks) {
-            final LevelChunk chunk = chunk(l.level(), l.pos());
-            if (chunk != null && at(l.level(), l.pos()) == null) write(chunk, l.pos(), null);
-        }
-        looks.clear();
-    }
-
-    public void serverStopped() {
-        using = null;
-        looks.clear();
-        arrived.clear();
     }
 
     // ---------- pistons ----------

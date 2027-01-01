@@ -250,11 +250,12 @@ public final class Qualia {
         NeoForge.EVENT_BUS.addListener(TagsUpdatedEvent.class, e -> life.rules().tagsChanged());
         // Placed blocks (0.12.0): the values of the item go into the chunk, along with a piston, and back onto the drop (PlacedLoot).
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, UseItemOnBlockEvent.class, PLACED_BLOCKS::onUse);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, BlockEvent.EntityPlaceEvent.class, PLACED_BLOCKS::onPlacing);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, BlockEvent.EntityPlaceEvent.class, PLACED_BLOCKS::onPlace);
         NeoForge.EVENT_BUS.addListener(PistonEvent.Post.class, PLACED_BLOCKS::onPiston);
         NeoForge.EVENT_BUS.addListener(ChunkEvent.Load.class, PLACED_BLOCKS::onChunkLoad);
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> PLACED_BLOCKS.afterTick());
-        NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, e -> PLACED_BLOCKS.serverStopped());
+        NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, e -> PLACED_BLOCKS.afterTick());
         // Carry rules: a mod that posts Heddle's made notice for a process gets the rule whose target is that process.
         NeoForge.EVENT_BUS.addListener(MadeEvent.class, core.carrying()::onMade);
         // The item tooltip, in common code: getTooltipLines posts the event on whichever side calls it.

@@ -85,6 +85,22 @@
       "to": ""
     },
     {
+      "name": "placed: what was given back once is given again",
+      "key": "qualia/placed",
+      "row": "placed",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/placed/PlacedBlocks.java",
+      "from": "write(chunk, pos, null);",
+      "to": ""
+    },
+    {
+      "name": "placed: a block set in answer to another takes its values too",
+      "key": "qualia/placed",
+      "row": "placed",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/placed/PlacedBlocks.java",
+      "from": "ofItem && places(",
+      "to": "using != null && places("
+    },
+    {
       "name": "placed: a piston leaves the values behind",
       "key": "qualia/placed-pushed",
       "row": "placed-pushed",
