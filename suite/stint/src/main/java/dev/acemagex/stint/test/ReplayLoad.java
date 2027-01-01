@@ -209,7 +209,7 @@ final class ReplayLoad {
             final String wrong = ReplayRows.lay(level, pos, Rotation.NONE);
             if (wrong != null) throw new IllegalStateException(wrong);
             final GameProfile who = new GameProfile(UUID.nameUUIDFromBytes(("stint-load-" + i).getBytes(StandardCharsets.UTF_8)), "stint_load_" + i);
-            final Replay.Begun b = Replay.begin(Stint.engine(), ReplayRows.standing(level, who, pos, ReplayRows.NEAR), rec, pos, Rotation.NONE);
+            final Replay.Begun b = Replay.begin(Stint.engine(), ReplayRows.standing(level, who, pos, ReplayRows.NEAR), UUID.randomUUID(), rec, pos, Rotation.NONE, seq -> dev.acemagex.stint.replay.Timing.recorded(rec));
             replays.add(b.replay().orElseThrow(() -> new IllegalStateException("a replay did not begin: " + b.why())));
         }
     }

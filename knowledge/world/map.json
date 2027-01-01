@@ -137,6 +137,25 @@
       ],
       "relates_to": []
     },
+    "fixes/docs/guide-book.md": {
+      "id": "fixes/docs/guide-book.md",
+      "title": "Faetouched Fixes: The Guide Book",
+      "summary": "patchouli_guide_book hands Patchouli the pack's guide book as a mod's own, so that scripts can make its pages.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2027-01-01",
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/patchouli/**",
+        "fixes/src/main/resources/guide_book.json"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/factories.md"
+      ]
+    },
     "fixes/docs/immersive-portals.md": {
       "id": "fixes/docs/immersive-portals.md",
       "title": "Faetouched Fixes: Immersive Portals",
@@ -160,7 +179,7 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router for Faetouched Fixes (1.41.3): 57 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
+      "summary": "Router for Faetouched Fixes (1.42.0): 58 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
       "kind": "router",
       "status": "active",
       "updated": "2027-01-01",
@@ -880,7 +899,7 @@
       "summary": "Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open questions.",
       "kind": "spec",
       "status": "draft",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [
         "mbd2/README.md",
@@ -1409,7 +1428,7 @@
       "summary": "Design of golems: a player's recorded stint repeated at one station; what the author settled, recording, luck, items, hearth, and work done by handles.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1853,7 +1872,7 @@
       "summary": "Moon silk as built: moths that come by night, the leaf-lined frame they lay on, worms and cocoons, steam, boiling, the reeler and the cloth.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_moon_moth.js",
@@ -4629,10 +4648,10 @@
     "knowledge/world/creatures/sheerie-jar.md": {
       "id": "knowledge/world/creatures/sheerie-jar.md",
       "title": "The Sheerie in a Jar",
-      "summary": "Catching a Sheerie in the glass jar of Supplementaries: what the jar does by itself, what the pack adds, how it looks, what the author decided, and its test.",
+      "summary": "Catching a Sheerie in the glass jar of Supplementaries, a lantern in the hand: what the pack adds, what the light costs, what the author decided, its test.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/client_scripts/faetouched_sheerie_jar.js",
@@ -6528,17 +6547,19 @@
     "suite/stint/docs/acts-and-replay.md": {
       "id": "suite/stint/docs/acts-and-replay.md",
       "title": "Stint Acts: Recorded and Replayed",
-      "summary": "A stint's acts recorded as a player works and played again by a worker (0.25.0): its luck, its scores, a step type's form, restarts, limits and cost.",
+      "summary": "A stint's acts recorded as a player works and played again by a worker: its pace and the right moment (0.32.0), luck, scores, a step type's form, limits and cost.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/replay/**",
         "suite/stint/src/main/java/dev/acemagex/stint/run/ActNotice.java",
         "suite/stint/src/main/java/dev/acemagex/stint/record/Luck.java",
         "suite/stint/src/main/java/dev/acemagex/stint/api/Recordings.java",
-        "suite/stint/src/main/java/dev/acemagex/stint/api/ActForm.java"
+        "suite/stint/src/main/java/dev/acemagex/stint/api/ActForm.java",
+        "suite/stint/src/main/java/dev/acemagex/stint/api/Measure.java",
+        "suite/stint/src/main/java/dev/acemagex/stint/api/Moment.java"
       ],
       "depends_on": [
         "suite/stint/docs/architecture.md",
@@ -6688,7 +6709,7 @@
       "summary": "A part of Stint that ships switched off: the charm, recordings, the hearth, what a golem does each second, where every item is, and the files to replace.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/golem/**",
@@ -6705,7 +6726,7 @@
     "suite/stint/docs/index.md": {
       "id": "suite/stint/docs/index.md",
       "title": "Stint Documentation",
-      "summary": "Canonical standalone technical documentation for Stint (0.31.0), the library for in-world physical crafting and gathering stints.",
+      "summary": "Canonical standalone technical documentation for Stint (0.32.0), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
       "updated": "2027-01-01",

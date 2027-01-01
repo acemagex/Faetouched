@@ -1,5 +1,6 @@
 package dev.acemagex.dwindle.cells;
 
+import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
 import java.util.function.Function;
@@ -29,8 +30,9 @@ final class LineShape extends ArrayVoxelShape {
 
     /** The finest line within a tiny block; the game's own shapes keep to 16ths. */
     private static final int GRAIN = 64;
-    /** More rooms than this, and each tiny block counts as a whole one: the lines of many odd shapes multiply. */
+    /** More rooms than this, and all lines move to the nearest eighth of a tiny block: those of many odd shapes multiply. */
     private static final int MOST = 1 << 22;
+    private static final int COARSE = GRAIN / 8;
 
     /** What a shape is asked for. */
     enum Use { WALK, AIM, CLIMB }
@@ -47,21 +49,19 @@ final class LineShape extends ArrayVoxelShape {
     }
 
     /**
-     * @param part the shape of one tiny block, as if it were a real one
+     * @param part the shape of a block, as if it were a real one
      */
     static VoxelShape of(final TinyCells cells, final Function<BlockState, VoxelShape> part, final Use use) {
-        final List<List<AABB>> boxes = cells.states().stream().map(s -> s.isAir() ? List.<AABB>of() : part.apply(s).toAabbs()).toList();
-        final VoxelShape exact = of(cells, boxes, use);
-        if (exact != null) return exact;
-        final List<AABB> whole = List.of(new AABB(0, 0, 0, 1, 1, 1));
-        return of(cells, boxes.stream().map(b -> b.isEmpty() ? b : whole).toList(), use);
+        final VoxelShape exact = of(cells, part, use, 1);
+        // at eighths there are 128 lines along each way at the most, so never too many
+        return exact != null ? exact : of(cells, part, use, COARSE);
     }
 
     @Nullable
-    private static VoxelShape of(final TinyCells cells, final List<List<AABB>> boxes, final Use use) {
-        final int side = cells.side();
+    private static VoxelShape of(final TinyCells cells, final Function<BlockState, VoxelShape> part, final Use use, final int step) {
+        final int side = TinyCells.SIDE;
         final int[] which = cells.which();
-        final int[][][] fine = boxes.stream().map(l -> l.stream().map(LineShape::fine).toArray(int[][]::new)).toArray(int[][][]::new);
+        final int[][][] fine = cells.kinds().stream().map(c -> boxes(c, part, step)).toArray(int[][][]::new);
         final BitSet[] used = {new BitSet(), new BitSet(), new BitSet()};
         boolean any = false;
         for (int i = 0; i < which.length; i++) {
@@ -105,16 +105,34 @@ final class LineShape extends ArrayVoxelShape {
         return new LineShape(rooms, lines, cells, use);
     }
 
+    /** All boxes of one tiny block, those of its small pieces too. */
+    private static int[][] boxes(final Cell c, final Function<BlockState, VoxelShape> part, final int step) {
+        final List<int[]> out = new ArrayList<>();
+        for (int p = 0; p <= c.small().size(); p++) {
+            if (c.at(p).isAir()) continue;
+            for (final AABB box : part.apply(c.at(p)).toAabbs()) out.add(fine(box, p, step));
+        }
+        return out.toArray(int[][]::new);
+    }
+
     /** A box in the finest lines, kept within its own block (a fence is half a block too high) and never without a thickness. */
-    private static int[] fine(final AABB box) {
+    private static int[] fine(final AABB box, final int part, final int step) {
         final double[] from = {box.minX, box.minY, box.minZ};
         final double[] to = {box.maxX, box.maxY, box.maxZ};
+        final int room = part == 0 ? GRAIN : GRAIN / 2;
         final int[] out = new int[6];
         for (int a = 0; a < 3; a++) {
-            out[a] = Math.clamp(Math.round(from[a] * GRAIN), 0, GRAIN - 1);
-            out[a + 3] = Math.clamp(Math.round(to[a] * GRAIN), out[a] + 1, GRAIN);
+            final int first = part == 0 ? 0 : Spot.half(part, a) * room;
+            final int low = step * Math.clamp(Math.round(from[a] * room / step), 0, room / step - 1);
+            out[a] = first + low;
+            out[a + 3] = first + step * Math.clamp(Math.round(to[a] * room / step), low / step + 1, room / step);
         }
         return out;
+    }
+
+    /** How many rooms its grid has. */
+    int rooms() {
+        return (lines[0].length - 1) * (lines[1].length - 1) * (lines[2].length - 1);
     }
 
     /** The game takes a shape apart to find room for an animal that grew, and joins all boxes again one by one: of a house one box is enough. */
@@ -175,15 +193,15 @@ final class LineShape extends ArrayVoxelShape {
     @Nullable
     private BlockPos plant(final double[] from) {
         if (use != Use.AIM) return null;
-        final BlockPos in = BlockPos.containing(from[0] * cells.side(), from[1] * cells.side(), from[2] * cells.side());
-        final BlockState s = cells.state(in.getX(), in.getY(), in.getZ());
+        final BlockPos in = BlockPos.containing(from[0] * TinyCells.SIDE, from[1] * TinyCells.SIDE, from[2] * TinyCells.SIDE);
+        final BlockState s = cells.state(Spot.whole(in.getX(), in.getY(), in.getZ()));
         return s.isAir() || !s.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty() ? null : in;
     }
 
     /** Whether a room is of this tiny block. A full one is never of two. */
     private boolean lies(final int[] room, final BlockPos in) {
         for (int a = 0; a < 3; a++) {
-            final double middle = (lines[a][room[a]] + lines[a][room[a] + 1]) / 2 * cells.side();
+            final double middle = (lines[a][room[a]] + lines[a][room[a] + 1]) / 2 * TinyCells.SIDE;
             if (Mth.floor(middle) != in.get(Direction.Axis.VALUES[a])) return false;
         }
         return true;
