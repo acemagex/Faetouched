@@ -202,13 +202,15 @@ function selfTest() {
   const h = (name, change) => t('houses: ' + name, (o, all) => { if (change) change(all); }, change ? 1 : 0, judgeHouses, goodHouses);
   h('good results', null);
   h('they stay large', (all) => { all[0].size = 1; });
-  h('nobody gets through the door', (all) => { all.find((o) => o.side === 32 && o.pace === 'snug').crossing = 201; });
-  h('the lamp stays dark', (all) => { all.find((o) => o.side === 16 && o.pace === 'brisk').lever = false; });
-  h('they fall off the ladder', (all) => { all.find((o) => o.side === 16 && o.pace === 'stately').loft = -5; });
-  h('no chest opens', (all) => { all.find((o) => o.side === 32 && o.pace === 'brisk').chest = false; });
-  h('no village of 1/32', (all) => { all.splice(all.findIndex((o) => o.part === 'village' && o.side === 32 && o.shaders), 1); });
-  h('every door makes its neighbours anew', (all) => { all.find((o) => o.part === 'village' && o.side === 32)['doors made'] = 45; });
-  h('faces are kept for good', (all) => { all.find((o) => o.part === 'village' && o.side === 16)['ticks until let go'] = 1201; });
+  h('nobody gets through the door', (all) => { all.find((o) => o.part === 'house').crossing = 201; });
+  h('the lamp stays dark', (all) => { all.find((o) => o.part === 'house').lever = false; });
+  h('the candle burns on', (all) => { all.find((o) => o.part === 'house')['candle again'] = false; });
+  h('they fall off the ladder', (all) => { all.find((o) => o.part === 'house').loft = -4; });
+  h('no chest opens', (all) => { all.find((o) => o.part === 'house').chest = false; });
+  h("another mod's small door stays shut", (all) => { all.find((o) => o.part === 'shelf')['mcwdoors:oak_cottage_door'] = false; });
+  h('no village with shaders', (all) => { all.splice(all.findIndex((o) => o.part === 'village' && o.houses && o.shaders), 1); });
+  h('every door makes its neighbours anew', (all) => { all.find((o) => o.part === 'village' && o.houses)['doors made'] = 45; });
+  h('faces are kept for good', (all) => { all.find((o) => o.part === 'village' && o.houses)['ticks until let go'] = 1201; });
   h('a section broke off', (all) => { all.unshift({ part: 'stopped', what: 'x', why: 'y' }); });
   console.log(bad ? `${bad} BAD` : 'self-test: all found');
   process.exit(bad ? 1 : 0);
@@ -329,26 +331,26 @@ function goodMoves() {
   return all;
 }
 
-/** Step 4's trial: what must work in both houses. What they cost and how high one jumps there is for the page, so it is only shown. */
+/** Step 4's house: what must work in it. What it costs, how high one jumps and what one walks over is for the page, so it is only shown. */
 function judgeHouses(all) {
   const out = [], say = (ok, name, row) => out.push({ kind: ok ? 'PASS' : 'FAIL', name, row: JSON.stringify(row) || 'missing' });
   const look = (name, row) => out.push({ kind: 'LOOK', name, row: JSON.stringify(row) || 'missing' });
-  const down = all.find((o) => o.part === 'set down');
-  say(down && near(down.size, SIZE, 1e-4) && down.apart < 0.02, 'one command sets both houses down and makes the player tiny before them', down);
-  for (const [side, pace] of [[16, 'brisk'], [16, 'stately'], [32, 'brisk'], [32, 'snug']]) {
-    const h = all.find((o) => o.part === 'house' && o.side === side && o.pace === pace) || {}, name = `1/${side}, ${pace}`;
-    say(h.door === true && h.crossing <= 200, `${name}: the door opens by the key, and they walk in`, { door: h.door, on: h['door aimed at'], ticks: h.crossing });
-    say(h.lever === true, `${name}: the lever turns the lamp`, { lever: h.lever, on: h['lever aimed at'] });
-    say(h.climb <= 300 && near(h.loft, 0, 0.1), `${name}: up the ladder and onto the loft`, { ticks: h.climb, loft: h.loft });
-    say(h.chest === true, `${name}: the chest opens`, { chest: h.chest, on: h['chest aimed at'] });
-    look(`${name}: ticks to cross eight blocks, blocks a jump lifts`, [h.crossing, h.jump]);
-  }
+  const down = all.find((o) => o.part === 'set down'), h = all.find((o) => o.part === 'house') || {}, shelf = all.find((o) => o.part === 'shelf') || {};
+  say(down && near(down.size, SIZE, 1e-4) && down.apart < 0.02, 'one command sets the house down and makes the player tiny before it', down);
+  say(h.door === true && h.crossing <= 200, 'both leaves of the small door open by the key, and they walk in', { door: h.door, on: h['door aimed at'], ticks: h.crossing });
+  say(h.lever === true && h['lever again'] === true, 'the small lever turns the lamp on and off', { lever: h.lever, again: h['lever again'], on: h['lever aimed at'] });
+  say(h.candle === true && h['candle again'] === true, 'the small candle on the table is lit and put out', { candle: h.candle, again: h['candle again'], on: h['candle aimed at'] });
+  say(h.climb <= 300 && near(h.loft, 0, 0.1), 'up the small ladder and onto the loft', { ticks: h.climb, loft: h.loft });
+  say(h.chest === true, 'the small chest opens', { chest: h.chest, on: h['chest aimed at'] });
+  look('ticks to cross nine blocks, blocks a jump lifts', [h.crossing, h.jump]);
+  look('how high one gets by walking against something', all.find((o) => o.part === 'steps'));
+  for (const door of ['minecraft:oak_door', 'mcwdoors:oak_cottage_door']) say(shelf[door] === true, `a small ${door} opens`, { open: shelf[door], on: shelf[door + ' aimed at'] });
   const villages = all.filter((o) => o.part === 'village');
   const rooms = all.some((o) => o.part === 'rooms only');
-  if (!rooms) say([0, 16, 32].every((s) => villages.some((v) => v.side === s && !v.shaders) && villages.some((v) => v.side === s && v.shaders)), 'villages of both sizes and bare grass were timed, with and without shaders', villages.length);
+  if (!rooms) say([false, true].every((houses) => [false, true].every((shaders) => villages.some((v) => v.houses === houses && v.shaders === shaders))), 'a hundred houses and bare grass were timed, with and without shaders', villages.length);
   // twenty doors swing, and only their own blocks may be made anew, not what shares the terrain with them
-  if (!rooms) say(villages.filter((v) => v.side).every((v) => v['doors made'] === 20 && v['ticks until let go'] <= 1200), 'faces are kept while something changes, and let go after', villages.map((v) => [v['doors made'], v['ticks until let go']]));
-  for (const v of villages) look(`a village of ${v.side}${v.shaders ? ', shaders' : ''}`, v);
+  if (!rooms) say(villages.filter((v) => v.houses).every((v) => v['doors made'] === 20 && v['ticks until let go'] <= 1200), 'faces are kept while something changes, and let go after', villages.map((v) => [v['doors made'], v['ticks until let go']]));
+  for (const v of villages) look(`${v.houses ? 'a hundred houses' : 'bare grass'}${v.shaders ? ', shaders' : ''}`, v);
   const broke = all.filter((o) => o.part === 'stopped').map((o) => `${o.what}: ${o.why}`);
   say(all.at(-1).part === 'over' && !broke.length, 'the scene was played to its end', broke.length ? broke : all.at(-1));
   return out;
@@ -356,9 +358,9 @@ function judgeHouses(all) {
 
 /** Results of the houses scene as they should be. */
 function goodHouses() {
-  const all = [{ part: 'set down', apart: 0, size: SIZE }];
-  for (const [side, pace] of [[16, 'brisk'], [16, 'stately'], [32, 'brisk'], [32, 'snug']]) all.push({ part: 'house', side, pace, door: true, crossing: 30, jump: 2.5, lever: true, climb: 60, loft: 0, chest: true });
-  for (const shaders of [false, true]) for (const side of [0, 16, 32]) all.push({ part: 'village', side, shaders, 'doors made': 20, 'ticks until let go': 640 });
+  const all = [{ part: 'set down', apart: 0, size: SIZE }, { part: 'house', door: true, crossing: 30, jump: 2.5, lever: true, 'lever again': true, candle: true, 'candle again': true, climb: 60, loft: 0, chest: true },
+    { part: 'steps', 'the chest': 0.44 }, { part: 'shelf', 'minecraft:oak_door': true, 'mcwdoors:oak_cottage_door': true }];
+  for (const shaders of [false, true]) for (const houses of [false, true]) all.push({ part: 'village', houses, shaders, 'doors made': 20, 'ticks until let go': 640 });
   all.push({ part: 'over' });
   return all;
 }

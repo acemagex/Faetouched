@@ -19,6 +19,14 @@
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Refused.java",
       "from": "            if (SmallBodies.tiny(e.getEntity())) e.setNewSpeed(0);",
       "to": ""
+    },
+    {
+      "name": "a small chest is saved as the whole tiny block it stands in",
+      "key": "dwindle/tiny-blocks-are-kept",
+      "row": "dwindle-tiny-kept",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyBlockEntity.java",
+      "from": "            one.putInt(SPOT, c.spot);",
+      "to": "            one.putInt(SPOT, Spot.cell(c.spot));"
     }
   ]
 }

@@ -7,14 +7,12 @@ import org.junit.jupiter.api.Test;
 /** Light in a small cube: a box with walls all round, from 2 to 9 along each way, and what falls in through its holes. */
 class FloodTest {
 
-    private static final int SIDE = 12;
-
     private static int at(final int x, final int y, final int z) {
-        return Flood.index(SIDE, x, y, z);
+        return Flood.index(x, y, z);
     }
 
     private static byte[] box() {
-        final byte[] cells = new byte[SIDE * SIDE * SIDE];
+        final byte[] cells = new byte[Flood.SIDE * Flood.SIDE * Flood.SIDE];
         for (int y = 2; y <= 9; y++) {
             for (int z = 2; z <= 9; z++) {
                 for (int x = 2; x <= 9; x++) if (x == 2 || x == 9 || y == 2 || y == 9 || z == 2 || z == 9) cells[at(x, y, z)] = Flood.SOLID;
@@ -25,7 +23,7 @@ class FloodTest {
 
     @Test
     void aShutBoxIsDarkAndTheOpenIsNot() {
-        final byte[] day = Flood.day(SIDE, box());
+        final byte[] day = Flood.day(box());
         assertEquals(0, day[at(5, 5, 5)]);
         assertEquals(0, day[at(2, 5, 5)]);
         assertEquals(15, day[at(0, 0, 0)]);
@@ -38,7 +36,7 @@ class FloodTest {
     void aWindowLetsDayInAndItFades() {
         final byte[] cells = box();
         cells[at(2, 5, 5)] = Flood.OPEN;
-        final byte[] day = Flood.day(SIDE, cells);
+        final byte[] day = Flood.day(cells);
         assertEquals(15, day[at(1, 5, 5)]);
         assertEquals(14, day[at(2, 5, 5)]);
         assertEquals(13, day[at(3, 5, 5)]);
@@ -51,9 +49,9 @@ class FloodTest {
     void aHoleInTheRoofLetsItFallWhole() {
         final byte[] cells = box();
         cells[at(5, 9, 5)] = Flood.OPEN;
-        assertEquals(15, Flood.day(SIDE, cells)[at(5, 3, 5)]);
+        assertEquals(15, Flood.day(cells)[at(5, 3, 5)]);
         cells[at(5, 9, 5)] = Flood.ENDS;
-        final byte[] day = Flood.day(SIDE, cells);
+        final byte[] day = Flood.day(cells);
         assertEquals(15, day[at(5, 9, 5)]);
         assertEquals(0, day[at(5, 8, 5)]);
     }
@@ -64,7 +62,7 @@ class FloodTest {
         final byte[] lamps = new byte[cells.length];
         cells[at(5, 9, 5)] = Flood.SOLID;
         lamps[at(5, 9, 5)] = 15;
-        final byte[] light = Flood.lamps(SIDE, cells, lamps);
+        final byte[] light = Flood.lamps(cells, lamps);
         assertEquals(15, light[at(5, 9, 5)]);
         assertEquals(14, light[at(5, 8, 5)]);
         assertEquals(14, light[at(5, 10, 5)]);
