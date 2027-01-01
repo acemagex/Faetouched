@@ -5,7 +5,7 @@
 //   worms      egg, worm, cocoon; a worm with no leaves waits, and one lifted by hand is refused; it eats three leaves
 //   care       never hungry spins fine, 2 minutes without leaves plain, 10 poor; hunger with nobody there takes no grade
 //   steam      with steam under it the frame lets its cocoon fall; without it stays, and a hopper gets none
-//   lays       as many eggs as there is room for, none of them graded, and none on a bamboo frame
+//   lays       as many eggs as there is room for, none of them graded by the moon, and none on a bamboo frame
 //   comes      in its woods up to the most there may be, elsewhere none
 //   moth       by itself it finds the flower, eats, finds the frame and lays there (in the End, where it is always night)
 //   boiled     a real mixer over a real burner boils a fine cocoon fine
@@ -65,13 +65,19 @@ TEST_WORLD_TESTS['TX6'] = {
       if (leaves) moonItemsOf(level, t.pos(x, y, z)).insertItem(16, Item.of('regions_unexplored:silver_birch_leaves', leaves), false)
       return be
     }
-    // A look at least every 200 ticks is one with somebody there; seldomer, nobody was.
-    function pass(be, ticks, alone) {
-      var step = alone ? 1000 : 100
-      for (var left = ticks; left > 0; left -= step) {
-        be.older(Math.min(left, step))
+    function pass(be, ticks) {
+      for (var left = ticks; left > 0; left -= 1000) {
+        be.older(Math.min(left, 1000)) // with somebody there
         be.look()
       }
+    }
+    // The same with nobody there: saved so long ago, and loaded now.
+    function leave(be, ticks) {
+      var access = t.level.registryAccess(), tag = be.saveWithoutMetadata(access), state = tag.getCompound('state')
+      ;['at', 'looked'].forEach(function (k) { state.putLong(k, Number(state.getLong(k)) - ticks) })
+      tag.put('state', state)
+      be.loadWithComponents(tag, access)
+      be.look()
     }
     function stage(be, slot) { return be.work(slot).isPresent() ? String(be.work(slot).get().stage()) : 'free' }
     function lying(be) { var n = 0; for (var i = 0; i < 16; i++) if (stage(be, i) != 'free') n++; return n }
@@ -138,7 +144,8 @@ TEST_WORLD_TESTS['TX6'] = {
         if (c[0]) leaves(c[0])
         be.lay(0, thing('moon_moth_egg', 1))
         pass(be, 6000)
-        pass(be, c[1], c[2])
+        if (c[2]) leave(be, c[1])
+        else pass(be, c[1])
         if (!c[0]) leaves(3)
         pass(be, 12100)
         var got = said(be.lift(0, null).orElse(null))
@@ -147,14 +154,14 @@ TEST_WORLD_TESTS['TX6'] = {
       })
     })
 
-    check('lays', 'no more eggs than there is room for, and no grade on them', function (ok) {
+    check('lays', 'no more eggs than there is room for, and plain ones under a full moon', function (ok) {
       var be = frame(t.level, X + 7, Y + 2, Z + 1, 1)
       var under = { getBlock: function (pos) { return t.level.getBlock(pos) }, getCapability: function (a, b, c) { return t.level.getCapability(a, b, c) } }
       under[MOON_SOUND] = function () { } // the row moth has the real one
       var moth = { blockPosition: function () { return t.pos(X + 7, Y + 4, Z + 1) } }
       moonMothLays(under, moth, 1)
       var egg = said(be.lift(0, null).orElse(null))
-      ok(egg == '1 moon_moth_egg none', 'it is ' + egg)
+      ok(egg == '1 moon_moth_egg plain', 'it is ' + egg) // what has no grade reads as plain
       var laid = moonMothLays(under, moth, 14) + moonMothLays(under, moth, 4)
       ok(laid == 16 && lying(be) == 16, 'of 18 eggs ' + laid + ' were laid and ' + lying(be) + ' lie there')
       t.setblock(X + 7, Y + 2, Z + 1, 'faetouched:bamboo_frame')
