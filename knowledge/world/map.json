@@ -1014,6 +1014,21 @@
         "suite/wicket/docs/castle.md"
       ]
     },
+    "knowledge/gameplay/lobby-door.md": {
+      "id": "knowledge/gameplay/lobby-door.md",
+      "title": "The Lobby's Door: Out, Waiting, and Back",
+      "summary": "How the author's three wishes for the castle's door are met: the way out of a world through it, the player who waits behind it, and the door in the joined world.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-31",
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/gameplay/lobby-world.md",
+        "knowledge/gameplay/lobby-trials.md"
+      ]
+    },
     "knowledge/gameplay/lobby-new-world.md": {
       "id": "knowledge/gameplay/lobby-new-world.md",
       "title": "The Lobby World: Making a World by the Door",
@@ -1037,12 +1052,13 @@
       "summary": "Three trials for the lobby: a save seen through a door, a save open beside a lobby, and the door between both alive. All work; what the mod must do, memory, gaps.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [],
       "depends_on": [],
       "relates_to": [
-        "knowledge/gameplay/lobby-world.md"
+        "knowledge/gameplay/lobby-world.md",
+        "knowledge/gameplay/lobby-door.md"
       ]
     },
     "knowledge/gameplay/lobby-wheel.md": {
@@ -2658,6 +2674,21 @@
         "knowledge/lessons/index.md",
         "knowledge/lessons/client-drawing.md"
       ]
+    },
+    "knowledge/lessons/mixins.md": {
+      "id": "knowledge/lessons/mixins.md",
+      "title": "Lessons: Mixins",
+      "summary": "Path-scoped traps in hooks into the game's own code: what a hook at a call can still change, and when MixinExtras puts its hooks in.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-31",
+      "depth": 1,
+      "covers": [
+        "suite/**/mixin/**",
+        "fixes/**/mixin/**"
+      ],
+      "depends_on": [],
+      "relates_to": []
     },
     "knowledge/lessons/mod-jars.md": {
       "id": "knowledge/lessons/mod-jars.md",

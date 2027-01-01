@@ -279,7 +279,7 @@ final class FlightPart {
         s.ticks(20);
     }
 
-    private static Beyond door() {
+    static Beyond door() {
         try {
             Field f = Class.forName(WICKET + "door.Choosing").getDeclaredField("IT");
             f.setAccessible(true);
@@ -312,7 +312,7 @@ final class FlightPart {
         s.until("the game ends", 10, () -> false);
     }
 
-    private void board() {
+    void board() {
         walk("to the boat", 5.5, 41.6, 2);
         s.act("look at it", () -> { light = mean(grid()); MC.player.lookAt(EntityAnchorArgument.Anchor.EYES, boats().getFirst().getBoundingBox().getCenter()); });
         s.ticks(5);
@@ -323,7 +323,7 @@ final class FlightPart {
         s.until("in the boat", 3, () -> MC.player.getVehicle() instanceof Boat);
     }
 
-    private void walk(String name, double x, double z, double near) {
+    void walk(String name, double x, double z, double near) {
         s.act("walk, " + name, () -> hold(87, true));
         s.until(name, 20, () -> {
             double dx = x - MC.player.getX(), dz = z - MC.player.getZ();
@@ -456,7 +456,7 @@ final class FlightPart {
     }
 
     /** The step that stands out from the four before it and the four after it. A quick turn of the eye makes many large ones, a cut one, a black picture two. */
-    private static double[] cut(List<double[]> all) {
+    static double[] cut(List<double[]> all) {
         for (int i = 0; i < all.size(); i++) {
             double[] near = new double[8];
             int n = 0;
@@ -466,27 +466,26 @@ final class FlightPart {
         }
         return null;
     }
-    private String largest() { return steps.stream().sorted((a, b) -> Double.compare(b[0], a[0])).limit(3).map(FlightPart::told).toList().toString(); }
-    private static String told(double[] step) { return round(step[0]) + " at " + String.format(java.util.Locale.ROOT, "%.2f", step[1]); }
+    private String largest() { return largest(steps); }
+    static String largest(List<double[]> steps) { return steps.stream().sorted((a, b) -> Double.compare(b[0], a[0])).limit(3).map(FlightPart::told).toList().toString(); }
+    static String told(double[] step) { return round(step[0]) + " at " + String.format(java.util.Locale.ROOT, "%.2f", step[1]); }
 
     /** The picture as 64 by 36 spots, each the mean of 25 places in it: a grain of the stones that moves is no change. */
-    private static double[] grid() {
+    static double[] grid() {
         try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) { return grid(i); }
     }
-    private static double[] grid(NativeImage i) {
+    static double[] grid(NativeImage i) {
         double[] d = new double[64 * 36 * 3];
-        {
-            for (int y = 0; y < 180; y++) for (int x = 0; x < 320; x++) {
-                int c = i.getPixelRGBA((2 * x + 1) * i.getWidth() / 640, (2 * y + 1) * i.getHeight() / 360), k = (y / 5 * 64 + x / 5) * 3;
-                d[k] += (c & 255) / 25.0;
-                d[k + 1] += (c >> 8 & 255) / 25.0;
-                d[k + 2] += (c >> 16 & 255) / 25.0;
-            }
+        for (int y = 0; y < 180; y++) for (int x = 0; x < 320; x++) {
+            int c = i.getPixelRGBA((2 * x + 1) * i.getWidth() / 640, (2 * y + 1) * i.getHeight() / 360), k = (y / 5 * 64 + x / 5) * 3;
+            d[k] += (c & 255) / 25.0;
+            d[k + 1] += (c >> 8 & 255) / 25.0;
+            d[k + 2] += (c >> 16 & 255) / 25.0;
         }
         return d;
     }
 
-    private static double mean(double[] a) {
+    static double mean(double[] a) {
         double sum = 0;
         for (double v : a) sum += v;
         return sum / a.length;
@@ -501,10 +500,21 @@ final class FlightPart {
         return sum / a.length;
     }
 
-    private static double apart(double[] a, double[] b) {
+    static double apart(double[] a, double[] b) {
         double sum = 0;
         for (int i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
         return sum / a.length;
+    }
+
+    /** How far apart two pictures lie as a whole, and in the area where it is most. */
+    static double[] pair(double[] a, double[] b) { return new double[] {apart(a, b), worst(a, b)}; }
+    static String both(double[] pair) { return round(pair[0]) + " (at most " + round(pair[1]) + ")"; }
+
+    /** The same in the one of 32 areas in which they lie farthest apart: a cloud that vanishes is little of the whole picture. */
+    static double worst(double[] a, double[] b) {
+        double[] sum = new double[32];
+        for (int i = 0; i < a.length; i++) sum[i / 3 / 64 / 9 * 8 + i / 3 % 64 / 8] += Math.abs(a[i] - b[i]) / (a.length / 32.0);
+        return java.util.Arrays.stream(sum).max().orElse(0);
     }
 
     private void times(String what) {
@@ -521,11 +531,11 @@ final class FlightPart {
     private static double second() { return (Double) get(MC.screen, "second"); }
 
     /** No screen, and the camera is where the player's eyes are and looks where they look. */
-    private static boolean isTheirs() {
+    static boolean isTheirs() {
         Camera c = MC.gameRenderer.getMainCamera();
         return MC.screen == null && c.getPosition().distanceTo(MC.player.getEyePosition()) < 0.3 && Math.abs(net.minecraft.util.Mth.wrapDegrees(c.getYRot() - MC.player.getYRot())) < 1;
     }
-    private static String eyes() { return "camera at " + MC.gameRenderer.getMainCamera().getPosition() + ", eyes at " + MC.player.getEyePosition() + ", screen " + MC.screen; }
+    static String eyes() { return "camera at " + MC.gameRenderer.getMainCamera().getPosition() + ", eyes at " + MC.player.getEyePosition() + ", screen " + MC.screen; }
 
     private static int missing(int n) {
         int x = MC.player.chunkPosition().x, z = MC.player.chunkPosition().z, m = 0;
@@ -543,7 +553,7 @@ final class FlightPart {
     }
 
     private static void hold(int key, boolean down) { MC.keyboardHandler.keyPress(MC.getWindow().getWindow(), key, 0, down ? 1 : 0, 0); }
-    private static String round(double d) { return String.format(java.util.Locale.ROOT, "%.1f", d); }
+    static String round(double d) { return String.format(java.util.Locale.ROOT, "%.1f", d); }
 
     /** The same moment once more: the player stands in the hall, and the picture that they saw last lies over it. */
     private void begin(boolean brief) {

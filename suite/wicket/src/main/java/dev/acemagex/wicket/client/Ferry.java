@@ -1,6 +1,8 @@
 package dev.acemagex.wicket.client;
 
 import com.mojang.logging.LogUtils;
+import dev.acemagex.wicket.client.flight.Air;
+import dev.acemagex.wicket.client.flight.Passage;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -34,7 +36,8 @@ final class Ferry {
         final Minecraft mc = Minecraft.getInstance();
         final LocalPlayer p = mc.player;
         before = sat;
-        if (!visiting || p == null) {
+        // whoever is pulled out of it goes into their world, and the game goes on. A boat in that world is only a boat
+        if (!visiting || p == null || !Air.isHere() || Passage.isPulling()) {
             sat = 0;
             return;
         }

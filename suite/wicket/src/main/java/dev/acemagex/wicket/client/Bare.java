@@ -1,6 +1,8 @@
 package dev.acemagex.wicket.client;
 
 import dev.acemagex.wicket.client.door.Sessions;
+import dev.acemagex.wicket.client.flight.Cover;
+import dev.acemagex.wicket.client.flight.Passage;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,6 +56,7 @@ final class Bare {
             e.setCanceled(true);
             // on the way in there is no hand yet that could aim
             if (Minecraft.getInstance().screen instanceof Arrival a) border(e, a.border());
+            else if (Passage.goesBack()) border(e, Passage.border());
             else draw(e);
             if (Minecraft.getInstance().screen != null) cover.keep(e.getGuiGraphics());
         });
@@ -106,8 +109,11 @@ final class Bare {
     private void draw(final RenderGuiEvent.Pre e) {
         final GuiGraphics g = e.getGuiGraphics();
         g.pose().pushPose();
-        Outside.paint(g, e.getPartialTick().getGameTimeDeltaPartialTick(false));
-        ferry.paint(g, e.getPartialTick().getGameTimeDeltaPartialTick(false));
+        // both belong to the place where the body is, and on that way the eye is somewhere else
+        if (!Passage.isPulling()) {
+            Outside.paint(g, e.getPartialTick().getGameTimeDeltaPartialTick(false));
+            ferry.paint(g, e.getPartialTick().getGameTimeDeltaPartialTick(false));
+        }
         layers.forEach((id, l) -> {
             g.pose().translate(0, 0, LayeredDraw.Z_SEPARATION);
             // there is nothing to aim at in the dark
