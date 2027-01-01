@@ -54,6 +54,16 @@ And whether the waiting world also goes on while they look away from the door: "
 
 This overrules three earlier rules: "waking screen, then castle" after a world, that the one who waits in the save is safe, and that a world lives on only while the player looks.
 
+**In the night to 2027-01-01,** after playing Wicket 0.8.0 ("Exiting the world looks great", "The world generation menu looks great"), word for word:
+
+> Can we get a progress bar for world loading/generation? [...] The black background of the unopened door should be replaced with some cute sparkly empty portal-esque effect.
+>
+> The period before the 3 second fade after leaving a world should act as a period where the player can freely re-enter through the doorway before the world actually unloads.
+>
+> Make a lobby world variant that I can use to edit and save the lobby world in creative mode. The door should be invulnerable, but nothing else.
+
+A new world's door stays closed until all the land in view is there ("Wait for all of it"). What the door is to show meanwhile: [its look](lobby-door.md#what-the-door-shows-before-it-opens-chosen-not-built).
+
 ## The Door Between Two Living Sessions
 
 ![Two looks through the door from the lobby; below, the last picture in the lobby and the first in the save](lobby-door-two-sessions.jpg)

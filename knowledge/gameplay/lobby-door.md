@@ -1,10 +1,10 @@
 ---
 title: "The Lobby's Door: Out, Waiting, and Back"
-summary: "How the author's three wishes for the castle's door are met: the way out of a world through it, the player who waits behind it, and the door in the joined world."
+summary: "How the author's wishes for the castle's door are met: the way out through it, who waits behind it, what it shows while loading, and the door in the joined world."
 kind: proposal
 status: draft
 date: 2026-12-31
-updated: 2026-12-31
+updated: 2027-01-01
 relates_to:
   - knowledge/gameplay/lobby-world.md
   - knowledge/gameplay/lobby-trials.md
@@ -14,7 +14,7 @@ relates_to:
 
 The author's own words stand [beside the trials](lobby-trials.md#the-author-after-playing-it).
 
-## The Way Out and the One Who Waits (built in Wicket 0.8.0, not yet played by the author)
+## The Way Out and the One Who Waits (built in Wicket 0.8.0; the way out played by the author: "looks great")
 
 **The way out.** The world is saved and its server ends first, as after any world. Only its land stays in the game, standing still, and the player goes on seeing it through their own eyes. The castle wakes, the view draws back through the door into the hall, and the land behind the door fades and is let go.
 
@@ -37,7 +37,26 @@ The author's own words stand [beside the trials](lobby-trials.md#the-author-afte
 | The change of places at the door | 0.11 to 0.28 |
 | The longest picture after it, while mods hear what had waited | 0.4 to 1.2 |
 
-## The Door in the World They Enter (planned, not built)
+## Back Into a World Just Left (being built)
+
+As long as the land stands in the castle's door, its player can walk back into it, and nothing is loaded again. Only the fade really closes the world (the author, 2027-01-01). Read from that, and told to the author:
+
+- The world is saved at once, as today, and then stands still: nothing moves in it, and nobody is hurt in it.
+- The fade doesn't begin while the player is within two blocks of the door.
+
+## What the Door Shows Before It Opens (chosen, not built)
+
+The author's choice from a moving drawing (2027-01-01), all in Minecraft's own pixels, 16 to a block, with few colours:
+
+| When | In the door | On its frame |
+|---|---|---|
+| No world chosen | Night blue and violet, with small white and gold stars that twinkle and rise slowly. Never black | Its winding pattern as dark grooves in the stone |
+| A world loads | The same night turns into a whirl that draws the stars in, ever faster: arms of light, rings, comets, and a golden heart that grows | Gold flows up the grooves from both feet and meets at the middle of the top when the world is there, with sparks at its tip |
+| It is there | The gold goes on turning until it fills the door. Then its middle opens in the same whirl, ever faster, and the world is behind it | It gleams |
+
+Under the world's name over the door stands a slim bar with the percentage. In their words: "the gold swirl to continue swirling while filling up the frame completely, while the center of the starburst, in a similar organic swirling pattern, quickly accelerates while expanding, revealing the world behind."
+
+## The Door in the World They Enter (being built)
 
 The castle's door stands in the joined world as well, seen from its far side. It is only to look at: no block, nothing to bump into, nothing in the save.
 
