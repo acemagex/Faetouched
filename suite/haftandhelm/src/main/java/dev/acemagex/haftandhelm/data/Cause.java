@@ -72,4 +72,16 @@ public record Cause(ResourceLocation id, On on, Set<ResourceLocation> tools, Opt
         }
         return sum;
     }
+
+    /**
+     * The same amounts on parts that last so many times as long as plain ones: as much less wear.
+     *
+     * @param lasts by place; a place that is not in it is plain. What mends, an amount below 0, mends as it would
+     */
+    public static Map<String, Double> lasting(final Map<String, Double> amounts, final Map<String, Double> lasts) {
+        if (lasts.isEmpty()) return amounts;
+        final Map<String, Double> out = new HashMap<>(amounts);
+        out.replaceAll((place, amount) -> amount > 0 ? amount / lasts.getOrDefault(place, 1.0) : amount);
+        return out;
+    }
 }

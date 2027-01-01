@@ -16,6 +16,7 @@ import dev.acemagex.haftandhelm.data.Trait;
 import dev.acemagex.haftandhelm.make.MadeOf;
 import dev.acemagex.haftandhelm.mend.HandWork;
 import dev.acemagex.haftandhelm.rule.HaftRules;
+import dev.acemagex.heddle.api.Quantity;
 import dev.acemagex.heddle.api.RuleContext;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +24,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -117,19 +119,40 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
 
     /** What the pieces it was put together from have about them. Asked anew each time: on a client, what the rules read may come later than our files. */
     public List<Has> traits(final ItemStack stack, final Catalog catalog, @Nullable final Level level) {
-        if (catalog.traits().isEmpty() || file(stack, catalog).isEmpty()) return List.of();
+        return traits(stack, catalog, level, t -> true);
+    }
+
+    /** Only those of these traits: the rest are asked nothing, since how fast a tool digs is asked every tick. */
+    private List<Has> traits(final ItemStack stack, final Catalog catalog, @Nullable final Level level, final Predicate<Trait> which) {
+        if (catalog.traits().values().stream().noneMatch(which) || file(stack, catalog).isEmpty()) return List.of();
         final List<Has> out = new ArrayList<>();
         for (final MadeOf.In in : madeOf(stack).pieces()) {
             // a piece that no file names any more does nothing, whatever is on it
-            if (catalog.pieceOf(in.stack()).isPresent()) out.addAll(has(in.place(), in.stack(), catalog, level));
+            if (catalog.pieceOf(in.stack()).isPresent()) out.addAll(has(in.place(), in.stack(), catalog, level, which));
         }
         return out;
     }
 
-    private static List<Has> has(final String place, final ItemStack piece, final Catalog catalog, @Nullable final Level level) {
+    /** What these traits of its pieces multiply by, together. */
+    private double times(final ItemStack stack, final Function<Trait, Optional<Quantity>> what) {
+        double all = 1;
+        for (final Has has : traits(stack, here(), anywhere(), t -> what.apply(t).isPresent())) all *= what.apply(has.trait()).orElseThrow().value(has.piece());
+        return all;
+    }
+
+    /** How many times as long as plain ones its parts last, for what its pieces have about them, by place. A part that nothing is said of is not in it. */
+    public Map<String, Double> lasts(final ItemStack stack) {
+        final Map<String, Double> all = new TreeMap<>();
+        for (final Has has : traits(stack, here(), anywhere(), t -> !t.lasts().isEmpty())) {
+            has.trait().lasts().forEach((place, times) -> all.merge(place, times.value(has.piece()), (a, b) -> a * b));
+        }
+        return all;
+    }
+
+    private static List<Has> has(final String place, final ItemStack piece, final Catalog catalog, @Nullable final Level level, final Predicate<Trait> which) {
         if (level == null || catalog.traits().isEmpty()) return List.of();
         final RuleContext about = RuleContext.of(level).item(piece).build();
-        return catalog.traits().values().stream().filter(t -> t.on(place, about)).map(t -> new Has(place, piece, t, about)).toList();
+        return catalog.traits().values().stream().filter(t -> which.test(t) && t.on(place, about)).map(t -> new Has(place, piece, t, about)).toList();
     }
 
     public Catalog catalog(final Level level) {
@@ -222,7 +245,8 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
         about.item(stack);
         if (who instanceof Player player) about.actor(player);
         for (final MadeOf.In in : madeOf(stack).pieces()) about.itemSubject(in.place(), in.stack());
-        Wear after = before.plus(tool, Cause.amounts(catalogs.server().causes(on).stream().filter(fits).toList(), tool, times, about.build()));
+        final Map<String, Double> amounts = Cause.amounts(catalogs.server().causes(on).stream().filter(fits).toList(), tool, times, about.build());
+        Wear after = before.plus(tool, Cause.lasting(amounts, lasts(stack)));
         if (who != null && on.isUse()) {
             effects.rattle(tool, before, who);
             after = Effects.slipped(tool, before, after, who.getRandom());
@@ -283,6 +307,7 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
         if (own <= 1) return own;                                                        // a block it is no tool for
         double speed = own;
         for (final Piece piece : pieces(stack, here())) speed *= piece.miningSpeed();
+        speed *= times(stack, Trait::miningSpeed);
         return (float) Math.max(1, speed);
     }
 
@@ -315,7 +340,8 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
             return;
         }
         if (!now.works()) e.removeAllModifiersFor(Attributes.ATTACK_DAMAGE);
-        e.addModifier(Attributes.ATTACK_DAMAGE, new AttributeModifier(HaftAndHelm.id("wear"), now.works() ? now.damage() - 1 : 0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
+        final double hits = now.damage() * times(e.getItemStack(), Trait::damage);
+        e.addModifier(Attributes.ATTACK_DAMAGE, new AttributeModifier(HaftAndHelm.id("wear"), now.works() ? hits - 1 : 0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
                 EquipmentSlotGroup.MAINHAND);
     }
 
@@ -460,7 +486,7 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
         final Catalog catalog = here();
         final List<Component> out = new ArrayList<>();
         catalog.pieceOf(stack).ifPresent(p -> {
-            for (final Has has : has(p.place(), stack, catalog, anywhere())) out.add(Component.translatable(has.trait().name()).withStyle(ChatFormatting.GRAY));
+            for (final Has has : has(p.place(), stack, catalog, anywhere(), t -> true)) out.add(Component.translatable(has.trait().name()).withStyle(ChatFormatting.GRAY));
             p.parts().forEach((place, part) -> out.add(line(catalog, part, wearOf(stack).part(place)).withStyle(ChatFormatting.DARK_GRAY)));
         });
         return out;
