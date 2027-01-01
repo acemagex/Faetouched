@@ -72,7 +72,7 @@ TEST_WORLD_TESTS['TX6'] = {
       }
     }
     // The same with nobody there: saved so long ago, and loaded now.
-    function leave(be, ticks) {
+    function away(be, ticks) {
       var access = t.level.registryAccess(), tag = be.saveWithoutMetadata(access), state = tag.getCompound('state')
       ;['at', 'looked'].forEach(function (k) { state.putLong(k, Number(state.getLong(k)) - ticks) })
       tag.put('state', state)
@@ -144,7 +144,7 @@ TEST_WORLD_TESTS['TX6'] = {
         if (c[0]) leaves(c[0])
         be.lay(0, thing('moon_moth_egg', 1))
         pass(be, 6000)
-        if (c[2]) leave(be, c[1])
+        if (c[2]) away(be, c[1])
         else pass(be, c[1])
         if (!c[0]) leaves(3)
         pass(be, 12100)
