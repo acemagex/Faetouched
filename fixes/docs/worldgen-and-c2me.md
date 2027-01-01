@@ -3,7 +3,7 @@ title: "Faetouched Fixes: Worldgen, Unium & C2ME Patches"
 summary: "Worldgen performance, Unium Dynamic Trees previews, Structurify's height cache, Better Caves' floor, dormant C2ME OpenCL translators, and 2 parked worldgen fixes."
 kind: reference
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/c2me/**
   - fixes/src/main/java/net/faetouched/fixes/fix/lithostitched/**
@@ -11,13 +11,14 @@ covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/structurify/**
   - fixes/src/main/java/net/faetouched/fixes/fix/unium/**
   - fixes/src/main/java/net/faetouched/fixes/mixin/bettercaves/**
+  - fixes/src/main/java/net/faetouched/fixes/mixin/worldpreview/**
 depends_on:
   - fixes/docs/architecture.md
 ---
 
 # Worldgen, Unium & C2ME Fixes
 
-Covers the 4 active worldgen/preview fixes, 1 dormant OpenCL fix, and 2 parked fixes kept in `fixes/src/` outside `Fixes.ALL`. How Lithostitched's biome lookup asks for less memory is in [less-memory.md](less-memory.md).
+Covers the 5 active worldgen/preview fixes, 1 dormant OpenCL fix, and 2 parked fixes kept in `fixes/src/` outside `Fixes.ALL`. How Lithostitched's biome lookup asks for less memory is in [less-memory.md](less-memory.md).
 
 ## Active Fixes
 
@@ -54,6 +55,14 @@ Covers the 4 active worldgen/preview fixes, 1 dormant OpenCL fix, and 2 parked f
 - **Seen in a log as:** `Applied` with `HeightCacheMixin`, only once a structure has asked for a height (the class loads then, on a generation thread). `armed` at the start says only that the version matched.
 - **Measured on a server** (163 of the pack's jars, seed 4242, 900 chunks made, 2026-12-24), off and on: 266 and 41 unfinished chunk objects left, 7.3 MB less in memory (about 33 KB for each kept chunk, so roughly 8 MB for every 1,000 chunks made), and the same 3 structures piece by piece. Far less than in issue 98; the full pack and a long journey are not measured.
 - **Remove when:** Structurify's cache lets chunks go (`structurifysOwnCacheKeepsEveryChunk` fails then).
+
+### `world_preview_put_away` (both sides)
+
+- **Targets:** `world_preview 1.3.1` beside `c2me 0.4.0-alpha.0.124+1.21.1`; without C2ME nothing goes wrong.
+- **Problem:** World Preview makes the level that it draws a seed's map from on one thread and closes it on another (`WorkManager.cancel`). C2ME lets only the thread that made a level save its chunks: "Async update chunks". World Preview hands the error on, so the page for a new world can't be left once its map was drawn, and by a key or a click the error ends the game.
+- **Fix:** as `SampleUtils.close` begins, the level is handed over to the thread that closes it (`ClosingThreadMixin`, `ChunkThreadAccess`). The other thread has nothing more to do by then.
+- **Tests:** `node prototypes/wicket-title/run.js door page`: a client with both mods draws a map and leaves the page with Escape, twice; with the fix off the error must come.
+- **Remove when:** World Preview closes the level on the thread that made it.
 
 ### `bettercaves_world_floor` (both sides)
 

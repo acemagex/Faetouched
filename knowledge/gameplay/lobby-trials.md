@@ -19,6 +19,18 @@ The design is on [its own page](lobby-world.md). Every trial ran with one hidden
 | The second join (2026-12-26) | Can one game hold a lobby and a save open at the same time without harm to the save? | Yes, once five things are kept apart |
 | The door between two living sessions (2026-12-30) | Can the lobby show the save live and hand the player over while both run? | Yes, with few mods and in the full pack |
 
+## The Author, After Playing It
+
+Said on 2026-12-31, after playing Wicket 0.3.1 in their own game, word for word:
+
+> -Picking a world should not pop up the "preparing resources" main menu screen
+> -When we load a world, how much data can we prepare to remove the hitch walking through the doorway
+> -Saving and quitting to title is slower than I'd prefer. Are we able to minimize that server start/registry stage? How much would require ram, how much could we do cleverly?
+
+The marks set from it: no picture over 100 ms at the step through the door, and none a few seconds later in its place; from "Save and Quit" into the castle in 5 s or less.
+
+**Chosen the same day:** the castle sleeps during play while there is room in memory, and ends by itself when it gets short. A world seen in the door lives on for as long as the player looks. The flight into the castle is long at the start of the game and short after a world.
+
 ## The Door Between Two Living Sessions
 
 ![Two looks through the door from the lobby; below, the last picture in the lobby and the first in the save](lobby-door-two-sessions.jpg)

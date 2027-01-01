@@ -20,6 +20,8 @@ public final class Night {
     /** The window that stands beside a row of the menu: the one over the gate, where nothing grows. It is never quite dark. */
     private static final int SIGN = Lights.ORDER.size() - 3;
     private static final double EMBER = 0.2;
+    /** The place from which the real castle has the same outline, in blocks: so high over the water, so far before the gate. A block there is two pixels of the painting. */
+    private static final double ABOVE = 4, AWAY = 170, BLOCK = 2;
     private static final double U = 1.0 / Painting.WIDE, V = 1.0 / Painting.HIGH;
 
     private final Brush brush;
@@ -30,6 +32,20 @@ public final class Night {
         this.brush = brush;
     }
 
+    private static double dot(final double wide, final double high) {
+        return Math.max(1, Math.floor(Math.min(high / 300, wide / 280)));
+    }
+
+    /** How much an eye sees from top to bottom, in degrees, for which the real castle is as large as the painted one in a picture of this size. */
+    public static double field(final double wide, final double high) {
+        return 2 * Math.toDegrees(Math.atan(high / 2 / (dot(wide, high) * AWAY * BLOCK)));
+    }
+
+    /** How that eye looks, in the game's degrees (below 0 is up), so that the water meets the castle at the same height. */
+    public static double pitch(final double wide, final double high) {
+        return Math.toDegrees(Math.atan(ABOVE / AWAY) - Math.atan((SHORE - 0.5) * high / (dot(wide, high) * AWAY * BLOCK)));
+    }
+
     /**
      * @param wide  the picture in pixels of the screen
      * @param shown how far the castle is, 0 to 1
@@ -38,7 +54,7 @@ public final class Night {
     public void draw(final double wide, final double high, final double shown, final double time) {
         this.wide = wide;
         this.high = high;
-        dot = Math.max(1, Math.floor(Math.min(high / 300, wide / 280)));
+        dot = dot(wide, high);
         shore = snap(high * SHORE);
         left = snap((wide - Painting.CASTLE_WIDE * dot) / 2);
         top = shore - FOOT * dot;
@@ -55,7 +71,7 @@ public final class Night {
     public void veil(final double wide, final double high, final double time, final double there) {
         this.wide = wide;
         this.high = high;
-        dot = Math.max(1, Math.floor(Math.min(high / 300, wide / 280)));
+        dot = dot(wide, high);
         brush.take(Sheet.PLAIN);
         brush.plain(0, 0, wide, high, ink(0x070A1A, 0.74 * there), ink(0x10143A, 0.6 * there));
         brush.take(Sheet.MIST);
@@ -63,6 +79,18 @@ public final class Night {
         mist(high * 0.7, high * 1.1, 2.1, -8, 0.4, time, LOW, 0.42 * there);
         mist(-high * 0.12, high * 0.3, 3.4, -4, 0.7, time, HAZE, 0.24 * there);
         edges();
+    }
+
+    /** The picture's mist alone, over the real castle: it stays a little longer than the picture. */
+    public void haze(final double wide, final double high, final double time, final double there) {
+        this.wide = wide;
+        this.high = high;
+        dot = dot(wide, high);
+        shore = snap(high * SHORE);
+        brush.take(Sheet.MIST);
+        mist(shore - 96 * dot, shore + 10 * dot, 2, 7, 0.8, time, HAZE, 0.42 * there);
+        mist(shore - 24 * dot, shore + 26 * dot, 1.7, 9, 0.1, time, LOW, 0.8 * there);
+        mist(shore - 10 * dot, high * 1.05, 3, -6, 0.6, time, HAZE, 0.34 * there);
     }
 
     /** A window of the castle by itself, with its light around it and to its right. The place is its middle, {@code size} a pixel of it. */

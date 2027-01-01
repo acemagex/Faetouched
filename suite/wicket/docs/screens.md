@@ -21,7 +21,7 @@ A castle by night on a lake, in drifting mist. Its 35 windows light up one after
 
 **Escape** leads to the game's ordinary title, and the line at the foot says so: at the start of the game, after leaving a world, and on the way in as long as it works (`paint(..., escape)`). A narrator reads it with the title.
 
-**The last window** is lit when the progress is 1. The picture needs one to three seconds to get there, so a screen that leaves at once never shows the gate lit. `WakingScreen.shown()` says how far the picture is.
+**The last window** is lit when the progress is 1. The picture needs one to three seconds to get there, so [the way in](castle.md#the-way-in) waits for it. `WakingScreen.shown()` says how far the picture is. Then the words fade, and the picture melts into the real castle, which stands where the painted one does; the mist alone (`Night.haze`) stays a little longer.
 
 # The Castle's Menu
 
@@ -60,7 +60,6 @@ No picture file is needed: `picture.Painting` paints everything once, when the f
 
 - **FancyMenu** changes only screens that `config/fancymenu/customizablemenus.txt` names, and neither is in it. Its own background comes in where a screen draws the game's (`renderBackground` of `Screen`), which these two never do.
 - **Drippy Loading Screen** draws the game's loading overlay alone. That one fades out over whatever screen is there, so it fades into the picture.
-- **Smooth Loading Screen** hooks the title, the connecting screen and the world's loading. The waking picture is drawn over those last.
 
 # What a Picture Costs
 

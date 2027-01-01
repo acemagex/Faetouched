@@ -16,6 +16,9 @@ public final class Memory {
     /** And what such a world takes outside the heap. */
     private static final long A_WORLD_BESIDE_THE_HEAP_MB = 1000;
 
+    /** So much must stay free beside a game and a castle that rests, or the castle ends. */
+    private static final long BESIDE_A_RESTING_CASTLE_MB = 1500;
+
     private Memory() {
     }
 
@@ -40,6 +43,16 @@ public final class Memory {
     public static long aWorldTakesMb() {
         final Runtime r = Runtime.getRuntime();
         return aWorldTakes(r.maxMemory() >> 20, r.totalMemory() >> 20);
+    }
+
+    /**
+     * Whether a castle may go on resting. What it holds then counts as free on Windows only so far as other programs don't use it,
+     * so this is asked again and again.
+     *
+     * @param toCome what the game is about to take, in MB
+     */
+    public static boolean roomForRest(final long freeMb, final long toCome) {
+        return freeMb >= BESIDE_A_RESTING_CASTLE_MB + toCome;
     }
 
     static long aWorldTakes(final long heapMb, final long takenMb) {

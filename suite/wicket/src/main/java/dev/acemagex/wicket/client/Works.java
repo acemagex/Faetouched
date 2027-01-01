@@ -1,0 +1,181 @@
+package dev.acemagex.wicket.client;
+
+import com.mojang.logging.LogUtils;
+import dev.acemagex.wicket.room.Building;
+import dev.acemagex.wicket.room.Room;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
+import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.GenericMessageScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.FlatLevelSource;
+import net.minecraft.world.level.levelgen.WorldDimensions;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.flat.FlatLayerInfo;
+import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.storage.LevelResource;
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import org.slf4j.Logger;
+
+/**
+ * The castle to build on: {@code /wicket castle edit} makes an ordinary creative world of it, or opens the one made before, and
+ * {@code /wicket castle save} in there makes it the player's castle from the next start on. Both are the game's own commands and
+ * no server's, since they are about files on this computer.
+ */
+final class Works {
+
+    private static final Logger LOG = LogUtils.getLogger();
+    /** The world's folder among the player's worlds. */
+    private static final String FOLDER = "wickets_castle";
+    /** A world was just made, and nobody has stood in it yet. */
+    private static volatile boolean isNew;
+
+    private Works() {
+    }
+
+    /** @param anew ends the castle that rests meanwhile: it holds the land as it was */
+    static void listen(final Runnable anew) {
+        NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, e -> {
+            if (!WicketConfig.on()) return;
+            e.getDispatcher().register(Commands.literal("wicket").then(Commands.literal("castle")
+                    .then(Commands.literal("edit").executes(c -> {
+                        // once the command is through: it ends the world it was typed in
+                        Minecraft.getInstance().tell(Works::edit);
+                        return 1;
+                    }))
+                    .then(Commands.literal("save").executes(c -> save(anew)))));
+        });
+        NeoForge.EVENT_BUS.addListener(LevelEvent.CreateSpawnPosition.class, e -> {
+            final MinecraftServer s = e.getLevel().getServer();
+            if (s != null && isOne(s)) Room.begins(e);
+        });
+        // the game looks for the highest ground near the place to begin at: the roof
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, e -> {
+            if (!isNew || !(e.getEntity() instanceof ServerPlayer p) || !isOne(p.server)) return;
+            isNew = false;
+            Room.intoTheHall(p);
+        });
+    }
+
+    /** Whether a world was made from the castle's file. */
+    private static boolean isOne(final MinecraftServer s) {
+        return Files.isRegularFile(s.getWorldPath(LevelResource.ROOT).resolve(Building.PLAN));
+    }
+
+    private static void edit() {
+        final Minecraft mc = Minecraft.getInstance();
+        final Path world = mc.getLevelSource().getLevelPath(FOLDER);
+        final boolean there = Stream.of(LevelResource.LEVEL_DATA_FILE, LevelResource.OLD_LEVEL_DATA_FILE).anyMatch(r -> Files.isRegularFile(world.resolve(r.getId())));
+        try {
+            if (!there) {
+                // what a world leaves behind that was never finished: the game neither opens nor lists it
+                if (Files.isDirectory(world, LinkOption.NOFOLLOW_LINKS)) sweep(world);
+                Building.put(mc.gameDirectory.toPath(), world);
+            }
+        } catch (final IOException | IllegalArgumentException x) {
+            LOG.error("Wicket: no world could be made of the castle", x);
+            say(Component.translatable("wicket.works.not_made").withStyle(ChatFormatting.RED));
+            return;
+        }
+        if (mc.level != null) {
+            mc.level.disconnect();
+            mc.disconnect(new GenericMessageScreen(Component.translatable("menu.savingLevel")));
+        }
+        if (there) {
+            mc.createWorldOpenFlows().openWorld(FOLDER, () -> mc.setScreen(new TitleScreen()));
+            return;
+        }
+        isNew = true;
+        final GameRules rules = new GameRules();
+        Room.stands(rules, null);
+        final LevelSettings settings = new LevelSettings(Component.translatable("wicket.works.name").getString(), GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules, WorldDataConfiguration.DEFAULT);
+        mc.createWorldOpenFlows().createFreshLevel(FOLDER, settings, new WorldOptions(0, false, false), Works::nothing, new TitleScreen());
+    }
+
+    /** An empty world about the castle, as in the castle's own server. */
+    private static WorldDimensions nothing(final RegistryAccess r) {
+        final Holder<Biome> none = r.registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.THE_VOID);
+        final FlatLevelGeneratorSettings flat = new FlatLevelGeneratorSettings(Optional.of(HolderSet.direct()), none, List.of())
+                .withBiomeAndLayers(List.of(new FlatLayerInfo(1, Blocks.AIR)), Optional.of(HolderSet.direct()), none);
+        return WorldPresets.createNormalWorldDimensions(r).replaceOverworldGenerator(r, new FlatLevelSource(flat));
+    }
+
+    private static int save(final Runnable anew) {
+        final Minecraft mc = Minecraft.getInstance();
+        final IntegratedServer s = mc.getSingleplayerServer();
+        if (s == null || !isOne(s) || mc.level == null || mc.level.dimension() != Level.OVERWORLD) {
+            say(Component.translatable("wicket.works.not_here").withStyle(ChatFormatting.RED));
+            return 0;
+        }
+        final Path file = mc.gameDirectory.toPath().resolve(Building.OWN);
+        s.execute(() -> {
+            Component answer;
+            boolean done = false;
+            Path work = null;
+            try {
+                s.saveEverything(true, true, true);
+                work = Files.createTempDirectory("wicket-castle");
+                final int chunks = Building.pack(s.getWorldPath(LevelResource.ROOT), file, work);
+                answer = Component.translatable("wicket.works.saved", chunks, Building.OWN);
+                done = true;
+                LOG.info("Wicket: the castle is saved, {} chunks, {} KB", chunks, Files.size(file) / 1024);
+            } catch (final IOException | RuntimeException x) {
+                LOG.error("Wicket: the castle could not be saved, and the last one is as it was", x);
+                answer = Component.translatable("wicket.works.not_saved", String.valueOf(x.getMessage())).withStyle(ChatFormatting.RED);
+            } finally {
+                if (work != null) sweep(work);
+            }
+            final Component said = answer;
+            final boolean written = done;
+            mc.execute(() -> {
+                if (written) anew.run();
+                say(said);
+            });
+        });
+        return 1;
+    }
+
+    /** A folder of our own, with nothing in it that isn't a copy. */
+    private static void sweep(final Path work) {
+        try (var all = Files.walk(work)) {
+            for (final Path p : all.sorted(Comparator.reverseOrder()).toList()) Files.delete(p);
+        } catch (final IOException x) {
+            LOG.warn("Wicket: {} could not be taken away", work, x);
+        }
+    }
+
+    private static void say(final Component words) {
+        final Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) mc.player.sendSystemMessage(words);
+    }
+}

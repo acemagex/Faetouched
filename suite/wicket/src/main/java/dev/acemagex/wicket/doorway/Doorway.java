@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public record Doorway(Vec3 sill, float yaw, double wide, double high, double deep) {
 
-    /** The one door of the castle: in the wall that the player faces when they come. */
+    /** The one door of the castle: in the wall that the player faces when they come. The castle's file has the stones round it, and must leave this place free. */
     public static final Doorway CASTLE = new Doorway(new Vec3(0.5, 101, -0.5), 180, 3, 4, 0.45);
 
     /** What is drawn at the end of the opening lies a little before the stones there. */

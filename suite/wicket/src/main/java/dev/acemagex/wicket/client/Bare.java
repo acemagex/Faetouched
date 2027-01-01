@@ -38,8 +38,10 @@ final class Bare {
 
     private final Map<ResourceLocation, LayeredDraw.Layer> layers = new LinkedHashMap<>();
     private final Cover cover = new Cover();
+    private final Ferry ferry;
 
     Bare(final IEventBus modBus, final BooleanSupplier visiting) {
+        ferry = new Ferry(visiting);
         // last, so that the layers of other mods are there already
         modBus.addListener(EventPriority.LOWEST, RegisterGuiLayersEvent.class, this::find);
         // the whole drawing and not layer by layer: many mods draw before or after the layers
@@ -49,7 +51,8 @@ final class Bare {
                 return;
             }
             e.setCanceled(true);
-            draw(e);
+            // on the way in there is no hand yet that could aim
+            if (!(Minecraft.getInstance().screen instanceof Arrival)) draw(e);
             if (Minecraft.getInstance().screen != null) cover.keep(e.getGuiGraphics());
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ScreenEvent.Render.Pre.class, e -> cover.lay(e.getGuiGraphics()));
@@ -87,10 +90,13 @@ final class Bare {
     private void draw(final RenderGuiEvent.Pre e) {
         final GuiGraphics g = e.getGuiGraphics();
         g.pose().pushPose();
-        for (final LayeredDraw.Layer l : layers.values()) {
-            l.render(g, e.getPartialTick());
+        Outside.paint(g, e.getPartialTick().getGameTimeDeltaPartialTick(false));
+        ferry.paint(g, e.getPartialTick().getGameTimeDeltaPartialTick(false));
+        layers.forEach((id, l) -> {
             g.pose().translate(0, 0, LayeredDraw.Z_SEPARATION);
-        }
+            // there is nothing to aim at in the dark
+            if (!ferry.isLeaving() || !id.equals(VanillaGuiLayers.CROSSHAIR)) l.render(g, e.getPartialTick());
+        });
         g.pose().popPose();
     }
 }
