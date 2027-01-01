@@ -179,6 +179,8 @@ const FAKE_GRADLE = `'use strict';
 const fs = require('fs'), path = require('path'), root = path.resolve(__dirname, '..');
 if (process.env.TEST_NO_BUILD === 'net') { console.log('> Could not GET x'); process.exit(1); }
 if (process.env.TEST_NO_BUILD) { console.log('a.java:1: error: cannot find symbol in ' + root); process.exit(1); }
+const stamp = /^-PsourceTree=[0-9a-f]{40}$/;
+if (!stamp.test(process.argv.filter((a) => a.startsWith('-PsourceTree=')).pop())) { console.log('error: unstamped'); process.exit(1); }
 for (const j of require(path.join(root, 'tools/dev-setup.js')).expectedCustomJars(root)) if (j.src.startsWith(process.cwd() + path.sep)) { fs.mkdirSync(path.dirname(j.src), { recursive: true }); fs.writeFileSync(j.src, 'ours'); }
 `;
 const row = (name, steps, more) => ({ name, plays: 'x', passed: 'x', minutes: 1, steps: steps.map((s) => ['prototypes/stand-in/run.js', s, '--work', '{work}']), keep: ['{work}/runs'], ...more });
@@ -197,7 +199,7 @@ function world(tmp, change = (text) => text) {
   put(path.join(clone, 'tools/play-scenes.json'), JSON.stringify({ scenes: SCENES }));
   put(path.join(clone, 'tools/play-scene.js'), change(fs.readFileSync(path.join(__dirname, 'play-scene.js'), 'utf8')));
   put(path.join(clone, 'prototypes/stand-in/run.js'), RUNNER);
-  for (const d of ['fixes', 'suite']) { put(path.join(clone, d, 'gradlew.bat'), '@node "%~dp0stand-in.js"\r\n'); put(path.join(clone, d, 'stand-in.js'), FAKE_GRADLE); }
+  for (const d of ['fixes', 'suite']) { put(path.join(clone, d, 'gradlew.bat'), '@node "%~dp0stand-in.js" %*\r\n'); put(path.join(clone, d, 'stand-in.js'), FAKE_GRADLE); }
   put(path.join(clone, 'minecraft/mods/.index/a.pw.toml'), '');
   put(path.join(clone, 'minecraft/config/x.toml'), '');
   git('init', '-q', '-b', 'main');
@@ -240,6 +242,7 @@ const RUNS = {
     assert.deepStrictEqual([res.verdict, res.commit, res.memory, res.java, res.testPackChanged, res.notHandedBack], ['PASSED', w.git('rev-parse', 'HEAD').trim(), 4500, 'zgc', 0, []]);
     assert.deepStrictEqual([...new Set(Object.values(res.sha256OfOurJars))], [require('crypto').createHash('sha256').update('ours').digest('hex')]);
     assert.strictEqual(Object.keys(res.sha256OfOurJars).length, ours);
+    assert.deepStrictEqual(Object.values(res.sourceStamps).map((s) => s.length), [40, 40]);
     w.clean();
   },
   'what fails and what never began': (w) => {
@@ -311,6 +314,7 @@ const RUNS = {
     w.put(path.join(w.home, 'faetouched-headless/server/libraries/net/neoforged/neoforge', setup.readMmcVersions(w.clone).neoforge, 'x'), 'x');
     assert.strictEqual(w.play('castle').last, 'PASSED castle');
     no(w.play('shaded'), /shader pack .*zip, which the test pack/);
+    assert.strictEqual(w.result('shaded').verdict, 'NOT RUN', 'the results say it too');
     const shader = /^shaderPack=(.+)$/m.exec(fs.readFileSync(path.join(w.clone, 'minecraft/config/iris.properties'), 'utf8'))[1].trim();
     w.put(path.join(w.pack, 'minecraft/shaderpacks', shader), 'x');
     assert.strictEqual(w.play('shaded').last, 'PASSED shaded');

@@ -365,11 +365,16 @@ function inTurn(dir, scene, wait) {
 
 const NO_NET = /Could not (?:GET|HEAD|download)|UnknownHostException|Connection (?:refused|reset|timed out)|No such host|Read timed out/;
 
+/** Builds both, and returns the stamp of each one's sources. With it in the jars, the same sources give the same sum everywhere. */
 async function build(jdk, until) {
+  const stamps = {};
   // without the plain tests: GitHub runs those for every commit
   for (const [tool, what] of [['fixes.js', 'the Fixes'], ['suite.js', 'the suite']]) {
     const file = path.join(placeOf(), 'work/texts', `0-build-${tool.split('.')[0]}.txt`), out = fs.openSync(file, 'w');
-    const p = spawn(process.execPath, [path.join(__dirname, tool), 'gradle', 'assemble'], { cwd: ROOT, stdio: ['ignore', out, out], windowsHide: true });
+    const stamp = spawnSync(process.execPath, [path.join(__dirname, tool), 'stamp'], { cwd: ROOT, encoding: 'utf8', windowsHide: true }).stdout.trim();
+    if (!/^[0-9a-f]{40}$/.test(stamp)) throw new Error(`no stamp for ${what}`);
+    stamps[tool.split('.')[0]] = stamp;
+    const p = spawn(process.execPath, [path.join(__dirname, tool), 'gradle', 'assemble', `-PsourceTree=${stamp}`], { cwd: ROOT, stdio: ['ignore', out, out], windowsHide: true });
     const known = new Map(), look = setInterval(() => noteBelow(known), 10000);
     let late = false;
     const limit = setTimeout(() => { late = true; endTree(p.pid); }, Math.max(0, until - Date.now()));
@@ -382,6 +387,7 @@ async function build(jdk, until) {
     if (status !== 0 && lines(file).some((l) => NO_NET.test(l))) notRun(`${what} could not be built, since something could not be fetched: is this PC online?`);
     if (status !== 0) throw new Over('FAILED', `${what} did not build with ${jdk.major}: ${(lines(file).filter((l) => /error:|FAILED|went wrong|Could not/.test(l))[0] || `exit code ${status}`).trim().slice(0, 250)}`);
   }
+  return stamps;
 }
 
 const OPTIONS = ['version:3955', 'soundCategory_master:0.0', 'onboardAccessibility:false', 'tutorialStep:none', 'skipMultiplayerWarning:true', 'joinedFirstServer:true', 'pauseOnLostFocus:false',
@@ -418,7 +424,7 @@ async function run(asked, { say, words }) {
   const disk = fs.statfsSync(ROOT), freeGb = disk.bavail * disk.bsize / 2 ** 30;
   if (freeGb < SPARE_GB) notRun(`only ${freeGb.toFixed(1)} GB are free on the disk, it wants ${SPARE_GB}`);
   const theirs = scene.pack === false ? [] : packJars(pack), seen = pack ? look(pack) : null;
-  const commit = git('rev-parse', 'HEAD'), sums = {};
+  const commit = git('rev-parse', 'HEAD'), sums = {}, stamps = {};
 
   const ours = scene.pack === false ? [] : setup.expectedCustomJars(ROOT).filter((j) => !setup.readEnabledMods(ROOT).disabled.has(path.basename(j.src)));
   const own = ['instance.cfg', 'minecraft/options.txt', ...['minecraft/config/wicket-client.toml', 'minecraft/local', 'minecraft/shaderpacks'].filter((f) => !fs.existsSync(path.join(ROOT, f)))];
@@ -438,7 +444,7 @@ async function run(asked, { say, words }) {
       if (own.includes('minecraft/config/wicket-client.toml')) fs.writeFileSync(path.join(ROOT, 'minecraft/config/wicket-client.toml'), 'castle = false\n');
       fs.writeFileSync(path.join(ROOT, 'minecraft/options.txt'), OPTIONS);
       fs.writeFileSync(path.join(ROOT, 'instance.cfg'), ['[General]', `name=${MARK}`, `JavaPath=${path.join(jdk.home, 'bin/javaw.exe').split(path.sep).join('/')}`, `MaxMemAlloc=${memory || 4096}`, 'MinMemAlloc=512', `JvmArgs="${JAVA[java || 'usual'].join(' ')}"`, ''].join('\n'));
-      await build(jdk, until);
+      Object.assign(stamps, await build(jdk, until));
       for (const j of ours) { fs.copyFileSync(j.src, path.join(mods, path.basename(j.src))); sums[path.basename(j.src)] = sha256(j.src); }
       checkFree(memory || LEAST_MB);
     }
@@ -465,14 +471,14 @@ async function run(asked, { say, words }) {
   try {
     stayed = gather([{ dir: texts, as: 'texts' }, ...(scene.keep || []).map((k) => ({ dir: k.startsWith('{work}') ? path.join(work, k.slice(6)) : path.join(ROOT, k), as: path.basename(k) }))], results, words);
   } catch (e) { stayed = [`the rest: ${words.clean(e.message)}`]; }
-  fs.writeFileSync(path.join(results, 'result.txt'), JSON.stringify({ scene: scene.name, commit, ...end, memory, java, shaderPack: shader ? shader.there : undefined, seconds: Math.round((Date.now() - began) / 1000), memoryOfThePcGb: Math.round(os.totalmem() / 2 ** 30), testPackChanged: touched.length, notHandedBack: stayed, sha256OfOurJars: sums }, null, 1) + '\n');
+  fs.writeFileSync(path.join(results, 'result.txt'), JSON.stringify({ scene: scene.name, commit, ...end, memory, java, shaderPack: shader ? shader.there : undefined, seconds: Math.round((Date.now() - began) / 1000), memoryOfThePcGb: Math.round(os.totalmem() / 2 ** 30), testPackChanged: touched.length, notHandedBack: stayed, sourceStamps: stamps, sha256OfOurJars: sums }, null, 1) + '\n');
   try { restore(); } catch (e) { say(`NOTE not everything could be taken away again (${e.message}): the next start tries once more`); }
   return end;
 }
 
 async function main(argv) {
   if (argv[0] === 'list' && argv.length === 1) {
-    for (const s of readList()) console.log(`${s.name}  (${s.minutes} min${s.memory ? `, ${s.memory} MB` : ''}${s.castle ? ', needs the terms' : ''})\n    ${s.plays}\n    passed: ${s.passed}`);
+    for (const s of readList()) console.log(`${s.name}  (${s.minutes} min${s.memory ? `, ${s.memory} MB` : ''}${s.castle ? ', needs the terms' : ''}${s.shaders ? ', needs the shader pack' : ''})\n    ${s.plays}\n    passed: ${s.passed}`);
     return 0;
   }
   if (argv[0] === 'restore' && argv.length === 1) {
@@ -482,11 +488,11 @@ async function main(argv) {
     console.log(r ? `cleared what a run of ${r.scene} had left: ${r.ended} programs, ${r.laid} files and folders` : 'nothing was left');
     return 0;
   }
-  let name = '', end, words = cleaner({ folders: { home: os.homedir(), clone: ROOT } });
+  let name = '', asked = null, end, words = cleaner({ folders: { home: os.homedir(), clone: ROOT } });
   const write = process.stdout.write.bind(process.stdout);
   const say = (text) => write(`${words.clean(text)}\n`);
   try {
-    const asked = parse(argv);
+    asked = parse(argv);
     name = asked.scene.name;
     const usual = path.join(tempRoot(ROOT), 'play-scene-results', name);
     if (!asked.results && !underWay()) fs.rmSync(usual, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); // the last run's, ours alone
@@ -496,6 +502,11 @@ async function main(argv) {
     end = await run(asked, { say, words });
   } catch (e) {
     end = { verdict: e instanceof Over ? e.verdict : 'NOT RUN', why: e instanceof Over ? e.message : `the recipe itself failed: ${e.message}` };
+  }
+  // a run that never began says so in the results too, for whoever looks only there
+  if (asked && asked.results && (!fs.existsSync(asked.results) || !fs.readdirSync(asked.results).length)) {
+    fs.mkdirSync(asked.results, { recursive: true });
+    fs.writeFileSync(path.join(asked.results, 'result.txt'), JSON.stringify({ scene: name, verdict: end.verdict, why: words.clean(end.why) }, null, 1) + '\n');
   }
   say(`${end.verdict}${name ? ` ${name}` : ''}${end.why ? `: ${end.why}` : ''}`);
   return CODE[end.verdict];

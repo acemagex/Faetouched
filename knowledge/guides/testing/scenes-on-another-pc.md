@@ -52,7 +52,9 @@ Each run empties the usual results folder first. One given with `--results` must
 | `NOT RUN <scene>: <why>` | 3 | It says nothing about the commit: something is missing here, or the run was disturbed |
 | `BEGAN <scene>` | | It was cut off while it played: counts as failed |
 
-A request that can't be read ends as `NOT RUN: <why>`, without a scene. The results hold `result.txt` (verdict, commit, memory, and the SHA-256 of each of our jars), each step's words in `texts/`, and what the scene left.
+A request that can't be read ends as `NOT RUN: <why>`, without a scene. The results hold `result.txt` (verdict, commit, memory, each of our jars with its SHA-256, the stamp of their sources), each step's words in `texts/`, and what the scene left.
+
+**Which jars were played:** the same sources built elsewhere with `node tools/suite.js build` or `node tools/fixes.js build` give the same SHA-256. The stamp covers the whole suite, so a change in one of its mods changes the sums of all its jars.
 
 ## What Is Played
 
