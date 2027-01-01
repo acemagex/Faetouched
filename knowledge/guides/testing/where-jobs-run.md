@@ -47,6 +47,7 @@ Run it in the background, from the branch's checkout. It needs only `git` and `g
 3. **Planted faults only when named:** `--only "<name prefix>"` runs those of a new row, on one machine; several prefixes with commas between them, 81 characters in all. The full set is the job `faults-<mod>`, in up to 8 parts, three at a time: [before a release](how-much-is-tested.md).
 4. **It prints** the failing row, the server's last 40 lines, a `FAILS <name>` line per failure and the run's link. Exit 0: all passed; 1: something failed; 3: no result, which is no pass.
 
+- **New rows play here first, each alone:** a run ends at its first failed row, so five new rows of Instinct cost 28 minutes on GitHub for a mistake in the first of them (2027-01-01). Here a row takes about a minute: `headless-test.js run --bare --commands <list with that row>`, several in one `series` ([Headless Server](headless-server.md)).
 - **It counts** (below): give the run's link in the pull request. For a commit whose ID starts with 0 the command says that this PC runs it too.
 - **A job that waits here for the same rows** is withdrawn only once its GitHub run has started.
 - **When GitHub is full** it asks again every 5 minutes for up to 4 hours. There is no order among those that wait, but no set needs more than 3 free machines to start, so don't split one by hand: push once, when the branch is ready, not after each edit.

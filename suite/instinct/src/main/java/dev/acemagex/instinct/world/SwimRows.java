@@ -54,6 +54,12 @@ final class SwimRows {
         return mob.getY() - plot.at(0).y;
     }
 
+    /** At rest there: what it ran with before would carry it on through the water. */
+    private static void put(final Mob mob, final Vec3 at) {
+        mob.setPos(at);
+        mob.setDeltaMovement(Vec3.ZERO);
+    }
+
     private static boolean dived(final Mob mob) {
         return mob.isEyeInFluid(FluidTags.WATER);
     }
@@ -63,10 +69,11 @@ final class SwimRows {
         final Rows.Plot plot = s.plot;
         final Mob[] mob = new Mob[1];
         final double[] low = {99};
+        final double[] from = {13};
         final int[] ticks = new int[2];
         final BooleanSupplier over = () -> {
             final double x = x(plot, mob[0]);
-            if (x > 13 && x < 19) {
+            if (x > from[0] && x < 19) {
                 low[0] = Math.min(low[0], y(plot, mob[0]));
                 ticks[0]++;
                 if (dived(mob[0])) ticks[1]++;
@@ -84,17 +91,18 @@ final class SwimRows {
             check(ticks[0] > 30 && ticks[0] < 90, () -> "it took " + ticks[0] + " ticks for six blocks");
             check(rows.life(mob[0]).looks == 1, () -> "it looked for " + rows.life(mob[0]).looks + " ways");
             minds.call(mob[0], null);
-        }).when("it to be calm", 40, () -> rows.state(mob[0]).equals("calm"), () -> mob[0].setPos(plot.at(15.5))).after(100, () -> {
+        }).when("it to be calm", 40, () -> rows.state(mob[0]).equals("calm"), () -> put(mob[0], plot.at(15.5))).after(100, () -> {
             check(Math.abs(y(plot, mob[0]) - FLOATS) < 0.15, () -> "it does not float where nobody calls it: it is at " + y(plot, mob[0]));
             check(Math.abs(x(plot, mob[0]) - 15.5) < 0.5, () -> "it drifted to " + x(plot, mob[0]));
-            mob[0].setPos(plot.at(12.5));
+            put(mob[0], plot.at(12.5));
             low[0] = 99;
+            from[0] = 16.5; // it comes up as it goes, and is up by there
             ticks[1] = 0;
             minds.call(mob[0], plot.players.get(0).player);
         }).when("it to be out from the bed", 400, over, () -> {
             check(y(plot, mob[0]) > TOP - 0.1, () -> "it is out at " + y(plot, mob[0]));
-            check(low[0] > BED + 1 && ticks[1] < 30, () -> "it went along at " + low[0] + " and was under water for " + ticks[1] + " ticks");
-        }).when("it to be there", 300, () -> rows.state(mob[0]).equals("there"), () -> mob[0].setPos(plot.at(17.5).add(0, FLOATS, 0))).after(5, () -> {
+            check(low[0] > FLOATS - 0.3 && ticks[1] == 0, () -> "four blocks on it was still at " + low[0] + ", and under water for " + ticks[1] + " ticks");
+        }).when("it to be there", 300, () -> rows.state(mob[0]).equals("there"), () -> put(mob[0], plot.at(17.5).add(0, FLOATS, 0))).after(5, () -> {
             final Vec3 to = plot.at(24.5);
             check(mob[0].getNavigation().moveTo(to.x, to.y + TOP, to.z, 1), () -> "the game finds no way out of the pool");
         }).when("the game's way-finding to have it out", 200, () -> x(plot, mob[0]) > 21.5 && mob[0].onGround(), () -> { });
@@ -213,7 +221,7 @@ final class SwimRows {
         }, () -> {
             check(mob[0].isInWater() || x(plot, mob[0]) < 11, () -> "no water falls there: " + plot.say());
             check(high[0] < 0.6, () -> "it rose to " + high[0] + " in the fall");
-            mob[0].setPos(plot.at(6.5));
+            put(mob[0], plot.at(6.5));
             minds.call(mob[0], plot.players.get(0).player);
         }).when("it to be past the fall", 200, past, () -> {
             check(high[0] < 1.1, () -> "it went up to " + high[0] + " in the fall");
@@ -237,7 +245,7 @@ final class SwimRows {
             mob[0] = plot.put(EntityType.VINDICATOR, plot.at(24), m -> { });
             p[0] = plot.join("on the bed", 25.5);
         }).when("its land to be known", KNOWN + 5, () -> stays.getAsBoolean() && mob[0].tickCount > KNOWN, () -> {
-            mob[0].setPos(plot.at(10));
+            put(mob[0], plot.at(10));
             minds.call(mob[0], p[0].player);
         }).when("it to be on its way down there", 200, () -> stays.getAsBoolean() && dived(mob[0]) && x(plot, mob[0]) > 14 && y(plot, mob[0]) < BED + 2.2, () -> mob[0].setAirSupply(60))
                 .when("it to come up for air", 60, () -> stays.getAsBoolean() && !dived(mob[0]), () -> check(mob[0].getAirSupply() > 0, () -> "it came up with none left"))
