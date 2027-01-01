@@ -179,7 +179,7 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router for Faetouched Fixes (1.42.0): 58 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
+      "summary": "Router for Faetouched Fixes (1.43.0): 59 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
       "kind": "router",
       "status": "active",
       "updated": "2027-01-01",
@@ -366,7 +366,7 @@
     "fixes/docs/world-preview.md": {
       "id": "fixes/docs/world-preview.md",
       "title": "Faetouched Fixes: World Preview",
-      "summary": "Five fixes that make World Preview's map the land its seed gives, keep a running world untouched by it, and shorten the wait.",
+      "summary": "Six fixes that make World Preview's map the land its seed gives, keep a running world untouched by it, and keep the page moving.",
       "kind": "reference",
       "status": "active",
       "updated": "2027-01-01",
@@ -4363,7 +4363,7 @@
     "knowledge/technical/suite-bridges/suite-qualia.md": {
       "id": "knowledge/technical/suite-bridges/suite-qualia.md",
       "title": "Qualia (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Qualia (0.12.0), linking its canonical standalone docs under suite/qualia/docs/.",
+      "summary": "Faetouched pack integration notes for Qualia (0.13.0), linking its canonical standalone docs under suite/qualia/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2027-01-01",
@@ -6334,7 +6334,7 @@
     "suite/qualia/docs/index.md": {
       "id": "suite/qualia/docs/index.md",
       "title": "Qualia Documentation",
-      "summary": "Canonical standalone technical documentation for Qualia (0.12.0), data-driven properties on items, fluids, gases, and entities.",
+      "summary": "Canonical standalone technical documentation for Qualia (0.13.0), data-driven properties on items, fluids, gases, and entities.",
       "kind": "router",
       "status": "active",
       "updated": "2027-01-01",
@@ -6348,11 +6348,11 @@
     },
     "suite/qualia/docs/look-overlays-and-items.md": {
       "id": "suite/qualia/docs/look-overlays-and-items.md",
-      "title": "Qualia Client Looks: Overlays, Glow, Items & Config",
-      "summary": "Entity overlays, client glow colour, particles, name tags, item model overrides, EntityJS texture helpers, and qualia-client.toml.",
+      "title": "Qualia Client Looks: Overlays, Fleece, Glow, Items & Config",
+      "summary": "Entity overlays, a sheep's fleece, client glow colour, particles, name tags, item model overrides, EntityJS texture helpers, and qualia-client.toml.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/qualia/schemas/look.schema.json",
@@ -6369,7 +6369,7 @@
       "summary": "Schema-validated resource-pack format for Qualia look files and cached texture tint modes (multiply, colourise, hue_shift).",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/qualia/schemas/look.schema.json",
