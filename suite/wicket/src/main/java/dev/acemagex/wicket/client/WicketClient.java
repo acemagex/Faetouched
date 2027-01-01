@@ -111,7 +111,8 @@ public final class WicketClient {
         // of this kind it is read here and now, which the early start needs. The file keeps the name it always had
         container.registerConfig(ModConfig.Type.STARTUP, WicketConfig.SPEC, "wicket-client.toml");
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
-        new Bare(modBus, () -> visiting != null);
+        // while it stands behind a world the player has that one's hearts and hands
+        new Bare(modBus, () -> visiting != null && !Beside.staysBehind());
         // before the doorway listens: both do it first of all, and the door's picture is drawn from where the eye is set here
         Arrival.listen(this::inside);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, ScreenEvent.Opening.class, this::opening);
@@ -155,12 +156,18 @@ public final class WicketClient {
         // the game's own way into a world expects nobody to be on a server: the line would stay open until the castle is ended, and
         // its end be noted as a fault, with a report in the game's folder each time
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> {
-            if (visiting != null && e.getConnection() != null && !e.getConnection().isMemoryConnection()) e.getConnection().disconnect(Component.translatable("multiplayer.status.quitting"));
+            if (visiting != null && !Beside.staysBehind() && e.getConnection() != null && !e.getConnection().isMemoryConnection()) e.getConnection().disconnect(Component.translatable("multiplayer.status.quitting"));
         });
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingIn.class, e -> {
             if (visiting != null && Minecraft.getInstance().getCurrentServer() == visiting) return;
-            visiting = null;
             ordinary = false;
+            // it waits behind its door, and is told of when that goes
+            if (Beside.staysBehind()) return;
+            visiting = null;
+            left(0);
+        });
+        Beside.whenTheCastleGoes(() -> {
+            visiting = null;
             left(0);
         });
         NeoForge.EVENT_BUS.addListener(GameShuttingDownEvent.class, e -> castle.end());
@@ -197,7 +204,7 @@ public final class WicketClient {
     private void opening(final ScreenEvent.Opening e) {
         final Screen next = e.getNewScreen();
         if (makesAWorld(next) && inside()) Beside.giveUpNow();
-        if (visiting != null) {
+        if (visiting != null && !Beside.staysBehind()) {
             if (next instanceof PauseScreen && inside()) {
                 e.setNewScreen(new CastleMenu());
                 return;
@@ -363,7 +370,7 @@ public final class WicketClient {
                 if (Leaving.isOn()) Leaving.arrived();
                 else Arrival.begin(waking);
             }
-        } else if (!inside()) {
+        } else if (!inside() && !Beside.staysBehind()) {
             visiting = null;
         }
     }
