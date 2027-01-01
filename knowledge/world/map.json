@@ -42,7 +42,7 @@
       "summary": "Seven fixes for what keeps a closed singleplayer world in memory, who else holds one, and how to find a holder.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/rhino/**",
@@ -737,7 +737,7 @@
       "summary": "Router and author's rule for in-world interfaces across our own systems, with the staff workshop and the shared library.",
       "kind": "router",
       "status": "draft",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1334,7 +1334,7 @@
       "summary": "Short design for bow making read by how the limbs bend: carve the stave, tiller it even, string it, and feel the result in the shot.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-25",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1343,7 +1343,8 @@
       "relates_to": [
         "knowledge/gameplay/professions/craft-designs.md",
         "knowledge/gameplay/professions/smithing-by-colour.md",
-        "suite/nock/docs/architecture.md"
+        "suite/nock/docs/architecture.md",
+        "knowledge/gameplay/professions/grades-by-craft.md"
       ]
     },
     "knowledge/gameplay/professions/craft-designs.md": {
@@ -1370,7 +1371,7 @@
       "summary": "Short design for felling Dynamic Trees by hand, read by how each tree leans: notch the side it should fall, saw until it creaks, wedge it over.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-25",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1409,7 +1410,7 @@
       "summary": "Design for what a grade does in use, one short table each for the bow and arrow, blade, tool head and felled log. A staff has none.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-25",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1728,7 +1729,7 @@
       "summary": "Equipment that wears by part (haftandhelm). Built: tools, armour, wear, symptoms, mending bench, assembly from nested pieces, cloth linings and dyes.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1773,7 +1774,7 @@
       "summary": "Master map of Faetouched's built NeoForge suite mods, the suite's architecture policies, and the mods begun or planned.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "suite/README.md",
@@ -2371,7 +2372,7 @@
       "summary": "Which tests a change needs to show that it works, which wait for a release, when a result still counts, and what a failing test gets.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "tools/suite-world.js",
@@ -2500,7 +2501,7 @@
       "summary": "Always-loaded web, Grep/Glob, browser preview, subagent forecasting, approval etiquette, and Claude/Antigravity harness traps.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -3120,7 +3121,7 @@
       "summary": "The measured causes of frames and ticks that stand still, what is not to blame, and how to measure a change before believing it.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -3334,7 +3335,7 @@
       "summary": "A structure browser (key K) with 3D previews, chest loot, mobs and block lists, plus pack tools for editing loot.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "minecraft/config/justenoughstructures/server.json5"
@@ -4249,17 +4250,18 @@
     "knowledge/technical/suite-bridges/suite-haftandhelm.md": {
       "id": "knowledge/technical/suite-bridges/suite-haftandhelm.md",
       "title": "Haft and Helm (Faetouched Pack Integration)",
-      "summary": "How Faetouched uses Haft and Helm (0.5.1): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the art to come.",
+      "summary": "How Faetouched uses Haft and Helm (0.7.0): three test tools and two garments, their pieces, a smith's grades, linings and dyes, wear, mending, and the art to come.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_haft.js",
         "minecraft/kubejs/server_scripts/faetouched_haft.js",
         "minecraft/kubejs/data/faetouched/haftandhelm/**",
         "minecraft/kubejs/data/faetouched/qualia/quale/haft_*.json",
-        "prototypes/haft/commands.json"
+        "prototypes/haft/commands.json",
+        "minecraft/kubejs/server_scripts/test_world/tests/hh1_metal_grades.js"
       ],
       "depends_on": [
         "suite/haftandhelm/docs/index.md"
@@ -4323,10 +4325,10 @@
     "knowledge/technical/suite-bridges/suite-qualia.md": {
       "id": "knowledge/technical/suite-bridges/suite-qualia.md",
       "title": "Qualia (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Qualia (0.11.3), linking its canonical standalone docs under suite/qualia/docs/.",
+      "summary": "Faetouched pack integration notes for Qualia (0.12.0), linking its canonical standalone docs under suite/qualia/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "suite/qualia/gradle.properties",
@@ -6135,7 +6137,7 @@
       "summary": "Core terminology, shape/combine/remainder contracts, storage defaults, unified formatter, EMI/Jade hooks, entities, effects, and client looks.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/qualia/src/main/java/dev/acemagex/qualia/api/**"
@@ -6294,10 +6296,10 @@
     "suite/qualia/docs/index.md": {
       "id": "suite/qualia/docs/index.md",
       "title": "Qualia Documentation",
-      "summary": "Canonical standalone technical documentation for Qualia (0.11.3), data-driven properties on items, fluids, gases, and entities.",
+      "summary": "Canonical standalone technical documentation for Qualia (0.12.0), data-driven properties on items, fluids, gases, and entities.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/qualia/gradle.properties",
@@ -6334,6 +6336,23 @@
       "covers": [
         "suite/qualia/schemas/look.schema.json",
         "suite/qualia/src/main/java/dev/acemagex/qualia/client/**"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/architecture.md"
+      ],
+      "relates_to": []
+    },
+    "suite/qualia/docs/placed-blocks.md": {
+      "id": "suite/qualia/docs/placed-blocks.md",
+      "title": "Placed Blocks",
+      "summary": "How a placed block keeps the qualia of its item and gives them back: where they lie, what moves or ends them, what it costs, and what is not kept.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2027-01-01",
+      "depth": 3,
+      "covers": [
+        "suite/qualia/src/main/java/dev/acemagex/qualia/placed/**",
+        "suite/qualia/src/main/resources/data/**"
       ],
       "depends_on": [
         "suite/qualia/docs/architecture.md"
@@ -6459,7 +6478,7 @@
       "summary": "Plain JUnit test suite, build rule and mixin checks, JSON Schema and KubeJS typing checks, and bare-server verification for Qualia.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/qualia/src/test/java/**",

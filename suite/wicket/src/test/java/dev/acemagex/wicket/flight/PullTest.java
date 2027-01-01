@@ -77,6 +77,6 @@ class PullTest {
     void isNeverLongerThanItMayBe() {
         assertEquals(0.25, new Pull(DOOR, DOOR).seconds(), 1e-9);
         assertEquals(0.4, new Pull(new Eye(40, 90, 80, 0, 0), DOOR).seconds(), 1e-9);
-        assertTrue(new Pull(new Eye(0.5, 102.62, 4.5, 180, 0), DOOR).seconds() < 0.3);
+        assertTrue(new Pull(new Eye(0.5, 102.62, 6, 180, 0), DOOR).seconds() < 0.3);
     }
 }

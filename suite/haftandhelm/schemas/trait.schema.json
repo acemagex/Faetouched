@@ -4,7 +4,7 @@
   "description": "What a piece gives by what is on its own stack: data/<namespace>/haftandhelm/trait/<path>.json, read at each data load (suite/haftandhelm/docs/traits.md).",
   "type": "object",
   "required": ["format", "name", "when"],
-  "anyOf": [{ "required": ["attributes"] }, { "required": ["against"] }, { "required": ["pricks"] }],
+  "anyOf": [{ "required": ["attributes"] }, { "required": ["against"] }, { "required": ["pricks"] }, { "required": ["lasts"] }, { "required": ["mining_speed"] }, { "required": ["damage"] }],
   "additionalProperties": false,
   "properties": {
     "format": { "const": 1, "description": "The version of this kind of file." },
@@ -31,6 +31,21 @@
     "pricks": {
       "description": "The damage that a garment with it does to whoever strikes its wearer from close by: a number, or a Heddle quantity about the piece's own stack. Held within 0 and 1024.",
       "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1024 }, { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/quantityObject" }]
+    },
+    "lasts": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "How many times as long parts of the tool last, by the place each part has on it: a number, or a Heddle quantity about the piece's own stack. Held within 0.01 and 100. The traits' numbers multiply; a place the tool lacks is passed over.",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": { "anyOf": [{ "type": "number", "minimum": 0.01, "maximum": 100 }, { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/quantityObject" }] }
+    },
+    "mining_speed": {
+      "description": "How fast a tool with it digs, against one without: a number, or a Heddle quantity about the piece's own stack. Held within 0 and 100. The traits' numbers multiply.",
+      "anyOf": [{ "type": "number", "minimum": 0, "maximum": 100 }, { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/quantityObject" }]
+    },
+    "damage": {
+      "description": "How hard a tool with it hits, against one without: a number, or a Heddle quantity about the piece's own stack. Held within 0 and 100. The traits' numbers multiply.",
+      "anyOf": [{ "type": "number", "minimum": 0, "maximum": 100 }, { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/quantityObject" }]
     }
   },
   "$defs": {

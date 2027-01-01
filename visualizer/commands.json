@@ -197,7 +197,7 @@
         { "cmd": "/qualia ingredient check <item> <json>", "does": "Tests a `qualia:quale` ingredient given as text on an item.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/qualia recipe index [network]", "does": "Builds the recipe viewer's index and gives its summary.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/qualia recipe demands <recipe> [network]", "does": "One recipe's demands as the index finds them.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/qualia test row describer|gas|effect-follows|conversion-keeps|inline-tag", "does": "Runs one of Qualia's rows on a bare server: its lines through Heddle, a gas in a tank and in a rule, a mob's attack following a quale, a drowned as tough as the zombie was, or a tag named in a file's own predicate.", "side": "server", "op": 2, "use": "harness", "switch": "qualia" },
+        { "cmd": "/qualia test row describer|gas|effect-follows|conversion-keeps|inline-tag|placed|placed-pushed|placed-saved|placed-cost", "does": "Runs one of Qualia's rows on a bare server: its lines through Heddle, a gas in a tank and in a rule, a mob's attack following a quale, a drowned as tough as the zombie was, a tag named in a file's own predicate, or what a placed block keeps: broken, pushed by a piston, saved, and what that costs.", "side": "server", "op": 2, "use": "harness", "switch": "qualia" },
         { "cmd": "/qualia lines <carrier>", "does": "The lines Qualia draws for a carrier, as text.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/qualia lines item|fluid|entity|block ...", "does": "The same for an item, fluid, entity or a block's tanks.", "side": "server", "op": 2, "use": "check", "also": ["item", "fluid", "entity", "block"] },
         { "cmd": "/qualia sync [client]", "does": "The definitions sent to clients; `client`: how many this game received.", "side": "server", "op": 2, "use": "check" },
@@ -319,6 +319,7 @@
         { "cmd": "/haftandhelm kit pieces", "does": "Gives what the test tools are put together from, a mending bench, and what takes them apart.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/haftandhelm kit armour", "does": "Gives a sound test doublet, one that is nearly worn out, a cap, and what they are put together from and mended with.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/haftandhelm kit cloth", "does": "Gives a test doublet lined with a fine dyed cloth, linings of other cloths and dyes, and what to change them with.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/haftandhelm kit graded", "does": "Gives a test sword and a test pickaxe each of a poor, a middling and two fine pieces of metal, to feel what a smith's grades do.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/haftandhelm test <row>", "does": "Runs one of the server rows with a test tool and prints whether it held.", "side": "server", "op": 2, "use": "check", "switch": "haftandhelm" }
       ]
     },

@@ -4,7 +4,7 @@ summary: Short design for felling Dynamic Trees by hand, read by how each tree l
 kind: proposal
 status: draft
 date: 2026-12-23
-updated: 2026-12-25
+updated: 2027-01-01
 depends_on:
   - suite/pollard/docs/index.md
 relates_to:
@@ -98,7 +98,7 @@ Sneak and right-click it with an axe, as with the tree. It is held and cut in th
 
 1. **Limbing.** Hold on a branch until it drops, then go on along the log in the same hold. All branches come off before the stem is cut.
 2. **Cutting to length.** Hold on the stem where it should come in two, at whole blocks. Each length is a log of its own.
-3. **Splitting.** The same hold with a felling wedge in the other hand splits the whole length along its grain into staves, and the wood left over drops. What a stave is, a file of the pack names.
+3. **Splitting.** The same hold with a felling wedge in the other hand splits the whole length along its grain into staves, and the wood left over drops. They are [bow staves](bows-by-the-bend.md#the-stave-and-its-wood).
 
 **How it was felled decides how good its wood is,** never how much there is: plain, sound or clear, by the hinge and the notch ([grades by craft](grades-by-craft.md#felled-log)). The grade stays with every length, log and stave.
 
