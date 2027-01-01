@@ -433,15 +433,15 @@ public final class Beside {
     /** Never through {@code Minecraft.disconnect}: that one ends the session in front. Whatever fails here, its server is still waited for. */
     private static void hangUp(final Session s) {
         tidy(s, () -> {
-            final ClientPacketListener l = Minecraft.getInstance().getConnection();
+            final LocalPlayer p = Sessions.player(s);
             if (s.connection != null) s.connection.disconnect(Component.translatable("multiplayer.disconnect.generic"));
-            if (l != null) l.close();
+            if (p != null) p.connection.close();
         });
     }
 
     private static void tidy(final Session s, final Runnable r) {
         try {
-            Sessions.in(s, r);
+            Sessions.closing(s, r);
         } catch (final RuntimeException e) {
             Sessions.LOG.error("Wicket: not all of the closed session could be cleaned up", e);
         }
@@ -485,11 +485,13 @@ public final class Beside {
     private static void closed(final Session s) {
         tidy(s, () -> {
             final Minecraft mc = Minecraft.getInstance();
+            // the game's own field keeps the world that the player is in
+            final ClientLevel gone = Sessions.level(s);
             try {
-                if (mc.level != null) {
+                if (gone != null) {
                     // of the castle's end mods were told at the crossing, and of a world's that was played as it ended
-                    if (!s.isCastle() && !s.left) NeoForge.EVENT_BUS.post(new LevelEvent.Unload(mc.level));
-                    forgetParticles(mc);
+                    if (!s.isCastle() && !s.left) NeoForge.EVENT_BUS.post(new LevelEvent.Unload(gone));
+                    forgetParticles(mc, gone);
                 }
                 if (s.left) OtherMods.farewell();
                 OtherMods.forgetWorlds();
@@ -514,10 +516,9 @@ public final class Beside {
     }
 
     /** The game has one list of particles for both sessions. Those of a closed world would keep it in memory. */
-    private static void forgetParticles(final Minecraft mc) throws ReflectiveOperationException {
+    private static void forgetParticles(final Minecraft mc, final ClientLevel gone) throws ReflectiveOperationException {
         final Field of = Particle.class.getDeclaredField("level");
         of.setAccessible(true);
-        final ClientLevel gone = mc.level;
         for (final String n : List.of("particles", "particlesToAdd", "trackingEmitters")) {
             final Field f = ParticleEngine.class.getDeclaredField(n);
             f.setAccessible(true);

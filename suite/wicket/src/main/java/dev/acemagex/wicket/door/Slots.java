@@ -85,9 +85,14 @@ public final class Slots {
         System.arraycopy(remembered.values, 0, here.values, 0, here.values.length);
     }
 
-    /** What lies in the places goes to the one, and the other's comes in. */
-    public void change(final Kept from, final Kept to) {
+    /**
+     * What lies in the places goes to the one, and the other's comes in.
+     *
+     * @param stay fields that are left as they are, for whoever reads them from elsewhere meanwhile. What the two have of these stays with them
+     */
+    public void change(final Kept from, final Kept to, final int... stay) {
         for (int i = 0; i < slots.size(); i++) {
+            if (has(stay, i)) continue;
             from.values[i] = live(i);
             put(i, to.values[i]);
         }
@@ -98,5 +103,10 @@ public final class Slots {
             live.clear();
             live.putAll(to.maps.get(i));
         }
+    }
+
+    private static boolean has(final int[] some, final int one) {
+        for (final int i : some) if (i == one) return true;
+        return false;
     }
 }

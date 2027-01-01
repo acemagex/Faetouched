@@ -20,9 +20,7 @@ The door has two halves, and `client.door.Beyond` is all that they know of each 
 
 ## How Two Sessions Fit Into One Game
 
-The game keeps every value of "the" session in one field each: the world, the player, the renderer, the chat and some forty more. The two take turns in those fields (`door.Slots`, `client.door.Sessions`). For every message, task, tick and picture the values of the session it belongs to are put in, and afterwards back.
-
-**The castle is the guest.** It gets a newly made renderer, light and chat as the player goes in. The world gets the game's own, so whatever other mods keep of those still counts when the castle is gone.
+The game keeps every value of "the" session in one field each, and the two [take turns in those fields](sessions.md) (`client.door.Sessions`). The castle is the guest: the world gets the game's own renderer, light and chat. Threads of other mods read the fields too, and that page says what they find.
 
 ## How a World Opens
 

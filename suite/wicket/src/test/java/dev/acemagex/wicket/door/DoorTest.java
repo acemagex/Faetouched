@@ -73,6 +73,41 @@ class DoorTest {
         assertTrue(g.own.isEmpty());
     }
 
+    /** One is closed while the player is in the other: a thread that reads the game's world at any moment must find theirs. */
+    @Test
+    void whatStaysIsNeverTheOnesThatIsClosed() throws Exception {
+        final Game g = new Game();
+        final Slots s = new Slots();
+        final int level = s.field(g, Game.class, "level", null), health = s.field(g, Game.class, "health", 0);
+        Game.WORLDS.clear();
+        s.map(Game.class, "WORLDS");
+        final Slots.Kept world = s.fresh(), castle = s.fresh();
+        g.level = "world";
+        g.health = 20;
+        castle.put(level, "castle");
+        castle.put(health, 7);
+
+        s.change(world, castle, level);
+        assertEquals("world", g.level, "the player's");
+        assertEquals(7, g.health, "everything else is the closed one's");
+        assertEquals("castle", castle.get(level), "where whoever closes it looks");
+        Game.WORLDS.put("overworld", "castle");
+        g.health = 0;
+        // somebody asks for the other meanwhile, and goes back
+        s.change(castle, world, level);
+        assertEquals("world", g.level);
+        assertEquals(20, g.health);
+        assertTrue(Game.WORLDS.isEmpty());
+        s.change(world, castle, level);
+
+        s.change(castle, world, level);
+        assertEquals("world", g.level);
+        assertEquals(20, g.health);
+        assertEquals("castle", castle.get(level));
+        assertEquals(0, castle.get(health));
+        Game.WORLDS.clear();
+    }
+
     /** A world is left: the game empties its fields one by one, and the land is put aside before the last of them. */
     @Test
     void whatWasRememberedBeforeTheEndComesBackWithTheLand() throws Exception {
