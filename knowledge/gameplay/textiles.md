@@ -85,7 +85,7 @@ Reconciles the pre-Suite `prototypes/textiles/plan.md` (2026-11-29) with settled
 
 1. What is left of the author questions in `prototypes/textiles/plan.md` §5: `Q4` to `Q6` (lanolin, frame visuals, clams), `Q8` (fulling) and `Q10` (equipment).
 2. EMI discoverability (Pillar 5) for failure/world mechanics (fouled retting, steam-dropped cocoons); the seeds of thistle and its down have a page each.
-3. Whether thistle seeds come from grass or thistles grow wild. Exact gases for sea-silk growth vs pearl production.
+3. Exact gases for sea-silk growth vs pearl production.
 4. Full magical woad dye list (fluid recipes, equipment effects, and placed-block visual effects) and spinning gold's fae-debt link.
 
 ## Sources
