@@ -29,6 +29,9 @@ public final class Guard {
     public static boolean maySend(final Connection c, final Packet<?> p) {
         final Session b = Sessions.back, a = Sessions.arriving;
         if (a != null && c == a.connection && p instanceof ServerboundCustomPayloadPacket m) return Passes.outOfMod(m.payload().type().id().getNamespace()) || !a.out.add(p);
+        // mods speak to the world that they know, and the castle is none of theirs by then
+        final Session k = Sessions.known;
+        if (b != null && k != null && !k.isCastle() && c != k.connection && p instanceof ServerboundCustomPayloadPacket m && c.getPacketListener() instanceof ClientPacketListener) return Passes.outOfMod(m.payload().type().id().getNamespace());
         // until the world lets the player in, there is only the talk of joining
         if (b == null || c != b.connection || !(c.getPacketListener() instanceof ClientPacketListener)) return true;
         final boolean mod = p instanceof ServerboundCustomPayloadPacket;
@@ -59,23 +62,23 @@ public final class Guard {
         if (!(l instanceof ClientPacketListener) || Passes.inToMod(p.payload().type().id().getNamespace(), p.payload().type().id().getPath())) return false;
         final Session s = beside();
         if (s == null) return false;
-        s.in.addInTurn(Minecraft.getInstance(), () -> NetworkRegistry.handleModdedPayload(l, p), Runnable::run);
+        if (!s.mute) s.in.addInTurn(Minecraft.getInstance(), () -> NetworkRegistry.handleModdedPayload(l, p), Runnable::run);
         return true;
     }
 
     /** The same for anything else that mods are told. Asked in the session it belongs to. */
     public static boolean waits(final Runnable r) {
         final Session s = beside();
-        return s != null && s.in.add(r);
+        return s != null && (s.mute || s.in.add(r));
     }
 
     /** The same for the word that the player has joined. */
     public static boolean greets(final Runnable r) {
         final Session s = beside();
-        return s != null && s.in.add(() -> {
+        return s != null && (s.mute || s.in.add(() -> {
             s.greeted = true;
             r.run();
-        });
+        }));
     }
 
     /**
@@ -87,9 +90,9 @@ public final class Guard {
         return f != null && f.isCastle() && !Sessions.inBack();
     }
 
-    /** The session that waits, if the asking thread works for it. */
+    /** The session that the asking thread works for, if mods don't know it, or are still being told what has waited there. */
     private static Session beside() {
-        final Session a = Sessions.arriving, b = a != null ? a : Sessions.back;
-        return b != null && Sessions.of() == b ? b : null;
+        final Session s = Sessions.of();
+        return s != null && (s == Sessions.arriving || s != Sessions.known) ? s : null;
     }
 }

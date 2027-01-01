@@ -9,7 +9,7 @@ import net.neoforged.bus.api.Event;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 
-/** Two mods that keep something of "the" session for themselves. Asked by name, since Wicket needs neither. */
+/** Three mods that keep something of "the" session for themselves. Asked by name, since Wicket needs none of them. */
 final class OtherMods {
 
     private OtherMods() {
@@ -53,6 +53,31 @@ final class OtherMods {
             f.set(null, null);
         } catch (final ReflectiveOperationException e) {
             throw new IllegalStateException(e);
+        }
+    }
+
+    private static Class<?> emi() throws ClassNotFoundException {
+        return Class.forName("dev.emi.emi.runtime.EmiReloadManager");
+    }
+
+    /** Whether EMI fills its book just now. It does so on a thread of its own, for some seconds after the player has come into a world. */
+    static boolean emiReads() {
+        if (!ModList.get().isLoaded("emi")) return false;
+        try {
+            return (Integer) emi().getMethod("getStatus").invoke(null) == 1;
+        } catch (final ReflectiveOperationException e) {
+            Sessions.LOG.warn("Wicket: this EMI doesn't say whether it fills its book", e);
+            return false;
+        }
+    }
+
+    /** EMI begins its book again. If it still fills it, it does so once it is through. */
+    static void emiReadsAgain() {
+        try {
+            emi().getMethod("reload").invoke(null);
+            Sessions.LOG.info("Wicket: EMI filled its book as the player left the world, so it begins again");
+        } catch (final ReflectiveOperationException e) {
+            Sessions.LOG.warn("Wicket: EMI filled its book as the player left the world, and may lack some of it until the next one", e);
         }
     }
 

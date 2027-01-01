@@ -4,7 +4,7 @@ summary: Design for what a grade does in use, one short table each for the bow a
 kind: proposal
 status: draft
 date: 2026-12-24
-updated: 2026-12-25
+updated: 2027-01-01
 depends_on:
   - knowledge/gameplay/professions/grades-in-use.md
   - knowledge/gameplay/professions/reusable-patterns.md
@@ -95,7 +95,7 @@ The same three grades from the same anvil, read by a pickaxe, axe or shovel.
 
 - **The amount of wood never changes,** as settled: felling by hand gives as much as chopping.
 - The grade pays off in the **next** craft. That is the point of it: a clear log is something to sell to a bowyer.
-- **Built** in [Pollard](../../../suite/pollard/docs/felled-log.md#how-good-the-wood-is): the three grades, on the log and on the wood that comes off it. Nothing reads them yet: Nock's bow does not ask for them, and the Carpenter's timber is not built.
+- **Built** in [Pollard](../../../suite/pollard/docs/felled-log.md#how-good-the-wood-is): the three grades, on the log and on the wood that comes off it. **A clear stave starts closer to even** ([Bows by the Bend](bows-by-the-bend.md#the-stave-and-its-wood)). The Carpenter's timber is not built, so sound wood does nothing more than plain yet.
 
 ## Staff
 

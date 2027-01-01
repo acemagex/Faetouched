@@ -53,7 +53,7 @@ updated: 2026-12-30
 
 By menu, the same night:
 
-- **Straight on to step 4** once step 3 is merged. It begins with a small trial of two block sizes side by side (question 26), and they pick the size from it.
+- **Straight on to step 4** once step 3 is merged. It begins with a small trial of two block sizes side by side (question 26), and they pick the size from it. **Picked on 2027-01-01, by menu: "1/16 with small furniture"**, which is sixteenths, with half blocks and slabs for what a hand touches. On them a tiny player moves as now: "Brisk everywhere".
 - **Question 6: spells always shrink with the caster,** in reach and looks (step 5).
 - **Question 7: door, lamp, ladder, chest and lever** are the first tiny blocks that work.
 - **Question 8: the same bag, drawn at your size.** Lugging full-size things about is a later extra.
