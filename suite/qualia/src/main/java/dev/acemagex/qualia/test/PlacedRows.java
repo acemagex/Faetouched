@@ -1,0 +1,337 @@
+package dev.acemagex.qualia.test;
+
+import com.google.gson.JsonPrimitive;
+import com.mojang.authlib.GameProfile;
+import com.mojang.logging.LogUtils;
+import dev.acemagex.qualia.Qualia;
+import dev.acemagex.qualia.QualiaCore;
+import dev.acemagex.qualia.api.Carrier;
+import dev.acemagex.qualia.placed.Kept;
+import dev.acemagex.qualia.placed.PlacedLoot;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.function.BiConsumer;
+import java.util.function.Supplier;
+import java.util.zip.DeflaterOutputStream;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import org.slf4j.Logger;
+
+/**
+ * The rows of the placed blocks (0.12.0), for {@link QualiaRows}: a stand-in player places a block with a purity and
+ * breaks it, and the row looks at what falls. Each works on a floor of its own, high over the land. Internal: test only.
+ */
+final class PlacedRows {
+
+    private static final Logger LOG = LogUtils.getLogger();
+    private static final ResourceLocation PURITY = ResourceLocation.fromNamespaceAndPath("qualia_test", "purity");
+    private static final int SOON = 10;
+    /** So far off that no start of the world has loaded it. */
+    private static final int FAR = 4096;
+    private static final int TIMES = 200_000;
+
+    private final QualiaCore core;
+    private ServerLevel level;
+    private FakePlayer hand;
+    /** The block on the floor that a row works on. */
+    private BlockPos at;
+    private ChunkPos forced;
+
+    PlacedRows(final QualiaCore core) {
+        this.core = core;
+    }
+
+    private void begin(final ServerLevel in, final BlockPos where) {
+        level = in;
+        at = where;
+        forced = new ChunkPos(at);
+        level.setChunkForced(forced.x, forced.z, true);
+        hand = FakePlayerFactory.get(level, new GameProfile(UUID.nameUUIDFromBytes("qualia-test".getBytes(java.nio.charset.StandardCharsets.UTF_8)), "[qualia-test]"));
+        hand.setGameMode(GameType.SURVIVAL);
+        clear();
+    }
+
+    /** A bare stone floor of 15 blocks, with air over it. */
+    private void clear() {
+        for (final BlockPos p : BlockPos.betweenClosed(at.offset(-7, -1, -7), at.offset(7, 4, 7))) {
+            level.setBlock(p, p.getY() < at.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    void end() {
+        if (level == null) return;
+        if (forced != null) {
+            clear();
+            level.setChunkForced(forced.x, forced.z, false);
+        }
+        if (hand != null) hand.getInventory().clearContent();
+        level = null;
+        hand = null;
+        forced = null;
+    }
+
+    // ---------- the rows ----------
+
+    void broken(final ServerLevel in, final BlockPos where, final BiConsumer<Integer, Supplier<String>> steps) {
+        begin(in, where);
+        steps.accept(1, () -> {
+            place(pure(Items.WHITE_WOOL, 3, 90), at.below());
+            if (hand.getMainHandItem().getCount() != 2) return "three wool are " + hand.getMainHandItem().getCount() + " after one was placed";
+            return falls("wool broken by hand", () -> hand.gameMode.destroyBlock(at), "1 white_wool 90");
+        });
+        steps.accept(1, () -> {
+            place(pure(Items.WHITE_WOOL, 1, 90), at.below());
+            level.removeBlock(at, false);
+            place(new ItemStack(Items.WHITE_WOOL), at.below());
+            return falls("plain wool where a pure one burnt", () -> hand.gameMode.destroyBlock(at), "1 white_wool -");
+        });
+        steps.accept(1, () -> {
+            place(pure(Items.WHITE_WOOL, 1, 90), at.below());
+            hand.gameMode.destroyBlock(at);
+            fallen();
+            return null;
+        });
+        // A tick later, so that the entry's own end is seen: a block that no player places there stays plain.
+        steps.accept(1, () -> {
+            level.setBlockAndUpdate(at, Blocks.WHITE_WOOL.defaultBlockState());
+            return falls("plain wool set where a pure one was broken", () -> hand.gameMode.destroyBlock(at), "1 white_wool -");
+        });
+        steps.accept(1, () -> {
+            place(pure(Items.OAK_SLAB, 1, 90), at.below());
+            place(pure(Items.OAK_SLAB, 1, 40), at);
+            if (!level.getBlockState(at.above()).isAir()) return "the second slab lies on the first, not in its block";
+            return falls("two slabs in one block", () -> hand.gameMode.destroyBlock(at), "1 oak_slab 40, 1 oak_slab 90");
+        });
+        steps.accept(1, () -> {
+            place(new ItemStack(Items.OAK_SLAB), at.below());
+            place(pure(Items.OAK_SLAB, 1, 40), at);
+            return falls("a pure slab on a plain one", () -> hand.gameMode.destroyBlock(at), "1 oak_slab -, 1 oak_slab 40");
+        });
+        steps.accept(1, () -> {
+            place(pure(Items.OAK_LOG, 1, 90), at.below());
+            place(new ItemStack(Items.IRON_AXE), at);
+            return falls("a log stripped with an axe", () -> hand.gameMode.destroyBlock(at), "1 stripped_oak_log 90");
+        });
+        steps.accept(1, () -> {
+            // The other hand holds what the axe makes: it was not placed, and lends nothing.
+            level.setBlockAndUpdate(at, Blocks.OAK_LOG.defaultBlockState());
+            hand.setItemInHand(InteractionHand.OFF_HAND, pure(Items.STRIPPED_OAK_LOG, 1, 90));
+            place(new ItemStack(Items.IRON_AXE), at);
+            hand.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            return falls("a plain log stripped beside a pure one in the other hand", () -> hand.gameMode.destroyBlock(at), "1 stripped_oak_log -");
+        });
+        steps.accept(1, () -> {
+            place(pure(Items.WHITE_WOOL, 1, 90), at.below());
+            final Vec3 c = Vec3.atCenterOf(at.above());
+            return falls("wool in an explosion", () -> level.explode(null, c.x, c.y, c.z, 1.5f, Level.ExplosionInteraction.TNT), "1 white_wool 90");
+        });
+        steps.accept(1, () -> {
+            clear();
+            fallen();
+            place(pure(Items.TORCH, 1, 90), at.below());
+            level.setBlockAndUpdate(at.east(), Blocks.WATER.defaultBlockState());
+            return null;
+        });
+        final List<String> washed = new ArrayList<>();
+        steps.accept(40, () -> {
+            washed.addAll(fallen());
+            return washed.equals(List.of("1 torch 90")) ? null : "a torch washed away by water: " + washed;
+        });
+        steps.accept(1, () -> Qualia.placed().held(level, at) == 0 ? null : "the chunk still holds " + Qualia.placed().held(level, at));
+    }
+
+    /** A sticky piston with slime pushes a block before it and one at its side, and draws both back. */
+    void pushed(final ServerLevel in, final BlockPos where, final BiConsumer<Integer, Supplier<String>> steps) {
+        begin(in, where);
+        final BlockPos ahead = at.east(2);
+        final BlockPos beside = at.east().north();
+        steps.accept(1, () -> {
+            level.setBlockAndUpdate(at, Blocks.STICKY_PISTON.defaultBlockState().setValue(DirectionalBlock.FACING, Direction.EAST));
+            level.setBlockAndUpdate(at.east(), Blocks.SLIME_BLOCK.defaultBlockState());
+            place(pure(Items.WHITE_WOOL, 1, 90), ahead.below());
+            place(pure(Items.WHITE_WOOL, 1, 40), beside.below());
+            if (!purity(ahead).equals("90") || !purity(beside).equals("40")) return "before the push: " + purity(ahead) + " ahead, " + purity(beside) + " beside";
+            level.setBlockAndUpdate(at.west(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+            return null;
+        });
+        steps.accept(SOON, () -> moved(ahead.east(), ahead, beside.east(), beside));
+        steps.accept(1, () -> {
+            level.setBlockAndUpdate(at.west(), Blocks.AIR.defaultBlockState());
+            return null;
+        });
+        steps.accept(SOON, () -> moved(ahead, ahead.east(), beside, beside.east()));
+        steps.accept(1, () -> level.getBlockState(ahead).is(Blocks.WHITE_WOOL) ? falls("the wool that was moved twice", () -> hand.gameMode.destroyBlock(ahead), "1 white_wool 90") : null);
+    }
+
+    private String moved(final BlockPos ahead, final BlockPos aheadBefore, final BlockPos beside, final BlockPos besideBefore) {
+        final String is = purity(ahead) + " ahead, " + purity(beside) + " beside, left behind " + purity(aheadBefore) + " and " + purity(besideBefore);
+        if (!is.equals("90 ahead, 40 beside, left behind - and -")) return is;
+        return level.getBlockState(ahead).is(Blocks.WHITE_WOOL) && level.getBlockState(beside).is(Blocks.WHITE_WOOL) ? null : "the wool is still moving";
+    }
+
+    /** Through the save on the disk: the chunk is let go of, and comes back. */
+    void saved(final ServerLevel in, final BlockPos where, final BiConsumer<Integer, Supplier<String>> steps) {
+        begin(in, where.offset(FAR, 0, FAR));
+        final ChunkPos far = forced;
+        final BlockPos gone = at.east(2);
+        steps.accept(1, () -> {
+            place(pure(Items.WHITE_WOOL, 1, 90), at.below());
+            place(pure(Items.WHITE_WOOL, 1, 40), gone.below());
+            level.setBlockAndUpdate(gone, Blocks.STONE.defaultBlockState());
+            return Qualia.placed().held(level, at) == 2 ? null : "the chunk holds " + Qualia.placed().held(level, at) + ", not 2";
+        });
+        // Land that is still being made keeps a server from stopping: let its neighbours finish first.
+        steps.accept(60, waited(50));
+        steps.accept(1, () -> {
+            level.setChunkForced(far.x, far.z, false);
+            forced = null;
+            return null;
+        });
+        steps.accept(1200, () -> level.getChunkSource().getChunkNow(far.x, far.z) == null ? null : "the chunk is still loaded");
+        steps.accept(1, () -> {
+            level.setChunkForced(far.x, far.z, true);
+            forced = far;
+            level.getChunk(far.x, far.z);
+            return Qualia.placed().held(level, at) == 1 ? null : "the loaded chunk holds " + Qualia.placed().held(level, at) + ", not the 1 whose block is there";
+        });
+        // What lies about is not to be found in a chunk that was loaded only now.
+        steps.accept(30, waited(20));
+        steps.accept(1, () -> {
+            return falls("wool from a saved chunk", () -> hand.gameMode.destroyBlock(at), "1 white_wool 90");
+        });
+        steps.accept(70, waited(60));
+    }
+
+    /** What it costs, in the log; the row itself asks only that a chunk without such a block holds nothing. */
+    void cost(final ServerLevel in, final BlockPos where, final BiConsumer<Integer, Supplier<String>> steps) {
+        begin(in, where);
+        steps.accept(1, () -> {
+            level.setBlockAndUpdate(at, Blocks.WHITE_WOOL.defaultBlockState());
+            final ChunkPos here = new ChunkPos(at);
+            final LootContext plain = loot(at);
+            final double none = nanos(() -> PlacedLoot.INSTANCE.apply(new ObjectArrayList<>(), plain));
+            if (Qualia.placed().held(level, at) != 0) return "a chunk without such a block holds a list";
+            // A thousand graded blocks of three grades, as a wall of wool is: written as the place event would.
+            int n = 0;
+            for (final BlockPos p : BlockPos.betweenClosed(here.getMinBlockX(), at.getY() + 10, here.getMinBlockZ(), here.getMaxBlockX(), at.getY() + 13, here.getMaxBlockZ())) {
+                if (n++ == 1000) break;
+                level.setBlock(p, Blocks.WHITE_WOOL.defaultBlockState(), Block.UPDATE_CLIENTS);
+                Qualia.placed().keep(level, p, core.stacks().get(pure(Items.WHITE_WOOL, 1, 30 * (n % 3 + 1))));
+            }
+            final double beside = nanos(() -> PlacedLoot.INSTANCE.apply(new ObjectArrayList<>(), plain));
+            final int[] bytes = bytes(Qualia.placed().list(level, at));
+            LOG.info("[qualia-test] placed cost: a drop rolled in a chunk without one {} ns, for a plain block among 1000 graded ones {} ns; 1000 graded blocks are {} bytes in the save, {} once packed",
+                    String.format("%.0f", none), String.format("%.0f", beside), bytes[0], bytes[1]);
+            final int held = Qualia.placed().held(level, at);
+            for (final BlockPos p : BlockPos.betweenClosed(here.getMinBlockX(), at.getY() + 10, here.getMinBlockZ(), here.getMaxBlockX(), at.getY() + 13, here.getMaxBlockZ())) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                Qualia.placed().keep(level, p, null);
+            }
+            if (held != 1000) return "the chunk held " + held + ", not 1000";
+            return Qualia.placed().list(level, at) == null ? null : "the emptied chunk still has its list";
+        });
+    }
+
+    // ---------- helpers ----------
+
+    private ItemStack pure(final Item item, final int count, final int purity) {
+        final ItemStack stack = new ItemStack(item, count);
+        core.setWritten(stack, Carrier.ITEM, PURITY, new JsonPrimitive(purity)).getOrThrow();
+        return stack;
+    }
+
+    /** Uses an item on the top of a block, as a click does. */
+    private void place(final ItemStack stack, final BlockPos on) {
+        hand.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        stack.useOn(new UseOnContext(hand, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atBottomCenterOf(on).add(0, 1, 0), Direction.UP, on, false)));
+    }
+
+    private String falls(final String what, final Runnable breaks, final String wanted) {
+        fallen();
+        breaks.run();
+        final String is = String.join(", ", fallen());
+        return is.equals(wanted) ? null : what + " gives " + is + ", not " + wanted;
+    }
+
+    /** What lies about, sorted and written as {@code <count> <item> <purity or ->}, and picks it up. */
+    private List<String> fallen() {
+        final List<String> all = new ArrayList<>();
+        for (final ItemEntity e : level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(8))) {
+            final ItemStack s = e.getItem();
+            all.add(s.getCount() + " " + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getPath() + " " + (s.has(Qualia.placed().values()) ? core.read(s, core.quale(PURITY).orElseThrow()) : "-"));
+            e.discard();
+        }
+        all.sort(null);
+        return all;
+    }
+
+    private String purity(final BlockPos pos) {
+        final Kept.Entry<Block> e = Qualia.placed().at(level, pos);
+        return e == null ? "-" : String.valueOf(e.each().getFirst().get(PURITY));
+    }
+
+    private static Supplier<String> waited(final int ticks) {
+        final int[] left = {ticks};
+        return () -> left[0]-- <= 0 ? null : "still waiting";
+    }
+
+    private LootContext loot(final BlockPos pos) {
+        final BlockState state = level.getBlockState(pos);
+        return new LootContext.Builder(new LootParams.Builder(level).withParameter(LootContextParams.BLOCK_STATE, state)
+                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos)).withParameter(LootContextParams.TOOL, ItemStack.EMPTY)
+                .create(LootContextParamSets.BLOCK)).create(java.util.Optional.empty());
+    }
+
+    private static double nanos(final Runnable what) {
+        for (int i = 0; i < TIMES; i++) what.run();
+        final long from = System.nanoTime();
+        for (int i = 0; i < TIMES; i++) what.run();
+        return (System.nanoTime() - from) / (double) TIMES;
+    }
+
+    private static int[] bytes(final Kept<Block> kept) {
+        final CompoundTag tag = (CompoundTag) dev.acemagex.qualia.placed.PlacedBlocks.CODEC.encodeStart(NbtOps.INSTANCE, kept).getOrThrow();
+        final ByteArrayOutputStream plain = new ByteArrayOutputStream();
+        final ByteArrayOutputStream packed = new ByteArrayOutputStream();
+        try (DataOutputStream a = new DataOutputStream(plain); DataOutputStream b = new DataOutputStream(new DeflaterOutputStream(packed))) {
+            NbtIo.write(tag, a);
+            NbtIo.write(tag, b);
+        } catch (final IOException ex) {
+            throw new UncheckedIOException(ex);
+        }
+        return new int[] {plain.size(), packed.size()};
+    }
+}

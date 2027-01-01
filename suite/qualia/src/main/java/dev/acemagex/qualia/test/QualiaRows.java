@@ -70,6 +70,7 @@ public final class QualiaRows {
 
     private final QualiaCore core;
     private final Supplier<DataComponentType<QualiaValues>> values;
+    private final PlacedRows placed;
     private final Deque<Step> steps = new ArrayDeque<>();
     private String row;
     private ServerLevel level;
@@ -81,6 +82,7 @@ public final class QualiaRows {
     public QualiaRows(final QualiaCore core, final Supplier<DataComponentType<QualiaValues>> values) {
         this.core = core;
         this.values = values;
+        this.placed = new PlacedRows(core);
     }
 
     public void register(final CommandDispatcher<CommandSourceStack> d) {
@@ -89,7 +91,20 @@ public final class QualiaRows {
                 .then(Commands.literal("gas").executes(c -> start(c.getSource(), "gas", this::gas)))
                 .then(Commands.literal("effect-follows").executes(c -> start(c.getSource(), "effect-follows", this::effect)))
                 .then(Commands.literal("conversion-keeps").executes(c -> start(c.getSource(), "conversion-keeps", this::conversion)))
-                .then(Commands.literal("inline-tag").executes(c -> start(c.getSource(), "inline-tag", this::inlineTag))))));
+                .then(Commands.literal("inline-tag").executes(c -> start(c.getSource(), "inline-tag", this::inlineTag)))
+                .then(Commands.literal("placed").executes(c -> start(c.getSource(), "placed", () -> placed.broken(level, high(), this::step))))
+                .then(Commands.literal("placed-pushed").executes(c -> start(c.getSource(), "placed-pushed", () -> placed.pushed(level, high(), this::step))))
+                .then(Commands.literal("placed-saved").executes(c -> start(c.getSource(), "placed-saved", () -> placed.saved(level, high(), this::step))))
+                .then(Commands.literal("placed-cost").executes(c -> start(c.getSource(), "placed-cost", () -> placed.cost(level, high(), this::step)))))));
+    }
+
+    private void step(final int limit, final Supplier<String> wrong) {
+        steps.add(new Step(limit, wrong));
+    }
+
+    /** The middle of the spawn's chunk, high over the land. */
+    private BlockPos high() {
+        return new ChunkPos(level.getSharedSpawnPos()).getMiddleBlockPosition(200);
     }
 
     private int start(final CommandSourceStack source, final String name, final Runnable what) {
@@ -115,6 +130,7 @@ public final class QualiaRows {
     /** Says how the row went, and leaves the world as it was. */
     private void end(final String how) {
         LOG.info("[qualia-test] {} {}", row, how);
+        placed.end();
         if (zombie != null) zombie.discard();
         zombie = null;
         if (drowned != null) drowned.discard();
