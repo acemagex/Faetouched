@@ -13,7 +13,7 @@ import dev.acemagex.cantrip.staff.Asking;
 import dev.acemagex.cantrip.staff.CantripItems;
 import dev.acemagex.cantrip.staff.Making;
 import dev.acemagex.cantrip.staff.Staves;
-import dev.acemagex.cantrip.station.Stations;
+import dev.acemagex.cantrip.station.RechargeSites;
 import dev.acemagex.cantrip.test.ChannelRows;
 import dev.acemagex.cantrip.test.Rows;
 import dev.acemagex.cantrip.test.ShownRows;
@@ -77,7 +77,7 @@ public final class Cantrip {
         modBus.addListener(ModConfigEvent.Reloading.class, CantripConfig::onLoad);
         CantripItems.register(modBus);
         CantripEntities.register(modBus);
-        Stations.register(modBus, NeoForge.EVENT_BUS);
+        RechargeSites.register(NeoForge.EVENT_BUS);
         Workshop.register(modBus, NeoForge.EVENT_BUS);
         modBus.addListener(FMLCommonSetupEvent.class, e -> e.enqueueWork(Cantrip::postRegistration));
         if (TEST) {
