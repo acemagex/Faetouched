@@ -47,7 +47,7 @@ These follow from the design without being said in it. The author can overrule e
 
 - It begins with the game's usual values: "New World", survival, normal, no commands.
 - An empty seed says "any". The map shows a land all the same, and it is the one that will be made.
-- A world that waits behind the door is given up as soon as plus is clicked.
+- A world that waits behind the door is given up as soon as plus is clicked. It is saved as after playing. [Why not later](../../suite/wicket/docs/new-world.md).
 - The map shows what the mod World Preview shows by the player's own settings.
-- Without that mod, or with a version whose map isn't known to be right, the menu has no map and closes up.
+- Without that mod, or with a version whose map isn't known to be right, the menu has no map, and the rest moves together.
 - Plus on the wheel of servers still opens the game's page, where an address is typed.

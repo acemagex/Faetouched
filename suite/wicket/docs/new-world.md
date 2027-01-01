@@ -37,7 +37,7 @@ Plus on the wheel of worlds has the wheel shrink into its middle, and the menu f
 | `doorway.Wish` | What was picked, and what the game makes of it |
 | `client.doorway.NewWorld` | The menu: all of these together, drawn |
 
-- **What waits behind the door is given up first.** The game can't read the data for a new world while another one is open.
+- **What waits behind the door is given up first,** at the click on plus and not at "Make it". Before there is a page or a map, the game reads all its data anew, and many mods remember the data read last once for the whole game: KubeJS the registries of its scripts, others their own lists. A world that went on waiting would go on with what isn't its own. Closed, it is saved as after playing. A quiet World Preview doesn't change this, since the reading comes before its map.
 - **Everything can be picked at once,** while the data is still read. Only "Make it" and the three dots wait for it.
 - **The page hears of name, kind of game, difficulty and commands only at the end.** World Preview works out its whole map anew after any change on the page. Only the seed goes there at once, when the typing ends or rests for 0.9 seconds (`PAUSE_MS`).
 - **What another mod sets as the usual value** is taken over from the page, unless the player has picked something else by then.
