@@ -309,7 +309,8 @@ final class CellRows {
         s.check(!same(once, c) && same(once.turned(Rotation.CLOCKWISE_180).turned(Rotation.CLOCKWISE_90), c) && same(once.turned(Rotation.COUNTERCLOCKWISE_90), c), "turned all the way round they are others");
         c.save().getLongArray("cells")[0] ^= -1;
         s.check(same(t(again).cells(), c), "whoever writes into what was saved writes into the block");
-        // where there is no room for another house, the one that stands there stays
+        // where there is no room for another house, the one that stands there stays: in the garden, below a pile of stones
+        s.stands(s.level, Vec3.atBottomCenterOf(s.at).add(0, ONE, 0));
         for (int up = 1; up < 9; up++) s.level.setBlock(s.at.above(up), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
         s.check(s.types("execute as @ run dwindle house") == 0 && TinyBlock.in(s.level, in) == here.cells(), "a house for which there is no room takes the old one's place");
         for (int up = 1; up < 9; up++) s.level.removeBlock(s.at.above(up), false);
