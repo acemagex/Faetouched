@@ -32,7 +32,7 @@ final class Pictures {
             int n = 0;
             for (int x = -HALF; x < HALF; x++) for (int y = -HALF; y < HALF; y++) {
                 int p = i.getPixelRGBA(i.getWidth() / 2 + x, i.getHeight() / 2 + y), r = p & 255, g = p >> 8 & 255, b = p >> 16 & 255;
-                if (r > 70 && b > 60 && Math.abs(r - b) < 45 && g < 0.5 * Math.min(r, b)) n++;
+                if (r > 70 && b > 60 && Math.abs(r - b) < 70 && g < 0.8 * Math.min(r, b)) n++;
             }
             return n;
         } catch (IOException x) { throw new IllegalStateException(x); }

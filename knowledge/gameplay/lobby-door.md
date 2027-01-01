@@ -16,10 +16,10 @@ The author's own words stand [beside the trials](lobby-trials.md#the-author-afte
 
 ## The Way Out and the One Who Waits (built in Wicket 0.8.0; the way out played by the author: "looks great")
 
-**The way out.** The world is saved and its server ends first, as after any world. Only its land stays in the game, standing still, and the player goes on seeing it through their own eyes. The castle wakes, the view draws back through the door into the hall, and the land behind the door fades and is let go.
+**The way out.** The world is saved whole first, and it stands still from then on. The player goes on seeing it through their own eyes. The castle wakes, the view draws back through the door into the hall, and the land behind the door fades and is let go.
 
 - **One and the same view** from "Save and Quit" until the land fades: the world as it stood, with a small "Saving" in it. No jump in place, light, sky or clouds when the picture gives way to the land, when the view draws back, or when they have arrived. The land stands there for about 3 s after the player can walk, and then fades in about 1 s. In the whole pack with its shaders nothing jumped (pictures of 2027-01-01).
-- **The save is on the disk before the game joins the castle,** so nothing of the castle can reach it. Two servers never run side by side here, and mods hear farewell and greeting in the order they know.
+- **The save is on the disk before the game joins the castle,** so nothing of the castle can reach it.
 - **From a server** it is to go the same way later: its land is in the game too. Until then a server is left as before. If that server numbers blocks in another way, or brought a resource pack, the land can't be drawn rightly any more, and the short flight comes instead.
 - **What a mod draws may vanish from the land that stays.** 45 of the pack's jars listen for the farewell (searched on 2026-12-31, two closed ones left out), and some may let go then of what they draw with. On a moss slope in the whole pack nothing was missing; other lands haven't been looked at.
 - **The short flight stays** for a castle that isn't there, for too little memory, and for a server's own page that says why the line ended.
@@ -49,7 +49,7 @@ The author's choice from a moving drawing (2027-01-01), all in Minecraft's own p
 
 Under the world's name over the door stands a slim bar with the percentage. In their words: "the gold swirl to continue swirling while filling up the frame completely, while the center of the starburst, in a similar organic swirling pattern, quickly accelerates while expanding, revealing the world behind."
 
-## The Door in the World They Enter (being built)
+## The Door in the World They Enter (built in Wicket 0.10.0 for a world of one's own)
 
 The castle's door stands in the joined world as well, seen from its far side. It is only to look at: no block, nothing to bump into, nothing in the save.
 
@@ -59,7 +59,7 @@ The castle's door stands in the joined world as well, seen from its far side. It
 | Everybody else with Wicket | The door with mist in it | No, they walk through it as through air |
 | A player without Wicket | Nothing, and they can still join | No |
 
-**How long it stands:** until its owner is more than two blocks away from it (a setting), measured from the nearest point of its opening. Then it shrinks to a point and is gone for good, whether they walked, fell or were carried off. Their death ends it at once, also when they would come back to life within the two blocks, and with the death screen open nobody walks back. There is no clock. The rush by damage ends at the same door with the same rule.
+**How long it stands:** until its owner is more than two blocks away from it, measured from the nearest point of its opening. Then it shrinks to a point and is gone for good, whether they walked, fell or were carried off. Their death ends it at once, also when they would come back to life within the two blocks, and with the death screen open nobody walks back. There is no clock. The rush by damage ends at the same door with the same rule.
 
 **Where it stands:** at the feet of the one who waits, facing as they do, and it goes along if they are carried. From the step on it stays where it is. The step itself must leave the player within the two blocks, also after a rush or a push.
 
@@ -91,7 +91,7 @@ If memory gets short the castle is let go and the door shrinks, by the same mark
 
 **It doesn't make that way cheaper.** Once the door is gone the castle is asleep, and waking and joining it is the long part (1.3 to 1.9 s), whichever way round the two are. Joining it behind the living world would hide only the saving, 0.2 to 0.5 s, and the save would no longer be on the disk before the castle is joined. Only while the door still stands can "Save and Quit" use the castle that is open.
 
-## Back in Before It Fades (being built)
+## Back in Before It Fades (built in Wicket 0.10.0)
 
 **Until its land begins to fade, the world that was left is still open, and a step through the castle's door leads back into it.** Nothing is loaded again, and it goes on from where it stood. (the author's wish, 2027-01-01)
 
@@ -106,6 +106,6 @@ It needs what the way back from the world's own door needs (both lines open, and
 
 ### Order
 
-1. A world of one's own: the door, the two blocks, the way back, and the step back in after "Save and Quit".
+1. Built: a world of one's own, with the door, the two blocks, the way back, and the step back in after "Save and Quit". The two blocks are no setting yet.
 2. What others see, on a LAN world and on servers that carry Wicket.
 3. The owner's way back from a server. Today the castle ends before the game joins one, so the game must learn to join it with the castle kept behind. Going back leaves that server.
