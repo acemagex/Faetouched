@@ -912,7 +912,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/diegetic-ui/staff-station.md",
-      "summary": "Replaces Cantrip's staff menu with four blocks, one for each job: what is done at each, how they work together, and what code stays."
+      "summary": "Cantrip's staff workshop: four blocks, one for each job, what is done at each, how they work together, and how players learn the order."
     },
     {
       "id": "enchantment-ledger",

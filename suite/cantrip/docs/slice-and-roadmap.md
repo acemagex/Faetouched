@@ -67,6 +67,8 @@ Stint names the log a workpiece was placed from (`placed_from`, since its `0.19.
 - `0.17.0`: Photon is required, on servers too, and Heddle `0.28`: a spell's effects can be [made in Photon](looks-and-sounds.md#one-effect-for-the-whole-spell).
 - `0.18.0`: [Cast while tiny](playable-core.md#cast-while-tiny), a spell does nothing to who is larger, no summon comes, and those there leave; Heddle `0.31`.
 - `0.19.0` to `0.24.0`: The [staff workshop](workshop.md), worked by hand through Helve: the staff stand (`0.19.0`), the cutting block (`0.20.0`), the attuning stone (`0.21.0`), sending a cut gem to a stand (`0.22.0`), the stand's page (`0.23.0`, Helve `0.7`) and the reading stand (`0.24.0`).
+- `0.25.0`: A pack can turn its [old workstations](workshop.md#an-old-workstation) into staff stands.
+- `0.27.0`: The workstation and its screen are gone. The spellbook keeps its own.
 
 **Remaining segments:**
 - **Segment 5 (Real Enemies & Polish):** Real pack Kinds/Types/Species balanced against full staves.
