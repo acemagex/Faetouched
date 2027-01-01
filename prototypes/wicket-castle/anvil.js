@@ -189,8 +189,8 @@ function zip(files) {
   return Buffer.concat([...parts, ...table, end]);
 }
 
-/** JSON for people to change: a list of plain values stays on one line. */
-const readable = (value) => JSON.stringify(value, null, 2).replace(/\[[^[\]{}]*\]/g, (list) => `[${JSON.parse(list).map((v) => JSON.stringify(v)).join(', ')}]`) + '\n';
+/** JSON for people to change: a list of plain values stays on one line. A list begins with a new line here, a bracket in a name does not. */
+const readable = (value) => JSON.stringify(value, null, 2).replace(/\[\n[^[\]{}]*\]/g, (list) => `[${JSON.parse(list).map((v) => JSON.stringify(v)).join(', ')}]`) + '\n';
 
 /** @param places what `castle.json` in the file says */
 function write(grid, lit, file, places, boats) {
