@@ -30,7 +30,7 @@ The game keeps every value of "the" session in one field each, and the two [take
 2. Its server starts in the game, and the game joins it unseen. The world ticks and its land is drawn in the background (`Beside`).
 3. It is `READY` when most of the land in view is there, nothing new has come for half a second and all of it is drawn. A world that is stuck is taken as it is: once no new land has come for a minute, or after five minutes in all.
 
-**The player steps through** (`Beside.cross`): between two pictures the castle says goodbye, the two change places, what has waited for the world is let go in its order, and the castle is closed in the ticks after. What waited gets 30 ms of each picture, over as many as it needs (`Beside.arrive`), and what the world says meanwhile queues behind it. The word that the player has joined always comes in the first. The log says how long each part took, and how many things had waited.
+**The player steps through** (`Beside.cross`): between two pictures the castle says goodbye, the two change places, and what has waited for the world is let go in its order. The castle lives on behind the player [while its door stands there](back.md). What waited gets 30 ms of each picture, over as many as it needs (`Beside.arrive`), and what the world says meanwhile queues behind it. The word that the player has joined always comes in the first. The log says how long each part took, and how many things had waited.
 
 **Nobody is told of the castle's recipes** (`Guard.castlesRecipes`). JEI and EMI build their books when they hear of recipes, so they build them for the world alone and not for the castle first.
 
@@ -66,7 +66,7 @@ In the whole pack a world beside the castle takes nearly 3 GB more of the comput
 
 **A server that only draws doesn't count as a world** (`Sessions.standsIn`). World Preview makes one for its picture, and tells NeoForge that a server starts and ends. Up to Wicket 0.4.0 the castle was ended by that word, as if a world opened, and the player stood in front of the ordinary title. Two more things hang on it: with the stand-in's end NeoForge throws away the settings that the castle's server sent, and forgets which server runs. Both are kept now (`ServerLifecycleHooksMixin`). **Whoever opens such a preview anywhere but on the game's own page** calls `Beside.giveUpNow` first.
 
-**Two other mods are helped by name:** Immersive Portals keeps the worlds of the client by dimension, and SpectreLib a server's settings once for the whole game.
+**Three other mods are helped by name:** Immersive Portals keeps the worlds of the client by dimension, SpectreLib a server's settings once for the whole game, and [EMI's book](back.md#what-other-mods-hear) may have holes.
 
 ## Who Waits Lives There
 
@@ -93,7 +93,7 @@ In the whole pack a world beside the castle takes nearly 3 GB more of the comput
 
 ## The Way Out
 
-**A world of one's own is left through the door by which it was entered** (`client.door.Leaving`), if the castle rests behind it and 1.5 GB are free. Otherwise, and from a server, the way is as it always was, over the waking picture.
+**A world of one's own is left through the door by which it was entered,** if the castle rests behind it and 1.5 GB are free. It [stays open until its land fades](back.md#from-the-castle-into-the-world-they-left), and one may step back in. Where that can't be, it is closed first and only its land stays (`client.door.Leaving`), as below. From a server, the way is as it always was, over the waking picture.
 
 1. The game draws the world once more without the menu, and that picture stands still over everything (`LastSight`), with "Saving the world" at its foot.
 2. The game leaves the world as ever: mods are told, its server saves and ends. **Only its last step, letting go of the land, finds the castle's empty things in the game's fields.** So the land stays as a session beside the castle, without a server and without a line, and nothing moves in it.
