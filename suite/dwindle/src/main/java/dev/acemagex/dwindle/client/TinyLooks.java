@@ -110,7 +110,7 @@ final class TinyLooks {
                 draws = new BlockEntityWithoutLevelRenderer(mc.getBlockEntityRenderDispatcher(), mc.getEntityModels()) {
                     @Override
                     public void renderByItem(final ItemStack stack, final ItemDisplayContext where, final PoseStack pose, final MultiBufferSource buffers, final int light, final int overlay) {
-                        TinyItem.in(stack).ifPresent(all -> chests.draw(TinyModels.draw(all, pose.last(), buffers, light, overlay), spot -> 0, pose, buffers, light, overlay));
+                        TinyItem.in(stack).ifPresent(all -> chests.draw(TinyModels.draw(all, where, pose.last(), buffers, light, overlay), spot -> 0, pose, buffers, light, overlay));
                     }
                 };
             }

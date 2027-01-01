@@ -7,6 +7,7 @@ updated: 2027-01-01
 covers:
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/cells/**
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/rules/Flood.java
+  - suite/dwindle/src/main/java/dev/acemagex/dwindle/rules/Sight.java
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/client/TinyModels.java
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/client/TinyLooks.java
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/client/Flame.java
@@ -87,6 +88,7 @@ Whoever breaks the real block gets **all of it as one item**, chests and all, in
 
 - **Chests,** since their lids move: drawn up to 24 real blocks away, by the light found with the faces.
 - **The flame of a candle** (`dwindle:tiny_flame`), a speck that the block lets off now and then. The game's own is a tiny block wide.
+- **The item,** with the same faces. In the bag every house stands at the same angle, so `Sight` finds once which of them are seen there, and only those are drawn; else a bag full of houses would take most of a frame.
 - **The lines** round what a tiny player aims at, a whole tiny block or a small piece. For a large one they go round all of them.
 
 ## Walking on Them and Aiming
