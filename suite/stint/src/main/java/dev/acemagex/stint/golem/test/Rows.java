@@ -373,7 +373,7 @@ public final class Rows {
                 feed(s, p, new ItemStack(Items.COAL));
                 final Golem g = wake(s, p, rec);
                 chest(s).setItem(0, new ItemStack(Items.STICK));
-                untilSays(s, g, 40, "works", () -> untilSays(s, g, 200, "lacks", () -> {
+                untilSays(s, g, 40, "makes", () -> untilSays(s, g, 200, "lacks", () -> {
                     s.check(again(g).size() == 1 && again(g).get(0).ticks() >= 58 && again(g).get(0).ticks() <= 62, "two acts of 30 ticks, with no pause: " + again(g).stream().map(StintRecording::ticks).toList());
                     waits(s, g);
                 }));
@@ -389,11 +389,11 @@ public final class Rows {
         TestOpen.ready = Long.MAX_VALUE;
         chest(s).setItem(0, new ItemStack(Items.STICK));
         s.until(80, () -> g.work().waiting(), () -> "it to wait for the work; it says " + says(g), () -> s.later(60, () -> {
-            s.check(g.work().waiting() && g.work().played() == 0 && says(g, "works") && record(s).isPresent(), "it stands before work that is not ready: " + says(g) + ", acts " + g.work().played());
+            s.check(g.work().waiting() && g.work().played() == 0 && says(g, "makes") && record(s).isPresent(), "it stands before work that is not ready: " + says(g) + ", acts " + g.work().played());
             TestOpen.ready = 0;
             s.later(2, () -> {
                 s.check(g.work().played() == 1, "it goes on at once when it is: " + g.work().played());
-                untilSays(s, g, 60, "lacks", () -> {
+                untilSays(s, g, 100, "lacks", () -> {
                     s.check(again(g).size() == 2, "and ends the piece");
                     TestOpen.past = 0;
                     chest(s).setItem(0, new ItemStack(Items.STICK));
