@@ -140,6 +140,31 @@ final class DoorPart {
         if (there(ASTAGES)) s.act("look at the stopwatch", () -> Scene.fact("control: AStages' stopwatch ran all the while", stopwatch().isRunning(), stopwatch()));
     }
 
+    /** Wicket's own castle from the yes on, and one world through its door and back, as on a player's first evening. Nothing is lent. */
+    void start() {
+        s.first();
+        s.act("a copy of the world", () -> copy(Path.of("saves/source"), Path.of("saves", "own")));
+        s.accept();
+        s.in("in a castle of its own");
+        s.act("a picture of the hall", () -> { Scene.line("inside"); Scene.shot("own-castle"); });
+        halves.castleAtFirst();
+        through("own", true);
+    }
+
+    /** The next start: the castle begins by itself, and sleeps behind a world when the game is killed (Scene, run.js). */
+    void asleep() {
+        s.first();
+        s.in("at the second start");
+        s.act("the castle may sleep", () -> Scene.keep("ALWAYS"));
+        choose("own");
+        ready("own");
+        s.ticks(60);
+        cross("own", false);
+        s.until("the castle is closed behind them", 60, () -> field("Sessions", null, "front") == null && field("Sessions", null, "back") == null);
+        s.ticks(200);
+        s.act("the castle", () -> Scene.fact("asleep: the castle sleeps behind the world", !s.ended() && s.castle.rests() && s.castle.state() == Castle.State.STANDS, s.castle.state()));
+    }
+
     // ---------------------------------------------------------------- the parts
 
     /** Chosen, waited for, looked at, gone through, played in, left, and in the castle again. */
@@ -579,6 +604,8 @@ final class DoorPart {
                 Set<String> gone = new TreeSet<>(asAlways), more = new TreeSet<>(knows);
                 gone.removeAll(knows);
                 more.removeAll(asAlways);
+                // Wicket has its command only while the castle is switched on
+                if (!Scene.config("CASTLE")) gone.remove("wicket");
                 Scene.fact(save + ": they are those of an ordinary opening", gone.isEmpty() && more.isEmpty(), "missing " + gone + ", new " + more);
             }
             Scene.fact(save + ": /me counts as one that is signed", SignableCommand.hasSignableArguments(l.commands.parse("me waves", l.getSuggestionsProvider())), "");

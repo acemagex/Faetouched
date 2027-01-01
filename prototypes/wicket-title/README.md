@@ -53,13 +53,17 @@ In the whole pack it also leaves AStages' stopwatch running before the last two 
 | Mods still listen to the castle as they did before the first world | The same | A cleanup of Fabric's listeners that took the other half's too |
 | The world's server answers, and mods listen to it as after an ordinary opening | In every world, once the castle has ended | The same, the other way round |
 | The world's server can still build a village | The same | Templates thrown away for good |
-| No kind of error in the log that ordinary openings lack | At the end | A script, a sound or a picture that broke. The three kinds that belong to the door are named in `saves.js` |
+| No kind of error in the log that ordinary openings lack | At the end | A script, a sound or a picture that broke. The kinds that do no harm are named in `saves.js` |
 
 **The chat's commands** are asked for in every world, after its door or an ordinary opening: the world's `gamemode` and a command of the game's own must be known, all names must be those of the first ordinary opening, `/me` must count as one that is signed, and `/gamemode` must change the mode and change it back. In "door" the list is once taken away as NeoForge does at a login, and the question must notice.
 
 **A new world's preview** (World Preview, in the small client too): with a world waiting in the door, the page to make a new one is opened and its preview drawn. The waiting world must be closed and saved before the page is there, the castle must stay, and its server's settings must still be there once the preview has ended.
 
-**The same page beside C2ME:** `run.js door page --fixes <jar>` plays it alone, with no castle and in a few minutes, and leaves the page with Escape once its map is drawn, twice. First it starts the game with the Fixes' [`world_preview_put_away`](../../fixes/docs/worldgen-and-c2me.md) off, and then World Preview's error must come. In the whole pack a run without that fix stays on this page, and everything behind it fails.
+**The same page beside C2ME:** `run.js door page --fixes <jar>` plays it alone, with no castle and in a few minutes, and leaves the page with Escape once its map is drawn, twice. First it starts the game with the Fixes' [`world_preview_put_away`](../../fixes/docs/worldgen-and-c2me.md) off, and then World Preview's error must come. In the whole pack a run without that fix stays on this page, and everything behind it fails. Once a map was drawn, Load My F***ing Tags says in every later world, ordinary ones too, that "some tags are a bit cooked": the small server behind the map knows no commands, so functions fail there, and that mod remembers it until the game ends.
+
+**EMI fills its list for 6 to 17 s after a world opens.** A world that is left sooner leaves two errors of EMI's in the log ("Comparison threw an exception", "Critical error occured during reload"); `saves.js` knows them by their cause.
+
+**Wicket's own castle, in a few minutes:** `run.js pack door start --press-accept`, for what a lent server can't show. The yes, Wicket's own process, the hall, one world through the door and back, with the heap and `free_mb` as the player has them. A second start kills the game while the castle sleeps behind that world: nothing of it may be left.
 
 **The lent castle gets Java's settings as Wicket gives them** (`CASTLE_JAVA`, after `start/Launch.java`): change both together. With half the heap its server ran at a quarter of its speed in the whole pack, and the way back took 42 s, which said nothing about Wicket.
 
