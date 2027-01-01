@@ -47,4 +47,4 @@ Passing `-Dcantrip.test=true` loads Cantrip's built-in placeholder datapack (`da
 
 ## 5. In The Pack's Test World
 
-`node tools/headless-test.js run --test-world C1,C2,C3,C4 --jvm-prop cantrip.standin=true` works the pack's own parts with a stand-in player: `C1` the pens and both ready staves, `C2` the workshop, an old station that is a stand now, held spells and curios, `C3` one staff from a log to a cast, `C4` the whole way from a standing tree, by the messages a player's client sends. Without the property all four say "skipped". Never pass `cantrip.test=true` there: the test slice and the pack's copy of it would claim the same gems.
+`node tools/headless-test.js run --test-world C1,C2,C3,C4` works the pack's own parts with a stand-in player: `C1` the pens and both ready staves, `C2` the workshop, an old station that is a stand now, held spells and curios, `C3` one staff from a log to a cast, `C4` the whole way from a standing tree, by the messages a player's client sends. The tool gives the server the stand-in player's switch by itself. Never pass `cantrip.test=true` there: the test slice and the pack's copy of it would claim the same gems.
