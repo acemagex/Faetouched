@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Stream;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 /** The sync value's round trip, and the client's set following the channel's value, emptied included. */
@@ -20,6 +22,18 @@ class DefinitionsTest {
     private static final Quale CUT = TestQualia.quale("mypack:cut", "{\"format\":1,\"shape\":{\"type\":\"levels\",\"steps\":[\"rough\",\"fair\",\"clean\"]},\"carriers\":[\"item\"],\"colour\":\"red\"}");
     private static final Quale PURITY = TestQualia.quale("mypack:purity", "{\"format\":1,\"shape\":\"percentage\",\"carriers\":[\"item\",\"fluid\"],\"combine\":\"weighted\",\"colour\":\"#E0C060\","
             + "\"bands\":[{\"to\":19,\"band\":\"bad\"}]}");
+
+    @Test
+    void theOrderIsThatOfTheIdsAsText() {
+        // a namespace that begins with another one is told apart by the colon, which stands between digits and letters
+        final List<ResourceLocation> ids = Stream.of("a:b", "a:c", "a:b/c", "a:b_c", "ab:a", "a1:a", "a-b:a", "a.b:a", "a_b:a", "b:a", "b:b", "minecraft:x", "mine:x")
+                .map(ResourceLocation::parse).toList();
+        for (final ResourceLocation a : ids) {
+            for (final ResourceLocation b : ids) {
+                assertEquals(Integer.signum(a.toString().compareTo(b.toString())), Integer.signum(QualeSet.ORDER.compare(a, b)), a + " against " + b);
+            }
+        }
+    }
 
     @Test
     void theSyncValueRoundTripsAndReadsBack() {

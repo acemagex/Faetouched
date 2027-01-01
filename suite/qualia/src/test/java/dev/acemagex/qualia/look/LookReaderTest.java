@@ -21,7 +21,8 @@ class LookReaderTest {
     static final QualeSet SET = new QualeSet(List.of(
             TestQualia.quale("m:coat", "{\"format\":1,\"shape\":{\"type\":\"labels\",\"labels\":[\"silver\",\"moonlit\"]},\"carriers\":[\"entity\"]}"),
             TestQualia.quale("m:vigour", "{\"format\":1,\"shape\":\"percentage\",\"carriers\":[\"entity\"]}"),
-            TestQualia.quale("m:edge", "{\"format\":1,\"shape\":\"percentage\",\"carriers\":[\"item\"]}")));
+            TestQualia.quale("m:edge", "{\"format\":1,\"shape\":\"percentage\",\"carriers\":[\"item\"]}"),
+            TestQualia.quale("m:grade", "{\"format\":1,\"shape\":{\"type\":\"levels\",\"steps\":[\"poor\",\"plain\",\"fine\"]},\"default\":\"plain\",\"carriers\":[\"entity\"]}")));
     static final ParticleOptions FLAME = () -> null;
     static final LookReader.Bind BIND = new LookReader.Bind(SET.lookup(), rl -> rl.getNamespace().equals("minecraft"),
             j -> j.isJsonPrimitive() && j.getAsString().equals("minecraft:flame") ? DataResult.success(FLAME) : DataResult.error(() -> "no particle " + j),
@@ -93,6 +94,41 @@ class LookReaderTest {
         assertEquals(LookFile.Render.CUTOUT, f.overlays().get(0).render());
         assertTrue(f.glows().get(0).rgb().isEmpty());
         assertEquals(LookFile.Show.LOOKED_AT, f.names().get(0).show());
+    }
+
+    static final String SHEEP = "{\"format\":1,\"quale\":\"m:grade\",\"on\":{\"entities\":[\"minecraft:sheep\"]},";
+
+    @Test
+    void readsAFleece() {
+        final LookFile f = ok(SHEEP + "\"fleece\":[{\"when\":{\"exactly\":\"fine\"},\"texture\":\"pack:textures/entity/sheep/fine.png\"},{\"texture\":\"pack:textures/entity/sheep/any.png\"}]}");
+        assertEquals(List.of("pack:textures/entity/sheep/fine.png", "pack:textures/entity/sheep/any.png"), f.fleeces().stream().map(w -> w.texture().toString()).toList());
+        assertTrue(f.fleeces().get(0).when().isPresent());
+        assertTrue(f.fleeces().get(1).when().isEmpty());
+        assertTrue(ok(HEAD + "\"glow\":[{}]}").fleeces().isEmpty());
+    }
+
+    @Test
+    void fleeceRefusals() {
+        assertTrue(refused(read(SHEEP + "\"fleece\":[]}")).contains("one or more entries"));
+        assertTrue(refused(read(SHEEP + "\"fleece\":[{}]}")).contains("\"fleece\"[0]: \"texture\" is a texture's full path"));
+        assertTrue(refused(read(SHEEP + "\"fleece\":[{\"texture\":\"pack:entity/sheep/fine\"}]}")).contains(".png"));
+        assertTrue(refused(read(SHEEP + "\"fleece\":[{\"texture\":\"pack:textures/a.png\",\"render\":\"cutout\"}]}")).contains("unknown key \"render\""));
+        assertTrue(refused(read(SHEEP + "\"fleece\":[{\"when\":{\"exactly\":\"superb\"},\"texture\":\"pack:textures/a.png\"}]}")).contains("\"fleece\"[0]"));
+        // the form check (no definitions) refuses a wrong texture too
+        refused(form(SHEEP + "\"fleece\":[{\"texture\":\"fine\"}]}"));
+    }
+
+    @Test
+    void aFleeceWhoseTextureIsMissingIsLeftOutAlone() {
+        final LookFile f = ok(SHEEP + "\"fleece\":[{\"texture\":\"pack:textures/gone.png\"},{\"texture\":\"pack:textures/there.png\"}],\"glow\":[{}]}");
+        final List<String> missing = new java.util.ArrayList<>();
+        final LookFile g = f.withFleecesThatExist(t -> t.getPath().endsWith("there.png"), t -> missing.add(t.toString()));
+        assertEquals(List.of("pack:textures/gone.png"), missing);
+        assertEquals(List.of("pack:textures/there.png"), g.fleeces().stream().map(w -> w.texture().toString()).toList());
+        assertEquals(f.glows(), g.glows());
+        assertEquals(f.id(), g.id());
+        assertEquals(f, f.withFleecesThatExist(t -> true, t -> missing.add(t.toString())));
+        assertEquals(1, missing.size());
     }
 
     @Test
