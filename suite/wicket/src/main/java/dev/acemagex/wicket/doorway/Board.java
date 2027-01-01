@@ -8,15 +8,20 @@ import net.minecraft.world.phys.Vec3;
  *
  * @param stand where the wheel stood
  * @param out   how far out from the wheel's axis it stands
- * @param map   whether there is a map. Without one the rest moves together and is larger
+ * @param size  how large everything on it is drawn
+ * @param map   whether there is a map. Without one the rest moves together
  */
-public record Board(Stand stand, double out, boolean map) {
+public record Board(Stand stand, double out, double size, boolean map) {
 
     /** It stands as far out as the wheel's buttons do, but no nearer to its reader than this, and never behind the axis. */
     private static final double FARTHEST = Feel.BUTTON_OUT, FROM_READER = 1.35, LEAST = 0.1;
     /** What counts as the menu beside its parts: nothing happens on a click there. */
     private static final double ASIDE = 0.78, MARGIN = 0.14;
-    private static final double ALONE = 1.2;
+    /**
+     * Without a map it is larger by this. Read from farther away than that it grows with the way to it, so that it fills the wheel's
+     * place for somebody across the room too, but no further than this: wider, it would reach into the way through the door.
+     */
+    private static final double ALONE = 1.2, READ_FROM = 2.4, LARGEST = 1.35;
 
     /** Lengths in metres, from the wheel's middle: to the right and up, and half of how wide and high the part is. */
     public enum Part {
@@ -56,20 +61,21 @@ public record Board(Stand stand, double out, boolean map) {
 
     /** Before an eye there, for somebody who has the wheel before them. */
     public static Board before(final Stand stand, final Vec3 eye, final boolean map) {
-        return new Board(stand, Math.clamp(stand.ray(eye, Vec3.ZERO).o() - FROM_READER, LEAST, FARTHEST), map);
+        final double far = stand.ray(eye, Vec3.ZERO).o(), out = Math.clamp(far - FROM_READER, LEAST, FARTHEST), least = map ? 1 : ALONE;
+        return new Board(stand, out, Math.clamp(least * (far - out) / READ_FROM, least, LARGEST), map);
     }
 
-    /** How large everything on it is drawn. */
-    public double size() {
-        return map ? 1 : ALONE;
+    /** The same menu, when its map turns out not to be there. */
+    public Board withoutMap() {
+        return new Board(stand, out, map ? Math.min(size * ALONE, LARGEST) : size, false);
     }
 
     public double right(final Part p) {
-        return map ? p.right : p.rightAlone * ALONE;
+        return (map ? p.right : p.rightAlone) * size;
     }
 
     public double up(final Part p) {
-        return map ? p.up : p.upAlone * ALONE;
+        return (map ? p.up : p.upAlone) * size;
     }
 
     public boolean has(final Part p) {
@@ -91,7 +97,7 @@ public record Board(Stand stand, double out, boolean map) {
             final Spot s = has(p) ? on(p, x, y, far) : null;
             if (s != null && Math.abs(s.right()) <= 1 && Math.abs(s.up()) <= 1) return s;
         }
-        return Math.abs(x) <= ASIDE * size() && y <= up(Part.NAME) + MARGIN * size() && y >= up(Part.MAKE) - MARGIN * size() ? new Spot(null, 0, 0, far) : null;
+        return Math.abs(x) <= ASIDE * size && y <= up(Part.NAME) + MARGIN * size && y >= up(Part.MAKE) - MARGIN * size ? new Spot(null, 0, 0, far) : null;
     }
 
     /** Where the look meets the plane of a part, also beside it: a hand that drags something may go beyond its edge. Null if it doesn't. */
@@ -102,6 +108,6 @@ public record Board(Stand stand, double out, boolean map) {
     }
 
     private Spot on(final Part p, final double x, final double y, final double far) {
-        return new Spot(p, (x - right(p)) / (p.wide * size()), (y - up(p)) / (p.high * size()), far);
+        return new Spot(p, (x - right(p)) / (p.wide * size), (y - up(p)) / (p.high * size), far);
     }
 }

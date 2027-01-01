@@ -218,7 +218,7 @@ final class NewWorld {
         if (told.isBlank()) s.setSeed(any());
         land = Land.of(page);
         if (land != null) land.start();
-        else if (board != null) board = new Board(board.stand(), board.out(), false);
+        else if (board != null) board = board.withoutMap();
     }
 
     private static String any() {

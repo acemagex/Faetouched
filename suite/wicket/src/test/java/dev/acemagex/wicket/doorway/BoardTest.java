@@ -37,9 +37,10 @@ class BoardTest {
                 }
             }
         }
-        assertNull(at(before(ENTRY, false), ENTRY, 0.1, -0.41).part(), "beside its parts, and still the menu");
-        assertNull(at(before(ENTRY, true), ENTRY, 1.2, 0), "beside it all");
-        assertNull(at(before(ENTRY, true), ENTRY, 0, 1), "over it");
+        final Board alone = before(ENTRY, false), whole = before(ENTRY, true);
+        assertNull(at(alone, ENTRY, 0.1 * alone.size(), -0.34 * alone.size()).part(), "beside its parts, and still the menu");
+        assertNull(at(whole, ENTRY, 0.85 * whole.size(), 0), "beside it all");
+        assertNull(at(whole, ENTRY, 0, whole.size()), "over it");
     }
 
     @Test
@@ -78,10 +79,30 @@ class BoardTest {
         assertTrue(near > 50, near + " places near by");
     }
 
+    /** Across the room it fills the place the wheel had, and close by all of it is in view. */
+    @Test
+    void itGrowsWithTheWayToIt() {
+        final double wheel = 2 * Feel.ARROW_UP;
+        final Vec3 close = Stand.LEFT.middle().add(0, 1.02, 2);
+        for (final boolean map : new boolean[] {true, false}) {
+            final Board across = before(ENTRY, map);
+            assertEquals(1.35, across.size(), 1e-9);
+            assertEquals(map ? 1 : 1.2, before(close, map).size(), 1e-9);
+            assertEquals(1.35, across.withoutMap().size(), 1e-9);
+            final double high = across.up(Part.NAME) - across.up(Part.MAKE) + (Part.NAME.high + Part.MAKE.high) * across.size();
+            assertTrue(high > (map ? 0.9 : 0.5) * wheel && high < 1.1 * wheel, high + " of " + wheel + ", map " + map);
+        }
+        final Board b = before(close, true);
+        final Stand.Ray ray = b.stand().ray(close, Vec3.ZERO);
+        final double far = ray.o() - b.out(), y = ray.up(0);
+        final double top = Math.atan((b.up(Part.NAME) + Part.NAME.high - y) / far), bottom = Math.atan((b.up(Part.MAKE) - Part.MAKE.high - y) / far);
+        assertTrue(Math.toDegrees(top - bottom) < 70, Math.toDegrees(top - bottom) + " degrees");
+    }
+
     @Test
     void theHandGoesOnBeyondTheMapsEdge() {
         final Board b = before(ENTRY, true);
-        final Vec3 beside = b.stand().point(b.right(Part.MAP) + 1.5 * Part.MAP.wide, b.up(Part.MAP), b.out());
+        final Vec3 beside = b.stand().point(b.right(Part.MAP) + 1.5 * Part.MAP.wide * b.size(), b.up(Part.MAP), b.out());
         final Board.Spot s = b.on(Part.MAP, ENTRY, beside.subtract(ENTRY).normalize());
         assertEquals(1.5, s.right(), 1e-6);
         assertEquals(0, s.up(), 1e-6);

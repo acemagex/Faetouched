@@ -168,7 +168,7 @@ final class WheelRow {
 
     // ---------------------------------------------------------------- hands and eyes
 
-    private void look(Supplier<Vec3> p) {
+    void look(Supplier<Vec3> p) {
         part.tried("wheel: look", () -> aim(p.get()));
         s.ticks(4);
     }
@@ -195,7 +195,7 @@ final class WheelRow {
         });
         s.ticks(3);
     }
-    private void click(KeyMapping key) {
+    void click(KeyMapping key) {
         takeTheMouse();
         part.tried("wheel: press", () -> press(key, true));
         s.ticks(2);
@@ -221,7 +221,7 @@ final class WheelRow {
         } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
     /** Waits, and goes on all the same: the fact after it says whether it came. */
-    private void soon(String name, int seconds, BooleanSupplier there) {
+    void soon(String name, int seconds, BooleanSupplier there) {
         long[] since = {0};
         s.until(name, seconds + 60, () -> {
             if (since[0] == 0) since[0] = System.nanoTime();
@@ -234,9 +234,9 @@ final class WheelRow {
     // ---------------------------------------------------------------- the wheel
 
     private static Object worlds() { return get(OrbsKnown.orbs, "worlds"); }
-    private static Wheel wheel() { return (Wheel) get(worlds(), "wheel"); }
-    private static Bloom bloom() { return (Bloom) get(worlds(), "bloom"); }
-    private static Stand stand() { return (Stand) get(worlds(), "stand"); }
+    static Wheel wheel() { return (Wheel) get(worlds(), "wheel"); }
+    static Bloom bloom() { return (Bloom) get(worlds(), "bloom"); }
+    static Stand stand() { return (Stand) get(worlds(), "stand"); }
     private static double hover(Stand.Kind k) { return ((Bloom.Hover) ((Map<?, ?>) get(worlds(), "hovers")).get(k)).now(); }
     /** The middle of the thumbnail so many places from the centre, where it is now. */
     private static Vec3 tile(int from) {
@@ -286,7 +286,7 @@ final class WheelRow {
         }
     }
     /** The colour of the picture at a place in the room. */
-    private static int[] colour(NativeImage i, Vec3 at) {
+    static int[] colour(NativeImage i, Vec3 at) {
         Camera c = MC.gameRenderer.getMainCamera();
         Vector3f d = at.subtract(c.getPosition()).toVector3f();
         double scale = i.getHeight() / 2.0 / Math.tan(Math.toRadians(MC.options.fov().get() / 2.0)) / d.dot(c.getLookVector());
@@ -296,7 +296,7 @@ final class WheelRow {
 
     // ---------------------------------------------------------------- what Wicket keeps to itself
 
-    private static Object get(Object o, String name) {
+    static Object get(Object o, String name) {
         if (o == null) throw new IllegalStateException("no " + name + ": Wicket's orbs were never made");
         for (Class<?> k = o.getClass(); k != null; k = k.getSuperclass()) {
             try {

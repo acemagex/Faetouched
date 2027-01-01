@@ -6,8 +6,13 @@ import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.TabButton;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.tabs.TabNavigationBar;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -163,7 +168,23 @@ public final class Making {
             return;
         }
         shown = true;
+        fill(page);
         mc.setScreen(page);
+    }
+
+    /** The page writes its two lines once, when it is built, and that was before anything was picked. Its buttons follow by themselves. */
+    private static void fill(final CreateWorldScreen page) {
+        final String name = page.getUiState().getName(), seed = page.getUiState().getSeed();
+        for (final GuiEventListener bar : page.children()) {
+            if (!(bar instanceof final TabNavigationBar tabs)) continue;
+            for (final GuiEventListener tab : tabs.children()) {
+                if (tab instanceof final TabButton b) b.tab().visitChildren(w -> {
+                    if (!(w instanceof final EditBox line)) return;
+                    if (line.getMessage().equals(Component.translatable("selectWorld.enterName"))) line.setValue(name);
+                    else if (line.getMessage().equals(Component.translatable("selectWorld.enterSeed"))) line.setValue(seed);
+                });
+            }
+        }
     }
 
     private void failed(final Throwable t) {

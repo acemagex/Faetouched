@@ -19,7 +19,7 @@ relates_to:
 
 # A New World in the Wheel's Place
 
-Plus on the wheel of worlds has the wheel shrink into its middle, and the menu for a new world grows out of it ([the design](../../../knowledge/gameplay/lobby-new-world.md)). It stands upright before its reader, as far out as the wheel's buttons, and turns green, grows, sounds and is clicked as those are.
+Plus on the wheel of worlds has the wheel shrink into its middle, and the menu for a new world grows out of it ([the design](../../../knowledge/gameplay/lobby-new-world.md)). It stands upright before its reader, as far out as the wheel's buttons, and turns green, grows, sounds and is clicked as those are. The farther away it is read from, the larger it is, until it is as high as the wheel between its arrows (`Board`): wider, it would reach into the way through the door.
 
 ## Behind It Stands the Game's Own Page
 
@@ -44,6 +44,7 @@ Plus on the wheel of worlds has the wheel shrink into its middle, and the menu f
 - **Back to the wheel** keeps what was picked and read. Another world or server that is chosen ends it, and the page is closed as usual, so mods can tidy up.
 - **None of the game's loading pages is seen** while the world is made. A question the game has, such as one about experimental settings, does come up.
 - **The new world** is chosen like any other, and the wheel turns to it as soon as the list knows it.
+- **The three dots** show that page with everything that was picked. Its lines for the name and the seed are filled in by hand, since the page writes them only once, when it is built.
 - **With no way through the door** in this run, plus opens the game's page as ever.
 
 ## The Map

@@ -163,6 +163,17 @@ final class DoorPart {
         through("own", true);
     }
 
+    /** The menu for a new world in the wheel's place, and a world made in it. */
+    void menu() {
+        s.first();
+        s.lend();
+        s.in("before the door");
+        halves.castleAtFirst();
+        s.act("the castle may sleep", () -> Scene.keep("ALWAYS"));
+        new MenuPart(s, this, wheel, door).play();
+        halves.castleStill("back from the new world");
+    }
+
     /** The next start: the castle begins by itself, and sleeps behind a world when the game is killed (Scene, run.js). */
     void asleep() {
         s.first();
@@ -556,7 +567,7 @@ final class DoorPart {
         });
     }
 
-    private void ready(String save) {
+    void ready(String save) {
         long[] since = {0};
         s.until("the way to " + save + " is open", 300, () -> {
             if (since[0] == 0) since[0] = System.nanoTime();
@@ -575,7 +586,7 @@ final class DoorPart {
         s.ticks(20);
     }
 
-    private void cross(String save, boolean walks) {
+    void cross(String save, boolean walks) {
         s.act("go through", () -> { s.clear(); if (doorway && walks) MC.options.keyUp.setDown(true); else crossNow = true; });
         s.until("through the door", 60, () -> !door.inCastle() && MC.getSingleplayerServer() != null);
         s.act("stand", () -> { MC.options.keyUp.setDown(false); Scene.line("crossed", "save", save); Scene.shot("door-" + save + "-first-picture");
@@ -596,7 +607,7 @@ final class DoorPart {
         leave(save, false);
     }
 
-    private void playedIn(String save) {
+    void playedIn(String save) {
         s.ticks(PLAYED);
         commands(save);
         s.act("look at the player", () -> {
@@ -664,7 +675,7 @@ final class DoorPart {
         written(save);
     }
 
-    private void goOut(String save, boolean castleAgain) {
+    void goOut(String save, boolean castleAgain) {
         s.act("leave " + save, () -> {
             s.clear();
             // or the trial itself would keep the world in memory
@@ -677,7 +688,7 @@ final class DoorPart {
         s.until("left", 120, () -> MC.level == null || door.inCastle());
     }
 
-    private void written(String save) {
+    void written(String save) {
         s.act("write down the save", () -> { Digest.saved(save); Digest.kept(save); });
     }
 
@@ -740,7 +751,7 @@ final class DoorPart {
 
     // ---------------------------------------------------------------- looking
 
-    private static Object back() { return field("Sessions", null, "back"); }
+    static Object back() { return field("Sessions", null, "back"); }
     /** The player on the world's own server, whether it stands beside the castle or in front. */
     static void onServer(Consumer<ServerPlayer> r) {
         Object b = back();
@@ -756,7 +767,7 @@ final class DoorPart {
     private static boolean hooks() { try { return (Boolean) Class.forName("dev.acemagex.wicket.door.Hooks").getMethod("hold").invoke(null); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); } }
     static boolean there(String c) { try { Class.forName(c, false, DoorPart.class.getClassLoader()); return true; } catch (ClassNotFoundException x) { return false; } }
 
-    private static Object field(String c, Object o, String name) {
+    static Object field(String c, Object o, String name) {
         try { return open(c, name).get(o); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
     private static void set(String c, String name, Object value) {

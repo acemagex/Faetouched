@@ -56,6 +56,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.tabs.TabNavigationBar;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
@@ -1063,7 +1064,7 @@ public final class Scene {
             for (Component c : all) for (String word : c.getString().split(" ")) if (MC.font.width(word) > wide || MC.font.split(c, wide).size() > 2) cut.add(c.getString());
             fact("no word of a choice is cut off", cut.isEmpty(), cut + ", room for " + wide);
         });
-        look("beside its parts", () -> stand(worlds()).point(0.25, -0.05, ((Board) board()).out()));
+        look("beside its parts", () -> { Board b = (Board) board(); return stand(worlds()).point(0.1 * b.size(), -0.12 * b.size(), b.out()); });
         shot("20-menu");
         look("the kind of game", () -> on(Board.Part.MODE));
         ticks(6);
@@ -1116,15 +1117,24 @@ public final class Scene {
         section++;
         wanted("for the game's own page");
         type(Board.Part.NAME, "Three Dots");
+        type(Board.Part.SEED, "crocus");
+        pick(Board.Part.MODE, 1);
+        pick(Board.Part.DIFFICULTY, 1);
         pick(Board.Part.COMMANDS, 1);
         pick(Board.Part.MORE, 1);
         until("the game's own page", 10, () -> is("CreateWorldScreen"));
         ticks(10);
         act("it is there", () -> {
             WorldCreationUiState u = ((CreateWorldScreen) MC.screen).getUiState();
-            fact("the three dots lead to the game's own page, with what was picked", u.getName().equals("Three Dots") && u.isAllowCommands(), u.getName() + ", commands " + u.isAllowCommands());
+            fact("the three dots lead to the game's own page, with what was picked", u.getName().equals("Three Dots") && u.getSeed().equals("crocus") && u.getGameMode() == WorldCreationUiState.SelectedGameMode.CREATIVE
+                && u.getDifficulty() == Difficulty.HARD && !u.isAllowCommands(), u.getName() + ", " + u.getSeed() + ", " + u.getGameMode() + ", " + u.getDifficulty() + ", commands " + u.isAllowCommands());
+            fact("and its line for the name says so too", lines().equals(List.of("Three Dots")), lines());
         });
         shot("22-three-dots");
+        act("its second page", () -> MC.screen.children().stream().filter(c -> c instanceof TabNavigationBar).map(c -> (TabNavigationBar) c).findFirst().orElseThrow().selectTab(1, false));
+        ticks(5);
+        act("the seed", () -> fact("and the one for the seed", lines().equals(List.of("crocus")), lines()));
+        shot("22-three-dots-seed");
         act("leave it", () -> MC.screen.onClose());
         ticks(15);
         act("left", () -> fact("leaving that page leads back to the wheel, and nothing is left of it", inside() && making().stage() == Making.Stage.NOTHING && making().page() == null && grown() == 0 && open(worlds()), fresh() + " " + MC.screen));
@@ -1173,6 +1183,9 @@ public final class Scene {
             MC.screen.onClose();
         });
     }
+
+    /** What stands in the lines of the page that is open. */
+    private static List<String> lines() { return MC.screen.children().stream().filter(c -> c instanceof EditBox).map(c -> ((EditBox) c).getValue()).toList(); }
 
     /** From the click on plus until a world can be made. */
     private void wanted(String when) {
@@ -1287,6 +1300,7 @@ public final class Scene {
 
     // ---------------------------------------------------------------- the land in the menu's middle
 
+    private int landsDrawn;
     /** What the map said of a place. */
     private record Place(int x, int y, int z, String name) {}
     private static final Pattern WHERE = Pattern.compile("X=(-?\\d+) Y=(-?\\d+) Z=(-?\\d+)");
@@ -1337,7 +1351,7 @@ public final class Scene {
         wanted("with a map of another seed");
         Object[] old = {null};
         drawn("the second land", null);
-        act("before the seed", () -> old[0] = standIn());
+        act("before the seed", () -> old[0] = works("previewStorage"));
         type(Board.Part.SEED, "tulips");
         act("one letter after the other", () -> { frames.clear(); wanted = Integer.MAX_VALUE; });
         drawn("the land of the typed seed", old);
@@ -1365,18 +1379,21 @@ public final class Scene {
 
     private Vec3 onTheMap(double[] l) {
         Board b = (Board) board();
-        return stand(worlds()).point(b.right(Board.Part.MAP) + l[0] * Board.Part.MAP.wide, b.up(Board.Part.MAP) + l[1] * Board.Part.MAP.high, b.out());
+        return stand(worlds()).point(b.right(Board.Part.MAP) + l[0] * Board.Part.MAP.wide * b.size(), b.up(Board.Part.MAP) + l[1] * Board.Part.MAP.high * b.size(), b.out());
     }
 
     /** Until the map has a name for its middle, and is no longer the one it was. */
     private void drawn(String what, Object[] old) {
         look("the map", () -> onTheMap(LOOKS[0]));
         act("wait for " + what, () -> { frames.clear(); wanted = Integer.MAX_VALUE; });
-        until(what + " is drawn", 180, () -> standIn() != null && (old == null || standIn() != old[0]) && place() != null);
+        until(what + " is drawn", 180, () -> works("previewStorage") != null && (old == null || works("previewStorage") != old[0]) && !((String) call(get(fresh(), "land"), "name")).isEmpty());
         // its edges come after its middle
         ticks(60);
         act("drawn", () -> {
             wanted = 0;
+            landsDrawn++;
+            picture("30-land-" + landsDrawn);
+            fact("the map says where the place in its middle is, and a stand-in draws it: " + what, place() != null && works("sampleUtils") != null, asked());
             line("reading", "what", what + ", until it is on the map", "pictures", frames.size(), "longestMs", longest());
         });
     }
@@ -1384,13 +1401,19 @@ public final class Scene {
     /** What the map says of the place that is looked at. Null while it says nothing. */
     private Place place() {
         Object land = get(fresh(), "land");
-        Object said = land == null ? null : get(get(land, "ear"), "said");
-        if (said == null) return null;
-        String words = ((Component) get(said, "message")).getString().replaceAll("\u00A7.", "");
+        String words = mapWords();
+        if (words == null) return null;
         Matcher m = WHERE.matcher(words);
         String name = (String) call(land, "name");
         return !m.find() || name.isEmpty() ? null : new Place(Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3)), name);
     }
+
+    /** All that the map says, without its colours. */
+    private String mapWords() {
+        Object land = get(fresh(), "land"), said = land == null ? null : get(get(land, "ear"), "said");
+        return said == null ? null : ((Component) get(said, "message")).getString().replaceAll("\u00A7.", "");
+    }
+    private String asked() { return "it says \"" + mapWords() + "\", the menu \"" + call(get(fresh(), "land"), "name") + "\", drawn by " + works("sampleUtils") + " from " + works("previewStorage"); }
 
     private void places(List<Place> into) {
         for (double[] l : LOOKS) {
@@ -1402,11 +1425,12 @@ public final class Scene {
     private static String names(List<Place> of) { return of.stream().map(Place::name).toList().toString(); }
 
     /** The server that World Preview made for its map, or null. */
-    private static Object standIn() {
+    private static Object standIn() { return works("sampleUtils"); }
+    private static Object works(String what) {
         try {
             Object preview = Class.forName("com.caeruleusTait.world.preview.WorldPreview").getMethod("get").invoke(null);
             Object works = preview.getClass().getMethod("workManager").invoke(preview);
-            return works.getClass().getMethod("sampleUtils").invoke(works);
+            return works.getClass().getMethod(what).invoke(works);
         } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
 
