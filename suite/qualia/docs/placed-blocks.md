@@ -66,6 +66,19 @@ A piston that draws back posts its event while its head still stands in the way,
 
 - **A block without qualia stores nothing,** and a chunk without a graded block has no list.
 - **No work by the tick:** a tick's end clears three fields.
-- **A graded block** takes about 16 bytes in memory (its number and a reference in a table that is half full) and 8 bytes in the save before it is packed.
-- **One short look** when a block is placed, when any loot is rolled, when a chunk is loaded, and at up to 9 chunks when a piston moves. The row `placed-cost` writes what each takes into the log.
+- **A graded block** takes about 16 bytes in memory (reckoned: its number and a reference in a table that is half full).
+- **One short look** when a block is placed, when any loot is rolled, when a chunk is loaded, and at up to 9 chunks when a piston moves. The row `placed-cost` measures them.
 - **Nothing at all** where a mod sets blocks without using an item, as Create's schematicannon does, and while land is made: no event is posted there. A finished chunk is looked at once.
+
+| Measured on a bare server (one run on a desktop, 2027-01-01) | Cost |
+|---|---|
+| A plain block's drops are rolled, with graded blocks in its chunk or without | 16 to 37 ns, where the whole roll for a block of wool takes 364 |
+| A plain block is placed | 51 ns |
+| A piston moves, nothing graded near by | 321 ns |
+| A chunk is loaded or newly made, without a graded block | 7 ns |
+| A chunk is loaded with 1,000 graded blocks | 26 µs |
+| 1,000 graded blocks in the save | 8.3 KB, 1.9 KB once packed |
+| An explosion takes 1,100 plain blocks | 10.6 and 11.9 ms, of which Qualia at most 0.04 |
+| An explosion takes 1,100 graded blocks, and each gives its values back | 11.1 and 14.9 ms |
+
+Create's drills, saws and harvesters ask for a block's drops one by one, so each block costs them the first line.
