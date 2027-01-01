@@ -4,9 +4,8 @@ import com.mojang.logging.LogUtils;
 import dev.acemagex.cantrip.Cantrip;
 import dev.acemagex.cantrip.api.item.StaffItem;
 import dev.acemagex.cantrip.cast.Messages;
-import dev.acemagex.cantrip.client.station.StationScreen;
+import dev.acemagex.cantrip.client.station.CodexView;
 import dev.acemagex.cantrip.staff.CantripItems;
-import dev.acemagex.cantrip.station.Stations;
 import dev.acemagex.cantrip.world.CantripEntities;
 import dev.acemagex.cantrip.world.Shows;
 import dev.acemagex.heddle.api.client.RegisterHeddleClientEvent;
@@ -59,10 +58,7 @@ public final class CantripClient {
             e.registerEntityRenderer(CantripEntities.WIND_UP.get(), NoopRenderer::new);
         });
         modBus.addListener(RegisterGuiLayersEvent.class, e -> guard("the staff on the HUD", () -> e.registerAbove(VanillaGuiLayers.HOTBAR, Cantrip.id("staff"), StaffHud::render)));
-        modBus.addListener(RegisterClientReloadListenersEvent.class, e -> guard("the icons' reload", () -> e.registerReloadListener((ResourceManagerReloadListener) m -> {
-            StaffHud.forgetIcons();
-            StationScreen.forgetIcons();
-        })));
+        modBus.addListener(RegisterClientReloadListenersEvent.class, e -> guard("the icons' reload", () -> e.registerReloadListener((ResourceManagerReloadListener) m -> StaffHud.forgetIcons())));
         modBus.addListener(RegisterClientExtensionsEvent.class, e -> guard("the staff in the hand", () -> {
             final Item[] staves = BuiltInRegistries.ITEM.stream().filter(i -> i instanceof StaffItem).toArray(Item[]::new);
             if (staves.length > 0) e.registerItem(new StaffHold(), staves);
@@ -72,10 +68,8 @@ public final class CantripClient {
         CantripItems.looking(() -> java.util.Optional.ofNullable(mc().player));
         Messages.client(new CastClient.Told());
         Shows.client((of, cue, hues, scale, ticks) -> guard("a spell's own look", () -> Follows.follow(of, cue, hues, scale, ticks)), Ghosts::covers);
-        Stations.client(StationScreen::root, StationScreen::told);
-        CantripItems.reading(() -> guard("opening the codex", StationScreen::read));
+        CantripItems.reading(() -> guard("opening the codex", CodexView::open));
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, e -> guard("a curio's tooltip", () -> CurioTips.add(e)));
-        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> StationScreen.loggedOut());
 
         NeoForge.EVENT_BUS.addListener(InputEvent.Key.class, e -> guard("a key", () -> CastKeys.key(e)));
         NeoForge.EVENT_BUS.addListener(InputEvent.MouseButton.Post.class, e -> guard("a button", () -> CastKeys.button(e)));

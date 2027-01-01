@@ -25,7 +25,7 @@ public final class StaffEdits {
 
     /**
      * A gem set on a face, or ({@link GemStack#EMPTY}) taken off it. A staff holds a spell once at most: a second gem of one
-     * is refused, as the workstation will.
+     * is refused.
      *
      * @param spellOf the spell a gem is a cut of, if it is one
      */

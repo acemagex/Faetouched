@@ -19,14 +19,14 @@ pollard:wedges
 # (data/pollard/stint/target/log.json, sequence/log.json); its step types (log/CutStep.java) and their Heddle scene (log/CutPicks.java)
 pollard:felled_log
 pollard:log
-pollard:limb
-pollard:buck
+pollard:limb  # held by nothing: a step type of Stint's (log/CutStep.java)
+pollard:buck  # held by nothing: a step type of Stint's (log/CutStep.java)
 pollard:cut
 # how good its wood is: the processes Heddle's MadeEvent is posted with (tree/Graded.java), the quale Qualia keeps it in and the item tag of what carries it
 # (data/pollard/qualia/, data/pollard/tags/item/keeps_soundness.json)
 pollard:sound_wood
 pollard:clear_wood
-pollard:soundness
+pollard:soundness  # held by nothing: a quale of Qualia's (data/pollard/qualia/quale/soundness.json)
 pollard:keeps_soundness
 # the species of tree the tests grow (trees/dynamictrees/species/oak.json in the Dynamic Trees jar)
 dynamictrees:oak  # held by nothing: a species, which Dynamic Trees keeps
