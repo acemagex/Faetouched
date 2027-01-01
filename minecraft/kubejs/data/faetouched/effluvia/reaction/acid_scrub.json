@@ -1,7 +1,7 @@
 {
   "format": 1,
   "order": 80,
-  "gas": "faetouched:reek",
+  "gas": "faetouched:sulfur_dioxide",
   "with": [
     {
       "fluid": "#minecraft:water",
@@ -11,11 +11,11 @@
   "min_layers": 8,
   "consume": 8,
   "result": {
-    "fluid": "faetouched:vitriol",
+    "fluid": "faetouched:sulfuric_acid",
     "at": "partner"
   },
   "rig": {
     "fluid": "minecraft:water",
-    "expect": "the water should become a vitriol source and the reek go"
+    "expect": "the water should become a sulfuric acid source and the sulfur dioxide go"
   }
 }
