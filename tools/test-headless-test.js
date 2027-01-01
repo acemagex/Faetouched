@@ -1001,6 +1001,29 @@ test('parseArgs: --test-world', () => {
   assert.throws(() => h.parseArgs(['run', '--test-world', '']), /test ids or module letters/);
 });
 
+test('--test-world brings the stand-in player by itself, and whoever says otherwise keeps their word', () => {
+  const props = (...more) => h.parseArgs(['run', ...more]).jvmProps;
+  assert.deepStrictEqual(props('--test-world', 'C1'), ['cantrip.standin=true']);
+  assert.deepStrictEqual(props('--test-world', 'H25', '--jvm-prop', 'heddle.test=true'), ['heddle.test=true', 'cantrip.standin=true']);
+  assert.deepStrictEqual(props('--test-world', 'C1', '--jvm-prop', 'cantrip.standin=false'), ['cantrip.standin=false']);
+  assert.deepStrictEqual(props('--jvm-prop', 'cantrip.standin=true', '--test-world', 'C1'), ['cantrip.standin=true'], 'given by hand it stands there once');
+  assert.deepStrictEqual(props(), [], 'no other run gets it');
+});
+
+test('a test that was skipped for want of a player is named, and one that lacks a mod or a gate is not', () => {
+  const at = '[16:01:02] [Server thread/INFO] [KubeJS Server/]: [testworld] ';
+  const log = [
+    'C1: skipped - the server runs without -Dcantrip.standin=true', 'C2: skipped - the server runs without -Dcantrip.standin=true',
+    'M4: skipped - no stand-in player: the server runs without Cantrip or -Dcantrip.standin=true',
+    'M2: skipped - nobody is near: the server runs without -Dcantrip.standin=true, and no player is within 64 blocks',
+    'A3: skipped - Qualia is not installed', 'S1: skipped - gate off: spike-b', 'H10: pass - a stand-in came and went', 'run 2027-01-01T18-00-00 finished: 1 pass, 6 skipped',
+  ].map((l) => at + l).join('\r\n');
+  const skipped = h.skippedForAPlayer(log);
+  assert.deepStrictEqual(skipped.map((s) => s.id), ['C1', 'C2', 'M4', 'M2']);
+  assert.match(h.skippedLine(skipped), /^NOT TESTED, no player was there: C1, C2, M4, M2 \(the server runs without -Dcantrip\.standin=true; no stand-in player/);
+  assert.strictEqual(h.skippedLine(h.skippedForAPlayer(at + 'A3: skipped - Qualia is not installed')), null);
+});
+
 test('testWorldCommands: one testworld start, waiting for the runner\'s finished line', () => {
   const [c] = h.testWorldCommands('C1');
   assert.strictEqual(c.cmd, 'testworld start C1');
