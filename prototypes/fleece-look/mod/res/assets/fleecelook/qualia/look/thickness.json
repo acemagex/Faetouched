@@ -11,28 +11,22 @@
       "when": {
         "exactly": "none"
       },
-      "texture": "fleecelook:textures/entity/sheep/fleece_fine.png"
-    },
-    {
-      "when": {
-        "exactly": "half"
-      },
-      "texture": "fleecelook:textures/entity/sheep/fleece_fine.png",
-      "thicker": 0.5
+      "colourise": {
+        "lighter": 6,
+        "richer": 12,
+        "warmer": -3
+      }
     },
     {
       "when": {
         "exactly": "one"
       },
-      "texture": "fleecelook:textures/entity/sheep/fleece_fine.png",
-      "thicker": 1
-    },
-    {
-      "when": {
-        "exactly": "two"
+      "colourise": {
+        "lighter": 6,
+        "richer": 12,
+        "warmer": -3
       },
-      "texture": "fleecelook:textures/entity/sheep/fleece_fine.png",
-      "thicker": 2
+      "thicker": 1
     }
   ]
 }

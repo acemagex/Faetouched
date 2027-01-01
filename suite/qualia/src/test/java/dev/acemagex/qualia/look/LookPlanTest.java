@@ -78,7 +78,7 @@ class LookPlanTest {
 
     static String fleece(final List<LookFile> files, final QualiaValues values) {
         final LookFile.Fleece f = LookPlan.fleece(files, LookReaderTest.SET.lookup(), values);
-        return f == null ? null : f.texture().getPath() + (f.thicker() > 0 ? " +" + f.thicker() : "");
+        return f == null ? null : f.texture().map(ResourceLocation::getPath).orElse("the game's") + (f.colour().equals(FleeceColour.SAME) ? "" : " " + f.colour().lighter()) + (f.thicker() > 0 ? " +" + f.thicker() : "");
     }
 
     @Test
@@ -91,6 +91,14 @@ class LookPlanTest {
         org.junit.jupiter.api.Assertions.assertNull(fleece(files, null));
         // another quale's value is none of its business
         org.junit.jupiter.api.Assertions.assertNull(fleece(files, values(COAT, SILVER)));
+    }
+
+    @Test
+    void theColourComesWithItsEntry() {
+        final List<LookFile> files = List.of(sheep("pack:sheep", "{\"when\":{\"exactly\":\"poor\"},\"colourise\":{\"lighter\":-5}},{\"when\":{\"exactly\":\"fine\"},\"colourise\":{\"lighter\":5},\"thicker\":1}"));
+        assertEquals("the game's -5.0", fleece(files, values(GRADE, 1)));
+        org.junit.jupiter.api.Assertions.assertNull(fleece(files, values(GRADE, 2)));
+        assertEquals("the game's 5.0 +1.0", fleece(files, values(GRADE, 3)));
     }
 
     @Test

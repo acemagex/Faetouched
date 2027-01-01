@@ -38,8 +38,8 @@ public record LookFile(ResourceLocation id, ResourceLocation quale, Set<Resource
     public LookFile withFleecesThatExist(final Predicate<ResourceLocation> exists, final Consumer<ResourceLocation> missing) {
         final List<Fleece> kept = new ArrayList<>();
         for (final Fleece f : fleeces) {
-            if (exists.test(f.texture())) kept.add(f);
-            else missing.accept(f.texture());
+            if (f.texture().isEmpty() || exists.test(f.texture().get())) kept.add(f);
+            else missing.accept(f.texture().get());
         }
         return kept.size() == fleeces.size() ? this : new LookFile(id, quale, types, tags, tints, overlays, glows, particles, names, kept);
     }
@@ -104,10 +104,10 @@ public record LookFile(ResourceLocation id, ResourceLocation quale, Set<Resource
     }
 
     /**
-     * A fleece entry (0.13.0): the texture a sheep's wool is drawn with in place of the game's, and how many pixels further
-     * than the game's the wool stands out (0.13.1; 0 is the game's own model).
+     * A fleece entry (0.13.0): what a sheep's wool is drawn with in place of the game's own texture, if anything; how its
+     * one colour is shifted, and how many pixels further than the game's the wool stands out (both 0.13.1).
      */
-    public record Fleece(Optional<EffectFile.When> when, ResourceLocation texture, float thicker) {
+    public record Fleece(Optional<EffectFile.When> when, Optional<ResourceLocation> texture, FleeceColour colour, float thicker) {
         /** The most a file may ask for, in pixels. */
         public static final float MOST_THICKER = 2;
     }

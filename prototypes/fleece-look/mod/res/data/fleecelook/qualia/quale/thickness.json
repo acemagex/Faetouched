@@ -5,9 +5,7 @@
     "steps": [
       "game",
       "none",
-      "half",
-      "one",
-      "two"
+      "one"
     ]
   },
   "default": "game",

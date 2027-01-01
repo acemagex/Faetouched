@@ -493,7 +493,13 @@ public final class ClientLook {
      */
     public static ResourceLocation fleeceFor(final Entity sheep, final ResourceLocation original) {
         final LookFile.Fleece fleece = fleece(sheep);
-        return fleece == null ? original : fleece.texture();
+        return fleece == null ? original : fleece.texture().orElse(original);
+    }
+
+    /** The one colour that wool is multiplied by: the dye's, or the rainbow's of this moment, shifted as the entry asks. Never throws, as above. */
+    public static int fleeceColourFor(final Entity sheep, final int original) {
+        final LookFile.Fleece fleece = fleece(sheep);
+        return fleece == null ? original : fleece.colour().shift(original);
     }
 
     /** The model of that wool: a thicker one if the entry asks for it, else {@code original}. Never throws, as above. */

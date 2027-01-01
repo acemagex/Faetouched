@@ -44,7 +44,8 @@ public final class LookReader {
     private static final Set<String> TINT_KEYS = Set.of("when", "mode", "colour", "degrees");
     private static final Set<String> OVERLAY_KEYS = Set.of("when", "texture", "render");
     private static final Set<String> GLOW_KEYS = Set.of("when", "colour");
-    private static final Set<String> FLEECE_KEYS = Set.of("when", "texture", "thicker");
+    private static final Set<String> FLEECE_KEYS = Set.of("when", "texture", "colourise", "thicker");
+    private static final Set<String> SHIFTS = Set.of("lighter", "richer", "warmer");
     private static final Set<String> NAME_KEYS = Set.of("when", "text", "show");
     private static final Pattern COLOUR = Pattern.compile("#[0-9A-Fa-f]{6}");
 
@@ -246,11 +247,16 @@ public final class LookReader {
 
     private static DataResult<LookFile.Fleece> fleece(final JsonElement element, final Function<JsonElement, DataResult<Optional<EffectFile.When>>> whens) {
         if (!element.isJsonObject()) return DataResult.error(() -> "an entry is an object");
-        final JsonObject o = element.getAsJsonObject();
+        final DataResult<JsonObject> settled = Spelling.settle(element.getAsJsonObject(), FLEECE_KEYS);
+        if (settled.error().isPresent()) return settled.map(v -> null);
+        final JsonObject o = settled.getOrThrow();
         final DataResult<Void> k = keys(o, FLEECE_KEYS, "a fleece entry");
         if (k.error().isPresent()) return k.map(v -> null);
-        final DataResult<ResourceLocation> texture = texture(o.get("texture"));
+        if (!o.has("texture") && !o.has("colourise") && !o.has("thicker")) return DataResult.error(() -> "a fleece entry has at least one of \"texture\", \"colourise\" and \"thicker\"");
+        final DataResult<Optional<ResourceLocation>> texture = o.has("texture") ? texture(o.get("texture")).map(Optional::of) : DataResult.success(Optional.empty());
         if (texture.error().isPresent()) return texture.map(v -> null);
+        final DataResult<FleeceColour> colour = o.has("colourise") ? shift(o.get("colourise")) : DataResult.success(FleeceColour.SAME);
+        if (colour.error().isPresent()) return colour.map(v -> null);
         final DataResult<Optional<EffectFile.When>> when = whens.apply(o.get("when"));
         if (when.error().isPresent()) return when.map(v -> null);
         float thicker = 0;
@@ -260,7 +266,26 @@ public final class LookReader {
             if (!(v > 0 && v <= LookFile.Fleece.MOST_THICKER)) return DataResult.error(() -> "\"thicker\" is a number of pixels above 0 and at most 2, not " + by);
             thicker = (float) v;
         }
-        return DataResult.success(new LookFile.Fleece(when.getOrThrow(), texture.getOrThrow(), thicker));
+        return DataResult.success(new LookFile.Fleece(when.getOrThrow(), texture.getOrThrow(), colour.getOrThrow(), thicker));
+    }
+
+    /** A fleece entry's {@code colourise}: one or more of its three numbers. */
+    private static DataResult<FleeceColour> shift(final JsonElement element) {
+        if (!element.isJsonObject() || element.getAsJsonObject().size() == 0) return DataResult.error(() -> "\"colourise\" is an object with one or more of \"lighter\", \"richer\" and \"warmer\"");
+        final JsonObject o = element.getAsJsonObject();
+        final DataResult<Void> k = keys(o, SHIFTS, "\"colourise\"");
+        if (k.error().isPresent()) return k.map(v -> null);
+        final float[] by = new float[3];
+        final String[] names = {"lighter", "richer", "warmer"};
+        for (int i = 0; i < 3; i++) {
+            final String name = names[i];
+            final JsonElement e = o.get(name);
+            if (e == null) continue;
+            final double v = e.isJsonPrimitive() && e.getAsJsonPrimitive().isNumber() ? e.getAsDouble() : Double.NaN;
+            if (!(Math.abs(v) <= FleeceColour.MOST)) return DataResult.error(() -> "\"" + name + "\" is a number from -100 to 100, not " + e);
+            by[i] = (float) v;
+        }
+        return DataResult.success(new FleeceColour(by[0], by[1], by[2]));
     }
 
     private static DataResult<LookFile.Glow> glow(final JsonElement element, final Function<JsonElement, DataResult<Optional<EffectFile.When>>> whens) {

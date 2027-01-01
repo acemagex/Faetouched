@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "shape": {
+    "type": "levels",
+    "steps": [
+      "game",
+      "bare_half",
+      "poor_half",
+      "fine_half",
+      "bare_full",
+      "poor_full",
+      "fine_full"
+    ]
+  },
+  "default": "game",
+  "carriers": [
+    "entity"
+  ]
+}

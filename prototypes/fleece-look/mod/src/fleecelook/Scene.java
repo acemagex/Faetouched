@@ -14,12 +14,16 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Sheep;
 
-/** Sheep of each grade side by side, in four colours, near and far, plain and with shaders; then what fifty of them cost. */
+/** Sheep of each grade side by side, in four colours and two strengths, near and far, plain and with shaders; then what fifty of them cost. */
 final class Scene {
 
     private static final ResourceLocation WOOL = ResourceLocation.withDefaultNamespace("textures/entity/sheep/sheep_fur.png");
     private static final String[] GRADES = {"poor", "plain", "fine"};
-    private static final Object[][] DYES = {{"white", 0}, {"grey", 7}, {"brown", 12}, {"black", 15}};
+    private static final Object[][] DYES = {{"white", 0}, {"black", 15}, {"brown", 12}, {"blue", 11}};
+    /** From the left: poor with bare patches, poor without, plain, fine. */
+    private static final String[] TRIED = {"bare", "poor", "plain", "fine"};
+    /** The wool of a white sheep, as the game multiplies it in. */
+    private static final int WHITE = 0xFFE6E6E6;
 
     private final Driver d;
     private int[] before, empty;
@@ -42,22 +46,19 @@ final class Scene {
         near();
         d.ticks(40);
         d.client(() -> empty = Driver.pixels());
-        // from the left: poor, plain, and fine, whose entry asks for thicker wool
         for (int i = 0; i < 3; i++) sheep("f" + i, i * 2 - 2, 0, "", GRADES[i]);
         d.ticks(40);
         theGradeShows("white");
         atOnce();
         outline();
-        pictures("");
-        howMuch("");
+        oneColour();
+        d.client(Scene::takes);
         other();
+        rainbow();
+        pictures("");
         d.client(() -> Driver.shaders(true));
         d.ticks(200);
-        d.command("kill @e[type=minecraft:sheep]");
-        for (int i = 0; i < 3; i++) sheep("f" + i, i * 2 - 2, 0, "", GRADES[i]);
-        d.ticks(40);
         pictures("-shaders");
-        howMuch("-shaders");
         d.client(() -> Driver.shaders(false));
         d.ticks(60);
     }
@@ -90,8 +91,8 @@ final class Scene {
     }
 
     private static String fleece(final Sheep s) {
-        final ResourceLocation t = ClientLook.fleeceFor(s, WOOL);
-        return t.equals(WOOL) ? "plain" : t.getPath().replaceAll(".*fleece_|[.]png", "");
+        final int is = ClientLook.fleeceColourFor(s, WHITE) & 255;
+        return is < (WHITE & 255) ? "poor" : is > (WHITE & 255) ? "fine" : "plain";
     }
 
     // ---- the checks and the pictures --------------------------------------------------------------------------------
@@ -126,7 +127,7 @@ final class Scene {
         });
     }
 
-    /** One and the same sheep against the empty place: with other wool it covers as much as before, with thicker wool more. */
+    /** One and the same sheep against the empty place: with another colour it covers as much as before, with thicker wool more. */
     private void outline() {
         final double[] covers = new double[3];
         final String[] by = {"game", "none", "one"};
@@ -137,7 +138,7 @@ final class Scene {
             d.client(() -> covers[at] = Driver.differs(empty, Driver.pixels()));
         }
         d.client(() -> {
-            Driver.check(String.format(Locale.ROOT, "another texture alone covers what the game's wool does: %.2f%% and %.2f%% of the picture", covers[0], covers[1]), Math.abs(covers[1] - covers[0]) < 0.02);
+            Driver.check(String.format(Locale.ROOT, "another colour alone covers what the game's wool does: %.2f%% and %.2f%% of the picture", covers[0], covers[1]), Math.abs(covers[1] - covers[0]) < 0.02);
             Driver.check(String.format(Locale.ROOT, "wool thicker by a pixel covers more: %.2f%%", covers[2]), covers[2] - covers[1] > 0.1);
         });
         thickness("f1", "game");
@@ -148,54 +149,100 @@ final class Scene {
         d.command("qualia set entity @e[type=minecraft:sheep,tag=" + tag + ",limit=1] fleecelook:thickness " + to);
     }
 
-    /** The fine texture four times: as thick as the game's wool, then half a pixel, one and two more. White and black. */
-    private void howMuch(final String how) {
-        final String[] by = {"none", "half", "one", "two"};
+    /** The wool of one and the same sheep has no more light and dark in it than the game's own: the shift is one for all of it. */
+    private void oneColour() {
+        final int[][] with = new int[4][];
+        final String[] by = {"game", "poor_half", "poor_full", "bare_full"};
+        for (int i = 0; i < 4; i++) {
+            final int at = i;
+            trial("f1", by[i]);
+            d.ticks(6);
+            d.client(() -> with[at] = Driver.pixels());
+        }
+        d.client(() -> {
+            for (int i = 1; i < 4; i++) {
+                final double was = Driver.uneven(with[0], with[0], with[2]), is = Driver.uneven(with[i], with[0], with[2]);
+                final String said = String.format(Locale.ROOT, "light and dark in the wool, %s against the game's own: %.3f and %.3f of its brightness", by[i], is, was);
+                // the bare patches are there to be seen
+                if (i == 3) Driver.note("bare patches", said);
+                else Driver.check(said, Math.abs(is - was) < 0.02);
+            }
+        });
+        trial("f1", "game");
+        d.ticks(6);
+    }
+
+    private void trial(final String tag, final String to) {
+        d.command("qualia set entity @e[type=minecraft:sheep,tag=" + tag + ",limit=1] fleecelook:trial " + to);
+    }
+
+    /** A sheep named jeb_ goes through all colours, with a grade too. */
+    private void rainbow() {
         d.command("kill @e[type=minecraft:sheep]");
         d.ticks(30);
-        for (int i = 0; i < 4; i++) {
-            sheep("t" + i, i * 2 - 3, 0, "", "plain");
-            thickness("t" + i, by[i]);
-        }
-        for (final Object[] dye : new Object[][] {DYES[0], DYES[3]}) {
-            d.command("execute as @e[type=minecraft:sheep] run data merge entity @s {Color:" + dye[1] + "b}");
-            near();
-            d.ticks(how.isEmpty() ? 20 : 60);
-            d.client(() -> Driver.shot("thickness-near-" + dye[0] + how));
-            far();
-            d.ticks(how.isEmpty() ? 20 : 60);
-            d.client(() -> Driver.shot("thickness-far-" + dye[0] + how));
-        }
         near();
+        for (int i = 0; i < 3; i++) sheep("f" + i, i * 2 - 2, 0, ",CustomName:'\"jeb_\"'", GRADES[i]);
+        d.ticks(40);
+        theGradeShows("three rainbows");
+        d.client(() -> {
+            before = Driver.pixels();
+            Driver.shot("rainbow");
+        });
+        d.ticks(30);
+        d.client(() -> {
+            final double changed = Driver.differs(before, Driver.pixels());
+            Driver.check(String.format(Locale.ROOT, "the rainbow goes on: %.2f%% of the picture is another 30 ticks later", changed), changed > 1);
+        });
     }
 
+    /** Four sheep in each colour and strength. */
     private void pictures(final String how) {
-        for (final Object[] dye : DYES) {
-            // as /data does it, the whole animal is read anew, its grade too
-            d.command("execute as @e[type=minecraft:sheep] run data merge entity @s {Color:" + dye[1] + "b}");
-            near();
-            d.ticks(how.isEmpty() ? 20 : 60);
-            theGradeShows(dye[0] + how);
-            d.client(() -> Driver.shot("near-" + dye[0] + how));
-            if (how.isEmpty()) apart("5 blocks, " + dye[0]);
-            far();
-            d.ticks(how.isEmpty() ? 20 : 60);
-            d.client(() -> Driver.shot("far-" + dye[0] + how));
-            if (how.isEmpty()) apart("10 blocks, " + dye[0]);
+        d.command("kill @e[type=minecraft:sheep]");
+        d.ticks(30);
+        for (int i = 0; i < 4; i++) sheep("t" + i, i * 2 - 3, 0, "", "plain");
+        for (final String strength : new String[] {"half", "full"}) {
+            for (int i = 0; i < 4; i++) trial("t" + i, TRIED[i].equals("plain") ? "game" : TRIED[i] + "_" + strength);
+            for (final Object[] dye : DYES) {
+                // as /data does it, the whole animal is read anew, its values too
+                d.command("execute as @e[type=minecraft:sheep] run data merge entity @s {Color:" + dye[1] + "b}");
+                near();
+                d.ticks(how.isEmpty() ? 20 : 60);
+                theGradeShows(dye[0] + ", " + strength + how, "poor", "poor", "plain", "fine");
+                d.client(() -> Driver.shot("near-" + strength + "-" + dye[0] + how));
+                if (how.isEmpty()) apart(strength, "5 blocks, " + dye[0]);
+                far();
+                d.ticks(how.isEmpty() ? 20 : 60);
+                d.client(() -> Driver.shot("far-" + strength + "-" + dye[0] + how));
+            }
         }
         near();
     }
 
-    /** How much one and the same sheep changes when its plain wool becomes poor, and when it becomes fine. */
-    private void apart(final String where) {
+    /** How much one and the same sheep changes when its plain wool becomes another. */
+    private void apart(final String strength, final String where) {
         d.client(() -> before = Driver.pixels());
-        for (final String g : new String[] {"poor", "fine"}) {
-            grade("f1", g);
+        for (final String g : new String[] {"bare", "poor", "fine"}) {
+            trial("t2", g + "_" + strength);
             d.ticks(6);
-            d.client(() -> Driver.note("plain against " + g + ", " + where, Driver.apart(before, Driver.pixels())));
+            d.client(() -> Driver.note("plain against " + g + ", " + strength + ", " + where, Driver.apart(before, Driver.pixels())));
         }
-        grade("f1", "plain");
+        trial("t2", "game");
         d.ticks(6);
+    }
+
+    /** What the colour of one sheep's wool takes, with a grade and without. */
+    private static void takes() {
+        for (final Sheep s : seen()) {
+            double best = Double.MAX_VALUE;
+            for (int round = 0; round < 40; round++) {
+                final long from = System.nanoTime();
+                int all = 0;
+                for (int i = 0; i < 20000; i++) all ^= ClientLook.fleeceColourFor(s, WHITE);
+                best = Math.min(best, (System.nanoTime() - from) / 20000.0);
+                if (all == 1) throw new IllegalStateException("never");
+            }
+            Driver.note("the colour of one sheep", String.format(Locale.ROOT, "%s: %.0f ns", fleece(s), best));
+        }
     }
 
     /** Lambs and a shorn sheep, then three that only glow. */
@@ -215,6 +262,7 @@ final class Scene {
             final List<Sheep> three = seen();
             Driver.check("three invisible sheep glow: " + three.size(), three.size() == 3 && three.stream().allMatch(s -> s.isInvisible() && Minecraft.getInstance().shouldEntityAppearGlowing(s)));
             Driver.check("with the fleece of their grade", three.stream().map(Scene::fleece).toList().equals(List.of(GRADES)));
+            Driver.check("the poor one's outline has its bare patches", !ClientLook.fleeceFor(three.getFirst(), WOOL).equals(WOOL));
             Driver.shot("invisible-and-glowing");
         });
     }

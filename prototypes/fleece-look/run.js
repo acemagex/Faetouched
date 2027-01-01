@@ -4,7 +4,6 @@
 //   node run.js               compile, play the scene, say what held; the pictures lie in the run's folder
 //   --mods <folder>           the folder that holds suite/, where Heddle and Qualia are built (default: this checkout)
 //   --only pictures|fifty     half of it: the pictures need no quiet computer, so a client turn does for them
-//   --textures <folder>       your own fleece_poor.png and fleece_fine.png, in place of the two that paint.js draws
 //   --work <folder>           results and the small game folder (default local/temp/fleece-look)
 //   --visible                 on the author's desktop. Without it nobody sees the client (tools/hidden-desktop.js)
 //
@@ -22,7 +21,6 @@ const isNeighbour = require(path.join(env.repo, 'tools/headless-slots.js')).neig
 const { inSlot } = require(path.join(env.repo, 'tools/build-in-slot.js'));
 const hidden = require(path.join(env.repo, 'tools/hidden-desktop.js'));
 const { tempRoot } = require(path.join(env.repo, 'tools/temp.js'));
-const { paint } = require('./paint.js');
 
 const argv = process.argv.slice(2);
 if (argv[0] !== 'build' && hidden.again(argv)) return;
@@ -76,12 +74,13 @@ function build() {
   let r = spawnSync(path.join(env.jdk, 'bin/javac.exe'), ['@' + args], { encoding: 'utf8' });
   if (r.status !== 0) env.fail('javac failed\n' + String(r.stderr || r.error).slice(0, 9000));
   fs.cpSync(path.join(__dirname, 'mod/res'), out, { recursive: true });
-  const art = path.join(out, 'assets/fleecelook/textures/entity/sheep');
-  paint(art);
+  // Bare.java cuts its holes into the game's own wool, which lies in the work folder only, never in git
+  const art = path.join(out, 'assets/fleecelook/textures/entity/sheep/fleece_bare.png');
+  r = spawnSync(path.join(env.jdk, 'bin/java.exe'), [path.join(__dirname, 'Bare.java'), path.join(env.libraries, 'com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar'), art], { encoding: 'utf8' });
+  if (r.status !== 0) env.fail('no texture with bare patches\n' + r.stderr);
   // about as many qualia as the pack declares, so that a lookup takes as long as it does there
   const quale = path.join(out, 'data/fleecelook/qualia/quale');
   for (let i = 0; i < 44; i++) fs.writeFileSync(path.join(quale, `other_${i}.json`), JSON.stringify({ format: 1, shape: 'percentage', carriers: ['item'] }));
-  if (option('textures')) for (const f of ['fleece_poor.png', 'fleece_fine.png']) fs.copyFileSync(path.join(path.resolve(option('textures')), f), path.join(art, f));
   r = spawnSync(path.join(env.jdk, 'bin/jar.exe'), ['--create', '--file', jar, '-C', out, '.'], { encoding: 'utf8' });
   if (r.status !== 0) env.fail('jar failed\n' + r.stderr);
   console.log('built ' + jar);
@@ -175,8 +174,8 @@ async function play(test, again = false) {
   const made = path.join(game, '.mixin.out/class/net/minecraft/client/renderer/entity/layers/SheepFurLayer.class');
   const asm = fs.existsSync(made) ? spawnSync(path.join(env.jdk, 'bin/javap.exe'), ['-c', '-p', made], { encoding: 'utf8' }).stdout : '';
   const asks = (what) => asm.split(/\r?\n/).filter((l) => l.includes('invoke') && l.includes(`qualia$${what}:`)).length;
-  const texture = asks('fleece'), model = asks('fleeceModel');
-  said.push({ check: `the wool and the outline both ask Qualia: ${texture} times for the texture, ${model} for the model`, ok: texture === 2 && model === 5 });
+  const texture = asks('fleece'), model = asks('fleeceModel'), colour = asks('fleeceColour');
+  said.push({ check: `the wool and the outline both ask Qualia: ${texture} times for the texture, ${model} for the model; the wool ${colour} time for its colour`, ok: texture === 2 && model === 5 && colour === 1 });
   const lost = log.filter((l) => l.includes('there is no texture fleecelook:textures/entity/sheep/gone.png')).length;
   said.push({ check: `a missing texture is named in the log: ${lost} times`, ok: lost > 0 });
   for (const s of said.slice(-2)) console.log(JSON.stringify(s));

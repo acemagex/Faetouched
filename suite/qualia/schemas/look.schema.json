@@ -63,7 +63,7 @@
     "fleece": {
       "type": "array",
       "minItems": 1,
-      "description": "One or more textures for a sheep's wool (first matching entry wins; with none, the game's own wool).",
+      "description": "One or more looks for a sheep's wool (first matching entry wins; with none, the game's own wool).",
       "items": { "$ref": "#/$defs/fleeceEntry" }
     }
   },
@@ -161,9 +161,10 @@
     },
     "fleeceEntry": {
       "title": "Fleece Entry",
-      "description": "Draws a sheep's wool with another texture, multiplied by the dye's colour as the game's own is, and thicker if asked.",
+      "description": "Changes a sheep's wool: the one colour it has, its texture (multiplied by that colour, as the game's own is) and its thickness. At least one of them.",
       "type": "object",
-      "required": ["texture"],
+      "anyOf": [ { "required": ["texture"] }, { "required": ["colourise"] }, { "required": ["colorize"] }, { "required": ["thicker"] } ],
+      "not": { "required": ["colourise", "colorize"] },
       "additionalProperties": false,
       "properties": {
         "when": {
@@ -173,14 +174,28 @@
         "texture": {
           "type": "string",
           "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+\\.png$",
-          "description": "Full resource path of a texture laid out like the game's sheep_fur.png (such as \"mypack:textures/entity/sheep/fleece_fine.png\"). One that doesn't exist leaves this entry out."
+          "description": "Full resource path of a texture laid out like the game's sheep_fur.png (such as \"mypack:textures/entity/sheep/fleece_fine.png\"). One that doesn't exist leaves this entry out. Omitted: the game's own."
         },
+        "colourise": { "$ref": "#/$defs/fleeceColour" },
+        "colorize": { "$ref": "#/$defs/fleeceColour", "description": "The American spelling." },
         "thicker": {
           "type": "number",
           "exclusiveMinimum": 0,
           "maximum": 2,
           "description": "How many pixels further than the game's the wool stands out, each part about its own middle (a sixteenth of a block each). Around the head at most 0.7, so the face stays free, and on the legs 0.4. Omitted: the game's own thickness."
         }
+      }
+    },
+    "fleeceColour": {
+      "title": "Fleece Colour",
+      "description": "Shifts the one colour of the wool, starting from the sheep's own dye, so the fleece changes as a whole. Each number runs from -100 to 100; 5 to 10 is a gentle shift, and the same number looks alike on every dye.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "lighter": { "type": "number", "minimum": -100, "maximum": 100, "description": "Hundredths of the way from black to white; below 0 darker." },
+        "richer": { "type": "number", "minimum": -100, "maximum": 100, "description": "By how many hundredths the colour grows more colourful; -100 is grey. White, grey and black wool have next to none to change." },
+        "warmer": { "type": "number", "minimum": -100, "maximum": 100, "description": "Towards yellow and orange, as old wool turns; below 0 towards blue. The darker the wool, the less it does." }
       }
     },
     "nameEntry": {
