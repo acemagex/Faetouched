@@ -54,6 +54,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 final class DoorPart {
     private static final Minecraft MC = Minecraft.getInstance();
     private static final String DOOR = "dev.acemagex.wicket.client.door.";
+    private static final String EMI = "dev.emi.emi.runtime.EmiReloadManager";
     private static final List<String> COPIES = List.of("normal1", "normal2", "normal3", "door", "givenup", "switched", "again", "short", "late", "own");
     /** So long is every world played, in ticks. */
     private static final int PLAYED = 100;
@@ -665,6 +666,8 @@ final class DoorPart {
     }
 
     private void goOut(String save, boolean castleAgain) {
+        // EMI asks the world for every tooltip: one that is left before complains a few thousand times
+        s.until("EMI is ready", 120, DoorPart::emiReady);
         s.act("leave " + save, () -> {
             s.clear();
             // or the trial itself would keep the world in memory
@@ -675,6 +678,11 @@ final class DoorPart {
             Scene.title();
         });
         s.until("left", 120, () -> MC.level == null || door.inCastle());
+    }
+
+    private static boolean emiReady() {
+        if (!there(EMI)) return true;
+        try { return (Boolean) Class.forName(EMI).getMethod("isLoaded").invoke(null); } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
 
     private void written(String save) {
@@ -701,7 +709,7 @@ final class DoorPart {
         s.inTheWorld();
         s.ticks(60);
         calm();
-        for (String c : new String[] {"time set 3000", "tp @s 0.5 150 0.5", "execute positioned over motion_blocking_no_leaves run tp @s ~ ~1 ~ 37 0"}) command(c);
+        for (String c : new String[] {"tp @s 0.5 150 0.5", "execute positioned over motion_blocking_no_leaves run tp @s ~ ~1 ~ 37 0"}) command(c);
         s.ticks(100);
         for (String c : new String[] {"fill ~-3 ~-1 ~-3 ~3 ~-1 ~3 polished_andesite", "fill ~-3 ~ ~-3 ~3 ~4 ~9 air", "fill ~-1 ~ ~8 ~1 ~5 ~8 gold_block", "kill @e[type=!player]", "give @s bread 7", "give @s iron_pickaxe",
                 "give @s oak_log 12", "experience set @s 7 levels", "effect give @s luck 600 0", "gamemode survival @s", "damage @s 7 generic"}) command(c);
@@ -719,7 +727,7 @@ final class DoorPart {
 
     /** Two openings shall differ by the door alone. */
     private void calm() {
-        for (String c : new String[] {"gamerule doMobSpawning false", "gamerule doPatrolSpawning false", "gamerule doTraderSpawning false", "gamerule doWeatherCycle false", "weather clear"}) command(c);
+        for (String c : new String[] {"gamerule doMobSpawning false", "gamerule doPatrolSpawning false", "gamerule doTraderSpawning false", "gamerule doWeatherCycle false", "weather clear", "gamerule doDaylightCycle false", "time set 3000"}) command(c);
     }
 
     private void sourceMade() {

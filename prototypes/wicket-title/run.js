@@ -63,8 +63,9 @@ if (ACCEPT) {
   for (; path.dirname(up) !== up; up = path.dirname(up)) if (['instance.cfg', 'mmc-pack.json'].some((f) => fs.existsSync(path.join(up, f)))) env.fail(`--press-accept is refused inside an instance: ${up}`);
 }
 const game = PACK ? path.join(work, 'pack/client') : path.join(work, 'game'), shared = path.join(work, 'shared');
-const HEAP_MB = PACK ? (DOOR || FLIGHT ? 6000 : 5000) : DOOR || FLIGHT ? 3000 : 2000;
-const NEEDS_GB = PACK ? 13 : DOOR || FLIGHT ? 8 : 6; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
+// "pack door" opens 13 worlds in one start, and each leaves 120 to 200 MB behind: 6000 was too little (2026-12-31)
+const HEAP_MB = PACK ? (DOOR ? 8000 : FLIGHT ? 6000 : 5000) : DOOR || FLIGHT ? 3000 : 2000;
+const NEEDS_GB = PACK ? (DOOR ? 15 : 13) : DOOR || FLIGHT ? 8 : 6; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
 const slash = (p) => p.split(path.sep).join('/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // what Wicket's own start gives its server (start/Launch.java), save that the terms were settled for this one by whoever set it up
