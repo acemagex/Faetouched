@@ -63,6 +63,18 @@
       "summary": "How the author's three wishes for the castle's door are met: the way out of a world through it, the player who waits behind it, and the door in the..."
     },
     {
+      "id": "lobby-new-world",
+      "category": "gameplay",
+      "date": "2026-12-31",
+      "title": "The Lobby World: Making a World by the Door",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/lobby-new-world.md",
+      "summary": "Plus beside the wheel of worlds opens a menu in the wheel's place: name, kind of game, difficulty, commands and seed about a map of the land, all in..."
+    },
+    {
       "id": "magic",
       "category": "gameplay",
       "date": "2026-12-31",

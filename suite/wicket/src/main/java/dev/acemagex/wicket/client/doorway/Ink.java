@@ -38,6 +38,8 @@ final class Ink {
 
     /** The game's shaders throw away whatever is less than a tenth there. */
     private static final double LEAST = 0.1;
+    /** What lies about a light letter. A dark one, on a light plate, has nothing about it. */
+    private static final int EDGE = 0x101018, EDGED_FROM = 0x60;
     /**
      * What plain colours are drawn with. The game has a kind of its own for them, but with a shader pack nothing of that kind is
      * seen once the pack's picture is done, while pictures and words are.
@@ -150,6 +152,13 @@ final class Ink {
         four(x, y, x, v, u, v, u, y, near, colour);
     }
 
+    /** An arrow to the left with a shaft, in two pieces that touch. */
+    void back(final double half, final double near, final int colour) {
+        final double thick = half * 0.2;
+        four(-half, 0, -half * 0.1, half * 0.75, -half * 0.1, -half * 0.75, -half, 0, near, colour);
+        plate(-half * 0.1, -thick, half, thick, near, colour);
+    }
+
     /** Its corners against the clock: the point, then the foot from left to right. {@code up} is -1 for one that points down. */
     void arrow(final double half, final int up, final double near, final int colour) {
         final double tip = -half * 0.8 * up, foot = -tip;
@@ -167,12 +176,17 @@ final class Ink {
     }
 
     void image(final ResourceLocation of, final double x, final double y, final double u, final double v, final double near, final int colour) {
+        image(of, x, y, u, v, near, colour, 0, 1);
+    }
+
+    /** The part of a picture between these two heights in it, as shares: {@code top} comes to lie at {@code y}. */
+    void image(final ResourceLocation of, final double x, final double y, final double u, final double v, final double near, final int colour, final float top, final float foot) {
         if (FastColor.ARGB32.alpha(colour) < LEAST * 255) return;
         final VertexConsumer c = begin(RenderType.text(of));
-        corner(c, x, y, near, colour).setUv(0, 0).setLight(LightTexture.FULL_BRIGHT);
-        corner(c, x, v, near, colour).setUv(0, 1).setLight(LightTexture.FULL_BRIGHT);
-        corner(c, u, v, near, colour).setUv(1, 1).setLight(LightTexture.FULL_BRIGHT);
-        corner(c, u, y, near, colour).setUv(1, 0).setLight(LightTexture.FULL_BRIGHT);
+        corner(c, x, y, near, colour).setUv(0, top).setLight(LightTexture.FULL_BRIGHT);
+        corner(c, x, v, near, colour).setUv(0, foot).setLight(LightTexture.FULL_BRIGHT);
+        corner(c, u, v, near, colour).setUv(1, foot).setLight(LightTexture.FULL_BRIGHT);
+        corner(c, u, y, near, colour).setUv(1, top).setLight(LightTexture.FULL_BRIGHT);
     }
 
     private VertexConsumer corner(final VertexConsumer c, final double x, final double y, final double near, final int colour) {
@@ -189,19 +203,23 @@ final class Ink {
     }
 
     /**
-     * Lines under one another from {@code y} down. {@code size} is that of one of the letters' points.
+     * Lines under one another from {@code y} down. {@code size} is that of one of the letters' points. A light letter has a dark edge, as on
+     * a glowing sign, so that it can also be read before a lantern or a bright world.
      *
      * @param side where they stand to {@code x}: 1 right of it, -1 left of it, 0 about it
      */
     void words(final List<FormattedCharSequence> lines, final double x, final double y, final double near, final double size, final int colour, final int side) {
         if (FastColor.ARGB32.alpha(colour) < LEAST * 255) return;
         if (now != null) dry();
+        final boolean light = FastColor.ARGB32.green(colour) >= EDGED_FROM;
         pose.pushPose();
         pose.translate(x, y, near);
         pose.scale((float) size, (float) size, (float) size);
         for (int i = 0; i < lines.size(); i++) {
             final FormattedCharSequence l = lines.get(i);
-            font.drawInBatch(l, font.width(l) * (side - 1) / 2F, i * (font.lineHeight + 1), colour, false, pose.last().pose(), OUT, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+            final float from = font.width(l) * (side - 1) / 2F, down = i * (font.lineHeight + 1);
+            if (light) font.drawInBatch8xOutline(l, from, down, colour, colour & 0xFF000000 | EDGE, pose.last().pose(), OUT, LightTexture.FULL_BRIGHT);
+            else font.drawInBatch(l, from, down, colour, false, pose.last().pose(), OUT, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
         }
         pose.popPose();
     }

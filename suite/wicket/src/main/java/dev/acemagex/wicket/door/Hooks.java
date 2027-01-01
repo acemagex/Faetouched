@@ -60,6 +60,15 @@ public final class Hooks implements IMixinConfigPlugin {
         return false;
     }
 
+    /** What a mixin adds that the class itself must call. An invoker or accessor is only ever called from outside, and throws by itself where it found nothing. */
+    static List<String> hooks(final ClassNode mixin) {
+        return mixin.methods.stream().filter(m -> m.name.startsWith(OURS) && !opens(m)).map(m -> m.name).toList();
+    }
+
+    private static boolean opens(final MethodNode m) {
+        return m.visibleAnnotations != null && m.visibleAnnotations.stream().anyMatch(a -> a.desc.startsWith("Lorg/spongepowered/asm/mixin/gen/"));
+    }
+
     /** The hooks of one kind that were put into the class and that nothing in it calls. Their names change on the way in and keep the old one at the end. */
     static Set<String> uncalled(final ClassNode target, final List<String> hooks) {
         final Set<String> out = new TreeSet<>(hooks);
@@ -105,8 +114,7 @@ public final class Hooks implements IMixinConfigPlugin {
 
     @Override
     public void postApply(final String targetClassName, final ClassNode targetClass, final String mixinClassName, final IMixinInfo mixinInfo) {
-        final List<String> hooks = mixinInfo.getClassNode(0).methods.stream().map(m -> m.name).filter(n -> n.startsWith(OURS)).toList();
-        for (final String h : uncalled(targetClass, hooks)) {
+        for (final String h : uncalled(targetClass, hooks(mixinInfo.getClassNode(0)))) {
             MISSING.add(targetClassName + " " + h);
             LOG.warn("Wicket: a hook found no place in {}, so there is no door in this run: {}", targetClassName, h);
         }

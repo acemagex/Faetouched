@@ -73,6 +73,8 @@ final class FlightPart {
     /** When the picture began to go, when it was gone, and when the player had control. */
     private long melts, whole, theirs;
     private double[] sample, first;
+    /** The last picture of the flight and the first ones after it. Written once all are there: writing halts the game, and what flashes would be over. */
+    private final List<NativeImage> end = new ArrayList<>();
     private double darkest;
     /** From each picture to the next: how far apart they are, and at what second. */
     private final List<double[]> steps = new ArrayList<>();
@@ -432,15 +434,29 @@ final class FlightPart {
         }
         // half a second longer than the flight, for the step into the player's own eyes
         if (watch != Watch.SAMPLES || !on && (first == null || MC.screen != null || after++ > 30)) return;
-        double[] now = grid();
+        NativeImage shown = Screenshot.takeScreenshot(MC.getMainRenderTarget());
+        double[] now = grid(shown);
+        keep(shown, on);
         if (first == null) first = now;
         darkest = Math.min(darkest, mean(now));
         if (sample != null) steps.add(new double[] {apart(sample, now), on ? second() : 10 + after / 60.0});
         sample = now;
     }
 
+    private void keep(NativeImage i, boolean flying) {
+        if (flying) {
+            end.forEach(NativeImage::close);
+            end.clear();
+        }
+        if (flying || after <= 4 || after == 30) end.add(i);
+        else i.close();
+        if (flying || after != 30) return;
+        for (int k = 0; k < end.size(); k++) try (NativeImage one = end.get(k)) { one.writeToFile(Path.of("wicketlook/shots", "end-" + k + ".png")); } catch (IOException x) { throw new IllegalStateException(x); }
+        end.clear();
+    }
+
     /** The step that stands out from the four before it and the four after it. A quick turn of the eye makes many large ones, a cut one, a black picture two. */
-    private static double[] cut(List<double[]> all) {
+    static double[] cut(List<double[]> all) {
         for (int i = 0; i < all.size(); i++) {
             double[] near = new double[8];
             int n = 0;
@@ -450,19 +466,21 @@ final class FlightPart {
         }
         return null;
     }
-    private String largest() { return steps.stream().sorted((a, b) -> Double.compare(b[0], a[0])).limit(3).map(FlightPart::told).toList().toString(); }
-    private static String told(double[] step) { return round(step[0]) + " at " + String.format(java.util.Locale.ROOT, "%.2f", step[1]); }
+    private String largest() { return largest(steps); }
+    static String largest(List<double[]> steps) { return steps.stream().sorted((a, b) -> Double.compare(b[0], a[0])).limit(3).map(FlightPart::told).toList().toString(); }
+    static String told(double[] step) { return round(step[0]) + " at " + String.format(java.util.Locale.ROOT, "%.2f", step[1]); }
 
     /** The picture as 64 by 36 spots, each the mean of 25 places in it: a grain of the stones that moves is no change. */
     static double[] grid() {
+        try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) { return grid(i); }
+    }
+    static double[] grid(NativeImage i) {
         double[] d = new double[64 * 36 * 3];
-        try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) {
-            for (int y = 0; y < 180; y++) for (int x = 0; x < 320; x++) {
-                int c = i.getPixelRGBA((2 * x + 1) * i.getWidth() / 640, (2 * y + 1) * i.getHeight() / 360), k = (y / 5 * 64 + x / 5) * 3;
-                d[k] += (c & 255) / 25.0;
-                d[k + 1] += (c >> 8 & 255) / 25.0;
-                d[k + 2] += (c >> 16 & 255) / 25.0;
-            }
+        for (int y = 0; y < 180; y++) for (int x = 0; x < 320; x++) {
+            int c = i.getPixelRGBA((2 * x + 1) * i.getWidth() / 640, (2 * y + 1) * i.getHeight() / 360), k = (y / 5 * 64 + x / 5) * 3;
+            d[k] += (c & 255) / 25.0;
+            d[k + 1] += (c >> 8 & 255) / 25.0;
+            d[k + 2] += (c >> 16 & 255) / 25.0;
         }
         return d;
     }
@@ -486,6 +504,17 @@ final class FlightPart {
         double sum = 0;
         for (int i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
         return sum / a.length;
+    }
+
+    /** How far apart two pictures lie as a whole, and in the area where it is most. */
+    static double[] pair(double[] a, double[] b) { return new double[] {apart(a, b), worst(a, b)}; }
+    static String both(double[] pair) { return round(pair[0]) + " (at most " + round(pair[1]) + ")"; }
+
+    /** The same in the one of 32 areas in which they lie farthest apart: a cloud that vanishes is little of the whole picture. */
+    static double worst(double[] a, double[] b) {
+        double[] sum = new double[32];
+        for (int i = 0; i < a.length; i++) sum[i / 3 / 64 / 9 * 8 + i / 3 % 64 / 8] += Math.abs(a[i] - b[i]) / (a.length / 32.0);
+        return java.util.Arrays.stream(sum).max().orElse(0);
     }
 
     private void times(String what) {

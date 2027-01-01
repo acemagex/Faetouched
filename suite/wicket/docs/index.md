@@ -151,6 +151,7 @@ Four starts with the whole pack, 2026-12-30, on one computer:
 | `picture` | What the waking screen and the menu look like: the castle by night, its windows, how it follows the progress ([page](screens.md)) | No: plain tests cover it |
 | `door`, `client.door` | A world open beside the castle, and what guards it ([page](door.md)) | `door` no, `client.door` yes |
 | `doorway`, `client.doorway` | What is seen of the door, and the two orbs beside it by which one chooses ([page](doorway.md)) | Yes; the wheel's movement, the light in the door and where one may arrive have plain tests |
+| `client.newworld` | A new world, made on the game's own page that nobody sees ([page](new-world.md)) | Yes |
 | `boot` (its own jar) | NeoForge's server side from a player's files; ends with the game | NeoForge's loader; its watch over the game needs nothing |
 
 `CastleTest` plays the process with a small Java program: a killed castle, a world opened while it starts, a second start during the first, one that never stands. `WatchTest` ends one process by force and sees the other follow. `FolderTest` lays a link to a player's save into the castle's world and deletes that world.

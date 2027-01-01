@@ -9,7 +9,8 @@ const path = require('path');
 const NORMAL = ['normal1', 'normal2', 'normal3'];
 const PLAYED = ['door', 'again', 'short', 'late'];
 // chosen and given up: the world before they were copied is the measure. The first had its player waiting in it when the page for a
-// new world closed it, so the game counts them as having left once more, as after any opening
+// new world closed it, so the game counts them as having left once more, as after any opening. It is chosen once before that and given up
+// at once: if its player has just come in by then, that counts too
 const UNTOUCHED = ['givenup', 'switched'];
 // What two openings of the same save differ in by themselves: clocks, the land made meanwhile, where the player ended up.
 const CLOCKS = [
@@ -48,20 +49,22 @@ function byName(lines) {
 }
 // Opened beside the castle, closed for want of memory, and opened again in the ordinary way: that one may have been left once more, and the game counts it. No other world, no other player, and no more than one.
 const LEFT = /^(stats\/.*\/minecraft:custom\/minecraft:leave_game) = (\d+)$/;
-function leftTwice(lines, normal) {
+function leftTwice(lines, normal, most = 1) {
   const usual = new Map(normal.map((l) => LEFT.exec(l)).filter(Boolean).map((m) => [m[1], Number(m[2])]));
   let once = false;
-  return lines.map((l) => { const m = LEFT.exec(l); if (!m || once || Number(m[2]) !== usual.get(m[1]) + 1) return l; once = true; return `${m[1]} = ${usual.get(m[1])}`; });
+  return lines.map((l) => { const m = LEFT.exec(l); const more = m ? Number(m[2]) - usual.get(m[1]) : 0; if (!m || once || !(more >= 1 && more <= most)) return l; once = true; return `${m[1]} = ${usual.get(m[1])}`; });
 }
 // Who goes through walks on, as far beside their last place as they came through beside the middle of the door. The game counts the first bit, before the feet are down, as flown.
 const FLOWN = /^stats\/.*\/minecraft:custom\/minecraft:fly_one_cm = (\d+)$/;
 const stepped = (lines) => lines.filter((l) => { const m = FLOWN.exec(l); return !m || m[1] > 100; });
 // The pack's day goes at half speed, so after an odd number of ticks half a tick of the day is left over, and NeoForge keeps it. Every other opening has it, by chance. It may differ if the day has gone on by just as much as the world's own clock says.
+const STILL = 'level/Data/GameRules/doDaylightCycle = false';
 const HALF = /^level\/Data\/neoDayTimeFraction = /;
 const level = (lines, key) => Number((lines.map((l) => /^level\/Data\/(\w+) = (-?[\d.]+)[Lf]?$/.exec(l)).find((m) => m && m[1] === key) || [])[2]);
 function dayGoesOn(lines, before) {
   const by = (key) => level(lines, key) - level(before, key), told = level(lines, 'neoDayTimePerTick'), speed = told < 0 ? 1 : told; // -1: a tick of the day for each of the world's, as the game has it
-  const fits = Math.abs(by('DayTime') + by('neoDayTimeFraction') - by('Time') * speed) < 0.01;
+  const stands = lines.includes(STILL);
+  const fits = Math.abs(by('DayTime') + by('neoDayTimeFraction') - by('Time') * (stands ? 0 : speed)) < 0.01;
   return lines.map((l) => (HALF.test(l) && fits ? 'level/Data/neoDayTimeFraction = as long as the world ran' : l));
 }
 /** What a line is about, without its value and without the moment an advancement was reached. */
@@ -114,7 +117,7 @@ function judge(texts, pack) {
     if (n !== 'late') say(played(raw(n)) > 0 && (waited ? older > 40 : older <= 40), waited ? `${n}: the player lived on while they waited` : `${n}: the player is as old as after a normal opening`, `${older} ticks more than after a normal opening`);
   }
   for (const n of UNTOUCHED) {
-    const b = differences(S('source'), n === 'givenup' ? leftTwice(S(n), raw('source')) : S(n), clock).filter(strange);
+    const b = differences(S('source'), n === 'givenup' ? leftTwice(S(n), raw('source'), 2) : S(n), clock).filter(strange);
     say(S(n).length > 100 && !b.length, `${n}: a world that was given up is as it was before`, b.slice(0, 12));
   }
   return { rows: out, own: [...own] };
@@ -229,13 +232,18 @@ function good(pack) {
     t['saved-' + n].push(...['a:trees/oak', 'a:entities/squid'].slice(n === 'source' ? 1 : 0).map((x) => `data/random_sequences.dat/data/sequences/${x}/source = [L;${i}L]`), 'data/random_sequences.dat/data/salt = 5',
       'stats/v.json/stats/minecraft:custom/minecraft:leave_game = 3', 'stats/v.json/stats/minecraft:custom/minecraft:play_time = 9000', `stats/u.json/stats/minecraft:custom/minecraft:play_time = ${500 + lived(n, i)}`,
       'player/warden_spawn_tracker/ticks_since_last_warning = 4346', `player/warden_spawn_tracker/ticks_since_last_warning = ${463 + lived(n, i)}`, `player/attributes/${a}/base = 3.0d`, `player/attributes/${a}/id = a:near`, `player/attributes/${b}/base = 4.5d`, `player/attributes/${b}/id = a:far`,
-      `stats/u.json/stats/minecraft:custom/minecraft:leave_game = ${n === 'late' || n === 'givenup' ? 4 : 3}`, `DIM1/data/raids_end.dat/data/Tick = ${700 + i}`);
+      `stats/u.json/stats/minecraft:custom/minecraft:leave_game = ${n === 'givenup' && pack ? 5 : n === 'late' || n === 'givenup' ? 4 : 3}`, `DIM1/data/raids_end.dat/data/Tick = ${700 + i}`);
     t['chat-' + n] = ['chat Welcome', ...(n === 'late' ? [SMALL_HEAP + ' If you experience GC lag'] : n === 'again' ? [SHADERS_ON + ' with it'] : [])];
     t['saved-' + n].push(...(pack ? [`level/Data/DayTime = ${Math.floor(i / 2)}L`, `level/Data/neoDayTimeFraction = ${i % 2 / 2}f`, 'level/Data/neoDayTimePerTick = 0.5f'] : [`level/Data/DayTime = ${i}L`, 'level/Data/neoDayTimeFraction = 0.0f', 'level/Data/neoDayTimePerTick = -1.0f']));
     if (n === 'door') t['saved-' + n].push('stats/u.json/stats/minecraft:custom/minecraft:fly_one_cm = 27');
     if (pack) t['saved-' + n].push('player/somemod/clock = ' + i);
   });
   return t;
+}
+
+/** The rule that stops the day, in every world. */
+function dayStands(t) {
+  for (const k of Object.keys(t)) if (k.startsWith('saved-')) t[k] = [...t[k].map((l) => l.replace(/\/DayTime = .*/, '/DayTime = 3000L').replace(/Fraction = .*/, 'Fraction = 0.5f')), STILL];
 }
 
 function selfTest() {
@@ -270,7 +278,8 @@ function selfTest() {
     'a welcome that never came': (t) => { t['chat-late'] = []; },
     'a file more': (t) => { t['saved-short'].push('file data/castle.dat'); },
     'a world given up that changed': (t) => { t['saved-givenup'].splice(7, 1); },
-    'given up, and left twice more': (t) => { t['saved-givenup'] = t['saved-givenup'].map((l) => l.replace('leave_game = 4', 'leave_game = 5')); },
+    'given up, and left three times more': (t) => { t['saved-givenup'] = t['saved-givenup'].map((l) => l.replace(/leave_game = [45]$/, 'leave_game = 6')); },
+    'a day that stands still, and went on': (t) => { dayStands(t); t['saved-givenup'] = t['saved-givenup'].map((l) => l.replace('DayTime = 3000L', 'DayTime = 3010L')); },
     'changed for another, and left once more': (t) => { t['saved-switched'] = t['saved-switched'].map((l) => l.replace('u.json/stats/minecraft:custom/minecraft:leave_game = 3', 'u.json/stats/minecraft:custom/minecraft:leave_game = 4')); },
     'a record that was not written': (t) => { delete t['saved-switched']; },
     'a chest that was opened': (t) => { t['saved-door'].push('data/random_sequences.dat/data/sequences/minecraft:chests/simple_dungeon/source = [L;7L]'); },
@@ -281,6 +290,10 @@ function selfTest() {
   for (const pack of [false, true]) {
     const bad = judge(good(pack), pack).rows.filter((x) => !x.ok);
     if (bad.length) { failed++; console.log('FAILED: good results are refused\n' + bad.map((x) => `  ${x.name}: ${x.more}`).join('\n')); }
+    const still = good(pack);
+    dayStands(still);
+    const refused = judge(still, pack).rows.filter((x) => !x.ok);
+    if (refused.length) { failed++; console.log('FAILED: good results with a day that stands still are refused: ' + refused.map((x) => x.name).join('; ')); }
     for (const [name, plant] of Object.entries(faults)) {
       const t = good(pack);
       plant(t);
