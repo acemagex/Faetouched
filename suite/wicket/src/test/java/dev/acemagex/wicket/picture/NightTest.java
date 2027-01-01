@@ -66,12 +66,26 @@ class NightTest {
         }
     }
 
+    /** The real island is 128 blocks wide, one for two pixels of its painting. The gate stands 170 blocks before the eye, and the water 4 below it. */
+    @Test
+    void theRealCastleStandsWhereThePaintedOneDoes() {
+        for (final double[] size : SIZES) {
+            if (size[1] == 0) continue;
+            final Counter c = count(size, 1, 1);
+            // from the middle of the picture downwards, in its pixels
+            final double far = size[1] / 2 / Math.tan(Math.toRadians(Night.field(size[0], size[1]) / 2)), water = far * Math.tan(Math.atan(4.0 / 170) - Math.toRadians(Night.pitch(size[0], size[1])));
+            assertEquals(size[1] * Night.SHORE, size[1] / 2 + water, 0.01, "the water's edge at " + size[0] + "x" + size[1]);
+            assertEquals(c.castleRight - c.castleLeft, far * 128 / 170, 0.01, "its width at " + size[0] + "x" + size[1]);
+        }
+    }
+
     @Test
     void theMenusShareIsCheapToo() {
         final Counter c = new Counter();
         final Night night = new Night(c);
         night.veil(1280, 720, 5, 0.5);
         for (int i = 0; i < 5; i++) night.window(300, 200, 2, i / 4.0, 5);
+        night.haze(1280, 720, 5, 0.5);
         assertTrue(c.goes <= 20 && c.patches <= 60, c.goes + " goes, " + c.patches + " patches");
     }
 

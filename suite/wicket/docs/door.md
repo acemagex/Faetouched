@@ -52,7 +52,7 @@ In the whole pack a world beside the castle takes nearly 3 GB more of the comput
 |---|---|
 | Something done in the castle reaches the world | `Guard` lets only what keeps the line alive go out (`door.Passes`). What another session sends there is stopped and named in the log |
 | Mods take the world's messages for the castle's | The world's join, recipes and messages to mods wait until the player is there, in the order in which the game would have come to them (`Waiting.addInTurn`): the network thread reads mods' messages ahead of the recipes before them, and a mod may rely on the recipes being there. So does what mods want to tell the world |
-| The waiting player starves, falls or is hunted | On their world's server they don't tick, can't be hurt and aren't seen as prey. Nothing of that is stored |
+| The waiting player starves, falls or is hunted | On their world's server they don't tick, can't be hurt and aren't seen as prey. Nothing of that is stored. **The author has overruled this:** they are to be [as vulnerable as anybody](../../../knowledge/gameplay/lobby-trials.md#the-way-out-and-the-one-who-waits-planned-not-built), which isn't built yet |
 | The game's list of worlds takes the open one for broken, and leaves it out | It counts as taken, as one that another game has open |
 | The castle or the game ends meanwhile | The world is closed first, as after playing, and the game waits until its server is gone |
 | The settings of the castle's server are thrown away as the world closes | They are kept |
@@ -61,12 +61,12 @@ In the whole pack a world beside the castle takes nearly 3 GB more of the comput
 
 - **The chat's commands were lost that way** up to Wicket 0.3.1: after the step through the door `/gamemode`, `/tp` and all others of the world stood red and without suggestions. NeoForge's `ClientCommandHandler` answers the word of the login with a list of the client's own commands alone, for servers that never send theirs. An ordinary login brings the world's list after that. Now the world's list waits too, and is put in behind that word (`ClientPacketListenerMixin.wicket$commands`). The world's server was never touched by it, so a command typed in full still worked.
 - **NeoForge has no other listener to that word.** Of the pack's own mods Heddle, Helve and Trellis have one. Helve and Trellis lose nothing, since their messages wait as well.
-- **Heddle loses its list of the entities near the player** (`ClientEntities`), at the castle's farewell and again at the login: they joined before both. Until one of them comes into view anew, Heddle doesn't find it by its ID. Read in the code, not seen in a game.
+- **Heddle up to 0.36.0 loses its list of the entities near the player** (`ClientEntities`), at the castle's farewell and again at the login: they joined before both. Until one of them comes into view anew, Heddle doesn't find it by its ID. Seen in the whole pack.
 - **The other mods of the pack** haven't been searched for such listeners.
 
 **One message is let through for ModernFix,** `modernfix:mark_client_load_finished`. ModernFix stops a world of one's own until the game has heard it, and the doorway would show a still picture. The world's player doesn't tick all the same.
 
-**The waiting world lives for as long as it is seen** (`Beside.restsNow`; the author's choice, 2026-12-31): days pass, animals move and plants grow, and what lies on the ground there may rot. Its player is left out of all that, as the table says, however long it lasts. Unseen it stands still as with the game's menu open: five seconds after the last look, or at once behind the menu. So nothing the player dropped is gone and no night has fallen because they walked about in the castle.
+**The waiting world lives for as long as it is seen** (`Beside.restsNow`; the author's choice, 2026-12-31): days pass, animals move and plants grow, and what lies on the ground there may rot. Its player is left out of all that, as the table says, however long it lasts. Unseen it stands still as with the game's menu open: five seconds after the last look, or at once behind the menu. So nothing the player dropped is gone and no night has fallen because they walked about in the castle. **The author has overruled the rest when unseen** (the same day): the world is to go on always, which isn't built yet.
 
 **Making a new world gives up the one that waits** (`Beside.giveUpNow`): it is saved and closed before the page opens. For that page the game reads all its data anew, and a preview of the new world runs beside it.
 
@@ -96,6 +96,10 @@ The ten or so places in the game are changed by mixins (`wicket.mixins.json`), a
 
 **One number differs:** if memory runs short while a world waits, it is closed and opened once more, and the game's own statistic "Games Quit" counts that.
 
+**After the step single pictures still take long in the whole pack,** up to 1.1 s within the first three seconds, while what had waited is let go. JEI starts and builds the creative tabs, EMI sometimes builds them again, and Copycats+ has them built once more (`FeatureToggle.refreshItemVisibility`).
+
+**AStages fails on EMI's list too** (`EmiStackList.bakeFiltered`): it asks for the list while EMI still fills it. EMI makes it anew a few seconds later.
+
 **A known line in the log** of the whole pack: "a mod failed on what had waited for the player", from Copycats+ (`CopycatsEMI.refreshItemList`). It adds its 45 blocks to EMI's list while EMI holds that closed. Ordinary openings hit the same moment by chance. Its settings are read before that, its creative tabs and JEI are done before that, and EMI holds as much afterwards as after an ordinary opening; the trial compares it.
 
 **EMI once had 224 recipes fewer** just after a crossing, of 108,973. They fit the rows "found in structures" of Just Enough Structures, which come once that mod has searched the structures; it then has EMI reload. After another crossing that was seen. Why they were late that one time is unknown, so the trial still counts it as a failure.
@@ -111,9 +115,6 @@ Faetouched Fixes mends it from `1.38.0` on ([`astages_stopwatch`](../../../fixes
 
 ## Not Tried Yet
 
-- In the whole pack: the castle in view while a world is read, what waited let go over several pictures, and the castle asleep. In the small client they hold.
-- The commands of the whole pack's other mods after the crossing. In the small client the chat knows the same 74 as after an ordinary opening, and `/gamemode` works.
-- A new world's preview in the whole pack, drawn while the player is in the castle. In the small client the castle and its settings hold.
 - Quitting while a world loads, and a castle that dies meanwhile.
 - A server, chosen in the castle.
 - **Known gap:** if the castle dies while the game asks a question about a chosen save (a backup, experimental settings), that save stays locked until the game is started again. Nothing in it is harmed.
