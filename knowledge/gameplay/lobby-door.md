@@ -37,13 +37,6 @@ The author's own words stand [beside the trials](lobby-trials.md#the-author-afte
 | The change of places at the door | 0.11 to 0.28 |
 | The longest picture after it, while mods hear what had waited | 0.4 to 1.2 |
 
-## Back Into a World Just Left (being built)
-
-As long as the land stands in the castle's door, its player can walk back into it, and nothing is loaded again. Only the fade really closes the world (the author, 2027-01-01). Read from that, and told to the author:
-
-- The world is saved at once, as today, and then stands still: nothing moves in it, and nobody is hurt in it.
-- The fade doesn't begin while the player is within two blocks of the door.
-
 ## What the Door Shows Before It Opens (chosen, not built)
 
 The author's choice from a moving drawing (2027-01-01), all in Minecraft's own pixels, 16 to a block, with few colours:
@@ -96,10 +89,23 @@ If memory gets short the castle is let go and the door shrinks, by the same mark
 
 ### What it means for "Save and Quit"
 
-**It doesn't make that way cheaper, so the way out stays as it is built.** Once the door is gone the castle is asleep, and waking and joining it is the long part (1.3 to 1.9 s), whichever way round the two are. Joining it behind the living world would hide only the saving, 0.2 to 0.5 s, and the save would no longer be on the disk before the castle is joined. Only while the door still stands can "Save and Quit" use the castle that is open.
+**It doesn't make that way cheaper.** Once the door is gone the castle is asleep, and waking and joining it is the long part (1.3 to 1.9 s), whichever way round the two are. Joining it behind the living world would hide only the saving, 0.2 to 0.5 s, and the save would no longer be on the disk before the castle is joined. Only while the door still stands can "Save and Quit" use the castle that is open.
+
+## Back in Before It Fades (being built)
+
+**Until its land begins to fade, the world that was left is still open, and a step through the castle's door leads back into it.** Nothing is loaded again, and it goes on from where it stood. (the author's wish, 2027-01-01)
+
+- **Saved at once, closed later.** "Save and Quit" writes the whole save to the disk as today. Then the server stands still, as with the game's menu open, with the player in it and both lines open. It ends when the land begins to fade, and no step counts from then on. So a game that is killed in between has lost nothing.
+- **Nobody is hurt meanwhile:** the world has no ticks.
+- **What one sees stays as it is:** the same still picture in the door, for 3 s after the player can walk.
+- **It doesn't fade before the eyes of somebody who is on their way in:** whoever has walked since they arrived and is within two blocks of the door holds it open. Whoever only stands where they were put doesn't, or it might never close by itself.
+- **Another world chosen, the game quit, the castle dead, too little memory:** each closes it first, as a world that waits behind the door today.
+- **With too little memory for both** it goes as in 0.8.0: closed first, and only its land stands there.
+
+It needs what the way back from the world's own door needs (both lines open, and mods told of a change of land and of no farewell), so the two are built together. Its cost: the castle is joined while the world's server is still there.
 
 ### Order
 
-1. A world of one's own: the door, the two blocks and the way back.
+1. A world of one's own: the door, the two blocks, the way back, and the step back in after "Save and Quit".
 2. What others see, on a LAN world and on servers that carry Wicket.
 3. The owner's way back from a server. Today the castle ends before the game joins one, so the game must learn to join it with the castle kept behind. Going back leaves that server.

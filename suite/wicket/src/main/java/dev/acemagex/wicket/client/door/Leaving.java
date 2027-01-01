@@ -95,6 +95,8 @@ public final class Leaving {
         final Minecraft mc = Minecraft.getInstance();
         if (!Hooks.hold() || !Beside.open || picture == null || Sessions.front != null || !mc.isSameThread() || !goesToTheTitle(next)) return;
         if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null || !castleWaits.getAsBoolean()) return;
+        // nobody leaves: the game has crashed or has no memory left, and has ended the server before it goes this way itself
+        if (mc.getSingleplayerServer().isShutdown()) return;
         final long free = Memory.freeMb();
         if (free < LEAST_MB) {
             Sessions.LOG.info("Wicket: only {} MB are free, so the world is left without a look back", free);
@@ -111,7 +113,8 @@ public final class Leaving {
             picture.keep();
             begun = true;
             Sessions.LOG.info("Wicket: the player leaves the world through the door; its last picture took {} ms", (System.nanoTime() - since) / 1_000_000);
-        } catch (final ReflectiveOperationException | RuntimeException e) {
+        } catch (final ReflectiveOperationException | RuntimeException | Error e) {
+            // whatever it was, the game has to go on leaving
             Sessions.LOG.error("Wicket: the world's last picture could not be taken, so it is left as it always was", e);
             forget();
             picture.drop();
@@ -152,6 +155,8 @@ public final class Leaving {
             picture.drop();
             return;
         }
+        // the session has it now, and lets it go with the land
+        last = null;
         Beside.left();
         Choosing.IT.leaves(folder);
         Sessions.LOG.info("Wicket: the world is saved and its land stays behind the door, {} ms after the player left it", (System.nanoTime() - since) / 1_000_000);

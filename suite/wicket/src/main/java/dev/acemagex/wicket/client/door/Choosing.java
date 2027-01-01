@@ -1,6 +1,7 @@
 package dev.acemagex.wicket.client.door;
 
 import dev.acemagex.wicket.client.doorway.Crossing;
+import dev.acemagex.wicket.door.Pace;
 import dev.acemagex.wicket.door.Vigil;
 import dev.acemagex.wicket.door.Word;
 import dev.acemagex.wicket.start.Memory;
@@ -61,6 +62,9 @@ public final class Choosing implements Beyond {
     private long least = Long.MAX_VALUE;
     private int ticks;
     private @Nullable Word word;
+    /** How far the chosen world is, and when that was asked last. */
+    private final Pace pace = new Pace();
+    private long paced;
 
     private Choosing() {
     }
@@ -116,6 +120,7 @@ public final class Choosing implements Beyond {
         next = choice;
         looked = 0;
         word = null;
+        setsOut();
         state = new State(Stage.LOADING, choice, 0, text(Sessions.back == null ? Word.READING : Word.CLOSING));
         Beside.close();
     }
@@ -234,7 +239,29 @@ public final class Choosing implements Beyond {
     void opens(final String folder) {
         asked = false;
         next = null;
-        if (!(state.choice() instanceof Save s) || !s.folder().equals(folder) || state.stage() != Stage.LOADING) state = new State(Stage.LOADING, new Save(folder), 0, text(Word.STARTING));
+        if (!(state.choice() instanceof Save s) || !s.folder().equals(folder) || state.stage() != Stage.LOADING) {
+            setsOut();
+            state = new State(Stage.LOADING, new Save(folder), 0, text(Word.STARTING));
+        }
+    }
+
+    private void setsOut() {
+        pace.begin();
+        paced = System.nanoTime();
+    }
+
+    /** While the game asks the player something its way stands still: how long they think says nothing of the world. */
+    private void goesOn() {
+        final long before = paced;
+        paced = System.nanoTime();
+        if (asked && Minecraft.getInstance().screen != null) return;
+        pace.reaches(switch (Beside.stage()) {
+            case STARTING -> Pace.Part.STARTING;
+            case JOINING -> Pace.Part.JOINING;
+            case JOINED, READY -> Pace.Part.LAND;
+            default -> Pace.Part.READING;
+        }, Beside.stage() != Beside.Stage.CLOSING && Sessions.back != null && Beside.isNew());
+        state = new State(state.stage(), state.choice(), pace.step((paced - before) / 1e9, Beside.land(), Beside.inView()), state.line());
     }
 
     /** The player comes back from there: it lies behind the open door until it has faded. */
@@ -265,6 +292,7 @@ public final class Choosing implements Beyond {
             return;
         }
         if (state.stage() == Stage.FAILED) return;
+        if (state.stage() == Stage.LOADING) goesOn();
         if (next != null) return;
         if (asked) {
             // no question on the screen, no word of "no", nothing being read, and no world: the game has said why
@@ -284,7 +312,8 @@ public final class Choosing implements Beyond {
         }
         final Beside.Stage b = Beside.stage();
         final Stage s = b == Beside.Stage.READY ? Stage.READY : Stage.LOADING;
-        final double p = Math.max(state.progress(), Beside.progress());
+        if (s == Stage.READY && state.stage() != Stage.READY) pace.arrived(Beside.land());
+        final double p = s == Stage.READY ? 1 : state.progress();
         final Word w = switch (b) {
             case JOINING -> Word.JOINING;
             case JOINED -> Word.LAND;
