@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * What the workshop's block classes hand their calls to, as {@link BlockHooks} is for the workstation. Filled once by Cantrip as it
+ * What the workshop's block classes hand their calls to, as {@code api.item.ItemHooks} is for its items. Filled once by Cantrip as it
  * loads. Not for other mods: it may change in any release.
  */
 public interface WorkshopHooks {

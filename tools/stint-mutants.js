@@ -731,7 +731,7 @@ const MUTANTS = [
   { name: '0.23.0 station: a vein of several is one', file: JAVA + 'run/Engine.java',
     from: "&& target.id() instanceof TargetId.AtBlock && members == 1;", to: "&& target.id() instanceof TargetId.AtBlock;", expect: 'StepNumbersTest' },
   { name: '0.23.0 surface: its cells lie before it', file: JAVA + 'step/SurfaceGrid.java',
-    from: "scale(-1.0 / RESOLUTION)", to: "scale(1.0 / RESOLUTION)", expect: 'SurfaceGridTest' },
+    from: "scale(-1.0 / fine)", to: "scale(1.0 / fine)", expect: 'SurfaceGridTest' },
   { name: '0.23.0 surface: u and v change places', file: JAVA + 'step/SurfaceGrid.java',
     from: "new Vec3((layout.x(cell) + 0.5) / RESOLUTION, 0, (layout.z(cell) + 0.5) / RESOLUTION)", to: "new Vec3((layout.z(cell) + 0.5) / RESOLUTION, 0, (layout.x(cell) + 0.5) / RESOLUTION)", expect: 'SurfaceGridTest' },
   { name: '0.23.0 surface: it is reached no farther than its middle', file: JAVA + 'step/TracePicks.java',

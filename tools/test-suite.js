@@ -1632,6 +1632,9 @@ test('makeMutantCopy leaves the spike and build output out, and applies each bre
     fs.mkdirSync(mixins, { recursive: true });
     fs.writeFileSync(path.join(mixins, 'LevelRendererMixin.java'), 'class A { String t = "Lnet/minecraft/world/entity/Entity;getTeamColor()I"; }' + String.fromCharCode(10));
     fs.writeFileSync(path.join(mixins, 'MinecraftMixin.java'), 'class B { String m = "shouldEntityAppearGlowing"; }' + String.fromCharCode(10));
+    const wicket = path.join(src, 'wicket', 'src', 'main', 'java', 'dev', 'acemagex', 'wicket', 'client', 'door', 'mixin');
+    fs.mkdirSync(wicket, { recursive: true });
+    fs.writeFileSync(path.join(wicket, 'TagCollectorMixin.java'), 'class C { String t = "Lnet/neoforged/bus/api/IEventBus;post(Lnet/neoforged/bus/api/Event;)Lnet/neoforged/bus/api/Event;"; }' + String.fromCharCode(10));
     const api = path.join(src, 'qualia', 'src', 'main', 'java', 'dev', 'acemagex', 'qualia', 'api');
     fs.mkdirSync(api, { recursive: true });
     fs.writeFileSync(path.join(api, 'Shape.java'), 'interface C { String k = "qualia.shape.range"; }' + String.fromCharCode(10));
@@ -1825,6 +1828,40 @@ test('the calls of a method are read from its code, past every kind of instructi
   const c = parseClass(file);
   assert.deepStrictEqual(c.methods[0].calls(), [{ owner: 'a/B', name: 'go', descriptor: '()V', kind: 'method' }]);
   assert.deepStrictEqual([c.refs.length, c.classes, c.dynamic], [1, ['a/B'], false]);
+});
+
+test('a mixin may name a call of a library, if that library has it, and never go into one', () => {
+  const { mixinTargetProblems, libraryClasses } = require('./mixin-targets.js');
+  const u1 = (...b) => Buffer.from(b), u2 = (n) => u1(n >> 8, n & 255), u4 = (n) => { const b = Buffer.alloc(4); b.writeUInt32BE(n); return b; };
+  // a mixin into the class `into`, whose one handler redirects the call `target` in its method go
+  const mixin = (into, target) => {
+    const pool = [], utf = (t) => { pool.push(Buffer.concat([u1(1), u2(t.length), Buffer.from(t)])); return u2(pool.length); };
+    const cls = (t) => { const at = utf(t); pool.push(Buffer.concat([u1(7), at])); return u2(pool.length); };
+    const text = (t) => Buffer.concat([u1(0x73), utf(t)]);
+    const annotation = (type, values) => Buffer.concat([utf(type), u2(Object.keys(values).length), ...Object.entries(values).flatMap(([k, v]) => [utf(k), v])]);
+    const attribute = (a) => { const body = Buffer.concat([u2(1), a]); return Buffer.concat([u2(1), utf('RuntimeInvisibleAnnotations'), u4(body.length), body]); };
+    const at = Buffer.concat([u1(0x40), annotation('Lorg/spongepowered/asm/mixin/injection/At;', { value: text('INVOKE'), target: text(target) })]);
+    const handler = attribute(annotation('Lorg/spongepowered/asm/mixin/injection/Redirect;', { method: text('go'), at }));
+    const on = attribute(annotation('Lorg/spongepowered/asm/mixin/Mixin;', { targets: text(into) }));
+    const self = cls('a/M'), method = Buffer.concat([u2(0), utf('x$held'), utf('()V'), handler]);
+    return Buffer.concat([u4(0xcafebabe), u2(0), u2(65), u2(pool.length + 1), ...pool, u2(0), self, u2(0), u2(0), u2(0), u2(1), method, on]);
+  };
+  const lookup = (...classes) => (name) => classes.find((c) => c.name === name) || null;
+  const has = (name, method, interfaces = []) => ({ name, superName: null, interfaces, fields: [], methods: [{ name: method, descriptor: '()V' }] });
+  const game = lookup(has('the/Game', 'go')), bus = lookup(has('lib/Bus', 'own', ['lib/Poster']), has('lib/Poster', 'post'));
+  const of = (into, target, libraries) => mixinTargetProblems('a/M.class', mixin(into, target), game, libraries);
+  assert.deepStrictEqual(of('the/Game', 'Llib/Bus;own()V', bus), [], 'the library has it');
+  assert.deepStrictEqual(of('the/Game', 'Llib/Bus;post()V', bus), [], 'an interface of its class has it');
+  assert.match(of('the/Game', 'Llib/Bus;posted()V', bus)[0], /names a method that lib.Bus and its super classes do not have/);
+  assert.match(of('the/Game', 'Llib/Buz;post()V', bus)[0], /names lib.Buz, which is not a class of the game or of a library/);
+  assert.match(of('the/Game', 'Llib/Bus;post()V')[0], /names lib.Bus, which is not a class of the game or of a library/, 'without the library it is no pass');
+  assert.match(of('lib/Bus', 'Lthe/Game;go()V', bus)[0], /@Mixin names lib.Bus, which is not a class of the game/, 'no mixin goes into a library');
+  const dir = tempDir('suite-libraries-');
+  try {
+    assert.strictEqual(libraryClasses(dir)('lib/Bus'), null, 'a build that laid none there');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('the game jar for mixin targets: the merged one, else the one a CI build makes, never sources or resources', () => {

@@ -3,7 +3,7 @@ title: "Stint Carving, Patterns & Tracing"
 summary: "stint:workpiece exact voxel collision, stint:carve cube/plane chipping, x-ray guide rules, ruin/remains, patterns, and stint:trace."
 kind: spec
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 covers:
   - suite/stint/src/main/java/dev/acemagex/stint/work/**
   - suite/stint/src/main/java/dev/acemagex/stint/pattern/**
@@ -85,6 +85,7 @@ Carving guides can be declared inline (`guide.boxes` / `guide.blocks`) or refere
 - **Pluggable path sources:** Sequences name a path source registered through `RegisterStintEvent.tracePath`:
   - `stint:points` (explicit polylines in data)
   - `stint:web` (outer-shell vein web, `0.8.0`)
+  - `stint:side` (a side of a piece on a [tracing table](tracing-table.md), `0.31.0`)
   - Custom sources registered by system mods.
 - **Persistent strokes (`0.11.0`):** Players may draw across any number of strokes; all drawn progress persists until the step resolves. (The older `legs` setting was removed in `0.11.0` and is refused at load.)
 - **One stroke (`0.16.0`):** With a `"stroke"` the first stroke is the only one. A fresh press begins it; a button already held does not, nor does the click that lifts a piece (sneaking, with an empty main hand), which is left to the block. It ends once: at the end of the line, when the button comes up, when the server's ticks since the press run out, after four ticks of looking away, when a screen opens, when the other button begins a held stroke elsewhere (since Heddle 0.24.1), when the next step ends it (`ended_by`, a `clock`), or when the player leaves. The step then passes with what was covered, and a player who is still there is told why if it was cut short. One cut off by a restart ends as left. Left before the press, the line waits. `StepView.stroke()` tells another mod when it began and how it ended (`StrokeView`, `StrokeEnd`).
@@ -99,15 +100,11 @@ A half-traced line belongs to the target's record, so it is gone when the workpi
 - `StepView.traced()` tells what is traced, as `Traced`: stretches in blocks along each path, wherever the paths lie, with the samples that the accuracy goes by. `Traced.CODEC` saves it.
 - `TracePathSource.traced(ctx, settings)` gives it back as the step begins. The line goes on from there, and one all traced passes at once.
 
-Only a source in Java can give it; `stint:points` and `stint:web` begin at nothing. The step's number `given` is the share it began with, and a stint with such a line gives [no recording](acts-and-replay.md#what-a-recording-holds).
+Only a source in Java can give it: `stint:side` does, `stint:points` and `stint:web` begin at nothing. The step's number `given` is the share it began with, and a stint with such a line gives [no recording](acts-and-replay.md#what-a-recording-holds).
 
-### Dedicated Tracing Station (Planned View Seam)
+### At a Tracing Table (0.31.0)
 
-For small, intricate patterns (such as carving glyphs onto the four sides of a slender item), world-scale aiming is too coarse. The settled design for zoomed tracing (validated in a prototype trial) is:
-
-- **Dedicated general station:** A standalone tracing station (not tied to any single system mod) accepts the target item, keeps tracing reusable across mods, and lets any consumer supply item/glyph previews through Heddle describers.
-- **In-world zoom & 6-side quarter-turns:** The item stands on the station in the world; the player's camera narrows FOV like a spyglass while controls rotate the item in 90-degree quarter turns to present all six faces (four sides + two ends).
-- **Client seam:** `stint:trace`'s client half reserves `TraceView` for this station camera/rotation layer once the station block is built.
+For small patterns on a slender piece, such as a glyph on each side of a staff, aiming at a block's scale is too coarse. [The tracing table](tracing-table.md) holds the piece flat, rolls it over by quarter turns and has a closer view from above.
 
 ### Related Heddle Defaults
 

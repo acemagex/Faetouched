@@ -3,7 +3,7 @@ title: "Cantrip Staff Workshop"
 summary: "The workshop's blocks, worked by hand in the world with no screen: staff stand, cutting block, attuning stone, reading stand, sending a gem, and who may touch them."
 kind: spec
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/workshop/**
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/api/block/**
@@ -12,8 +12,6 @@ covers:
 # Cantrip Staff Workshop
 
 Blocks for the jobs of staff making, each worked by hand where it stands. Their parts are **Helve's** (`>= 0.7.0`): a part is looked at for its words and clicked for its act, and no screen opens. The pack's design is `knowledge/gameplay/diegetic-ui/staff-station.md`; this page says what the mod does.
-
-The **workstation** and its screen ([Playable Core](playable-core.md)) stand beside the workshop and share nothing with it but the code that works out a staff's numbers (`station.Readings`).
 
 ## Registering A Block
 
@@ -67,13 +65,13 @@ A player who [looks closer](../../helve/docs/looking-closer.md) (M) at a part of
 
 A face's numbers show how they differ from the same face of one other staff: the one in the main hand, else the player's own on another stand within 4 blocks to the side and 2 up or down, else the nearest there. A staff on another stand gets a **mark** over it that only this player sees, for as long as they read by it.
 
-### A Workstation That Is Given Up
+### An Old Workstation
 
-A pack that no longer wants a workstation calls `StaffStandBlock.takesOver(workstation, stand)` while blocks are registered, and does not register the workstation. Its name is then one more name of the stand (NeoForge's registry aliases), for placed blocks, for items in chests and for commands.
+Before `0.27.0` Cantrip had a workstation with a screen (`api.block.WorkstationBlock`). A pack that had one calls `StaffStandBlock.takesOver(workstation, stand)` with that block's old ID while blocks are registered. The ID is then one more name of the stand (NeoForge's registry aliases), for placed blocks, for items in chests and for commands. **Without that call the game drops every such block,** with all that lies in it.
 
 - **What lay in it stays.** The staff on its bench stands on the stand, or else the other staff. A second staff and raw gems lie at the foot as the part `remains`: a click there, or on the block beside its parts, gives all of it to that player, once. They come through a save and fall when the stand is broken.
 - Each block changes when its chunk is loaded, and its place is lit anew then: a workstation that is a whole cube was saved as dark. Once saved it is a stand for good, whatever the pack registers later.
-- The block entity type `cantrip:workstation` has to stay registered for this, as long as a world may hold an old one.
+- What an old one saved is read under its own name, `cantrip:workstation`: an alias of the stand's block entity (`Workshop.register`), which has to stay as long as a world may hold an old one. A Cantrip before `0.25.0` drops what lies at the foot, so there is no way back without a backup.
 
 ## The Cutting Block
 

@@ -35,8 +35,6 @@ import org.junit.jupiter.api.Test;
 /** The page of a part: every number in columns, and a glyph's list that names only what its reader has found. */
 class StandPagesTest {
 
-    @SuppressWarnings("unused")
-    private static final Object FIRST = StationView.TYPE;
     private static final StandPages.Known NOTHING = new StandPages.Known(PartsValue.EMPTY, PairWords.EMPTY, Set.of());
 
     static List<String> rows(final Page page) {

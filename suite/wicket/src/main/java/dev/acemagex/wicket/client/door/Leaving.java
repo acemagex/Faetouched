@@ -8,8 +8,11 @@ import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -18,6 +21,9 @@ import net.neoforged.neoforge.common.NeoForge;
  * saves and ends. Only its last step, letting go of the land, finds the castle's empty things in the game's fields instead. So the
  * land stays as a session beside the castle, without a server and without a line, and nothing in it moves. Once the castle has the
  * player it is seen in the doorway, as it was last. It stands for a moment when they are in the hall again, and then it fades.
+ *
+ * <p>With "Save and Quit" nothing of the world has ended by then: all of it is written down, and it stands still with its server and
+ * its player. Until it begins to fade they may step back in. Only then it is closed.
  */
 public final class Leaving {
 
@@ -47,6 +53,8 @@ public final class Leaving {
     private static final double HALL_COMES = 0.5, LAND_GOES = 1.7, LONGEST = 20;
     /** So long the land stands behind the door once they are in the hall, and so long its fading may take at most. In seconds. */
     private static final double STANDS = 3, FADES = 3;
+    /** So far somebody goes who walks, in blocks. */
+    private static final double WALKED = 0.2;
 
     private static BooleanSupplier castleWaits = () -> false;
     private static Picture picture;
@@ -64,8 +72,12 @@ public final class Leaving {
     /** When the castle had the player back, 0 before; and whether the picture was told to melt. */
     private static long back;
     private static boolean melts;
-    /** When they stood in the hall again, 0 before. */
+    /** When they stood in the hall again, and where; and when the land began to fade. 0 before. */
     private static long hall;
+    private static Vec3 stood;
+    private static long fading;
+    /** They have walked since, and are near the door: nothing fades before somebody who is on their way in. */
+    private static boolean walked, holds;
 
     private Leaving() {
     }
@@ -91,17 +103,53 @@ public final class Leaving {
     /** The game is about to leave what it is in. Nothing of it has ended yet. */
     public static void begins(final Screen next) {
         begun = false;
-        hall = 0;
         final Minecraft mc = Minecraft.getInstance();
-        if (!Hooks.hold() || !Beside.open || picture == null || Sessions.front != null || !mc.isSameThread() || !goesToTheTitle(next)) return;
-        if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null || !castleWaits.getAsBoolean()) return;
-        // nobody leaves: the game has crashed or has no memory left, and has ended the server before it goes this way itself
-        if (mc.getSingleplayerServer().isShutdown()) return;
-        final long free = Memory.freeMb();
-        if (free < LEAST_MB) {
-            Sessions.LOG.info("Wicket: only {} MB are free, so the world is left without a look back", free);
-            return;
+        if (Sessions.front != null || !goesToTheTitle(next) || !isAtHand(mc) || !castleWaits.getAsBoolean()) return;
+        begun = looksBack(mc);
+    }
+
+    /**
+     * The player presses "Save and Quit". True: that is done, and the game has nothing more to do. False: it leaves the world as it
+     * always does, and comes to {@link #begins}.
+     */
+    public static boolean stepsOut() {
+        final Minecraft mc = Minecraft.getInstance();
+        final boolean behind = Beside.staysBehind();
+        if (!isAtHand(mc) || !behind && !castleWaits.getAsBoolean() || !Beside.mayStepOut() || !looksBack(mc)) return false;
+        boolean out = false;
+        try {
+            out = Beside.stepOut();
+        } catch (final RuntimeException e) {
+            Sessions.LOG.error("Wicket: the world could not be left standing, so it is left as it always was", e);
         }
+        // the session has it, or nobody needs it
+        last = null;
+        if (!out) {
+            forget();
+            picture.drop();
+            return false;
+        }
+        Choosing.IT.leaves(folder);
+        // the one leads on to the castle, and in the other case they are in it
+        mc.setScreen(behind ? null : new TitleScreen());
+        if (behind) arrived();
+        return true;
+    }
+
+    /** There is a world of one's own to look back at, and the memory for it. */
+    private static boolean isAtHand(final Minecraft mc) {
+        if (!Hooks.hold() || !Beside.open || picture == null || !mc.isSameThread()) return false;
+        // nobody leaves when it has ended: the game has crashed or has no memory left, and has ended the server before it goes this way itself
+        if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null || mc.getSingleplayerServer().isShutdown()) return false;
+        final long free = Memory.freeMb();
+        if (free >= LEAST_MB) return true;
+        Sessions.LOG.info("Wicket: only {} MB are free, so the world is left without a look back", free);
+        return false;
+    }
+
+    /** The world's last picture is taken, and stays before the player's eyes. */
+    private static boolean looksBack(final Minecraft mc) {
+        over();
         since = System.nanoTime();
         try {
             last = Sessions.look();
@@ -111,13 +159,14 @@ public final class Leaving {
             at = mc.getTimer().getGameTimeDeltaPartialTick(true);
             from = Passage.From.of(mc.player.getPosition(at), mc.player.getViewYRot(at), mc.gameRenderer.getMainCamera());
             picture.keep();
-            begun = true;
             Sessions.LOG.info("Wicket: the player leaves the world through the door; its last picture took {} ms", (System.nanoTime() - since) / 1_000_000);
+            return true;
         } catch (final ReflectiveOperationException | RuntimeException | Error e) {
             // whatever it was, the game has to go on leaving
             Sessions.LOG.error("Wicket: the world's last picture could not be taken, so it is left as it always was", e);
             forget();
             picture.drop();
+            return false;
         }
     }
 
@@ -172,6 +221,7 @@ public final class Leaving {
         Sessions.LOG.info("Wicket: the castle has the player back, {} ms after they left the world", (System.nanoTime() - since) / 1_000_000);
         back = System.nanoTime();
         melts = false;
+        Beside.steppedOut();
         if (way != null) way.out(from, Leaving::seen, Leaving::inTheHall);
     }
 
@@ -188,11 +238,36 @@ public final class Leaving {
         if (!isOn()) return;
         Sessions.LOG.info("Wicket: the player is back in the hall, {} ms after they left the world", (System.nanoTime() - since) / 1_000_000);
         hall = System.nanoTime();
+        stood = Minecraft.getInstance().player.position();
     }
 
-    /** Whether the land that stands behind the door is to fade now. */
+    /** Whether the land that stands behind the door is to fade now. Once it does it goes on. */
     static boolean fades() {
-        return hall != 0 && (System.nanoTime() - hall) / 1e9 >= STANDS;
+        if (hall == 0) return false;
+        if (fading == 0 && (!holds && (System.nanoTime() - hall) / 1e9 >= STANDS || Beside.stands() && Choosing.IT.isShort())) fading = System.nanoTime();
+        return fading != 0;
+    }
+
+    /** Whether the player may step back into the world that they have come out of. */
+    static boolean mayStepBack() {
+        return isOn() && hall != 0 && !fades() && Beside.stands();
+    }
+
+    /** Whoever only stands where they were put isn't on their way, or it might never close by itself. */
+    static void nearTheDoor(final boolean near) {
+        final LocalPlayer p = Minecraft.getInstance().player;
+        if (hall == 0 || p == null) return;
+        if (!walked) walked = p.position().subtract(stood).horizontalDistance() > WALKED;
+        holds = near && walked;
+    }
+
+    /** Nothing stands there any more, or the player is in it again. */
+    static void over() {
+        back = 0;
+        hall = 0;
+        fading = 0;
+        walked = false;
+        holds = false;
     }
 
     /** At which moment between its last two ticks the land stands. */
@@ -202,10 +277,10 @@ public final class Leaving {
 
     /** The land is let go by whoever sees it fade. Without them it goes by itself. */
     private static void stand() {
-        if (!isOn()) hall = 0;
-        else if ((System.nanoTime() - hall) / 1e9 > STANDS + FADES) {
+        if (!isOn()) over();
+        else if (fades() && (System.nanoTime() - fading) / 1e9 > FADES) {
             Sessions.LOG.warn("Wicket: nobody said that the land behind the door has faded, so it goes now");
-            hall = 0;
+            over();
             Choosing.IT.cancel();
         }
     }
@@ -220,11 +295,11 @@ public final class Leaving {
     /** No castle follows after all, or the player wants to be elsewhere: the land goes, and the game gets its own things back. */
     public static void giveUp() {
         begun = false;
-        back = 0;
-        hall = 0;
+        over();
         forget();
         if (picture != null) picture.drop();
-        if (isOn()) Choosing.IT.cancel();
+        // at once: what comes next may be the end of the game
+        if (isOn()) Beside.giveUpNow();
         Sessions.neverEntered();
     }
 

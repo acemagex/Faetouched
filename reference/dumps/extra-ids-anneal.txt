@@ -14,7 +14,7 @@ anneal:hammers
 anneal:strike
 # data files the jar ships: a metal (data/anneal/anneal/metal/iron.json) and a quale (data/anneal/qualia/quale/forging.json)
 anneal:iron
-anneal:forging
+anneal:forging  # held by nothing: a quale
 # sounds (station/AnnealSounds.java)
 anneal:strike_hot
 anneal:strike_cold
@@ -52,9 +52,9 @@ anneal:raw_lump
 anneal:charcoal
 anneal:coal
 # the mark of the bloomery on a piece (component), the quale (data/anneal/qualia/quale/purity.json) and the quantity (piece/PurityQuantity.java)
-anneal:purity
+anneal:purity  # held by nothing: a quale
 # the quale (data/anneal/qualia/quale/temper.json) and the Heddle quantity of the same name (piece/TemperQuantity.java)
-anneal:temper
+anneal:temper  # held by nothing: a quale
 # 0.2.0, a plate struck mark by mark (docs/plates.md): the scene of its clicks (strike/PlatePicks.java), the message that turns it
 # (station/TurnPlate.java), its four sounds; the work of the server rows (anneal_test/)
 anneal:plate

@@ -45,8 +45,8 @@ public final class CantripEmiPlugin implements EmiPlugin {
             final Pages.Sent s = sent.get();
             final List<Pages.Page> pages = Pages.all(s);
             if (pages.isEmpty()) return;
-            final List<ItemStack> stations = PageItems.workstations();
-            final EmiRecipeCategory cuts = tab("cuts", stations, Items.AMETHYST_SHARD);
+            final List<ItemStack> blocks = PageItems.cuttingBlocks();
+            final EmiRecipeCategory cuts = tab("cuts", blocks, Items.AMETHYST_SHARD);
             final EmiRecipeCategory staves = tab("staves", PageItems.staves(), Items.STICK);
             final EmiRecipeCategory glyphs = tab("glyphs", List.of(), Items.PAPER);
             // all made before EMI is told of any: a page that fails leaves no tabs and no half of the pages behind
@@ -56,7 +56,7 @@ public final class CantripEmiPlugin implements EmiPlugin {
                 case GLYPH -> glyphs;
             })).toList();
             List.of(cuts, staves, glyphs).forEach(registry::addCategory);
-            stations.forEach(w -> registry.addWorkstation(cuts, EmiStack.of(w)));
+            blocks.forEach(w -> registry.addWorkstation(cuts, EmiStack.of(w)));
             cutsApart(registry, s);
             made.forEach(registry::addRecipe);
             LOG.info("Cantrip: {} pages for EMI", pages.size());

@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.cantrip.engine.Curios;
 import dev.acemagex.cantrip.staff.PartsValue;
-import dev.acemagex.cantrip.station.StationView;
 import dev.acemagex.cantrip.workshop.ReadingBook.Chapter;
 import dev.acemagex.cantrip.workshop.ReadingBook.Leaf;
 import java.util.List;
@@ -17,8 +16,6 @@ import org.junit.jupiter.api.Test;
 /** The book on a reading stand: its leaves in order, and what each says to a reader who has found only some cuts. */
 class ReadingBookTest {
 
-    @SuppressWarnings("unused")
-    private static final Object FIRST = StationView.TYPE;
     private static final Leaf GEM = new Leaf(Chapter.CUTS, Optional.of(id("red")));
     private static final Leaf GLYPH = new Leaf(Chapter.GLYPHS, Optional.of(id("l1")));
     private static final Leaf WORN = new Leaf(Chapter.WORN, Optional.empty());

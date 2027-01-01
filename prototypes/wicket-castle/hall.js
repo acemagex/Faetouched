@@ -1,5 +1,5 @@
-// The hall under the keep: a high nave, overgrown, with the door in its north wall and the gate at its south end. The door and the
-// place where the player arrives are Wicket's (`Doorway.CASTLE`, `Room`): the sill's middle at 0.5, 101, -0.5, the player at z 4.5.
+// The hall under the keep: a high nave, overgrown, with the door in its north wall and the gate at its south end. The door's
+// place is Wicket's (`Doorway.CASTLE`): the sill's middle at 0.5, 101, -0.5. Where the player arrives stands in `flight.js`.
 'use strict';
 const { hash, noise } = require('./grid.js');
 const { masonry, GROUND, arch } = require('./castle.js');
@@ -113,8 +113,6 @@ function doorWall(g) {
   g.fill(-2, y - 1, -2, 2, y + 4, -2, 'stone_bricks');
   g.fill(-1, y, -2, 1, y + 3, -2, 'black_concrete');
   g.fill(-1, y - 1, -1, 1, y - 1, -1, 'deepslate_tiles');
-  g.set(-1, y + 3, -1, stairs('polished_deepslate', 'west', 'top'));
-  g.set(1, y + 3, -1, stairs('polished_deepslate', 'east', 'top'));
 }
 
 /** From the nave to the gate: an arch through the keep's wall, and the vaulted space inside the gatehouse. */
