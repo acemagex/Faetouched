@@ -444,6 +444,7 @@ The author never types these; the test scripts do.
 | `/heddle test row hold-restart-before\|hold-restart-after` | The chunk holds' restart row, one half before the server stops and one after it starts again on the same world. | test switch: heddle, op 2 |
 | `/heddle test row watch-unloads\|watch-catches-up` | Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard. | test switch: heddle, op 2 |
 | `/guest join\|heard` | For the server row of Fixes' flight limit (the test mod only): a player with no computer joins, or says what Fixes sent them since last asked. | op 2 |
+| `/guest early` | For the server row of Fixes' early packets (the test mod only, beside Do a Barrel Roll): the player with no computer sends a roll before that mod listens, and it says whether they are still there or were put out. | op 2 |
 | `/guest writes <setting> <value>` | Changes a line of Fixes' settings file, as somebody with an editor would. | op 2 |
 | `/stopwatch leave\|join` | For the server row of Fixes' AStages stopwatch (the test mod only): leaves that stopwatch running, or has a player with no computer join and says whether they came in. | op 2 |
 | `/trough build\|row` | For the server row of Fixes' liquid reactions (the test mod only): writes lava and water across four chunks with nothing reacted, or says what each block of it is now. | op 2 |

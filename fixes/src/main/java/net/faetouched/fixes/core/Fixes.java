@@ -545,6 +545,15 @@ public final class Fixes {
             List.of("fabricapi.ClientLeftMixin"),
             "Forgified Fabric API forgets the player's own connection when they leave a world; each kept that world's recipes");
 
+    /** Both ways, for the game and a server have the same two places. */
+    public static final Fix FABRIC_EARLY_PACKETS = new Fix(
+            "fabric_early_packets",
+            Fix.Side.BOTH,
+            Map.of("fabric_networking_api_v1", List.of("4.3.1+204211bf19"), "neoforge", NEOFORGE),
+            List.of("fabricapi.KnownToFabric", "fabricapi.EarlyPacketMixin"),
+            "A packet of a Fabric mod that comes before anybody listens to its kind is dropped, as Forgified Fabric API means "
+                    + "it; the first player on a server could be put out for it (No Handler for do_a_barrel_roll:roll_sync)");
+
     /** Only the server inside the game: another has one world until it stops. */
     public static final Fix CONNECTIVITY_CLOSED_WORLDS = new Fix(
             "connectivity_closed_worlds",
@@ -644,7 +653,7 @@ public final class Fixes {
             RENDERER_REGISTRATION_LOCK,
             LITHO_PARAMETER_ORDER, LITHO_LEAN_LOOKUP, JUXTUI_FULL_UI_CHECK, CHUNKSFADEIN_FAR_LAND_SHADERS, UNIUM_DT_PREVIEW,
             C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
-            RHINO_CLOSED_WORLDS, FABRIC_LOCAL_RECEIVERS, FABRIC_LOCAL_RECEIVERS_CLIENT, CONNECTIVITY_CLOSED_WORLDS, WATUT_CLOSED_WORLDS, ALEXSCAVES_CLOSED_WORLDS,
+            RHINO_CLOSED_WORLDS, FABRIC_LOCAL_RECEIVERS, FABRIC_LOCAL_RECEIVERS_CLIENT, FABRIC_EARLY_PACKETS, CONNECTIVITY_CLOSED_WORLDS, WATUT_CLOSED_WORLDS, ALEXSCAVES_CLOSED_WORLDS,
             CLOSED_SERVER_TEMPLATES,
             WORLD_PREVIEW_QUIET_SERVER, WORLD_PREVIEW_OWN_LAND, WORLD_PREVIEW_RUNNING_WORLD, WORLD_PREVIEW_ONE_READING,
             WORLD_PREVIEW_PUT_AWAY, WORLD_PREVIEW_COOKED_TAGS, COPYCATS_IDLE_REFRESH,
