@@ -53,7 +53,7 @@ It lies in the building world's folder too, and is saved along with the blocks.
 | `reach` | How many chunks the land goes from the player to each side, 23 at most |
 | `roam` | How many blocks from the place of arrival one can go before the mist leads back. 0 or nothing: as far as the land goes |
 | `moon` | The light around a ball of blocks: its middle (`at`), its `radius`, and `shines`, each `[half its width in blocks, colour, strength]`. Without it the ball stands there without light around it |
-| `gate` | A box (`from`, `to`) and which kinds of blocks in it belong to the leaves (`of`). It looks south, and the leaves part in the middle |
+| `gate` | A box (`from`, `to`) and which kinds of blocks in it belong to the leaves (`of`). It looks south, and the leaves part in the middle. `rests` says what a block of it is while the gate stands open, each written with its properties: in Wicket's own castle the glowing panes become plain glass, or they would outshine the door. What they become must be no part of the gate itself |
 | `long`, `short` | The two ways in |
 | `keys` | `[second, x, y, z, yaw, pitch]`: where the eye is and where it looks (yaw 180 is north, a pitch below 0 is up). The last key has a second alone: the player's own eyes |
 | `melts` | How many seconds the picture takes to become the castle. They end at second 0 |
@@ -69,7 +69,7 @@ Long at the start of the game, short after a world (`flight` in the settings: `L
 1. The player already stands in the hall, and the waking picture lies over everything, opaque.
 2. **The land comes,** and the eye goes the whole way once unseen, from the hall out to the lake, in ten looks. So all of it is built, and a shader pack has drawn it, before anybody sees it. The open gate's blocks are lifted out of the land and drawn as two leaves, shut.
 3. **The picture melts into the castle.** The words go first. The eye stands where the painter's would (`Night.field`, `Night.pitch`, for any shape of window), so the castle keeps its place and size. The painted mist stays a little longer.
-4. **The gate opens and the eye flies in,** over the water, up the steps and down the hall, while its field of view widens to the player's own. The leaves come to rest where the real ones stand, and those are put back. The flight ends in the player's eyes, and at that picture the player has control.
+4. **The gate opens and the eye flies in,** over the water, up the steps and down the hall, while its field of view widens to the player's own. As the gate comes to rest the light in its leaves goes out. They end where the real ones stand, and those are put back once the eye is past them. The flight ends in the player's eyes, and at that picture the player has control.
 
 **Any key or button ends it at once** with a quarter of a second of dissolving; the keys F1 to F25 do what they always do. If the hall itself isn't there yet, it ends as soon as it is.
 

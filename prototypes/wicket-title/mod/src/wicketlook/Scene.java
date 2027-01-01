@@ -442,8 +442,20 @@ final class Scene {
         ticks(2);
     }
 
-    /** Nothing is pressed: the player has to come in by themselves. */
+    /** Nothing is pressed: the player has to come in by themselves, and is in the hall with their own hands once the flight is over. */
     void in(String when) {
+        standsIn(when);
+        flown(when);
+    }
+
+    /** The eye's way in lies over the castle as a screen. Before it ends nobody can move or look. */
+    void flown(String when) {
+        until("the flight is over, " + when, 60, () -> inside());
+        ticks(5);
+    }
+
+    /** They stand in the hall, whether the eye is still on its way or not. */
+    void standsIn(String when) {
         final boolean[] stood = {false};
         until("in the room, " + when, 420, () -> {
             if (ACCEPT && process() != null && process() != real) WicketLook.put("pid.txt", String.valueOf((real = process()).pid()));
@@ -451,14 +463,14 @@ final class Scene {
             if (!stood[0] && castle.state() == Castle.State.STANDS) { stood[0] = true; line("stands", "when", when, "beganMs", ACCEPT ? System.currentTimeMillis() - real.info().startInstant().map(java.time.Instant::toEpochMilli).orElse(0L) : 0L); }
             if (onTheWay() && drawnOver == 0) shot("way-" + when.replace(' ', '-'));
             if (onTheWay()) drawnOver++;
-            return inside() && MC.player.getY() > 100;
+            return here() && MC.player.getY() > 100;
         });
         // the player is there before the room is: how long do they see nothing but sky?
         final long[] since = {0};
         add("the room shows", () -> {
             if (since[0] == 0) { since[0] = System.nanoTime(); line("in", "when", when, "ms", System.currentTimeMillis() - ManagementFactory.getRuntimeMXBean().getStartTime()); }
             final long ms = (System.nanoTime() - since[0]) / 1_000_000;
-            final boolean shows = inside() && !MC.level.getBlockState(MC.player.blockPosition().below()).isAir();
+            final boolean shows = here() && !MC.level.getBlockState(MC.player.blockPosition().below()).isAir();
             if (!shows && ms < 40_000) return false;
             fact("in by themselves, " + when + ": the room shows, and no title was seen", shows && titles == 0, "after " + ms + " ms; " + seen);
             return true;
@@ -493,6 +505,7 @@ final class Scene {
     /** It starts or stands, whichever process it is by now. Its folder is made ready before there is one. */
     private boolean goesOn() { return (castle.state() == Castle.State.STARTING || castle.state() == Castle.State.STANDS) && (ACCEPT ? process() == null || process().isAlive() : !lent.process.ended); }
 
+    private static boolean here() { return MC.level != null && MC.player != null && (MC.screen == null || is("Arrival")); }
     private static boolean inside() { return MC.level != null && MC.player != null && MC.screen == null; }
     static void title() { MC.setScreen(new TitleScreen()); }
     static boolean is(String name) { return MC.screen != null && MC.screen.getClass().getSimpleName().equals(name); }

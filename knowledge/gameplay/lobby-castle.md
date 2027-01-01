@@ -34,6 +34,6 @@ These are readings and stand-ins, not decisions of the author's. The place is a 
 | **The hall** | High, half overgrown, straight behind the gate, 19 by 26 blocks. The door between the two orbs is at its far end |
 | **Free places in it** | Two, left and right of the arrival, with books behind them: one for the options, one for whatever comes |
 | **The flight** | Ten seconds from over the lake through the gate; a little over two from the steps before the gate. After a world only what the short one shows is loaded first |
-| **The gate** | Two leaves, which open for the flight and then stay, folded against the wall inside |
+| **The gate** | Two leaves, which open for the flight and then stay, folded against the wall inside. Their light goes out then, so that the door is what one looks at |
 | **Outside, on foot** | Down the steps to the water, round the island, and out onto the lake. Nothing hurts there. Ninety blocks out, before the far shore, mist closes in, and one stands in the hall again |
 | **The boat** | Dark oak, at the foot of the steps, where the last one is under water. Whoever sits down in it drifts out, it gets dark, and after five seconds the game ends. Until then the key for sneaking brings them back |

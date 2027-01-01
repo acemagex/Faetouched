@@ -182,12 +182,13 @@ final class DoorPart {
         long[] left = {0};
         s.act("time", () -> left[0] = System.nanoTime());
         leave(save, false);
-        s.in("after " + save);
+        s.standsIn("after " + save);
         s.act("time", () -> {
             Scene.line("back", "save", save, "ms", (System.nanoTime() - left[0]) / 1_000_000);
             Scene.fact(save + ": the same castle let them in again", !s.ended() && !s.castle.rests() && s.castle.state() == Castle.State.STANDS, s.castle.state());
             Scene.keep("NEVER");
         });
+        s.flown("after " + save);
         halves.castleStill("back from " + save);
     }
 
