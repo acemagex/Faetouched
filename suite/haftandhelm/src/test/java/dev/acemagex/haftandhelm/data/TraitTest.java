@@ -69,6 +69,21 @@ class TraitTest {
         assertEquals(2, red.pricks().orElseThrow().value(about(Items.RED_WOOL)));
     }
 
+    private static final String FORGED = "{'format':1,'name':'Forged','places':'head','when':" + RED + ",'lasts':{'edge':{'type':'if','condition':" + RED
+            + ",'then':1.5,'else':0}},'mining_speed':1.1,'damage':{'type':'constant','value':900}}";
+
+    @Test
+    void itSaysHowLongPartsLastAndHowTheToolDigsAndHits() {
+        final Trait forged = read(FORGED).traits().get(ResourceLocation.parse("my:red"));
+        assertEquals(List.of(), log);
+        assertEquals(1.5, forged.lasts().get("edge").value(about(Items.RED_WOOL)));
+        assertEquals(0.01, forged.lasts().get("edge").value(about(Items.BLUE_WOOL)), "a life of 0 would be wear without end");
+        assertEquals(1.1, forged.miningSpeed().orElseThrow().value(about(Items.RED_WOOL)));
+        assertEquals(100, forged.damage().orElseThrow().value(about(Items.RED_WOOL)));
+        final Trait red = read(TRAIT).traits().get(ResourceLocation.parse("my:red"));
+        assertTrue(red.lasts().isEmpty() && red.miningSpeed().isEmpty() && red.damage().isEmpty());
+    }
+
     private void refuses(final String from, final String to, final String why) {
         final String trait = TRAIT.replace(from, to);
         assertFalse(trait.equals(TRAIT), from);
@@ -87,8 +102,14 @@ class TraitTest {
         refuses("{'type':'constant','value':3}", "3", "against.minecraft:arrow");
         refuses("'pricks':2", "'pricks':-2", "pricks");
         refuses("'pricks':2", "'thorns':2", "thorns");
+        refuses("'pricks':2", "'lasts':{}", "lasts");
+        refuses("'pricks':2", "'lasts':{'edge':0}", "lasts.edge");
+        refuses("'pricks':2", "'lasts':{'Edge':2}", "is no name");
+        refuses("'pricks':2", "'mining_speed':-1", "mining_speed");
+        refuses("'pricks':2", "'damage':101", "damage");
+        refuses("'pricks':2", "'damage':{'type':'random','min':0,'max':2}", "damage: it needs the server");
         final String nothing = "{'format':1,'name':'Red','when':" + RED + "}";
-        assertEquals("it gives nothing: attributes, against or pricks", read(nothing).refused().get("trait my:red"));
+        assertEquals("it gives nothing: one of attributes, against, pricks, lasts, mining_speed, damage", read(nothing).refused().get("trait my:red"));
     }
 
     /** What a stack gives is taken off again by asking a second time: a rule that would answer otherwise then leaves it on for good. */

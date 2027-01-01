@@ -33,3 +33,7 @@ faetouched:textile_cloth
 haftandhelm:part_state
 haftandhelm:right_tool
 haftandhelm:wet
+# 2027-01-01: what a smith's grades do for a tool of parts. The tag of Anneal's blades that fit a sword, and the kit's loot table
+# (data/faetouched/tags/item/smith_blades.json, loot_table/haft_graded.json)
+faetouched:smith_blades
+faetouched:haft_graded
