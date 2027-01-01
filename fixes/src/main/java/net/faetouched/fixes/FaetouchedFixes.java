@@ -1,6 +1,7 @@
 package net.faetouched.fixes;
 
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 import net.faetouched.fixes.core.FixGate;
 import net.faetouched.fixes.core.FixSwitches;
@@ -11,9 +12,13 @@ import net.faetouched.fixes.fix.flight.FlightSettings;
 import net.faetouched.fixes.fix.flywheel.HelperCommand;
 import net.faetouched.fixes.fix.lithostitched.CellularCells;
 import net.faetouched.fixes.fix.unium.ParityProbe;
+import net.faetouched.fixes.fix.worldpreview.RunningWorld;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.InterModComms;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.InterModEnqueueEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
@@ -47,6 +52,23 @@ public final class FaetouchedFixes {
         // Client classes: the fix is never armed on a dedicated server.
         if (armed(Fixes.FLYWHEEL_HELPERS.id())) {
             HelperCommand.setup();
+        }
+        // Whoever shows World Preview's map in a place of its own may only show a right one, and asks for this word. Beside C2ME
+        // a map must also be one that can be closed.
+        if (armed(Fixes.WORLD_PREVIEW_QUIET_SERVER.id()) && armed(Fixes.WORLD_PREVIEW_OWN_LAND.id())
+                && armed(Fixes.WORLD_PREVIEW_RUNNING_WORLD.id())
+                && (armed(Fixes.WORLD_PREVIEW_PUT_AWAY.id()) || !ModList.get().isLoaded("c2me"))) {
+            mods.addListener(InterModEnqueueEvent.class, event -> vouchForTheMap());
+        }
+    }
+
+    /** The word is a question that the other mod may ask: whether data is being read for a map now, and a new world should wait. */
+    private static void vouchForTheMap() {
+        final List<String> missing = RunningWorld.missing(ModList.get()::isLoaded);
+        if (missing.isEmpty()) {
+            InterModComms.sendTo("wicket", "true_map", () -> (BooleanSupplier) RunningWorld::readsForAMap);
+        } else {
+            FixesMixinPlugin.LOG.error("Faetouched Fixes doesn't vouch for World Preview's map: a mod keeps its data elsewhere now: {}", missing);
         }
     }
 

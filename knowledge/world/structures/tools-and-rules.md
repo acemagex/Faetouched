@@ -53,7 +53,7 @@ relates_to:
 ### Looking In The Game
 
 - **`/wits`** names every structure you stand in, other mods' too.
-- **World Preview** has a tab on the Create World screen: a seed's biomes, structures and heights before the world is made.
+- **World Preview** has a tab on the Create World screen: a seed's biomes and heights before the world is made, and its structures once they are switched on in the tab's settings. That it is the land the world gets is the work of [Faetouched Fixes](../../../fixes/docs/world-preview.md).
 
 ## Placement Checks (Structurify 2.0.43)
 

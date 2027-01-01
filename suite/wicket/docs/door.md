@@ -52,7 +52,7 @@ In the whole pack a world beside the castle takes nearly 3 GB more of the comput
 |---|---|
 | Something done in the castle reaches the world | `Guard` lets only what keeps the line alive go out (`door.Passes`). What another session sends there is stopped and named in the log |
 | Mods take the world's messages for the castle's | The world's join, recipes and messages to mods wait until the player is there, in the order in which the game would have come to them (`Waiting.addInTurn`): the network thread reads mods' messages ahead of the recipes before them, and a mod may rely on the recipes being there. So does what mods want to tell the world |
-| The waiting player starves, falls or is hunted | On their world's server they don't tick, can't be hurt and aren't seen as prey. Nothing of that is stored |
+| The waiting player starves, falls or is hunted | On their world's server they don't tick, can't be hurt and aren't seen as prey. Nothing of that is stored. **The author has overruled this:** they are to be [as vulnerable as anybody](../../../knowledge/gameplay/lobby-trials.md#the-way-out-and-the-one-who-waits-planned-not-built), which isn't built yet |
 | The game's list of worlds takes the open one for broken, and leaves it out | It counts as taken, as one that another game has open |
 | The castle or the game ends meanwhile | The world is closed first, as after playing, and the game waits until its server is gone |
 | The settings of the castle's server are thrown away as the world closes | They are kept |
@@ -66,7 +66,7 @@ In the whole pack a world beside the castle takes nearly 3 GB more of the comput
 
 **One message is let through for ModernFix,** `modernfix:mark_client_load_finished`. ModernFix stops a world of one's own until the game has heard it, and the doorway would show a still picture. The world's player doesn't tick all the same.
 
-**The waiting world lives for as long as it is seen** (`Beside.restsNow`; the author's choice, 2026-12-31): days pass, animals move and plants grow, and what lies on the ground there may rot. Its player is left out of all that, as the table says, however long it lasts. Unseen it stands still as with the game's menu open: five seconds after the last look, or at once behind the menu. So nothing the player dropped is gone and no night has fallen because they walked about in the castle.
+**The waiting world lives for as long as it is seen** (`Beside.restsNow`; the author's choice, 2026-12-31): days pass, animals move and plants grow, and what lies on the ground there may rot. Its player is left out of all that, as the table says, however long it lasts. Unseen it stands still as with the game's menu open: five seconds after the last look, or at once behind the menu. So nothing the player dropped is gone and no night has fallen because they walked about in the castle. **The author has overruled the rest when unseen** (the same day): the world is to go on always, which isn't built yet.
 
 **Making a new world gives up the one that waits** (`Beside.giveUpNow`): it is saved and closed before the page opens. For that page the game reads all its data anew, and a preview of the new world runs beside it.
 
