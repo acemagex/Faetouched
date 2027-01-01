@@ -117,18 +117,26 @@ final class Words {
         away(STAVE);
         d.ticks(80);
 
+        // the click that made the stave has begun it too, so it is this player's own work
         aim(middle);
         d.ticks(10);
-        stands("a stave looked at with an empty hand says nothing", Words::stint, NOTHING::equals);
+        stands("one's own stave, looked at with an empty hand, says nothing", Words::stint, NOTHING::equals);
         shoot("w7-stave-empty-hand");
-        hand("minecraft:stick");
-        stands("nor with a stick in the hand", Words::stint, NOTHING::equals);
         hand("faetouched:cantrip_carving_tool");
-        stands("with the carving tool it says how to start", Words::stint, "Right-click to start"::equals);
+        stands("nor with the carving tool, since it is begun", Words::stint, NOTHING::equals);
+
+        d.command("stint reset 3 -60 0");
+        d.ticks(10);
+        stands("nobody's work now, and with the carving tool it says how to start", Words::stint, "Right-click to start"::equals);
         shoot("w8-stave-right-tool");
         away(STAVE);
         d.ticks(4);
         stands("which was no click: it goes as one looks away", Words::stint, NOTHING::equals);
+        aim(middle);
+        hand("minecraft:stick");
+        stands("with a stick in the hand it says nothing", Words::stint, NOTHING::equals);
+        hand("minecraft:air");
+        stands("nor with an empty hand", Words::stint, NOTHING::equals);
 
         aim(middle);
         hand("minecraft:stick");
@@ -159,8 +167,21 @@ final class Words {
         d.command("nock setup");
         d.client(() -> mc.player.getInventory().selected = 8);
         d.ticks(20);
-        seek("a part of the bow's limbs", new Vec3(-9.5, FLOOR + 1.3, 0.5), v -> v.startsWith("part_"));
-        aim(() -> found);
+        // the limbs' box lies over their parts and is what the crosshair names; a part is in the middle of it, beside the grip
+        final double[] span = {Double.NaN, Double.NaN};
+        final int[] n = {0};
+        d.until(() -> {
+            if (n[0] > 0 && hovered().equals("limbs")) {
+                if (Double.isNaN(span[0])) span[0] = found.y;
+                span[1] = found.y;
+            }
+            if (n[0] > 90) return true;
+            found = new Vec3(-9.15, FLOOR + 2.2 - 0.02 * n[0]++, 0.5);
+            look(found);
+            return false;
+        });
+        d.client(() -> Driver.check("the bow's limbs are under the crosshair from " + span[0] + " down to " + span[1], !Double.isNaN(span[0])));
+        aim(() -> new Vec3(-9.15, (span[0] + span[1]) / 2, 0.5));
         click(ATTACK);
         d.client(() -> {
             final Optional<Word> said = mc.level.getBlockEntity(new BlockPos(-10, FLOOR, 0)) instanceof final StickEntity s ? s.word() : Optional.empty();

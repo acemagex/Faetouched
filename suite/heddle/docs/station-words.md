@@ -18,7 +18,7 @@ Words that stand at every station somebody looks past clutter the world. So a st
 ```java
 private final Accessed<GlobalPos> accessed = new Accessed<>();
 
-accessed.touch(station);                    // at a click, while a closer look is on, while the player works there
+accessed.touch(station);                    // at a click, and while a closer look is on
 accessed.tick(Optional.of(lookedAt));       // once each client tick
 if (accessed.at(station)) draw(words);
 accessed.clear();                           // the player left the world
@@ -27,7 +27,8 @@ accessed.clear();                           // the player left the world
 - **What was last said stands on for those 3 seconds,** beside its part, on that part's side of the crosshair, and goes with it off the screen. Words of a part that is gone go at once.
 - **It decides about words alone.** Outlines, ghosts of what would fit, marks and arrows are no text, and show at a look.
 - **Either button counts as a click,** on the station's block or on a part of it. `InputEvent.InteractionKeyMappingTriggered` tells of both; Heddle cancels it where a pick volume takes the click, so a mod whose stations have such volumes listens for cancelled events too.
+- **The player's own work is no exception.** Work goes on by clicks, so its words stand while it does.
 - **Several stations can be in use at once:** whoever works at two by turns reads both.
-- **An act's own answer** is not held back: a line over the hotbar after a click, or the words beside what they are at work on.
+- **An act's own answer** is not held back: a line over the hotbar after a click, or the name of the chip they have just chosen.
 
 [Helve](../../helve/docs/surfaces.md#what-the-player-is-shown) and [Stint](../../stint/docs/words-beside-the-work.md) use it. Helve's page says how a surface speaks without being clicked.

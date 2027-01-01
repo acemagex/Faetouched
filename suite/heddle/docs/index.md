@@ -61,7 +61,7 @@ Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version
 | [spell-files.md](spell-files.md) | spec | A spell's visuals made in Photon (`.spellfx`): moments, spell colours, and the plain mark where one can't be played |
 | [client-cues-and-hud.md](client-cues-and-hud.md) | spec | Block-face cues, shared HUD row, `heddle-client.toml`, `/heddle cue` |
 | [client-outlines.md](client-outlines.md) | spec | Block outlines, face-set outlines (`NEAR`/`FACING`/`ALL`), and see-through pass order |
-| [station-words.md](station-words.md) | spec | `Accessed`: a station's words show from a click or a closer look until 3 seconds after the player looks away |
+| [station-words.md](station-words.md) | spec | `Accessed`: when a station shows its words |
 
 ## Scripting, Schemas, Commands & Testing
 

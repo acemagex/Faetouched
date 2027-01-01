@@ -12,12 +12,11 @@ depends_on:
 ---
 # Words Beside the Work (`0.22.0`)
 
-Short words stand just right of the work a survival player is at, and are gone once they have done what the words say. Stint shows them for every mod built on it, so a consumer adds none of its own for these.
+Short words stand just right of the work a survival player has clicked, and are gone once they have done what the words say. Stint shows them for every mod built on it, so a consumer adds none of its own for these.
 
 **Who only looks past reads nothing** (`0.33.0`). The words show to a player
 
-- **whose work it is,** or who looks closer at a piece on a tracing table;
-- **who has clicked it,** with either button, until they have looked away for 3 seconds ([Heddle's rule](../../heddle/docs/station-words.md)). What was last said stands on beside the work for that long;
+- **who has clicked it,** with either button, or looks closer at a piece on a tracing table, until they have looked away for 3 seconds ([Heddle's rule](../../heddle/docs/station-words.md)). What was last said stands on beside the work for that long. One's own work is no exception: whoever comes back to it reads nothing before the next click;
 - **who holds the tool it asks for:** they read at a look that a right-click starts it or goes on, and nothing else. A piece that asks for no tool, or whose rule this client can't read, waits for the click.
 
 | The work | The words |

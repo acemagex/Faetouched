@@ -13,8 +13,8 @@ import java.util.UUID;
 /**
  * Which words stand beside a piece of work the player looks at (0.22.0): that a right-click starts it, or takes it up again,
  * and while they carve, that the chip can be changed. Each is gone once it is done. Before all of them comes the tool the
- * carving asks for, while the player holds something else (0.24.0). Who only looks past reads none of it: words show at one's own
- * work and where one has just clicked, and the right-click also to who holds the tool that fits (0.33.0). Rules only, asked by
+ * carving asks for, while the player holds something else (0.24.0). Who only looks past reads none of it, at their own work too:
+ * words show where one has just clicked, and the right-click also to who holds the tool that fits (0.33.0). Rules only, asked by
  * {@link BesideWork}.
  */
 final class WorkWords {
@@ -73,7 +73,7 @@ final class WorkWords {
      */
     static Say of(final Work w, final boolean sizeKnown, final boolean lifting, final Hand hand, final boolean accessed) {
         final Say say = of(w, sizeKnown, lifting, hand == Hand.LACKS);
-        return accessed || w.mine() || hand == Hand.FITS && (say == Say.START || say == Say.GO_ON) ? say : Say.NOTHING;
+        return accessed || hand == Hand.FITS && (say == Say.START || say == Say.GO_ON) ? say : Say.NOTHING;
     }
 
     private static Say of(final Work w, final boolean sizeKnown, final boolean lifting, final boolean lacks) {

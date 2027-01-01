@@ -25,7 +25,7 @@ public final class Accessed<K> {
     /** Each station in use, and for how many ticks nobody has looked at it. */
     private final Map<K, Integer> away = new HashMap<>();
 
-    /** The player clicked this station, looks closer at it, or is at work there. */
+    /** The player clicked this station, or looks closer at it. */
     public void touch(final K station) {
         away.put(Objects.requireNonNull(station, "station"), 0);
     }

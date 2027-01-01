@@ -135,11 +135,11 @@ class WorkWordsTest {
     }
 
     @Test
-    void atOnesOwnWorkTheWordsNeedNoClick() {
+    void onesOwnWorkIsSilentAtAGlanceToo() {
         final Optional<Next> start = Optional.of(Next.START);
-        assertEquals(Say.SIZE, passing(start, record(false, List.of(CARVING), ME), Hand.FITS));
-        assertEquals(Say.TOOL, passing(start, record(false, List.of(CARVING), ME), Hand.LACKS));
-        assertEquals(Say.GO_ON, passing(start, record(false, List.of(waiting("[a saw]")), ME), Hand.FITS));
+        assertEquals(Say.NOTHING, passing(start, record(false, List.of(CARVING), ME), Hand.FITS), "how to change the chip");
+        assertEquals(Say.NOTHING, passing(start, record(false, List.of(CARVING), ME), Hand.LACKS), "the tool it wants");
+        assertEquals(Say.GO_ON, passing(start, record(false, List.of(waiting("[a saw]")), ME), Hand.FITS), "a right-click begins it, and the tool fits");
     }
 
     @Test

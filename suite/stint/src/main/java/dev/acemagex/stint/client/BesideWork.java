@@ -50,7 +50,7 @@ final class BesideWork {
     private boolean drawn = true;
     private Component chip;
     private long chipUntil;
-    /** The work this player has clicked or is at (0.33.0): elsewhere no words stand, so that nobody reads what they look past. */
+    /** The work this player has clicked or looks closer at (0.33.0): elsewhere no words stand, so that nobody reads what they look past. */
     private final Accessed<GlobalPos> accessed = new Accessed<>();
     /** What was last said at such work, or null: it stands until they have looked away long enough, or the work is no more. */
     private Last last;
@@ -87,7 +87,7 @@ final class BesideWork {
         WordsConfig.sizeKnown();
     }
 
-    // ---- what the player is at -------------------------------------------------------------------------------------
+    // ---- what the player has clicked -------------------------------------------------------------------------------
 
     /** The work in the crosshair: a piece on a tracing table, which is no block and so passed by the crosshair, or a block. */
     private static Optional<GlobalPos> station(final Minecraft mc) {
@@ -98,12 +98,6 @@ final class BesideWork {
         return Optional.of(GlobalPos.of(mc.level.dimension(), Workpiece.at(mc.level, hit.getBlockPos()).map(e -> e.getBlockPos()).orElse(hit.getBlockPos())));
     }
 
-    /** Whether the player is at work on what they look at. */
-    private boolean atWork(final LocalPlayer p, final BlockPos at) {
-        return TableClient.INSTANCE.subject().isPresent() ? TableClient.INSTANCE.atWork(p)
-                : records.apply(at).filter(r -> !r.released() && r.holders().contains(p.getUUID())).isPresent();
-    }
-
     /** After {@link TableClient#tick}. */
     void tick() {
         final Minecraft mc = Minecraft.getInstance();
@@ -112,7 +106,7 @@ final class BesideWork {
             return;
         }
         final Optional<GlobalPos> station = station(mc);
-        station.filter(s -> atWork(mc.player, s.pos())).ifPresent(accessed::touch);
+        if (TableClient.INSTANCE.subject().isPresent() && TableInput.INSTANCE.closer()) station.ifPresent(accessed::touch);
         accessed.tick(station);
         final Optional<GlobalPos> open = station.filter(accessed::at);
         if (open.isPresent()) {

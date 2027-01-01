@@ -402,11 +402,6 @@ final class TableClient implements SceneListener {
 
     // ---- words -----------------------------------------------------------------------------------------------------
 
-    /** Whether this player is at work on the piece they look at, or looks closer at it: they need no click to read its words. */
-    boolean atWork(final LocalPlayer player) {
-        return subject != null && (mine(subject, player.getUUID()) || TableInput.INSTANCE.closer());
-    }
-
     /** What is said beside a piece, and where the piece is. */
     record Words(AABB box, Component text) { }
 
