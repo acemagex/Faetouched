@@ -159,9 +159,14 @@ public final class StrikeStep implements StepType<StrikeStep.Settings, StrikeSte
         return Component.translatable(blow == Blow.CRUMBLED ? "anneal.lost.crumbled" : "anneal.lost.broken").withStyle(ChatFormatting.RED);
     }
 
+    /** The name of what a piece becomes. */
+    private static Component made(final Reading r) {
+        return r.work().result().item().getDescription();
+    }
+
     private static Component goesOn(final Reading next) {
         final String key = next.band().works() ? "anneal.strike.goes_on" : "anneal.strike.goes_on.cold";
-        final Component name = next.work().blank().getDescription();
+        final Component name = made(next);
         return next.withDangers(Component.translatable(key, name), Component.translatable(key + ".cut", name));
     }
 
@@ -188,7 +193,7 @@ public final class StrikeStep implements StepType<StrikeStep.Settings, StrikeSte
                     // the piece as the blow left it: a colour gone too cold is said before the next blow cracks it
                     final Reading after = l.after();
                     if (!after.band().works()) StationBlock.say(smith, withWord(Component.translatable("anneal.strike.gone_cold").withStyle(ChatFormatting.GOLD), after));
-                    else StationBlock.say(smith, after.danger().orElseGet(() -> shaped(after)));
+                    else StationBlock.say(smith, after.danger().orElseGet(() -> shaped(after, made(after))));
                 }
             }
             case ASTRAY -> {
@@ -219,12 +224,12 @@ public final class StrikeStep implements StepType<StrikeStep.Settings, StrikeSte
     }
 
     /**
-     * What a good blow says that did not finish the piece. For a bar, how far it has come. A plate shows that itself by its
+     * What a good blow says that did not finish the piece. For a bar, what it becomes and how far it has come. A plate shows that itself by its
      * rings, so its line is empty, which takes away what the blow before it said; once it is in shape, what is left to do.
      */
-    static Component shaped(final Reading r) {
+    static Component shaped(final Reading r, final Component made) {
         final int blows = r.work().shaping().blows();
-        if (r.work().plate().isEmpty()) return Component.translatable("anneal.strike.shaped", r.now().blows(), blows);
+        if (r.work().plate().isEmpty()) return Component.translatable("anneal.strike.shaped", made, r.now().blows(), blows);
         return r.now().blows() < blows ? Component.empty() : Component.translatable("anneal.plate.dents_left");
     }
 
