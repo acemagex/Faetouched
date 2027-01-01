@@ -3,7 +3,7 @@ title: "Wicket: the Castle's Door in the Joined World"
 summary: "The door that stands free where somebody came into a world: its stones, the hall or the mist in it, how it comes and goes, and the way back through it."
 kind: spec
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 covers:
   - suite/wicket/src/main/java/dev/acemagex/wicket/doorway/FreeDoor.java
   - suite/wicket/src/main/java/dev/acemagex/wicket/doorway/Passing.java
@@ -28,6 +28,7 @@ Where somebody came out of their castle, its door stands free in the world for a
 
 - **It fades in** within a second. Whoever looks back into the hall as they step through has all of it at once, or the hall would vanish before their eyes and come back.
 - **It goes** by shrinking to a point about its middle, as the wheels beside the castle's door do. One that has begun to come always comes whole first: whoever runs on is two blocks away before it is half there. So the other half leaves a door in its list for three seconds after it said that it goes.
+- **Its mist is as bright as the place:** by day as in the castle's door, at night or in a dark cave a faint bluish glow, beside a lamp bright again. It drifts on in every light.
 - **While it shrinks** it keeps its last picture of the hall, if that is younger than half a second.
 
 ## How It Is Made
@@ -51,4 +52,4 @@ Where somebody came out of their castle, its door stands free in the world for a
 
 ## Placeholders
 
-The stones are those of the castle, which is the author's. The mist is the one of the castle's door (colours in `doorway.fsh`).
+The stones are those of the castle, which is the author's. The mist is the one of the castle's door (colours in `doorway.fsh`): `MIST` in full light, `GLOW` with none.

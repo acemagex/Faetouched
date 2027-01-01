@@ -1607,7 +1607,7 @@ public final class Scene {
             return n;
         } catch (IOException x) { throw new IllegalStateException(x); }
     }
-    /** With shaders on, a few points of moving clouds and water have the mist's colour. The whole door has 130,000. */
+    /** So many points may have the mist's colour by chance. The whole door has 130,000. */
     private static final int STRAY = 50;
 
     private static List<Integer> mist(String film, int pictures) {
@@ -1629,6 +1629,17 @@ public final class Scene {
         int n = 0;
         for (int i = 0; i < a.size(); i++) for (int k = 0; k < 3; k++) n += Math.abs(a.get(i)[k] - b.get(i)[k]);
         return n / a.size();
+    }
+
+    /** Where the player came into the world. */
+    private void at(String c) { command(c, () -> String.format(Locale.ROOT, "execute positioned %.3f %.3f %.3f run %s", came.x, came.y, came.z, c)); }
+
+    private void mistIs(String what, boolean lit) {
+        int[] want = lit ? new int[] {199, 212, 230} : new int[] {43, 61, 92};
+        act(what, () -> {
+            int[] c = mean(-60, -60, 60, 60);
+            fact(what, Math.abs(c[0] - want[0]) < 12 && Math.abs(c[1] - want[1]) < 12 && Math.abs(c[2] - want[2]) < 12, Arrays.toString(c) + ", wanted " + Arrays.toString(want));
+        });
     }
 
     /** Somebody else's door: it fades in, holds mist from both sides, is in nobody's way, and shrinks to a point. */
@@ -1690,6 +1701,17 @@ public final class Scene {
         beside(0, 4.5, 180);
         ticks(60);
         shot("44-night");
+        mistIs("at night the mist in it dims to a faint glow", false);
+        command("time set 6000");
+        at("fill ~-10 ~-1 ~-10 ~10 ~7 ~10 stone hollow");
+        ticks(60);
+        shot("44-cave");
+        mistIs("and in a dark cave by day too", false);
+        // what follows is played in there: with a light as bright as day nothing round the door has the mist's colour
+        at("setblock ~ ~1 ~ light[level=15]");
+        ticks(40);
+        shot("44-lamp");
+        mistIs("and with a lamp beside it the mist is bright again", true);
         // through it from behind, and back from before it
         for (float turn : new float[] {0, 180}) {
             double way = turn == 0 ? 1 : -1;
@@ -2213,7 +2235,8 @@ public final class Scene {
             }
             return new Seen(ok, said.toString());
         }, on -> hollow = on);
-        int[][] middle = {null, null};
+        int[][] middle = {null, null}, rock = {null};
+        act("the rock", () -> rock[0] = mean(-140, -120, -70, 120));
         act("the tunnel", () -> { middle[0] = mean(-35, 10, 35, 90); hollow = true; });
         ticks(3);
         act("and hollow", () -> { middle[1] = mean(-35, 10, 35, 90); picture("18-tunnel-hollow"); hollow = false; });
@@ -2225,14 +2248,15 @@ public final class Scene {
         spot(-1, 1.5, 215, 0);
         ticks(10);
         shot("18-tunnel-aslant");
-        spot(0.5, -0.35, 180, 0);
+        // beside the tunnel, with the nose at its rock
+        spot(1.5, -0.35, 180, 0);
         ticks(10);
         shot("18-tunnel-near");
         judged("right before the door one looks into no rock either", () -> {
-            try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) {
-                int w = i.getWidth() / 2, h = i.getHeight() / 2, glows = glowing(i, -w, -h, w, h);
-                return new Seen(glows < w * h / 25, glows + " of " + 4 * w * h + " points glow");
-            }
+            int[] c = mean(-120, -120, 120, 120);
+            int off = 0;
+            for (int k = 0; k < 3; k++) off = Math.max(off, Math.abs(c[k] - rock[0][k]));
+            return new Seen(off < 15, Arrays.toString(c) + ", from farther away the rock is " + Arrays.toString(rock[0]));
         }, on -> hollow = on);
         spot(0.5, 4.5, 180, 0);
         act("let it go", door::cancel);

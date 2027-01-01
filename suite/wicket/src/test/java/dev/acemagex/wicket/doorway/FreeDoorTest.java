@@ -73,6 +73,14 @@ class FreeDoorTest {
     }
 
     @Test
+    void itsMistHasTheLightOfThePlace() {
+        assertEquals(1, FreeDoor.mist(0, 1), "under the sky by day");
+        assertEquals(0, FreeDoor.mist(0, -0.01), "at night, or in a cave");
+        assertEquals(1, FreeDoor.mist(1, 0), 1e-9, "beside a lamp at night");
+        assertEquals(FreeDoor.mist(0.5, 0), FreeDoor.mist(0.5, 0.3), "the brighter of the two");
+    }
+
+    @Test
     void oneThatWasGoingAlreadyNeverShows() {
         final FreeDoor d = new FreeDoor(true, 0.2);
         run(d, true, 0.5);

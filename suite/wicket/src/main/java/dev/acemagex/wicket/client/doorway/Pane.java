@@ -100,21 +100,23 @@ final class Pane {
 
     /** All of it, where it stands. */
     void draw(final Doorway door, final Matrix4f view, final Vec3 eye, @Nullable final RenderTarget picture, final Light light) {
-        draw(door, view, eye, picture, light, 1, 1);
+        draw(door, view, eye, picture, light, 1, 1, 1);
     }
 
     /**
      * @param picture of what lies beyond, null for mist
      * @param there   how much there is to be seen of it, 0 to 1
      * @param size    about the door's middle
+     * @param bright  how much light falls on the mist, 0 for its own faint glow
      */
-    void draw(final Doorway door, final Matrix4f view, final Vec3 eye, @Nullable final RenderTarget picture, final Light light, final double there, final double size) {
+    void draw(final Doorway door, final Matrix4f view, final Vec3 eye, @Nullable final RenderTarget picture, final Light light, final double there, final double size, final double bright) {
         if (shader == null) return;
         shader.safeGetUniform("Level").set((float) light.level());
         shader.safeGetUniform("Glow").set((float) light.glow());
         shader.safeGetUniform("Veil").set((float) light.veil());
         shader.safeGetUniform("Seen").set(picture == null ? 0F : 1F);
         shader.safeGetUniform("There").set((float) there);
+        shader.safeGetUniform("Bright").set((float) bright);
         // a float counts seconds finely for some hours only
         shader.safeGetUniform("Seconds").set((float) (Util.getMillis() % 3_600_000 / 1000.0));
 

@@ -79,6 +79,29 @@ function classPath() {
   return { v, base, jars: [...cp] };
 }
 
+/** A hook into a method that Wicket no longer has like that ends the game as it starts, and a turn of the whole computer with it. So they are looked up here. */
+function hooks(src) {
+  const dir = path.join(src, 'doorlook/mixin'), lost = [];
+  let found = 0;
+  for (const f of fs.readdirSync(dir)) {
+    const text = fs.readFileSync(path.join(dir, f), 'utf8'), target = /targets = "([^"]+)"/.exec(text);
+    if (!target) continue; // one of the game's own classes
+    const r = spawnSync(path.join(env.jdk, 'bin/javap.exe'), ['-p', '-s', '-cp', wicket, target[1]], { encoding: 'utf8' });
+    if (r.status !== 0) { lost.push(`${f}: Wicket has no ${target[1]}`); continue; }
+    const there = new Set(), lines = r.stdout.split('\n').map((l) => l.trim());
+    lines.forEach((l, i) => {
+      const name = l.startsWith('descriptor: (') && /([^ (]+)\(/.exec(lines[i - 1]);
+      if (name) for (const s of ['', l.slice('descriptor: '.length)]) there.add((name[1] === target[1] ? '<init>' : name[1]) + s);
+    });
+    for (const line of text.split('\n')) {
+      const into = !line.includes('require = 0') && /method = (\{[^}]*\}|"[^"]*")/.exec(line);
+      if (into) for (const [, m] of into[1].matchAll(/"([^"]+)"/g)) if (there.has(m)) found++; else lost.push(`${f}: ${target[1]} has no ${m}`);
+    }
+  }
+  if (lost.length || !found) env.fail(`hooks that find nothing:\n${lost.join('\n') || 'none was looked up at all'}`);
+  console.log(`${found} hooks into Wicket find their methods`);
+}
+
 function build() {
   const merged = one(path.join(env.main, 'suite/heddle/build/moddev/artifacts'), /-merged\.jar$/, ': run "node tools/suite.js gradle :heddle:compileJava" in the main checkout first');
   const cp = [merged, wicket, ...classPath().jars.filter((j) => !/minecraft-1\.21\.1-client\.jar$/.test(j) && fs.existsSync(j))];
@@ -89,6 +112,7 @@ function build() {
   fs.writeFileSync(args, ['-proc:none', '-nowarn', '-Xmaxerrs', '60', '--release', '21', '-d', `"${slash(out)}"`, '-sourcepath', `"${slash(src)}"`, '-cp', `"${cp.map(slash).join(';')}"`, ...files.map((f) => `"${slash(path.join(src, f))}"`)].join('\n'));
   let r = spawnSync(path.join(env.jdk, 'bin/javac.exe'), ['@' + args], { encoding: 'utf8' });
   if (r.status !== 0) env.fail('javac failed\n' + String(r.stderr || r.error).slice(0, 12000));
+  hooks(src);
   fs.cpSync(path.join(__dirname, 'mod/res'), out, { recursive: true });
   r = spawnSync(path.join(env.jdk, 'bin/jar.exe'), ['--create', '--file', jar, '-C', out, '.'], { encoding: 'utf8' });
   if (r.status !== 0) env.fail('jar failed\n' + r.stderr);

@@ -58,4 +58,14 @@ public final class FreeDoor {
     public boolean isGone() {
         return gone == 1;
     }
+
+    /**
+     * How much light falls on the mist in it, 0 to 1: as much as on the place where it stands. With none it still glows faintly.
+     *
+     * @param lamps the light of lamps there, 0 to 1
+     * @param sky   that of the sky at this hour
+     */
+    public static double mist(final double lamps, final double sky) {
+        return Math.clamp(Math.max(lamps, sky), 0, 1);
+    }
 }

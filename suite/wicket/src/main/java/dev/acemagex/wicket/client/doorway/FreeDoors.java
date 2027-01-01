@@ -17,6 +17,10 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.jetbrains.annotations.Nullable;
@@ -162,7 +166,7 @@ final class FreeDoors {
             if (end) seen.stream().filter(d -> d.look.there() < 1).forEach(d -> faintly(level, e.getModelViewMatrix(), eye, d));
             // the stones appear in a pack's light all at once, so they come in under those that were there before
             if (end && pane.inAPack()) whole.stream().filter(d -> d.look.plain() > 0).forEach(d -> once(() -> plain(level, e.getModelViewMatrix(), eye, d)));
-            if (openings) whole.forEach(d -> opening(e.getModelViewMatrix(), eye, d));
+            if (openings) whole.forEach(d -> opening(level, e.getModelViewMatrix(), eye, d));
         });
     }
 
@@ -173,7 +177,7 @@ final class FreeDoors {
     private void faintly(final ClientLevel level, final Matrix4f view, final Vec3 eye, final Shown d) {
         once(() -> {
             plain(level, view, eye, d);
-            opening(view, eye, d);
+            opening(level, view, eye, d);
         });
     }
 
@@ -189,8 +193,17 @@ final class FreeDoors {
         frame.plain(level, view, eye, d.door, d.look.plain(), d.look.size(), pane.stones());
     }
 
-    private void opening(final Matrix4f view, final Vec3 eye, final Shown d) {
-        pane.draw(d.door, view, eye, through(d, eye), Pane.Light.NONE, d.look.there(), d.look.size());
+    private void opening(final ClientLevel level, final Matrix4f view, final Vec3 eye, final Shown d) {
+        pane.draw(d.door, view, eye, through(d, eye), Pane.Light.NONE, d.look.there(), d.look.size(), mist(level, d.door));
+    }
+
+    /** By the light where the stones take theirs from. */
+    private static double mist(final ClientLevel level, final Doorway door) {
+        final BlockPos before = BlockPos.containing(door.point(0, 1, 0));
+        final DimensionType in = level.dimensionType();
+        // the game keeps a fifth of the sky's light at night
+        final double day = (level.getSkyDarken(1) - 0.2) / 0.8;
+        return FreeDoor.mist(LightTexture.getBrightness(in, level.getBrightness(LightLayer.BLOCK, before)), LightTexture.getBrightness(in, level.getBrightness(LightLayer.SKY, before)) * day);
     }
 
     /** What is seen in it: the hall, also for as long as the door shrinks after the castle was let go, or null for mist. */
