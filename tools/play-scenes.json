@@ -136,6 +136,28 @@
       "keep": ["{work}/wicket-title/run-door"]
     },
     {
+      "name": "small-wicket-back",
+      "plays": "Wicket: from a world back into the castle while its door stands there, and what a blow, a death, another choice and the menu do meanwhile.",
+      "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
+      "minutes": 24,
+      "castle": true,
+      "steps": [
+        ["prototypes/wicket-title/run.js", "door", "back", "--work", "{work}/wicket-title"]
+      ],
+      "keep": ["{work}/wicket-title/run-door"]
+    },
+    {
+      "name": "small-wicket-stand",
+      "plays": "Wicket: a world that was just left stands on behind the castle's door: back into it, or away until it fades.",
+      "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
+      "minutes": 24,
+      "castle": true,
+      "steps": [
+        ["prototypes/wicket-title/run.js", "door", "stand", "--work", "{work}/wicket-title"]
+      ],
+      "keep": ["{work}/wicket-title/run-door"]
+    },
+    {
       "name": "pack-door",
       "plays": "In the whole pack: one world opened through Wicket's door beside the castle, and the way back.",
       "passed": "The world was made, and every fact of the door holds.",
