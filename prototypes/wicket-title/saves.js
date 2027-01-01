@@ -154,7 +154,8 @@ const ONLY_HERE = [
 ];
 // EMI fills its book on a thread of its own, and between a world that the player leaves and the castle the game has no land to ask. What it lacks then
 // it reads once more after a step back in, and "EMI holds as much" below is strict about that.
-const LEAVES = /Wicket: the player leaves the world through the door/, ARRIVED = /Wicket: the (castle has the player back|player is back in the hall|player went through the door)/, NO_LAND = /\/ERROR\] \[EMI\/\]: (Exception (loading plugin|thrown adding)|Critical error occured during reload)/;
+const LEAVES = /Wicket: the player leaves the world through the door/, ARRIVED = /Wicket: the (castle has the player back|player is back in the hall|player went through the door)/, NO_LAND = /\/ERROR\] \[EMI\/\]: (Exception (loading plugin|thrown adding)|Critical error occured during reload)/,
+  NO_LAND_FOR_A_THING = /^\[[^\n]*\/ERROR\] \[EMI\/\]: (Stack threw error while baking|Exception loading late recipes)[^\n]*\r?\njava\.lang\.NullPointerException/;
 const HEAD = /^\[[^\]]*\] \[[^\]]*\/(\w+)\] \[([^\]]*)\]: ?(.*)$/;
 const ids = (s) => s.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, '#').replace(/-?\d+(\.\d+)?/g, '#');
 /** What an entry complains of, without its numbers: who said it, the words, the error and the first place in a mod's code. Null for one that is no error. */
@@ -196,7 +197,7 @@ function judgeLog(text) {
     else {
       const error = errorKind(e);
       if (error && !beside) usual.add(error);
-      else if (error && !(between && NO_LAND.test(head)) && !PLANTED.test(head) && !KNOWN.test(e) && !ONLY_HERE.some((r) => r.test(e))) here.set(error, (here.get(error) || 0) + 1);
+      else if (error && !(between && (NO_LAND.test(head) || NO_LAND_FOR_A_THING.test(e))) && !PLANTED.test(head) && !KNOWN.test(e) && !ONLY_HERE.some((r) => r.test(e))) here.set(error, (here.get(error) || 0) + 1);
     }
   }
   const strange = [...here].filter(([k]) => !usual.has(k));
@@ -219,7 +220,7 @@ function goodLog() {
   // one that ordinary openings show too, with another number, and those that belong to the door
   const door = [said('a.loot', 'no table 77'), said('FTB Teams', 'Local player id 1 was not found in the known players list [2]!'), said('net.minecraft.network.Connection', 'Exception caught in connection'), 'java.nio.channels.ClosedChannelException: null', '\tat io.netty.channel.local.LocalChannel.doWrite(LocalChannel.java:1)'];
   return [l('STEP 1 open normal1 as always'), said('a.loot', 'no table 5'), ...emi(90), l('STEP 2 leave normal1'), l('STEP 3 open normal2 as always'), ...copycats('[31Dec2026 04:00:00.000] [Render thread/ERROR] [x/FATAL]: Error executing task on Client'), ...emi(90), l('STEP 4 leave normal2'),
-    l('STEP 5 until in the room, before the door'), ...door, ...preview, ...leftEarly, l('Wicket: the player leaves the world through the door; its last picture took 5 ms'), said('EMI', 'Exception loading plugin provided by a_mod'), 'java.lang.NullPointerException: level must not be null.', said('EMI', 'Critical error occured during reload:'), 'java.lang.NullPointerException: Cannot invoke "RecipeHolder.id()" because "recipeHolder" is null', l('Wicket: the castle has the player back, 1900 ms after they left the world'), l('Wicket: something in the castle spoke to the world beside it and was stopped: ServerboundSwingPacket'), ...emi(7), l('STEP 5 go through'), l('Wicket: a mod failed on what had waited for the player'), ...astages, ...copycats(l('Wicket: a mod failed on what had waited for the player')), ...emi(90), l('STEP 6 leave door')];
+    l('STEP 5 until in the room, before the door'), ...door, ...preview, ...leftEarly, l('Wicket: the player leaves the world through the door; its last picture took 5 ms'), said('EMI', 'Exception loading plugin provided by a_mod'), 'java.lang.NullPointerException: level must not be null.', said('EMI', 'Stack threw error while baking'), 'java.lang.NullPointerException: null', said('EMI', 'Exception loading late recipes for plugins: '), 'java.lang.NullPointerException: Cannot invoke "ClientLevel.registryAccess()" because "level" is null', said('EMI', 'Critical error occured during reload:'), 'java.lang.NullPointerException: Cannot invoke "RecipeHolder.id()" because "recipeHolder" is null', l('Wicket: the castle has the player back, 1900 ms after they left the world'), l('Wicket: something in the castle spoke to the world beside it and was stopped: ServerboundSwingPacket'), ...emi(7), l('STEP 5 go through'), l('Wicket: a mod failed on what had waited for the player'), ...astages, ...copycats(l('Wicket: a mod failed on what had waited for the player')), ...emi(90), l('STEP 6 leave door')];
 }
 
 function read(dir) {
@@ -321,6 +322,9 @@ function selfTest() {
     'EMI compares wrongly for another reason': (l) => { l.splice(-1, 0, '[31Dec2026 04:00:00.000] [Thread-9/ERROR] [EMI/]: Comparison threw an exception, disabling', 'java.lang.IllegalStateException: no data'); },
     'EMI breaks off for another reason': (l) => { l.splice(-1, 0, '[31Dec2026 04:00:00.000] [Thread-9/ERROR] [EMI/]: Critical error occured during reload:', 'java.lang.IllegalStateException: no data'); },
     'EMI leaves out a mod though there is a world': (l) => { l.splice(-1, 0, '[31Dec2026 04:00:00.000] [Thread-9/ERROR] [EMI/]: Exception loading plugin provided by a_mod', 'java.lang.NullPointerException: level must not be null.'); },
+    'EMI loses a thing though there is a world': (l) => { l.splice(-1, 0, '[31Dec2026 04:00:00.000] [Thread-9/ERROR] [EMI/]: Stack threw error while baking', 'java.lang.NullPointerException: null'); },
+    'EMI loses a thing in the gap for another reason': (l) => { l.splice(l.findIndex((x) => x.includes('the castle has the player back')), 0, '[31Dec2026 04:00:00.000] [Thread-9/ERROR] [EMI/]: Stack threw error while baking', 'java.lang.IllegalStateException: no data'); },
+    'EMI loses its late recipes though there is a world': (l) => { l.splice(-1, 0, '[31Dec2026 04:00:00.000] [Thread-9/ERROR] [EMI/]: Exception loading late recipes for plugins: ', 'java.lang.NullPointerException: null'); },
     'AStages fails elsewhere': (l) => { l[l.findIndex((x) => x.includes('bakeFiltered'))] = '\tat a.quest.Book.open(Book.java:1)'; },
     'a function that failed in the world itself': (l) => { l.splice(-1, 0, '[31Dec2026 04:00:00.000] [Worker-ResourceReload-3/ERROR] [net.minecraft.server.ServerFunctionLibrary/]: Failed to load function a:b', 'java.lang.IllegalArgumentException: Unknown or incomplete command'); },
     'the known one at another place': (l) => { l[l.findIndex((x) => x.includes('CopycatsEMI')) + (l.slice(l.findIndex((x) => x.includes('CopycatsEMI')) + 1).findIndex((x) => x.includes('CopycatsEMI')) + 1)] = '\tat com.copycatsplus.copycats.Blocks.place(Blocks.java:4)'; },

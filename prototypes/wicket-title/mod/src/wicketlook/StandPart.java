@@ -16,7 +16,9 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 /**
  * "Save and Quit" saves the world and leaves it standing behind the castle's door. Until its land fades the player steps back into it
@@ -38,6 +40,11 @@ final class StandPart {
     private Vec3 stood;
     private BlockPos mark;
     private long left, walks;
+    /** From here on it is noted when the player is back in the castle, and when they are in the world once more. */
+    private boolean times;
+    private long backAt, againAt;
+    /** The window's cross was pressed. */
+    private volatile boolean stopped;
 
     StandPart(Scene s, DoorPart d) {
         this.s = s;
@@ -54,6 +61,8 @@ final class StandPart {
         NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent e) -> { if (e.getUpdateCause() == TagsUpdatedEvent.UpdateCause.CLIENT_PACKET_RECEIVED && e.shouldUpdateStaticData()) tags++; });
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> {
             if (left != 0 && walks == 0 && hall()) walks = System.nanoTime();
+            if (times && backAt == 0 && door.inCastle()) backAt = System.nanoTime();
+            else if (backAt != 0 && againAt == 0 && !door.inCastle()) againAt = System.nanoTime();
             if (!goesIn) return;
             goesIn = false;
             door.cross((here, there) -> { there.setYRot(here.getYRot()); there.setXRot(here.getXRot()); there.input = here.input; });
@@ -63,7 +72,7 @@ final class StandPart {
     void play() {
         s.first();
         s.act("listen", this::listen);
-        d.copies = List.of("stand", "quick", "held", "feet", "other", "next");
+        d.copies = List.of("stand", "quick", "held", "feet", "others", "other", "next", "cross");
         d.source();
         s.act("none was told", () -> tags = 0);
         s.lend();
@@ -78,9 +87,13 @@ final class StandPart {
         s.section++;
         onFoot();
         s.section++;
+        toOthers();
+        s.section++;
         another();
         s.section++;
         killed();
+        s.section++;
+        windowCrossed();
     }
 
     // ---------------------------------------------------------------- the parts
@@ -188,15 +201,14 @@ final class StandPart {
         s.ticks(4);
         s.act("and round", () -> { walks(false); MC.player.setYRot(MC.player.getYRot() + 180); });
         s.ticks(20);
-        s.act("look", () -> { Scene.fact("on foot: they are out of the door and near it, and its way is open", door.mayGoBack() && door.standing(1).size() == 1, door.standing(1) + ", " + MC.player.position()); Scene.shot("stand-3-before-the-free-door"); walks(true); });
+        s.act("look", () -> { Scene.fact("on foot: they are out of the door and near it, and its way is open", door.mayGoBack() && door.standing(1).size() == 1, door.standing(1) + ", " + MC.player.position()); Scene.shot("stand-3-before-the-free-door"); times = true; walks(true); });
         s.until("they are in the castle on foot", 5, door::inCastle);
-        s.act("look", () -> { walks(false); Scene.fact("on foot: back in the castle, and the world goes on behind its door", door.view() != null && door.view().level() == world && !door.view().still() && door.state().stage() == Beyond.Stage.READY, door.state()); });
-        s.ticks(10);
-        s.act("look", () -> { Scene.shot("stand-4-back-in-the-hall"); MC.player.setYRot(180); MC.player.setXRot(0); put(0, -2.5); });
-        s.ticks(10);
-        s.act("walk in again", () -> walks(true));
+        s.act("look", () -> { walks(false); Scene.fact("on foot: back in the castle, and the world goes on behind its door", door.view() != null && door.view().level() == world && !door.view().still() && door.state().stage() == Beyond.Stage.READY, door.state()); Scene.shot("stand-4-back-in-the-hall"); MC.player.setYRot(180); MC.player.setXRot(0); put(0, -2.5); });
+        s.ticks(2);
+        s.act("the door is open behind them", () -> { Scene.shot("stand-5-the-door-right-after"); walks(true); });
         s.until("they are in it once more", 10, () -> !door.inCastle());
-        s.act("stand", () -> walks(false));
+        // a door that played its opening anew would let nobody through for 1.9 s: 0.6 of the 3.2 s that it takes
+        s.act("stand", () -> { walks(false); long ms = (againAt - backAt) / 1_000_000; Scene.fact("on foot: the door stood open from the walk back on, and a step counted at once", againAt != 0 && ms < 1500, ms + " ms from the castle's first picture to the step, the walk to the door among them"); });
         d.leavesTheDoor();
         menu("feet");
         s.act("walk in, as soon as they can", () -> walks(true));
@@ -210,6 +222,52 @@ final class StandPart {
     }
 
     private static void walks(boolean on) { MC.options.keyUp.setDown(on); }
+
+    /** Open to LAN. Only the server's own mark for it is set: no port is opened on the computer for this. */
+    private void toOthers() {
+        enter("others", false);
+        s.act("it is opened to others", () -> {
+            Scene.fact("control: until it is open to others its player may walk back", door.mayGoBack() && door.standing(1).size() == 1 && !MC.getSingleplayerServer().isPublished(), door.standing(1));
+            try {
+                var port = IntegratedServer.class.getDeclaredField("publishedPort");
+                port.setAccessible(true);
+                port.setInt(MC.getSingleplayerServer(), 1);
+            } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
+            Scene.fact("open to others: nobody walks back from then on", MC.getSingleplayerServer().isPublished() && !door.mayGoBack(), door.mayGoBack());
+            door.goBack((here, there) -> { });
+            Scene.fact("open to others: a step back that is tried all the same leads nowhere", !door.inCastle() && MC.level == world, MC.level);
+        });
+        s.ticks(2);
+        s.act("look", () -> Scene.fact("open to others: the door goes, with the player still beside it", door.standing(1).stream().allMatch(Beyond.Standing::goes), door.standing(1)));
+        s.until("the castle is closed behind them", 60, StandPart::alone);
+        s.act("look", () -> Scene.fact("open to others: they play on in the world", MC.level == world && MC.player.isAlive() && MC.screen == null, MC.level));
+        s.act("leave others", DoorPart::byTheMenu);
+        s.until("in the hall, from others", 60, () -> door.inCastle() && MC.screen == null);
+        s.act("look", () -> Scene.fact("open to others: it is closed when they leave, and nobody steps back in", !door.mayStepBack(), door.left()));
+        d.written("others");
+    }
+
+    /**
+     * The window's cross in the moment in which the castle has just been joined and the player isn't in the hall yet. It ends the trial,
+     * so the end is written down by the world's server itself: without it the trial isn't played to its end.
+     */
+    private void windowCrossed() {
+        enter("cross", true);
+        s.act("leave cross, and close the window on the way", () -> {
+            s.clear();
+            NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> Scene.fact("window closed on the way: the world's server tells mods that its player leaves", stopped, e.getEntity().level().dimension().location()));
+            NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> { Scene.fact("window closed on the way: the world's server comes to its end", stopped, e.getServer().getWorldData().getLevelName()); Scene.line("end"); });
+            NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> {
+                Object front = DoorPart.field("Sessions", null, "front");
+                if (stopped || front == null || DoorPart.back() == null || front != DoorPart.field("Sessions", null, "current") || MC.player == null) return;
+                stopped = true;
+                Scene.fact("control: the castle is joined, and its line isn't noted yet", DoorPart.field("Session", front, "connection") == null && server().isRunning(), MC.screen);
+                MC.stop();
+            });
+            DoorPart.byTheMenu();
+        });
+        s.until("the game is closed", 60, () -> false);
+    }
 
     /** Another world is chosen while the first one still stands. */
     private void another() {

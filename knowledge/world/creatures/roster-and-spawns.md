@@ -3,7 +3,7 @@ title: Mob Roster & Spawns
 summary: Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022).
 kind: spec
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - minecraft/config/incontrol/**
 depends_on:
@@ -47,6 +47,8 @@ Counted from the game's biome and entity export of 2026-12-22, so still with Cre
 | Oh The Biomes We've Gone / YUNG's Cave Biomes | 4 | 4 | 0 | Overworld 4 |
 | Regions Unexplored | 1 | 1 | 0 | Overworld 1 |
 | Supplementaries / GraveStone | 3 | 0 | 3 | — |
+
+**Newer than that count:** the pack's own hound, [Sheerie](sheerie.md) and [moon moth](../../gameplay/textiles-moon-silk.md). The last two come by themselves, put down near players by server scripts, so no biome's spawn list names them.
 
 ## Key Overlap & Curation Notes (Pending B-022)
 

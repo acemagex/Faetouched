@@ -189,7 +189,9 @@ public final class Beside {
         final long begun = System.nanoTime();
         // the menu has stopped it, and it has written down most by then. This waits until all of it is on the disk
         final CompletableFuture<Boolean> written = CompletableFuture.supplyAsync(() -> server.saveEverything(false, true, false), server);
-        mc.managedBlock(written::isDone);
+        mc.managedBlock(() -> written.isDone() || server.isShutdown());
+        // it has died just now, and the game leaves it in its own way
+        if (!written.isDone()) return false;
         written.join();
         final long saved = System.nanoTime();
         // the menu goes as if it had been closed. The server asks whether it is open only after the next picture, and finds the world asleep by then
@@ -325,6 +327,8 @@ public final class Beside {
                 }
                 case BEHIND -> {
                     if (Stands.isLeft(Minecraft.getInstance().player)) letTheCastleGo("the player has left its door");
+                    // others play in it now: it can't stand still for one of them any more
+                    else if (Sessions.front.server.isPublished()) letTheCastleGo("the world is open to others");
                     else if (Choosing.IT.isShort()) letTheCastleGo("the game is short of memory");
                     else if (s.connection.isConnected()) Sessions.in(s, () -> live(s));
                     else letTheCastleGo("its connection ended");
@@ -445,9 +449,9 @@ public final class Beside {
         final long silent = System.nanoTime();
         // until all that waited has been let go, what comes now queues behind it
         Sessions.arriving = world;
-        // one that mods were never told of keeps its words for them
         if (first) castle.greeted = true;
-        castle.mute = castle.greeted;
+        // for one that mods were never told of, the word that it was joined waits already. What it says from now on would only pile up
+        castle.mute = true;
         Sessions.cross();
         Sessions.known = world;
         told = true;
@@ -489,7 +493,7 @@ public final class Beside {
     static boolean mayGoBack() {
         final Session castle = Sessions.back, world = Sessions.front;
         final Minecraft mc = Minecraft.getInstance();
-        return stage == Stage.BEHIND && Sessions.arriving == null && world.vigil.state() == Vigil.State.OVER && mc.screen == null && mc.getOverlay() == null
+        return stage == Stage.BEHIND && !world.server.isPublished() && Sessions.arriving == null && world.vigil.state() == Vigil.State.OVER && mc.screen == null && mc.getOverlay() == null
                 && !Stands.isLeft(mc.player) && castle.connection.isConnected() && Sessions.castlesView() != null;
     }
 
@@ -504,10 +508,15 @@ public final class Beside {
         final long begun = System.nanoTime();
         final Session world = Sessions.front, castle = Sessions.back;
         final LocalPlayer here = mc.player;
-        if (!world.vigil.away()) return;
+        // looked after before they are away, or a deadly blow in between would strike nobody
+        Watch.begin(world);
+        if (!world.vigil.away()) {
+            Watch.end();
+            return;
+        }
+        Watch.bringsTheDead(world, here);
         mc.getSoundManager().stop();
         Stands.forget();
-        Watch.begin(world);
         Sessions.crossBack();
         since = begun;
         stage(Stage.READY);
@@ -554,6 +563,8 @@ public final class Beside {
         castle.mute = false;
         if (!castle.greeted && Sessions.player(castle) != null) {
             // it was joined while mods knew the world, and all it had to say to them has waited
+            // the game may be closed before the player is in the hall, and only then its line would be noted
+            if (castle.connection == null) castle.connection = Sessions.player(castle).connection.getConnection();
             Sessions.arriving = castle;
             Sessions.known = castle;
             arrive(A_PICTURES_SHARE_NS);

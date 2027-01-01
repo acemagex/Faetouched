@@ -240,6 +240,11 @@ public final class Sessions {
             return world;
         } catch (final ReflectiveOperationException | RuntimeException e) {
             LOG.error("Wicket: the world could not be put aside while it is open, so it is left as it always was", e);
+            // the game goes on with one session, and that is the world
+            if (back != null && current == front) change(back);
+            back = null;
+            entering = false;
+            over();
             return null;
         }
     }

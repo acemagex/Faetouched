@@ -49,11 +49,11 @@
 
 - `knowledge/technical/suite-bridges/suite-haftandhelm.md` (reference, 14 KB): How Faetouched uses Haft and Helm (0.5.1): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the art to come. [covers: minecraft/kubejs/startup_scripts/faetouched_haft.js, minecraft/kubejs/server_scripts/faetouched_haft.js, ...]
 
-- `knowledge/technical/suite-bridges/suite-heddle.md` (reference, 5 KB): Faetouched pack integration notes for Heddle (0.31.0), linking its canonical standalone docs under suite/heddle/docs/. [covers: suite/heddle/gradle.properties, suite/heddle/docs/index.md]
+- `knowledge/technical/suite-bridges/suite-heddle.md` (reference, 5 KB): Faetouched pack integration notes for Heddle (0.36.1), linking its canonical standalone docs under suite/heddle/docs/. [covers: suite/heddle/gradle.properties, suite/heddle/docs/index.md]
 
 - `knowledge/technical/suite-bridges/suite-knack.md` (reference, 4 KB): Faetouched pack integration notes for Knack (0.4.4): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo. [covers: suite/knack/gradle.properties, minecraft/kubejs/data/faetouched/knack/**]
 
-- `knowledge/technical/suite-bridges/suite-lode.md` (reference, 4 KB): Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art. [covers: suite/lode/gradle.properties, minecraft/kubejs/data/faetouched/lode/**, ...]
+- `knowledge/technical/suite-bridges/suite-lode.md` (reference, 6 KB): Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art. [covers: suite/lode/gradle.properties, minecraft/kubejs/data/faetouched/lode/**, ...]
 
 - `knowledge/technical/suite-bridges/suite-qualia.md` (reference, 5 KB): Faetouched pack integration notes for Qualia (0.11.3), linking its canonical standalone docs under suite/qualia/docs/. [covers: suite/qualia/gradle.properties, suite/qualia/docs/index.md]
 
@@ -109,7 +109,7 @@
 
 - `knowledge/technical/mods/mobs-and-combat/index.md` (router, 1 KB): Curated creature, combat-attribute and melee mods (4 curated docs).
 
-- `knowledge/technical/mods/index.md` (router, 2 KB): Deep-dive pack integration, config, compatibility, and override notes for 51 pillar and customized third-party mods across 5 groups.
+- `knowledge/technical/mods/index.md` (router, 2 KB): Deep-dive pack integration, config, compatibility, and override notes for 50 pillar and customized third-party mods across 5 groups.
 
 - `knowledge/technical/mods/core-and-tooling/index.md` (router, 2 KB): Pillar tech, scripting, factory, recipe-viewer, quest, staging, NPC, and animation mods (14 curated docs).
 
@@ -133,7 +133,7 @@
 
 - `knowledge/world/creatures/candidates.md` (proposal, 6 KB): Priority shortlist of folklore creatures by pack role, folklore models for the 7 plotline cast members, implementation cost tiers, and open creature questions.
 
-- `knowledge/world/creatures/custom-mob-engineering.md` (reference, 8 KB): EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement checklist. [covers: prototypes/custom-mobs/smoke-test/server_scripts/smoke_goals.js]
+- `knowledge/world/creatures/custom-mob-engineering.md` (reference, 10 KB): EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement checklist. [covers: prototypes/custom-mobs/smoke-test/server_scripts/smoke_goals.js]
 
 - `knowledge/world/creatures/guardians.md` (spec, 10 KB): Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese rules.
 
