@@ -3,7 +3,7 @@ title: "Cantrip Test Slice, Stint Handoffs & Roadmap"
 summary: "Built-in -Dcantrip.test=true placeholder slice, automated RandomLoadoutTest ceilings, Stint handoffs, and segments 5-7."
 kind: reference
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 covers:
   - suite/cantrip/src/main/resources/cantrip_slice/**
   - suite/cantrip/src/main/resources/cantrip_rows/**
@@ -45,7 +45,7 @@ Cantrip never depends on Stint in Java. Stint supplies general `stint:carve` and
 
 Stint names the log a workpiece was placed from (`placed_from`, since its `0.19.0`), and the `log` of `cantrip:make_staff` reads it. In the pack the whole way works in survival, from a tree to a cast, [with placeholders](../../../knowledge/technical/suite-bridges/cantrip-log-to-cast.md).
 
-**One handoff remains (Segment 6):** showing Cantrip's glyph compatibility describer and its permanent and sleeping warnings at Stint's tracing station without coupling the mods.
+**One handoff remains (Segment 6):** showing Cantrip's glyph compatibility describer and its permanent and sleeping warnings at Stint's [tracing table](../../stint/docs/tracing-table.md) without coupling the mods.
 
 ## Build Roadmap & Open Questions
 

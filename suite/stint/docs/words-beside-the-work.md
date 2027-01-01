@@ -3,7 +3,7 @@ title: "Stint: Words Beside the Work"
 summary: "The short words a survival player reads beside a workpiece: which work shows which words, where they stand, and their client settings."
 kind: spec
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - suite/stint/src/main/java/dev/acemagex/stint/client/BesideWork.java
   - suite/stint/src/main/java/dev/acemagex/stint/client/WordPlace.java
@@ -20,6 +20,7 @@ Short words stand just right of the work a survival player looks at, and are gon
 | A whole workpiece with no stint on it that a target file is for | Right-click to start |
 | One placed from an item and chipped, or put down half worked; a workpiece whose stint nobody is at; blocks whose carving nobody is at; one's own work whose carving comes next and has not begun | Right-click to go on |
 | A carving this player is at, until they have changed the chip once | Sneak and scroll to change the chip |
+| A piece on a [tracing table](tracing-table.md) (`0.31.0`) | Trace this side; look closer, until they have once; this side is done; take it off the table, while they sneak with an empty hand |
 | Work somebody else is at; a workpiece used up or ruined; one that no target file is for; a piece the click would lift off instead; blocks of the world with no carving begun | None: a client is not told which blocks a target file is for |
 
 - They are drawn on the screen at the place where the work is seen (`BesideWork`, `WordPlace`), so nothing in the world covers them; never over the crosshair and never off the screen. With the work all around the player they stand by the crosshair. The [diegetic UI rules](../../../knowledge/gameplay/diegetic-ui/index.md) ask for both. Helve draws its own words the same way; Stint does not depend on Helve.

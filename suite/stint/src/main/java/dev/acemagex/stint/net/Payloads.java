@@ -20,7 +20,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public final class Payloads {
 
-    public static final String VERSION = "7";
+    public static final String VERSION = "8";
     /** A live view's bytes at most (0.9.0). */
     public static final int MAX_VIEW = 4096;
     /** At most this many summaries in one {@code stint:summary}. */
@@ -59,6 +59,18 @@ public final class Payloads {
         public static final StreamCodec<ByteBuf, Linked> CODEC = StreamCodec.composite(net.minecraft.resources.ResourceKey.streamCodec(net.minecraft.core.registries.Registries.DIMENSION), Linked::dimension,
                 net.minecraft.core.BlockPos.STREAM_CODEC, Linked::pos,
                 net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Linked::done, Linked::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** {@code stint:table_turn} (0.31.0): a key pressed to turn the piece on a tracing table. */
+    public record TableTurn(net.minecraft.core.BlockPos pos, dev.acemagex.stint.table.Way way) implements CustomPacketPayload {
+        public static final Type<TableTurn> TYPE = new Type<>(rl("table_turn"));
+        public static final StreamCodec<ByteBuf, TableTurn> CODEC = StreamCodec.composite(net.minecraft.core.BlockPos.STREAM_CODEC, TableTurn::pos,
+                net.minecraft.network.codec.ByteBufCodecs.idMapper(i -> dev.acemagex.stint.table.Way.values()[i], dev.acemagex.stint.table.Way::ordinal), TableTurn::way, TableTurn::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {

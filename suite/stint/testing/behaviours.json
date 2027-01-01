@@ -581,6 +581,12 @@
     { "name": "link-keeps", "says": "a sheet linked in part keeps its links when it is lifted, laid again, saved or its board is broken",
       "file": "stint/src/main/java/dev/acemagex/stint/link/LinkBoardEntity.java" },
     { "name": "link-one-at-a-time", "says": "whoever links a sheet has it alone, and once they leave anyone goes on with it",
-      "file": "stint/src/main/java/dev/acemagex/stint/link/LinkBoards.java" }
+      "file": "stint/src/main/java/dev/acemagex/stint/link/LinkBoards.java" },
+    { "name": "table-side-by-side", "says": "a piece on a tracing table is worked side by side: what a side gives is on the piece, which stays there, and the rest is the player's",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java" },
+    { "name": "table-keeps", "says": "a line half traced stays on its side of the piece when it is turned, lifted, saved or its table is broken",
+      "file": "stint/src/main/java/dev/acemagex/stint/table/TracingTables.java" },
+    { "name": "table-one-at-a-time", "says": "whoever traces at a table has the piece alone, and once they leave the next one goes on with it from their own side",
+      "file": "stint/src/main/java/dev/acemagex/stint/table/TracingTables.java" }
   ]
 }
