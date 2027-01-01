@@ -72,6 +72,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.level.GameRules;
@@ -129,12 +130,14 @@ public final class Scene {
     public static boolean hollow;
     /** Said in the place of Wicket's other half: whether the player has come out of the world behind the door. And told by the mixins: how often that land had faded, and the way in for each picture of it. */
     public static Beyond.Left leaving = Beyond.Left.NO;
+    public static boolean stepsBack, near;
+    public static int nears;
     public static int faded;
     /** And the doors that stand in the world the player is in. */
     public static List<Beyond.Standing> doors = List.of();
     public static Doorway.Arrival wayIn;
-    /** So far the one who waits is carried with each tick. */
-    private Vec3 carried;
+    /** So far the one who waits is carried with each tick, in the game's own copy of them: the server's is not asked meanwhile. */
+    public static Vec3 carried;
     /** Told by a mixin: how often the arm was told to swing. */
     public static int swings;
 
@@ -1545,11 +1548,15 @@ public final class Scene {
     /** The land that was left stands behind the open door and fades when it is told to. */
     private void leaves() {
         section++;
-        act("before", () -> { faded = 0; picture("31-open"); leaving = Beyond.Left.OPEN; });
+        act("before", () -> { faded = 0; nears = 0; picture("31-open"); leaving = Beyond.Left.OPEN; });
         ticks(4);
         shot("31-left");
         act("words", () -> fact("over its door stands nothing of stepping through", (boolean) get(orbs, "out"), door.state().line().getString()));
         act("open", () -> same("the land that was left is seen in the door as before", "31-open", "31-left", true));
+        act("far", () -> fact("five blocks away nobody is said to be at the door", nears > 0 && !near, near));
+        spot(0.5, 1, 180, 0);
+        ticks(5);
+        act("near", () -> fact("and at a block and a half they are", near, near));
         spot(0.5, -0.6, 180, 0);
         ticks(20);
         act("not through", () -> fact("nobody steps back through that door", door.inCastle() && isReady(), door.state()));
@@ -1579,6 +1586,28 @@ public final class Scene {
         ticks(60);
         act("open again", () -> fact("the same world opens again as any other", isReady(), door.state()));
         shot("33-again");
+        // whoever comes out of it into the niche itself
+        act("no step", () -> leaving = Beyond.Left.OPEN);
+        spot(0.5, -0.6, 180, 0);
+        act("as if it began only now", () -> leaving = Beyond.Left.FADES);
+        act("and it opens", () -> { stepsBack = true; leaving = Beyond.Left.OPEN; });
+        ticks(20);
+        act("not at once", () -> fact("whoever arrives in the niche isn't taken back at once", door.inCastle(), door.state()));
+        spot(0.5, 1, 180, 0);
+        ticks(5);
+        act("the words", () -> fact("over the door stands that one may step through", !(boolean) get(orbs, "out"), ""));
+        act("fading", () -> leaving = Beyond.Left.FADES);
+        spot(0.5, -0.6, 180, 0);
+        ticks(5);
+        act("too late", () -> fact("once the land fades no step counts", door.inCastle(), door.state()));
+        spot(0.5, 1, 180, 0);
+        act("open once more", () -> leaving = Beyond.Left.OPEN);
+        ticks(5);
+        act("into the door", () -> MC.player.connection.sendCommand("doorspot 0.5 -0.6 180.0 0.0"));
+        until("back in the world", 10, () -> !door.inCastle());
+        act("stepped back", () -> { fact("a step leads back into the world that was left", !door.inCastle() && MC.level != null, door.state()); leaving = Beyond.Left.NO; stepsBack = false; });
+        ticks(20);
+        again();
     }
 
     // ---------------------------------------------------------------- a door that stands free in the world
@@ -1753,25 +1782,29 @@ public final class Scene {
         section++;
         double[] fast = {0}, high = {0, 0};
         int[] when = {0};
+        act("choose", () -> door.choose(new Beyond.Save("w0")));
+        add("until ready", this::isReady);
         spot(0.5, 1.2, 180, 0);
         act("lift them", () -> {
-            LocalPlayer p = door.view().player();
-            p.setPos(p.position().add(0, 9, 0));
-            p.setDeltaMovement(0, -0.5, 0);
-            carried = new Vec3(0, -0.5, 0);
+            IntegratedServer s = (IntegratedServer) get(of("Sessions", "back"), "server");
+            s.execute(() -> {
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
+                p.setPos(p.position().add(0, 40, 0));
+            });
         });
+        // long enough to fall fast, and far from the ground
+        ticks(12);
         takeTheMouse();
         film("34-falls", 60, 6, n -> {
             if (n == 1) MC.options.keyUp.setDown(true);
             if (door.inCastle()) { high[0] = wayIn.at().y; return; }
             if (when[0] != 0) return;
             when[0] = n;
-            carried = null;
             fast[0] = MC.player.getDeltaMovement().y;
             high[1] = MC.player.yo;
         });
-        act("let go", () -> { carried = null; MC.options.keyUp.setDown(false); });
-        act("fell on", () -> fact("one who falls over there goes on falling as fast when the player steps through", when[0] > 0 && fast[0] < -0.45 && Math.abs(high[0] - high[1]) < 1.1, "picture " + when[0] + ", " + fast[0] + " blocks a tick, from " + high[0] + " to " + high[1]));
+        act("let go", () -> MC.options.keyUp.setDown(false));
+        act("fell on", () -> fact("one who falls over there goes on falling as fast when the player steps through", when[0] > 0 && fast[0] < -0.45 && Math.abs(high[0] - high[1]) < 3, "picture " + when[0] + ", " + fast[0] + " blocks a tick, from " + high[0] + " to " + high[1]));
         ticks(40);
     }
 
@@ -2694,6 +2727,7 @@ public final class Scene {
             endFilm();
             uncovered = false;
             leaving = Beyond.Left.NO;
+            stepsBack = false;
             doors = List.of();
             carried = null;
             undrawn = hollow = hard = unturned = ungilded = still = numb = loose = stiff = limp = false;

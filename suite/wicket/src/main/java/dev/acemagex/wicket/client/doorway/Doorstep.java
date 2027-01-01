@@ -156,7 +156,11 @@ public final class Doorstep {
         final double seconds = last == 0 ? 0 : (now - last) / 1e9;
         final Beyond.Left said = beyond.left();
         // the state is asked once a tick, but the two belong together: a world just let go is no longer one to step into
-        if (said != land) state = beyond.state();
+        if (said != land) {
+            state = beyond.state();
+            // whoever comes out into the niche has to leave it first, or they would be back at once
+            if (said == Beyond.Left.OPEN) stepped = true;
+        }
         land = said;
         opening.step(way(land, state.stage()), state.choice(), state.progress(), seconds);
         last = now;
@@ -173,10 +177,12 @@ public final class Doorstep {
         // asked anew: the world may have been lost since the last tick
         final boolean within = door.within(mc.player.getEyePosition(part));
         if (!within) stepped = false;
+        if (land == Beyond.Left.OPEN) beyond.nearTheDoor(door.away(mc.player.getPosition(part)) < Doorway.NEAR);
+        final boolean open = opening.passable() || land == Beyond.Left.OPEN && beyond.mayStepBack();
         // with one of the game's screens open nobody walks: the step waits until it is closed
         // a server needs no view through the door, so it is joined without one too
         final boolean way = sight != null || state.choice() instanceof Beyond.Server;
-        if (way && within && !stepped && mc.screen == null && opening.passable() && beyond.state().stage() == Beyond.Stage.READY) {
+        if (way && within && !stepped && mc.screen == null && open && beyond.state().stage() == Beyond.Stage.READY) {
             stepped = true;
             LOG.info("Wicket: the player steps through the door{}", view == null ? ", to the game's own way in" : "");
             final Set<KeyMapping> held = Crossing.held();

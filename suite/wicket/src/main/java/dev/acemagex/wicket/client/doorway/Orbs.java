@@ -82,7 +82,7 @@ final class Orbs implements Menu.Say {
     private boolean here, screen, held, used, before;
     /** What waited behind the door was given up, and may still be closing. */
     private boolean givenUp;
-    /** The player has just come out of the world that the state names. */
+    /** The player has just come out of the world that the state names, and can't step back into it. */
     private boolean out;
     private Component why;
     private long whyUntil;
@@ -105,7 +105,8 @@ final class Orbs implements Menu.Say {
     void tick(final Beyond.State now) {
         final Beyond.Stage before = state.stage();
         state = now;
-        out = beyond.left() != Beyond.Left.NO;
+        final Beyond.Left l = beyond.left();
+        out = l != Beyond.Left.NO && !(l == Beyond.Left.OPEN && beyond.mayStepBack());
         final Minecraft mc = Minecraft.getInstance();
         if (!beyond.inCastle() || mc.player == null) {
             forget();

@@ -73,7 +73,7 @@ public interface Beyond {
     enum Left {
         /** There is none. */
         NO,
-        /** Its land lies behind the open door and nobody can step through. The state is {@link Stage#READY} with this world as its choice. */
+        /** Its land lies behind the open door, and one steps through only while {@link #mayStepBack} says so. The state is {@link Stage#READY} with this world as its choice. */
         OPEN,
         /** The same, and the land fades. */
         FADES
@@ -94,6 +94,22 @@ public interface Beyond {
     /** Asked before each picture, so that the door is open in the first one. */
     default Left left() {
         return Left.NO;
+    }
+
+    /**
+     * Whether the player may step back into the world they came out of. Counts only while it is {@link Left#OPEN}: then {@link #cross}
+     * is called as with any world that is {@link Stage#READY}.
+     */
+    default boolean mayStepBack() {
+        return false;
+    }
+
+    /**
+     * Told before each picture while it is {@link Left#OPEN}, so that the land needn't fade before somebody who is on their way in.
+     *
+     * @param near within {@link dev.acemagex.wicket.doorway.Doorway#NEAR} of the opening
+     */
+    default void nearTheDoor(final boolean near) {
     }
 
     /** Nothing is seen any more of the land that was {@link #left}, and it may go. Called once, just before a picture is drawn. */

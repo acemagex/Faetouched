@@ -17,6 +17,12 @@ abstract class ChoosingMixin implements Beyond {
     @Override
     public void faded() { Scene.faded++; }
 
+    @Override
+    public boolean mayStepBack() { return Scene.stepsBack; }
+
+    @Override
+    public void nearTheDoor(boolean near) { Scene.near = near; Scene.nears++; }
+
     /** And which doors stand free in the world the player is in. */
     @Override
     public List<Beyond.Standing> standing(float part) { return Scene.doors; }

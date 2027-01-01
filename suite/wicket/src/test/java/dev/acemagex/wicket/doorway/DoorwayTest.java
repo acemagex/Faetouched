@@ -108,4 +108,12 @@ class DoorwayTest {
         assertTrue(DOOR.box().inflate(1e-6).contains(DOOR.point(1.5, 4, 0.45)));
         assertEquals(3 * 4 * 0.45, DOOR.box().getXsize() * DOOR.box().getYsize() * DOOR.box().getZsize(), 1e-6);
     }
+
+    @Test
+    void howFarOneIsFromTheOpening() {
+        assertEquals(0, DOOR.away(DOOR.point(1, 2, 0.2)), 1e-9, "in it");
+        assertEquals(2, DOOR.away(DOOR.point(-1, 0, -2)), 1e-9, "before it");
+        assertEquals(5, DOOR.away(DOOR.point(DOOR.wide() / 2 + 3, 1, -4)), 1e-9, "before it and beside it");
+        assertEquals(1, DOOR.away(DOOR.point(0, DOOR.high() + 1, 0)), 1e-9, "over it");
+    }
 }

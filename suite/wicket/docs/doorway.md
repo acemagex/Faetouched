@@ -100,7 +100,7 @@ The world in the centre has an even gold outline, wide enough to be seen on the 
 | Ready | The light fills it, then thins until the world behind is clear. Only then does the step count |
 | Ready, but nothing to show (a server) | Pale mist. The step leads to the game's own way of joining |
 | Failed | The light dies |
-| The player has just come out of it | Open from the first picture on, without any light, and no step counts. Then the land fades into the dark within a second, and the gold about it too. `Beyond.left` says which of the two it is, and `Beyond.faded` is called at the end |
+| The player has just come out of it | Open from the first picture on, without any light. A step back into it counts while the other half allows it (`Beyond.mayStepBack`), and for whoever arrives in the niche only once they have come out of it. Then the land fades into the dark within a second, and the gold about it too. `Beyond.left` says which of the two it is, and `Beyond.faded` is called at the end. Until the fading begins the other half hears whether the player is within two blocks (`Beyond.nearTheDoor`), and may wait for them |
 
 ## The World Behind It
 
