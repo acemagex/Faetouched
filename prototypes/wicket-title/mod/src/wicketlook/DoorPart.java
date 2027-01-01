@@ -10,9 +10,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
@@ -23,6 +26,10 @@ import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.SignableCommand;
 import net.minecraft.network.protocol.game.ServerboundSwingPacket;
@@ -37,6 +44,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
@@ -82,6 +90,8 @@ final class DoorPart {
     /** The player's level in the world that was copied, -1 if this start didn't copy one. */
     private int level = -1;
     private String wrong = "";
+    /** The way back: when they left, when the castle was there under their feet, and when they could walk in it. */
+    private long leftAt, thereAt, walksAt;
 
     DoorPart(Scene s, boolean own) {
         this.s = s;
@@ -96,6 +106,14 @@ final class DoorPart {
             if (last[0] != 0 && ms > 100) Scene.line("slow", "ms", ms);
             last[0] = now;
         });
+        // the castle is there long before its player can walk: an unseen look and a flight come between, and a clock that stops at the first is too kind
+        NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> {
+            if (leftAt == 0 || MC.level == null || MC.player == null || !door.inCastle()) return;
+            if (thereAt == 0 && !MC.level.getBlockState(MC.player.blockPosition().below()).isAir()) thereAt = System.nanoTime();
+            // a page that opens after all, and be it for one picture, starts this anew
+            if (thereAt == 0 || MC.screen != null) walksAt = 0;
+            else if (walksAt == 0) walksAt = System.nanoTime();
+        });
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> { if (!(e.getServer() instanceof IntegratedServer)) standIns++; });
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> { if (!(e.getServer() instanceof IntegratedServer)) standInsGone++; });
         // as the doorway does it: between two pictures
@@ -106,7 +124,8 @@ final class DoorPart {
         });
     }
 
-    void play() {
+    /** all: false ends it after the first way back, as far as a start without some fix is compared (run.js, --without). */
+    void play(boolean all) {
         s.first();
         if (own) {
             s.in("with the player's own settings");
@@ -123,6 +142,7 @@ final class DoorPart {
         halves.castleAtFirst();
         s.section++;
         through("door", true);
+        if (!all) return;
         s.section++;
         givenUp();
         s.section++;
@@ -149,6 +169,17 @@ final class DoorPart {
         s.act("a picture of the hall", () -> { Scene.line("inside"); Scene.shot("own-castle"); });
         halves.castleAtFirst();
         through("own", true);
+    }
+
+    /** The menu for a new world in the wheel's place, and a world made in it. */
+    void menu() {
+        s.first();
+        s.lend();
+        s.in("before the door");
+        halves.castleAtFirst();
+        s.act("the castle may sleep", () -> Scene.keep("ALWAYS"));
+        new MenuPart(s, this, wheel, door).play();
+        halves.castleStill("back from the new world");
     }
 
     /** The next start: the castle begins by itself, and sleeps behind a world when the game is killed (Scene, run.js). */
@@ -204,16 +235,21 @@ final class DoorPart {
         s.ticks(5);
         s.act("look", () -> { Scene.fact(save + ": Escape opens the world's own menu", MC.level != null && MC.screen != null && !Scene.onMenu(), MC.screen); MC.setScreen(null); });
         s.ticks(5);
-        long[] left = {0};
-        s.act("time", () -> left[0] = System.nanoTime());
-        leave(save, false);
+        s.act("time", () -> { thereAt = walksAt = 0; leftAt = System.nanoTime(); });
+        goOut(save, false);
         s.standsIn("after " + save);
         s.act("time", () -> {
-            Scene.line("back", "save", save, "ms", (System.nanoTime() - left[0]) / 1_000_000);
             Scene.fact(save + ": the same castle let them in again", !s.ended() && !s.castle.rests() && s.castle.state() == Castle.State.STANDS, s.castle.state());
             Scene.keep("NEVER");
         });
         s.flown("after " + save);
+        s.act("time", () -> {
+            Scene.fact(save + ": the way back was timed until the player could walk", leftAt != 0 && thereAt >= leftAt && walksAt >= thereAt, "");
+            Scene.line("back", "save", save, "ms", (walksAt - leftAt) / 1_000_000, "castleMs", (thereAt - leftAt) / 1_000_000);
+            leftAt = 0;
+        });
+        // not on the way: it takes a second or two, and would be counted among it
+        written(save);
         halves.castleStill("back from " + save);
     }
 
@@ -525,11 +561,16 @@ final class DoorPart {
 
     private static boolean onTheWheel(String save) { return save.equals("door") && WheelRow.there(); }
 
-    private void choose(String save) {
+    /** Another world is on its way: how far the last one was counts no more. */
+    void begins() {
+        furthest = 0;
+        wrong = "";
+    }
+
+    void choose(String save) {
         if (onTheWheel(save)) wheel.choose(save);
         s.act("choose " + save, () -> {
-            furthest = 0;
-            wrong = "";
+            begins();
             s.clear();
             Scene.fact(save + ": there is a way", door.noWay() == null, door.noWay());
             Scene.line("chosen", "save", save);
@@ -539,7 +580,7 @@ final class DoorPart {
         });
     }
 
-    private void ready(String save) {
+    void ready(String save) {
         long[] since = {0};
         s.until("the way to " + save + " is open", 300, () -> {
             if (since[0] == 0) since[0] = System.nanoTime();
@@ -558,7 +599,7 @@ final class DoorPart {
         s.ticks(20);
     }
 
-    private void cross(String save, boolean walks) {
+    void cross(String save, boolean walks) {
         s.act("go through", () -> { s.clear(); if (doorway && walks) MC.options.keyUp.setDown(true); else crossNow = true; });
         s.until("through the door", 60, () -> !door.inCastle() && MC.getSingleplayerServer() != null);
         s.act("stand", () -> { MC.options.keyUp.setDown(false); Scene.line("crossed", "save", save); Scene.shot("door-" + save + "-first-picture");
@@ -579,7 +620,7 @@ final class DoorPart {
         leave(save, false);
     }
 
-    private void playedIn(String save) {
+    void playedIn(String save) {
         s.ticks(PLAYED);
         commands(save);
         s.act("look at the player", () -> {
@@ -588,8 +629,53 @@ final class DoorPart {
             onServer(p -> Scene.fact(save + ": game and server agree about the player", p.position().distanceTo(here) < 0.5 && Math.abs(p.getHealth() - mine) <= 1 && p.isAlive() && (level < 0 || p.experienceLevel == level) && MC.player.experienceLevel == p.experienceLevel, p.position() + " and " + here + ", " + p.getHealth() + " and " + mine));
             Digest.chat(save);
         });
+        s.act("look at what the land is called", () -> alike(save, MC.level, MC.player.blockPosition()));
         tables(save);
         halves.world(save);
+    }
+
+    /**
+     * The server speaks of biomes and the like by their numbers only. So both sides must have them in the same order, or the land gets
+     * another one's name, fog, colours and music on the player's side while the world itself is right.
+     */
+    static void alike(String when, ClientLevel level, BlockPos at) {
+        Map<String, List<String>> mine = lists(level.registryAccess());
+        List<String> wrong = new ArrayList<>();
+        int[] both = {0};
+        onServer(p -> {
+            lists(p.server.registryAccess()).forEach((kind, theirs) -> {
+                List<String> here = mine.get(kind);
+                if (here == null) return;
+                both[0]++;
+                for (int i = 0; i < Math.max(here.size(), theirs.size()); i++) {
+                    String a = i < here.size() ? here.get(i) : "nothing", b = i < theirs.size() ? theirs.get(i) : "nothing";
+                    if (a.equals(b)) continue;
+                    wrong.add(kind + " number " + i + ": " + a + " here, " + b + " on the server");
+                    break;
+                }
+            });
+            String here = named(level.getBiome(at)) + ", " + looks(level.getBiome(at).value()), there = named(p.serverLevel().getBiome(at)) + ", " + looks(p.serverLevel().getBiome(at).value());
+            Scene.fact(when + ": game and server have the same kinds of things in the same order", wrong.isEmpty() && both[0] > 10, both[0] + " lists, wrong: " + wrong);
+            Scene.fact(when + ": game and server call the land alike, and give it the same colours", here.equals(there), at.toShortString() + " is " + here + " here, " + there + " on the server");
+        });
+    }
+
+    private static String looks(Biome b) {
+        return String.format("sky %06x, fog %06x, water %06x, leaves %06x", b.getSkyColor(), b.getFogColor(), b.getWaterColor(), b.getFoliageColor());
+    }
+
+    private static String named(Holder<?> h) { return h.unwrapKey().map(k -> k.location().toString()).orElse("nameless"); }
+
+    private static Map<String, List<String>> lists(RegistryAccess all) {
+        Map<String, List<String>> m = new TreeMap<>();
+        all.registries().forEach(e -> m.put(e.key().location().toString(), inOrder(e.value())));
+        return m;
+    }
+
+    private static <T> List<String> inOrder(Registry<T> r) {
+        List<String> l = new ArrayList<>();
+        for (T t : r) l.add(r.getId(t) + " " + r.getKey(t));
+        return l;
     }
 
     /** What the chat knows, and whether it works. The same in every world, so that all saves have gone through the same. */
@@ -643,6 +729,11 @@ final class DoorPart {
     }
 
     private void leave(String save, boolean castleAgain) {
+        goOut(save, castleAgain);
+        written(save);
+    }
+
+    void goOut(String save, boolean castleAgain) {
         s.act("leave " + save, () -> {
             s.clear();
             // or the trial itself would keep the world in memory
@@ -653,6 +744,9 @@ final class DoorPart {
             Scene.title();
         });
         s.until("left", 120, () -> MC.level == null || door.inCastle());
+    }
+
+    void written(String save) {
         s.act("write down the save", () -> { Digest.saved(save); Digest.kept(save); });
     }
 
@@ -715,7 +809,7 @@ final class DoorPart {
 
     // ---------------------------------------------------------------- looking
 
-    private static Object back() { return field("Sessions", null, "back"); }
+    static Object back() { return field("Sessions", null, "back"); }
     /** The player on the world's own server, whether it stands beside the castle or in front. */
     static void onServer(Consumer<ServerPlayer> r) {
         Object b = back();
@@ -731,7 +825,7 @@ final class DoorPart {
     private static boolean hooks() { try { return (Boolean) Class.forName("dev.acemagex.wicket.door.Hooks").getMethod("hold").invoke(null); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); } }
     static boolean there(String c) { try { Class.forName(c, false, DoorPart.class.getClassLoader()); return true; } catch (ClassNotFoundException x) { return false; } }
 
-    private static Object field(String c, Object o, String name) {
+    static Object field(String c, Object o, String name) {
         try { return open(c, name).get(o); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
     private static void set(String c, String name, Object value) {

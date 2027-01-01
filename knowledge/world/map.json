@@ -1014,6 +1014,23 @@
         "suite/wicket/docs/castle.md"
       ]
     },
+    "knowledge/gameplay/lobby-new-world.md": {
+      "id": "knowledge/gameplay/lobby-new-world.md",
+      "title": "The Lobby World: Making a World by the Door",
+      "summary": "Plus beside the wheel of worlds opens a menu in the wheel's place: name, kind of game, difficulty, commands and seed about a map of the land, all in one look.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-31",
+      "depth": 1,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/lobby-wheel.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/lobby-world.md",
+        "suite/wicket/docs/new-world.md"
+      ]
+    },
     "knowledge/gameplay/lobby-trials.md": {
       "id": "knowledge/gameplay/lobby-trials.md",
       "title": "The Lobby World: What the Trials Showed",
@@ -1058,6 +1075,7 @@
       "relates_to": [
         "knowledge/gameplay/lobby-trials.md",
         "knowledge/gameplay/lobby-wheel.md",
+        "knowledge/gameplay/lobby-new-world.md",
         "suite/wicket/docs/index.md",
         "knowledge/ideas.md"
       ]

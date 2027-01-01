@@ -77,6 +77,14 @@ public final class Feel {
     /** They go up again only so much farther away than they came down, and either way takes them this time. */
     public static final double LOW_BACK = 0.25, LOW_COMES = 0.25;
 
+    /**
+     * The words over the door: from the top of the way through up to their lowest line, so low that all of them are in view from where
+     * one arrives; how large one point of the letters is, in the name and under it; and what is free between the two.
+     */
+    public static final double OVER_DOOR = 0.1, OVER_DOOR_NAME = 0.024, OVER_DOOR_WORDS = 0.014, OVER_DOOR_FREE = 0.02;
+    /** So far they hang before the door, out of its stones. */
+    public static final double BEFORE_DOOR = 0.52;
+
     // ---------------------------------------------------------------- the gold about a world
 
     /** How wide the outline of the one in the centre is, that of the one the door leads to, and the glow about that. */
