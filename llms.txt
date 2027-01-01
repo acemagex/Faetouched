@@ -285,7 +285,7 @@
 
 - [Dwindle (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-dwindle.md): What the pack adds to Dwindle: the items refused while tiny, what a tiny player can climb, and which other mods' pushes Faetouched Fixes cuts to size.
 
-- [Haft and Helm (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-haftandhelm.md): How Faetouched uses Haft and Helm (0.5.1): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the...
+- [Haft and Helm (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-haftandhelm.md): How Faetouched uses Haft and Helm (0.7.0): three test tools and two garments, their pieces, a smith's grades, linings and dyes, wear, mending, and the...
 
 - [Heddle (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-heddle.md): Faetouched pack integration notes for Heddle (0.36.1), linking its canonical standalone docs under suite/heddle/docs/.
 
@@ -333,7 +333,7 @@
 
 - [Gobo Documentation](suite/gobo/docs/index.md): Standalone technical documentation for Gobo (0.1.0): the spell editor, which extends Photon's own and saves what Heddle plays.
 
-- [Haft and Helm Documentation](suite/haftandhelm/docs/index.md): Standalone technical documentation for Haft and Helm (0.6.0): tools and armour put together from pieces, whose parts wear, show it, and are mended by hand.
+- [Haft and Helm Documentation](suite/haftandhelm/docs/index.md): Standalone technical documentation for Haft and Helm (0.7.0): tools and armour put together from pieces, whose parts wear, show it, and are mended by hand.
 
 - [Hand and Hearth Documentation](suite/handandhearth/docs/index.md): Documentation of Hand and Hearth (0.9.0): what goes on while nobody looks, and stacks, surfaces, vessels and sites worked by hand, from mods or scripts.
 

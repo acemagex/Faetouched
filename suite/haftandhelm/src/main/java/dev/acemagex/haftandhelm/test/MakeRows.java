@@ -70,6 +70,9 @@ final class MakeRows {
                 Map.entry("made-digs", joined(MakeRows::madeDigs)),
                 Map.entry("made-hard", joined(MakeRows::madeHard)),
                 Map.entry("made-hits", joined(MakeRows::madeHits)),
+                Map.entry("trait-lasts", joined(MakeRows::traitLasts)),
+                Map.entry("trait-digs", joined(MakeRows::traitDigs)),
+                Map.entry("trait-hits", joined(MakeRows::traitHits)),
                 Map.entry("made-flies", joined(MakeRows::madeFlies)),
                 Map.entry("wrap", joined(MakeRows::wrap)),
                 Map.entry("knock", joined(MakeRows::knock)),
@@ -263,6 +266,48 @@ final class MakeRows {
         who.player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         who.tick(1);
         r.want("reach with an empty hand", 4.5, who.player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE));
+    }
+
+    // ---- what a piece has about it does for the tool ----
+
+    /** An iron head digs half as fast again and hits for 3 more by its piece file; no wrap does anything by its own, and a lime one has a trait. */
+    private static Rows.Row wrapped(final Rows.Row r, final Item wrap) {
+        return r.hold("test_made").madeOf(Map.of("head", Items.IRON_INGOT, "haft", Items.BONE, "joint", Items.CLAY_BALL, "wrap", wrap));
+    }
+
+    /** Twice the life is half the wear, whatever wears it. */
+    private static void traitLasts(final Rows.Row r, final StandIn who) {
+        wrapped(r, Items.BLUE_CARPET).mines(Blocks.STONE);
+        r.want("edge of a plain one that broke a block", 1.0, r.wear().part("edge").wear());
+        wrapped(r, Items.LIME_CARPET).mines(Blocks.STONE);
+        r.want("edge that broke a block", 0.5, r.wear().part("edge").wear());
+        r.hits();
+        r.want("edge that hit as well", 1.5, r.wear().part("edge").wear());
+        r.stack.hurtAndBreak(4, r.level, r.player, item -> { });
+        r.want("edge that took damage as well", 2.0, r.wear().part("edge").wear());
+    }
+
+    private static void traitDigs(final Rows.Row r, final StandIn who) {
+        wrapped(r, Items.BLUE_CARPET).give(who.player);
+        r.want("speed of a plain one", 12F, digs(who, Blocks.STONE));
+        wrapped(r, Items.LIME_CARPET).give(who.player);
+        r.want("speed", 15F, digs(who, Blocks.STONE));
+        r.want("speed on what it is no tool for", 1F, digs(who, Blocks.DIRT));
+        r.wearTo("edge", 20);
+        r.want("speed once dull", 7.5F, digs(who, Blocks.STONE));
+    }
+
+    /** Half as much again of the whole blow, a hand's 1, the item's 4 and the head's 3; and none of it stays on the hand. */
+    private static void traitHits(final Rows.Row r, final StandIn who) {
+        wrapped(r, Items.BLUE_CARPET).give(who.player);
+        who.tick(1);
+        r.want("damage of a plain one", 8.0, who.player.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        wrapped(r, Items.LIME_CARPET).give(who.player);
+        who.tick(1);
+        r.want("damage", 12.0, who.player.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        who.player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        who.tick(1);
+        r.want("damage of an empty hand", 1.0, who.player.getAttributeValue(Attributes.ATTACK_DAMAGE));
     }
 
     /** The wedge lets go, and what is seen to fly is this tool's own head, not the one its part file names. */

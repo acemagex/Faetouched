@@ -67,6 +67,7 @@ public final class HaftCommands {
         final MadeOf made = wearing.madeOf(stack);
         for (final MadeOf.In in : made.pieces()) say(c, "made of " + in.place() + ": " + in.stack());
         for (final Wearing.Has has : wearing.traits(stack, wearing.catalog(c.getSource().getLevel()), c.getSource().getLevel())) say(c, "trait " + has.trait().id() + " at " + has.place());
+        wearing.lasts(stack).forEach((place, times) -> say(c, place + " lasts " + times + " times as long"));
         if (made.unread()) say(c, "made of something that cannot be read now: " + made);
         for (final String place : tool.parts().keySet()) say(c, line(tool, wear, place));
         return tool.parts().size();
