@@ -17,6 +17,7 @@ import dev.acemagex.stint.api.RecordView;
 import dev.acemagex.stint.api.StintApi;
 import dev.acemagex.stint.api.StintRecording;
 import dev.acemagex.stint.api.StintStart;
+import dev.acemagex.stint.test.TestOpen;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -73,6 +74,7 @@ public final class Rows {
         ROWS.put("killed", Rows::killed);
         ROWS.put("stale", Rows::stale);
         ROWS.put("off", Rows::off);
+        ROWS.put("moment", Rows::moment);
     }
 
     private Rows() {
@@ -316,7 +318,7 @@ public final class Rows {
         });
     }
 
-    /** Two pieces as the hand made them, act for act and as fast, and then it says what is missing. No other stand-in may work. */
+    /** Two pieces as the hand made them, act for act, at the work's own rate, and then it says what is missing. No other stand-in may work. */
     private static void works(final Scene s) {
         final FakePlayer machine = new FakePlayer(s.level, new GameProfile(UUID.nameUUIDFromBytes("golem-machine".getBytes(java.nio.charset.StandardCharsets.UTF_8)), "golem_machine"));
         machine.moveTo(s.at.getX() + 0.5, s.at.getY(), s.at.getZ() + 1.5);
@@ -336,7 +338,8 @@ public final class Rows {
                 final List<StintRecording> made = again(g);
                 s.check(made.size() == 2, "each made as a stint of its own: " + made.size());
                 for (final StintRecording r : made) {
-                    s.check(r.size() == taught.size() && r.ticks() == taught.ticks(), "as many acts in as many ticks: " + r.size() + " in " + r.ticks() + ", taught " + taught.size() + " in " + taught.ticks());
+                    // two lines of 0.7 blocks at 40 ticks a block, and 10 before each
+                    s.check(r.size() == taught.size() && r.ticks() >= 73 && r.ticks() <= 79, "as many acts, in the 76 ticks that so much line takes: " + r.size() + " in " + r.ticks() + ", taught " + taught.size() + " in " + taught.ticks());
                     s.check(r.scores().equals(taught.scores()), "with the same scores: " + r.scores() + ", taught " + taught.scores());
                 }
                 final int left = hearth(s).left();
@@ -346,6 +349,62 @@ public final class Rows {
                 });
             });
         });
+    }
+
+    /**
+     * Work of two acts, at a pace its own file gives this one craft: the teacher stood still for 100 ticks between them, and the golem doesn't. Then the
+     * work is not ready: it stands before it, and goes on once it is. And then it is past it: it stops, and what it laid in stays there.
+     */
+    private static void moment(final Scene s) {
+        s.level.setBlock(table(s), Blocks.DRIED_KELP_BLOCK.defaultBlockState(), 3);
+        TestOpen.ready = 0;
+        TestOpen.past = Long.MAX_VALUE;
+        final Worker p = s.player("teacher");
+        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(GolemThings.CHARM.get()));
+        p.getInventory().add(new ItemStack(Items.STICK));
+        s.check(touch(s, p) instanceof StintStart.Begun, "a touch begins it");
+        s.later(5, () -> {
+            score(s, p, "first");
+            s.later(100, () -> {
+                score(s, p, "second");
+                s.check(record(s).isEmpty(), "two acts are all of it");
+                p.getInventory().items.replaceAll(i -> ItemStack.EMPTY);
+                final ItemStack rec = blank(p, 1);
+                feed(s, p, new ItemStack(Items.COAL));
+                final Golem g = wake(s, p, rec);
+                chest(s).setItem(0, new ItemStack(Items.STICK));
+                untilSays(s, g, 40, "works", () -> untilSays(s, g, 200, "lacks", () -> {
+                    s.check(again(g).size() == 1 && again(g).get(0).ticks() >= 58 && again(g).get(0).ticks() <= 62, "two acts of 30 ticks, with no pause: " + again(g).stream().map(StintRecording::ticks).toList());
+                    waits(s, g);
+                }));
+            });
+        });
+    }
+
+    private static void score(final Scene s, final Worker p, final String step) {
+        StintApi.stints().act(p, record(s).orElseThrow().identity(), step, new TestOpen.Score(1));
+    }
+
+    private static void waits(final Scene s, final Golem g) {
+        TestOpen.ready = Long.MAX_VALUE;
+        chest(s).setItem(0, new ItemStack(Items.STICK));
+        s.until(80, () -> g.work().waiting(), () -> "it to wait for the work; it says " + says(g), () -> s.later(60, () -> {
+            s.check(g.work().waiting() && g.work().played() == 0 && says(g, "works") && record(s).isPresent(), "it stands before work that is not ready: " + says(g) + ", acts " + g.work().played());
+            TestOpen.ready = 0;
+            s.later(2, () -> {
+                s.check(g.work().played() == 1, "it goes on at once when it is: " + g.work().played());
+                untilSays(s, g, 60, "lacks", () -> {
+                    s.check(again(g).size() == 2, "and ends the piece");
+                    TestOpen.past = 0;
+                    chest(s).setItem(0, new ItemStack(Items.STICK));
+                    untilSays(s, g, 100, "stopped", () -> {
+                        s.check(record(s).map(r -> count(r.inputs(), Items.STICK)).orElse(0) == 1 && again(g).size() == 2, "what is past it stays as it is, with its stick: " + says(g));
+                        TestOpen.past = Long.MAX_VALUE;
+                        s.ok();
+                    });
+                });
+            });
+        }));
     }
 
     /** With no room for it the piece stays in its hands, and it begins no other. */
@@ -375,7 +434,7 @@ public final class Rows {
             s.always(() -> nothingLostOrDoubled(s, g, 1));
             s.later(40, () -> {
                 s.check(says(g, "cold") && inChest(s, Items.STICK) == 2, "by a cold hearth it takes nothing: " + says(g));
-                // 50 ticks, for a piece of more than 60
+                // 50 ticks, for a piece of 76
                 feed(s, p, new ItemStack(Items.BAMBOO));
                 s.until(30, () -> g.work().played() > 0, () -> "it to begin; it says " + says(g), () -> untilSays(s, g, 60, "cold", () -> {
                     s.check(record(s).isPresent() && record(s).get().holders().isEmpty(), "the piece lies there and nobody holds it");
@@ -469,7 +528,7 @@ public final class Rows {
                     s.check(record(s).isEmpty() && inChest(s, Items.STICK) == 2 && inChest(s, Items.FLINT) == 1, "nothing is taken for a craft that changed: " + says(g));
                     g.work().forget();
                     final ItemStack gone = new ItemStack(GolemThings.RECORDING.get());
-                    gone.set(GolemThings.CRAFT, new Craft(UUID.randomUUID(), TABLE, "nobody", 1, 1, List.of()));
+                    gone.set(GolemThings.CRAFT, new Craft(UUID.randomUUID(), TABLE, "nobody", 1, List.of()));
                     p.setItemInHand(InteractionHand.MAIN_HAND, gone);
                     g.interact(p, InteractionHand.MAIN_HAND);
                     untilSays(s, g, 60, "lost", () -> {
@@ -521,7 +580,7 @@ public final class Rows {
             Shelf.of(s.level.getServer()).put(id, other);
             KEEP.add(other);
             final ItemStack out = new ItemStack(GolemThings.RECORDING.get());
-            out.set(GolemThings.CRAFT, new Craft(id, TABLE, "somebody", rec.ticks(), 1, List.of()));
+            out.set(GolemThings.CRAFT, new Craft(id, TABLE, "somebody", 1, List.of()));
             return out;
         } catch (final java.io.IOException | CommandSyntaxException e) {
             throw new IllegalStateException(e);
