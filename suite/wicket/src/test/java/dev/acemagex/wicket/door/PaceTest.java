@@ -58,6 +58,27 @@ class PaceTest {
     }
 
     @Test
+    void whatComesAtOnceIsNoJumpEither() {
+        // a small game: all the land is there after a moment, and then the half second in which nothing more comes
+        final Pace pace = new Pace();
+        for (int round = 0; round < 4; round++) {
+            pace.begin();
+            double at = 0;
+            int n = 0;
+            for (final double[] p : new double[][] {{0, 0.3}, {1, 1}, {2, 0.1}, {3, 0.9}}) {
+                pace.reaches(Part.values()[(int) p[0]], false);
+                for (double t = TICK; t < p[1] + TICK / 2; t += TICK) {
+                    final double next = pace.step(TICK, p[0] < 3 ? 0 : (int) (ALL * Math.min(1, t / 0.4)), ALL);
+                    assertTrue(next > at && next - at < 0.25, "from " + at + " to " + next);
+                    at = next;
+                }
+            }
+            pace.arrived(ALL);
+            assertTrue(at > 0.9, "only at " + at + " when it was there, in round " + round);
+        }
+    }
+
+    @Test
     void oneThatTakesMuchLongerStillMoves() {
         run(new Pace(), false, 9, 6, 1, 12);
         assertTrue(least > 0.05, "almost still: " + least);

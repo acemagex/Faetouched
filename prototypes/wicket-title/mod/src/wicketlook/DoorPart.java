@@ -605,6 +605,8 @@ final class DoorPart {
             long now = System.nanoTime();
             if (even[0] == 0 || st.progress() > furthest || st.stage() == Beyond.Stage.READY) even[0] = now;
             else even[1] = Math.max(even[1], (now - even[0]) / 1_000_000);
+            // one that was looked at before is somewhere already
+            if (even[3] == 0 && furthest == 0) furthest = st.progress();
             if (st.stage() == Beyond.Stage.LOADING) { even[2] = Math.max(even[2], Math.round((st.progress() - furthest) * 1000)); even[3] = Math.round(st.progress() * 1000); }
             furthest = Math.max(furthest, st.progress());
             return st.stage() == Beyond.Stage.READY;
