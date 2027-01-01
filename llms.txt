@@ -363,7 +363,7 @@
 
 - [Wicket Documentation](suite/wicket/docs/index.md): How Wicket (0.8.2) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is...
 
-- [Faetouched Fixes](fixes/docs/index.md): Router for Faetouched Fixes (1.41.1): 56 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.
+- [Faetouched Fixes](fixes/docs/index.md): Router for Faetouched Fixes (1.41.2): 56 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.
 
 ## Contributor & Workflow Guides (v2)
 
@@ -415,7 +415,7 @@
 
 - [While the Author Plays](knowledge/guides/testing/while-the-author-plays.md): Our builds, servers and tests stand still beside the author's Minecraft; for another heavy game the author chooses (off, gentle or still).
 
-- [The Whole Computer & Places](knowledge/guides/testing/whole-computer.md): Taking every slot in one turn with headless-test.js whole, for timed runs and scripted clients, and keeping one slot for another program with place.
+- [The Whole Computer & Places](knowledge/guides/testing/whole-computer.md): Every slot in one turn (whole) for timed runs, a turn that two test clients may share (client), and one slot for another program (place).
 
 ## Reference & Machine-Readable Data
 

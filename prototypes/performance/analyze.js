@@ -6,6 +6,7 @@
 //   node analyze.js --causes <run>... [--phase <name>] [--thread render|server] [--kind hitch|pace]
 //                                               the sampled stacks, by the mod that was running
 //   node analyze.js --sums <run>... [--phase <name>]     time by name: HUD layers, KubeJS events, who waited for a chunk
+//   --together beside a table: parts of the same name in one run count as one (a flight in stretches, with a wait between them)
 //   node analyze.js --worst <run> [--phase <name>]       the longest frames and ticks, what they were doing
 //
 // A run is a folder's name under <work>/runs, or "a-*" for every run whose name starts so.
@@ -19,6 +20,7 @@ const runsDir = path.join(env.work(), 'runs');
 const args = process.argv.slice(2);
 const flag = (n) => { const i = args.indexOf('--' + n); if (i < 0) return null; const v = args[i + 1]; args.splice(i, 2); return v; };
 flag('work');
+const together = args.includes('--together') && args.splice(args.indexOf('--together'), 1).length > 0;
 const onlyPhase = flag('phase'), onlyThread = flag('thread'), onlyKind = flag('kind'), top = Number(flag('top') || 25);
 const mode = (args.find((a) => a.startsWith('--')) || '--table').slice(2);
 const names = args.filter((a) => !a.startsWith('--')).flatMap((a) => (a.endsWith('*') ? fs.readdirSync(runsDir).filter((r) => r.startsWith(a.slice(0, -1))).sort() : [a]));
@@ -80,9 +82,10 @@ function load(name) {
 const PARTS = ['tasks', 'tick', 'level', 'hud', 'screen', 'swap', 'limiter'];
 const LEVEL = ['sky', 'terrain', 'entities', 'blockEntities', 'translucent', 'particles', 'weather'];
 
-function measure(r, p) {
+/** One phase, or several as if they were one: what lies between them doesn't count. */
+function measure(r, ...ps) {
   // the first frame of a phase still carries the step that began it
-  const f = r.frames.filter((x) => x.phase === p.id).slice(1), t = r.ticks.filter((x) => x.phase === p.id).slice(1);
+  const of = (list, p) => list.filter((x) => x.phase === p.id).slice(1), f = ps.flatMap((p) => of(r.frames, p)), t = ps.flatMap((p) => of(r.ticks, p));
   if (f.length < 20) return null;
   const len = f.map((x) => ms(x.length)).sort((a, b) => a - b), total = sum(len);
   const worst = (q) => mean(len.slice(-Math.max(1, Math.round(len.length * q))));
@@ -99,19 +102,20 @@ function measure(r, p) {
   o.ticks = t.length;
   if (t.length) {
     Object.assign(o, { tick50: tl.filter((x) => x > 50).length, tmean: mean(tl), tmed: at(tl, 0.5), tp95: at(tl, 0.95), tp99: at(tl, 0.99), tmax: at(tl, 1), tkube: mean(t.map((x) => ms(x.kubejs))), twait: mean(t.map((x) => ms(x.chunkWait))), tps: Math.min(20, t.length / (total / 1000)) });
-    o.chunksNew = (t[t.length - 1].chunksNew - t[0].chunksNew) / (total / 1000);
-    o.chunksLoaded = (t[t.length - 1].chunksLoaded - t[0].chunksLoaded) / (total / 1000);
+    const grown = (k) => sum(ps.map((p) => of(r.ticks, p)).filter((x) => x.length).map((x) => x[x.length - 1][k] - x[0][k])) / (total / 1000);
+    o.chunksNew = grown('chunksNew');
+    o.chunksLoaded = grown('chunksLoaded');
   }
-  const end = p.end === Infinity ? f[f.length - 1].start : p.end;
-  const gc = r.gc.filter((x) => !x.safepoint && x.end > p.start && x.end < end), sp = r.gc.filter((x) => x.safepoint && x.end > p.start && x.end < end);
+  const spans = ps.map((p) => [p.start, p.end === Infinity ? f[f.length - 1].start : p.end]), inside = (ns) => spans.some(([from, to]) => ns > from && ns < to);
+  const gc = r.gc.filter((x) => !x.safepoint && inside(x.end)), sp = r.gc.filter((x) => x.safepoint && inside(x.end));
   Object.assign(o, { gcN: gc.length, gcMs: sum(gc.map((x) => x.ms)), gcMax: Math.max(0, ...gc.map((x) => x.ms)), safeMax: Math.max(0, ...sp.map((x) => x.ms)) });
-  const m = r.meter.filter((x) => x.ns > p.start && x.ns < end);
+  const m = r.meter.filter((x) => inside(x.ns));
   if (m.length > 1) {
     o.heapMax = Math.max(...m.map((x) => x.used));
     o.machine = 100 * mean(m.map((x) => x.machine));
     o.game = 100 * mean(m.map((x) => x.game));
     // what was allocated: the heap's growth between two looks, where no collection fell in between
-    const grow = m.slice(1).map((x, i) => (x.gcs === 0 ? (x.used - m[i].used) / ((x.ns - m[i].ns) / 1e9) : null)).filter((x) => x !== null && x >= 0);
+    const grow = m.slice(1).map((x, i) => (x.gcs === 0 && x.phase === m[i].phase ? (x.used - m[i].used) / ((x.ns - m[i].ns) / 1e9) : null)).filter((x) => x !== null && x >= 0);
     o.alloc = grow.length ? median(grow) : NaN;
   }
   return o;
@@ -120,6 +124,8 @@ function measure(r, p) {
 const FRAME = [['fps', 'fps', 1], ['1% low', 'low1', 1], ['0.1% low', 'low01', 1], ['median ms', 'med', 1], ['longest ms', 'max', 0], ['>33', 'over33', 0], ['>100', 'over100', 0], ['>250', 'over250', 0], ['>1000', 'over1000', 0], ['CPU ms', 'work', 1], ['GPU ms', 'gpuFrame', 1]];
 const SPLIT = [['tasks', 'tasks', 2], ['client tick', 'tick', 2], ['terrain', 'terrain', 2], ['entities', 'entities', 2], ['block ent.', 'blockEntities', 2], ['transl.', 'translucent', 2], ['particles', 'particles', 2], ['weather', 'weather', 2], ['sky', 'sky', 2], ['level rest', 'levelOther', 2], ['HUD', 'hud', 2], ['screen', 'screen', 2], ['render rest', 'renderOther', 2], ['swap', 'swap', 2], ['limiter', 'limiter', 2], ['rest', 'other', 2], ['GPU terrain', 'gpuTerrain', 1], ['GPU ent.', 'gpuEntities', 1], ['GPU transl.', 'gpuTranslucent', 1]];
 const TICK = [['tick mean', 'tmean', 1], ['median', 'tmed', 1], ['p95', 'tp95', 1], ['p99', 'tp99', 0], ['longest', 'tmax', 0], ['>50 ms', 'tick50', 0], ['ticks', 'ticks', 0], ['TPS', 'tps', 1], ['KubeJS', 'tkube', 2], ['chunk wait', 'twait', 2], ['new chunks/s', 'chunksNew', 1], ['GC n', 'gcN', 0], ['GC ms', 'gcMs', 0], ['GC longest', 'gcMax', 0], ['heap MB', 'heapMax', 0], ['alloc MB/s', 'alloc', 0], ['game CPU %', 'game', 0], ['all CPU %', 'machine', 0]];
+/** A run's figures for a name: one for each phase that has it, or one for all of them. */
+const figures = (r, n) => { const ps = r.phases.filter((p) => p.name === n); return !ps.length ? [] : together ? [measure(r, ...ps)] : ps.map((p) => measure(r, p)); };
 const num = (v, d) => (v === undefined || Number.isNaN(v) ? '-' : v.toFixed(d));
 
 function phaseNames(all) {
@@ -130,7 +136,7 @@ function phaseNames(all) {
 
 function table(all) {
   for (const n of phaseNames(all)) {
-    const got = all.flatMap((r) => r.phases.filter((p) => p.name === n).map((p) => [r.name, measure(r, p)])).filter((x) => x[1]);
+    const got = all.flatMap((r) => figures(r, n).map((o) => [r.name, o])).filter((x) => x[1]);
     if (!got.length) continue;
     console.log(`\n## ${n}`);
     for (const set of [FRAME, SPLIT, TICK]) {
@@ -144,7 +150,7 @@ function markdown(all) {
   for (const set of [FRAME, SPLIT, TICK]) {
     console.log(`\n| scene | runs | ${set.map((c) => c[0]).join(' | ')} |\n|---|---|${set.map(() => '---').join('|')}|`);
     for (const n of phaseNames(all)) {
-      const got = all.flatMap((r) => r.phases.filter((p) => p.name === n).map((p) => measure(r, p))).filter(Boolean);
+      const got = all.flatMap((r) => figures(r, n)).filter(Boolean);
       if (!got.length) continue;
       console.log(`| ${n} | ${got.length} | ${set.map((c) => {
         const v = got.map((o) => o[c[1]]).filter((x) => x !== undefined && !Number.isNaN(x));

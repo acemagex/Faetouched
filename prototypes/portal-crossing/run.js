@@ -20,6 +20,7 @@ const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const env = require('../performance/env.js');
 const { listJavaProcesses } = require(path.join(env.repo, 'tools/headless-test.js'));
+const isNeighbour = require(path.join(env.repo, 'tools/headless-slots.js')).neighbours(); // the other test client, when the line lets two run
 const hidden = require(path.join(env.repo, 'tools/hidden-desktop.js'));
 
 const argv = process.argv.slice(2);
@@ -137,7 +138,7 @@ function commandLine(label, props) {
 
 // Prism runs the author's game as javaw.exe; ours is java.exe
 const authorPlays = () => (spawnSync('tasklist', ['/FI', 'IMAGENAME eq javaw.exe', '/NH'], { encoding: 'utf8' }).stdout || '').toLowerCase().includes('javaw.exe');
-const otherClient = () => listJavaProcesses().some((p) => /assetIndex|org\.prismlauncher|forgeclient|neoforgeclient/i.test(p.cmd));
+const otherClient = () => listJavaProcesses().some((p) => /assetIndex|org\.prismlauncher|forgeclient|neoforgeclient/i.test(p.cmd) && !isNeighbour(p.pid));
 
 async function play(label, mods, props) {
   if (authorPlays() || otherClient()) { console.log(label + ': NOT STARTED, a game client is running'); process.exit(6); }

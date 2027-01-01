@@ -14,7 +14,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
-const { WHOLE_ENV, GAVE_UP, gameLook } = require('./headless-slots.js');
+const { WHOLE_ENV, CLIENT_ENV, GAVE_UP, gameLook } = require('./headless-slots.js');
 const { LOOK_MS } = require('./game-pause.js');
 
 const STARTER_ENV = 'FAETOUCHED_TURN_STARTER'; // the pid of the script that asked for the turn, set for its own second start
@@ -34,8 +34,8 @@ async function whileGame(scratch = SCRATCH, { look = gameLook, sleep = (ms) => n
   }
 }
 
-/** Whether this process already runs inside a turn (this module's, or one its caller took). */
-const inTurn = (env = process.env) => !!env[WHOLE_ENV];
+/** Whether this process already runs inside a turn (this module's, or one its caller took). A test client's turn isn't one: another client may run beside it. */
+const inTurn = (env = process.env) => !!env[WHOLE_ENV] && !env[CLIENT_ENV];
 
 /**
  * Runs `node <script> <args>` in a turn and returns the exit code to end with: the script's own once it has printed a

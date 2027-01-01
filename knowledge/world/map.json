@@ -160,7 +160,7 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router for Faetouched Fixes (1.41.1): 56 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
+      "summary": "Router for Faetouched Fixes (1.41.2): 56 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-31",
@@ -2350,7 +2350,7 @@
       "summary": "How a test client runs on a Windows desktop that nobody sees, why it can't take the mouse, how to end it from outside, and what the proof showed.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "tools/hidden-desktop.js",
@@ -2477,10 +2477,10 @@
     "knowledge/guides/testing/whole-computer.md": {
       "id": "knowledge/guides/testing/whole-computer.md",
       "title": "The Whole Computer & Places",
-      "summary": "Taking every slot in one turn with headless-test.js whole, for timed runs and scripted clients, and keeping one slot for another program with place.",
+      "summary": "Every slot in one turn (whole) for timed runs, a turn that two test clients may share (client), and one slot for another program (place).",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "tools/headless-test.js",

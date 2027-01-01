@@ -3,7 +3,7 @@ title: Hidden Test Clients
 summary: How a test client runs on a Windows desktop that nobody sees, why it can't take the mouse, how to end it from outside, and what the proof showed.
 kind: guide
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 covers:
   - tools/hidden-desktop.js
   - tools/hidden-desktop.cs
@@ -20,20 +20,20 @@ Every test client runs on a Windows desktop of its own (the author, 2026-12-30).
 
 ## Starting One
 
-`node tools/headless-test.js whole --what "<why>, a test client" --minutes <n> -- <command>`, where the command is one of these:
+`node tools/headless-test.js client --gb <n> --what "<why>" --minutes <n> -- <command>`, where the command is one of these. A run that measures time takes `whole` in place of `client --gb <n>`. Two clients may run at once: [A Client's Turn](whole-computer.md#a-clients-turn-headless-testjs-client).
 
 | Client | Command |
 |---|---|
 | The full pack, with a scene | `node prototypes/performance/run.js <name> <scene>` |
-| The runners of `truly-tiny`, `photon-effects`, `portal-crossing`, `workshop-look`, `plate-look`, `guardian-edge` and `failed-join` | `node prototypes/<name>/run.js ...` |
+| The runners of `truly-tiny`, `photon-effects`, `portal-crossing`, `workshop-look`, `plate-look`, `mail-look`, `guardian-edge`, `failed-join`, `lobby-door`, `wicket-doorway`, `wicket-waking` and `wicket-title` | `node prototypes/<name>/run.js ...` |
 | A mod's own client through Gradle | `node tools/suite.js gradle :<mod>:run<Name>` |
 | Anything else that starts a client | `node tools/hidden-desktop.js -- <command>` |
 
-The first three hide by themselves. `--visible` keeps a runner's window on the desktop in use: only while nobody is at the PC. A new runner needs two lines, shown at the top of `tools/hidden-desktop.js`; `node tools/verify.js` refuses one in `prototypes/` without them.
+The first three hide by themselves. `--visible` keeps a runner's window on the desktop in use: only while nobody is at the PC. A new runner needs two lines, shown at the top of `tools/hidden-desktop.js`; `node tools/verify.js` refuses one in `prototypes/` without them. Its check for another client asks `neighbours()` of `tools/headless-slots.js` too, as `prototypes/mail-look/run.js` does. A command with no `--work` and no runner, such as Gradle's, says with `--folder` where its game plays.
 
 **Never beside a game:** while the author's Minecraft or [another heavy game](while-the-author-plays.md#another-heavy-game) is open, the starter runs nothing, says `GAVE UP: never ran, a game is open`, and ends with exit code 75. If Minecraft opens later, the turn ends the client after 2 minutes. Another game does that only once the author has chosen `gentle` or `still` there.
 
-**The other rules stay:** a client takes a [`whole` turn](whole-computer.md), starts with `java.exe` and is muted. The turn itself doesn't look at free memory, so a runner refuses by itself (exit code 7) and the turn is spent: wait until there is enough, and ask for the turn then. Another session's Java may hold 13 GB long after its own turn (2026-12-31).
+**The other rules stay:** a client takes a turn, starts with `java.exe` and is muted. A `client` turn waits until its `--gb` and 4 GB more are free. A `whole` turn doesn't look at free memory, so a runner refuses by itself (exit code 7) and the turn is spent: wait until there is enough, and ask for the turn then. Another session's Java may hold 13 GB long after its own turn (2026-12-31).
 
 **No sound:** set `soundCategory_master:0.0` in the copy's `options.txt`, never in the author's own (on 2026-12-23 they heard a client whose settings were copied from theirs). `whole` can't check this, since it doesn't see what its command starts: the script that starts the client refuses a copy that isn't muted, unless the run says why it needs sound.
 
@@ -82,7 +82,7 @@ No Java program of ours was left after any of them.
 
 **Leave the minimap out of a comparison.** In a world that is new to JourneyMap up to three of the four map tiles around the player can stay dark grey for minutes: in 6 of 11 hidden openings and 3 of 10 visible ones, so it isn't the hidden desktop. The cause is unknown.
 
-**The frame rate is not the same,** so timed measurements keep `--visible`, with nobody at the PC. Without a frame limit the hidden client is faster, because handing over a finished picture (`swap`) takes less time there:
+**The frame rate is not the same,** so timed measurements keep `--visible` and a `whole` turn, with nobody at the PC. Without a frame limit the hidden client is faster, because handing over a finished picture (`swap`) takes less time there:
 
 | Scene | Visible | Hidden |
 |---|---|---|

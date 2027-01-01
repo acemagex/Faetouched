@@ -576,6 +576,34 @@ cp.spawnSync = (cmd, args, o) => {
     }
   });
 
+  await test('client: two run at once, a third is told why not; a killed one leaves its slots to the other, and a stop file ends that', async () => {
+    const scratch = tmp(tempOutside);
+    const play = (name, more = []) => start(scratch, ['--what', name, '--minutes', '5', '--gb', '0.1', '--folder', path.join(scratch, name), ...more, '--', process.execPath, '-e', `console.log('IN A TURN OF '+process.env.FAETOUCHED_CLIENT_TURN);setTimeout(()=>{},30000)`], 'client');
+    const a = play('a');
+    await until('the first holds', () => /IN A TURN/.test(a.text));
+    once(a.text, /CLIENT TURN HELD since .* for up to 5 min: a \(to end it early, create .*client-\d+\.stop\)/g);
+    assert.match(a.text, /IN A TURN OF 0\.1/);
+    const b = play('b');
+    await until('the second holds', () => /IN A TURN/.test(b.text));
+    const c = play('c', ['--no-wait']);
+    assert.strictEqual(await c.done, 2, c.text);
+    assert.match(c.text, /2 test clients run, and no more may at once/);
+    assert.deepStrictEqual([...new Set(locksIn(scratch).map((l) => l.toolPid))].sort(), [a.pid, b.pid].sort());
+    a.kill('SIGKILL');
+    await until('the second has all slots', () => {
+      try {
+        const l = locksIn(scratch);
+        return l.length === ALL.length && l.every((x) => x.toolPid === b.pid);
+      } catch (e) {
+        return false; // being written
+      }
+    });
+    fs.writeFileSync(/create (.*\.stop)\)/.exec(b.text)[1], '');
+    assert.strictEqual(await b.done, 1, b.text);
+    once(b.text, /CLIENT TURN LET GO .* its stop file appeared/g);
+    assert.deepStrictEqual(locksIn(scratch), []);
+  });
+
   await test('whole --first: the command goes before a turn that queued earlier', async () => {
     const scratch = tmp(tempOutside);
     const log = path.join(scratch, 'slots', 'turns.txt');

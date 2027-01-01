@@ -18,6 +18,7 @@ const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const env = require('../performance/env.js');
 const { listJavaProcesses } = require(path.join(env.repo, 'tools/headless-test.js'));
+const isNeighbour = require(path.join(env.repo, 'tools/headless-slots.js')).neighbours(); // the other test client, when the line lets two run
 const { inSlot } = require(path.join(env.repo, 'tools/build-in-slot.js'));
 const hidden = require(path.join(env.repo, 'tools/hidden-desktop.js'));
 const { tempRoot } = require(path.join(env.repo, 'tools/temp.js'));
@@ -126,7 +127,7 @@ function authorPlays() {
   if (said.status !== 0 || !/"tasklist\.exe"/i.test(said.stdout)) return 'unknown: tasklist gave no list';
   return (/^"(javaw|shipbreaker|pathofexile[^"]*)\.exe"/im.exec(said.stdout) || ['', ''])[1];
 }
-const otherClient = () => listJavaProcesses().some((p) => /assetIndex|org\.prismlauncher|forgeclient|neoforgeclient/i.test(p.cmd));
+const otherClient = () => listJavaProcesses().some((p) => /assetIndex|org\.prismlauncher|forgeclient|neoforgeclient/i.test(p.cmd) && !isNeighbour(p.pid));
 
 /** Plays once. crash: this is the run in which the game must crash, at the mod's setting. */
 async function play(name, test, more, crash) {
