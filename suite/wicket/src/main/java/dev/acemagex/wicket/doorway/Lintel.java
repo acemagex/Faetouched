@@ -21,6 +21,11 @@ public final class Lintel {
      */
     public static double up(final Doorway door, final double ahead, final double half, final double high) {
         final double seen = EYES + Math.max(0, -ahead - Feel.BEFORE_DOOR) * Math.tan(Math.toRadians(Math.min(half, 80))) - door.high();
-        return Math.clamp(seen - high - Feel.OVER_DOOR_FREE, Feel.OVER_DOOR, Feel.OVER_FRAME);
+        return Math.clamp(seen - high - Feel.OVER_DOOR_TOP, Feel.OVER_DOOR, Feel.OVER_FRAME);
+    }
+
+    /** How much of the dark plate there is behind words that hang so far {@code up}: none over the frame, all of it before its gold. */
+    public static double shade(final double up) {
+        return Math.clamp((Feel.OVER_FRAME - up) / Feel.SHADE_COMES, 0, 1);
     }
 }

@@ -1593,12 +1593,13 @@ public final class Scene {
                 int[] c = mean(p, -60, -60, 60, 60);
                 light.add((c[0] + c[1] + c[2]) / 3);
                 if (i > 0) warm |= light.get(i) > light.get(i - 1) + 3;
-                if (i == 9) last[0] = c;
-                most[0] = Math.max(most[0], golden(String.format(Locale.ROOT, "32-fades-%02d", i), -130, 0, 130, 150));
+                if (i == 9) last[0] = mean(p, -140, -120, 140, 160);
+                most[0] = Math.max(most[0], golden(String.format(Locale.ROOT, "32-fades-%02d", i), -130, 75, 130, 150)); // the floor: over it stands a tower of gold
             } catch (IOException x) { throw new IllegalStateException(x); }
             fact("the land grows darker from picture to picture, and no gold comes up in the door", !warm && most[0] < 0.05 && light.get(0) > 60 && light.get(3) < light.get(0) && light.get(3) > light.get(9), light);
             try (NativeImage p = read("30-shut")) {
-                int[] shut = mean(p, -60, -60, 60, 60);
+                // all of the door: the clouds of the night drift, so a part of it is never the same twice
+                int[] shut = mean(p, -140, -120, 140, 160);
                 boolean alike = true;
                 for (int k = 0; k < 3; k++) alike &= Math.abs(shut[k] - last[0][k]) < 14;
                 fact("until the doorway is the night that it is with nothing chosen", alike, java.util.Arrays.toString(last[0]) + ", with nothing chosen " + java.util.Arrays.toString(shut));
@@ -1667,8 +1668,9 @@ public final class Scene {
             ticks(80);
             shot(name);
             act("how high", () -> {
-                double level = opening().level(), want = Math.min(level * 7.6 - 0.2, 4.7), h = gilded(name);
+                double level = opening().level(), want = Math.min(level * 7.6 - 0.2, 4.6), h = gilded(name);
                 in[i] = golden(name, -150, -60, 150, 160);
+                if (i == 1) named(name);
                 fact("the gold on the frame stands as high as the world has come: " + far[i], Math.abs(h - want) < 0.8 && Math.abs(level - far[i]) < 0.06, h + " blocks, wanted " + want + " at " + level);
             });
         }
@@ -1741,7 +1743,9 @@ public final class Scene {
             fact("and a real world is seen in it, no night and no mist", c[0] + c[1] + c[2] > 180 && off > 30, java.util.Arrays.toString(c));
         });
         act("nothing over it", () -> {
-            double g = golden("58-open", -130, -60, 20, 60);
+            named("58-open");
+            // that world has a tower of gold in its middle and brown earth beside it. Its floor is grey
+            double g = golden("58-open", -130, 75, 130, 160);
             fact("no gold is left over the world", g < 0.02, g);
         });
         spot(0.5, 8, 180, 0);
@@ -1770,10 +1774,29 @@ public final class Scene {
         try (NativeImage i = read(name)) {
             // a block there is so many points large, in the game's own field of view
             double block = i.getHeight() / 2.0 / Math.tan(Math.toRadians(35)) / 4.5, high = 0;
-            for (double u = 0; u < 4.7; u += 0.1) {
+            for (double u = 0; u < 4.55; u += 0.1) {
                 if (golden(i, (int) (-2.45 * block), (int) ((1.62 - u - 0.1) * block), (int) (-1.55 * block), (int) ((1.62 - u) * block)) > 0.13) high = u + 0.1;
             }
             return high;
+        } catch (IOException x) { throw new IllegalStateException(x); }
+    }
+
+    /** The white name over the door, seen from where one arrives: it, and so all that hangs under it, stands whole in the picture. */
+    private static void named(String name) {
+        try (NativeImage i = read(name)) {
+            int top = -1, foot = -1;
+            for (int y = 0; y < 48; y++) {
+                int white = 0;
+                for (int x = i.getWidth() / 2 - 150; x < i.getWidth() / 2 + 150; x++) {
+                    int p = i.getPixelRGBA(x, y), r = p & 255, g = p >> 8 & 255, b = p >> 16 & 255;
+                    if (Math.min(r, Math.min(g, b)) > 160 && Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b)) < 22) white++;
+                }
+                // a star or a spark is only a few points wide
+                if (white < 12) continue;
+                if (top < 0) top = y;
+                foot = y;
+            }
+            fact("the name over the door stands whole in the picture from where one arrives: " + name, top >= 9 && foot - top >= 12, "from " + top + " to " + foot + " points under its upper edge");
         } catch (IOException x) { throw new IllegalStateException(x); }
     }
 

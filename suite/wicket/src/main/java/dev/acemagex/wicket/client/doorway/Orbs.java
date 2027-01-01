@@ -551,8 +551,12 @@ final class Orbs implements Menu.Say {
         final boolean named = state.stage() != Beyond.Stage.NOTHING;
         final double over = top + Feel.OVER_DOOR_FREE + ink.high(1, Feel.OVER_DOOR_NAME), high = named ? over : low;
         final double up = Lintel.up(d, d.place(eye).ahead(), Minecraft.getInstance().options.fov().get() / 2.0, high), there = bar;
+        final List<FormattedCharSequence> called = ink.cut(name, (int) (OVER_DOOR_WIDE * Feel.OVER_DOOR_WORDS / Feel.OVER_DOOR_NAME), 1);
+        final double side = Feel.SHADE_OUT + Math.max(Feel.BAR, Math.max(ink.wide(called, Feel.OVER_DOOR_NAME), ink.wide(under, Feel.OVER_DOOR_WORDS)) / 2);
         ink.sheet(d.point(0, d.high() + up, -Feel.BEFORE_DOOR), d.yaw(), () -> {
-            if (named) ink.words(ink.cut(name, (int) (OVER_DOOR_WIDE * Feel.OVER_DOOR_WORDS / Feel.OVER_DOOR_NAME), 1), 0, -over, 0, Feel.OVER_DOOR_NAME, WHITE, 0);
+            // there is gold behind them only once something is chosen
+            if (named) ink.plate(-side, -over - Feel.SHADE_OUT, side, Feel.SHADE_OUT, -0.004, Ink.faint(EMPTY, Feel.SHADE * Lintel.shade(up)));
+            if (named) ink.words(called, 0, -over, 0, Feel.OVER_DOOR_NAME, WHITE, 0);
             if (there > 0) bar(ink, -top, -low, there);
             ink.words(under, 0, Feel.OVER_DOOR_FREE - low, 0, Feel.OVER_DOOR_WORDS, PALE, 0);
         });
