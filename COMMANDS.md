@@ -254,6 +254,7 @@ What wears tools made of parts, and how worn the held one is. Full page: suite/h
 | `/haftandhelm kit pieces` | Gives what the test tools are put together from, a mending bench, and what takes them apart. | op 2 |
 | `/haftandhelm kit armour` | Gives a sound test doublet, one that is nearly worn out, a cap, and what they are put together from and mended with. | op 2 |
 | `/haftandhelm kit cloth` | Gives a test doublet lined with a fine dyed cloth, linings of other cloths and dyes, and what to change them with. | op 2 |
+| `/haftandhelm kit graded` | Gives a test sword and a test pickaxe each of a poor, a middling and two fine pieces of metal, to feel what a smith's grades do. | op 2 |
 | `/haftandhelm test <row>` | Runs one of the server rows with a test tool and prints whether it held. | test switch: haftandhelm, op 2 |
 
 ## Check Effluvia

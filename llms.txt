@@ -285,7 +285,7 @@
 
 - [Dwindle (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-dwindle.md): What the pack adds to Dwindle: the items refused while tiny, what a tiny player can climb, and which other mods' pushes Faetouched Fixes cuts to size.
 
-- [Haft and Helm (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-haftandhelm.md): How Faetouched uses Haft and Helm (0.5.1): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the...
+- [Haft and Helm (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-haftandhelm.md): How Faetouched uses Haft and Helm (0.7.0): three test tools and two garments, their pieces, a smith's grades, linings and dyes, wear, mending, and the...
 
 - [Heddle (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-heddle.md): Faetouched pack integration notes for Heddle (0.36.1), linking its canonical standalone docs under suite/heddle/docs/.
 

@@ -1729,7 +1729,7 @@
       "summary": "Equipment that wears by part (haftandhelm). Built: tools, armour, wear, symptoms, mending bench, assembly from nested pieces, cloth linings and dyes.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -2372,7 +2372,7 @@
       "summary": "Which tests a change needs to show that it works, which wait for a release, when a result still counts, and what a failing test gets.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "tools/suite-world.js",
@@ -4249,17 +4249,18 @@
     "knowledge/technical/suite-bridges/suite-haftandhelm.md": {
       "id": "knowledge/technical/suite-bridges/suite-haftandhelm.md",
       "title": "Haft and Helm (Faetouched Pack Integration)",
-      "summary": "How Faetouched uses Haft and Helm (0.5.1): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the art to come.",
+      "summary": "How Faetouched uses Haft and Helm (0.7.0): three test tools and two garments, their pieces, a smith's grades, linings and dyes, wear, mending, and the art to come.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_haft.js",
         "minecraft/kubejs/server_scripts/faetouched_haft.js",
         "minecraft/kubejs/data/faetouched/haftandhelm/**",
         "minecraft/kubejs/data/faetouched/qualia/quale/haft_*.json",
-        "prototypes/haft/commands.json"
+        "prototypes/haft/commands.json",
+        "minecraft/kubejs/server_scripts/test_world/tests/hh1_metal_grades.js"
       ],
       "depends_on": [
         "suite/haftandhelm/docs/index.md"
