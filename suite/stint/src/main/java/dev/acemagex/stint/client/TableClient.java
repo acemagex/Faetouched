@@ -23,11 +23,12 @@ import dev.acemagex.stint.pattern.ViewTurn;
 import dev.acemagex.stint.table.Finished;
 import dev.acemagex.stint.table.Lie;
 import dev.acemagex.stint.table.PieceShape;
+import dev.acemagex.stint.table.Resting;
 import dev.acemagex.stint.table.TablePicks;
 import dev.acemagex.stint.table.TracingTableEntity;
-import dev.acemagex.stint.table.Way;
 import dev.acemagex.stint.work.HalfWorked;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +42,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.AABB;
@@ -50,8 +53,8 @@ import org.joml.Vector3f;
 
 /**
  * What lies on tracing tables, as this client shows it (0.31.0, docs/tracing-table.md): the piece as a body of cells that eases from one
- * quarter turn to the next, the lines of its sides that are done, and, for a player who stands before it and looks at it, the four
- * arrows that turn it. The line to trace is {@link TraceClient}'s. Client thread only.
+ * quarter turn to the next, the lines of its sides that are done, and, for a player who looks at it, an arrow for each way it can be
+ * turned. The line to trace is {@link TraceClient}'s. Client thread only.
  */
 final class TableClient implements SceneListener {
 
@@ -61,15 +64,40 @@ final class TableClient implements SceneListener {
     private static final PickInput CLICK = PickInput.click(PickButton.USE);
     /** Blocks from the eye to the piece's middle within which it can be worked. */
     private static final double NEAR = 5;
-    /** How far beside the piece a look still counts as at it: its arrows stand there. */
+    /** How far beside the piece a look still counts as at it: its arrows are there. */
     private static final double BESIDE = 0.55;
-    /** An arrow's half size, and how far from the piece it stands. */
-    private static final double ARROW = 0.07;
-    private static final double GAP = 0.2;
-    private static final int ARROW_COLOUR = 0xC0E6D7B0;
-    private static final int ARROW_AIMED = 0xFFFFC832;
+    /** An arrow's half size, how far from the piece it lies, and how much larger it is when it is looked at. */
+    private static final double ARROW = 0.06;
+    private static final double GAP = 0.17;
+    private static final double GROWS = 0.3;
+    /** Seconds, the time constant with which an arrow comes, goes, grows and brightens. */
+    private static final double SOFT = 0.07;
+    /** Half see-through glass, and bright green when it is looked at: as the arrows of the castle's wheel. */
+    private static final int GLASS = 0x99E4EEFF;
+    private static final int GREEN = 0xF07CF58A;
 
     private record Place(ResourceKey<Level> dimension, BlockPos pos) { }
+
+    /** One arrow: how much of it is there, how much it is looked at, both 0 to 1, and how far from the piece's middle it is. */
+    private static final class Arrow {
+        double there;
+        double looked;
+        double far;
+
+        /** Whether it still moves. */
+        boolean step(final boolean here, final boolean aimed, final double to, final double share) {
+            final double was = there + looked + far;
+            there = near(there, here ? 1 : 0, share);
+            looked = near(looked, here && aimed ? 1 : 0, share);
+            far = there == 0 || far == 0 ? to : near(far, to, share);
+            return there + looked + far != was;
+        }
+
+        private static double near(final double now, final double to, final double share) {
+            final double next = now + (to - now) * share;
+            return Math.abs(to - next) < 0.004 ? to : next;
+        }
+    }
 
     /** One table that is loaded here with something on it. */
     private static final class Shown {
@@ -77,18 +105,20 @@ final class TableClient implements SceneListener {
         final BlockPos pos;
         PieceShape shape;
         Lie lie;
-        Direction toward;
         List<Finished> finished;
         Vec3 middle;
+        /** Where its middle was as the turn began: a piece tipped up lies higher. */
+        Vec3 before;
         int side;
         /** Heddle tells a body changed by its snapshot's version alone. */
         int version;
         final Quaternionf from = new Quaternionf();
         double started = Double.NEGATIVE_INFINITY;
-        /** What the scene was last put with: whether the piece and its arrows can be clicked, and which arrow is aimed at. */
+        /** What the scene was last put with: whether the piece can be clicked, which arrows can, and which of them is aimed at. */
         boolean clicks;
-        boolean arrows;
-        Way aimed;
+        List<Direction> ways = List.of();
+        Direction aimed;
+        final Map<Direction, Arrow> arrows = new EnumMap<>(Direction.class);
         SceneHandle scene;
 
         Shown(final ClientLevel level, final BlockPos pos) {
@@ -101,22 +131,21 @@ final class TableClient implements SceneListener {
         }
 
         Quaternionf at(final double now) {
-            final Quaternionf to = lie.rotation();
-            if (!turning(now)) return to;
-            final double t = Math.max(0, (now - started) / ViewTurn.EASE);
-            return new Quaternionf(from).slerp(to, (float) (t * t * (3 - 2 * t)));
+            return new Quaternionf(from).slerp(lie.rotation(), (float) through(now));
         }
 
-        /** How far the piece reaches from its middle along a way of the world, at rest. */
-        double reach(final Direction d) {
-            final Direction own = lie.inPiece(d);
-            final Vec3 half = shape.middle();
-            return own.getAxis() == Direction.Axis.X ? half.x : own.getAxis() == Direction.Axis.Y ? half.y : half.z;
+        Vec3 middleAt(final double now) {
+            return before == null ? middle : before.lerp(middle, through(now));
+        }
+
+        /** How much of the turn is through, eased, 0 to 1. */
+        private double through(final double now) {
+            final double t = Math.clamp((now - started) / ViewTurn.EASE, 0.0, 1.0);
+            return t * t * (3 - 2 * t);
         }
 
         AABB box() {
-            final Vec3 half = new Vec3(reach(Direction.EAST), reach(Direction.UP), reach(Direction.SOUTH));
-            return new AABB(middle.subtract(half), middle.add(half));
+            return shape.box(lie, middle);
         }
 
         Place place() {
@@ -126,8 +155,9 @@ final class TableClient implements SceneListener {
 
     /** Of every level this client holds: with a portals mod that is more than the player's own. */
     private final Map<Place, Shown> tables = new HashMap<>();
-    /** The table this player works at, else the one they look at; null for none. */
+    /** Of the tables whose piece this player looks at, the one they work at, else the nearest; null for none. */
     private Shown subject;
+    private double lastFrame;
 
     private TableClient() {
         TracingTableEntity.clientLife = this::life;
@@ -150,15 +180,15 @@ final class TableClient implements SceneListener {
         final Shown s = old != null ? old : new Shown(level, table.getBlockPos());
         if (old != null && old.shape.equals(shape) && !old.lie.equals(table.lie())) {
             s.from.set(s.at(now()));
+            s.before = s.middleAt(now());
             s.started = now();
         }
         if (!shape.equals(s.shape)) s.version++;
         s.shape = shape;
         s.lie = table.lie();
-        s.toward = table.toward();
         s.finished = table.finished();
         s.side = table.side();
-        s.middle = table.middle(shape);
+        s.middle = table.middle(shape, s.lie);
         tables.put(place, s);
         if (level == Minecraft.getInstance().level) put(s);   // any other once the player is there: tick()
     }
@@ -204,9 +234,10 @@ final class TableClient implements SceneListener {
         double least = Double.MAX_VALUE;
         for (final Shown s : tables.values()) {
             if (s.level != player.level() || s.middle.distanceTo(eye) > NEAR) continue;
-            if (mine(s, player.getUUID())) return s;
             final AABB near = s.box().inflate(BESIDE, 0.1, BESIDE);
             final double d = near.contains(eye) ? 0 : near.clip(eye, end).map(eye::distanceToSqr).orElse(Double.MAX_VALUE);
+            if (d == Double.MAX_VALUE) continue;
+            if (mine(s, player.getUUID())) return s;
             if (d < least) {
                 best = s;
                 least = d;
@@ -215,10 +246,14 @@ final class TableClient implements SceneListener {
         return best;
     }
 
-    /** Whether the player stands before the side that is turned to the worker. */
-    private static boolean before(final Shown s, final LocalPlayer player) {
-        final Vec3 to = player.position().subtract(Vec3.atBottomCenterOf(s.pos));
-        return Direction.getNearest(to.x, 0, to.z) == s.toward;
+    /** Where a look from an eye meets the height of the side that is up, near the piece looked at; null for nowhere. */
+    Vec3 meets(final Vec3 eye, final Vec3 look) {
+        final Shown s = subject;
+        if (s == null || look.y > -0.05) return null;
+        final double over = s.shape.side(s.side).map(f -> f.centre().dot(Vec3.atLowerCornerOf(f.normal().getNormal()))).orElse(s.shape.reach(s.lie, Direction.UP));
+        final Vec3 at = eye.add(look.scale((s.middle.y + over - eye.y) / look.y));
+        final AABB near = s.box().inflate(BESIDE, 0, BESIDE);
+        return new Vec3(Mth.clamp(at.x, near.minX, near.maxX), at.y, Mth.clamp(at.z, near.minZ, near.maxZ));
     }
 
     void tick() {
@@ -232,28 +267,36 @@ final class TableClient implements SceneListener {
         for (final Shown s : tables.values()) {
             if (s.level != mc.level) continue;
             final boolean lifting = HalfWorked.lifting(player);
-            final boolean tracing = mine(s, player.getUUID()) && before(s, player) && !lifting;
+            final boolean tracing = mine(s, player.getUUID()) && !lifting;
             final boolean clicks = !player.isSpectator() && s.middle.distanceTo(player.getEyePosition()) <= NEAR && !tracing;
             final boolean others = record(s).filter(r -> !r.holders().isEmpty() && !r.holders().contains(player.getUUID())).isPresent();
-            final boolean arrows = s == subject && before(s, player) && !others && !lifting && !TraceClient.INSTANCE.stroking() && !s.turning(now());
-            final Way aimed = arrows ? aimed(s, player) : null;
+            final List<Direction> ways = s == subject && !others && !lifting && !TraceClient.INSTANCE.stroking() ? Resting.ways(s.shape, s.lie) : List.of();
+            final Direction aimed = aimed(s, ways, player);
             // Heddle takes every scene away as a player respawns or comes to another level
-            if (s.scene != null && s.scene.shown() && clicks == s.clicks && arrows == s.arrows && aimed == s.aimed) continue;
+            if (s.scene != null && s.scene.shown() && clicks == s.clicks && ways.equals(s.ways) && aimed == s.aimed) continue;
             s.clicks = clicks;
-            s.arrows = arrows;
+            s.ways = ways;
             s.aimed = aimed;
             put(s);
         }
     }
 
-    /** Each frame: what is turning. */
+    /** Each frame: what is turning, and the arrows that come, go and grow. */
     void frame() {
+        final double at = now();
+        final double share = 1 - Math.exp(-Math.min(0.1, at - lastFrame) / SOFT);
+        lastFrame = at;
         if (tables.isEmpty() || !OwnView.drawn()) return;
         for (final Shown s : tables.values()) {
-            if (s.level != Minecraft.getInstance().level || s.started == Double.NEGATIVE_INFINITY) continue;
+            if (s.level != Minecraft.getInstance().level) continue;
+            boolean moved = s.started != Double.NEGATIVE_INFINITY;
             // once more when it has come to rest
-            if (!s.turning(now())) s.started = Double.NEGATIVE_INFINITY;
-            put(s);
+            if (moved && !s.turning(at)) s.started = Double.NEGATIVE_INFINITY;
+            for (final Direction d : s.ways) s.arrows.computeIfAbsent(d, x -> new Arrow());
+            for (final Map.Entry<Direction, Arrow> a : s.arrows.entrySet()) {
+                moved |= a.getValue().step(s.ways.contains(a.getKey()), a.getKey() == s.aimed, s.shape.reach(s.lie, a.getKey()) + GAP, share);
+            }
+            if (moved) put(s);
         }
     }
 
@@ -261,26 +304,27 @@ final class TableClient implements SceneListener {
 
     private void put(final Shown s) {
         final Anchor.Face top = new Anchor.Face(s.pos, Direction.UP, 0.5F, 0.5F);
-        final Vec3 offset = s.middle.subtract(top.world());
+        final Vec3 middle = s.middleAt(now());
+        final Vec3 offset = middle.subtract(top.world());
         final Quaternionf q = s.at(now());
         final List<Drawing> drawings = new ArrayList<>();
         drawings.add(new Drawing.Body(TablePicks.PIECE, top, new PropPose(offset, ViewTurn.angles(q), 1F, s.shape.middle()),
                 new CellSnapshot(s.pos.asLong(), s.version, s.shape.cells()), Optional.empty(), s.shape.look(), s.clicks ? Optional.of(CLICK) : Optional.empty()));
-        for (final Finished f : s.finished) done(s, f, q, drawings);
+        for (final Finished f : s.finished) done(s, f, middle, q, drawings);
         final List<PickVolume> picks = new ArrayList<>();
-        if (s.arrows) {
-            for (final Way w : Way.values()) {
-                final Vec3 at = arrow(s, w);
-                drawings.add(chevron(s, w, at, w == s.aimed ? ARROW_AIMED : ARROW_COLOUR));
-                picks.add(new PickVolume(w.key(), top, new PropPose(AnchorFrames.toLocal(AnchorFrames.of(top), at), new Vector3f(), 1F, Vec3.ZERO),
-                        new PickShape.Box(new AABB(-ARROW * 1.3, -ARROW * 1.3, -ARROW * 1.3, ARROW * 1.3, ARROW * 1.3, ARROW * 1.3)), CLICK));
-            }
+        for (final Map.Entry<Direction, Arrow> e : s.arrows.entrySet()) {
+            final Direction d = e.getKey();
+            final Arrow a = e.getValue();
+            final Vec3 at = middle.add(way(d, a.far));
+            if (a.there > 0.03) drawings.add(chevron(s, d, a, at));
+            if (s.ways.contains(d)) picks.add(new PickVolume(d.getSerializedName(), top, new PropPose(AnchorFrames.toLocal(AnchorFrames.of(top), at), new Vector3f(), 1F, Vec3.ZERO),
+                    new PickShape.Box(new AABB(-ARROW * 1.3, -ARROW * 1.3, -ARROW * 1.3, ARROW * 1.3, ARROW * 1.3, ARROW * 1.3)), CLICK));
         }
         s.scene = HeddleClientApi.scenes().put(SCENE, Scene.of(id(s)).withDrawings(drawings).withPicks(picks));
     }
 
     /** The lines of a side that is done, turning with it. */
-    private static void done(final Shown s, final Finished f, final Quaternionf q, final List<Drawing> out) {
+    private static void done(final Shown s, final Finished f, final Vec3 middle, final Quaternionf q, final List<Drawing> out) {
         final PieceShape.Side side = s.shape.side(f.side()).orElse(null);
         if (side == null) return;
         final Vec3 normal = turned(q, new Vec3(side.normal().getStepX(), side.normal().getStepY(), side.normal().getStepZ()));
@@ -288,7 +332,7 @@ final class TableClient implements SceneListener {
             final List<Double> line = f.lines().get(n);
             final List<RibbonPoint> points = new ArrayList<>();
             for (int i = 0; i + 1 < line.size(); i += 2) {
-                points.add(new RibbonPoint(new Anchor.Point(s.level.dimension(), s.middle.add(turned(q, side.at(line.get(i), line.get(i + 1)))), Optional.of(normal))));
+                points.add(new RibbonPoint(new Anchor.Point(s.level.dimension(), middle.add(turned(q, side.at(line.get(i), line.get(i + 1)))), Optional.of(normal))));
             }
             out.add(new Drawing.Ribbon("done." + f.side() + "." + n, points, f.width(), f.colour(), List.of(), Layer.RIBBON));
         }
@@ -300,53 +344,28 @@ final class TableClient implements SceneListener {
 
     // ---- the arrows ------------------------------------------------------------------------------------------------
 
-    /**
-     * Where an arrow stands, in the plane of the front side: left and right of an upright piece, the two that tip it at its right;
-     * all four over one that lies across.
-     */
-    private static Vec3 arrow(final Shown s, final Way w) {
-        final Direction right = Way.right(s.toward);
-        final double wide = s.reach(right);
-        final double high = s.reach(Direction.UP);
-        final double x;
-        final double y;
-        if (wide > high) {
-            x = w == Way.LEFT ? -0.25 : w == Way.RIGHT ? 0.25 : 0;
-            y = high + GAP + (w == Way.UP ? 0.24 : w == Way.DOWN ? 0 : 0.12);
-        } else {
-            x = w == Way.LEFT ? -wide - GAP : wide + GAP;
-            y = w == Way.UP ? 0.24 : w == Way.DOWN ? -0.24 : 0;
-        }
-        return s.middle.add(way(right, x)).add(way(Direction.UP, y)).add(way(s.toward, s.reach(s.toward)));
-    }
-
     private static Vec3 way(final Direction d, final double by) {
         return new Vec3(d.getStepX() * by, d.getStepY() * by, d.getStepZ() * by);
     }
 
-    /** An arrow of one bent stroke, its tip where the near side goes. */
-    private static Drawing.Ribbon chevron(final Shown s, final Way w, final Vec3 at, final int colour) {
-        final Direction right = Way.right(s.toward);
-        final Vec3 tip = switch (w) {
-            case LEFT -> way(right, -ARROW);
-            case RIGHT -> way(right, ARROW);
-            case UP -> way(Direction.UP, ARROW);
-            case DOWN -> way(Direction.UP, -ARROW);
-        };
-        final Vec3 across = w == Way.LEFT || w == Way.RIGHT ? way(Direction.UP, ARROW) : way(right, ARROW);
+    /** An arrow of one bent stroke, lying level, its tip where the upper side goes. */
+    private static Drawing.Ribbon chevron(final Shown s, final Direction to, final Arrow a, final Vec3 at) {
+        final double half = ARROW * a.there * (1 + GROWS * a.looked);
+        final Vec3 tip = way(to, half);
+        final Vec3 across = way(to.getClockWise(), half);
         final List<RibbonPoint> points = new ArrayList<>();
         for (final Vec3 p : List.of(across.subtract(tip.scale(0.5)), tip.scale(0.5), across.scale(-1).subtract(tip.scale(0.5)))) {
-            points.add(new RibbonPoint(new Anchor.Point(s.level.dimension(), at.add(p), Optional.of(way(s.toward, 1)))));
+            points.add(new RibbonPoint(new Anchor.Point(s.level.dimension(), at.add(p), Optional.of(way(Direction.UP, 1)))));
         }
-        return new Drawing.Ribbon("arrow." + w.key(), points, 0.03F, colour, List.of(), Layer.RIBBON);
+        final int colour = FastColor.ARGB32.lerp((float) a.looked, GLASS, GREEN);
+        return new Drawing.Ribbon("arrow." + to.getSerializedName(), points, (float) (half * 0.45), FastColor.ARGB32.color((int) (FastColor.ARGB32.alpha(colour) * a.there), colour), List.of(), Layer.RIBBON);
     }
 
-    private static Way aimed(final Shown s, final LocalPlayer player) {
+    private static Direction aimed(final Shown s, final List<Direction> ways, final LocalPlayer player) {
         final Vec3 eye = player.getEyePosition();
         final Vec3 end = eye.add(player.getViewVector(1F).scale(NEAR + 1));
-        for (final Way w : Way.values()) {
-            final Vec3 at = arrow(s, w);
-            if (AABB.ofSize(at, ARROW * 2.6, ARROW * 2.6, ARROW * 2.6).clip(eye, end).isPresent()) return w;
+        for (final Direction d : ways) {
+            if (AABB.ofSize(s.middle.add(way(d, s.shape.reach(s.lie, d) + GAP)), ARROW * 2.6, ARROW * 2.6, ARROW * 2.6).clip(eye, end).isPresent()) return d;
         }
         return null;
     }
@@ -364,16 +383,16 @@ final class TableClient implements SceneListener {
         if (!mine && record(s).filter(r -> !r.holders().isEmpty()).isPresent()) return Optional.empty();
         final Component text;
         if (HalfWorked.lifting(player)) text = Component.translatable("stint.words.table.lift", use);
-        else if (mine && before(s, player)) text = WordsConfig.CLOSER_KNOWN.get() ? null : Component.translatable("stint.words.table.closer", TableInput.INSTANCE.closerKey());
-        else if (before(s, player) && s.finished.stream().anyMatch(f -> f.side() == s.side)) text = Component.translatable("stint.words.table.done");
-        else if (before(s, player) && s.shape.side(s.side).isEmpty()) text = null;
+        else if (mine) text = WordsConfig.CLOSER_KNOWN.get() ? null : Component.translatable("stint.words.table.closer", TableInput.INSTANCE.closerKey());
+        else if (s.finished.stream().anyMatch(f -> f.side() == s.side)) text = Component.translatable("stint.words.table.done");
+        else if (s.shape.side(s.side).isEmpty()) text = null;
         else text = Component.translatable("stint.words.table.trace", use);
         return Optional.ofNullable(text).map(t -> new Words(s.box(), t));
     }
 
     /** For {@code /stint client}: each table, its side and what can be clicked. */
     List<String> describe() {
-        return tables.values().stream().map(s -> "piece on the table at " + s.pos.toShortString() + ": side " + s.side + " to the " + s.toward + ", done " + s.finished.size()
-                + (s.arrows ? ", arrows" : "") + (s.clicks ? ", clickable" : "") + (s == subject ? ", before this player" : "")).toList();
+        return tables.values().stream().map(s -> "piece on the table at " + s.pos.toShortString() + ": side " + s.side + " up, done " + s.finished.size()
+                + (s.ways.isEmpty() ? "" : ", arrows " + s.ways) + (s.clicks ? ", clickable" : "") + (s == subject ? ", before this player" : "")).toList();
     }
 }

@@ -441,7 +441,7 @@ public final class Stint {
         reg.playToClient(Payloads.Format.TYPE, Payloads.Format.CODEC, (p, c) -> { });
         reg.playToServer(Payloads.Act.TYPE, Payloads.Act.CODEC, Stint::onAct);
         reg.playToServer(Payloads.TableTurn.TYPE, Payloads.TableTurn.CODEC, (p, c) -> {
-            if (c.player() instanceof ServerPlayer player) dev.acemagex.stint.table.TracingTables.turn(player, p.pos(), p.way());
+            if (c.player() instanceof ServerPlayer player) dev.acemagex.stint.table.TracingTables.turn(player, p.pos(), p.to());
         });
     }
 

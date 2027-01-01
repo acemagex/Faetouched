@@ -10,8 +10,8 @@ A small hidden, muted client traces the pack's staff at Stint's tracing table wi
 **What it plays,** with Heddle, Helve, Cantrip, Stint, KubeJS, Sodium, and Iris with the pack's shader, and of the pack's own files only those of the staff:
 
 - The staff set on, its first side traced in two strokes, the arrow clicked, the second side traced.
-- The third side reached by an arrow key held for a moment, and traced in the closer view. The fourth by key.
-- The staff tipped over, and taken back with four glyphs.
+- The third side reached by an arrow key held for a moment, and traced in the closer view from above. Looking away ends that view. The fourth side by key.
+- A key that would tip the staff onto its end, which does nothing, and the staff taken back with four glyphs.
 - Another one half traced, with shaders.
 
 Where the line and the arrows lie is worked out in the scene, not asked of Stint, so that a mistake there can't hide.

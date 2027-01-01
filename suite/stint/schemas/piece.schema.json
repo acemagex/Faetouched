@@ -24,9 +24,11 @@
       "properties": { "side": { "$ref": "#/$defs/id" }, "end": { "$ref": "#/$defs/id" } }
     },
     "around": { "$ref": "#/$defs/region", "description": "The part of each of the four sides round the piece that is traced on." },
-    "ends": { "$ref": "#/$defs/region", "description": "That of its top and its foot; without it nothing is traced there." }
+    "ends": { "$ref": "#/$defs/region", "description": "That of its head and its foot; without it nothing is traced there. Only for a piece at most 8 cells long." }
   },
   "oneOf": [ { "required": ["pattern"] }, { "required": ["box"] } ],
+  "if": { "required": ["ends", "box"] },
+  "then": { "properties": { "box": { "prefixItems": [ true, { "type": "integer", "maximum": 8 }, true ] } } },
   "additionalProperties": false,
   "$defs": {
     "id": { "type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$" },
@@ -38,7 +40,7 @@
       "properties": {
         "width": { "type": "number", "minimum": 0.1, "maximum": 2, "description": "Blocks." },
         "height": { "type": "number", "minimum": 0.1, "maximum": 2, "description": "Blocks." },
-        "up": { "type": "number", "minimum": -1, "maximum": 1, "description": "Blocks its middle lies above the piece's own (default 0)." }
+        "up": { "type": "number", "minimum": -1, "maximum": 1, "description": "Blocks its middle lies from the piece's own toward the head (default 0)." }
       }
     }
   }

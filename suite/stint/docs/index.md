@@ -20,7 +20,7 @@ Standalone NeoForge 1.21.1 library (`stint`, `dev.acemagex.stint`, network versi
 | [architecture.md](architecture.md) | spec | Act-driven vs live stints, world records, multiplayer sync, world clock, held zones, public API |
 | [veins.md](veins.md) | spec | Tiered ore vein mechanics: wireframe reveal, sphere spikes, chisel, hammer, lit finish |
 | [carving-and-tracing.md](carving-and-tracing.md) | spec | `stint:workpiece` exact voxel collision, `stint:carve`, x-ray guides, ruin/`remains`, patterns, `stint:trace` |
-| [tracing-table.md](tracing-table.md) | spec | The tracing table: a piece turned by quarter turns and traced on each side, piece files, `stint:side` |
+| [tracing-table.md](tracing-table.md) | spec | The tracing table: a piece that lies flat, is rolled over and traced on each side, piece files, `stint:side` |
 | [linking.md](linking.md) | spec | `stint:link` and the link board: a sheet of rings linked along a lit path, its settings, what a look takes, half-done sheets |
 | [marks-on-a-sheet.md](marks-on-a-sheet.md) | spec | A sheet struck mark by mark, which bends as it is: the plan, a blow, dents, and the rings that are shown |
 | [words-beside-the-work.md](words-beside-the-work.md) | spec | The short words a player reads beside a workpiece, and when they are gone |

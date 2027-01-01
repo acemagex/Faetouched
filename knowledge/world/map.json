@@ -6750,7 +6750,7 @@
     "suite/stint/docs/tracing-table.md": {
       "id": "suite/stint/docs/tracing-table.md",
       "title": "Stint: The Tracing Table",
-      "summary": "stint:tracing_table: a piece stands on it and turns by quarter turns, so each of its six sides can be traced; keys, closer view, piece files, stint:side.",
+      "summary": "stint:tracing_table: a piece lies flat on it and is rolled over by quarter turns, to trace each side; arrows, keys, a view from above, piece files, stint:side.",
       "kind": "spec",
       "status": "active",
       "updated": "2027-01-01",
@@ -6760,6 +6760,7 @@
         "suite/stint/src/main/java/dev/acemagex/stint/client/TableClient.java",
         "suite/stint/src/main/java/dev/acemagex/stint/client/TableInput.java",
         "suite/stint/src/main/java/dev/acemagex/stint/client/Closer.java",
+        "suite/stint/src/main/java/dev/acemagex/stint/client/Above.java",
         "suite/stint/schemas/piece.schema.json"
       ],
       "depends_on": [

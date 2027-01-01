@@ -586,7 +586,9 @@
       "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java" },
     { "name": "table-keeps", "says": "a line half traced stays on its side of the piece when it is turned, lifted, saved or its table is broken",
       "file": "stint/src/main/java/dev/acemagex/stint/table/TracingTables.java" },
-    { "name": "table-one-at-a-time", "says": "whoever traces at a table has the piece alone, and once they leave the next one goes on with it from their own side",
+    { "name": "table-one-at-a-time", "says": "whoever traces at a table has the piece alone, and once they leave the next one goes on with it from any side of the table",
+      "file": "stint/src/main/java/dev/acemagex/stint/table/TracingTables.java" },
+    { "name": "table-within-reach", "says": "a piece on a tracing table is clicked, turned and lifted only by whoever can reach the table, whatever their client says",
       "file": "stint/src/main/java/dev/acemagex/stint/table/TracingTables.java" }
   ]
 }

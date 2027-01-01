@@ -106,5 +106,5 @@
   { "id": "link-shared", "watches": ["stint/link-one-at-a-time"], "cmd": "stint test row link-shared", "waitFor": "\\[stint-test\\] link-shared ok", "failOn": "\\[stint-test\\] link-shared FAIL", "timeoutMin": 2 },
   { "id": "table-sides", "watches": ["stint/table-side-by-side", "stint_piece.items", "stint_piece.box", "stint_piece.around", "stint_piece.ends"], "cmd": "stint test row table-sides", "waitFor": "\\[stint-test\\] table-sides ok", "failOn": "\\[stint-test\\] table-sides FAIL", "timeoutMin": 2 },
   { "id": "table-kept", "watches": ["stint/table-keeps"], "cmd": "stint test row table-kept", "waitFor": "\\[stint-test\\] table-kept ok", "failOn": "\\[stint-test\\] table-kept FAIL", "timeoutMin": 2 },
-  { "id": "table-shared", "watches": ["stint/table-one-at-a-time"], "cmd": "stint test row table-shared", "waitFor": "\\[stint-test\\] table-shared ok", "failOn": "\\[stint-test\\] table-shared FAIL", "timeoutMin": 2 }
+  { "id": "table-shared", "watches": ["stint/table-one-at-a-time", "stint/table-within-reach"], "cmd": "stint test row table-shared", "waitFor": "\\[stint-test\\] table-shared ok", "failOn": "\\[stint-test\\] table-shared FAIL", "timeoutMin": 2 }
 ]

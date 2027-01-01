@@ -104,7 +104,7 @@ Only a source in Java can give it: `stint:side` does, `stint:points` and `stint:
 
 ### At a Tracing Table (0.31.0)
 
-For small patterns on a slender piece, such as a glyph on each side of a staff, aiming at a block's scale is too coarse. [The tracing table](tracing-table.md) holds the piece, turns it by quarter turns and has a closer view.
+For small patterns on a slender piece, such as a glyph on each side of a staff, aiming at a block's scale is too coarse. [The tracing table](tracing-table.md) holds the piece flat, rolls it over by quarter turns and has a closer view from above.
 
 ### Related Heddle Defaults
 

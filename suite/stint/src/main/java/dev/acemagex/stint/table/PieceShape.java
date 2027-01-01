@@ -6,6 +6,7 @@ import dev.acemagex.heddle.api.BodyLook;
 import dev.acemagex.heddle.api.CellMask;
 import java.util.Optional;
 import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -54,9 +55,20 @@ public record PieceShape(CellMask cells, BodyLook look, Region around, Optional<
         return new Vec3(d.getStepX() * by, d.getStepY() * by, d.getStepZ() * by);
     }
 
-    /** How tall it stands, in blocks. */
-    public double tall() {
-        return (double) cells.ny() / cells.resolution();
+    /** How far it reaches from its middle along a way of the world, in blocks. */
+    public double reach(final Lie lie, final Direction world) {
+        final Vec3 half = middle();
+        return switch (lie.inPiece(world).getAxis()) {
+            case X -> half.x;
+            case Y -> half.y;
+            case Z -> half.z;
+        };
+    }
+
+    /** The room it takes about its middle as it lies. */
+    public AABB box(final Lie lie, final Vec3 middle) {
+        final Vec3 half = new Vec3(reach(lie, Direction.EAST), reach(lie, Direction.UP), reach(lie, Direction.SOUTH));
+        return new AABB(middle.subtract(half), middle.add(half));
     }
 
     /** Its middle, in its cells' own frame from their corner, in blocks. */
@@ -70,7 +82,7 @@ public record PieceShape(CellMask cells, BodyLook look, Region around, Optional<
         final boolean end = normal.getAxis().isVertical();
         final Region r = end ? ends.orElse(null) : around;
         if (r == null) return Optional.empty();
-        // an end's up is what comes up as that end is tipped toward whoever stands before the first side
+        // an end's up is the side that lies over it once that end has come before whoever looks at the first side
         final Direction up = end ? normal == Direction.UP ? Direction.NORTH : Direction.SOUTH : Direction.UP;
         final Vec3 off = step(up, r.up());
         return depth(normal, off).map(d -> new Side(off.add(step(normal, d)), normal, up, r.width(), r.height()));

@@ -34,7 +34,7 @@ class TableDataTest {
         assertTrue(box.takes(STAFF, t -> false));
         assertFalse(box.takes(ResourceLocation.parse("mypack:other"), t -> false));
         final PieceShape s = box.shape(id -> Optional.empty()).orElseThrow();
-        assertEquals(2, s.tall());
+        assertEquals(1, s.reach(Resting.laid(net.minecraft.core.Direction.SOUTH), net.minecraft.core.Direction.EAST), "two blocks long");
         assertEquals(s, PieceShape.CODEC.parse(JsonOps.INSTANCE, PieceShape.CODEC.encodeStart(JsonOps.INSTANCE, s).getOrThrow()).getOrThrow(), "as a client is sent it");
         final PieceFile pattern = piece("\"items\": [\"#mypack:staves\"], \"pattern\": \"mypack:stave\"" + AROUND);
         assertTrue(pattern.takes(STAFF, t -> t.location().equals(ResourceLocation.parse("mypack:staves"))));
@@ -49,6 +49,7 @@ class TableDataTest {
         refused("\"items\": \"mypack:staff\", \"box\": [2, 33, 2]" + AROUND, "\"box\"");
         refused("\"items\": \"mypack:staff\", \"box\": [2, 32, 2]", "\"around\" is required");
         refused("\"items\": \"mypack:staff\", \"box\": [2, 32, 2], \"around\": { \"width\": 0.01, \"height\": 1 }", "\"around\" measures");
+        refused("\"items\": \"mypack:staff\", \"box\": [2, 9, 2], \"ends\": { \"width\": 0.125, \"height\": 0.125 }" + AROUND, "at most 8 cells");
         refused("\"items\": \"mypack:staff\", \"box\": [2, 32, 2], \"colour\": 3" + AROUND, "no key \"colour\"");
     }
 
@@ -69,13 +70,15 @@ class TableDataTest {
         final ResourceLocation two = ResourceLocation.parse("mypack:rune");
         final Traced half = new Traced(List.of(new Traced.Stretch(0, 0, 0.1)), 9, 8);
         final Traced more = new Traced(List.of(new Traced.Stretch(0, 0, 0.2)), 20, 18);
-        final HalfTraced h = HalfTraced.NONE.with(1, one, half).with(2, one, half).with(1, two, half).with(1, one, more);
-        assertEquals(Optional.of(more), h.of(1, one));
-        assertEquals(Optional.of(half), h.of(2, one));
-        assertEquals(Optional.of(half), h.of(1, two));
-        assertEquals(Optional.empty(), h.of(3, one));
+        final HalfTraced h = HalfTraced.NONE.with(1, one, "a", half).with(2, one, "a", half).with(1, two, "a", half).with(1, one, "b", half).with(1, one, "a", more);
+        assertEquals(Optional.of(more), h.of(1, one, "a"));
+        assertEquals(Optional.of(half), h.of(1, one, "b"), "another step's line");
+        assertEquals(Optional.of(half), h.of(2, one, "a"));
+        assertEquals(Optional.of(half), h.of(1, two, "a"));
+        assertEquals(Optional.empty(), h.of(3, one, "a"));
         final HalfTraced read = HalfTraced.CODEC.parse(JsonOps.INSTANCE, HalfTraced.CODEC.encodeStart(JsonOps.INSTANCE, h).getOrThrow()).getOrThrow();
         assertEquals(h, read);
-        assertEquals(2, h.with(1, one, Traced.NONE).lines().size(), "one that is done is gone");
+        assertEquals(3, h.with(1, one, "a", Traced.NONE).lines().size());
+        assertEquals(2, h.without(1, one).lines().size(), "a side that is done is gone, every step of it");
     }
 }

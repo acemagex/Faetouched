@@ -67,10 +67,10 @@ public final class Payloads {
     }
 
     /** {@code stint:table_turn} (0.31.0): a key pressed to turn the piece on a tracing table. */
-    public record TableTurn(net.minecraft.core.BlockPos pos, dev.acemagex.stint.table.Way way) implements CustomPacketPayload {
+    public record TableTurn(net.minecraft.core.BlockPos pos, net.minecraft.core.Direction to) implements CustomPacketPayload {
         public static final Type<TableTurn> TYPE = new Type<>(rl("table_turn"));
         public static final StreamCodec<ByteBuf, TableTurn> CODEC = StreamCodec.composite(net.minecraft.core.BlockPos.STREAM_CODEC, TableTurn::pos,
-                net.minecraft.network.codec.ByteBufCodecs.idMapper(i -> dev.acemagex.stint.table.Way.values()[i], dev.acemagex.stint.table.Way::ordinal), TableTurn::way, TableTurn::new);
+                net.minecraft.core.Direction.STREAM_CODEC, TableTurn::to, TableTurn::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {

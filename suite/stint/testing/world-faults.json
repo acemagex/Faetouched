@@ -283,6 +283,9 @@
       "from": "        keep(level, table);\n", "to": "" },
     { "name": "table: a piece is lifted from under somebody", "key": "stint/table-one-at-a-time", "row": "table-shared",
       "file": "stint/src/main/java/dev/acemagex/stint/table/TracingTables.java",
-      "from": "table.held().isEmpty() || !may(player, pos, TouchKind.EXTRACT)", "to": "table.held().isEmpty()" }
+      "from": "table.held().isEmpty() || !may(player, pos, TouchKind.EXTRACT)", "to": "table.held().isEmpty()" },
+    { "name": "table: a piece is taken from far away", "key": "stint/table-within-reach", "row": "table-shared",
+      "file": "stint/src/main/java/dev/acemagex/stint/table/TracingTables.java",
+      "from": " && player.canInteractWithBlock(pos, SLACK)", "to": "" }
   ]
 }

@@ -9,7 +9,6 @@ import dev.acemagex.stint.Stint;
 import dev.acemagex.stint.api.StepView;
 import dev.acemagex.stint.api.StintApi;
 import dev.acemagex.stint.api.StintStart;
-import dev.acemagex.stint.api.Traced;
 import dev.acemagex.stint.data.Defs.SequenceFile;
 import dev.acemagex.stint.data.Defs.StepDef;
 import dev.acemagex.stint.run.Engine;
@@ -58,15 +57,17 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * Tracing tables as a whole (0.31.0, docs/tracing-table.md): what is registered for them, and what players do at one: setting a piece
- * on, turning it, going round it, lifting it off. A stint there is one side's; each of these ends it, its line kept on the piece.
+ * on, turning it, lifting it off. A stint there is one side's; each of these ends it, its line kept on the piece.
  */
 public final class TracingTables {
 
     public static final String NAME = "tracing_table";
     /** How long a quarter turn is shown: the line of the side that comes up waits for it. */
     public static final int TURN_TICKS = 6;
+    /** Ticks between two turns by key. */
+    private static final int TURN_REST = 2;
     private static final ResourceLocation ASKER = ResourceLocation.fromNamespaceAndPath("stint", NAME);
-    /** How much farther than they can reach a block a player may be from the table they turn a piece on with a key. */
+    /** How much farther than they can reach a block a player may be from a table whose piece they click or turn: the piece is longer than its table. */
     private static final double SLACK = 2;
 
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Stint.MOD_ID);
@@ -129,47 +130,50 @@ public final class TracingTables {
             return;
         }
         final PieceShape shape = PieceFiles.shape(held).orElse(null);
+        final Lie lie = Resting.laid(from(p, pos));
         if (held.isEmpty()) say(p, Component.translatable("stint.table.empty"));
         else if (shape == null) say(p, Component.translatable("stint.table.not_this", held.getHoverName()));
-        else if (!room(level, table.middle(shape), shape)) say(p, Component.translatable("stint.table.no_room"));
+        else if (!room(level, shape.box(lie, table.middle(shape, lie)))) say(p, Component.translatable("stint.table.no_room"));
         else if (may(p, pos, TouchKind.INSERT)) {
-            table.set(held.consumeAndReturn(1, p), from(p, pos));
+            // a record a crash or a mover of blocks left here is not this piece's
+            cleared(p.serverLevel(), pos);
+            table.set(held.consumeAndReturn(1, p), lie);
             sound(level, pos, SoundEvents.WOOD_PLACE);
             begin(p, table, true);
         }
     }
 
-    private static boolean room(final Level level, final Vec3 middle, final PieceShape shape) {
-        final Vec3 half = shape.middle().scale(0.95);
-        return !level.getBlockCollisions(null, new AABB(middle.subtract(half), middle.add(half))).iterator().hasNext();
+    private static boolean room(final Level level, final AABB box) {
+        return !level.getBlockCollisions(null, box.deflate(1.0 / 64)).iterator().hasNext();
     }
 
-    /** What lies there was clicked: whoever comes to it from another side has that side before them from now on. */
+    /** What lies there was clicked. */
     static void work(final ServerPlayer player, final TracingTableEntity table) {
-        final Direction from = from(player, table.getBlockPos());
-        if (from != table.toward()) {
-            if (!may(player, table.getBlockPos(), TouchKind.INTERACT)) return;
-            leave(player.serverLevel(), table, player);
-            table.workedFrom(from);
-        }
         begin(player, table, true);
     }
 
-    /** A quarter turn; false when they may not (server). */
-    public static boolean turn(final ServerPlayer player, final TracingTableEntity table, final Way way) {
-        if (table.held().isEmpty() || !may(player, table.getBlockPos(), TouchKind.INTERACT)) return false;
+    /** A quarter turn toward a way of the compass; false when they may not, or nothing to trace on would come up (server). */
+    public static boolean turn(final ServerPlayer player, final TracingTableEntity table, final Direction to) {
+        if (to == null || table.shape().filter(s -> Resting.ways(s, table.lie()).contains(to)).isEmpty() || !may(player, table.getBlockPos(), TouchKind.INTERACT)) return false;
         leave(player.serverLevel(), table, player);
-        table.turn(way.turn(table.lie(), table.toward()));
+        table.turn(Resting.rolled(table.lie(), to));
         sound(player.level(), table.getBlockPos(), SoundEvents.ITEM_FRAME_ROTATE_ITEM);
         NEXT.removeIf(n -> n.pos().equals(table.getBlockPos()) && n.dimension().equals(player.level().dimension()));
         NEXT.add(new Next(player.level().dimension(), table.getBlockPos(), player.getUUID(), player.serverLevel().getGameTime() + TURN_TICKS));
         return true;
     }
 
-    /** A turn asked for by key, from as far as the table can be reached. */
-    public static void turn(final ServerPlayer player, final BlockPos pos, final Way way) {
-        if (player.isSpectator() || !player.level().isLoaded(pos) || !player.canInteractWithBlock(pos, SLACK)) return;
-        at(player.level(), pos).ifPresent(t -> turn(player, t, way));
+    /** Whether a player may lay a hand on a table: by the game's own rules, which a click on what lies there and a key don't pass by themselves. */
+    static boolean reaches(final ServerPlayer player, final BlockPos pos) {
+        return !player.isSpectator() && player.level().isLoaded(pos) && player.canInteractWithBlock(pos, SLACK) && player.level().mayInteract(player, pos);
+    }
+
+    /** A turn asked for by key. */
+    public static void turn(final ServerPlayer player, final BlockPos pos, final Direction to) {
+        final long now = player.serverLevel().getGameTime();
+        // the game tells everybody near of each turn: no more of them than a hand makes
+        if (!reaches(player, pos) || NEXT.stream().anyMatch(n -> n.player().equals(player.getUUID()) && n.at() > now + TURN_TICKS - TURN_REST)) return;
+        at(player.level(), pos).ifPresent(t -> turn(player, t, to));
     }
 
     /** Lifts what lies there into the player's hand, its half-traced lines on it; false when they may not (server). */
@@ -178,7 +182,7 @@ public final class TracingTables {
         if (table.held().isEmpty() || !may(player, pos, TouchKind.EXTRACT)) return false;
         leave(player.serverLevel(), table, player);
         final ItemStack out = table.held();
-        table.set(ItemStack.EMPTY, table.toward());
+        table.empty();
         sound(player.level(), pos, SoundEvents.ITEM_PICKUP);
         if (player.getMainHandItem().isEmpty()) player.setItemInHand(InteractionHand.MAIN_HAND, out);
         else Engine.giveTo(player, out);
@@ -198,10 +202,15 @@ public final class TracingTables {
     /** The table went: what lay on it falls, its half-traced lines on it. */
     static void gone(final Level level, final BlockPos pos) {
         final TracingTableEntity table = at(level, pos).orElse(null);
-        if (table == null || !(level instanceof ServerLevel server)) return;
+        if (!(level instanceof ServerLevel server)) return;
+        if (table == null) {
+            // empty, or a mover of blocks took what lay here first
+            if (Stint.engine() != null) Stint.engine().recheckAt(server, pos);
+            return;
+        }
         keep(server, table);
         final ItemStack out = table.held();
-        table.set(ItemStack.EMPTY, table.toward());
+        table.empty();
         Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), out);
         // whatever took the table may have asked no guard, so the stint on it is looked at from here
         if (Stint.engine() != null) Stint.engine().recheckAt(server, pos);
@@ -231,7 +240,7 @@ public final class TracingTables {
 
     // ---- the stint on a side ---------------------------------------------------------------------------------------
 
-    /** Begins on the side before the player, or goes on there. Told why not, and, when they asked for it, that there is nothing to do. */
+    /** Begins on the side that is up, or goes on there. Told why not, and, when they asked for it, that there is nothing to do. */
     private static void begin(final ServerPlayer player, final TracingTableEntity table, final boolean asked) {
         // a side done while the piece lay here is left alone until it is clicked
         if (!asked && table.finished().stream().anyMatch(f -> f.side() == table.side())) return;
@@ -250,9 +259,11 @@ public final class TracingTables {
     /** Writes what is traced of the side in work onto the piece. */
     private static void keep(final ServerLevel level, final TracingTableEntity table) {
         if (Stint.engine() == null) return;
-        Stint.engine().at(level.dimension(), table.getBlockPos()).ifPresent(r -> r.steps().stream().filter(s -> s.type().equals(TraceStep.ID)).findFirst()
-                .flatMap(StepView::traced).filter(t -> !t.isNone())
-                .ifPresent(t -> write(table.held(), halfTraced(table.held()).with(table.side(), r.targetFile(), t))));
+        Stint.engine().at(level.dimension(), table.getBlockPos()).ifPresent(r -> {
+            for (final StepView s : r.steps()) {
+                s.traced().filter(t -> !t.isNone()).ifPresent(t -> write(table.held(), halfTraced(table.held()).with(table.side(), r.targetFile(), s.id(), t)));
+            }
+        });
     }
 
     /**
@@ -262,7 +273,7 @@ public final class TracingTables {
     public static void done(final TracingTableEntity table, final ItemStack was, final ResourceLocation target, final SequenceFile sequence, final ItemStack now) {
         if (table.isRemoved() || table.held() != was) return;
         final int side = table.side();
-        if (!now.isEmpty()) write(now, halfTraced(now).with(side, target, Traced.NONE));
+        if (!now.isEmpty()) write(now, halfTraced(now).without(side, target));
         table.worked(now, sequence.steps().stream().map(StepDef::settings)
                 .flatMap(s -> s instanceof TraceStep.Settings t && t.sourceSettings() instanceof SideSource.Lines l
                         ? java.util.stream.Stream.of(new Finished(side, l.lines(), t.look().stroke(), t.look().width())) : java.util.stream.Stream.empty()).findFirst());
@@ -271,7 +282,7 @@ public final class TracingTables {
     // ---- small things ----------------------------------------------------------------------------------------------
 
     /** The side of the table a player stands at. */
-    private static Direction from(final Player player, final BlockPos pos) {
+    public static Direction from(final Player player, final BlockPos pos) {
         final Vec3 to = player.position().subtract(Vec3.atBottomCenterOf(pos));
         return Direction.getNearest(to.x, 0, to.z);
     }

@@ -110,18 +110,28 @@ final class TableRows {
         return (TracingTableEntity) level.getBlockEntity(pos);
     }
 
-    /** One stroke along the test line of the side turned to the worker, from a share of it to another, through the cells a client's ray would hit. */
+    private static void roll(final FakePlayer p, final BlockPos pos, final Way way) {
+        click(p, pos, way.from(TracingTables.from(p, pos)).getSerializedName());
+    }
+
+    /** One stroke along the test line of the side that is up, from a share of it to another, through the cells a client's ray would hit, in reports as large as a client's. */
     private static void trace(final FakePlayer p, final BlockPos pos, final double from, final double to) {
         final Front front = at(p.serverLevel(), pos).front().orElse(null);
         final RecordView r = record(p.serverLevel(), pos).orElse(null);
         if (front == null || r == null) return;
         final TraceSurface s = front.surface();
-        final List<PickSample> samples = new ArrayList<>();
+        strokes++;
         for (int i = 0; i <= 30; i++) {
             final double d = -0.08 + 0.16 * (from + (to - from) * i / 30);
-            samples.add(on(pos, cell(s, front.at(d, d))));
+            stroke(p, r, i == 0 ? PickPhase.PRESS : PickPhase.SAMPLES, on(pos, cell(s, front.at(d, d))));
+            // a line that is done has taken its record with it
+            if (record(p.serverLevel(), pos).isEmpty()) return;
         }
-        new TracePicks().picked(new PickEvent(p, new PickReport(TracePicks.SCENE, r.identity(), SurfaceGrid.KEY, PickButton.USE, PickPhase.PRESS, ++strokes, samples)));
+        stroke(p, r, PickPhase.RELEASE, on(pos, 0));
+    }
+
+    private static void stroke(final FakePlayer p, final RecordView r, final PickPhase phase, final PickSample at) {
+        new TracePicks().picked(new PickEvent(p, new PickReport(TracePicks.SCENE, r.identity(), SurfaceGrid.KEY, PickButton.USE, phase, strokes, List.of(at))));
     }
 
     private static int cell(final TraceSurface s, final Vec3 at) {
@@ -155,10 +165,10 @@ final class TableRows {
         use(p, pos, false);
         if (!t.held().is(Items.BONE) || t.held().getCount() != 1 || bones(p) != 1) return "set on: " + t.held() + ", left in the hand: " + p.getMainHandItem();
         if (record(level, pos).isEmpty()) return "setting it on did not light its first side up";
-        final List<Way> ways = List.of(Way.LEFT, Way.LEFT, Way.LEFT, Way.LEFT, Way.UP);
+        final List<Way> ways = List.of(Way.UP, Way.UP, Way.UP, Way.UP, Way.LEFT);
         final List<Integer> want = List.of(1, 2, 3, 4, 1, 5);
         for (int i = 0; i < want.size(); i++) {
-            if (t.side() != want.get(i)) return "turn " + i + " brought side " + t.side() + " to the front, not " + want.get(i);
+            if (t.side() != want.get(i)) return "turn " + i + " brought side " + t.side() + " up, not " + want.get(i);
             // the fifth is the first side come round again
             if (i != 4) {
                 trace(p, pos, 0, 1);
@@ -166,13 +176,13 @@ final class TableRows {
                 if (!done(t).contains(t.side()) || t.held().getCount() != 1) return "side " + t.side() + " is not done: " + done(t) + ", on the table " + t.held();
             }
             if (i < ways.size()) {
-                click(p, pos, ways.get(i).key());
+                roll(p, pos, ways.get(i));
                 click(p, pos, TablePicks.PIECE);
             }
         }
         if (bones(p) != 6) return "five sides done gave " + (bones(p) - 1) + " bones";
-        click(p, pos, Way.UP.key());
-        click(p, pos, Way.UP.key());
+        roll(p, pos, Way.LEFT);
+        roll(p, pos, Way.LEFT);
         click(p, pos, TablePicks.PIECE);
         if (t.side() != 6) return "its foot is side " + t.side();
         return record(level, pos).isPresent() ? "the side its sequence refuses lit up" : null;
@@ -184,9 +194,9 @@ final class TableRows {
         use(p, pos, false);
         if (level.getCapability(Capabilities.ItemHandler.BLOCK, pos, Direction.DOWN) != null) return "a hopper reaches what lies here";
         trace(p, pos, 0, 0.55);
-        click(p, pos, Way.LEFT.key());
+        roll(p, pos, Way.UP);
         if (record(level, pos).isPresent()) return "the stint outlived the turn";
-        click(p, pos, Way.RIGHT.key());
+        roll(p, pos, Way.DOWN);
         p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH));
         use(p, pos, true);
         final ItemStack lifted = p.getMainHandItem();
@@ -195,16 +205,16 @@ final class TableRows {
         trace(p, pos, 0.5, 1);
         if (record(level, pos).isPresent() || !done(t).equals(List.of(1))) return "set on again, its other half did not finish the line: " + done(t);
         if (half(t.held(), 1)) return "the line that is done is still half traced";
-        click(p, pos, Way.LEFT.key());
+        roll(p, pos, Way.UP);
         click(p, pos, TablePicks.PIECE);
         trace(p, pos, 0, 0.5);
-        click(p, pos, Way.LEFT.key());
+        roll(p, pos, Way.UP);
         // what the world keeps of it, read by a table that knows nothing
         final CompoundTag saved = t.saveWithFullMetadata(level.registryAccess());
         final TracingTableEntity read = new TracingTableEntity(pos, level.getBlockState(pos));
         read.loadWithComponents(saved, level.registryAccess());
-        if (read.side() != 3 || read.toward() != Direction.EAST || !done(read).equals(List.of(1)) || !half(read.held(), 2)) {
-            return "read back: side " + read.side() + " to the " + read.toward() + ", done " + done(read) + ", " + read.held().getComponentsPatch();
+        if (read.side() != 3 || !read.lie().equals(t.lie()) || !done(read).equals(List.of(1)) || !half(read.held(), 2)) {
+            return "read back: side " + read.side() + ", lying " + read.lie() + ", done " + done(read) + ", " + read.held().getComponentsPatch();
         }
         level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(4)).forEach(ItemEntity::discard);
         // broken with a side in work: what is traced of it is on what falls
@@ -217,7 +227,7 @@ final class TableRows {
     }
 
     private static boolean half(final ItemStack stack, final int side) {
-        return TracingTables.halfTraced(stack).of(side, TARGET).isPresent();
+        return TracingTables.halfTraced(stack).of(side, TARGET, "trace").isPresent();
     }
 
     private static String shared(final ServerLevel level, final BlockPos pos) {
@@ -226,16 +236,22 @@ final class TableRows {
         final TracingTableEntity t = at(level, pos);
         use(one, pos, false);
         trace(one, pos, 0, 0.5);
-        click(two, pos, Way.LEFT.key());
+        roll(two, pos, Way.UP);
         click(two, pos, TablePicks.PIECE);
         use(two, pos, true);
-        if (t.held().isEmpty() || t.side() != 1 || t.toward() != Direction.NORTH) return "with somebody at it another lifted or turned it: " + t.held() + ", side " + t.side() + " to the " + t.toward();
+        if (t.held().isEmpty() || t.side() != 1) return "with somebody at it another lifted or turned it: " + t.held() + ", side " + t.side();
         if (record(level, pos).filter(r -> r.holders().contains(one.getUUID())).isEmpty()) return "the one at it lost it to another";
         NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(one));
+        // a click names its table, and says where the ray met it: a made-up one may name a table far away
+        final FakePlayer far = tracer(level, pos, Direction.EAST, ItemStack.EMPTY);
+        far.moveTo(far.getX() + 12, far.getY(), far.getZ());
+        far.setShiftKeyDown(true);
+        click(far, pos, TablePicks.PIECE);
+        far.setShiftKeyDown(false);
+        roll(far, pos, Way.UP);
+        if (t.held().isEmpty() || t.side() != 1) return "from twelve blocks away it was lifted or turned: " + t.held() + ", side " + t.side();
         click(two, pos, TablePicks.PIECE);
-        if (t.toward() != Direction.SOUTH || t.side() != 3) return "the next one, from behind, has side " + t.side() + " before them, to the " + t.toward();
-        if (!half(t.held(), 1)) return "what the first one traced is gone";
-        trace(two, pos, 0, 1);
-        return done(t).equals(List.of(3)) ? null : "the next one did " + done(t);
+        trace(two, pos, 0.45, 1);
+        return done(t).equals(List.of(1)) ? null : "the next one, from behind, went on with the line and did " + done(t);
     }
 }

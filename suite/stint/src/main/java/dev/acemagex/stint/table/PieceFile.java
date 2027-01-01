@@ -67,16 +67,22 @@ public record PieceFile(Set<ResourceLocation> items, Set<TagKey<Item>> tags, Opt
             final JsonObject l = object(o.get("look"), "\"look\"", Set.of("side", "end"));
             look = new BodyLook(id(text(l.get("side"), "\"look\".\"side\""), "\"look\".\"side\""), id(text(l.get("end"), "\"look\".\"end\""), "\"look\".\"end\""), BodyLook.TRIAL_GOLD);
         }
+        if (o.has("ends") && box.isPresent() && box.get().get(1) > Resting.ENDS_UP_TO) {
+            throw new IllegalArgumentException("\"ends\" are traced on a piece at most " + Resting.ENDS_UP_TO + " cells long: on a longer one, tipped up, nobody sees them");
+        }
         if (!o.has("around")) throw new IllegalArgumentException("\"around\" is required: the part of each side round the piece that is traced on");
         return new PieceFile(Set.copyOf(items), Set.copyOf(tags), pattern, box, look, region(o.get("around"), "\"around\""),
                 o.has("ends") ? Optional.of(region(o.get("ends"), "\"ends\"")) : Optional.empty());
     }
 
-    /** The shape it gives; empty while its pattern is not there. Cut down to the cells there are, so that it stands on the table and turns about its own middle. */
+    /**
+     * The shape it gives; empty while its pattern is not there. Cut down to the cells there are, so that it lies on the table and turns about its own
+     * middle. One too long to be worked on an end has none.
+     */
     public Optional<PieceShape> shape(final Function<ResourceLocation, Optional<CellMask>> patterns) {
         final Optional<CellMask> cells = pattern.isPresent() ? patterns.apply(pattern.get()).map(PieceFile::cut)
                 : box.map(b -> CellGrid.full(RESOLUTION, b.get(0), b.get(1), b.get(2)).mask());
-        return cells.map(c -> new PieceShape(c, look, around, ends));
+        return cells.map(c -> new PieceShape(c, look, around, ends.filter(e -> c.ny() <= Resting.ENDS_UP_TO * c.resolution() / RESOLUTION)));
     }
 
     static CellMask cut(final CellMask m) {

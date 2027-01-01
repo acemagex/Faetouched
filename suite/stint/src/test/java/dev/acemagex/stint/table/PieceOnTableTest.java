@@ -16,17 +16,17 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
-/** How a piece lies, which side is before its worker, and where that side is in the world. */
+/** How a piece lies, which side is worked, and where that side is in the world. */
 class PieceOnTableTest {
 
     private static final Vec3 MIDDLE = new Vec3(100.5, 65.25, -20.5);
 
     /** Every way a piece can lie, by turning it. */
     private static Set<Lie> all() {
-        final Set<Lie> seen = new HashSet<>(Set.of(Lie.facing(Direction.NORTH)));
+        final Set<Lie> seen = new HashSet<>(Set.of(Resting.laid(Direction.NORTH)));
         List<Lie> edge = List.copyOf(seen);
         while (!edge.isEmpty()) {
-            edge = edge.stream().flatMap(l -> java.util.stream.Stream.of(Way.values()).map(w -> w.turn(l, Direction.NORTH))).distinct().filter(seen::add).toList();
+            edge = edge.stream().flatMap(l -> Direction.Plane.HORIZONTAL.stream().map(d -> Resting.rolled(l, d))).distinct().filter(seen::add).toList();
         }
         return seen;
     }
@@ -52,26 +52,42 @@ class PieceOnTableTest {
 
     @Test
     void theSidesComeInOrder() {
-        for (final Direction toward : Direction.Plane.HORIZONTAL) {
-            Lie l = Lie.facing(toward);
+        for (final Direction from : Direction.Plane.HORIZONTAL) {
+            final Lie laid = Resting.laid(from);
+            final Direction right = Way.RIGHT.from(from);
+            assertEquals(from.getCounterClockWise(), right, "who stands in the " + from + " has that at their right");
+            assertEquals(right, laid.inWorld(Direction.UP), "its head lies to the right");
+            Lie l = laid;
             for (int n = 1; n <= 4; n++) {
-                assertEquals(n, Lie.number(l.inPiece(toward)), "turned left, toward " + toward);
-                assertEquals(Direction.UP, l.inWorld(Direction.UP));
-                l = Way.LEFT.turn(l, toward);
+                assertEquals(n, Resting.worked(l), "rolled away from who stands in the " + from);
+                assertEquals(right, l.inWorld(Direction.UP), "it rolls about its length");
+                l = Resting.rolled(l, Way.UP.from(from));
             }
-            assertEquals(Lie.facing(toward), l, "four turns are none");
-            assertEquals(l, Way.RIGHT.turn(Way.LEFT.turn(l, toward), toward));
-            assertEquals(5, Lie.number(Way.UP.turn(l, toward).inPiece(toward)), "its top comes to who stands " + toward);
-            assertEquals(6, Lie.number(Way.DOWN.turn(l, toward).inPiece(toward)), "its foot comes to who stands " + toward);
-            // the left of who looks at the side that faces them
-            assertEquals(toward.getClockWise(), l.turned(Direction.UP, -1).inWorld(l.inPiece(toward)), "the near side goes to the left");
+            assertEquals(laid, l, "four turns are none");
+            for (final Way w : Way.values()) {
+                final Direction to = w.from(from);
+                assertEquals(to, Resting.rolled(laid, to).inWorld(laid.inPiece(Direction.UP)), "the upper side goes " + w);
+                assertEquals(laid, Resting.rolled(Resting.rolled(laid, to), to.getOpposite()));
+            }
+            assertEquals(5, Resting.worked(Resting.rolled(laid, Way.LEFT.from(from))), "rolled left its head comes up");
+            assertEquals(6, Resting.worked(Resting.rolled(laid, Way.RIGHT.from(from))), "rolled right its foot comes up");
         }
+    }
+
+    @Test
+    void itIsRolledOnlyToASideWithSomethingToTrace() {
+        final PieceShape both = shape();
+        final PieceShape round = new PieceShape(both.cells(), both.look(), both.around(), Optional.empty());
+        final Lie laid = Resting.laid(Direction.SOUTH);
+        assertEquals(List.of(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST), Resting.ways(both, laid));
+        assertEquals(List.of(Direction.NORTH, Direction.SOUTH), Resting.ways(round, laid), "never onto its end");
+        assertEquals(0.125, both.reach(laid, Direction.UP), 1e-9, "its first side is 4 cells from the one under it");
+        assertEquals(1, both.reach(laid, Direction.WEST), 1e-9);
     }
 
     @Test
     void aSideLiesOnTheWood() {
         final PieceShape s = shape();
-        assertEquals(2, s.tall());
         final double[] depth = {0.125, 0.0625, 0.125, 0.0625, 1, 1};
         for (int n = 1; n <= Lie.COUNT; n++) {
             final PieceShape.Side side = s.side(n).orElseThrow();

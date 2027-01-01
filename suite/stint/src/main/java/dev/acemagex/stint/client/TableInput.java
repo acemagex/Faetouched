@@ -2,6 +2,7 @@ package dev.acemagex.stint.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.acemagex.stint.net.Payloads;
+import dev.acemagex.stint.table.TracingTables;
 import dev.acemagex.stint.table.Way;
 import java.util.EnumMap;
 import java.util.Locale;
@@ -10,19 +11,24 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.settings.IKeyConflictContext;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** The keys at a tracing table (0.31.0, docs/tracing-table.md): four that turn the piece as its arrows do, and one for a {@link Closer} look. Client thread only. */
+/**
+ * The keys at a tracing table (0.31.0, docs/tracing-table.md): four that turn the piece as its arrows do, and one for a closer look: the world
+ * larger ({@link Closer}) and seen from {@link Above}. Client thread only.
+ */
 final class TableInput {
 
     private static final String CATEGORY = "key.categories.stint.table";
@@ -48,6 +54,7 @@ final class TableInput {
             Way.UP, key(Way.UP, InputConstants.KEY_UP), Way.DOWN, key(Way.DOWN, InputConstants.KEY_DOWN)));
     private final KeyMapping closer = new KeyMapping("key.stint.table.closer", AT_TABLE, InputConstants.Type.KEYSYM, InputConstants.KEY_M, CATEGORY);
     private final Closer look = new Closer();
+    private final Above above = new Above((eye, along) -> TableClient.INSTANCE.meets(eye, along));
 
     private TableInput() {
     }
@@ -70,6 +77,9 @@ final class TableInput {
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, InputEvent.MouseScrollingEvent.class, in::scroll);
         NeoForge.EVENT_BUS.addListener(ViewportEvent.ComputeFov.class, in.look::fov);
+        NeoForge.EVENT_BUS.addListener(ViewportEvent.ComputeFov.class, in.above::place);
+        NeoForge.EVENT_BUS.addListener(ViewportEvent.ComputeCameraAngles.class, in.above::angles);
+        NeoForge.EVENT_BUS.addListener(RenderHandEvent.class, in.above::hand);
         NeoForge.EVENT_BUS.addListener(CalculatePlayerTurnEvent.class, in.look::turn);
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> in.look.off());
     }
@@ -91,9 +101,10 @@ final class TableInput {
 
     private void pressed(final InputConstants.Key with) {
         final BlockPos at = TableClient.INSTANCE.subject().orElse(null);
-        if (at == null) return;
+        final Player player = Minecraft.getInstance().player;
+        if (at == null || player == null) return;
         turns.forEach((way, key) -> {
-            if (key.isActiveAndMatches(with)) PacketDistributor.sendToServer(new Payloads.TableTurn(at, way));
+            if (key.isActiveAndMatches(with)) PacketDistributor.sendToServer(new Payloads.TableTurn(at, way.from(TracingTables.from(player, at))));
         });
         if (!closer.isActiveAndMatches(with)) return;
         look.toggle();
@@ -102,6 +113,7 @@ final class TableInput {
 
     void frame() {
         look.frame(true);
+        above.frame(look.on());
     }
 
     private void scroll(final InputEvent.MouseScrollingEvent e) {

@@ -17,12 +17,12 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** {@code stint:tracing_table} (0.31.0, docs/tracing-table.md): low, so that a piece two blocks tall stands on it at eye height. */
+/** {@code stint:tracing_table} (0.31.0, docs/tracing-table.md): lower than a workbench, so that whoever stands at it looks down onto what lies there. */
 public final class TracingTableBlock extends BaseEntityBlock {
 
     private static final MapCodec<TracingTableBlock> CODEC = simpleCodec(TracingTableBlock::new);
     /** How high its top is, in blocks. */
-    public static final double TOP = 0.5;
+    public static final double TOP = 0.625;
     private static final VoxelShape SHAPE = box(0, 0, 0, 16, 16 * TOP, 16);
 
     TracingTableBlock(final Properties properties) {

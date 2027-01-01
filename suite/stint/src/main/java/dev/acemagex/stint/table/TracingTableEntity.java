@@ -30,13 +30,12 @@ public final class TracingTableEntity extends BlockEntity implements Clearable {
     /** Client: told of every table that loaded, changed (true) or went (false). Set by Stint's client entry. */
     public static volatile BiConsumer<TracingTableEntity, Boolean> clientLife;
 
-    /** How far over the table's top a piece stands, so that their faces do not fight. */
+    /** How far over the table's top a piece lies, so that their faces do not fight. */
     private static final double GAP = 1.0 / 64;
     private static final Codec<List<Finished>> FINISHED = Finished.CODEC.listOf();
 
     private ItemStack held = ItemStack.EMPTY;
-    private Direction toward = Direction.NORTH;
-    private Lie lie = Lie.facing(Direction.NORTH);
+    private Lie lie = Resting.laid(Direction.NORTH);
     private List<Finished> finished = List.of();
     /** Client: the shape as the server sent it. */
     private Optional<PieceShape> sent = Optional.empty();
@@ -47,11 +46,6 @@ public final class TracingTableEntity extends BlockEntity implements Clearable {
 
     public ItemStack held() {
         return held;
-    }
-
-    /** The side of the table its worker stands at. */
-    public Direction toward() {
-        return toward;
     }
 
     public Lie lie() {
@@ -68,31 +62,35 @@ public final class TracingTableEntity extends BlockEntity implements Clearable {
         return level != null && level.isClientSide() ? sent : PieceFiles.shape(held);
     }
 
-    /** The number of the side that is turned to the worker. */
+    /** The number of the side that is worked. */
     public int side() {
-        return Lie.number(lie.inPiece(toward));
+        return Resting.worked(lie);
     }
 
     /** That side, when something may be traced on it. */
     public Optional<Front> front() {
         final int n = side();
-        return shape().flatMap(s -> s.side(n).map(f -> new Front(n, f, lie, middle(s))));
+        return shape().flatMap(s -> s.side(n).map(f -> new Front(n, f, lie, middle(s, lie))));
     }
 
-    /** Where the middle of a piece of this shape is in the world. */
-    public Vec3 middle(final PieceShape shape) {
-        return Vec3.atBottomCenterOf(worldPosition).add(0, TracingTableBlock.TOP + GAP + shape.tall() / 2, 0);
+    /** Where the middle of a piece of this shape is in the world, lying so. */
+    public Vec3 middle(final PieceShape shape, final Lie as) {
+        return Vec3.atBottomCenterOf(worldPosition).add(0, TracingTableBlock.TOP + GAP + shape.reach(as, Direction.DOWN), 0);
     }
 
     // ---- server: each tells the clients ----
 
-    /** Sets a piece on, its first side toward a player; an empty stack takes what lies here away. */
-    void set(final ItemStack stack, final Direction side) {
+    /** Sets a piece on. */
+    void set(final ItemStack stack, final Lie as) {
         held = stack;
         finished = List.of();
-        toward = side;
-        lie = Lie.facing(side);
+        lie = as;
         changed();
+    }
+
+    /** Takes what lies here away. */
+    void empty() {
+        set(ItemStack.EMPTY, lie);
     }
 
     /** What lies here is now this, worked on and not moved. */
@@ -112,11 +110,6 @@ public final class TracingTableEntity extends BlockEntity implements Clearable {
         changed();
     }
 
-    void workedFrom(final Direction side) {
-        toward = side;
-        changed();
-    }
-
     private void changed() {
         setChanged();
         if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
@@ -124,7 +117,7 @@ public final class TracingTableEntity extends BlockEntity implements Clearable {
 
     @Override
     public void clearContent() {
-        set(ItemStack.EMPTY, toward);
+        empty();
         if (level instanceof ServerLevel server) TracingTables.cleared(server, worldPosition);
     }
 
@@ -135,7 +128,6 @@ public final class TracingTableEntity extends BlockEntity implements Clearable {
         super.saveAdditional(tag, registries);
         // empty too: a client passes over an update with nothing in it, and would go on showing the piece
         tag.put("workpiece", held.saveOptional(registries));
-        tag.putString("toward", toward.getSerializedName());
         Lie.CODEC.encodeStart(NbtOps.INSTANCE, lie).result().ifPresent(t -> tag.put("lie", t));
         if (!finished.isEmpty()) FINISHED.encodeStart(NbtOps.INSTANCE, finished).result().ifPresent(t -> tag.put("finished", t));
     }
@@ -144,9 +136,7 @@ public final class TracingTableEntity extends BlockEntity implements Clearable {
     protected void loadAdditional(final CompoundTag tag, final HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         held = ItemStack.parseOptional(registries, tag.getCompound("workpiece"));
-        final Direction side = Direction.byName(tag.getString("toward"));
-        toward = side == null || side.getAxis().isVertical() ? Direction.NORTH : side;
-        lie = Lie.CODEC.parse(NbtOps.INSTANCE, tag.getCompound("lie")).result().orElse(Lie.facing(toward));
+        lie = Lie.CODEC.parse(NbtOps.INSTANCE, tag.getCompound("lie")).result().orElse(Resting.laid(Direction.NORTH));
         finished = tag.contains("finished") ? FINISHED.parse(NbtOps.INSTANCE, tag.get("finished")).result().orElse(List.of()) : List.of();
         // only what a client is sent has it
         sent = tag.contains("shape") ? PieceShape.CODEC.parse(NbtOps.INSTANCE, tag.get("shape")).result() : Optional.empty();

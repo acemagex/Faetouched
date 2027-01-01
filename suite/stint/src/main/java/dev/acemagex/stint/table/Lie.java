@@ -10,11 +10,11 @@ import org.joml.Quaternionf;
 
 /**
  * How a piece lies on a tracing table: which of its own directions points south and which up. That names each of the 24 ways it can
- * lie exactly, so no rounding gathers over many turns. In its own frame its first side faces south and its top up. Pure.
+ * lie exactly, so no rounding gathers over many turns. In its own frame its first side faces south and its top up. How it rests on a table is {@link Resting}'s. Pure.
  */
 public record Lie(Direction south, Direction up) {
 
-    /** A piece's sides by number, from 1: the four round it, seen one after the other as it turns to the left, then its two ends. */
+    /** A piece's sides by number, from 1: the four round it in the order they come up as it is rolled away from who set it on, then its two ends. */
     private static final List<Direction> SIDES = List.of(Direction.SOUTH, Direction.EAST, Direction.NORTH, Direction.WEST, Direction.UP, Direction.DOWN);
     public static final int COUNT = SIDES.size();
 
@@ -28,13 +28,6 @@ public record Lie(Direction south, Direction up) {
 
     private static Lie of(final Direction south, final Direction up) {
         return south.getAxis() == up.getAxis() ? new Lie(Direction.SOUTH, Direction.UP) : new Lie(south, up);
-    }
-
-    /** Upright, its first side toward a direction of the compass. */
-    public static Lie facing(final Direction toward) {
-        Lie l = new Lie(Direction.SOUTH, Direction.UP);
-        while (l.inPiece(toward) != Direction.SOUTH) l = l.turned(Direction.UP, 1);
-        return l;
     }
 
     static int number(final Direction side) {

@@ -5,7 +5,7 @@ import dev.acemagex.stint.api.TraceSurface;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
-/** The side of a piece that is turned to whoever works on it, as it lies in the world. Pure. */
+/** The side of a piece that is worked, as it lies in the world. Pure. */
 public record Front(int number, PieceShape.Side side, Lie lie, Vec3 middle) {
 
     /** The way it faces in the world. */
@@ -17,7 +17,7 @@ public record Front(int number, PieceShape.Side side, Lie lie, Vec3 middle) {
         return middle.add(lie.inWorld(side.at(x, y)));
     }
 
-    /** What is picked while it is traced on. A piece that lies on its side has its width where its height was. */
+    /** What is picked while it is traced on. A piece that lies has its width where its height was. */
     public TraceSurface surface() {
         final Direction right = lie.inWorld(side.right());
         final Vec3 u = AnchorFrames.uAxis(toward());

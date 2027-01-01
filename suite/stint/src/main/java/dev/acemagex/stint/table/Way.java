@@ -1,34 +1,18 @@
 package dev.acemagex.stint.table;
 
-import java.util.Locale;
-import java.util.Optional;
 import net.minecraft.core.Direction;
 
-/** The four quarter turns of a piece, as whoever stands before it sees them: its near side goes that way, or its top or foot comes to them. Pure. */
+/** The four ways a piece is rolled over, as whoever stands at the table means them: its upper side goes left, right, away from them or toward them. Pure. */
 public enum Way {
     LEFT, RIGHT, UP, DOWN;
 
-    public Lie turn(final Lie lie, final Direction toward) {
+    /** The way of the compass it is for somebody at a side of the table. */
+    public Direction from(final Direction side) {
         return switch (this) {
-            case LEFT -> lie.turned(Direction.UP, -1);
-            case RIGHT -> lie.turned(Direction.UP, 1);
-            case UP -> lie.turned(right(toward), 1);
-            case DOWN -> lie.turned(right(toward), -1);
+            case LEFT -> Resting.right(side).getOpposite();
+            case RIGHT -> Resting.right(side);
+            case UP -> side.getOpposite();
+            case DOWN -> side;
         };
-    }
-
-    /** To the right of whoever looks at the side that faces {@code toward}. */
-    public static Direction right(final Direction toward) {
-        return Lie.cross(Direction.UP, toward);
-    }
-
-    /** The name of its arrow among what can be picked. */
-    public String key() {
-        return name().toLowerCase(Locale.ROOT);
-    }
-
-    static Optional<Way> of(final String key) {
-        for (final Way w : values()) if (w.key().equals(key)) return Optional.of(w);
-        return Optional.empty();
     }
 }

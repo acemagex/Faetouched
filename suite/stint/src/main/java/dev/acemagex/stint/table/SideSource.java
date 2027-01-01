@@ -20,8 +20,8 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * {@code stint:side} (0.31.0, docs/tracing-table.md): lines on the side of a piece that is turned to its worker on a tracing table.
- * Each point is {@code [right, up]} in blocks from the middle of that side's part, as it is seen from in front with the piece upright.
+ * {@code stint:side} (0.31.0, docs/tracing-table.md): lines on the side of a piece that is worked on a tracing table. Each point is
+ * {@code [right, up]} in blocks from the middle of that side's part, as it is seen from in front with the piece held upright.
  */
 public final class SideSource implements TracePathSource {
 
@@ -99,6 +99,6 @@ public final class SideSource implements TracePathSource {
 
     @Override
     public Traced traced(final StepContext<?, ?> ctx, final Object settings) {
-        return table(ctx).flatMap(t -> TracingTables.halfTraced(t.held()).of(t.side(), ctx.record().targetFile())).orElse(Traced.NONE);
+        return table(ctx).flatMap(t -> TracingTables.halfTraced(t.held()).of(t.side(), ctx.record().targetFile(), ctx.step())).orElse(Traced.NONE);
     }
 }
