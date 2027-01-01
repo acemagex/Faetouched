@@ -60,7 +60,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/lobby-door.md",
-      "summary": "How the author's three wishes for the castle's door are met: the way out of a world through it, the player who waits behind it, and the door in the..."
+      "summary": "How the author's wishes for the castle's door are met: the way out through it, who waits behind it, what it shows while loading, and the door in the..."
     },
     {
       "id": "lobby-new-world",
@@ -360,7 +360,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/lobby-wheel.md",
-      "summary": "How a player picks a world or server in the castle: two orbs beside the door, each opening into a wheel of thumbnails that is turned by hand."
+      "summary": "How a player picks a world or server in the castle: two orbs beside the door, each a wheel of pictures turned by hand, and a door of stars that fills..."
     },
     {
       "id": "chains-and-catalogue",

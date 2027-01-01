@@ -222,8 +222,8 @@ final class DoorPart {
             var all = MC.getLevelSource().loadLevelSummaries(MC.getLevelSource().findLevelCandidates()).join();
             Scene.fact(save + ": the game's list of worlds still holds it", all.stream().anyMatch(x -> x.getLevelId().equals(save) && x.isLocked()), all.size() + " worlds");
         });
-        // the light in it has to thin first
-        s.ticks(60);
+        // it opens in a whirl of gold first
+        s.ticks(100);
         s.act("a picture of the open door", () -> { shown = Scene.light(); Scene.shot("door-" + save + "-ready"); });
         if (save.equals("door")) waits();
         if (save.equals("door") && there(HEDDLE)) known();
@@ -391,8 +391,8 @@ final class DoorPart {
         // the first world's server has ended while the second one ran beside the castle
         halves.castleStill("changed for another");
         if (doorway) {
-            // the light in it has to thin first
-            s.ticks(60);
+            // it opens in a whirl of gold first
+            s.ticks(100);
             tried("look straight at the door", () -> { MC.player.setYRot(180); MC.player.setXRot(0); });
             s.ticks(5);
             creature();
@@ -593,6 +593,8 @@ final class DoorPart {
 
     void ready(String save) {
         long[] since = {0};
+        // since it moved last, the longest it stood in ms, the widest step in thousandths, and where it was when the way opened
+        long[] even = {0, 0, 0, 0};
         s.until("the way to " + save + " is open", 300, () -> {
             if (since[0] == 0) since[0] = System.nanoTime();
             Beyond.State st = door.state();
@@ -600,11 +602,19 @@ final class DoorPart {
             if (st.stage() == Beyond.Stage.FAILED || st.stage() == Beyond.Stage.NOTHING) throw new IllegalStateException("no way: " + st);
             if (st.progress() < furthest) wrong += " back from " + furthest + " to " + st.progress();
             if (st.line().getString().isBlank() || st.line().getString().startsWith("wicket.")) wrong += " no words at " + st.progress();
+            long now = System.nanoTime();
+            if (even[0] == 0 || st.progress() > furthest || st.stage() == Beyond.Stage.READY) even[0] = now;
+            else even[1] = Math.max(even[1], (now - even[0]) / 1_000_000);
+            // one that was looked at before is somewhere already
+            if (even[3] == 0 && furthest == 0) furthest = st.progress();
+            if (st.stage() == Beyond.Stage.LOADING) { even[2] = Math.max(even[2], Math.round((st.progress() - furthest) * 1000)); even[3] = Math.round(st.progress() * 1000); }
             furthest = Math.max(furthest, st.progress());
             return st.stage() == Beyond.Stage.READY;
         });
         s.act("time", () -> {
             Scene.fact(save + ": it told how far it was, in words, and never went back", wrong.isEmpty(), wrong);
+            // the game itself stands for up to 2.4 s as a world is joined
+            Scene.fact(save + ": the number never stood for long, and never jumped", even[1] < 3000 && even[2] < 250, even[1] + " ms at most, " + even[2] + " of 1000 in one step, and " + even[3] + " when the way opened");
             Scene.line("ready", "save", save, "ms", (System.nanoTime() - since[0]) / 1_000_000);
         });
         s.ticks(20);

@@ -298,8 +298,8 @@ final class MenuPart {
             Scene.fact("menu: the new world opens behind the door", new Beyond.Save(NAME).equals(door.state().choice()), door.state());
         });
         part.ready(NAME);
-        // the light in the door has to thin first
-        s.ticks(60);
+        // the door opens in a whirl of gold first
+        s.ticks(100);
         part.tried("menu: ready", () -> Scene.fact("menu: the wheel is back in its place", grown() == 0 && WheelRow.bloom().isOpen() && making().page() == null, fresh()));
         part.tried("menu: what the land is called", () -> DoorPart.alike("menu: the world behind the door", door.view().level(), door.view().player().blockPosition()));
         shot("7-behind-the-door");
