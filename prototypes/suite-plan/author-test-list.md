@@ -10,7 +10,7 @@ In your game: Heddle 0.36.1, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.
 
 Every test has a number, A for author test, and keeps it: a new one goes to the end and takes the next. Next free: **A39**.
 
-**Play first:** A38 (out through the door) and A37 (a new world), then A2 (armour) and A3 (moon silk).
+**Play first:** A38 (its last step), then A2 (armour) and A3 (moon silk).
 
 ### A2. Armour: the knee plate and the sheet of mail (Anneal 0.2.1, Stint 0.30.0)
 
@@ -451,33 +451,19 @@ Known: the numbers are placeholders, not yet yours. A place may have 50 blocks o
 
 Open the visualizer's **Magic** tab. Add an entry under Gems, and a field on it with a few lines of text. Duplicate the entry, and on another entry try "Add the same fields as …". Reload: everything is still there. Say only what is wrong or awkward; from then on it is yours to fill in.
 
-### A37. A new world, made in the castle (Wicket 0.7.0, Faetouched Fixes 1.41.0)
+### A38. A world that can hurt you (Wicket 0.8.0)
 
-In the castle, right-click Singleplayer. The world in the centre now has a bright gold outline.
-
-1. Click the plus beside the wheel: a menu with a map takes the wheel's place. The castle may stand still for about two seconds at the first map.
-2. Click the name and type another. Click the mode, the difficulty and the commands: each click goes on to the next.
-3. Click the die beside the seed: another land is drawn. Hold the map and look around to move it. Under it stands the name of the land you look at.
-4. Click the three dots: the game's own page opens with everything you picked. Escape brings you back to the wheel.
-5. Click "Make it", and walk through the door once it shows your world. It is the land from the map.
-
-To build on the castle, run `/wicket castle edit` in any world: it opens as a creative world. `/wicket castle save` in there makes it yours from the next start.
-
-Known: each map leaves about 200 MB in memory until you close the game. The minimap once named a wrong land in a new world, and never again. The world's name above the open door can be cut off at the top of the screen, and the game freezes for about a second shortly after the door.
-
-### A38. Out through the door, and a world that can hurt you (Wicket 0.8.0)
-
-Any world with commands allowed that you could bear to lose, entered through the castle's door, in survival. Paste this, then go on at once:
+Only step 3 is left. Any world with commands allowed that you could bear to lose, entered through the castle's door, in survival. Paste this, then go on at once:
 
 ```
 /effect give @s minecraft:poison 120
 ```
 
-1. Escape, "Save and Quit to Title". The world stands still, then your view draws back out of it through the door into the hall. Nothing in the picture jumps.
-2. In the hall, look at the door: the land stays in it for about three seconds, and then fades.
-3. Choose the same world again and stay in the hall. A few seconds after the world is there, the poison hurts you over there, and you are pulled through the door into it.
+Escape, "Save and Quit to Title", and stay in the hall.
 
-Known: leaving a server goes the old way. If you leave a world from a narrow tunnel, you see caves through the rock beside it in the door; that is being mended. The game still freezes for up to a second shortly after the door. Animals crowding you in a tight pen can throw you about 10 blocks at the step, until Wicket 0.8.1.
+3. Choose the same world again. A few seconds after the world is there, the poison hurts you over there, and you are pulled through the door into it.
+
+Known: leaving a server goes the old way. Each map in the menu for a new world leaves about 200 MB in memory until you close the game. If you leave a world from a narrow tunnel, you see caves through the rock beside it in the door. The game freezes for up to a second shortly after the door. Animals crowding you in a tight pen can throw you about 10 blocks at the step, until Wicket 0.8.1.
 
 ## Your own reminders
 
@@ -488,6 +474,9 @@ None now. (Java 25's smaller object headers are on in your instance, and on 2026
 Each arrives as one test.
 
 - **The castle's door in the world you enter,** open until you are two blocks away from it.
+- **A door that shows how far the world is:** night blue with sparkles when empty, a golden whirl while it loads, and a bar with the percentage.
+- **Back into a world you have just left,** as long as its land still stands in the door.
+- **The castle to build on,** with a door that nothing can break.
 - **No freeze after the step through the door.**
 - **The workshop's two drawing faults, mended:** a gem on the cutting block that jumps as you move, and the glass drawn over the words. (Helve)
 - **A cleaner cut of tin smelts sooner and crushes to more.** (Pull request 282)
