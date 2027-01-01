@@ -27,6 +27,15 @@ public final class Opening {
     private double glow, thinned;
     private Way way = Way.SHUT;
 
+    /** Open at once, for somebody who comes back from the world it stands for: they saw it all the way. */
+    public static Opening open(final Object choice) {
+        final Opening o = new Opening();
+        o.shown = choice;
+        o.glow = o.thinned = 1;
+        o.way = Way.THERE;
+        return o;
+    }
+
     /**
      * One picture later.
      *

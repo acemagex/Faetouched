@@ -11,6 +11,8 @@
     { "name": "Glow", "type": "float", "count": 1, "values": [0] },
     { "name": "Veil", "type": "float", "count": 1, "values": [1] },
     { "name": "Seen", "type": "float", "count": 1, "values": [0] },
+    { "name": "There", "type": "float", "count": 1, "values": [1] },
+    { "name": "Bright", "type": "float", "count": 1, "values": [1] },
     { "name": "Seconds", "type": "float", "count": 1, "values": [0] }
   ]
 }

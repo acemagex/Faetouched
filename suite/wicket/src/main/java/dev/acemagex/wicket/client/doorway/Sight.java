@@ -16,6 +16,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -39,7 +40,6 @@ public final class Sight {
     /** The last one that began to build all of its land anew. */
     private static LevelRenderer anew;
 
-    private final Doorway door;
     private final Portals portals;
     private final ShaderPacks packs;
     private final Cut cut = Cut.find();
@@ -55,9 +55,10 @@ public final class Sight {
     /** The land before the door is left out by {@link #cut} and not by the near plane. */
     private boolean cutting;
     private boolean askingForWater;
+    /** With which this picture was taken, before {@link #clip}, and what turns places about the eye into it. Null until then. */
+    private Matrix4f lens, view;
 
-    Sight(final Doorway door, final Portals portals, final ShaderPacks packs) throws ReflectiveOperationException {
-        this.door = door;
+    Sight(final Portals portals, final ShaderPacks packs) throws ReflectiveOperationException {
         this.portals = portals;
         this.packs = packs;
         final Field f = Minecraft.class.getDeclaredField("mainRenderTarget");
@@ -105,8 +106,32 @@ public final class Sight {
         beyond.lookInto(() -> mc.levelRenderer.allChanged());
     }
 
-    /** {@code c} is the castle's camera as it will stand in this frame. The window's own picture is empty and bound again afterwards. */
-    void draw(final Beyond beyond, final Doorway.Arrival arrival, final DeltaTracker t, final float part, final Camera c) {
+    /** The game's camera as it will stand in this picture. */
+    static Camera camera(final float part) {
+        final Minecraft mc = Minecraft.getInstance();
+        final Camera c = mc.gameRenderer.getMainCamera();
+        c.setup(mc.level, mc.getCameraEntity() == null ? mc.player : mc.getCameraEntity(), !mc.options.getCameraType().isFirstPerson(), mc.options.getCameraType().isMirrored(), part);
+        return c;
+    }
+
+    /** Whether anything of what lies beyond the door may be seen through it. */
+    static boolean inView(final Doorway door, final Camera c) {
+        final Vec3 at = c.getPosition();
+        if (door.place(at).ahead() > door.deep()) return false;
+        final Minecraft mc = Minecraft.getInstance();
+        final Frustum f = new Frustum(new Matrix4f().rotation(c.rotation().conjugate(new Quaternionf())), mc.gameRenderer.getProjectionMatrix(Math.max(mc.options.fov().get(), 90)));
+        f.prepare(at.x, at.y, at.z);
+        return f.isVisible(door.box());
+    }
+
+    /**
+     * The window's own picture is empty and bound again afterwards.
+     *
+     * @param door    the one that is looked through, in the world the player is in
+     * @param arrival where it leads
+     * @param c       the camera as it will stand in this picture
+     */
+    void draw(final Beyond beyond, final Doorway door, final Doorway.Arrival arrival, final DeltaTracker t, final float part, final Camera c) {
         final Minecraft mc = Minecraft.getInstance();
         final Vec3 at = c.getPosition();
         to = arrival;
@@ -117,6 +142,7 @@ public final class Sight {
         roll = c.getRoll();
         distance = -door.place(at).ahead();
         cutting = distance >= AT_THE_DOOR && packs.inUse() && cut.isThere();
+        lens = null;
         final LocalPlayer here = mc.player;
         final RenderTarget own = mc.getMainRenderTarget();
         final int wide = Math.max(1, Math.round(own.width * beyond.fineness())), high = Math.max(1, Math.round(own.height * beyond.fineness()));
@@ -148,6 +174,10 @@ public final class Sight {
                 mc.gameRenderer.renderLevel(t);
                 portals.after();
                 mc.levelRenderer.doEntityOutline();
+                if (distance > 0 && lens != null) {
+                    picture.bindWrite(true);
+                    Rock.draw(lens, view, eye, distance, door, to);
+                }
             } finally {
                 drawing = null;
                 there.hurtTime = hurt;
@@ -228,7 +258,12 @@ public final class Sight {
      */
     public static Matrix4f clip(final Matrix4f p, final Camera c) {
         final Sight s = drawing;
-        if (s == null || s.distance < AT_THE_DOOR || s.cutting) return p;
+        if (s == null) return p;
+        if (s.lens == null && !s.portals.insideAPortal()) {
+            s.lens = new Matrix4f(p);
+            s.view = new Matrix4f().rotation(c.rotation().conjugate(new Quaternionf()));
+        }
+        if (s.distance < AT_THE_DOOR || s.cutting) return p;
         final Vector3f n = Doorway.ahead(s.to.yaw()).toVector3f();
         c.rotation().conjugate(new Quaternionf()).transform(n);
         final Vector4f plane = new Vector4f(n.x, n.y, n.z, (float) -s.distance);

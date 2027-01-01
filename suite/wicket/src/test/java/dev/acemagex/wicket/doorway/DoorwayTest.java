@@ -29,6 +29,27 @@ class DoorwayTest {
     }
 
     @Test
+    void whoeverComesBackStandsInTheOpeningAndOnTheFloor() {
+        // as wide and high as a player
+        final double w = 0.6, h = 1.8;
+        same(new Vec3(0.9, 101, -0.4), DOOR.standing(new Vec3(0.9, 101, -0.4), w, h));
+        same(new Vec3(1.69, 101, -0.5), DOOR.standing(new Vec3(2.1, 100.2, -0.7), w, h));
+        final Vec3 high = DOOR.standing(new Vec3(-3, 109, 0.2), w, h);
+        assertTrue(high.y + h <= DOOR.sill().y + DOOR.high() - 1 + 1e-6, "under the stones in the corners: " + high);
+        assertTrue(high.x - w / 2 > DOOR.sill().x - DOOR.wide() / 2, "and beside those at the side: " + high);
+    }
+
+    @Test
+    void theWayBackIsTheWayOutTurnedRound() {
+        final Arrival out = new Arrival(new Vec3(-200.25, 71, 33.5), 37);
+        final Doorway there = new Doorway(out.at(), out.yaw() + 180, DOOR.wide(), DOOR.high(), DOOR.deep());
+        final Arrival hall = new Arrival(DOOR.sill(), DOOR.yaw() + 180);
+        final Vec3 p = new Vec3(0.8, 101.3, -0.6);
+        same(p, there.through(DOOR.through(p, out), hall));
+        assertEquals(0, Math.IEEEremainder(there.through(DOOR.through(12F, out), hall) - 12, 360), 1e-4, "the look too");
+    }
+
+    @Test
     void theWordsOverTheDoorAreInViewFromWhereOneArrives() {
         // the eye of whoever has just come in and looks straight ahead, in the game's own field of view of 70 degrees
         final Doorway.Place eye = DOOR.place(new Vec3(0.5, 102.62, 4.5));
@@ -86,5 +107,13 @@ class DoorwayTest {
         assertTrue(DOOR.box().inflate(1e-6).contains(DOOR.point(-1.5, 0, 0)));
         assertTrue(DOOR.box().inflate(1e-6).contains(DOOR.point(1.5, 4, 0.45)));
         assertEquals(3 * 4 * 0.45, DOOR.box().getXsize() * DOOR.box().getYsize() * DOOR.box().getZsize(), 1e-6);
+    }
+
+    @Test
+    void howFarOneIsFromTheOpening() {
+        assertEquals(0, DOOR.away(DOOR.point(1, 2, 0.2)), 1e-9, "in it");
+        assertEquals(2, DOOR.away(DOOR.point(-1, 0, -2)), 1e-9, "before it");
+        assertEquals(5, DOOR.away(DOOR.point(DOOR.wide() / 2 + 3, 1, -4)), 1e-9, "before it and beside it");
+        assertEquals(1, DOOR.away(DOOR.point(0, DOOR.high() + 1, 0)), 1e-9, "over it");
     }
 }

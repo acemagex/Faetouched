@@ -34,6 +34,8 @@ public final class Crossing {
     private static final double JUMP = 1.25, POTION = 0.75;
     /** How much of the push goes the keys' way at the least, or it counts for nothing: beside them nobody looked. */
     private static final double ALONG = 0.7;
+    /** Blocks a tick of somebody who sprints. */
+    private static final double RUNS = 0.29;
 
     private static Vec3 rest = Vec3.ZERO;
     private static long since;
@@ -52,6 +54,45 @@ public final class Crossing {
         final Set<KeyMapping> s = new HashSet<>(List.of(o.keyUp, o.keyDown, o.keyLeft, o.keyRight, o.keyJump, o.keyShift));
         s.removeIf(k -> !k.isDown());
         return s;
+    }
+
+    /**
+     * The way back into the castle. Its hall is even and nothing in it harms, so whoever walks goes on walking in any case. Where the
+     * land over there lay higher or lower than its floor, or they sat on something, the view makes up the difference.
+     */
+    static void back(final Doorway door, final Doorway.Arrival to, final Portals portals, final LocalPlayer here, final LocalPlayer there) {
+        final Vec3 now = door.through(here.position(), to), before = door.through(new Vec3(here.xo, here.yo, here.zo), to), push = door.throughTurned(here.getDeltaMovement(), to);
+        final Vec3 at = Doorway.CASTLE.standing(now, there.getBbWidth(), there.getBbHeight()), missing = now.subtract(at), last = before.subtract(missing);
+        there.setYRot(door.through(here.getYRot(), to));
+        there.setXRot(here.getXRot());
+        // no key has to wait in there
+        hold(Minecraft.getInstance().options, Set.of(), false);
+        there.setPos(at);
+        there.xo = there.xOld = last.x;
+        there.yo = there.yOld = last.y;
+        there.zo = there.zOld = last.z;
+        // on wings one would cross the hall in a blink
+        final double speed = push.horizontalDistance();
+        there.setDeltaMovement(new Vec3(push.x, 0, push.z).scale(speed > RUNS ? RUNS / speed : 1));
+        rest = missing.lengthSqr() < 1e-8 ? Vec3.ZERO : missing;
+        since = Util.getMillis();
+        look(door, to, here, there);
+        there.input = here.input;
+        there.setSprinting(here.isSprinting());
+        sway(here, there);
+        portals.forgetTheStep();
+    }
+
+    /** What belongs to a look: where it came from, the head and the body, and how far the hands lag behind it. */
+    private static void look(final Doorway door, final Doorway.Arrival to, final LocalPlayer here, final LocalPlayer there) {
+        there.yRotO = door.through(here.yRotO, to);
+        there.xRotO = here.xRotO;
+        there.yHeadRot = there.yHeadRotO = there.getYRot();
+        there.yBodyRot = there.yBodyRotO = there.getYRot();
+        there.yBob = door.through(here.yBob, to);
+        there.yBobO = door.through(here.yBobO, to);
+        there.xBob = here.xBob;
+        there.xBobO = here.xBobO;
     }
 
     /** @param held from {@link #held()} */
@@ -93,14 +134,7 @@ public final class Crossing {
         there.zo = there.zOld = from.z;
         rest = missing.lengthSqr() < 1e-8 ? Vec3.ZERO : missing;
         since = Util.getMillis();
-        there.yRotO = door.through(here.yRotO, to);
-        there.xRotO = here.xRotO;
-        there.yHeadRot = there.yHeadRotO = there.getYRot();
-        there.yBodyRot = there.yBodyRotO = there.getYRot();
-        there.yBob = door.through(here.yBob, to);
-        there.yBobO = door.through(here.yBobO, to);
-        there.xBob = here.xBob;
-        there.xBobO = here.xBobO;
+        look(door, to, here, there);
         there.input = here.input;
         there.setSprinting(walks && here.isSprinting());
         sway(here, there);

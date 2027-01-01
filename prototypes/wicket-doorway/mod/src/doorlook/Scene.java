@@ -72,6 +72,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.level.GameRules;
@@ -108,7 +109,7 @@ public final class Scene {
     /** On the wheel: those, the one they are copies of, and a damaged one. */
     private static final int WORLDS = NAMES.length + 2;
     /** Which one plays: the door, what lies behind an open screen while JourneyMap is there, or how the door looks with a shader pack. */
-    private static final boolean MENUS = "menus".equals(System.getenv("DOORLOOK_PART")), STEP = "step".equals(System.getenv("DOORLOOK_PART")), SHADERS = "shaders".equals(System.getenv("DOORLOOK_PART")), NEW = "new".equals(System.getenv("DOORLOOK_PART")), LAND = "land".equals(System.getenv("DOORLOOK_PART")), GOLD = "gold".equals(System.getenv("DOORLOOK_PART")), LEFT_ONE = "left".equals(System.getenv("DOORLOOK_PART"));
+    private static final boolean MENUS = "menus".equals(System.getenv("DOORLOOK_PART")), STEP = "step".equals(System.getenv("DOORLOOK_PART")), SHADERS = "shaders".equals(System.getenv("DOORLOOK_PART")), NEW = "new".equals(System.getenv("DOORLOOK_PART")), LAND = "land".equals(System.getenv("DOORLOOK_PART")), GOLD = "gold".equals(System.getenv("DOORLOOK_PART")), LEFT_ONE = "left".equals(System.getenv("DOORLOOK_PART")), FREE = String.valueOf(System.getenv("DOORLOOK_PART")).startsWith("free");
     /** One picture of a film to the next, in the game's own time. */
     private static final long FRAME = 20_000_000;
     private static final int LEFT = 0, RIGHT = 1;
@@ -125,12 +126,18 @@ public final class Scene {
     public static boolean loose, stiff, limp;
     /** And of the drawing: all of one kind is drawn at once, and with the menus goes whatever the castle still has to draw. */
     public static boolean gathered, theirs;
+    /** And of the land beyond: where the plane of the door runs through rock one looks into it. */
+    public static boolean hollow;
     /** Said in the place of Wicket's other half: whether the player has come out of the world behind the door. And told by the mixins: how often that land had faded, and the way in for each picture of it. */
     public static Beyond.Left leaving = Beyond.Left.NO;
+    public static boolean stepsBack, near;
+    public static int nears;
     public static int faded;
+    /** And the doors that stand in the world the player is in. */
+    public static List<Beyond.Standing> doors = List.of();
     public static Doorway.Arrival wayIn;
-    /** So far the one who waits is carried with each tick. */
-    private Vec3 carried;
+    /** So far the one who waits is carried with each tick, in the game's own copy of them: the server's is not asked meanwhile. */
+    public static Vec3 carried;
     /** Told by a mixin: how often the arm was told to swing. */
     public static int swings;
 
@@ -205,6 +212,13 @@ public final class Scene {
             carried();
             leaves();
             falls();
+        }
+        else if (FREE) {
+            // with the pack's shaders they are made while the first pictures are drawn
+            ticks(100);
+            inATunnel();
+            through();
+            free();
         }
         else if (SHADERS) shaders();
         else if (GOLD) {
@@ -1534,11 +1548,15 @@ public final class Scene {
     /** The land that was left stands behind the open door and fades when it is told to. */
     private void leaves() {
         section++;
-        act("before", () -> { faded = 0; picture("31-open"); leaving = Beyond.Left.OPEN; });
+        act("before", () -> { faded = 0; nears = 0; picture("31-open"); leaving = Beyond.Left.OPEN; });
         ticks(4);
         shot("31-left");
         act("words", () -> fact("over its door stands nothing of stepping through", (boolean) get(orbs, "out"), door.state().line().getString()));
         act("open", () -> same("the land that was left is seen in the door as before", "31-open", "31-left", true));
+        act("far", () -> fact("five blocks away nobody is said to be at the door", nears > 0 && !near, near));
+        spot(0.5, 1, 180, 0);
+        ticks(5);
+        act("near", () -> fact("and at a block and a half they are", near, near));
         spot(0.5, -0.6, 180, 0);
         ticks(20);
         act("not through", () -> fact("nobody steps back through that door", door.inCastle() && isReady(), door.state()));
@@ -1568,6 +1586,195 @@ public final class Scene {
         ticks(60);
         act("open again", () -> fact("the same world opens again as any other", isReady(), door.state()));
         shot("33-again");
+        // whoever comes out of it into the niche itself
+        act("no step", () -> leaving = Beyond.Left.OPEN);
+        spot(0.5, -0.6, 180, 0);
+        act("as if it began only now", () -> leaving = Beyond.Left.FADES);
+        act("and it opens", () -> { stepsBack = true; leaving = Beyond.Left.OPEN; });
+        ticks(20);
+        act("not at once", () -> fact("whoever arrives in the niche isn't taken back at once", door.inCastle(), door.state()));
+        spot(0.5, 1, 180, 0);
+        ticks(5);
+        act("the words", () -> fact("over the door stands that one may step through", !(boolean) get(orbs, "out"), ""));
+        act("fading", () -> leaving = Beyond.Left.FADES);
+        spot(0.5, -0.6, 180, 0);
+        ticks(5);
+        act("too late", () -> fact("once the land fades no step counts", door.inCastle(), door.state()));
+        spot(0.5, 1, 180, 0);
+        act("open once more", () -> leaving = Beyond.Left.OPEN);
+        ticks(5);
+        act("into the door", () -> MC.player.connection.sendCommand("doorspot 0.5 -0.6 180.0 0.0"));
+        until("back in the world", 10, () -> !door.inCastle());
+        act("stepped back", () -> { fact("a step leads back into the world that was left", !door.inCastle() && MC.level != null, door.state()); leaving = Beyond.Left.NO; stepsBack = false; });
+        ticks(20);
+        again();
+    }
+
+    // ---------------------------------------------------------------- a door that stands free in the world
+
+    /** The one that somebody else came by, as seen from where one comes out. */
+    private Doorway theirs() { return new Doorway(came, cameYaw, Doorway.CASTLE.wide(), Doorway.CASTLE.high(), Doorway.CASTLE.deep()); }
+    private void theirs(int id, boolean goes) { doors = List.of(new Beyond.Standing(id, came, cameYaw, false, goes, Util.getNanos())); }
+
+    /** So far beside and before it, turned by so much from the way one comes out. */
+    private void beside(double right, double ahead, float turn) {
+        command("tp", () -> {
+            Vec3 p = theirs().point(right, 0, ahead);
+            return String.format(Locale.ROOT, "tp @s %.3f %.3f %.3f %.2f 0", p.x, p.y, p.z, cameYaw + turn);
+        });
+        ticks(20);
+    }
+
+    /** How many points have the colour of the mist. At night nothing else has it. */
+    private static int mist(String name) {
+        try (NativeImage i = read(name)) {
+            int n = 0;
+            for (int x = 0; x < i.getWidth(); x++) for (int y = 0; y < i.getHeight(); y++) {
+                int p = i.getPixelRGBA(x, y);
+                if (Math.abs((p & 255) - 199) < 18 && Math.abs((p >> 8 & 255) - 212) < 18 && Math.abs((p >> 16 & 255) - 230) < 18) n++;
+            }
+            return n;
+        } catch (IOException x) { throw new IllegalStateException(x); }
+    }
+    /** So many points may have the mist's colour by chance. The whole door has 130,000. */
+    private static final int STRAY = 50;
+
+    private static List<Integer> mist(String film, int pictures) {
+        List<Integer> l = new ArrayList<>();
+        for (int i = 0; i < pictures; i++) l.add(mist(String.format(Locale.ROOT, "%s-%02d", film, i)));
+        return l;
+    }
+
+    /** The colours of its stones to the left and right of the opening and above it, in a picture taken from where the player stands. */
+    private List<int[]> stones(String name) {
+        try (NativeImage i = read(name)) {
+            List<int[]> l = new ArrayList<>();
+            for (double[] at : new double[][] {{-2, 1.5}, {2, 1.5}, {0, 4.1}, {-2, 4.1}}) l.add(colour(i, worlds(), theirs().point(at[0], at[1], 0.5)));
+            return l;
+        } catch (IOException x) { throw new IllegalStateException(x); }
+    }
+    /** How far apart two lists of colours are, in the middle of their places. */
+    private static int away(List<int[]> a, List<int[]> b) {
+        int n = 0;
+        for (int i = 0; i < a.size(); i++) for (int k = 0; k < 3; k++) n += Math.abs(a.get(i)[k] - b.get(i)[k]);
+        return n / a.size();
+    }
+
+    /** Where the player came into the world. */
+    private void at(String c) { command(c, () -> String.format(Locale.ROOT, "execute positioned %.3f %.3f %.3f run %s", came.x, came.y, came.z, c)); }
+
+    private void mistIs(String what, boolean lit) {
+        int[] want = lit ? new int[] {199, 212, 230} : new int[] {43, 61, 92};
+        act(what, () -> {
+            int[] c = mean(-60, -60, 60, 60);
+            fact(what, Math.abs(c[0] - want[0]) < 12 && Math.abs(c[1] - want[1]) < 12 && Math.abs(c[2] - want[2]) < 12, Arrays.toString(c) + ", wanted " + Arrays.toString(want));
+        });
+    }
+
+    /** Somebody else's door: it fades in, holds mist from both sides, is in nobody's way, and shrinks to a point. */
+    private void free() {
+        section++;
+        for (String c : new String[] {"fill ~-9 ~ ~-9 ~9 ~5 ~9 air", "kill @e[type=!player]"})
+            command(c, () -> String.format(Locale.ROOT, "execute positioned %.3f %.3f %.3f run %s", came.x, came.y, came.z, c));
+        command("time set 6000");
+        beside(0, 4.5, 180);
+        ticks(60);
+        shot("40-before");
+        time("before the place where a door will stand", 120);
+        film("41-comes", 80, 4, n -> { if (n == 2) theirs(1, false); });
+        act("came", () -> {
+            List<Integer> off = new ArrayList<>();
+            for (int i = 0; i < 10; i++) try (NativeImage p = read(String.format(Locale.ROOT, "41-comes-%02d", 2 * i))) {
+                int[] c = mean(p, -60, -60, 60, 60);
+                off.add(Math.abs(c[0] - 199) + Math.abs(c[1] - 212) + Math.abs(c[2] - 230));
+            } catch (IOException x) { throw new IllegalStateException(x); }
+            boolean on = true;
+            for (int i = 1; i < 10; i++) on &= off.get(i) <= off.get(i - 1) + 12;
+            fact("a door in the world fades in evenly until there is mist in it", on && off.get(3) > off.get(9) && off.get(3) < off.get(0) && off.get(9) < 30, "away from the mist's colour: " + off);
+        });
+        ticks(20);
+        shot("41-stands");
+        act("its stones", () -> {
+            StringBuilder s = new StringBuilder();
+            boolean all = true;
+            List<int[]> before = stones("40-before"), now = stones("41-stands");
+            for (int i = 0; i < now.size(); i++) {
+                int[] was = before.get(i), is = now.get(i);
+                int most = Math.max(is[0], Math.max(is[1], is[2])), least = Math.min(is[0], Math.min(is[1], is[2]));
+                all &= away(List.of(was), List.of(is)) > 30 && most - least < 40;
+                s.append(Arrays.toString(was)).append(" to ").append(Arrays.toString(is)).append("; ");
+            }
+            fact("and its stones stand round it, grey as in the castle", all, s);
+        });
+        act("its stones come", () -> {
+            List<int[]> last = stones("41-stands");
+            List<Integer> off = new ArrayList<>();
+            for (int i = 0; i < 20; i++) off.add(away(stones(String.format(Locale.ROOT, "41-comes-%02d", i)), last));
+            int leap = 0;
+            boolean on = true;
+            for (int i = 1; i < 20; i++) {
+                on &= off.get(i) <= off.get(i - 1) + 12;
+                leap = Math.max(leap, off.get(i - 1) - off.get(i));
+            }
+            fact("its stones fade in with the mist, and never all at once", on && off.get(0) > 30 && leap < 0.3 * off.get(0) && off.get(8) < 0.6 * off.get(0), "away from how they stand: " + off);
+        });
+        time("with somebody's door before the eye", 120);
+        beside(3.2, 3.2, 225);
+        shot("42-aslant");
+        beside(0.9, 1.1, 190);
+        shot("42-near");
+        beside(0, -4.5, 0);
+        shot("43-behind");
+        near("there is mist in it from behind too", new int[] {199, 212, 230}, 18, -60, -60, 60, 60);
+        command("time set 18000");
+        beside(0, 4.5, 180);
+        ticks(60);
+        shot("44-night");
+        mistIs("at night the mist in it dims to a faint glow", false);
+        command("time set 6000");
+        at("fill ~-10 ~-1 ~-10 ~10 ~7 ~10 stone hollow");
+        ticks(60);
+        shot("44-cave");
+        mistIs("and in a dark cave by day too", false);
+        // what follows is played in there: with a light as bright as day nothing round the door has the mist's colour
+        at("setblock ~ ~1 ~ light[level=15]");
+        ticks(40);
+        shot("44-lamp");
+        mistIs("and with a lamp beside it the mist is bright again", true);
+        // through it from behind, and back from before it
+        for (float turn : new float[] {0, 180}) {
+            double way = turn == 0 ? 1 : -1;
+            beside(0.4, -3 * way, turn);
+            takeTheMouse();
+            double[] to = {0};
+            act("walk", () -> MC.options.keyUp.setDown(true));
+            until("past it", 8, () -> (to[0] = theirs().place(MC.player.position()).ahead()) * way > 1);
+            act("stop", () -> { MC.options.keyUp.setDown(false); fact("anybody walks through somebody else's door as through air, " + (turn == 0 ? "from behind" : "from before it"), to[0] * way > 1 && !door.inCastle() && MC.getSingleplayerServer() != null, to[0]); });
+            ticks(10);
+        }
+        act("none", () -> doors = List.of());
+        beside(0, 4.5, 180);
+        shot("45-none");
+        act("put it there", () -> theirs(2, false));
+        ticks(60);
+        film("46-goes", 40, 4, n -> { if (n == 3) theirs(2, true); });
+        act("went", () -> {
+            List<Integer> n = mist("46-goes", 10);
+            boolean less = true;
+            for (int i = 1; i < 10; i++) less &= n.get(i) <= n.get(i - 1) + 50;
+            fact("at its end it shrinks from picture to picture, and nothing is left of it", less && n.get(0) > 5000 && n.get(4) < n.get(0) && n.get(4) > 0 && n.get(9) < STRAY, n);
+        });
+        ticks(10);
+        shot("47-gone");
+        act("gone", () -> same("and the land behind it is as it was", "45-none", "47-gone", true));
+        act("none again", () -> doors = List.of());
+        ticks(5);
+        film("48-runs", 120, 6, n -> { if (n == 2) theirs(3, false); if (n == 20) theirs(3, true); });
+        act("ran", () -> {
+            List<Integer> n = mist("48-runs", 20);
+            fact("a door whose owner has run on comes whole before it goes", n.stream().mapToInt(i -> i).max().orElse(0) > 5000 && n.get(19) < STRAY, n);
+        });
+        act("no more", () -> doors = List.of());
     }
 
     /** Whoever steps through while the one over there falls goes on falling as fast, without a stop or a jump of the picture. */
@@ -1575,25 +1782,29 @@ public final class Scene {
         section++;
         double[] fast = {0}, high = {0, 0};
         int[] when = {0};
+        act("choose", () -> door.choose(new Beyond.Save("w0")));
+        add("until ready", this::isReady);
         spot(0.5, 1.2, 180, 0);
         act("lift them", () -> {
-            LocalPlayer p = door.view().player();
-            p.setPos(p.position().add(0, 9, 0));
-            p.setDeltaMovement(0, -0.5, 0);
-            carried = new Vec3(0, -0.5, 0);
+            IntegratedServer s = (IntegratedServer) get(of("Sessions", "back"), "server");
+            s.execute(() -> {
+                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
+                p.setPos(p.position().add(0, 40, 0));
+            });
         });
+        // long enough to fall fast, and far from the ground
+        ticks(12);
         takeTheMouse();
         film("34-falls", 60, 6, n -> {
             if (n == 1) MC.options.keyUp.setDown(true);
             if (door.inCastle()) { high[0] = wayIn.at().y; return; }
             if (when[0] != 0) return;
             when[0] = n;
-            carried = null;
             fast[0] = MC.player.getDeltaMovement().y;
             high[1] = MC.player.yo;
         });
-        act("let go", () -> { carried = null; MC.options.keyUp.setDown(false); });
-        act("fell on", () -> fact("one who falls over there goes on falling as fast when the player steps through", when[0] > 0 && fast[0] < -0.45 && Math.abs(high[0] - high[1]) < 1.1, "picture " + when[0] + ", " + fast[0] + " blocks a tick, from " + high[0] + " to " + high[1]));
+        act("let go", () -> MC.options.keyUp.setDown(false));
+        act("fell on", () -> fact("one who falls over there goes on falling as fast when the player steps through", when[0] > 0 && fast[0] < -0.45 && Math.abs(high[0] - high[1]) < 3, "picture " + when[0] + ", " + fast[0] + " blocks a tick, from " + high[0] + " to " + high[1]));
         ticks(40);
     }
 
@@ -2019,6 +2230,82 @@ public final class Scene {
         });
     }
 
+    /**
+     * Somebody was last in a tunnel one block wide and two high, looking along it. The door is wider and higher than that. About the
+     * rock glows a shell, with a gap between the two: whoever could look into the rock would see it.
+     */
+    private void inATunnel() {
+        section++;
+        act("choose", () -> door.choose(new Beyond.Save("w0")));
+        add("until ready", this::isReady);
+        ticks(40);
+        act("dig", () -> {
+            IntegratedServer s = (IntegratedServer) get(of("Sessions", "back"), "server");
+            s.execute(() -> {
+                var p = s.getPlayerList().getPlayers().get(0);
+                for (String c : new String[] {"fill ~-9 ~-2 ~-9 ~9 ~8 ~9 sea_lantern hollow", "fill ~-7 ~-1 ~-7 ~7 ~6 ~7 stone", "fill ~ ~ ~-1 ~ ~1 ~5 air", "setblock ~ ~ ~3 torch"}) s.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4), c);
+            });
+        });
+        until("the tunnel is there", 20, () -> {
+            BlockPos p = door.view().player().blockPosition();
+            ClientLevel l = door.view().level();
+            return l.getBlockState(p.above(2)).is(Blocks.STONE) && l.getBlockState(p.south(3)).is(Blocks.TORCH) && l.getBlockState(p.west(9)).is(Blocks.SEA_LANTERN);
+        });
+        spot(0.5, 4.5, 180, 0);
+        ticks(60);
+        shot("18-tunnel");
+        // the door's opening reaches 1.5 to each side and 4 up, about 100 points each; the tunnel is one wide and two high, and runs 37 degrees aslant to the door
+        judged("left and right of a narrow tunnel and over it the door shows rock", () -> {
+            StringBuilder said = new StringBuilder();
+            boolean ok = true;
+            try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) {
+                for (int[] b : new int[][] {{-140, -120, -70, 120}, {70, -120, 140, 120}, {-40, -130, 40, -60}}) {
+                    int[] c = mean(i, b[0], b[1], b[2], b[3]);
+                    int glows = glowing(i, b[0], b[1], b[2], b[3]), all = (b[2] - b[0]) * (b[3] - b[1]);
+                    ok &= glows < all / 100 && c[0] + c[1] + c[2] > 30;
+                    said.append(java.util.Arrays.toString(c)).append(' ').append(glows).append(" of ").append(all).append(" points glow; ");
+                }
+            }
+            return new Seen(ok, said.toString());
+        }, on -> hollow = on);
+        int[][] middle = {null, null}, rock = {null};
+        act("the rock", () -> rock[0] = mean(-140, -120, -70, 120));
+        act("the tunnel", () -> { middle[0] = mean(-35, 10, 35, 90); hollow = true; });
+        ticks(3);
+        act("and hollow", () -> { middle[1] = mean(-35, 10, 35, 90); picture("18-tunnel-hollow"); hollow = false; });
+        act("open", () -> {
+            int off = 0;
+            for (int k = 0; k < 3; k++) off = Math.max(off, Math.abs(middle[0][k] - middle[1][k]));
+            fact("and nothing stands before the tunnel itself", off <= 12, java.util.Arrays.toString(middle[0]) + " and without the rock " + java.util.Arrays.toString(middle[1]));
+        });
+        spot(-1, 1.5, 215, 0);
+        ticks(10);
+        shot("18-tunnel-aslant");
+        // beside the tunnel, with the nose at its rock
+        spot(1.5, -0.35, 180, 0);
+        ticks(10);
+        shot("18-tunnel-near");
+        judged("right before the door one looks into no rock either", () -> {
+            int[] c = mean(-120, -120, 120, 120);
+            int off = 0;
+            for (int k = 0; k < 3; k++) off = Math.max(off, Math.abs(c[k] - rock[0][k]));
+            return new Seen(off < 15, Arrays.toString(c) + ", from farther away the rock is " + Arrays.toString(rock[0]));
+        }, on -> hollow = on);
+        spot(0.5, 4.5, 180, 0);
+        act("let it go", door::cancel);
+        until("closed", 60, () -> of("Sessions", "back") == null);
+        ticks(5);
+    }
+    /** How many points there have the colour of the glowing shell, which is rather blue. Stone by the light of a torch never is. */
+    private static int glowing(NativeImage i, int x0, int y0, int x1, int y1) {
+        int n = 0;
+        for (int px = x0; px < x1; px++) for (int py = y0; py < y1; py++) {
+            int p = i.getPixelRGBA(i.getWidth() / 2 + px, i.getHeight() / 2 + py), r = p & 255, b = p >> 16 & 255;
+            if (b > 90 && b > 1.04 * r) n++;
+        }
+        return n;
+    }
+
     /** Into a save whose ground was dug away but for some gold, with the key for walking and the left button held all the time. */
     private void ontoGold(String save, String gold, float yaw, String name, Vec3[] was, Runnable then) {
         again();
@@ -2440,8 +2727,10 @@ public final class Scene {
             endFilm();
             uncovered = false;
             leaving = Beyond.Left.NO;
+            stepsBack = false;
+            doors = List.of();
             carried = null;
-            undrawn = hard = unturned = ungilded = still = numb = loose = stiff = limp = false;
+            undrawn = hollow = hard = unturned = ungilded = still = numb = loose = stiff = limp = false;
             pressed = null;
             MC.options.keyUp.setDown(false);
             press(LEFT, false);

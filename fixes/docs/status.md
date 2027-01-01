@@ -49,6 +49,7 @@ As `Fixes.java` declares them. A fix arms only when every mod it targets is load
 | `world_preview_quiet_server` | both | Active | `world_preview 1.3.1`, `terrablender 4.1.0.8`, `structurify 2.0.43` | [page](world-preview.md) |
 | `world_preview_own_land` | both | Active | `world_preview 1.3.1`, `lithostitched 1.8.1` | [page](world-preview.md) |
 | `world_preview_running_world` | both | Active | `world_preview 1.3.1`, `wover 21.0.37`, `betterend 21.0.44` | [page](world-preview.md) |
+| `world_preview_portals_server` | both | Active | `world_preview 1.3.1`, `immersive_portals_core 6.0.7` | [page](world-preview.md) |
 | `world_preview_one_reading` | both | Active | `world_preview 1.3.1` | [page](world-preview.md) |
 | `world_preview_cooked_tags` | both | Active | `world_preview 1.3.1`, `lmft 1.1.1+1.21.9` | [page](worldgen-and-c2me.md) |
 | `world_preview_put_away` | both | Active | `world_preview 1.3.1`, `c2me 0.4.0-alpha.0.124` | [page](worldgen-and-c2me.md) |

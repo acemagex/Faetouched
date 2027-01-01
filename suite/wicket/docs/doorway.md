@@ -16,7 +16,7 @@ depends_on:
 
 # The Doorway and the Orbs Beside It
 
-One great door in the castle's wall, and an orb in the air on each side of it: Singleplayer and Multiplayer. An orb opens into a wheel of the player's worlds or servers, and what is chosen there opens behind the door ([the author's design](../../../knowledge/gameplay/lobby-wheel.md), 2026-12-30). This half of the door shows and asks; [the other half](door.md) opens worlds. All that the two know of each other is `client.door.Beyond`.
+One great door in the castle's wall, and an orb in the air on each side of it: Singleplayer and Multiplayer. An orb opens into a wheel of the player's worlds or servers, and what is chosen there opens behind the door ([the author's design](../../../knowledge/gameplay/lobby-wheel.md), 2026-12-30). This half of the door shows and asks; [the other half](door.md) opens worlds. All that the two know of each other is `client.door.Beyond`. In the world one came into, the same door [stands free for a while](free-door.md).
 
 ## What the Player Does
 
@@ -100,13 +100,14 @@ The world in the centre has an even gold outline, wide enough to be seen on the 
 | Ready | The light fills it, then thins until the world behind is clear. Only then does the step count |
 | Ready, but nothing to show (a server) | Pale mist. The step leads to the game's own way of joining |
 | Failed | The light dies |
-| The player has just come out of it | Open from the first picture on, without any light, and no step counts. Then the land fades into the dark within a second, and the gold about it too. `Beyond.left` says which of the two it is, and `Beyond.faded` is called at the end |
+| The player has just come out of it | Open from the first picture on, without any light. A step back into it counts while the other half allows it (`Beyond.mayStepBack`), and for whoever arrives in the niche only once they have come out of it. Then the land fades into the dark within a second, and the gold about it too. `Beyond.left` says which of the two it is, and `Beyond.faded` is called at the end. Until the fading begins the other half hears whether the player is within two blocks (`Beyond.nearTheDoor`), and may wait for them |
 
 ## The World Behind It
 
 Before each picture of the castle, `Sight` draws the other world with the game's own renderer, from where the player's eye would be if the door were one place. That picture has the window's size, or the share of it that the other half names, and each point of the doorway shows its own spot of it (`shaders/core/doorway.*`). So the door needs no portal of another mod.
 
 - **Nothing between the eye and the door over there is drawn:** the near plane is laid into the door. With a shader pack another way is needed (below).
+- **Where the plane of the door runs through solid blocks over there, it shows their cut faces** (`Section`, `Rock`), as bright as the place where one comes out. The game draws nothing between two solid blocks, so from a tunnel that is narrower than the door one would look into the rock beside it, with every cave in it.
 - **While a world loads it is drawn all the time,** since the game builds land only where it draws. Once it is ready, only while the door is in view.
 - **The opening is drawn as a shallow box,** not as a flat plane, so an eye right in the plane still sees it.
 - **The one who waits over there may move:** they fall, or a current or a minecart carries them along. The door goes with them, smoothly between two ticks, and who steps through goes on as fast as they did.
