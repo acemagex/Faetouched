@@ -54,6 +54,17 @@ async function parts(tmp) {
     assert(!late('waiting: unseen, the world goes on', '0 ticks of 40') && !late('in the castle: the world goes on, and they live in it', '31 ticks of 60, and they 0'), 'a world that stands still is no slow one');
     assert(!late('door: within a second', '-4 ms') && !late('door: it answers at once', 'NOTHING') && !late('door, the way out: back within 5 s', '8435 ms', true));
   });
+  await test('the castle\'s switch: that line alone, and the line ends stay', () => {
+    const castle = require('./castle-switch.js'), text = '#Whether castle = true\r\ncastle = true\r\nheap_mb = 2560\r\n', off = text.replace('\ncastle = true', '\ncastle = false');
+    assert.deepStrictEqual([castle.set(text, false), castle.set(off, true), castle.set(off, false)], [off, text, off]);
+    assert.deepStrictEqual([castle.set('', false), castle.set('heap_mb = 1\n', true)], ['castle = false\n', 'castle = true\nheap_mb = 1\n']);
+    assert.deepStrictEqual([text, off, '', 'castle = true # yes'].map(castle.isOn), [true, false, false, true]);
+    const file = path.join(tmp, 'wicket-client.toml');
+    assert.strictEqual(castle.off(file), false);
+    assert(!fs.existsSync(file), 'a game without Wicket gets no file of it');
+    fs.writeFileSync(file, text);
+    assert.deepStrictEqual([castle.off(file), fs.readFileSync(file, 'utf8'), castle.off(file)], [true, off, false]);
+  });
   await test('a request brings no command', () => {
     for (const bad of [[], [''], ['../x'], ['start;calc'], ['start calc'], ['Start'], ['start\n'], ['-start'], ['start-'], ['a'.repeat(41)], ['constructor'], ['toString'], ['--pack', 'p']]) refused(bad);
     for (const bad of [['--run', 'x'], ['--pack'], ['--pack', '--memory'], ['--pack', 'a', '--pack', 'b'], ['x', '--pack'], ['--pack', 'p', '--memory', '6144;calc'], ['--pack', 'p', '--memory', '1024'], ['--pack', 'p', '--memory', '99999'],
@@ -378,7 +389,7 @@ const PLANTED = [
   ['the memory is not passed on', '`MaxMemAlloc=${memory || 4096}`', '`MaxMemAlloc=4096`', 'a good run'],
   ['the launcher is not named', 'if (prism) process.env[PRISM] = prism;', '', 'a good run'],
   ['our jars are not laid over', 'for (const j of ours) { fs.copyFileSync(j.src', 'for (const j of []) { fs.copyFileSync(j.src', 'a good run'],
-  ['the commit\'s castle stays on', 'castleOff(text));', 'text);', 'no castle, whatever the commit says'],
+  ['the commit\'s castle stays on', 'castle.set(text, false));', 'text);', 'no castle, whatever the commit says'],
   ['the commit\'s setting is not put back', 'began: new Date(began).toISOString(), was, laid:', 'began: new Date(began).toISOString(), laid:', 'no castle, whatever the commit says'],
   ['names are not taken out', 'names: [os.userInfo().username, os.hostname(), process.env.COMPUTERNAME]', 'names: []', 'a good run'],
   ['a failed step is passed over', 'if (late || (code !== 0 && !job.goOn)) break;', 'if (late) break;', 'what fails and what never began'],
