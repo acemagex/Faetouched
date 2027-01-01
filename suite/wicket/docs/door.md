@@ -20,9 +20,7 @@ The door has two halves, and `client.door.Beyond` is all that they know of each 
 
 ## How Two Sessions Fit Into One Game
 
-The game keeps every value of "the" session in one field each: the world, the player, the renderer, the chat and some forty more. The two take turns in those fields (`door.Slots`, `client.door.Sessions`). For every message, task, tick and picture the values of the session it belongs to are put in, and afterwards back.
-
-**The castle is the guest.** It gets a newly made renderer, light and chat as the player goes in. The world gets the game's own, so whatever other mods keep of those still counts when the castle is gone.
+The game keeps every value of "the" session in one field each, and the two [take turns in those fields](sessions.md) (`client.door.Sessions`). The castle is the guest: the world gets the game's own renderer, light and chat. Threads of other mods read the fields too, and that page says what they find.
 
 ## How a World Opens
 
@@ -30,7 +28,7 @@ The game keeps every value of "the" session in one field each: the world, the pl
 
 1. **Wicket takes over at the last step** of the game's own way, `Minecraft.doWorldLoad`. Every question has been asked by then: BCLib's repair, a backup, experimental settings.
 2. Its server starts in the game, and the game joins it unseen. The world ticks and its land is drawn in the background (`Beside`).
-3. It is `READY` when most of the land in view is there, nothing new has come for half a second and all of it is drawn, or after a minute.
+3. It is `READY` when most of the land in view is there, nothing new has come for half a second and all of it is drawn, or when none has come for a minute, or after five in all.
 
 **The player steps through** (`Beside.cross`): between two pictures the castle says goodbye, the two change places, what has waited for the world is let go in its order, and the castle is closed in the ticks after. What waited gets 30 ms of each picture, over as many as it needs (`Beside.arrive`), and what the world says meanwhile queues behind it. The word that the player has joined always comes in the first. The log says how long each part took, and how many things had waited.
 
