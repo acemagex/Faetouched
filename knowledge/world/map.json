@@ -2290,7 +2290,7 @@
       "summary": "How a test client runs on a Windows desktop that nobody sees, why it can't take the mouse, how to end it from outside, and what the proof showed.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "tools/hidden-desktop.js",

@@ -96,6 +96,33 @@ Long at the start of the game, short after a world (`flight` in the settings: `L
 
 `WayTest` holds the curve against the script's numbers, `PlanTest` the reading and the distance by the game's own rule, `BuildingTest` a castle that is saved and put up again, a file that tries to write elsewhere, and a broken one, `LeafTest` a gate that is opened and told shut again. `NightTest` lays the real castle's measures over the painting's.
 
+[The trial](../../../prototypes/wicket-title/README.md#the-way-in) flies both ways in a test game: no black picture, no cut, no picture over 100 ms, no land missing as the painting goes, and the player in control in the hall. It walks out to the boat and into the mist, and builds on the castle with both commands.
+
+# What It Takes
+
+Three flights, 2026-12-31, on one computer, in a window of 1280 by 720. The castle's server was the trial's, set up like Wicket's own:
+
+| | Few mods | Few mods, a shader pack | The whole pack, its shader pack |
+|---|---|---|---|
+| All of the land is there, after the player stands in the hall | 1.9 s | 1.6 s | 1.3 s |
+| The way once unseen | 1.8 s | 1.3 s | 1.4 s |
+| The longest picture: long way, short way, back from a world | 19, 19, 18 ms | 19, 18, 19 ms | 40, 8, 25 ms |
+| The castle is in view again after a world (the goal is 5 s) | 4.4 s | 4.2 s | 5.0 s |
+| The castle's memory in use: awake, asleep | 0.62, 0.01 GB | 0.61, 0.01 GB | 2.48, 0.03 GB |
+
+- **Control:** 10.0 s after the painting is gone the long way, 2.2 s the short way.
+- **Graphics memory:** the land drawn from the castle takes 149 MB.
+- **Wicket's own castle** in the whole pack, in a run of its own: it stood after 44 s at a first launch, and was in view 5.0 s after a world.
+- **Land of another mod round the castle makes its own late.** With the switches on that Wicket turns off in [the castle's folder](index.md#its-folder), 147 of 676 chunks were missing after 15 s.
+
+# Known and Left
+
+- **Without a shader pack** the sky is darker than the painting, and the game's blocky clouds stand in it. As the flight ends, its brightness jumps once, visibly, probably the game's own dark border that comes with the crosshair.
+- **What the player's options and mods show, shows here too:** subtitles, or northern lights over the castle.
+- **`/wicket castle edit` deletes a folder `saves/wickets_castle` that holds no `level.dat`:** the game can neither open nor list such a world. Keep nothing of your own in it.
+
 # Not Tried Yet
 
-Everything on this page was written without a game to try it in: whether the server takes the file, the flight, both commands, and what it costs.
+- Both commands in the whole pack. With few mods they hold.
+- A window of another shape than 16 by 9; only `NightTest` covers it. Another shader pack than the modpack's.
+- A castle of somebody's own with a gate, ways or a reach of its own.
