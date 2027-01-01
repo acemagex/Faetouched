@@ -116,7 +116,7 @@ One small handler per kind: what happens on use, on touch, which light. No tick,
 
 **Pick: 1/16 blocks for a 1/16 player.** The cost is real only in full, noisy blocks, and those are rare. If the author prefers a 1/8 body, the blocks should follow it: body and block must match, or no door fits. Finer than 1/16 has no use: the game's own shapes and textures end there.
 
-**The player has been 1/32 since,** so this was asked anew and tried in the game: [two block sizes](11-two-block-sizes.md) picks 1/32.
+**The player has been 1/32 since,** so this was asked anew and tried in the game: [two block sizes](11-two-block-sizes.md). The author chose 1/16 with small furniture at half that size.
 
 ## Hitches, Not Averages
 

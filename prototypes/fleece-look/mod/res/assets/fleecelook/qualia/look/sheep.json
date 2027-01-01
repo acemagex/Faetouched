@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "quale": "fleecelook:grade",
+  "on": {
+    "entities": [
+      "minecraft:sheep"
+    ]
+  },
+  "fleece": [
+    {
+      "when": {
+        "exactly": "poor"
+      },
+      "texture": "fleecelook:textures/entity/sheep/fleece_poor.png"
+    },
+    {
+      "when": {
+        "exactly": "fine"
+      },
+      "texture": "fleecelook:textures/entity/sheep/fleece_fine.png"
+    }
+  ]
+}

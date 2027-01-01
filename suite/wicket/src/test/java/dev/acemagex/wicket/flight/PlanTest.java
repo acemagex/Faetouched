@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.server.level.ChunkTrackingView;
+import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 class PlanTest {
@@ -39,6 +40,15 @@ class PlanTest {
     }
 
     @Test
+    void readsWhereOneArrives() {
+        final Plan once = Plan.read(plan(13, WAY)), now = Plan.read(plan(13, WAY).replace("\"reach\"", "\"arrives\": [0.5, 101, 6], \"reach\""));
+        assertEquals(new Vec3(0.5, 101, 4.5), once.arrives(), "a castle that says nothing was saved when everybody came to stand there");
+        assertEquals(new Vec3(0.5, 101, 6), now.arrives());
+        assertEquals(5, once.away(3.5, 8.5), 1e-9, "and the mist is counted from there");
+        assertEquals(5, now.away(3.5, 10), 1e-9);
+    }
+
+    @Test
     void readsWhatTheGateBecomes() {
         final String s = plan(13, WAY).replace("\"of\"", "\"rests\": {\"a:lamp[lit=true]\": \"a:lamp_out\"}, \"of\"");
         assertEquals(Map.of("a:lamp[lit=true]", "a:lamp_out"), Plan.read(s.replace("minecraft:dark_oak_fence", "a:lamp")).gate().rests());
@@ -51,7 +61,7 @@ class PlanTest {
     /** Whatever is wrong with it, the caller can say so and take Wicket's own castle. */
     @Test
     void saysWhatIsWrong() {
-        for (final String s : new String[] {"", "[]", "{}", "{\"reach\": 13}", plan(0, WAY), plan(24, WAY), plan(13, "{}"), plan(13, "5"), plan(13, WAY.replace("[4]", "[\"four\"]")), plan(13, WAY.replace("[0, 1]", "[0]"))}) {
+        for (final String s : new String[] {"", "[]", "{}", "{\"reach\": 13}", plan(0, WAY), plan(24, WAY), plan(13, "{}"), plan(13, "5"), plan(13, WAY.replace("[4]", "[\"four\"]")), plan(13, WAY.replace("[0, 1]", "[0]")), plan(13, WAY).replace("\"reach\"", "\"arrives\": [0.5, 101], \"reach\"")}) {
             assertThrows(IllegalArgumentException.class, () -> Plan.read(s), s);
         }
     }

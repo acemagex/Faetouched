@@ -10,6 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -23,6 +24,8 @@ public final class Walk {
     private static final int FAR = 48, MOST = 200_000;
     /** What one steps over, and what one jumps onto. */
     private static final double STEP = 0.6, JUMP = 1.2;
+    /** Half of how broad they are. */
+    private static final double HALF = 0.3;
 
     private final BlockGetter land;
 
@@ -30,12 +33,16 @@ public final class Walk {
         this.land = land;
     }
 
-    public static boolean leadsToTheDoor(final BlockGetter land) {
-        return new Walk(land).leads(Room.ARRIVAL);
+    /** @param arrives where their feet are when they come */
+    public static boolean leadsToTheDoor(final BlockGetter land, final Vec3 arrives) {
+        final Walk w = new Walk(land);
+        // whoever isn't put on the middle of a block stands in its neighbours too
+        final Set<BlockPos> all = new HashSet<>();
+        for (final double x : new double[] {arrives.x - HALF, arrives.x + HALF}) for (final double z : new double[] {arrives.z - HALF, arrives.z + HALF}) all.add(BlockPos.containing(x, arrives.y, z));
+        return all.stream().allMatch(w::fits) && all.stream().anyMatch(w::leads);
     }
 
     private boolean leads(final BlockPos from) {
-        if (!fits(from)) return false;
         final Deque<BlockPos> next = new ArrayDeque<>();
         final Set<BlockPos> seen = new HashSet<>();
         add(from, from, next, seen);

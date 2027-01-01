@@ -7,11 +7,13 @@ import dev.acemagex.heddle.api.Anchor;
 import dev.acemagex.heddle.api.CellReplay.StrokeTally;
 import dev.acemagex.heddle.api.PickSample;
 import dev.acemagex.stint.api.ActForm;
+import dev.acemagex.stint.api.Measure;
 import dev.acemagex.stint.api.RecordedAt;
 import dev.acemagex.stint.step.Carving;
 import dev.acemagex.stint.step.CarveStep;
 import dev.acemagex.stint.work.Workpiece;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -49,6 +51,18 @@ final class ChipsForm implements ActForm<CarveStep.Settings, CarveStep.Chips> {
     public DataResult<CarveStep.Chips> load(final CompoundTag kept, final RecordedAt there) {
         return Kept.CODEC.parse(NbtOps.INSTANCE, kept).map(k -> new CarveStep.Chips(moved(turned(k.sample(), there.turn()), there.origin()), there.shared(k.stroke(), StrokeTally.class, StrokeTally::new),
                 there.out(k.eye()), k.reach(), new ArrayList<>()));
+    }
+
+    /** The chips of each report, those refused among them: the hand made them all. */
+    @Override
+    public List<Measure> measure(final CarveStep.Settings settings, final List<CarveStep.Chips> acts) {
+        final List<Measure> out = new ArrayList<>(acts.size());
+        CarveStep.Chips before = null;
+        for (final CarveStep.Chips c : acts) {
+            out.add(new Measure(c.sample().chips().size(), before == null || before.tally() != c.tally(), 0));
+            before = c;
+        }
+        return out;
     }
 
     @Override

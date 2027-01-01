@@ -54,7 +54,7 @@ final class Outside {
     private static void tick() {
         final LocalPlayer p = Minecraft.getInstance().player;
         before = mist;
-        final double there = plan == null || plan.roam() == 0 || p == null || !Air.isHere() ? 0 : Math.clamp((Plan.away(p.getX(), p.getZ()) - plan.roam() + EARLY) / DEEP + 1, 0, 1);
+        final double there = plan == null || plan.roam() == 0 || p == null || !Air.isHere() ? 0 : Math.clamp((plan.away(p.getX(), p.getZ()) - plan.roam() + EARLY) / DEEP + 1, 0, 1);
         mist = Math.max(there, mist - GOES);
     }
 

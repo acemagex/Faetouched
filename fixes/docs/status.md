@@ -3,7 +3,7 @@ title: "Faetouched Fixes: Status of Every Fix"
 summary: "Every fix of Faetouched Fixes with its side, its state, the mod versions it is made for and the page that explains it."
 kind: reference
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 covers:
   - fixes/src/main/java/net/faetouched/fixes/core/Fixes.java
 depends_on:
@@ -29,6 +29,7 @@ As `Fixes.java` declares them. A fix arms only when every mod it targets is load
 | `commonnetworking_packet_queue` | both | Active | `commonnetworking 1.0.21-1.21.1` | [page](start-races.md) |
 | `astages_stopwatch` | both | Active | `astages 2.5.3-1.21.1` | [page](start-races.md) |
 | `copycats_idle_refresh` | client | Active | `copycats 3.0.11+mc.1.21.1-neoforge`, `emi 1.1.24+1.21.1+neoforge` | [page](start-races.md) |
+| `patchouli_guide_book` | both | Active | `patchouli 1.21.1-93-NEOFORGE` | [page](guide-book.md) |
 | `mixin_signature_repair` | both | Active | `neoforge 21.1.265`-`268` | [page](runtime-and-ui.md) |
 | `litho_parameter_order` | both | Active | `lithostitched 1.8.1` | [page](worldgen-and-c2me.md) |
 | `litho_lean_lookup` | both | Active | `lithostitched 1.8.1` | [page](less-memory.md) |
@@ -54,6 +55,7 @@ As `Fixes.java` declares them. A fix arms only when every mod it targets is load
 | `world_preview_cooked_tags` | both | Active | `world_preview 1.3.1`, `lmft 1.1.1+1.21.9` | [page](worldgen-and-c2me.md) |
 | `world_preview_put_away` | both | Active | `world_preview 1.3.1`, `c2me 0.4.0-alpha.0.124` | [page](worldgen-and-c2me.md) |
 | `neoforge_cancelled_hits` | both | Active | `neoforge 21.1.265 / 21.1.268` | [page](cancelled-hits.md) |
+| `neoforge_quiet_tab_event` | client | Active | `neoforge 21.1.265 / 21.1.268` | [page](item-groups.md) |
 | `neoforge_edge_reactions` | both | Active | `neoforge 21.1.265`-`268` | [page](liquid-reactions.md) |
 | `flywheel_helpers` | client | Active | `flywheel 1.0.6` | [page](flywheel-helpers.md) |
 | `iris_near_distance` | client | Active | `iris 1.8.14-beta.1` | [page](small-players.md) |

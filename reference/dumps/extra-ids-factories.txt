@@ -29,6 +29,11 @@ create:schematic_bounds
 create:schematic_anchor
 create:schematic_rotation
 create:schematic_mirror
+# The guide book (Faetouched Fixes, patchouli_guide_book) and the chapter that client_scripts/faetouched_factory_guide.js makes
+faetouched:guide # held by nothing: a book of Patchouli
+faetouched:factories # held by nothing: a chapter of that book
+patchouli:multiblock # held by nothing: a kind of page (ClientBookRegistry)
+patchouli:text # held by nothing: a kind of page (ClientBookRegistry)
 # Scene ID of the ghosts, registered in minecraft/kubejs/startup_scripts/faetouched_factories.js
 kubejs:factory_ghosts
 kubejs:factory_ghosts_more

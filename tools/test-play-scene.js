@@ -38,7 +38,21 @@ async function parts(tmp) {
       // a runner that lends a castle needs a server, and the row must say so
       const lends = r.steps.some((s) => /wicket-(title|doorway)|lobby-door/.test(s[0]));
       assert.strictEqual(!!r.castle, lends, `${r.name}: castle`);
+      // no time is judged there, and the row says so
+      if (r.castle) assert(r.steps.at(-1).includes('--times-told') && /How long/.test(r.not), `${r.name}: times`);
+      // a small client may share the computer, and then says how much it takes; a scene of the whole pack plays alone
+      assert.strictEqual(r.gb === undefined, r.memory !== undefined, `${r.name}: gb or memory`);
+      if (r.gb !== undefined) assert(r.name.startsWith('small-') && r.gb >= 2 && r.gb <= 12, `${r.name}: gb`);
     }
+  });
+  await test('a castle\'s scene tells its times and fails on everything else', () => {
+    const { TIMES, onlyLate } = require('../prototypes/wicket-title/times.js'), src = path.join(ROOT, 'prototypes/wicket-title/mod/src/wicketlook');
+    const java = fs.readdirSync(src).filter((f) => f.endsWith('.java')).map((f) => fs.readFileSync(path.join(src, f), 'utf8')).join('\n');
+    for (const t of TIMES) assert(java.includes(`${t}"`), `no fact of the test mod ends with: ${t}`);
+    const late = (name, detail, ok = false) => onlyLate({ name, ok, detail });
+    assert(late('door, the way out: back within 5 s', '8435 ms') && late('waiting: unseen, the world goes on', '22 ticks of 40') && late('in the castle: the world goes on, and they live in it', '31 ticks of 60, and they 30'));
+    assert(!late('waiting: unseen, the world goes on', '0 ticks of 40') && !late('in the castle: the world goes on, and they live in it', '31 ticks of 60, and they 0'), 'a world that stands still is no slow one');
+    assert(!late('door: within a second', '-4 ms') && !late('door: it answers at once', 'NOTHING') && !late('door, the way out: back within 5 s', '8435 ms', true));
   });
   await test('a request brings no command', () => {
     for (const bad of [[], [''], ['../x'], ['start;calc'], ['start calc'], ['Start'], ['start\n'], ['-start'], ['start-'], ['a'.repeat(41)], ['constructor'], ['toString'], ['--pack', 'p']]) refused(bad);
@@ -167,10 +181,11 @@ const fs = require('fs'), path = require('path'), os = require('os'), { spawn } 
 const [what, , work] = process.argv.slice(2), root = path.resolve(__dirname, '../..'), run = path.join(work, 'runs/one');
 fs.mkdirSync(path.join(run, 'shots'), { recursive: true });
 const mods = path.join(root, 'minecraft/mods'), jars = fs.existsSync(mods) ? fs.readdirSync(mods).filter((f) => f.endsWith('.jar')) : [];
-fs.writeFileSync(path.join(run, 'seen.json'), JSON.stringify({ jars: jars.length, own: jars.filter((f) => fs.readFileSync(path.join(mods, f), 'utf8') === 'ours').length, options: fs.existsSync(path.join(root, 'minecraft/options.txt')) && fs.readFileSync(path.join(root, 'minecraft/options.txt'), 'utf8'), cfg: fs.existsSync(path.join(root, 'instance.cfg')) && fs.readFileSync(path.join(root, 'instance.cfg'), 'utf8'),
+fs.writeFileSync(path.join(run, 'seen.json'), JSON.stringify({ jars: jars.length, own: jars.filter((f) => fs.readFileSync(path.join(mods, f), 'utf8') === 'ours').length, options: fs.existsSync(path.join(root, 'minecraft/options.txt')) && fs.readFileSync(path.join(root, 'minecraft/options.txt'), 'utf8'), toml: fs.existsSync(path.join(root, 'minecraft/config/wicket-client.toml')) && fs.readFileSync(path.join(root, 'minecraft/config/wicket-client.toml'), 'utf8'), cfg: fs.existsSync(path.join(root, 'instance.cfg')) && fs.readFileSync(path.join(root, 'instance.cfg'), 'utf8'),
   prism: require('../performance/env.js').prism, castle: ['wicket-client.toml', 'immersive_portals.json'].every((f) => fs.existsSync(path.join(root, 'minecraft/config', f))) }));
 fs.writeFileSync(path.join(run, 'shots/a.png'), Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10]), Buffer.alloc(100)]));
 console.log('I am ' + os.userInfo().username + ' in ' + root + ' with ' + process.argv.length);
+if (what === 'ok') console.log('TOLD back within 5 s  (8435 ms) in ' + root);
 if (what === 'bad') { console.log('FAIL the door opens in ' + root); process.exit(1); }
 if (what === 'full') { console.log('NOT STARTED, 1.0 GB free, wants 7.5'); process.exit(7); }
 if (what === 'touch') fs.appendFileSync(process.env.TEST_PACK_FILE, 'x');
@@ -242,6 +257,8 @@ const RUNS = {
     assert(!new RegExp(`I am ${me} `, 'i').test(text) && /I am <name> in <clone>/.test(text), 'a name in what is handed back');
     const res = w.result('good');
     assert.deepStrictEqual([res.verdict, res.commit, res.memory, res.java, res.testPackChanged, res.notHandedBack], ['PASSED', w.git('rev-parse', 'HEAD').trim(), 4500, 'zgc', 0, []]);
+    assert.deepStrictEqual(res.told, ['back within 5 s  (8435 ms) in <clone>'], 'what is told fails nothing');
+    assert(res.memoryGb.leastFree > 0 && res.memoryGb.leastFree <= res.memoryGb.freeAtTheStart && res.memoryGb.heldByTheScene >= 0, JSON.stringify(res.memoryGb));
     assert.deepStrictEqual([...new Set(Object.values(res.sha256OfOurJars))], [require('crypto').createHash('sha256').update('ours').digest('hex')]);
     assert.strictEqual(Object.keys(res.sha256OfOurJars).length, ours);
     assert.deepStrictEqual(Object.values(res.sourceStamps).map((s) => s.length), [40, 40]);
@@ -273,6 +290,21 @@ const RUNS = {
     w.git('-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'core.hooksPath=none', 'commit', '-q', '-m', 'y');
     assert.strictEqual(w.play('', ['--memory', '4096']).last, 'PASSED bare');
     w.clean();
+  },
+  'no castle, whatever the commit says': (w) => {
+    const file = path.join(w.clone, 'minecraft/config/wicket-client.toml'), text = '#The castle\r\ncastle = true\r\nheap_mb = 2560\r\n';
+    const commit = () => { w.git('add', '-A', 'minecraft/config'); w.git('-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'core.hooksPath=none', 'commit', '-q', '-m', 'z'); };
+    const toml = () => JSON.parse(fs.readFileSync(path.join(w.out('good'), 'runs/one/seen.json.txt'), 'utf8')).toml;
+    assert.strictEqual(w.play('good').last, 'PASSED good');
+    assert.strictEqual(toml(), 'castle = false\n', 'a commit without the setting');
+    w.put(file, text);
+    commit();
+    assert.strictEqual(w.play('good').last, 'PASSED good');
+    assert.strictEqual(toml(), text.replace('true', 'false'), 'a commit that wants it');
+    assert.strictEqual(fs.readFileSync(file, 'utf8'), text, 'the commit\'s own is back');
+    w.clean();
+    fs.rmSync(file);
+    commit();
   },
   'the test pack is only read, and a change in it is told': (w) => {
     const r = w.play('touch');
@@ -346,6 +378,8 @@ const PLANTED = [
   ['the memory is not passed on', '`MaxMemAlloc=${memory || 4096}`', '`MaxMemAlloc=4096`', 'a good run'],
   ['the launcher is not named', 'if (prism) process.env[PRISM] = prism;', '', 'a good run'],
   ['our jars are not laid over', 'for (const j of ours) { fs.copyFileSync(j.src', 'for (const j of []) { fs.copyFileSync(j.src', 'a good run'],
+  ['the commit\'s castle stays on', 'castleOff(text));', 'text);', 'no castle, whatever the commit says'],
+  ['the commit\'s setting is not put back', 'began: new Date(began).toISOString(), was, laid:', 'began: new Date(began).toISOString(), laid:', 'no castle, whatever the commit says'],
   ['names are not taken out', 'names: [os.userInfo().username, os.hostname(), process.env.COMPUTERNAME]', 'names: []', 'a good run'],
   ['a failed step is passed over', 'if (late || (code !== 0 && !job.goOn)) break;', 'if (late) break;', 'what fails and what never began'],
   ['a failed build is played', "if (status !== 0) throw new Over('FAILED'", "if (status === 99) throw new Over('FAILED'", 'what fails and what never began'],

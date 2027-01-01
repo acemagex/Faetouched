@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.loading.LoadingModList;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -29,6 +30,7 @@ class FrameTest {
     @TempDir
     static Path at;
     private static Land castle;
+    private static Vec3 arrives;
 
     @BeforeAll
     static void game() throws IOException {
@@ -36,7 +38,7 @@ class FrameTest {
         if (LoadingModList.get() == null) LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        Building.put(at, at.resolve("world"));
+        arrives = Building.put(at, at.resolve("world")).arrives();
         castle = new Land(at.resolve("world"));
     }
 
@@ -84,8 +86,8 @@ class FrameTest {
         final Frame door = Building.door();
         assertEquals(5 * 6 * 2, door.blocks().size());
         for (final BlockPos p : BlockPos.betweenClosed(-2, 100, -2, 2, 105, -1)) {
-            final boolean inside = Math.abs(p.getX()) <= 1 && p.getY() >= 101 && p.getY() <= 104 && p.getZ() == -1, corner = Math.abs(p.getX()) == 1 && p.getY() == 104;
-            assertEquals(inside && !corner, door.isOpen(p), p.toShortString() + " is " + door.blocks().get(p));
+            final boolean inside = Math.abs(p.getX()) <= 1 && p.getY() >= 101 && p.getY() <= 104 && p.getZ() == -1;
+            assertEquals(inside, door.isOpen(p), p.toShortString() + " is " + door.blocks().get(p));
         }
         assertFalse(door.has(new BlockPos(0, 101, 0)), "before the door everything is free to change");
         assertFalse(door.has(new BlockPos(3, 101, -1)), "the wall beside it too");
@@ -93,23 +95,28 @@ class FrameTest {
 
     @Test
     void oneWalksToTheDoorOfWicketsOwnCastle() {
-        assertTrue(Walk.leadsToTheDoor(castle));
+        assertTrue(leads(castle));
+        assertEquals(new Vec3(0.5, 101, 6), arrives, "the tests of the doorway look at it from there");
+    }
+
+    private static boolean leads(final BlockGetter land) {
+        return Walk.leadsToTheDoor(land, arrives);
     }
 
     @Test
     void aCastleThatNobodyCanUseIsKnown() {
-        assertFalse(Walk.leadsToTheDoor(new Built().fill(Blocks.STONE, 0, 101, 4, 0, 102, 4)), "they arrive inside a stone");
-        assertFalse(Walk.leadsToTheDoor(new Built().fill(Blocks.STONE, -1, 101, 3, 1, 103, 5).fill(Blocks.AIR, 0, 101, 4, 0, 102, 4)), "they are walled in");
-        assertFalse(Walk.leadsToTheDoor(new Built().fill(Blocks.GLASS_PANE, -1, 101, 0, 1, 104, 0)), "panes stand before the door");
-        assertFalse(Walk.leadsToTheDoor(new Built().fill(Blocks.AIR, -60, -64, -60, 60, 100, 60)), "they fall out of the world");
-        assertFalse(Walk.leadsToTheDoor(new Built().fill(Blocks.AIR, -60, 99, 0, 60, 100, 60)), "the floor lies too deep to come up to the door");
+        assertFalse(leads(new Built().fill(Blocks.STONE, 0, 101, 5, 0, 102, 5)), "they arrive with one foot inside a stone");
+        assertFalse(leads(new Built().fill(Blocks.STONE, -1, 101, 4, 1, 103, 7).fill(Blocks.AIR, 0, 101, 5, 0, 102, 6)), "they are walled in");
+        assertFalse(leads(new Built().fill(Blocks.GLASS_PANE, -1, 101, 0, 1, 104, 0)), "panes stand before the door");
+        assertFalse(leads(new Built().fill(Blocks.AIR, -60, -64, -60, 60, 100, 60)), "they fall out of the world");
+        assertFalse(leads(new Built().fill(Blocks.AIR, -60, 99, 0, 60, 100, 60)), "the floor lies too deep to come up to the door");
     }
 
     @Test
     void whatOneGetsOverIsNoWall() {
-        assertTrue(Walk.leadsToTheDoor(new Built().fill(Blocks.STONE, -10, 101, 2, 10, 101, 2)), "one block high");
-        assertTrue(Walk.leadsToTheDoor(new Built().fill(Blocks.LANTERN, -10, 101, 2, 10, 101, 2)), "lanterns");
-        assertTrue(Walk.leadsToTheDoor(new Built().fill(Blocks.WATER, -10, 99, 0, 10, 100, 3)), "a ditch full of water");
-        assertTrue(Walk.leadsToTheDoor(new Built().fill(Blocks.STONE, -8, 101, 2, 10, 110, 2)), "a wall with a gap before the bookshelves");
+        assertTrue(leads(new Built().fill(Blocks.STONE, -10, 101, 2, 10, 101, 2)), "one block high");
+        assertTrue(leads(new Built().fill(Blocks.LANTERN, -10, 101, 2, 10, 101, 2)), "lanterns");
+        assertTrue(leads(new Built().fill(Blocks.WATER, -10, 99, 0, 10, 100, 3)), "a ditch full of water");
+        assertTrue(leads(new Built().fill(Blocks.STONE, -8, 101, 2, 10, 110, 2)), "a wall with a gap before the bookshelves");
     }
 }

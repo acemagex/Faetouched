@@ -37,7 +37,7 @@ No Create addon on 1.21.1 NeoForge covers a full textile pipeline, so Faetouched
 - **Thistledown:** Growing thistle drops back to stage 1 and releases collectible **thistledown gas** when blown by a Create fan at full maturity. Blowing a fan during a growth tick **kills** the plant, so automation must time full maturity. A loom weaves thistledown gas into thistledown silk ([built](textiles-built.md#thistledown-built)).
 - **Moon moths & moon silk** ([built](textiles-moon-silk.md)):
   - Wild moon moths periodically eat a specific plant to lay eggs, laying strictly on one leaf type.
-  - Using that leaf on a horizontal bamboo frame creates a **leaf-lined frame** holding up to **16 eggs**, each on an independent timer.
+  - Using that leaf on a horizontal bamboo frame creates a **leaf-lined frame** holding up to **16 eggs**, each on an independent timer. How well a worm is fed sets the grade of its silk.
   - Eggs hatch into visible moon silkworms that eat leaves and spin cocoons. Cocoons harvest by right-click or drop through the frame when **steam** passes through (`GAS_SENSORS` / Effluvia hook).
   - Heated basin mixing boils cocoons into sterile cocoons; a custom reeling machine spins thread, and a loom weaves moon silk.
 - **Fae clams & sea silk:**
@@ -85,7 +85,7 @@ Reconciles the pre-Suite `prototypes/textiles/plan.md` (2026-11-29) with settled
 
 1. What is left of the author questions in `prototypes/textiles/plan.md` §5: `Q4` to `Q6` (lanolin, frame visuals, clams), `Q8` (fulling) and `Q10` (equipment).
 2. EMI discoverability (Pillar 5) for failure/world mechanics (fouled retting, steam-dropped cocoons); the seeds of thistle and its down have a page each.
-3. Whether thistle seeds come from grass or thistles grow wild. Exact gases for sea-silk growth vs pearl production. The leaf, the flowers and the moon rule that [moon silk](textiles-moon-silk.md#open-questions) has for now.
+3. Exact gases for sea-silk growth vs pearl production.
 4. Full magical woad dye list (fluid recipes, equipment effects, and placed-block visual effects) and spinning gold's fae-debt link.
 
 ## Sources

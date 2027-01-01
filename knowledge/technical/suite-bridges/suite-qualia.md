@@ -1,9 +1,9 @@
 ---
 title: "Qualia (Faetouched Pack Integration)"
-summary: "Faetouched pack integration notes for Qualia (0.11.3), linking its canonical standalone docs under suite/qualia/docs/."
+summary: "Faetouched pack integration notes for Qualia (0.13.0), linking its canonical standalone docs under suite/qualia/docs/."
 kind: reference
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 covers:
   - suite/qualia/gradle.properties
   - suite/qualia/docs/index.md
@@ -13,7 +13,7 @@ depends_on:
 
 # Qualia (Pack Integration)
 
-Qualia (`qualia`, package `dev.acemagex.qualia`, version `0.11.3`, network version `"5"`) attaches pack-defined properties (**qualia**) to items, fluids, gases, and entities, with carry/breeding/spawn/effect/look engines, recipe grade demands, and unified tooltip/Jade/EMI display.
+Qualia (`qualia`, package `dev.acemagex.qualia`, version `0.13.0`, network version `"5"`) attaches pack-defined properties (**qualia**) to items, fluids, gases, and entities, with carry/breeding/spawn/effect/look engines, recipe grade demands, and unified tooltip/Jade/EMI display.
 
 > **Canonical standalone technical docs:** [suite/qualia/docs/index.md](../../../suite/qualia/docs/index.md) ([README](../../../suite/qualia/README.md)).
 > **Historical Phase 0 contract & build diary:** [archive/apis/suite-qualia-legacy.md](../../archive/apis/suite-qualia-legacy.md) and [archive/suite-v1-mods/qualia.md](../../archive/suite-v1-mods/qualia.md).
@@ -22,14 +22,14 @@ Qualia (`qualia`, package `dev.acemagex.qualia`, version `0.11.3`, network versi
 
 | Area | Canonical Docs |
 |---|---|
-| Architecture & shapes | [architecture.md](../../../suite/qualia/docs/architecture.md), [qualia-files.md](../../../suite/qualia/docs/qualia-files.md), [shapes.md](../../../suite/qualia/docs/shapes.md), [rules.md](../../../suite/qualia/docs/rules.md), [gases.md](../../../suite/qualia/docs/gases.md) |
+| Architecture & shapes | [architecture.md](../../../suite/qualia/docs/architecture.md), [qualia-files.md](../../../suite/qualia/docs/qualia-files.md), [shapes.md](../../../suite/qualia/docs/shapes.md), [rules.md](../../../suite/qualia/docs/rules.md), [gases.md](../../../suite/qualia/docs/gases.md), [placed-blocks.md](../../../suite/qualia/docs/placed-blocks.md) |
 | Carry, recipes & display | [carry-rules.md](../../../suite/qualia/docs/carry-rules.md), [carry-formulas-and-hooks.md](../../../suite/qualia/docs/carry-formulas-and-hooks.md), [recipes.md](../../../suite/qualia/docs/recipes.md), [display.md](../../../suite/qualia/docs/display.md) |
 | Entities, effects & looks | [entities.md](../../../suite/qualia/docs/entities.md), [breeding.md](../../../suite/qualia/docs/breeding.md), [spawning.md](../../../suite/qualia/docs/spawning.md), [effects-attributes.md](../../../suite/qualia/docs/effects-attributes.md), [effects-status-and-particles.md](../../../suite/qualia/docs/effects-status-and-particles.md), [look-tints.md](../../../suite/qualia/docs/look-tints.md), [look-overlays-and-items.md](../../../suite/qualia/docs/look-overlays-and-items.md) |
 | Scripts, commands & tests | [scripts.md](../../../suite/qualia/docs/scripts.md), [commands.md](../../../suite/qualia/docs/commands.md), [schemas.md](../../../suite/qualia/docs/schemas.md), [typings.md](../../../suite/qualia/docs/typings.md), [testing.md](../../../suite/qualia/docs/testing.md) |
 
 ## Faetouched Pack Integration & Mod Interactions
 
-- **Where qualia are lost:** Vanilla and Create recipes without a carry rule (which of Create's machines can have one: [Cotter](../../../suite/cotter/docs/grades.md#which-machines); the pack has rules for washing wool and weaving cloth, `minecraft/kubejs/data/faetouched/qualia/carry/`), placing non-suite blocks, buckets, fluids/settling gases placed in-world, and Create crushing wheels deleting rejected stacks.
+- **Where qualia are lost:** Vanilla and Create recipes without a carry rule (which of Create's machines can have one: [Cotter](../../../suite/cotter/docs/grades.md#which-machines); the pack has rules for washing wool and weaving cloth, `minecraft/kubejs/data/faetouched/qualia/carry/`), some ways a [placed block](../../../suite/qualia/docs/placed-blocks.md#what-happens-to-them) is moved or broken, buckets, fluids/settling gases placed in-world, and Create crushing wheels deleting rejected stacks.
 - **A thing without a grade must count as the lowest:** an input that stores no value is read at its quale's `default`, so a default above the bottom lets crafting wash off a bad grade.
 - **What values on creatures are for (the author):** behaviour, loot and look, a breeding system with traits that are inherited and mutate, and enemies that grow with quest progress. The means are built ([breeding](../../../suite/qualia/docs/breeding.md), [spawning](../../../suite/qualia/docs/spawning.md)); the pack breeds [the grade of a sheep's fleece](../../gameplay/textiles.md#wool-built), and uses the rest only in tests.
 - **Create `6.0.10` storage behaviour (accepted for now; the author: "storage system problems are for the player to solve", and a storage system of our own can come later if it becomes a problem):**

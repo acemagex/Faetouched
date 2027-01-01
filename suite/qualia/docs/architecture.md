@@ -3,13 +3,13 @@ title: "Qualia Architecture & Settled Invariants"
 summary: "Core terminology, shape/combine/remainder contracts, storage defaults, unified formatter, EMI/Jade hooks, entities, effects, and client looks."
 kind: spec
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 covers:
   - suite/qualia/src/main/java/dev/acemagex/qualia/api/**
 ---
 # Qualia Architecture & Settled Invariants
 
-Qualia (`qualia`, package `dev.acemagex.qualia`, current version `0.11.3`, network version `"5"`) gives items, fluids, gases, and entities pack-defined properties (**qualia**; singular **quale**). Qualia supplies the storage, shape registry, combining, carry/breeding/spawn/effect/look engines, recipe ingredients, and display formatting; packs declare all qualia and rules as data.
+Qualia (`qualia`, package `dev.acemagex.qualia`, current version `0.13.0`, network version `"5"`) gives items, fluids, gases, and entities pack-defined properties (**qualia**; singular **quale**). Qualia supplies the storage, shape registry, combining, carry/breeding/spawn/effect/look engines, recipe ingredients, and display formatting; packs declare all qualia and rules as data.
 
 ## Core Principles & Terms
 
@@ -60,9 +60,11 @@ See [display.md](display.md), [carry-rules.md](carry-rules.md), and [recipes.md]
 - **Entities & player death:** Entity qualia survive mob conversion and dimension changes (and End exit). Player death behaviour is declared per quale via `on_death`: **`clear` (default)**, `keep`, or either followed by a respawn rule. Entity changes fire `QualeChangedEvent` / `QualiaEvents.entityChanged`; **stacks emit no change event** (avoiding preview noise).
 - **Breeding & spawning:** `breeding/` (`parent_a`, `parent_b`, `offspring`, `inherit`) and `spawn/` (mob + nearest player, `player_within`, 128 blocks by default) support conditional mutations via Heddle rules. **No rule runs by itself** for worldgen mobs, `/summon` with data, or a baby from a spawn egg used on a grown mob: a script must call `Qualia.breed` or `Qualia.spawned` ([by hand](spawning.md#by-hand)). A villager's child gets spawn rules (type `breeding`, no parents), not breeding rules.
 - **Effects (`effect/`):** Transient attribute modifiers (via curve or Heddle `number` formula, sampled on reconcile), infinite mob effects that milk does not remove unless `cures` lists it (`qualia:effects`, `{format: 1}`), and server particles. Max-health modifiers preserve health share and save true health in `qualia:health` (`{format: 1}`). Client tooltips compute item `number` formulas only when `answersOnClient()` is true (otherwise omitting bonus and logging once per file).
-- **Client looks (`assets/<ns>/qualia/look/`):** Three tint modes — **`multiply`**, **`colourise`**, and **`hue_shift`** — all drawn via cached recoloured texture copies (`0.7.0` removed the z-fighting colour wash and `by: vertex`, falling back to passed model colour only when texture copying is unavailable), plus cutout/translucent/emissive overlays, client glow colour (winning over team colour), particles, and name tags. Items use per-quale/per-value item model properties (no item tint). Client switches live in `config/qualia-client.toml` (`mixins = false` hard off-switch).
+- **Client looks (`assets/<ns>/qualia/look/`):** Three tint modes — **`multiply`**, **`colourise`**, and **`hue_shift`** — all drawn via cached recoloured texture copies (`0.7.0` removed the z-fighting colour wash and `by: vertex`, falling back to passed model colour only when texture copying is unavailable), plus cutout/translucent/emissive overlays, a sheep's fleece by its own texture, client glow colour (winning over team colour), particles, and name tags. Items use per-quale/per-value item model properties (no item tint). Client switches live in `config/qualia-client.toml` (`mixins = false` hard off-switch).
 
 See [entities.md](entities.md), [breeding-spawning.md](breeding.md), [effects.md](effects-attributes.md), and [look.md](look-tints.md).
+
+- **Placed blocks (`placed/`):** A block keeps the qualia of the item it was placed from, in the chunk beside its blocks (`qualia:placed`, `{format: 1}`), and its drop has them again ([placed-blocks.md](placed-blocks.md)).
 
 ## Open / Deferred Items
 

@@ -30,6 +30,12 @@ stint:remembered_crafts
 stint:link
 stint:link_board
 stint:links
+# Stint 0.31.0: a table, its item, its block entity and its scene, the lines half traced on a piece, and a path source (suite/stint, table/TracingTables.java, table/SideSource.java)
+stint:tracing_table
+stint:half_traced
+# A quantity of Heddle's rules (suite/heddle, rule/Builtins.java), asked by the staff's sequence for the side before the player
+heddle:target_number  # held by nothing: a quantity type, which Heddle keeps
+stint:side  # held by nothing: a path source of stint:trace, which Stint keeps
 # Armour making's sheet of mail (slice 2; minecraft/kubejs/startup_scripts/faetouched_armour_mail.js): a board, the rings and the sheet they become
 faetouched:armour_ring_board
 faetouched:armour_loose_rings

@@ -10,21 +10,25 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * What Wicket must know of a castle beside its blocks: how far its land goes, which blocks are the gate, and the two ways in. It
  * lies as {@code castle.json} in the castle's file, for people to change.
  *
  * @param reach how many chunks the land goes from the player to each side
+ * @param arrives where the player's feet are when they come. They face the door
  * @param roam  how many blocks from the place of arrival one can go before the mist leads back, or 0 for as far as the land goes
  * @param moon  what shines beside its own blocks, or null
  * @param full  the way in at the game's start, from the eye of the painted picture
  * @param brief the way in after a world
  */
-public record Plan(int reach, double roam, Moon moon, Gate gate, Way full, Way brief) {
+public record Plan(int reach, Vec3 arrives, double roam, Moon moon, Gate gate, Way full, Way brief) {
 
     /** Beyond this the game shows a player no chunk, whatever a server says. */
     private static final int FARTHEST = 23;
+    /** Where one came to stand before a castle said it itself. Whoever saved theirs then finds themselves where they always did. */
+    private static final Vec3 ONCE = new Vec3(0.5, 101, 4.5);
 
     /**
      * A box, both corners included, and the names of the blocks in it that move. It looks south, and its leaves open to the north.
@@ -57,7 +61,7 @@ public record Plan(int reach, double roam, Moon moon, Gate gate, Way full, Way b
             final Set<String> of = new LinkedHashSet<>();
             for (final JsonElement e : g.getAsJsonArray("of")) of.add(e.getAsString());
             final Gate gate = new Gate((int) Math.min(a[0], b[0]), (int) Math.min(a[1], b[1]), (int) Math.min(a[2], b[2]), (int) Math.max(a[0], b[0]), (int) Math.max(a[1], b[1]), (int) Math.max(a[2], b[2]), of, rests(g, of));
-            return new Plan(reach, o.has("roam") ? o.get("roam").getAsDouble() : 0, o.has("moon") ? moon(o.getAsJsonObject("moon")) : null, gate, way(o.getAsJsonObject("long"), reach), way(o.getAsJsonObject("short"), reach));
+            return new Plan(reach, o.has("arrives") ? place(o.get("arrives")) : ONCE, o.has("roam") ? o.get("roam").getAsDouble() : 0, o.has("moon") ? moon(o.getAsJsonObject("moon")) : null, gate, way(o.getAsJsonObject("long"), reach), way(o.getAsJsonObject("short"), reach));
         } catch (final IllegalArgumentException e) {
             throw e;
         } catch (final RuntimeException e) {
@@ -84,8 +88,8 @@ public record Plan(int reach, double roam, Moon moon, Gate gate, Way full, Way b
     }
 
     /** How far from the place of arrival, in blocks. */
-    public static double away(final double x, final double z) {
-        return Math.hypot(x - 0.5, z - 4.5);
+    public double away(final double x, final double z) {
+        return Math.hypot(x - arrives.x, z - arrives.z);
     }
 
     /** The distance a server must send for all of the land to reach the player. */
@@ -106,6 +110,11 @@ public record Plan(int reach, double roam, Moon moon, Gate gate, Way full, Way b
             shines.add(new Shine(s.get(0).getAsDouble(), Integer.parseInt(s.get(1).getAsString(), 16), s.get(2).getAsDouble()));
         }
         return new Moon(at[0], at[1], at[2], o.get("radius").getAsDouble(), shines);
+    }
+
+    private static Vec3 place(final JsonElement e) {
+        final double[] n = numbers(e);
+        return new Vec3(n[0], n[1], n[2]);
     }
 
     private static Way way(final JsonObject o, final int reach) {

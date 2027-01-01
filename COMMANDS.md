@@ -132,7 +132,7 @@ Every `/qualia` command answers in chat, logs, and returns a number. A carrier i
 | `/qualia ingredient check <item> <json>` | Tests a `qualia:quale` ingredient given as text on an item. | op 2 |
 | `/qualia recipe index [network]` | Builds the recipe viewer's index and gives its summary. | op 2 |
 | `/qualia recipe demands <recipe> [network]` | One recipe's demands as the index finds them. | op 2 |
-| `/qualia test row describer\|gas\|effect-follows\|conversion-keeps\|inline-tag` | Runs one of Qualia's rows on a bare server: its lines through Heddle, a gas in a tank and in a rule, a mob's attack following a quale, a drowned as tough as the zombie was, or a tag named in a file's own predicate. | test switch: qualia, op 2 |
+| `/qualia test row describer\|gas\|effect-follows\|conversion-keeps\|inline-tag\|placed\|placed-pushed\|placed-saved\|placed-cost` | Runs one of Qualia's rows on a bare server: its lines through Heddle, a gas in a tank and in a rule, a mob's attack following a quale, a drowned as tough as the zombie was, a tag named in a file's own predicate, or what a placed block keeps: broken, pushed by a piston, saved, and what that costs. | test switch: qualia, op 2 |
 | `/qualia lines <carrier>` | The lines Qualia draws for a carrier, as text. | op 2 |
 | `/qualia lines item\|fluid\|entity\|block ...` | The same for an item, fluid, entity or a block's tanks. | op 2 |
 | `/qualia sync [client]` | The definitions sent to clients; `client`: how many this game received. | op 2 |
@@ -153,7 +153,7 @@ Confer, remove and end knacks on a player. The open ones (list, held, state, end
 
 ## Cantrip: staves and spells
 
-A staff set up and looked at by command, until the workstation.
+A staff set up and looked at by command.
 
 | Command | What it does | Needs |
 |---|---|---|
@@ -167,13 +167,12 @@ A staff set up and looked at by command, until the workstation.
 | `/cantrip set glyph\|gem <face 1-4> <id>\|none` | Sets a glyph, or the cut gem of a spell, on a face of the held staff. Example: `/cantrip set gem 4 none` | op 2 |
 | `/cantrip charges full\|empty` | Fills or empties your attuned staff. | op 2 |
 | `/cantrip gem <spell>` | Gives you a gem cut into that spell. | op 2 |
-| `/cantrip learn <spell>\|all` | You know that cut, or every cut: a raw gem can then be cut into it at a workstation. Example: `/cantrip learn all` | op 2 |
+| `/cantrip learn <spell>\|all` | You know that cut, or every cut: a raw gem can then be cut into it on a cutting block. Example: `/cantrip learn all` | op 2 |
 | `/cantrip forget <spell>\|all` | You no longer know that cut, or any. Example: `/cantrip forget all` | op 2 |
 | `/cantrip test pens` | In the test world: four pens of test creatures and you on the lane above them, in survival. | op 2 |
 | `/cantrip test pens again\|clear` | Fills the pens anew, or empties them and gives your game mode back. Example: `/cantrip test pens clear` | op 2 |
 | `/cantrip test staff <1-2>` | In the test world: a ready staff in your hand, yours and full; the second has other glyphs and the summons. Example: `/cantrip test staff 1` | op 2 |
-| `/cantrip test station` | In the test world: a workstation on the lane with both ready staves in it, and raw gems, test curios and the spellbook in your bag. | op 2 |
-| `/cantrip test workshop` | In the test world: two staff stands on the lane, a ready staff on each, the left one yours, with an attuning stone to their left and a cutting block with raw gems and a reading stand to their right. | op 2 |
+| `/cantrip test workshop` | In the test world: two staff stands on the lane, a ready staff on each, the left one yours, with an attuning stone, a cutting block with raw gems and a reading stand beside them; more raw gems, test curios and the spellbook in your bag. | op 2 |
 | `/cantrip test row <name>` | Runs one of Cantrip's server test rows. | test switch: cantrip, op 2 |
 
 ## Make a stave pattern
@@ -254,6 +253,7 @@ What wears tools made of parts, and how worn the held one is. Full page: suite/h
 | `/haftandhelm kit pieces` | Gives what the test tools are put together from, a mending bench, and what takes them apart. | op 2 |
 | `/haftandhelm kit armour` | Gives a sound test doublet, one that is nearly worn out, a cap, and what they are put together from and mended with. | op 2 |
 | `/haftandhelm kit cloth` | Gives a test doublet lined with a fine dyed cloth, linings of other cloths and dyes, and what to change them with. | op 2 |
+| `/haftandhelm kit graded` | Gives a test sword and a test pickaxe each of a poor, a middling and two fine pieces of metal, to feel what a smith's grades do. | op 2 |
 | `/haftandhelm test <row>` | Runs one of the server rows with a test tool and prints whether it held. | test switch: haftandhelm, op 2 |
 
 ## Check Effluvia
@@ -332,9 +332,8 @@ Become a sixteenth as large and big again, and change how a small body moves whi
 | `/dwindle [<players>]` | Makes you, or them, small: a thirty-second, unless the number `size` says otherwise. | op 2 |
 | `/dwindle grow [<players>]` | Big again. With no room where you are, you come out where there was some. | op 2 |
 | `/dwindle size <players> <size>` | A size of their own, from 0.03 to 1. Example: `/dwindle size @s 0.125` | op 2 |
-| `/dwindle pace snug\|stately\|brisk\|quick` | Walking, sprinting, jumping and falling together. `snug` is true proportion at a thirty-second, `stately` at a sixteenth, `brisk` is as shipped. Example: `/dwindle pace stately` | op 2 |
-| `/dwindle trial` | Makes you small and sets the same little house down twice before you: on the left of 1/16 blocks, on the right of 1/32. Needs open level ground. | op 2 |
-| `/dwindle trial away` | Clears the two houses. | op 2 |
+| `/dwindle house` | Makes you small and sets a little house of tiny blocks down before you, with small furniture to use. Needs two blocks of open level ground. | op 2 |
+| `/dwindle house away` | Takes the tiny blocks near you away, and makes you big. | op 2 |
 | `/dwindle try` | Lists every number: as it is, as shipped, and what is allowed. | op 2 |
 | `/dwindle try <number> <value>\|back` | Changes a number for everybody at once, or sets it back as shipped. Example: `/dwindle try walk 0.18` | op 2 |
 | `/dwindle try stay_tiny_after_death true\|false\|back` | Whether who dies small wakes small. As shipped they wake big. | op 2 |

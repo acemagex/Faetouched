@@ -24,6 +24,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.loading.FMLPaths;
@@ -45,10 +46,6 @@ public final class Room {
 
     private static final Logger LOG = LogUtils.getLogger();
     private static final String READY = "ready.txt";
-    /** The height the player stands at. */
-    private static final int FLOOR = 101;
-    /** Where their feet are when they come. */
-    static final BlockPos ARRIVAL = new BlockPos(0, FLOOR, 4);
     /** The middle of the night. */
     private static final int MIDNIGHT = 18_000;
     /** So many ticks after coming back from a world the land beyond the castle follows: by then the short way in is flown. */
@@ -90,7 +87,7 @@ public final class Room {
                 throw new UncheckedIOException(x);
             }
         });
-        NeoForge.EVENT_BUS.addListener(LevelEvent.CreateSpawnPosition.class, Room::begins);
+        NeoForge.EVENT_BUS.addListener(LevelEvent.CreateSpawnPosition.class, e -> begins(e, plan));
         NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class, e -> {
             final MinecraftServer s = e.getServer();
             stands(s.getGameRules(), s);
@@ -111,7 +108,7 @@ public final class Room {
             if (!(e.getEntity() instanceof ServerPlayer p)) return;
             whole = ++visits == 1;
             see(p, plan);
-            intoTheHall(p);
+            intoTheHall(p, plan);
             // nobody sees their hearts or their breath here, and there is a lake
             p.setInvulnerable(true);
         });
@@ -130,12 +127,12 @@ public final class Room {
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, e -> {
             if (!(e.getEntity() instanceof ServerPlayer p)) return;
             if (!p.getInventory().isEmpty()) p.getInventory().clearContent();
-            if (plan.roam() > 0 && Plan.away(p.getX(), p.getZ()) > plan.roam()) {
-                intoTheHall(p);
+            if (plan.roam() > 0 && plan.away(p.getX(), p.getZ()) > plan.roam()) {
+                intoTheHall(p, plan);
                 p.displayClientMessage(Component.translatable("wicket.lake.mist"), true);
             }
             // where no mist is, the land ends beyond the last hill
-            if (p.getY() < p.level().getMinBuildHeight()) intoTheHall(p);
+            if (p.getY() < p.level().getMinBuildHeight()) intoTheHall(p, plan);
             see(p, plan);
         });
     }
@@ -182,13 +179,14 @@ public final class Room {
         Files.deleteIfExists(castle.resolve(READY));
     }
 
-    public static void intoTheHall(final ServerPlayer p) {
-        p.teleportTo(p.server.overworld(), 0.5, FLOOR, 4.5, 180, 0);
+    public static void intoTheHall(final ServerPlayer p, final Plan castle) {
+        final Vec3 at = castle.arrives();
+        p.teleportTo(p.server.overworld(), at.x, at.y, at.z, 180, 0);
     }
 
     /** A new castle's players begin in its hall. The game would look for ground in every chunk around. */
-    public static void begins(final LevelEvent.CreateSpawnPosition e) {
-        e.getSettings().setSpawn(ARRIVAL, 180);
+    public static void begins(final LevelEvent.CreateSpawnPosition e, final Plan castle) {
+        e.getSettings().setSpawn(BlockPos.containing(castle.arrives()), 180);
         e.setCanceled(true);
     }
 

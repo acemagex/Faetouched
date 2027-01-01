@@ -57,7 +57,7 @@ Each time a world opens, the groups of the creative menu are built on the drawin
 - **JEI and EMI agree only because of the order of the login:** the server sends the recipes before the rights, so JEI starts without rights, as EMI does. Code that holds messages back keeps that order, or somebody in creative with cheats gets everything built twice.
 - **The search group** gathers all others, can't be split and takes 0.08 to 0.16 s. It is built after the ordinary ones, or ModernFix forgets it.
 - **AgriCraft's group reads the plants from `Minecraft.level`,** not from what it is handed.
-- **Two log lines take 42% of the building.** NeoForge writes "Firing event for phase" and "Fired event for phase" for every mod, group and priority (`ModContainer.acceptEvent`). Its log settings let all that is marked LOADING through, so the text is put together and then dropped, since no log takes that level.
+- **Two log lines take 42% of the building.** NeoForge writes "Firing event for phase" and "Fired event for phase" for every mod, group and priority (`ModContainer.acceptEvent`). Its log settings let all that is marked LOADING through, so the text is put together and then dropped, since no log takes that level. [Faetouched Fixes leaves the two lines out](../../fixes/docs/item-groups.md).
 - **The rest of JEI's start** is mostly Create's recipes, 0.1 to 0.5 s, spread over many small steps.
 
 Read from samples of the drawing thread in 14 joins of the whole pack (2027-01-01).
@@ -67,6 +67,8 @@ Read from samples of the drawing thread in 14 joins of the whole pack (2027-01-0
 - The graphics card and the drawing itself: both have most of each frame to spare without shaders.
 - Java's memory clearing, for the long hitches: 4 of 3,371 pauses took over 50 ms. For the small stutter it is the main cause, see above.
 - Immersive Portals, on entering the Nether on a quiet computer (one pair of runs).
+
+**Left as it is:** each world that is opened and closed in one session of the game leaves about 190 MB in memory. The author's decision of 2027-01-01 is to mend no more of it, since closing the game clears it ([what was found](../../fixes/docs/closed-worlds.md#what-a-held-server-still-weighs)).
 
 ## Rules for Mods and Scripts of This Pack
 

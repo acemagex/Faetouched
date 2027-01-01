@@ -23,6 +23,7 @@ import dev.acemagex.stint.api.ActResult;
 import dev.acemagex.stint.api.ActSource;
 import dev.acemagex.stint.api.DrawResult;
 import dev.acemagex.stint.api.InputReturn;
+import dev.acemagex.stint.api.Moment;
 import dev.acemagex.stint.api.OnFail;
 import dev.acemagex.stint.api.RecordView;
 import dev.acemagex.stint.api.StepAct;
@@ -49,7 +50,10 @@ import dev.acemagex.stint.data.Readers;
 import dev.acemagex.stint.data.StintData;
 import dev.acemagex.stint.record.Rec;
 import dev.acemagex.stint.record.RecordFile;
+import dev.acemagex.stint.replay.ActForms;
 import dev.acemagex.stint.seq.Progress;
+import dev.acemagex.stint.table.TracingTableEntity;
+import dev.acemagex.stint.table.TracingTables;
 import dev.acemagex.stint.work.Placed;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -1408,6 +1412,51 @@ public final class Engine implements Stints, StintRecords {
     }
 
     /**
+     * 0.32.0: whether the work is ready for a worker's recorded act ({@link StepType#moment}). Not yet, while a step that runs by itself comes
+     * before the act's own. Now, where the act would be refused: then the act says why. A step that throws is never ready.
+     */
+    public Moment moment(final ServerPlayer worker, final TargetIdentity target, final String step, final Object act) {
+        final Rec r = file().get(target).filter(x -> !x.released && sessions.holds(worker, x)).orElse(null);
+        final SequenceFile seq = r == null ? null : sequenceOf(r);
+        final int i = seq == null ? -1 : seq.index(step);
+        if (i < 0) return Moment.NOW;
+        if (!Progress.open(seq.optionals(), states(r)).contains(i) || !begun(r.steps.get(i))) {
+            final OptionalInt cur = Progress.current(seq.optionals(), states(r));
+            return cur.isPresent() && cur.getAsInt() < i && begun(r.steps.get(cur.getAsInt())) && !ActForms.has(seq.steps().get(cur.getAsInt()).typeId()) ? Moment.NOT_YET : Moment.NOW;
+        }
+        final StepDef d = seq.steps().get(i);
+        final Optional<ServerLevel> level = level(r);
+        if (level.isEmpty() || !d.type().actType().isInstance(act)) return Moment.NOW;
+        final Ctx<?, ?> c = new Ctx<>(this, r, i, d, level.get(), Optional.of(worker));
+        c.readOnly = true;
+        try {
+            final Moment m = momentRaw(d.type(), c, act);
+            // who waits for the work is not idle
+            if (m instanceof Moment.NotYet) sessions.touch(worker, r);
+            return m;
+        } catch (final RuntimeException ex) {
+            LOG.error("Stint: step {} of {} threw asking whether it is the moment: {}", d.id(), r.identity().asKey(), ex.toString(), ex);
+            return Moment.never(Component.literal("its step threw " + ex));
+        } finally {
+            c.close();
+        }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static Moment momentRaw(final StepType type, final Ctx c, final Object act) {
+        return type.moment(c, act);
+    }
+
+    /** 0.32.0: the ticks a step still has, by its own time or the sequence's clock; empty for one with no limit. */
+    public OptionalLong left(final TargetIdentity target, final String step) {
+        final Rec r = file().get(target).filter(x -> !x.released).orElse(null);
+        final SequenceFile seq = r == null ? null : sequenceOf(r);
+        final int i = seq == null ? -1 : seq.index(step);
+        final OptionalLong at = i < 0 ? OptionalLong.empty() : deadline(r, i);
+        return at.isEmpty() ? at : OptionalLong.of(at.getAsLong() - now());
+    }
+
+    /**
      * 0.24.0: why this player's act on a step that asks again at each ({@link StepType#handAtEveryAct}) is refused: what the
      * step's needs say of the stack in their hand. Empty when it will do, or when what they held a moment ago did ({@link Hands}).
      */
@@ -1771,9 +1820,9 @@ public final class Engine implements Stints, StintRecords {
         return Optional.of(t);
     }
 
-    /** A piece was lifted off: its record ends in the same tick. */
+    /** A piece was lifted off: its record ends in the same tick. {@code player} is null when nobody lifted it. */
     public void lifted(final ServerLevel level, final BlockPos pos, final ServerPlayer player) {
-        file().at(level.dimension(), pos).ifPresent(r -> end(r, StintEndReason.TARGET_GONE, Optional.empty(), Optional.of(player)));
+        file().at(level.dimension(), pos).ifPresent(r -> end(r, StintEndReason.TARGET_GONE, Optional.empty(), Optional.ofNullable(player)));
     }
 
     /**
@@ -1976,6 +2025,11 @@ public final class Engine implements Stints, StintRecords {
             if (rd.name().isPresent()) ob.item(rd.name().get(), st);
             else ob.item(st);
         }
+        // 0.31.0: what lies on a tracing table is worked on where it lies: outcomes change a copy of it, or a result of its name takes its place
+        final Optional<TracingTableEntity> table = table(r, level.get());
+        final ItemStack lay = table.map(TracingTableEntity::held).orElse(ItemStack.EMPTY);
+        final boolean remade = seq.results().stream().anyMatch(rd -> rd.name().filter(ON_TABLE::equals).isPresent());
+        if (table.isPresent() && !remade) ob.item(ON_TABLE, lay.copy());
         final Outputs outputs = ob.build();
         r.unpaid = false;
         // a craft that made nothing runs none: its inputs go back, so an outcome that acts on the world could be had for free
@@ -2003,6 +2057,7 @@ public final class Engine implements Stints, StintRecords {
         if (gives && !seq.results().isEmpty()) {
             final List<ItemStack> spent = new ArrayList<>(placed.spent());
             used.stream().filter(in -> in.returns() == InputReturn.NEVER).map(Rec.Input::stack).forEach(spent::add);
+            if (remade && !lay.isEmpty()) spent.add(lay.copy());
             try {
                 MadeEvent.post(seq.id(), spent, List.of(), outputs, ctx);
             } catch (final RuntimeException ex) {
@@ -2012,7 +2067,11 @@ public final class Engine implements Stints, StintRecords {
         final List<ItemStack> give = new ArrayList<>(outputs.items().subList(0, h.drops().size()));
         if (gives) {
             for (final ItemStack st : outputs.items().subList(h.drops().size(), outputs.items().size())) give.addAll(stacks(st));
-            for (final String n : outputs.names()) outputs.item(n).ifPresent(st -> give.addAll(stacks(st)));
+            for (final String n : outputs.names()) {
+                final ItemStack st = outputs.item(n).orElse(ItemStack.EMPTY);
+                if (table.isPresent() && n.equals(ON_TABLE)) TracingTables.done(table.get(), lay, r.file, seq, st.split(1));
+                give.addAll(stacks(st));
+            }
         } else if (allBack) {
             LOG.warn("Stint: {} was not taken whole, or was ended meanwhile, so {} gives no result, and its inputs go back", r.identity().asKey(), seq.id());
         }
@@ -2363,6 +2422,14 @@ public final class Engine implements Stints, StintRecords {
         return r.identity().id() instanceof TargetId.AtBlock ? Placed.of(level, r.liveMembers()) : Placed.NONE;
     }
 
+    /** 0.31.0: what lies on a tracing table, by the name rules and outcomes know it by: the slot's. */
+    private static final String ON_TABLE = "workpiece";
+
+    /** The tracing table a record is on, with a piece on it. */
+    private static Optional<TracingTableEntity> table(final Rec r, final ServerLevel level) {
+        return r.identity().id() instanceof TargetId.AtBlock at && level.isLoaded(at.pos()) ? TracingTables.at(level, at.pos()) : Optional.empty();
+    }
+
     private static RuleContext.Builder named(final RuleContext.Builder b, final Placed placed) {
         placed.first().ifPresent(s -> b.itemSubject(Workpieces.PLACED_FROM, s));
         return b;
@@ -2371,8 +2438,11 @@ public final class Engine implements Stints, StintRecords {
     /** The same, with what the workpieces were placed from as it was read before they went. */
     RuleContext.Builder context(final Rec r, final ServerLevel level, final Optional<ServerPlayer> player, final Placed placed) {
         final Map<String, Double> numbers = new HashMap<>(spec(r).map(s -> s.numbers(new TargetQuery(server, r.target))).orElse(Map.of()));
+        final Optional<TracingTableEntity> table = table(r, level);
+        table.ifPresent(t -> numbers.put("side", (double) t.side()));
         numbers.putAll(r.numbers);
         final RuleContext.Builder b = named(RuleContext.of(level).target(TargetView.of(r.identity(), numbers)), placed);
+        table.ifPresent(t -> b.itemSubject(ON_TABLE, t.held()));
         player.ifPresent(p -> b.actor(p).item(p.getMainHandItem()));
         // 0.14.0: what was drawn, by its input's name; of several stacks the first
         final Set<String> named = new java.util.HashSet<>();

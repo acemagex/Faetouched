@@ -1,17 +1,13 @@
 package dev.acemagex.cantrip.client.station;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 
 /**
@@ -29,17 +25,7 @@ final class Pen {
     static final int DIM = 0xFF8D939C;
     static final int GOOD = 0xFF7FE0D8;
     static final int WARN = 0xFFF0C060;
-    static final int BAD = 0xFFF08080;
-    static final int UP = 0xFF8FE08F;
-    static final int DOWN = 0xFFF09A8A;
     static final int HEAD = 0xFFFFFFFF;
-
-    /** Whether an icon is there, asked of the resources once, and again after they are loaded anew. */
-    private static final Map<ResourceLocation, Boolean> ICONS = new HashMap<>();
-
-    static void forgetIcons() {
-        ICONS.clear();
-    }
 
     private record Spot(int x, int y, int w, int h, Runnable click, List<Component> tip) {
         boolean has(final double mx, final double my) {
@@ -72,10 +58,6 @@ final class Pen {
 
     void box(final int x, final int y, final int w, final int h, final int colour) {
         g.fill(left + x, top + y, left + x + w, top + y + h, colour);
-    }
-
-    void outline(final int x, final int y, final int w, final int h, final int colour) {
-        g.renderOutline(left + x, top + y, w, h, colour);
     }
 
     /** What has been drawn so far goes to the screen: a mod that batches the GUI draws every box of a batch before every letter. */
@@ -113,10 +95,6 @@ final class Pen {
         tip(x, y - 1, width, LINE, List.of(t));
     }
 
-    void line(final String t, final int x, final int y, final int colour) {
-        put(FormattedCharSequence.forward(t, net.minecraft.network.chat.Style.EMPTY), x, y, colour);
-    }
-
     /** Text over as many lines as it needs; the y after it. */
     int wrap(final Component t, final int x, final int y, final int width, final int colour) {
         int at = y;
@@ -125,25 +103,6 @@ final class Pen {
             at += LINE;
         }
         return at;
-    }
-
-    /** {@code <namespace>:textures/cantrip/<kind>/<path>.png}, or a square of its colour where there is none. */
-    void icon(final ResourceLocation id, final String kind, final int colour, final int x, final int y, final int size, final boolean dim) {
-        final ResourceLocation at = id.withPath(p -> "textures/cantrip/" + kind + "/" + p + ".png");
-        if (!ICONS.computeIfAbsent(at, k -> Minecraft.getInstance().getResourceManager().getResource(k).isPresent())) {
-            box(x, y, size, size, dim ? 0xFF444444 : 0xFF000000 | colour);
-            return;
-        }
-        g.flush();
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        if (dim) RenderSystem.setShaderColor(0.35F, 0.35F, 0.35F, 1);
-        try {
-            g.blit(at, left + x, top + y, size, size, 0, 0, 16, 16, 16, 16);
-            g.flush();
-        } finally {
-            RenderSystem.setShaderColor(1, 1, 1, 1);
-        }
     }
 
     /** Draws something that may be longer than its place, moved up by {@code scroll}; how far it could go. */
@@ -187,10 +146,6 @@ final class Pen {
         box(x + 1, y + 1, w - 2, h - 2, over(x, y, w, h) ? 0xFF5A6474 : on ? 0xFF4A5568 : 0xFF3A414C);
         done();
         line(t, x + 4, y + (h - 6) / 2, w - 6, WHITE);
-        spot(x, y, w, h, click, List.of());
-    }
-
-    void click(final int x, final int y, final int w, final int h, final Runnable click) {
         spot(x, y, w, h, click, List.of());
     }
 

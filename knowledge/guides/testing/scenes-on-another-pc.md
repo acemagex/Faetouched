@@ -52,7 +52,7 @@ Each run empties the usual results folder first. One given with `--results` must
 | `NOT RUN <scene>: <why>` | 3 | It says nothing about the commit: something is missing here, or the run was disturbed |
 | `BEGAN <scene>` | | It was cut off while it played: counts as failed |
 
-A request that can't be read ends as `NOT RUN: <why>`, without a scene. The results hold `result.txt` (verdict, commit, memory, each of our jars with its SHA-256, the stamp of their sources), each step's words in `texts/`, and what the scene left.
+A request that can't be read ends as `NOT RUN: <why>`, without a scene. The results hold `result.txt` (verdict, commit, the memory it was given and the most it took, each of our jars with its SHA-256, the stamp of their sources), each step's words in `texts/`, and what the scene left.
 
 **Which jars were played:** the same sources built elsewhere with `node tools/suite.js build` or `node tools/fixes.js build` give the same SHA-256. The stamp covers the whole suite, so a change in one of its mods changes the sums of all its jars.
 
@@ -65,7 +65,7 @@ The scenes are the rows of `tools/play-scenes.json`. A new one is a row there, a
 ## What It Promises
 
 - **A request brings no command.** Names are small letters, digits and hyphens, and must be a row. Any option it doesn't know is refused.
-- **It runs alone and ends by itself.** It asks nothing. After the scene's minutes it ends everything it started, and with the build it takes less than an hour. Where the PC has [a line of tests](whole-computer.md), it takes a whole turn in it.
+- **It runs alone and ends by itself.** It asks nothing. After the scene's minutes it ends everything it started, and with the build it takes less than an hour. Where the PC has [a line of tests](whole-computer.md), it takes its turn there: the whole computer, or for a small client, whose row says with `gb` how much it takes, [a client's turn](whole-computer.md#a-clients-turn-headless-testjs-client).
 - **It puts everything back.** What it lays into the clone is noted before the first file is copied, so the next start can clear a run that was cut off. Programs are ended only if number and start time are still the noted ones. It refuses a clone in which somebody plays or that differs from its commit.
 - **The test pack stays as it is.** Each file's size and time are compared before and after, and `result.txt` says so if one changed.
 - **Only texts, pictures and figures leave:** `.txt` (a log or `.json` gets that ending too), `.csv`, `.png` from the scenes' own `shots` and `screenshots`, and the recorder's two `.bin`, 60 MB at most. Names and folders of the PC, other programs on it and anything like a sign-in are replaced, and a text that still holds a name or folder stays there. What stayed is listed in `result.txt`.
@@ -78,5 +78,9 @@ Only the person who may answer for that PC can allow it. They read [the terms](h
 
 ## Limits
 
+- **No scene of the whole pack begins in Wicket's castle.** `castle = false` is written for each, whatever the commit's own setting says. Only the castle's own scenes (`small-wicket-*`, `pack-door`, `pack-door-straight`) play one, and it is lent to them.
+- **The castle's scenes say right or wrong, never how fast.** Whoever asks how long a transition takes doesn't ask there. A fact that missed only by a time stands in `result.txt` under `told` and fails nothing. A world that stood still, or a moment that never came, still fails (`prototypes/wicket-title/times.js`).
+- **The whole pack with a castle fits into 16 GB, but tightly:** `pack-door` with 5,120 MB for the game, 1,536 MB for the castle and 6 chunks of view took 9.2 GB in all, measured once on a PC with more memory. Its row plays so. With 4,096 MB the game ran out of memory.
+- **Not proven yet:** `fresh-world`, `pack-door` and `pack-door-straight` have never ended as PASSED through this script, nor have the small scenes that want the shader pack or the terms. `fresh-world` also covers the screen with its window. Play one here before it is asked for elsewhere.
 - **A hidden picture is a picture, not a speed.** Only `fresh-world` is drawn on the desktop in use, since it is timed. Its figures are compared with others from the same PC alone.
 - **Another graphics card draws slightly differently,** so the pictures are for looking at. No row compares them with pictures from elsewhere.
