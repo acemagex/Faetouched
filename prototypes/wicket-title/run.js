@@ -10,6 +10,9 @@
 //
 //   node run.js [pack] door   the door: copies of one world opened as always and beside the castle, and what each left behind (saves.js)
 //
+//   node run.js [pack] flight the way from the waking picture into the hall (FlightPart): with few mods once plain and once with the
+//                        pack's shaders, or in the whole pack
+//
 //   node run.js door page   without a castle: the page for a new world is left after World Preview has drawn its map, beside C2ME;
 //                        first with the Fixes' world_preview_put_away off, where that must fail (--fixes <jar> for Fixes that have it)
 //
@@ -43,7 +46,7 @@ if (!['build', 'server', 'check'].includes(argv[0]) && hidden.again(argv)) retur
 const at = argv.indexOf('--work');
 const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-title') : argv[at + 1] || env.fail('--work wants a folder'));
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
-const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK || DOOR ? 20 : 10;
+const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), FLIGHT = argv.includes('flight'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK || DOOR ? 20 : 10;
 if (ACCEPT) {
   // a game that somebody plays is never answered for: not in the launcher's folder, not under any instance
   const real = (p) => { let q = p; while (!fs.existsSync(q)) q = path.dirname(q); return path.join(fs.realpathSync.native(q), path.relative(q, p)).toLowerCase() + path.sep; };
@@ -52,8 +55,8 @@ if (ACCEPT) {
   for (; path.dirname(up) !== up; up = path.dirname(up)) if (['instance.cfg', 'mmc-pack.json'].some((f) => fs.existsSync(path.join(up, f)))) env.fail(`--press-accept is refused inside an instance: ${up}`);
 }
 const game = PACK ? path.join(work, 'pack/client') : path.join(work, 'game'), shared = path.join(work, 'shared');
-const HEAP_MB = PACK ? (DOOR ? 6000 : 5000) : DOOR ? 3000 : 2000;
-const NEEDS_GB = PACK ? 13 : DOOR ? 8 : 6; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
+const HEAP_MB = PACK ? (DOOR || FLIGHT ? 6000 : 5000) : DOOR || FLIGHT ? 3000 : 2000;
+const NEEDS_GB = PACK ? 13 : DOOR || FLIGHT ? 8 : 6; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
 const slash = (p) => p.split(path.sep).join('/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // what Wicket's own start gives its server (start/Launch.java), save that the terms were settled for this one by whoever set it up
@@ -208,6 +211,17 @@ function prepare(test) {
   for (const j of [test, ...(PACK ? [] : [wicket]), ...both, ...clientOnly]) fs.copyFileSync(j, path.join(game, 'mods', path.basename(j)));
 }
 
+/** Sodium, Iris, and the pack's shader pack with its settings, for the part that begins with few mods. */
+function shaders() {
+  const from = path.join(env.main, 'minecraft'), text = fs.readFileSync(path.join(from, 'config/iris.properties'), 'utf8');
+  const name = (/^shaderPack=(.+?)\s*$/m.exec(text) || [])[1];
+  if (!name || !/^enableShaders=true\s*$/m.test(text)) env.fail('the pack plays without a shader pack at the moment');
+  fs.mkdirSync(path.join(game, 'shaderpacks'), { recursive: true });
+  for (const f of [name, name + '.txt']) if (fs.existsSync(path.join(from, 'shaderpacks', f))) fs.cpSync(path.join(from, 'shaderpacks', f), path.join(game, 'shaderpacks', f), { recursive: true });
+  fs.writeFileSync(path.join(game, 'config/iris.properties'), text.replace('disableUpdateMessage=false', 'disableUpdateMessage=true'));
+  for (const j of ['sodium-neoforge-', 'iris-neoforge-'].map(packJar)) fs.copyFileSync(j, path.join(game, 'mods', path.basename(j)));
+}
+
 /** What Prism's launcher hands to Java. No account is read: an offline test name. */
 function commandLine(part) {
   const { v, base, jars } = classPath();
@@ -269,14 +283,22 @@ async function measureServer(test, name, settings) {
 /**
  * What headless-test.js leaves out of its server, and the game has: Multiblocked2's machines behind a gate, which are blocks made out of
  * files, and the test switches in local/, which more things are registered by. A castle of Wicket's own gets both, and it refuses to
- * stand if it lacks a name of the game's.
+ * stand if it lacks a name of the game's. And what Wicket switches off in its castle's copies, as in start/Folder.java, switches: else
+ * the pack's own land is made round the castle, and the castle's comes late.
  */
+const SWITCHED_OFF = { 'config/immersive_portals.json': ['enableWarning'], 'config/wover/main.json': ['force_default_world_preset'], 'config/reflowing.properties': ['generateStreams', 'generateLakes', 'largeRivers', 'playersHelpServer'] };
 function machines() {
   const to = path.join(work, 'machines'), files = 'ldlib2/assets/mbd2';
   fs.rmSync(to, { recursive: true, force: true });
   fs.cpSync(path.join(game, files), path.join(to, files), { recursive: true });
   fs.mkdirSync(path.join(to, 'local'));
   for (const f of fs.readdirSync(path.join(game, 'local'))) if (f.endsWith('.json')) fs.copyFileSync(path.join(game, 'local', f), path.join(to, 'local', f));
+  for (const [f, keys] of Object.entries(SWITCHED_OFF)) {
+    let text = fs.readFileSync(path.join(game, f), 'utf8');
+    for (const key of keys) text = text.replace(new RegExp(`((?:^|")${key}"?\\s*[:=]\\s*)true`, 'm'), '$1false');
+    fs.mkdirSync(path.dirname(path.join(to, f)), { recursive: true });
+    fs.writeFileSync(path.join(to, f), text);
+  }
   return to;
 }
 
@@ -317,10 +339,11 @@ async function play(test, part, all) {
   if (authorPlays() || otherClient()) { console.log('NOT STARTED, a game client is running'); process.exit(6); }
   const free = os.freemem() / 2 ** 30;
   if (free < NEEDS_GB) { console.log(`NOT STARTED, ${free.toFixed(1)} GB free, wants ${NEEDS_GB}`); process.exit(7); }
-  for (const f of ['pid.txt', 'stop.txt', 'go.txt', 'kill-game.txt', 'stands.txt']) fs.rmSync(path.join(shared, f), { force: true });
+  for (const f of ['pid.txt', 'stop.txt', 'go.txt', 'kill-game.txt', 'stands.txt', 'land.txt']) fs.rmSync(path.join(shared, f), { force: true });
   for (const f of ['wicketlook', 'crash-reports']) fs.rmSync(path.join(game, f), { recursive: true, force: true });
   fs.mkdirSync(path.join(game, 'wicketlook'), { recursive: true });
   castleSwitch(part !== 'off' && !PAGE, /own$/.test(part) ? 4500 : 500);
+  if (part === 'flight-shaders') shaders();
   const out = path.join(all, part), begun = Date.now();
   fs.mkdirSync(out, { recursive: true });
   const log = (n) => fs.openSync(path.join(out, n), 'w');
@@ -388,6 +411,10 @@ async function play(test, part, all) {
   const code = await new Promise((r) => java.on('exit', r));
   clearInterval(poll); clearInterval(guard); clearInterval(lowest); clearInterval(look); clearTimeout(limit);
   if (PACK) idle();
+  if (server) {
+    const land = path.join(shared, 'land.txt'), is = fs.existsSync(land) ? fs.readFileSync(land, 'utf8') : 'it never said so';
+    fact("round the lent castle is an empty world, as round Wicket's own", is === 'nothing', is);
+  }
   if (PACK && ACCEPT && part !== 'off') sameInTheCastle();
   if (killed) {
     let s = 0;
@@ -432,6 +459,8 @@ function judge({ part, out }) {
     if (l.kind === 'first') console.log(`time: the first screen (${l.screen}) ${s(l.ms)} after the game was started`);
     if (l.kind === 'castle') console.log(`time: the castle's process was begun ${s(l.aheadMs)} before that`);
     if (l.kind === 'stands' && l.beganMs) console.log(`time: ${l.when}, the castle stood ${s(l.beganMs)} after its process was begun`);
+    if (l.kind === 'control') console.log(`time: ${l.way}, the player has control ${s(l.fromThePicturesEndMs)} after the picture was gone, ${s(l.fromTheMeltingMs)} after it began to melt`);
+    if (l.kind === 'memory') console.log(`memory, ${l.when}: the game's heap holds ${l.heapMb} MB of ${l.ofMb}, ${l.chunks} chunks are there; drawn: ${l.drawn}`);
     if (l.kind === 'in') console.log(`time: ${l.when}, the player was in the castle ${s(l.ms)} after the game was started`);
   }
   for (const l of lines) if (l.kind === 'kept') console.log(`kept in the game after ${l.save} was closed: ${l.what}`);
@@ -440,7 +469,7 @@ function judge({ part, out }) {
   if (fs.existsSync(memory)) {
     const m = fs.readFileSync(memory, 'utf8').split(/\r?\n/).filter(Boolean).map((l) => l.split(' ')), gb = (b) => (b / 2 ** 30).toFixed(2);
     const near = (who, at) => { const x = m.filter((l) => l[1] === who).sort((p, q) => Math.abs(p[0] - at) - Math.abs(q[0] - at))[0]; return x && Math.abs(x[0] - at) < 3000 ? x : null; };
-    for (const l of lines.filter((x) => x.kind === 'stands' || x.kind === 'inside')) for (const who of ['castle', 'game']) {
+    for (const l of lines.filter((x) => x.kind === 'stands' || x.kind === 'inside' || x.kind === 'memory')) for (const who of ['castle', 'game']) {
       const x = near(who, l.at);
       if (x) console.log(`memory, ${l.kind}${l.when ? ', ' + l.when : ''}, ${who}: ${gb(x[2])} GB in use, ${gb(x[3])} GB its own`);
     }
@@ -484,10 +513,10 @@ function judge({ part, out }) {
   if (authorPlays() || otherClient()) { console.log('NOT STARTED, a game client is running'); process.exit(6); }
   prepare(test);
   if (argv[0] === 'check') { console.log(`checked: ${fs.readdirSync(path.join(game, 'mods')).filter((f) => f.endsWith('.jar')).length} jars stand in ${game}, and no game was started`); process.exit(0); }
-  const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : '')), played = [];
+  const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : FLIGHT ? '-flight' : '')), played = [];
   fs.rmSync(all, { recursive: true, force: true });
   // the first start finds nothing in the computer's memory yet, so the two whose times are compared come after it
-  const parts = PAGE ? ['page-unmended', 'page'] : DOOR ? (PACK && ACCEPT ? ['door', 'door-own'] : ['door']) : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
+  const parts = PAGE ? ['page-unmended', 'page'] : FLIGHT ? (PACK ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? (PACK && ACCEPT ? ['door', 'door-own'] : ['door']) : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
   for (const part of parts) {
     played.push(await play(test, part, all));
     if (played.at(-1).why) break; // stopped from outside: the next would fare no better

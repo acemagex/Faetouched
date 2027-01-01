@@ -144,7 +144,7 @@ Objects are examples; the castle is the author's to design.
 | Add a server | The same small plus. An address must be typed, on the normal screen |
 | Options, mods, language | A desk or book that opens the normal screens |
 | Accessibility | On a key, and by an object at the start |
-| Quit | The castle's outer door, held |
+| Quit | [A boat at the shore](lobby-castle.md) |
 
 **A key always opens the plain menu.** It is needed if the castle fails to draw, for accessibility, and on slow computers.
 
