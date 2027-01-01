@@ -17,7 +17,10 @@ import java.util.Map;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -26,6 +29,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -64,7 +68,7 @@ final class NewWorld {
 
     NewWorld(final Beyond beyond) {
         this.beyond = beyond;
-        making = new Making(beyond::closed);
+        making = new Making(beyond::closed, Land::reads);
         for (final Part p : Part.values()) hovers.put(p, new Bloom.Hover());
     }
 
@@ -85,13 +89,14 @@ final class NewWorld {
 
     /** In the wheel's place. What waits behind the door is given up: the game's data can only be read with no world open. */
     void open(final Stand stand, final Vec3 eye) {
-        if (turn.wheel() == 0) board = Board.before(stand, eye, Land.mayBeShown());
         if (name == null) {
             heard = null;
             name = line("selectWorld.enterName");
             name.setValue(Component.translatable("selectWorld.newWorld").getString());
             seed = line("selectWorld.enterSeed");
         }
+        // a page that was heard and has no map gets none any more
+        if (turn.wheel() == 0) board = Board.before(stand, eye, Land.mayBeShown() && (heard == null || land != null));
         beyond.cancel();
         making.begin();
         turn.open(true);
@@ -121,12 +126,41 @@ final class NewWorld {
     void letGo(final Runnable then) {
         rest();
         putAway();
+        turn.open(false);
         making.letGo(then);
     }
 
-    /** Whether something chosen waits for the reading to end. */
-    boolean holdsUp() {
-        return making.holdsUp();
+    /**
+     * One of the game's pages comes up. From some of them a world is opened, made or joined without the door, and that waits as
+     * {@link #letGo} does. The castle is seen meanwhile, with the line over the door.
+     */
+    void opening(final ScreenEvent.Opening e) {
+        final Minecraft mc = Minecraft.getInstance();
+        final Screen next = e.getNewScreen();
+        if (next == null) return;
+        if (next == making.page()) {
+            if (making.mayBeSeen()) return;
+            // where World Preview keeps its maps in files, it puts a page of its own before this one while it does, and then this one back
+            e.setCanceled(true);
+            mc.setScreen(null);
+            return;
+        }
+        if (!making.holds() || !(next instanceof SelectWorldScreen || next instanceof JoinMultiplayerScreen || next instanceof CreateWorldScreen)) return;
+        e.setCanceled(true);
+        mc.setScreen(null);
+        letGo(() -> {
+            if (mc.screen == null) mc.setScreen(next);
+        });
+    }
+
+    /** Whether there is something to be said over the door. */
+    boolean speaks() {
+        return turn.isOpen() || making.holdsUp() || making.stage() == Making.Stage.FAILED;
+    }
+
+    /** Whether the new world was asked for and waits for a map's reading to end. */
+    boolean isWanted() {
+        return making.isWanted();
     }
 
     void forget() {
@@ -173,6 +207,12 @@ final class NewWorld {
         making.step(mc);
         if (making.page() != heard) hear(making.page());
         if (!turn.isOpen()) return;
+        if (making.stage() == Making.Stage.NOTHING) {
+            // a world was opened in another way, and the menu has nothing left behind it
+            rest();
+            turn.open(false);
+            return;
+        }
         seed();
         if (land == null || board == null) return;
         final boolean on = spot != null && spot.part() == Part.MAP;
@@ -189,6 +229,15 @@ final class NewWorld {
             }
         }
         if (turn.wheel() > 0) land.paint(mc, at == null ? Double.NaN : right(at), at == null ? Double.NaN : under(at));
+        if (land.isBroken()) noLand();
+    }
+
+    /** The menu goes on without a map, and has no gap for one. */
+    private void noLand() {
+        dragging = false;
+        if (land != null) land.stop();
+        land = null;
+        if (board != null) board = board.withoutMap();
     }
 
     private static double right(final Board.Spot s) {
@@ -202,8 +251,9 @@ final class NewWorld {
     /** The game's own page is there, and other mods have had their say on it. Null: it is gone, with what was picked there. */
     private void hear(final @Nullable CreateWorldScreen page) {
         heard = page;
+        if (land != null) land.stop();
         land = null;
-        if (page == null) return;
+        if (page == null || name == null) return;
         final WorldCreationUiState s = making.picked();
         wish.usual(switch (s.getGameMode()) {
             case CREATIVE -> Wish.Mode.CREATIVE;
@@ -218,7 +268,7 @@ final class NewWorld {
         if (told.isBlank()) s.setSeed(any());
         land = Land.of(page);
         if (land != null) land.start();
-        else if (board != null) board = board.withoutMap();
+        if (land == null || land.isBroken()) noLand();
     }
 
     private static String any() {
@@ -289,7 +339,7 @@ final class NewWorld {
     private boolean more() {
         if (making.stage() != Making.Stage.READY && making.stage() != Making.Stage.FAILED) return false;
         if (making.stage() == Making.Stage.READY) tell();
-        making.show(Minecraft.getInstance());
+        if (!making.show(Minecraft.getInstance())) return false;
         done();
         return true;
     }

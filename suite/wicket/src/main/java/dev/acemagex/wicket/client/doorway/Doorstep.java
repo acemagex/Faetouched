@@ -39,6 +39,7 @@ import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
@@ -100,11 +101,12 @@ public final class Doorstep {
         }
         modBus.addListener(RegisterShadersEvent.class, d::shaders);
         // another mod may say that World Preview's map is right: without that word there is none in the castle
-        modBus.addListener(InterModProcessEvent.class, e -> e.getIMCStream("true_map"::equals).forEach(m -> Land.vouch(m.senderModId())));
+        modBus.addListener(InterModProcessEvent.class, e -> e.getIMCStream("true_map"::equals).forEach(m -> Land.vouch(m.senderModId(), m.messageSupplier().get())));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> d.tick());
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RenderFrameEvent.Pre.class, e -> d.beforeThePicture(e.getPartialTick()));
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, d::draw);
         NeoForge.EVENT_BUS.addListener(InputEvent.InteractionKeyMappingTriggered.class, d.orbs::click);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ScreenEvent.Opening.class, d.orbs::opening);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RenderHighlightEvent.Block.class, d.orbs::outline);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, MovementInputUpdateEvent.class, Crossing::walk);
         return d.sight != null;

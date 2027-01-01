@@ -13,13 +13,11 @@ covers:
 depends_on:
   - suite/wicket/docs/doorway.md
   - knowledge/gameplay/lobby-new-world.md
-relates_to:
-  - fixes/docs/world-preview.md
 ---
 
 # A New World in the Wheel's Place
 
-Plus on the wheel of worlds has the wheel shrink into its middle, and the menu for a new world grows out of it ([the design](../../../knowledge/gameplay/lobby-new-world.md)). It stands upright before its reader, as far out as the wheel's buttons, and turns green, grows, sounds and is clicked as those are. The farther away it is read from, the larger it is, until it is as high as the wheel between its arrows (`Board`): wider, it would reach into the way through the door.
+Plus on the wheel of worlds has the wheel shrink into its middle, and the menu for a new world grows out of it ([the design](../../../knowledge/gameplay/lobby-new-world.md)). It stands upright before its reader, as far out as the wheel's buttons, and turns green, grows, sounds and is clicked as those are. The farther away it is read from, the larger it is, up to a limit (`Board`): wider, it would reach into the way through the door. With a map it is then as high as the wheel between its arrows.
 
 ## Behind It Stands the Game's Own Page
 
@@ -42,7 +40,8 @@ Plus on the wheel of worlds has the wheel shrink into its middle, and the menu f
 - **The page hears of name, kind of game, difficulty and commands only at the end.** World Preview works out its whole map anew after any change on the page. Only the seed goes there at once, when the typing ends or rests for 0.9 seconds (`PAUSE_MS`).
 - **What another mod sets as the usual value** is taken over from the page, unless the player has picked something else by then.
 - **Back to the wheel** keeps what was picked and read. Another world or server that is chosen ends it, and the page is closed as usual, so mods can tidy up.
-- **None of the game's loading pages is seen** while the world is made. A question the game has, such as one about experimental settings, does come up.
+- **None of the game's loading pages is seen** while the world is made. A question the game has, such as one about experimental settings, does come up. A "no" to it leads to the game's page, with everything that was picked.
+- **Nothing else is opened while data is read.** Another world or server that is chosen waits for the end of it, and so do the game's own lists of worlds and servers (`NewWorld.opening`), from which one can be opened without the door. The line over the door says what is waited for.
 - **The new world** is chosen like any other, and the wheel turns to it as soon as the list knows it.
 - **The three dots** show that page with everything that was picked. Its lines for the name and the seed are filled in by hand, since the page writes them only once, when it is built.
 - **With no way through the door** in this run, plus opens the game's page as ever.
@@ -51,7 +50,8 @@ Plus on the wheel of worlds has the wheel shrink into its middle, and the menu f
 
 The map is [World Preview](https://modrinth.com/mod/world-preview-neoforged-unofficial)'s own, with its colours, its settings and its words. The mod hangs a tab on the game's page, and its map is a widget of the game's kind. So `Land` needs two names of that mod, and nothing in it is changed or copied: the tab is chosen as a click would, and the map draws itself, into a picture of its own instead of the window.
 
-- **Only where a mod vouches for it.** By itself World Preview's map is wrong for most lands of a modpack. A mod that mends it sends Wicket a message of NeoForge's (`InterModComms`, method `true_map`), as [Faetouched Fixes](../../../fixes/docs/world-preview.md) does. Without World Preview or without that word, the menu has no map: the rest moves together and is a fifth larger. It never shows a wrong one.
+- **Only where a mod vouches for it.** By itself World Preview's map is wrong for most lands of a modpack. A mod that mends it sends Wicket a message of NeoForge's (`InterModComms`, method `true_map`). Without World Preview or without that word, the menu has no map: the rest moves together, and from close up it is a fifth larger. It never shows a wrong one. The same goes for a map that fails while it is shown.
+- **"Make it" waits for a map that is still being read,** since many mods remember the data read last. The message can carry a `BooleanSupplier` that says whether such a reading goes on, also for a map that was put away since. With any other content nobody waits.
 - **An empty seed line** says "any", and the page gets a seed all the same. So the land that is shown is the land that is made.
 - **What is looked at** has its name under the map: a biome, or a structure where World Preview's settings show those.
 - **Held with either button,** the map is dragged with the look. A click brings out the biome under it, as on World Preview's page.
@@ -66,5 +66,6 @@ The kinds of game, the difficulties and the commands are shown by the game's own
 
 - Letters that are put together by an input method (Chinese, Japanese, Korean).
 - A page for a new world that another mod has replaced by its own.
+- World Preview with its maps kept in files (its setting `cacheInNew`, off by default).
 
 [The trial](../../../prototypes/wicket-doorway/README.md) plays it, and holds the map against the worlds made from it.

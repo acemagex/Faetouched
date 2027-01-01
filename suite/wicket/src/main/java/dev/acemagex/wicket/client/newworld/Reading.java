@@ -1,5 +1,6 @@
 package dev.acemagex.wicket.client.newworld;
 
+import com.mojang.logging.LogUtils;
 import java.util.Queue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -16,6 +17,7 @@ import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.neoforged.neoforge.resource.ResourcePackLoader;
+import org.slf4j.Logger;
 
 /**
  * All of the game's data, read as for its own page for a new world, while the castle goes on. The game stands still for it; here
@@ -25,6 +27,7 @@ import net.neoforged.neoforge.resource.ResourcePackLoader;
  */
 final class Reading {
 
+    private static final Logger LOG = LogUtils.getLogger();
     /** So much of a picture's time the pieces may take. One that is longer by itself is still done whole. */
     private static final long SHARE_NS = 3_000_000;
 
@@ -56,7 +59,12 @@ final class Reading {
         final long from = System.nanoTime();
         for (Runnable r; System.nanoTime() - from < SHARE_NS && (r = pieces.poll()) != null; ) {
             final long at = System.nanoTime();
-            r.run();
+            try {
+                r.run();
+            } catch (final Exception e) {
+                // the game's own loop goes on too
+                LOG.error("Wicket: a piece of the reading failed", e);
+            }
             longest = Math.max(longest, System.nanoTime() - at);
         }
     }

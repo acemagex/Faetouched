@@ -63,7 +63,9 @@ In the whole pack it also leaves AStages' stopwatch running before the last two 
 
 **EMI fills its list for 6 to 17 s after a world opens.** A world that is left sooner leaves two errors of EMI's in the log ("Comparison threw an exception", "Critical error occured during reload"); `saves.js` knows them by their cause.
 
-**The menu for a new world:** `run.js pack door menu --fixes <jar>` plays [it](../../suite/wicket/docs/new-world.md) among all the pack's mods (`MenuPart`): World Preview's map, kind of game and difficulty switched, the game's own page behind the three dots and back, a second seed typed in, and a world made. Twelve places of its map must be those of the world. Then the player goes through the door into it and back. No world may be told of cooked tags after a map.
+**The menu for a new world:** `run.js pack door menu --fixes <jar>` plays [it](../../suite/wicket/docs/new-world.md) among all the pack's mods (`MenuPart`): World Preview's map, kind of game and difficulty switched, the game's own page behind the three dots and back, a second seed typed in, and a world made. "Make it" is pressed while the data is read for a map, and must wait. Twelve places of its map must be those of the world. Then the player goes through the door into it and back, and into it once more. No world may be told of cooked tags after a map.
+
+**What the land is called:** before the first map the same trial makes a world of the same seed without one. In each world the game's lists of biomes and the like must have the order of the server's, and the biome under the player the same name and colours. The minimap is a closed mod, so what it says stands in the pictures alone, beside the game's own words (F3).
 
 **Wicket's own castle, in a few minutes:** `run.js pack door start --press-accept`, for what a lent server can't show. The yes, Wicket's own process, the hall, one world through the door and back, with the heap and `free_mb` as the player has them. A second start kills the game while the castle sleeps behind that world: nothing of it may be left.
 
