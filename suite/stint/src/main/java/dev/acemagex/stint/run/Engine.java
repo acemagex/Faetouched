@@ -50,6 +50,8 @@ import dev.acemagex.stint.data.StintData;
 import dev.acemagex.stint.record.Rec;
 import dev.acemagex.stint.record.RecordFile;
 import dev.acemagex.stint.seq.Progress;
+import dev.acemagex.stint.table.TracingTableEntity;
+import dev.acemagex.stint.table.TracingTables;
 import dev.acemagex.stint.work.Placed;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -1771,9 +1773,9 @@ public final class Engine implements Stints, StintRecords {
         return Optional.of(t);
     }
 
-    /** A piece was lifted off: its record ends in the same tick. */
+    /** A piece was lifted off: its record ends in the same tick. {@code player} is null when nobody lifted it. */
     public void lifted(final ServerLevel level, final BlockPos pos, final ServerPlayer player) {
-        file().at(level.dimension(), pos).ifPresent(r -> end(r, StintEndReason.TARGET_GONE, Optional.empty(), Optional.of(player)));
+        file().at(level.dimension(), pos).ifPresent(r -> end(r, StintEndReason.TARGET_GONE, Optional.empty(), Optional.ofNullable(player)));
     }
 
     /**
@@ -1976,6 +1978,11 @@ public final class Engine implements Stints, StintRecords {
             if (rd.name().isPresent()) ob.item(rd.name().get(), st);
             else ob.item(st);
         }
+        // 0.31.0: what lies on a tracing table is worked on where it lies: outcomes change a copy of it, or a result of its name takes its place
+        final Optional<TracingTableEntity> table = table(r, level.get());
+        final ItemStack lay = table.map(TracingTableEntity::held).orElse(ItemStack.EMPTY);
+        final boolean remade = seq.results().stream().anyMatch(rd -> rd.name().filter(ON_TABLE::equals).isPresent());
+        if (table.isPresent() && !remade) ob.item(ON_TABLE, lay.copy());
         final Outputs outputs = ob.build();
         r.unpaid = false;
         // a craft that made nothing runs none: its inputs go back, so an outcome that acts on the world could be had for free
@@ -2003,6 +2010,7 @@ public final class Engine implements Stints, StintRecords {
         if (gives && !seq.results().isEmpty()) {
             final List<ItemStack> spent = new ArrayList<>(placed.spent());
             used.stream().filter(in -> in.returns() == InputReturn.NEVER).map(Rec.Input::stack).forEach(spent::add);
+            if (remade && !lay.isEmpty()) spent.add(lay.copy());
             try {
                 MadeEvent.post(seq.id(), spent, List.of(), outputs, ctx);
             } catch (final RuntimeException ex) {
@@ -2012,7 +2020,11 @@ public final class Engine implements Stints, StintRecords {
         final List<ItemStack> give = new ArrayList<>(outputs.items().subList(0, h.drops().size()));
         if (gives) {
             for (final ItemStack st : outputs.items().subList(h.drops().size(), outputs.items().size())) give.addAll(stacks(st));
-            for (final String n : outputs.names()) outputs.item(n).ifPresent(st -> give.addAll(stacks(st)));
+            for (final String n : outputs.names()) {
+                final ItemStack st = outputs.item(n).orElse(ItemStack.EMPTY);
+                if (table.isPresent() && n.equals(ON_TABLE)) TracingTables.done(table.get(), lay, r.file, seq, st.split(1));
+                give.addAll(stacks(st));
+            }
         } else if (allBack) {
             LOG.warn("Stint: {} was not taken whole, or was ended meanwhile, so {} gives no result, and its inputs go back", r.identity().asKey(), seq.id());
         }
@@ -2363,6 +2375,14 @@ public final class Engine implements Stints, StintRecords {
         return r.identity().id() instanceof TargetId.AtBlock ? Placed.of(level, r.liveMembers()) : Placed.NONE;
     }
 
+    /** 0.31.0: what lies on a tracing table, by the name rules and outcomes know it by: the slot's. */
+    private static final String ON_TABLE = "workpiece";
+
+    /** The tracing table a record is on, with a piece on it. */
+    private static Optional<TracingTableEntity> table(final Rec r, final ServerLevel level) {
+        return r.identity().id() instanceof TargetId.AtBlock at && level.isLoaded(at.pos()) ? TracingTables.at(level, at.pos()) : Optional.empty();
+    }
+
     private static RuleContext.Builder named(final RuleContext.Builder b, final Placed placed) {
         placed.first().ifPresent(s -> b.itemSubject(Workpieces.PLACED_FROM, s));
         return b;
@@ -2371,8 +2391,11 @@ public final class Engine implements Stints, StintRecords {
     /** The same, with what the workpieces were placed from as it was read before they went. */
     RuleContext.Builder context(final Rec r, final ServerLevel level, final Optional<ServerPlayer> player, final Placed placed) {
         final Map<String, Double> numbers = new HashMap<>(spec(r).map(s -> s.numbers(new TargetQuery(server, r.target))).orElse(Map.of()));
+        final Optional<TracingTableEntity> table = table(r, level);
+        table.ifPresent(t -> numbers.put("side", (double) t.side()));
         numbers.putAll(r.numbers);
         final RuleContext.Builder b = named(RuleContext.of(level).target(TargetView.of(r.identity(), numbers)), placed);
+        table.ifPresent(t -> b.itemSubject(ON_TABLE, t.held()));
         player.ifPresent(p -> b.actor(p).item(p.getMainHandItem()));
         // 0.14.0: what was drawn, by its input's name; of several stacks the first
         final Set<String> named = new java.util.HashSet<>();

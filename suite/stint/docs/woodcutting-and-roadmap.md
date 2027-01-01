@@ -3,7 +3,7 @@ title: "Stint Woodcutting Design, Companion Systems & Open Items"
 summary: "Settled 4-way branch-break rule, Pollard as the one woodcutting mod, companion system mods, build status, and open technical questions."
 kind: spec
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - suite/stint/src/main/java/dev/acemagex/stint/api/**
 depends_on:
@@ -44,12 +44,12 @@ One mod does it, [Pollard](../../pollard/docs/index.md), which requires Dynamic 
 | **Woodcutting** | [Pollard](../../pollard/docs/index.md), being built | Above |
 | **Future professions** (alchemy, textiles, blacksmithing) | Data-only unless custom Java simulation/mechanics are needed | Decided per system |
 
-## Current Build Status (`0.30.0`)
+## Current Build Status (`0.31.0`)
 
 - **Shipped & tested:** Core library, world record, multiplayer sync, world clock, sessions, zone watches, KubeJS plugin (`0.1.0`); vein mechanics `set_props`, `beat`, `drive`, `recall`, wireframe reveal outline, outer-shell sphere spikes, `stint:web`, `hammer`, `clock`, `ended_by`, `stint:chisel` with rock-darkening spread & grain, and block-by-block `finish` (`0.2.0`–`0.8.0`, `0.11.0`–`0.13.0`); `stint:carve`, `stint:trace`, `stint:workpiece` (1- and 2-block tall; placed from an item and taken back), `remains`, and `stint:pattern_editor` (`0.7.0`–`0.7.3`, `0.10.0`, `0.12.0`, `0.12.2`, `0.14.0`); a trace in one timed stroke, and an optional trace (`0.16.0`); crafts with several inputs and `results` (`0.14.0`); veins worked by ear, with `sounding` and wedges (`0.15.0`); full `stint:live_session` with party holders and world acts (`0.9.0`).
-- **Built, server rows run on GitHub:** `stint:sound` (`0.18.0`), the item a workpiece was placed from read by rules (`0.19.0`); [acts recorded and replayed](acts-and-replay.md) by a worker (`0.25.0`); how a stint begins (the held stack first, a refused first step, a target file for certain workpieces: `0.21.0`); what a failed step tells the player (`0.22.0`); a carving's tool asked for [at every chip](carving-and-tracing.md#the-tool-at-every-chip-0240) (`0.24.0`); a trace that [begins part-way](carving-and-tracing.md#beginning-part-way-0300) (`0.30.0`).
+- **Built, server rows run on GitHub:** `stint:sound` (`0.18.0`), the item a workpiece was placed from read by rules (`0.19.0`); [acts recorded and replayed](acts-and-replay.md) by a worker (`0.25.0`); how a stint begins (the held stack first, a refused first step, a target file for certain workpieces: `0.21.0`); what a failed step tells the player (`0.22.0`); a carving's tool asked for [at every chip](carving-and-tracing.md#the-tool-at-every-chip-0240) (`0.24.0`); a trace that [begins part-way](carving-and-tracing.md#beginning-part-way-0300) (`0.30.0`); the [tracing table](tracing-table.md) (`0.31.0`).
 - **Built, not seen in the game yet:** the [words beside the work](words-beside-the-work.md) (`0.22.0`).
-- **Not yet built:** Entity-mounted carving (felled logs), dedicated tracing station block & `TraceView` zoomed camera/rotation layer, and woodcutting modules.
+- **Not yet built:** Entity-mounted carving (felled logs) and woodcutting modules.
 
 ## Open Technical Questions
 
