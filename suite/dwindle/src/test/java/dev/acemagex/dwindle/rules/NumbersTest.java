@@ -15,6 +15,8 @@ class NumbersTest {
     private static final double TINY = 1 / 32.0;
     private static final double SCREEN = 16 / 9.0;
     private final Numbers n = Numbers.SHIPPED;
+    /** As shipped, and as somebody may set them: slow and floating, quick and heavy. */
+    private final Numbers[] any = {n, n.with(Num.WALK, 0.0625).with(Num.SPRINT, 0.0625).with(Num.JUMP, 0.0625).with(Num.GRAVITY, 0.0625), n.with(Num.WALK, 0.25).with(Num.GRAVITY, 1)};
 
     @Test
     void atASixteenthAndBelowEachNumberIsAsItStandsInTheFile() {
@@ -88,13 +90,12 @@ class NumbersTest {
         assertEquals(0.05, n.behind(1, 110, SCREEN, 0.05));
     }
 
-    /** A pond's rim is 0.111 above its water: the hop must lift over it at every pace, and never throw. */
+    /** A pond's rim is 0.111 above its water: the hop must lift over it under any gravity, and never throw. */
     @Test
-    void theHopLiftsAsHighAtEveryPace() {
-        for (final Pace pace : Pace.values()) {
-            final Numbers at = pace.in(n);
+    void theHopLiftsAsHighUnderAnyGravity() {
+        for (final Numbers at : any) {
             final double gravity = 0.08 * at.gravity(TINY);
-            assertEquals(0.175, Numbers.lift(at.hop(TINY, gravity), gravity), 1e-3, pace.key());
+            assertEquals(0.175, Numbers.lift(at.hop(TINY, gravity), gravity), 1e-3);
         }
         assertEquals(0.7003, Numbers.lift(0.3, 0.08), 1e-4);
         assertEquals(0.12, Numbers.lift(n.with(Num.HOP, 0.12).hop(TINY, 0.02), 0.02), 1e-3);
@@ -112,12 +113,11 @@ class NumbersTest {
 
     /** The same speck, thrown up beside a small body: as many times the size as high as beside a normal one. */
     @Test
-    void dustFliesAsHighAgainstTheBodyAtEveryPace() {
-        for (final Pace pace : Pace.values()) for (final double size : new double[] {TINY, SIXTEENTH, 0.25, 0.8}) {
-            final Numbers at = pace.in(n);
+    void dustFliesAsHighAgainstTheBodyUnderAnyGravity() {
+        for (final Numbers at : any) for (final double size : new double[] {TINY, SIXTEENTH, 0.25, 0.8}) {
             final double speed = 0.2 * at.toss(size);
             final double gravity = 0.04 * at.gravity(size);
-            assertEquals(size * 0.2 * 0.2 / 0.08, speed * speed / (2 * gravity), 1e-9, pace.key() + " " + size);
+            assertEquals(size * 0.2 * 0.2 / 0.08, speed * speed / (2 * gravity), 1e-9, String.valueOf(size));
         }
         assertEquals(1, n.toss(1));
         assertEquals(1, n.toss(3));
@@ -126,21 +126,9 @@ class NumbersTest {
     /** At every pace: so many blocks a tick, times so many steps a block. */
     @Test
     void smallStepsKeepTheirTempoAtEveryPace() {
-        for (final Pace pace : Pace.values()) for (final boolean sprints : new boolean[] {false, true}) {
-            final Numbers at = pace.in(n);
-            assertEquals(1.5, at.pace(TINY, sprints) * at.strides(TINY, sprints), 1e-9, pace.key());
-        }
+        for (final Numbers at : any) for (final boolean sprints : new boolean[] {false, true}) assertEquals(1.5, at.pace(TINY, sprints) * at.strides(TINY, sprints), 1e-9);
         assertEquals(1, n.strides(1, false));
         assertEquals(1, n.loud(1));
         assertEquals(1, n.pitch(2));
-    }
-
-    @Test
-    void thePacesAreThoseOfTheStudyAndLeaveTheRestAlone() {
-        assertEquals(n, Pace.BRISK.in(Pace.QUICK.in(Pace.STATELY.in(n))));
-        final Numbers mine = n.with(Num.REACH, 2);
-        assertEquals(2, Pace.STATELY.in(mine).get(Num.REACH));
-        assertEquals(SIXTEENTH, Pace.STATELY.in(mine).walk(SIXTEENTH), 1e-9);
-        assertEquals(Pace.QUICK, Pace.of("quick").orElseThrow());
     }
 }

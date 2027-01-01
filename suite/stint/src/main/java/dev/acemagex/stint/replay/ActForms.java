@@ -17,6 +17,11 @@ public final class ActForms {
     private ActForms() {
     }
 
+    /** Whether a step type's acts are recorded: a step of any other runs by itself, in a stint that was. */
+    public static boolean has(final ResourceLocation stepType) {
+        return of(stepType).isPresent();
+    }
+
     @SuppressWarnings("unchecked")
     static Optional<ActForm<Object, Object>> of(final ResourceLocation stepType) {
         final Optional<ActForm<?, ?>> own = Optional.ofNullable(OWN.get(stepType));

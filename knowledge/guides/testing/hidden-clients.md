@@ -39,6 +39,8 @@ The first three hide by themselves. `--visible` keeps a runner's window on the d
 
 **A crash within seconds that names `FMLConfig.getBoolConfigValue` and `DisplayWindow.initRender` is NeoForge's own:** it reads `config/fml.toml` twice at the start, and its early window may ask for a value while the second reading has only begun. It can hit any client. Of the fleeces' client it hit the first start of all three turns, and never the one right after, so probably when little of the game is in memory yet; no other run whose folder was still there had it. Start again once in the same turn, as [the fleece runner](../../../prototypes/fleece-look/run.js) does. Without the early window there is nothing to trip: `earlyWindowControl = false` in the copy's own `config/fml.toml` (read in NeoForge's source, not tried). (2027-01-01)
 
+**A scene's `cmd` is silent:** neither its answer nor `Test passed` reaches the chat or the log, so a command that did nothing looks like one that worked. Ask with `execute if ... run say <text>` and look for the text in the log.
+
 **No sound:** set `soundCategory_master:0.0` in the copy's `options.txt`, never in the author's own (on 2026-12-23 they heard a client whose settings were copied from theirs). `whole` can't check this, since it doesn't see what its command starts: the script that starts the client refuses a copy that isn't muted, unless the run says why it needs sound.
 
 ## A Stand-In for Something a Mod Starts

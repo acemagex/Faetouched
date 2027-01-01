@@ -3,6 +3,18 @@
   "generator": "tools/gen-docs-index.js",
   "entries": [
     {
+      "id": "factories",
+      "category": "gameplay",
+      "date": "2027-01-01",
+      "title": "Factories",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/factories.md",
+      "summary": "Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open..."
+    },
+    {
       "id": "magic",
       "category": "gameplay",
       "date": "2027-01-01",
@@ -39,6 +51,30 @@
       "summary": "Equipment that wears by part (haftandhelm). Built: tools, armour, wear, symptoms, mending bench, assembly from nested pieces, cloth linings and dyes."
     },
     {
+      "id": "textiles-built",
+      "category": "gameplay",
+      "date": "2027-01-01",
+      "title": "Textiles as Built (Flax, Wool, Thistledown)",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/textiles-built.md",
+      "summary": "Flax, wool and thistledown as the game has them: every step by hand and by machine from the raw stuff to the cloth, and what decides grade and quality."
+    },
+    {
+      "id": "textiles-moon-silk",
+      "category": "gameplay",
+      "date": "2027-01-01",
+      "title": "Moon Silk (Moths, Worms, Cocoons)",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/textiles-moon-silk.md",
+      "summary": "Moon silk as built: moths that come by night, the leaf-lined frame they lay on, worms and cocoons, steam, boiling, the reeler and the cloth."
+    },
+    {
       "id": "custom-mob-engineering",
       "category": "world",
       "date": "2027-01-01",
@@ -61,18 +97,6 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/roster-and-spawns.md",
       "summary": "Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022)."
-    },
-    {
-      "id": "factories",
-      "category": "gameplay",
-      "date": "2026-12-31",
-      "title": "Factories",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/factories.md",
-      "summary": "Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open..."
     },
     {
       "id": "catalog-and-simulation",
@@ -205,30 +229,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
       "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client,..."
-    },
-    {
-      "id": "textiles-built",
-      "category": "gameplay",
-      "date": "2026-12-31",
-      "title": "Textiles as Built (Flax, Wool, Thistledown)",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/textiles-built.md",
-      "summary": "Flax, wool and thistledown as the game has them: every step by hand and by machine from the raw stuff to the cloth, and what decides grade and quality."
-    },
-    {
-      "id": "textiles-moon-silk",
-      "category": "gameplay",
-      "date": "2026-12-31",
-      "title": "Moon Silk (Moths, Worms, Cocoons)",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/textiles-moon-silk.md",
-      "summary": "Moon silk as built: moths that come by night, the leaf-lined frame they lay on, worms and cocoons, steam, boiling, the reeler and the cloth."
     },
     {
       "id": "textiles",
@@ -576,7 +576,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/world/creatures/sheerie-jar.md",
-      "summary": "Catching a Sheerie in the glass jar of Supplementaries: what the jar does by itself, what the pack adds, how it looks, what the author decided, and its..."
+      "summary": "Catching a Sheerie in the glass jar of Supplementaries, a lantern in the hand: what the pack adds, what the light costs, what the author decided, its test."
     },
     {
       "id": "sheerie",
@@ -912,7 +912,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/diegetic-ui/staff-station.md",
-      "summary": "Replaces Cantrip's staff menu with four blocks, one for each job: what is done at each, how they work together, and what code stays."
+      "summary": "Cantrip's staff workshop: four blocks, one for each job, what is done at each, how they work together, and how players learn the order."
     },
     {
       "id": "enchantment-ledger",

@@ -220,7 +220,7 @@
     {
       "id": "cantrip",
       "title": "Cantrip: staves and spells",
-      "blurb": "A staff set up and looked at by command, until the workstation.",
+      "blurb": "A staff set up and looked at by command.",
       "commands": [
         { "cmd": "/cantrip staff [<player>]", "does": "Your staff face by face: its parts, what each gem and glyph is, every number of each spell, and the charges spent (another player: operator).", "side": "server", "op": 0, "use": "check" },
         { "cmd": "/cantrip target", "does": "The creature you look at: its Kind, Types and Species, its resistances now, its break meter and its statuses.", "side": "server", "op": 0, "use": "check" },
@@ -232,13 +232,12 @@
         { "cmd": "/cantrip set glyph|gem <face 1-4> <id>|none", "does": "Sets a glyph, or the cut gem of a spell, on a face of the held staff.", "side": "server", "op": 2, "use": "check", "example": "/cantrip set gem 4 none" },
         { "cmd": "/cantrip charges full|empty", "does": "Fills or empties your attuned staff.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/cantrip gem <spell>", "does": "Gives you a gem cut into that spell.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/cantrip learn <spell>|all", "does": "You know that cut, or every cut: a raw gem can then be cut into it at a workstation.", "side": "server", "op": 2, "use": "check", "example": "/cantrip learn all" },
+        { "cmd": "/cantrip learn <spell>|all", "does": "You know that cut, or every cut: a raw gem can then be cut into it on a cutting block.", "side": "server", "op": 2, "use": "check", "example": "/cantrip learn all" },
         { "cmd": "/cantrip forget <spell>|all", "does": "You no longer know that cut, or any.", "side": "server", "op": 2, "use": "check", "example": "/cantrip forget all" },
         { "cmd": "/cantrip test pens", "does": "In the test world: four pens of test creatures and you on the lane above them, in survival.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/cantrip test pens again|clear", "does": "Fills the pens anew, or empties them and gives your game mode back.", "side": "server", "op": 2, "use": "check", "example": "/cantrip test pens clear" },
         { "cmd": "/cantrip test staff <1-2>", "does": "In the test world: a ready staff in your hand, yours and full; the second has other glyphs and the summons.", "side": "server", "op": 2, "use": "check", "example": "/cantrip test staff 1" },
-        { "cmd": "/cantrip test station", "does": "In the test world: a workstation on the lane with both ready staves in it, and raw gems, test curios and the spellbook in your bag.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/cantrip test workshop", "does": "In the test world: two staff stands on the lane, a ready staff on each, the left one yours, with an attuning stone to their left and a cutting block with raw gems and a reading stand to their right.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/cantrip test workshop", "does": "In the test world: two staff stands on the lane, a ready staff on each, the left one yours, with an attuning stone, a cutting block with raw gems and a reading stand beside them; more raw gems, test curios and the spellbook in your bag.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/cantrip test row <name>", "does": "Runs one of Cantrip's server test rows.", "side": "server", "op": 2, "use": "check", "switch": "cantrip" }
       ]
     },
@@ -398,9 +397,8 @@
         { "cmd": "/dwindle [<players>]", "does": "Makes you, or them, small: a thirty-second, unless the number `size` says otherwise.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/dwindle grow [<players>]", "does": "Big again. With no room where you are, you come out where there was some.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/dwindle size <players> <size>", "does": "A size of their own, from 0.03 to 1.", "side": "server", "op": 2, "use": "check", "example": "/dwindle size @s 0.125" },
-        { "cmd": "/dwindle pace snug|stately|brisk|quick", "does": "Walking, sprinting, jumping and falling together. `snug` is true proportion at a thirty-second, `stately` at a sixteenth, `brisk` is as shipped.", "side": "server", "op": 2, "use": "check", "example": "/dwindle pace stately" },
-        { "cmd": "/dwindle trial", "does": "Makes you small and sets the same little house down twice before you: on the left of 1/16 blocks, on the right of 1/32. Needs open level ground.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/dwindle trial away", "does": "Clears the two houses.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/dwindle house", "does": "Makes you small and sets a little house of tiny blocks down before you, with small furniture to use. Needs two blocks of open level ground.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/dwindle house away", "does": "Takes the tiny blocks near you away, and makes you big.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/dwindle try", "does": "Lists every number: as it is, as shipped, and what is allowed.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/dwindle try <number> <value>|back", "does": "Changes a number for everybody at once, or sets it back as shipped.", "side": "server", "op": 2, "use": "check", "example": "/dwindle try walk 0.18" },
         { "cmd": "/dwindle try stay_tiny_after_death true|false|back", "does": "Whether who dies small wakes small. As shipped they wake big.", "side": "server", "op": 2, "use": "check" },

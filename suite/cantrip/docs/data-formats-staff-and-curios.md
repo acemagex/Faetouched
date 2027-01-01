@@ -3,7 +3,7 @@ title: "Cantrip Data Formats: Staff Parts, Curios & Statuses"
 summary: "Schema-validated JSON formats for Cantrip glyph pairs, frames, woods, enchantments, named effects, curios, statuses, control groups, recharge, and boons."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2027-01-01
 covers:
   - suite/cantrip/schemas/pair.schema.json
   - suite/cantrip/schemas/frame.schema.json
@@ -194,7 +194,7 @@ Which ways a spell's charges come back. Each spell names one.
 ```
 
 - `time`: `every` ticks (1 or more) gives back `amount` charges (default 1), counting during combat only if `in_combat` is true (default false). Left out, charges do not come back with time.
-- `rest`, `site`: what resting and a site give back: `"all"`, `"none"` or a whole number (default `"none"`). A site is the workstation, or any block in the game's block tag `cantrip:recharge_sites` (`data/cantrip/tags/block/recharge_sites.json`, empty until a pack fills it), used with one's own staff in either hand (0.5.0).
+- `rest`, `site`: what resting and a site give back: `"all"`, `"none"` or a whole number (default `"none"`). A site is an [attuning stone](workshop.md), or any block in the game's block tag `cantrip:recharge_sites` (`data/cantrip/tags/block/recharge_sites.json`, empty until a pack fills it), used with one's own staff in either hand (0.5.0).
 - `items`, `triggers`: whether items and trigger pieces (`cantrip:restore_charges`) restore charges (default false). What a trigger restores belongs to that trigger's chain: the `charges` event carries its record.
 - `respawn`: after a death, charges are `keep` (kept), `all` (all back) or `empty` (none); default `keep`.
 

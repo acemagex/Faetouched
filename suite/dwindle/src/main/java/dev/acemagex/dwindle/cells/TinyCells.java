@@ -1,11 +1,13 @@
 package dev.acemagex.dwindle.cells;
 
 import dev.acemagex.dwindle.rules.Flood;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 import net.minecraft.ResourceLocationException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,27 +32,32 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * What stands in one real block of tiny ones (docs/tiny-blocks.md): a cube of real block states, {@link #side} to an edge, kept as a
- * list of those that occur and a few bits for each cell. Never changed: a change makes a new one, so the threads that build the
+ * What stands in one real block of tiny ones (docs/tiny-blocks.md): a cube of real block states, {@link #SIDE} to an edge, and small
+ * pieces half as large among them. Kept as a list of the {@linkplain Cell kinds} of tiny block that occur and a few bits for each that
+ * say which it is. Where a block stands is a {@link Spot}. Never changed: a change makes a new one, so the threads that build the
  * terrain may read it at any time. Its shapes are worked out when somebody first asks.
  */
 public final class TinyCells {
 
-    /** As many tiny blocks to an edge as one real block may hold. */
-    public static final int COARSE = 16;
-    public static final int FINE = 32;
-    /** More kinds than this in one real block, and a player's computer could no longer take it. */
-    private static final int KINDS = 512;
+    /** Tiny blocks to an edge of a real one. */
+    public static final int SIDE = Flood.SIDE;
+    /** And in the whole of it. */
+    public static final int SIZE = SIDE * SIDE * SIDE;
+    /**
+     * More block states than this, over all kinds, and no player could come near any more: the game reads at most 2 MB of a block entity with
+     * its chunk, and a state with many properties counts about 750 bytes there.
+     */
+    private static final int MOST = 1024;
     private static final BlockPos ELSEWHERE = new BlockPos(3, 0, 5);
 
-    public static final TinyCells NONE = of(COARSE, new BlockState[COARSE * COARSE * COARSE]);
+    public static final TinyCells NONE = of(new Cell[SIZE]);
 
-    private static final String SIDE = "side";
     private static final String STATES = "states";
+    private static final String SMALL = "small";
+    private static final String PART = "part";
     private static final String CELLS = "cells";
 
-    private final int side;
-    private final List<BlockState> states;
+    private final List<Cell> kinds;
     private final SimpleBitStorage cells;
     /** Where chests stand, which the terrain can't hold. */
     private final int[] chests;
@@ -58,68 +65,71 @@ public final class TinyCells {
     private volatile VoxelShape outline;
     private volatile VoxelShape ladders;
 
-    private TinyCells(final int side, final List<BlockState> states, final SimpleBitStorage cells) {
-        this.side = side;
-        this.states = states;
+    private TinyCells(final List<Cell> kinds, final SimpleBitStorage cells) {
+        this.kinds = kinds;
         this.cells = cells;
         this.chests = where(s -> s.getBlock() instanceof ChestBlock);
     }
 
     /**
-     * @param all every cell by {@link #index}; null is air
+     * @param all every tiny block by {@link Flood#index}; null is air
      */
-    public static TinyCells of(final int side, final BlockState[] all) {
-        if (side != COARSE && side != FINE || all.length != side * side * side) throw new IllegalArgumentException(side + " to an edge, and " + all.length + " cells");
-        final List<BlockState> states = new ArrayList<>(List.of(Blocks.AIR.defaultBlockState()));
-        final int[] which = new int[all.length];
-        for (int i = 0; i < all.length; i++) {
-            if (all[i] == null || all[i].isAir()) continue;
-            int at = states.indexOf(all[i]);
-            if (at < 0) {
-                at = states.size();
-                if (at == KINDS) throw new IllegalArgumentException("more than " + KINDS + " kinds");
-                states.add(all[i]);
-            }
-            which[i] = at;
+    private static TinyCells of(final Cell[] all) {
+        final List<Cell> kinds = new ArrayList<>(List.of(Cell.AIR));
+        final Map<Cell, Integer> at = new HashMap<>(Map.of(Cell.AIR, 0));
+        final int[] which = new int[SIZE];
+        final int[] states = {0};
+        for (int i = 0; i < SIZE; i++) {
+            if (all[i] == null) continue;
+            which[i] = at.computeIfAbsent(all[i], k -> {
+                states[0] += k.count();
+                if (states[0] > MOST) throw new IllegalArgumentException("more than " + MOST + " block states");
+                kinds.add(k);
+                return kinds.size() - 1;
+            });
         }
-        return new TinyCells(side, List.copyOf(states), new SimpleBitStorage(Math.max(1, Mth.ceillog2(states.size())), all.length, which));
+        return new TinyCells(List.copyOf(kinds), new SimpleBitStorage(bits(kinds.size()), SIZE, which));
     }
 
-    public int side() {
-        return side;
+    /**
+     * @param all what stands where, by {@link Spot}
+     */
+    public static TinyCells of(final Map<Integer, BlockState> all) {
+        return NONE.with(all);
     }
 
-    public int index(final int x, final int y, final int z) {
-        return Flood.index(side, x, y, z);
-    }
-
-    public BlockPos place(final int index) {
-        return new BlockPos(index % side, index / side / side, index / side % side);
-    }
-
-    public int size() {
-        return side * side * side;
-    }
-
-    public BlockState state(final int index) {
-        return states.get(cells.get(index));
+    private static int bits(final int kinds) {
+        return Math.max(1, Mth.ceillog2(kinds));
     }
 
     /** Air beyond the edge. */
-    public BlockState state(final int x, final int y, final int z) {
-        return x < 0 || y < 0 || z < 0 || x >= side || y >= side || z >= side ? Blocks.AIR.defaultBlockState() : state(index(x, y, z));
+    public BlockState state(final int spot) {
+        return spot < 0 || spot >= Spot.ALL ? Blocks.AIR.defaultBlockState() : kind(Spot.cell(spot)).at(Spot.part(spot));
     }
 
-    /** Every state that occurs, air first. */
-    public List<BlockState> states() {
-        return states;
+    private Cell kind(final int cell) {
+        return kinds.get(cells.get(cell));
     }
 
-    /** Which of {@link #states} each cell is. */
-    public int[] which() {
-        final int[] out = new int[size()];
+    /** Every kind that occurs, air first. */
+    List<Cell> kinds() {
+        return kinds;
+    }
+
+    public int count() {
+        return kinds.size();
+    }
+
+    /** Which of {@link #kinds} each tiny block is. */
+    int[] which() {
+        final int[] out = new int[SIZE];
         cells.unpack(out);
         return out;
+    }
+
+    /** For tests: how many rooms the grid of its shape has. */
+    public int rooms() {
+        return body() instanceof LineShape l ? l.rooms() : 0;
     }
 
     /** What the cells take in memory, in bytes: the bits alone. */
@@ -127,56 +137,84 @@ public final class TinyCells {
         return cells.getRaw().length * Long.BYTES;
     }
 
+    /** What a walk over all that stands in it is told. */
+    public interface Each {
+        void at(int spot, BlockState state);
+    }
+
+    /** All that stands in it, air left out. */
+    public void forEach(final Each what) {
+        final int[] which = which();
+        for (int i = 0; i < SIZE; i++) {
+            final Cell c = kinds.get(which[i]);
+            if (!c.whole().isAir()) what.at(i, c.whole());
+            for (int p = 1; p <= c.small().size(); p++) if (!c.at(p).isAir()) what.at(i + SIZE * p, c.at(p));
+        }
+    }
+
+    /** Every block that occurs, each once. */
+    public List<BlockState> blocks() {
+        return kinds.stream().flatMap(Cell::blocks).distinct().toList();
+    }
+
+    /**
+     * @param changed what stands where from now on, by {@link Spot}
+     */
     public TinyCells with(final Map<Integer, BlockState> changed) {
-        final BlockState[] all = all();
-        changed.forEach((i, s) -> all[i] = s);
-        return of(side, all);
+        final Cell[] all = new Cell[SIZE];
+        for (int i = 0; i < SIZE; i++) all[i] = kind(i);
+        changed.forEach((spot, s) -> all[Spot.cell(spot)] = all[Spot.cell(spot)].with(Spot.part(spot), s));
+        return of(all);
     }
 
     /** Turned about the middle, states and all. */
     public TinyCells turned(final Rotation by) {
         if (by == Rotation.NONE) return this;
-        final BlockState[] out = new BlockState[size()];
-        final int last = side - 1;
-        for (int i = 0; i < out.length; i++) {
-            final BlockState s = state(i);
-            if (s.isAir()) continue;
-            final BlockPos p = place(i);
-            final int to = switch (by) {
-                case CLOCKWISE_90 -> index(last - p.getZ(), p.getY(), p.getX());
-                case CLOCKWISE_180 -> index(last - p.getX(), p.getY(), last - p.getZ());
-                default -> index(p.getZ(), p.getY(), last - p.getX());
-            };
-            out[to] = s.rotate(by);
-        }
-        return of(side, out);
+        final Map<Integer, BlockState> out = new HashMap<>();
+        forEach((spot, s) -> out.put(Spot.turned(spot, by), s.rotate(by)));
+        return of(out);
     }
 
-    private BlockState[] all() {
-        final BlockState[] all = new BlockState[size()];
-        for (int i = 0; i < all.length; i++) all[i] = state(i);
-        return all;
-    }
-
-    /** The cells of one kind. */
+    /** The spots of one kind of block, whole or small. */
     public int[] where(final Predicate<BlockState> kind) {
-        final boolean[] of = new boolean[states.size()];
-        boolean any = false;
-        for (int i = 0; i < of.length; i++) any |= of[i] = kind.test(states.get(i));
-        if (!any) return new int[0];
-        final int[] out = new int[size()];
-        int n = 0;
-        for (int i = 0; i < out.length; i++) if (of[cells.get(i)]) out[n++] = i;
-        return Arrays.copyOf(out, n);
+        final int[] of = new int[kinds.size()];
+        int any = 0;
+        for (int i = 0; i < of.length; i++) any |= of[i] = kinds.get(i).parts(kind);
+        final IntArrayList out = new IntArrayList();
+        for (int i = 0; any != 0 && i < SIZE; i++) {
+            for (int left = of[cells.get(i)]; left != 0; left &= left - 1) out.add(i + SIZE * Integer.numberOfTrailingZeros(left));
+        }
+        return out.toIntArray();
     }
 
     public int[] chests() {
         return chests;
     }
 
+    /**
+     * Of what stands in a tiny block, where the nearest to a place in it stands; the tiny block itself where nothing does.
+     *
+     * @param place in tiny blocks, from its lowest corner
+     */
+    public int nearest(final int cell, final Vec3 place) {
+        final Cell in = kind(cell);
+        int best = cell;
+        double least = Double.POSITIVE_INFINITY;
+        for (int p = 0; p <= in.small().size(); p++) {
+            final int spot = cell + SIZE * p;
+            final double size = Spot.size(spot);
+            final Vec3 from = place.subtract(Spot.corner(spot).subtract(Spot.corner(cell))).scale(1 / size);
+            final double far = outline(in.at(p)).closestPointTo(from).map(n -> n.distanceTo(from) * size).orElse(Double.POSITIVE_INFINITY);
+            if (far >= least) continue;
+            least = far;
+            best = spot;
+        }
+        return best;
+    }
+
     /** The strongest lamp in it, 0 to 15. */
     public int brightest() {
-        return states.stream().mapToInt(TinyCells::shines).max().orElse(0);
+        return kinds.stream().mapToInt(TinyCells::shines).max().orElse(0);
     }
 
     /** Whether nothing is seen past it: a face against it isn't drawn, and no light goes through. */
@@ -184,31 +222,26 @@ public final class TinyCells {
         return s.isSolidRender(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
     }
 
-    static int shines(final BlockState s) {
-        return s.getLightEmission(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+    private static int shines(final Cell c) {
+        return c.blocks().mapToInt(s -> s.getLightEmission(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)).max().orElse(0);
     }
 
     // ---- light ------------------------------------------------------------------------------------------------------
 
-    /** What each cell does to light, for {@link Flood}. */
+    /** What each tiny block does to light, for {@link Flood}. Small pieces stop none, as a door or a chest doesn't. */
     public byte[] dark() {
-        return each(s -> solid(s) ? Flood.SOLID : s.useShapeForLightOcclusion() ? Flood.ENDS : Flood.OPEN);
+        return each(c -> solid(c.whole()) ? Flood.SOLID : c.whole().useShapeForLightOcclusion() ? Flood.ENDS : Flood.OPEN);
     }
 
-    /** How strongly each cell shines. */
+    /** How strongly each tiny block shines. */
     public byte[] lamps() {
-        return each(s -> (byte) shines(s));
+        return each(TinyCells::shines);
     }
 
-    private interface Of {
-        byte is(BlockState state);
-    }
-
-    private byte[] each(final Of what) {
-        final byte[] of = new byte[states.size()];
-        for (int i = 0; i < of.length; i++) of[i] = what.is(states.get(i));
-        final byte[] out = new byte[size()];
-        for (int i = 0; i < out.length; i++) out[i] = of[cells.get(i)];
+    private byte[] each(final ToIntFunction<Cell> what) {
+        final int[] of = kinds.stream().mapToInt(what).toArray();
+        final byte[] out = new byte[SIZE];
+        for (int i = 0; i < SIZE; i++) out[i] = (byte) of[cells.get(i)];
         return out;
     }
 
@@ -230,7 +263,7 @@ public final class TinyCells {
     }
 
     /**
-     * The same of one tiny block, as if it were a real one. The game sets plants a little aside, by their place in the world; here they
+     * The same of one block in it, as if it were a real one. The game sets plants a little aside, by their place in the world; here they
      * are drawn in the middle. A flower's shape goes aside with it and grass's doesn't, so it is asked for in two places.
      */
     public static VoxelShape outline(final BlockState s) {
@@ -252,30 +285,49 @@ public final class TinyCells {
 
     public CompoundTag save() {
         final CompoundTag tag = new CompoundTag();
-        tag.putInt(SIDE, side);
         final ListTag list = new ListTag();
-        for (final BlockState s : states) list.add(NbtUtils.writeBlockState(s));
+        for (final Cell c : kinds) {
+            final CompoundTag one = NbtUtils.writeBlockState(c.whole());
+            final ListTag small = new ListTag();
+            for (int p = 1; p <= c.small().size(); p++) {
+                if (c.at(p).isAir()) continue;
+                final CompoundTag piece = NbtUtils.writeBlockState(c.at(p));
+                piece.putInt(PART, p);
+                small.add(piece);
+            }
+            if (!small.isEmpty()) one.put(SMALL, small);
+            list.add(one);
+        }
         tag.put(STATES, list);
         // a copy: in a world of one's own a tag comes to the other side as it is, and an operator may write into one
         tag.putLongArray(CELLS, cells.getRaw().clone());
         return tag;
     }
 
-    /** Whatever can't be read is nothing: air for a block that is gone, and no cells at all when their number is wrong. */
+    /** Whatever can't be read is nothing: air for a block that is gone, and no cells at all when their number is wrong or there is too much. */
     public static TinyCells load(final CompoundTag tag, final HolderLookup.Provider registries) {
-        final int side = tag.getInt(SIDE);
         final ListTag list = tag.getList(STATES, Tag.TAG_COMPOUND);
-        if (side != COARSE && side != FINE || list.isEmpty() || list.size() > KINDS) return NONE;
+        int states = list.size();
+        for (int i = 0; i < list.size(); i++) states += list.getCompound(i).getList(SMALL, Tag.TAG_COMPOUND).size();
+        // the kind that is nothing but air is written down too
+        if (list.isEmpty() || states > MOST + 1) return NONE;
         final HolderGetter<Block> blocks = registries.lookupOrThrow(Registries.BLOCK);
-        final List<BlockState> states = new ArrayList<>();
-        for (int i = 0; i < list.size(); i++) states.add(read(blocks, list.getCompound(i)));
+        final List<Cell> kinds = new ArrayList<>();
+        for (int i = 0; i < list.size(); i++) {
+            Cell c = Cell.AIR.with(0, read(blocks, list.getCompound(i)));
+            final ListTag small = list.getCompound(i).getList(SMALL, Tag.TAG_COMPOUND);
+            for (int p = 0; p < small.size(); p++) {
+                final int part = small.getCompound(p).getInt(PART);
+                if (part > 0 && part < Spot.PARTS) c = c.with(part, read(blocks, small.getCompound(p)));
+            }
+            kinds.add(c);
+        }
         final long[] raw = tag.getLongArray(CELLS);
-        final int size = side * side * side;
-        final int bits = Math.max(1, Mth.ceillog2(states.size()));
-        if (raw.length != (size + 64 / bits - 1) / (64 / bits)) return NONE;
-        final SimpleBitStorage cells = new SimpleBitStorage(bits, size, raw.clone());
-        for (int i = 0; i < size; i++) if (cells.get(i) >= states.size()) return NONE;
-        return new TinyCells(side, List.copyOf(states), cells);
+        final int bits = bits(kinds.size());
+        if (raw.length != (SIZE + 64 / bits - 1) / (64 / bits)) return NONE;
+        final SimpleBitStorage cells = new SimpleBitStorage(bits, SIZE, raw.clone());
+        for (int i = 0; i < SIZE; i++) if (cells.get(i) >= kinds.size()) return NONE;
+        return new TinyCells(List.copyOf(kinds), cells);
     }
 
     private static BlockState read(final HolderGetter<Block> blocks, final CompoundTag tag) {

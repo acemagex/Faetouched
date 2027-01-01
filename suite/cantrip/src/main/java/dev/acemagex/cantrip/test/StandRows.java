@@ -11,7 +11,6 @@ import dev.acemagex.cantrip.Cantrip;
 import dev.acemagex.cantrip.engine.ResolvedSpell;
 import dev.acemagex.cantrip.staff.CantripItems;
 import dev.acemagex.cantrip.staff.StaffData;
-import dev.acemagex.cantrip.station.StationEntity;
 import dev.acemagex.cantrip.test.Rows.Row;
 import dev.acemagex.cantrip.workshop.Sight;
 import dev.acemagex.cantrip.workshop.StandEntity;
@@ -41,6 +40,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -50,6 +50,7 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Clearable;
+import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -328,18 +329,20 @@ public final class StandRows {
         });
     }
 
-    /** A workstation with this in it, saved by a pack that has given its name to the stand since, and read again as a chunk reads it. */
+    /** A workstation with this in it, as Cantrip 0.26.0 and older saved it in a pack that has given its name to the stand since, read as a chunk reads it. */
     private static BlockPos taken(final Row r, final ItemStack bench, final ItemStack compare) {
         final BlockPos at = r.floor.offset(0, 1, 2);
-        final StationEntity was = new StationEntity(at, BuiltInRegistries.BLOCK.get(Cantrip.id("test_workstation")).defaultBlockState());
-        was.stacks().setItem(StationEntity.BENCH, bench);
-        was.stacks().setItem(StationEntity.COMPARE, compare);
-        was.stacks().setItem(StationEntity.RAW, StationRows.raw(3));
+        final CompoundTag was = new CompoundTag();
+        was.putString("id", "cantrip:workstation");
+        was.putInt("x", at.getX());
+        was.putInt("y", at.getY());
+        was.putInt("z", at.getZ());
+        ContainerHelper.saveAllItems(was, NonNullList.of(ItemStack.EMPTY, bench, compare, StationRows.raw(3)), r.level.registryAccess());
         final CompoundTag name = new CompoundTag();
         name.putString("Name", Cantrip.id("test_old_station").toString());
         final BlockState state = BlockState.CODEC.parse(NbtOps.INSTANCE, name).getOrThrow();
         r.level.setBlockAndUpdate(at, state);
-        r.level.setBlockEntity(Objects.requireNonNull(BlockEntity.loadStatic(at, state, was.saveWithFullMetadata(r.level.registryAccess()), r.level.registryAccess()), "what lay in the workstation is lost"));
+        r.level.setBlockEntity(Objects.requireNonNull(BlockEntity.loadStatic(at, state, was, r.level.registryAccess()), "what lay in the workstation is lost"));
         return at;
     }
 

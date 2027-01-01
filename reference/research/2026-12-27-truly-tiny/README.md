@@ -3,7 +3,7 @@ title: "Truly tiny: less than a pixel tall in the normal world"
 summary: "The author's chosen way to fairy scale: the player really is 1/32, anywhere, with tiny blocks and creatures. The design, the risks, what is still to decide."
 kind: reference
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 ---
 
 # Truly Tiny: Less Than a Pixel Tall in the Normal World
@@ -69,7 +69,7 @@ By menu, the same night:
 1. **The body: build it ourselves** on the game's own attributes, plus a handful of small patches for the camera. No scaling mod. Every matter of taste is a number that can be changed while playing.
 2. **Tiny blocks: one container block** that holds 16 x 16 x 16 real block states, drawn as part of the landscape, never ticking. Looks for all plain blocks, function only for a short list made for it. That is the author's own limit, and other mods' history says it is the right one.
 3. **A shrink tool:** build at full size, turn it into a miniature.
-4. **1/32 for the player.** The blocks were planned at 1/16, one pixel; whether they follow is question 26.
+4. **1/32 for the player.** The blocks were planned at 1/16, one pixel; they stay at that, with [small furniture](11-two-block-sizes.md) for what a hand touches.
 5. **Every tiny enemy is one of Instinct's,** on a second map in which one tiny cell is one column.
 
 **The smallest version worth having: small in the wide world.** You make yourself small wherever you stand and walk through your own house and garden, seen from below. A camera that doesn't look through walls. Monsters don't notice you, and nothing you do harms them; digging, bows, gliders and wall jumps are off. No tiny blocks yet, so no large piece of work comes before it. Then tiny blocks, creatures and spells at that size, and the first [Alice-like dungeon](10-tiny-dungeons.md) in a wall or under a floor.
@@ -96,8 +96,8 @@ Numbers stay as they were first given; those answered are gone from here.
 
 | # | Question | Options | My pick |
 |---|---|---|---|
-| 26 | How large is a tiny block, now that the player is 1/32? (step 4) At 1/16 one block is as tall as a whole tiny player, twice what was planned | A. 1/16 all the same: one pixel, 4,096 to a block. B. 1/32: right beside the player, but 32,768 to a block, and pictures at half a pixel. C. 1/16, with half blocks and slabs for what the hand touches | **B**, now that [both have been tried](11-two-block-sizes.md): 1/16 needs a smaller twin of everything a hand touches. `/dwindle trial` shows both |
-| 27 | How do you move inside a tiny place? At the shipped pace a jump there is five blocks high, over any fence | A. In true proportion by itself, as soon as you stand on tiny blocks, and brisk again outside. B. Always brisk. C. Always in true proportion, outside too | A |
+| 28 | What does a tiny block cost? (before tiny hands place any) | A. One real block makes 64 tiny ones, for good; a piece of furniture makes one small piece. B. True to size: 4,096 to one, and back. C. Nothing | A |
+| 29 | What does a big hand get that breaks a tiny house? (next) | A. The whole real block as one item, with everything in it, and it stands as before where it is set down. B. What lay in the chests; the house is gone, as now | A |
 
 Question 11, a trial of Gulliver Unbound, falls away: step 1 shows the same with our own numbers.
 
@@ -113,7 +113,7 @@ Question 11, a trial of Gulliver Unbound, falls away: step 1 shows the same with
 8. [Anywhere from the start](8-anywhere.md): the real dangers, what is refused, **the build order**, the cost
 9. [Spec for step 1, a body that works](9-spec-a-body-that-works.md)
 10. [Dungeons, creatures and spells at 1/16](10-tiny-dungeons.md)
-11. [Two block sizes, tried](11-two-block-sizes.md): 1/16 and 1/32 side by side, what each costs, the pick
+11. [Two block sizes, tried](11-two-block-sizes.md): 1/16 and 1/32 side by side, what each costs, the choice
 
 Two small scripts give the figures: [movement.js](movement.js) (the game's movement arithmetic) and [grid.js](grid.js) (sizes of a tiny-block grid). Run them with `node`.
 
