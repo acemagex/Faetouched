@@ -42,7 +42,7 @@ Work that must run with nothing beside it (a timed run, a quiet gap) takes every
 | A Wicket trial with a lent castle | A Wicket trial that starts its own castle (`--press-accept`): that is a `javaw.exe`, like the author's game, and would end the neighbour |
 
 - **Order:** clients and whole turns stand in one line. A second client starts only when no turn, run or build that came before it waits, and never before one that was waiting when the last client ended. So clients that keep coming hold nobody up for long.
-- **Memory:** `--gb` is all that the command takes at its peak, a lent server included, not the heap. For a small client with a heap of 3 GB say 6: with a lent server one took up to 4 (three runs, 2027-01-01), and a heap that fills takes about 2 more (worked out, not measured). It starts when that much and 4 GB more are free, less what the other client may still take. If memory is missing that nothing of ours holds, it steps out of the line after 3 minutes and comes back to its place.
+- **Memory:** `--gb` is all that the command takes at its peak, a lent server included, not the heap ([the sizes](#how-much-to-ask-for)). It starts when that much and 4 GB more are free, less what the other client may still take: a pair needs both sizes and 4 GB. If memory is missing that nothing of ours holds, it steps out of the line after 3 minutes and comes back to its place.
 - **Two folders:** the command's own `--work`, or `--folder`, says where the game plays. Two with the same one never run together.
 - **It ends** as a whole turn does; the stop file is `<scratch>/slots/client-<pid>.stop`. The author's game and another heavy game stop both clients.
 - **Runners** let exactly this neighbour pass: `neighbours()` in `tools/headless-slots.js` knows it by its process. A runner from a branch without that is refused before it waits.
@@ -54,6 +54,18 @@ Work that must run with nothing beside it (a timed run, a quiet gap) takes every
 **Older copies of the tool** take a client's turn for a whole one and start nothing beside it: its ticket and its locks are a whole turn's, and while a client runs all nine slots are locked. The second client takes over one slot of each kind; whoever ends leaves its slots to the other. If one is killed, the other takes them within a second.
 
 Tests, with planted faults and real older copies: `node tools/test-two-clients.js`.
+
+### How Much to Ask For
+
+| Command | `--gb` | The most it took (2027-01-01) |
+|---|---:|---|
+| Wicket's `door` or `flight plain`, with the castle it is lent | 4 | 2.9 and 2.6 GB of the free memory; 4.0 and 3.0 with what Java only reserved |
+| Any other small client with a heap of 3 GB | 6 | Not measured. Whoever measures one writes its size here |
+| The pack with a heap of 8 GB, no castle and no server: the scene `prototypes/performance/scenes/fresh-world.txt` | 10 | 9.3 GB alone, about 9.5 beside `door` |
+
+- **A pack run beside a small client only for tests that pass or fail.** That scene was played beside `flight plain` and beside `door`, once each. Every verdict was as alone, the pair took 1.1 times as long as the scene alone, and at least 7.7 GB stayed free. But beside `door` its slowest 1% of frames over new land was a quarter slower, with one frame of 273 ms: whatever measures takes `whole`.
+- **The whole pack with a castle** (`pack door`) takes `whole`: the two together need more than a pair can have.
+- **Measure** with `prototypes/two-clients/`: it notes the free memory twice a second. A size counts from the free memory before the start down to the least.
 
 ## A Place for Another Program (`headless-test.js place`)
 
