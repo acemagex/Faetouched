@@ -168,6 +168,8 @@ final class DoorPart {
         s.until("the title", 60, () -> MC.level == null && Scene.is("TitleScreen"));
         s.ticks(20);
         ordinary("normal3", false);
+        // other mods of the pack keep some after ordinary openings too
+        if (!there(EMI)) s.act("what the game still holds", () -> Scene.fact("with nothing open any more, the game has let go of every world and of the castle", Digest.lands == 0, Digest.lands + " lands; " + Digest.dumpedIfAny()));
         if (there(ASTAGES)) s.act("look at the stopwatch", () -> Scene.fact("control: AStages' stopwatch ran all the while", stopwatch().isRunning(), stopwatch()));
     }
 
@@ -244,6 +246,7 @@ final class DoorPart {
         s.act("such a thread, from the castle's end on", () -> { Object world = field("Sessions", null, "front"); glance = new Glance(beyond, () -> field("Sessions", null, "front") == world); BackPart.letGo(); });
         leavesTheDoor();
         s.act("that thread", () -> Scene.fact(save + ": while the castle was closed, it found the player's own world and nothing else", glance.end().alwaysTheirs(), glance));
+        s.act("and it is over", () -> glance = null);
         s.act("the castle", () -> Scene.fact(save + ": the castle is kept behind them", !s.ended() && s.castle.rests() && s.castle.state() == Castle.State.STANDS, s.castle.state()));
         s.ticks(20);
         s.act("a picture", () -> Scene.shot("door-" + save + "-through"));
@@ -329,6 +332,7 @@ final class DoorPart {
         s.act("give it up", () -> { door.cancel(); Scene.fact("given up: at once nothing is chosen", door.state().stage() == Beyond.Stage.NOTHING && door.inCastle(), door.state()); glance = new Glance(MC.level, () -> true); });
         s.until("it is closed", 90, () -> field("Sessions", null, "back") == null);
         s.act("that thread", () -> Scene.fact("given up: a thread that reads the game's world found the castle and nothing else", glance.end().alwaysTheirs(), glance));
+        s.act("and it is over", () -> glance = null);
         s.ticks(5);
         newWorld("givenup");
         s.ticks(20);

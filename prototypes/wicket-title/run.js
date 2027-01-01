@@ -538,7 +538,7 @@ function judge({ part, out }) {
     }
   }
   if (part === 'door') more += saves.report(path.join(out, 'wicketlook'), PACK);
-  if (part === 'door-own') {
+  if (['door-own', 'back', 'stand'].includes(part)) {
     const log = path.join(out, 'latest.log');
     for (const x of saves.judgeLog(fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '')) { console.log(`${x.ok ? 'ok  ' : 'FAIL'} ${x.name}${x.ok ? '' : ': ' + x.more}`); if (!x.ok) more++; }
   }

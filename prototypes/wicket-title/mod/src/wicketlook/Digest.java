@@ -140,6 +140,9 @@ final class Digest {
         write("saved-" + save, o);
     }
 
+    /** So many lands of the game's own side there were at the last count. */
+    static int lands;
+
     /** After a world was closed: how many worlds, servers and players the game still holds, once all that nobody needs was thrown away. */
     static void kept(String save) {
         try {
@@ -149,9 +152,21 @@ final class Digest {
             StringBuilder o = new StringBuilder();
             for (String c : List.of("client.multiplayer.ClientLevel", "server.level.ServerLevel", "client.server.IntegratedServer", "client.renderer.LevelRenderer", "client.player.LocalPlayer", "world.level.chunk.LevelChunk"))
                 o.append(c.substring(c.lastIndexOf('.') + 1)).append(' ').append(lines.stream().map(l -> l.split("\\s+")).filter(l -> l.length > 3 && l[3].equals("net.minecraft." + c)).map(l -> l[1]).findFirst().orElse("0")).append(", ");
+            lands = Integer.parseInt(o.substring("ClientLevel ".length(), o.indexOf(",")));
             String[] total = lines.get(lines.size() - 1).split("\\s+");
             Scene.line("kept", "save", save, "what", o + "in all " + Long.parseLong(total[2]) / (1 << 20) + " MB");
         } catch (JMException | IOException e) { throw new IllegalStateException(e); }
+    }
+
+    /** All that the game holds goes into a file when it holds a land that it shouldn't: who holds that is to be read there. */
+    static String dumpedIfAny() {
+        if (lands == 0) return "";
+        try {
+            Path to = Path.of("wicketlook", "kept.hprof").toAbsolutePath();
+            Files.deleteIfExists(to);
+            ManagementFactory.newPlatformMXBeanProxy(ManagementFactory.getPlatformMBeanServer(), "com.sun.management:type=HotSpotDiagnostic", com.sun.management.HotSpotDiagnosticMXBean.class).dumpHeap(to.toString(), true);
+            return "written down in " + to.getFileName();
+        } catch (IOException e) { return "and it could not be written down: " + e; }
     }
 
     private static void packed(String at, Path p, List<String> o) {

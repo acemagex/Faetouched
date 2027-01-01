@@ -228,6 +228,7 @@ public final class Sessions {
             front = castle;
             known = world;
             back = world;
+            finish(line);
             change(castle);
             final int[] own = own();
             for (int i = 0; i < own.length; i++) {
@@ -240,6 +241,19 @@ public final class Sessions {
         } catch (final ReflectiveOperationException | RuntimeException e) {
             LOG.error("Wicket: the world could not be put aside while it is open, so it is left as it always was", e);
             return null;
+        }
+    }
+
+    /**
+     * With one session open nobody notes whose a task on the game's list is, so what the line has put there until now has no name and
+     * would run in the castle. It runs here, while the world's values still lie in the fields. What comes from now on has one.
+     */
+    private static void finish(final Connection line) {
+        // whatever its thread is in the middle of is on the list after this
+        line.channel().eventLoop().submit(() -> {
+        }).awaitUninterruptibly(1000);
+        int n = mc.getPendingTasksCount();
+        while (n-- > 0 && mc.pollTask()) {
         }
     }
 
@@ -585,7 +599,10 @@ public final class Sessions {
 
     /** It has ended. */
     public static void ended() {
-        if (back == null) Watch.end();
+        if (back == null) {
+            Watch.end();
+            Stands.forget();
+        }
         if (front != null && back == null && !entering) leave();
     }
 }
