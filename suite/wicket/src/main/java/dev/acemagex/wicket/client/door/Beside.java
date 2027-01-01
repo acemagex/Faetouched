@@ -5,7 +5,6 @@ import dev.acemagex.wicket.client.CastleMenu;
 import dev.acemagex.wicket.door.Hooks;
 import java.lang.reflect.Field;
 import java.net.SocketAddress;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -70,8 +69,6 @@ public final class Beside {
     private static int steady;
     private static boolean told;
     private static volatile boolean asleep;
-    /** The folder of the save that is open beside the castle, until it is closed. */
-    private static volatile Path held;
 
     private Beside() {
     }
@@ -116,12 +113,6 @@ public final class Beside {
     /** There is a doorway to go through: worlds open beside the castle. */
     public static void openFromNowOn() {
         open = true;
-    }
-
-    /** Whether this is the save that is open beside the castle. Any thread may ask. */
-    public static boolean holds(final Path save) {
-        final Path h = held;
-        return h != null && h.toAbsolutePath().normalize().equals(save.toAbsolutePath().normalize());
     }
 
     /** How many chunks of its land are there. */
@@ -205,7 +196,6 @@ public final class Beside {
         }
         Watch.begin(s);
         newWorld = created;
-        held = access.getLevelDirectory().path();
         Choosing.IT.opens(access.getLevelId());
         asleep = false;
         stage(Stage.STARTING);
@@ -511,7 +501,6 @@ public final class Beside {
             Sessions.dropBack();
             Watch.end();
         }
-        held = null;
         stage(Stage.NONE);
     }
 

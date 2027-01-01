@@ -49,7 +49,7 @@ In the whole pack a world beside the castle takes nearly 3 GB more of the comput
 | Something done in the castle reaches the world | `Guard` lets only what keeps the line alive go out (`door.Passes`). What another session sends there is stopped and named in the log |
 | Mods take the world's messages for the castle's | The world's join, recipes and messages to mods wait until the player is there, in the order in which the game would have come to them (`Waiting.addInTurn`): the network thread reads mods' messages ahead of the recipes before them, and a mod may rely on the recipes being there. So does what mods want to tell the world |
 | The player dies in a world they can't get into | `door.Vigil`, below |
-| The game's list of worlds takes the open one for broken, and leaves it out | It counts as taken, as one that another game has open |
+| The game's list of worlds takes one that is open, or whose lock is looked at just then, for broken, and leaves it out | An open one counts as taken, as if another game had it, from the game's first question about it on. Looks and openings take turns (`Locks`) |
 | The castle or the game ends meanwhile | The world is closed first, as after playing, and the game waits until its server is gone |
 | The settings of the castle's server are thrown away as the world closes | They are kept |
 

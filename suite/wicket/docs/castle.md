@@ -154,6 +154,5 @@ All three held with the player at the gate, beside the hall with the menu open, 
 
 # Not Tried Yet
 
-- Both commands in the whole pack. With few mods they hold.
 - A window of another shape than 16 by 9; only `NightTest` covers it. Another shader pack than the modpack's.
 - A castle of somebody's own with a gate, ways or a reach of its own.

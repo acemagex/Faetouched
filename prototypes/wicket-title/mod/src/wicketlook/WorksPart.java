@@ -192,10 +192,11 @@ final class WorksPart {
         s.until("/wicket castle edit, " + from, 30, () -> {
             if (from.contains("reads") && !(Boolean) DoorPart.field("Reading", null, "waits")) return false;
             keptBehind = false;
+            read();
             MC.player.connection.sendCommand("wicket castle edit");
             return true;
         });
-        s.until("in the building world", 300, () -> { s.repairs(); return MC.level != null && MC.player != null && MC.screen == null && own() && MC.level.getBlockState(FLOOR).is(Blocks.PURPLE_WOOL); });
+        s.until("in the building world", 300, () -> { s.repairs(); return MC.level != null && MC.player != null && MC.screen == null && !FlightPart.door().inCastle() && own() && MC.level.getBlockState(STONE) == door.blocks().get(STONE); });
         s.ticks(60);
         s.act("look", () -> {
             read();

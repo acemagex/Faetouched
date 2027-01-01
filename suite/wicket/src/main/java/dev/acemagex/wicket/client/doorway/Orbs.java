@@ -394,7 +394,7 @@ final class Orbs implements Menu.Say {
     private static boolean taken(final Hung.World w) {
         try {
             return DirectoryLock.isLocked(Minecraft.getInstance().getLevelSource().getLevelPath(w.of.getLevelId()));
-            // the second: the list is being read at this moment
+            // the second: without the door's hooks, while the list is being read
         } catch (final IOException | OverlappingFileLockException e) {
             LOG.warn("Wicket: whether the world {} is in use can't be seen: {}", w.of.getLevelId(), e.toString());
             return true;
