@@ -16,6 +16,9 @@ public record Doorway(Vec3 sill, float yaw, double wide, double high, double dee
     /** The one door of the castle: in the wall that the player faces when they come. The castle's file has the stones round it, and must leave this place free. */
     public static final Doorway CASTLE = new Doorway(new Vec3(0.5, 101, -0.5), 180, 3, 4, 0.45);
 
+    /** Whoever is no farther from an opening than this is at the door, in blocks. */
+    public static final double NEAR = 2;
+
     /** What is drawn at the end of the opening lies a little before the stones there. */
     private static final double SLACK = 0.1;
 
@@ -76,6 +79,29 @@ public record Doorway(Vec3 sill, float yaw, double wide, double high, double dee
     public boolean within(final Vec3 eye) {
         final Place p = place(eye);
         return p.ahead() >= 0 && p.ahead() <= deep + SLACK && Math.abs(p.right()) < wide / 2 && p.up() > 0 && p.up() < high;
+    }
+
+    /** The middle of the door with the stones over its opening: what it shrinks to where it stands free. */
+    public Vec3 middle() {
+        return point(0, (high + 1) / 2, 0);
+    }
+
+    /**
+     * Where somebody of this size stands who would come out at {@code p} on this side: in the opening and free of its stones,
+     * neither in the floor nor behind the plane, however the land lay that they came from.
+     */
+    public Vec3 standing(final Vec3 p, final double broad, final double tall) {
+        final Place at = place(p);
+        final double aside = (wide - broad) / 2 - 0.01;
+        // the corners under the lintel are filled
+        return point(Math.clamp(at.right(), -aside, aside), Math.clamp(at.up(), 0, Math.max(0, high - 1 - tall)), Math.min(at.ahead(), 0));
+    }
+
+    /** How far a place is from the opening, in blocks, and 0 in it. */
+    public double away(final Vec3 from) {
+        final Place p = place(from);
+        final double right = Math.max(Math.abs(p.right()) - wide / 2, 0), up = Math.max(Math.max(-p.up(), p.up() - high), 0), ahead = Math.max(Math.max(-p.ahead(), p.ahead() - deep), 0);
+        return Math.sqrt(right * right + up * up + ahead * ahead);
     }
 
     /** The whole opening, for the question whether it is in view. */

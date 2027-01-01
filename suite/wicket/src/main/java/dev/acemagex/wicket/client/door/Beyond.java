@@ -1,9 +1,11 @@
 package dev.acemagex.wicket.client.door;
 
+import java.util.List;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -71,7 +73,7 @@ public interface Beyond {
     enum Left {
         /** There is none. */
         NO,
-        /** Its land lies behind the open door and nobody can step through. The state is {@link Stage#READY} with this world as its choice. */
+        /** Its land lies behind the open door, and one steps through only while {@link #mayStepBack} says so. The state is {@link Stage#READY} with this world as its choice. */
         OPEN,
         /** The same, and the land fades. */
         FADES
@@ -92,6 +94,22 @@ public interface Beyond {
     /** Asked before each picture, so that the door is open in the first one. */
     default Left left() {
         return Left.NO;
+    }
+
+    /**
+     * Whether the player may step back into the world they came out of. Counts only while it is {@link Left#OPEN}: then {@link #cross}
+     * is called as with any world that is {@link Stage#READY}.
+     */
+    default boolean mayStepBack() {
+        return false;
+    }
+
+    /**
+     * Told before each picture while it is {@link Left#OPEN}, so that the land needn't fade before somebody who is on their way in.
+     *
+     * @param near within {@link dev.acemagex.wicket.doorway.Doorway#NEAR} of the opening
+     */
+    default void nearTheDoor(final boolean near) {
     }
 
     /** Nothing is seen any more of the land that was {@link #left}, and it may go. Called once, just before a picture is drawn. */
@@ -129,9 +147,52 @@ public interface Beyond {
      */
     void cross(Step step);
 
-    /** Puts the waiting player where the one from the castle comes through. Called with the new world's values in the game's fields. */
+    /** Puts the one who waits where the one who walks comes through. Called with the new world's values in the game's fields. */
     @FunctionalInterface
     interface Step {
-        void take(LocalPlayer castle, LocalPlayer world);
+        void take(LocalPlayer walks, LocalPlayer waits);
+    }
+
+    // ---------------------------------------------------------------- the other way round: in a world that somebody came into by their door
+
+    /**
+     * A castle's door that stands free in the world the player is in, where somebody came out of it. To look at only: it is no
+     * block, and for anybody but its owner there is nothing behind it.
+     *
+     * @param id    the same for as long as it stands
+     * @param sill  the middle of its threshold, at the moment of the picture
+     * @param yaw   the way one looks who comes out of it
+     * @param own   the player came by it
+     * @param goes  it is on its way out, and nobody goes through any more
+     * @param since when it came, by {@link net.minecraft.Util#getNanos}, or began to go
+     */
+    record Standing(int id, Vec3 sill, float yaw, boolean own, boolean goes, long since) {
+    }
+
+    /**
+     * Asked just before each picture of a world. One that {@link Standing#goes} stays in the list for three seconds more: so long
+     * it may take until it has vanished.
+     *
+     * @param part how far the picture is between two ticks
+     */
+    default List<Standing> standing(final float part) {
+        return List.of();
+    }
+
+    /** The castle behind the player's own door, for {@link #lookInto}, and who waits in it. Null once it is closed, or while they are in it. */
+    @Nullable default View castle() {
+        return null;
+    }
+
+    /** Whether the player may walk back into the castle now. */
+    default boolean mayGoBack() {
+        return false;
+    }
+
+    /**
+     * As {@link #cross}, the other way round: {@link #inCastle()} is true from then on, and the state is {@link Stage#READY} with the
+     * world they came from, whose land is seen through the castle's door without a break.
+     */
+    default void goBack(final Step step) {
     }
 }

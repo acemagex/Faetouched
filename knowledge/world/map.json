@@ -1064,10 +1064,10 @@
     "knowledge/gameplay/lobby-wheel.md": {
       "id": "knowledge/gameplay/lobby-wheel.md",
       "title": "The Lobby World: Choosing a World by the Door",
-      "summary": "How a player picks a world or server in the castle: two orbs beside the door, each opening into a wheel of thumbnails that is turned by hand.",
+      "summary": "How a player picks a world or server in the castle: two orbs beside the door, each a wheel of pictures turned by hand, and a door of stars that fills with gold.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [],
       "depends_on": [
@@ -1075,7 +1075,8 @@
       ],
       "relates_to": [
         "knowledge/gameplay/diegetic-ui/library.md",
-        "suite/wicket/docs/index.md"
+        "suite/wicket/docs/index.md",
+        "suite/wicket/docs/door-of-stars.md"
       ]
     },
     "knowledge/gameplay/lobby-world.md": {

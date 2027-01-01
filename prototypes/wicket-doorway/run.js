@@ -3,7 +3,7 @@
 //   node run.js build    compile the test mod only (in a build slot)
 //   node run.js          compile, start the client and the castle's server, play the scene, judge it
 //
-//   --part <door|new|land|left|menus|shaders|step|gold>  only one of the six, or of the door only the ways through it, or of the shaders only the gold
+//   --part <door|new|land|left|stars|stars-shaded|free|free-shaded|menus|shaders|step|gold>  only one of the ten, or of the door only the ways through it, or of the shaders only the gold
 //   --wicket <jar> another Wicket than the one that was built here, to see what it did before. The scene is compiled against the built one
 //   --fixes <jar>  another Faetouched Fixes than the pack's: the land needs one that mends World Preview
 //   --work <folder>      results and the small game folder (default ~/faetouched-wicket-doorway)
@@ -39,7 +39,7 @@ const OTHER = argv.includes('--wicket') && path.resolve(argv[argv.indexOf('--wic
 const FIXES = argv.includes('--fixes') && path.resolve(argv[argv.indexOf('--fixes') + 1]);
 const game = path.join(work, 'game'), shared = path.join(work, 'shared');
 /** Played with the pack's shaders, as the pack is. And what the land needs: World Preview, and the mods that its mending names. */
-const SHADED = ['shaders', 'gold', 'land'], MAP = ['world_preview-', 'TerraBlender-neoforge-', 'structurify-neoforge-', 'lithostitched-', 'yet_another_config_lib_v3-'];
+const SHADED = ['shaders', 'gold', 'land', 'free-shaded', 'stars-shaded'], MAP = ['world_preview-', 'TerraBlender-neoforge-', 'structurify-neoforge-', 'lithostitched-', 'yet_another_config_lib_v3-'];
 const HEAP_GB = 3, NEEDS_GB = 8, MINUTES = 16; // the client's heap and about 1.5 beside it, 2 for the castle, the rest to spare
 const slash = (p) => p.split(path.sep).join('/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -80,6 +80,29 @@ function classPath() {
   return { v, base, jars: [...cp] };
 }
 
+/** A hook into a method that Wicket no longer has like that ends the game as it starts, and a turn of the whole computer with it. So they are looked up here. */
+function hooks(src) {
+  const dir = path.join(src, 'doorlook/mixin'), lost = [];
+  let found = 0;
+  for (const f of fs.readdirSync(dir)) {
+    const text = fs.readFileSync(path.join(dir, f), 'utf8'), target = /targets = "([^"]+)"/.exec(text);
+    if (!target) continue; // one of the game's own classes
+    const r = spawnSync(path.join(env.jdk, 'bin/javap.exe'), ['-p', '-s', '-cp', wicket, target[1]], { encoding: 'utf8' });
+    if (r.status !== 0) { lost.push(`${f}: Wicket has no ${target[1]}`); continue; }
+    const there = new Set(), lines = r.stdout.split('\n').map((l) => l.trim());
+    lines.forEach((l, i) => {
+      const name = l.startsWith('descriptor: (') && /([^ (]+)\(/.exec(lines[i - 1]);
+      if (name) for (const s of ['', l.slice('descriptor: '.length)]) there.add((name[1] === target[1] ? '<init>' : name[1]) + s);
+    });
+    for (const line of text.split('\n')) {
+      const into = !line.includes('require = 0') && /method = (\{[^}]*\}|"[^"]*")/.exec(line);
+      if (into) for (const [, m] of into[1].matchAll(/"([^"]+)"/g)) if (there.has(m)) found++; else lost.push(`${f}: ${target[1]} has no ${m}`);
+    }
+  }
+  if (lost.length || !found) env.fail(`hooks that find nothing:\n${lost.join('\n') || 'none was looked up at all'}`);
+  console.log(`${found} hooks into Wicket find their methods`);
+}
+
 function build() {
   const merged = one(path.join(env.main, 'suite/heddle/build/moddev/artifacts'), /-merged\.jar$/, ': run "node tools/suite.js gradle :heddle:compileJava" in the main checkout first');
   const cp = [merged, wicket, ...classPath().jars.filter((j) => !/minecraft-1\.21\.1-client\.jar$/.test(j) && fs.existsSync(j))];
@@ -90,6 +113,7 @@ function build() {
   fs.writeFileSync(args, ['-proc:none', '-nowarn', '-Xmaxerrs', '60', '--release', '21', '-d', `"${slash(out)}"`, '-sourcepath', `"${slash(src)}"`, '-cp', `"${cp.map(slash).join(';')}"`, ...files.map((f) => `"${slash(path.join(src, f))}"`)].join('\n'));
   let r = spawnSync(path.join(env.jdk, 'bin/javac.exe'), ['@' + args], { encoding: 'utf8' });
   if (r.status !== 0) env.fail('javac failed\n' + String(r.stderr || r.error).slice(0, 12000));
+  hooks(src);
   fs.cpSync(path.join(__dirname, 'mod/res'), out, { recursive: true });
   r = spawnSync(path.join(env.jdk, 'bin/jar.exe'), ['--create', '--file', jar, '-C', out, '.'], { encoding: 'utf8' });
   if (r.status !== 0) env.fail('jar failed\n' + r.stderr);
@@ -206,7 +230,7 @@ function judge(out) {
   fs.mkdirSync(work, { recursive: true });
   const test = withBuildSlot('javac of prototypes/wicket-doorway', build);
   if (argv[0] === 'build') return;
-  const parts = ONE ? [ONE] : ['door', 'new', 'land', 'left', 'menus', 'shaders'];
+  const parts = ONE ? [ONE] : ['door', 'new', 'land', 'left', 'stars', 'stars-shaded', 'free', 'free-shaded', 'menus', 'shaders'];
   // the pictures of a part that isn't played now are kept
   for (const part of parts) fs.rmSync(path.join(work, 'run', part), { recursive: true, force: true });
   let bad = 0;

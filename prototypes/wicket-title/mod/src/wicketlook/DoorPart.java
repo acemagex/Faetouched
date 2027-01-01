@@ -231,8 +231,8 @@ final class DoorPart {
             var all = MC.getLevelSource().loadLevelSummaries(MC.getLevelSource().findLevelCandidates()).join();
             Scene.fact(save + ": the game's list of worlds still holds it", all.stream().anyMatch(x -> x.getLevelId().equals(save) && x.isLocked()), all.size() + " worlds");
         });
-        // the light in it has to thin first
-        s.ticks(60);
+        // it opens in a whirl of gold first
+        s.ticks(100);
         s.act("a picture of the open door", () -> { shown = Scene.light(); Scene.shot("door-" + save + "-ready"); });
         if (save.equals("door")) waits();
         if (save.equals("door")) {
@@ -410,8 +410,8 @@ final class DoorPart {
         // the first world's server has ended while the second one ran beside the castle
         halves.castleStill("changed for another");
         if (doorway) {
-            // the light in it has to thin first
-            s.ticks(60);
+            // it opens in a whirl of gold first
+            s.ticks(100);
             tried("look straight at the door", () -> { MC.player.setYRot(180); MC.player.setXRot(0); });
             s.ticks(5);
             creature();

@@ -8,6 +8,7 @@ import dev.acemagex.wicket.doorway.Doorway;
 import dev.acemagex.wicket.doorway.Feel;
 import dev.acemagex.wicket.doorway.Gilt;
 import dev.acemagex.wicket.doorway.Grip;
+import dev.acemagex.wicket.doorway.Lintel;
 import dev.acemagex.wicket.doorway.Opening;
 import dev.acemagex.wicket.doorway.Stand;
 import java.io.IOException;
@@ -53,6 +54,8 @@ final class Orbs implements Menu.Say {
     /** So many milliseconds minus says why it did nothing. */
     private static final long WHY = 3000;
     private static final int WHITE = 0xFFFFFFFF, PALE = 0xFFB8BCC8;
+    /** The bar: its edge, what isn't filled yet, and the upper and the lower half of its gold. */
+    private static final int EDGE = 0xFF3B3942, EMPTY = 0xFF15141C, BRIGHT = 0xFFFFD966, DEEP = 0xFFC8821E;
     /** So many points of the lower lines go side by side over the door. */
     private static final int OVER_DOOR_WIDE = 230;
 
@@ -68,6 +71,8 @@ final class Orbs implements Menu.Say {
     private Beyond.State state = Beyond.State.NOTHING;
     /** The outline of the one the door leads to, and which one that is, or was while its light goes out. */
     private final Gilt gilt = new Gilt();
+    /** How the door looks just now. */
+    private Opening door = new Opening();
     private Beyond.Choice lit;
     private Target target;
     /** What of the menu for a new world is looked at, and then nothing else is. */
@@ -82,7 +87,7 @@ final class Orbs implements Menu.Say {
     private boolean here, screen, held, used, before;
     /** What waited behind the door was given up, and may still be closing. */
     private boolean givenUp;
-    /** The player has just come out of the world that the state names. */
+    /** The player has just come out of the world that the state names, and can't step back into it. */
     private boolean out;
     private Component why;
     private long whyUntil;
@@ -105,7 +110,8 @@ final class Orbs implements Menu.Say {
     void tick(final Beyond.State now) {
         final Beyond.Stage before = state.stage();
         state = now;
-        out = beyond.left() != Beyond.Left.NO;
+        final Beyond.Left l = beyond.left();
+        out = l != Beyond.Left.NO && !(l == Beyond.Left.OPEN && beyond.mayStepBack());
         final Minecraft mc = Minecraft.getInstance();
         if (!beyond.inCastle() || mc.player == null) {
             forget();
@@ -144,6 +150,7 @@ final class Orbs implements Menu.Say {
     /** Before each picture, so that all of it moves as smoothly as the pictures come. */
     void frame(final float partial, final Opening light, final double seconds) {
         if (!here) return;
+        door = light;
         gilt.step(light, seconds);
         final Minecraft mc = Minecraft.getInstance();
         final boolean hands = mc.screen == null;
@@ -495,7 +502,7 @@ final class Orbs implements Menu.Say {
 
     void draw(final Ink ink, final Vec3 eye) {
         if (!here) return;
-        overTheDoor(ink);
+        overTheDoor(ink, eye);
         // the farther one first, since one sees through both
         final boolean left = worlds.stand.middle().distanceToSqr(eye) > servers.stand.middle().distanceToSqr(eye);
         if (left) worlds(ink);
@@ -508,21 +515,27 @@ final class Orbs implements Menu.Say {
         fresh.draw(ink);
     }
 
-    private void overTheDoor(final Ink ink) {
+    private void overTheDoor(final Ink ink, final Vec3 eye) {
         final Component no = beyond.noWay();
         final Component name, line;
+        // how much of the bar is seen: it goes while the door opens
+        double bar = 0;
         switch (state.stage()) {
             case LOADING -> {
                 name = name(state.choice());
-                line = state.line();
+                line = Component.translatable("wicket.doorway.progress", state.line(), (int) Math.floor(100 * door.level()));
+                bar = 1;
             }
             case READY -> {
                 name = name(state.choice());
-                line = out ? state.line() : Menu.gold(Component.translatable(beyond.view() == null ? "wicket.doorway.ready.joining" : "wicket.doorway.ready"));
+                line = out ? state.line() : !door.isLeft() && !door.passable() ? Component.translatable("wicket.doorway.opens")
+                        : Menu.gold(Component.translatable(beyond.view() == null ? "wicket.doorway.ready.joining" : "wicket.doorway.ready"));
+                if (!door.isLeft()) bar = 1 - door.open();
             }
             case FAILED -> {
                 name = name(state.choice());
                 line = Menu.red(state.line());
+                bar = door.glow();
             }
             default -> {
                 name = Component.empty();
@@ -533,11 +546,30 @@ final class Orbs implements Menu.Say {
         }
         final Doorway d = Doorway.CASTLE;
         final List<FormattedCharSequence> under = ink.font.split(line, OVER_DOOR_WIDE);
-        final double up = ink.high(under.size(), Feel.OVER_DOOR_WORDS), over = up + Feel.OVER_DOOR_FREE + ink.high(1, Feel.OVER_DOOR_NAME);
-        ink.sheet(d.point(0, d.high() + Feel.OVER_DOOR, -Feel.BEFORE_DOOR), d.yaw(), () -> {
-            ink.words(ink.cut(name, (int) (OVER_DOOR_WIDE * Feel.OVER_DOOR_WORDS / Feel.OVER_DOOR_NAME), 1), 0, -over, 0, Feel.OVER_DOOR_NAME, WHITE, 0);
-            ink.words(under, 0, -up, 0, Feel.OVER_DOOR_WORDS, PALE, 0);
+        final double low = ink.high(under.size(), Feel.OVER_DOOR_WORDS) + Feel.OVER_DOOR_FREE, top = low + Feel.BAR_HIGH;
+        // the name has its place over the bar also when there is none, or it would hop
+        final boolean named = state.stage() != Beyond.Stage.NOTHING;
+        final double over = top + Feel.OVER_DOOR_FREE + ink.high(1, Feel.OVER_DOOR_NAME), high = named ? over : low;
+        final double up = Lintel.up(d, d.place(eye).ahead(), Minecraft.getInstance().options.fov().get() / 2.0, high), there = bar;
+        final List<FormattedCharSequence> called = ink.cut(name, (int) (OVER_DOOR_WIDE * Feel.OVER_DOOR_WORDS / Feel.OVER_DOOR_NAME), 1);
+        final double side = Feel.SHADE_OUT + Math.max(Feel.BAR, Math.max(ink.wide(called, Feel.OVER_DOOR_NAME), ink.wide(under, Feel.OVER_DOOR_WORDS)) / 2);
+        ink.sheet(d.point(0, d.high() + up, -Feel.BEFORE_DOOR), d.yaw(), () -> {
+            // there is gold behind them only once something is chosen
+            if (named) ink.plate(-side, -over - Feel.SHADE_OUT, side, Feel.SHADE_OUT, -0.004, Ink.faint(EMPTY, Feel.SHADE * Lintel.shade(up)));
+            if (named) ink.words(called, 0, -over, 0, Feel.OVER_DOOR_NAME, WHITE, 0);
+            if (there > 0) bar(ink, -top, -low, there);
+            ink.words(under, 0, Feel.OVER_DOOR_FREE - low, 0, Feel.OVER_DOOR_WORDS, PALE, 0);
         });
+    }
+
+    /** Slim and gold, as full as the whirl in the door is strong. */
+    private void bar(final Ink ink, final double top, final double foot, final double there) {
+        final double l = -Feel.BAR + Feel.BAR_EDGE, r = Feel.BAR - Feel.BAR_EDGE, t = top + Feel.BAR_EDGE, f = foot - Feel.BAR_EDGE, full = l + (r - l) * door.level(), half = (t + f) / 2;
+        ink.plate(-Feel.BAR, top, Feel.BAR, foot, 0, Ink.faint(EDGE, there));
+        ink.plate(l, t, r, f, 0.002, Ink.faint(EMPTY, there));
+        if (full <= l) return;
+        ink.plate(l, t, full, half, 0.004, Ink.faint(BRIGHT, there));
+        ink.plate(l, half, full, f, 0.004, Ink.faint(DEEP, there));
     }
 
     private Component name(final Beyond.Choice c) {
