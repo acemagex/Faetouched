@@ -4,9 +4,13 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.acemagex.stint.api.ActForm;
+import dev.acemagex.stint.api.Measure;
 import dev.acemagex.stint.api.RecordedAt;
 import dev.acemagex.stint.api.StrokeEnd;
+import dev.acemagex.stint.step.Stroke;
 import dev.acemagex.stint.step.TraceStep;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -17,6 +21,9 @@ import net.minecraft.world.phys.Vec3;
 
 /** What a held button drew along a path: each sample's point, the press, the misses and how the stroke ended. Internal. */
 final class TraceForm implements ActForm<TraceStep.Settings, TraceStep.Act> {
+
+    /** From one cell of a surface to another, which only its source could measure. */
+    private static final double A_CELL = 1 / 16.0;
 
     private static final Codec<StrokeEnd> END = Codec.STRING.comapFlatMap(s -> {
         for (final StrokeEnd e : StrokeEnd.values()) if (e.name().toLowerCase(Locale.ROOT).equals(s)) return DataResult.success(e);
@@ -52,6 +59,36 @@ final class TraceForm implements ActForm<TraceStep.Settings, TraceStep.Act> {
             case TraceStep.Over o -> Kept.bare(o.stroke(), Optional.of(o.how()), false);
         };
         return Optional.ofNullable(kept).flatMap(k -> Kept.CODEC.encodeStart(NbtOps.INSTANCE, k).result()).map(CompoundTag.class::cast);
+    }
+
+    /**
+     * The blocks of line between two samples of a stroke, its turns back among them; a ray held still, a press and a letting go are none.
+     * A ray off the line is looked at again at once, as it is no work; only where it ended the stroke does it stay off for as long as that takes.
+     */
+    @Override
+    public List<Measure> measure(final TraceStep.Settings settings, final List<TraceStep.Act> acts) {
+        final List<Measure> out = new ArrayList<>(acts.size());
+        TraceStep.Act before = null;
+        TraceStep.Sample last = null;
+        for (int i = 0; i < acts.size(); i++) {
+            final TraceStep.Act act = acts.get(i);
+            final boolean anew = before == null || before.stroke() != act.stroke();
+            if (anew) last = null;
+            double work = 0;
+            if (act instanceof TraceStep.Sample s) {
+                if (last != null) work = s.cell().isPresent() ? s.cell().equals(last.cell()) ? 0 : A_CELL : s.point().distanceTo(last.point());
+                last = s;
+            }
+            final boolean gaveUp = !anew && act instanceof TraceStep.Missed && before instanceof TraceStep.Missed && (i + 1 == acts.size() || acts.get(i + 1).stroke() != act.stroke());
+            out.add(new Measure(work, anew, gaveUp ? Stroke.AWAY : 0));
+            before = act;
+        }
+        return out;
+    }
+
+    @Override
+    public OptionalInt strokeWithin(final TraceStep.Settings settings) {
+        return settings.within();
     }
 
     @Override
