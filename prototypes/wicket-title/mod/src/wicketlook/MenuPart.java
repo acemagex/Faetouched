@@ -371,7 +371,7 @@ final class MenuPart {
     }
 
     /** What World Preview draws its map with: the server that stands in for the world, or what that has found out. */
-    private static Object works(String what) {
+    static Object works(String what) {
         try {
             Object preview = Class.forName("com.caeruleusTait.world.preview.WorldPreview").getMethod("get").invoke(null), works = preview.getClass().getMethod("workManager").invoke(preview);
             return works.getClass().getMethod(what).invoke(works);

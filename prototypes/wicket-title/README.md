@@ -28,7 +28,7 @@ Wicket starts its castle only after a player has accepted Minecraft's terms on i
 
 ## The door
 
-`run.js door` tries [a world beside the castle](../../suite/wicket/docs/door.md) with Immersive Portals and Sodium, `run.js pack door` in the whole pack. It makes a world (in the whole pack it takes a copy of the one that was played last), copies it, and opens the copies: three as always, one through the door, one that is given up, one that is changed for another, and two with too little memory. After each it writes down the running world's ids, tags, recipes and settings, the save on the disk and the chat (`Digest`).
+`run.js door` tries [a world beside the castle](../../suite/wicket/docs/door.md) with Immersive Portals and Sodium, `run.js pack door` in the whole pack. It makes a world (in the whole pack it takes a copy of the one that was played last, and holds its time of day at the morning), copies it, and opens the copies: three as always, one through the door, one that is given up, one that is changed for another, and two with too little memory. After each it writes down the running world's ids, tags, recipes and settings, the save on the disk and the chat (`Digest`). The whole pack gets a heap of 8 GB for it and wants 15 GB free: each of the 13 worlds of one start leaves 120 to 200 MB behind ([who keeps them](../../fixes/docs/closed-worlds.md)), and with 6 GB the last one ran out of memory.
 
 In the whole pack it also leaves AStages' stopwatch running before the last two openings, as an error in EMI's list once did ([`astages_stopwatch`](../../fixes/docs/start-races.md)): with Faetouched Fixes older than `1.38.0` both fail. `--without <fix>` adds a second start with that one of the Fixes off, as far as the first way back, and prints for both the pictures at the step and what EMI held. `--fixes <jar>` tries Fixes that aren't installed yet, `--add <jar>` puts any other jar in place of the installed one of the same mod, and `--overlay <folder>` lays pack files over the copy. Both may repeat, and the castle gets them too: a last fact looks into its folder. The log says which jars left and which came. `run.js check pack door ...` does all that and starts no game.
 
@@ -38,9 +38,9 @@ In the whole pack it also leaves AStages' stopwatch running before the last two 
 |---|---|
 | A recipe whose sum differs among the ordinary openings too | Its text isn't steady. That it is there, and its kind |
 | How far the loot dice are (`random_sequences.dat`) | They go on with every fruit that falls. Only those of blocks, creatures and trees. That none is lost, and the rest of the file |
-| The half tick of the day (`neoDayTimeFraction`) | The pack's day goes at half speed, so every odd tick leaves one over. That the day went on as long as the world did |
+| The half tick of the day (`neoDayTimeFraction`) | The pack's day goes at half speed, so every odd tick leaves one over. That the day went on as long as the world did, or not at all where the trial has stopped it |
 | The warden's clock | It goes with the time played, and is compared less that time |
-| "Games Quit" of the world that ran short of memory | It may have been left once more. No other world, and not another player's |
+| "Games Quit" of the world that ran short of memory | It may have been left once more, and the one that was chosen, given up and chosen again twice more. No other world, and not another player's |
 | Up to a block flown by who went through | They walk on beside their last place, and the first bit counts before their feet are down |
 
 **The log** may hold no complaint about the two worlds but one that is known ([the door's page](../../suite/wicket/docs/door.md)), and EMI must hold as many recipes and things in every world as in the game's first ([`copycats_idle_refresh`](../../fixes/docs/start-races.md)). Immersive Portals' "Memory seems not enough" in the chat comes from the trial's small heap and is let pass. So is its "The current shaderpack is incompatible", once, in "again": it says so whenever the shaders go on, and there the trial switches them.

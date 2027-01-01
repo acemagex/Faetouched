@@ -67,8 +67,9 @@ if (ACCEPT) {
   for (; path.dirname(up) !== up; up = path.dirname(up)) if (['instance.cfg', 'mmc-pack.json'].some((f) => fs.existsSync(path.join(up, f)))) env.fail(`--press-accept is refused inside an instance: ${up}`);
 }
 const game = PACK ? path.join(work, 'pack/client') : path.join(work, 'game'), shared = path.join(work, 'shared');
-const HEAP_MB = PACK ? (DOOR || FLIGHT ? 6000 : 5000) : DOOR || FLIGHT ? 3000 : 2000;
-const NEEDS_GB = PACK ? 13 : DOOR || FLIGHT ? 8 : 6; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
+// "pack door" opens 13 worlds in one start, and each leaves 120 to 200 MB behind: 6000 was too little (2026-12-31)
+const HEAP_MB = PACK ? (DOOR ? 8000 : FLIGHT ? 6000 : 5000) : DOOR || FLIGHT ? 3000 : 2000;
+const NEEDS_GB = PACK ? (DOOR ? 15 : 13) : DOOR || FLIGHT ? 8 : 6; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
 const slash = (p) => p.split(path.sep).join('/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // what Wicket's own start gives its server (start/Launch.java), save that the terms were settled for this one by whoever set it up
@@ -192,7 +193,8 @@ function prepare(test) {
     fs.rmSync(path.join(game, 'mods/.index'), { recursive: true, force: true });
     const r = spawnSync(process.execPath, [path.join(env.repo, 'prototypes/performance/run.js'), 'copy', '--work', path.join(work, 'pack')], { stdio: 'inherit' });
     if (r.status !== 0) env.fail('the pack was not copied');
-    for (const d of fs.readdirSync(game)) if (d !== 'mods') fs.rmSync(path.join(game, d), { recursive: true, force: true });
+    // .cache: Just Enough Structures fills its list of loot minutes after the first world, and EMI then shows more pages than before
+    for (const d of fs.readdirSync(game)) if (d !== 'mods' && d !== '.cache') fs.rmSync(path.join(game, d), { recursive: true, force: true });
     fs.cpSync(path.join(work, 'pack/pristine'), game, { recursive: true });
     // what the script leaves behind and Wicket reads: the launcher's word on which mods are the player's alone, and the switches of the pack's scripts
     const from = path.join(env.main, 'minecraft');

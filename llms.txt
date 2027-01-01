@@ -237,6 +237,8 @@
 
 - [Lessons: Modpack & Registry Traps](knowledge/lessons/pack.md): Always-loaded pack pitfalls covering modlist.csv quoting, CRLF dumps, visualizer data paths, biome tags, and EMI cache reloads.
 
+- [Lessons: Trials That Play the Game](knowledge/lessons/play-trials.md): Path-scoped traps in long trials that start the game by script, play through worlds and compare saves and pictures afterwards.
+
 - [Lessons: PowerShell 5.1 & Git Hooks](knowledge/lessons/powershell.md): Path-scoped PowerShell 5.1 BOM, variable-colon, here-string newline, Start-Process, and Write-Output traps.
 
 - [Lessons: Server Rows & Shipped Data](knowledge/lessons/rows-faults-and-clients.md): Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults and shipped data files.

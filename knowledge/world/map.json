@@ -2561,7 +2561,7 @@
       "summary": "Categorized engineering, pack, and workflow traps that could repeat — split into always-loaded core rules, path-scoped domain rules, and archive.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2711,6 +2711,21 @@
       "relates_to": [
         "knowledge/lessons/index.md"
       ]
+    },
+    "knowledge/lessons/play-trials.md": {
+      "id": "knowledge/lessons/play-trials.md",
+      "title": "Lessons: Trials That Play the Game",
+      "summary": "Path-scoped traps in long trials that start the game by script, play through worlds and compare saves and pictures afterwards.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-31",
+      "depth": 1,
+      "covers": [
+        "prototypes/wicket-title/**",
+        "prototypes/truly-tiny/**"
+      ],
+      "depends_on": [],
+      "relates_to": []
     },
     "knowledge/lessons/powershell.md": {
       "id": "knowledge/lessons/powershell.md",
