@@ -204,4 +204,13 @@ public interface StepType<S, T, A> {
     default Optional<ActForm<S, A>> recorded() {
         return Optional.empty();
     }
+
+    /**
+     * Whether a recorded act can be done now (Stint 0.32.0), asked before a worker does it, each tick until the answer is no longer "not
+     * yet". For work in which time decides: the act keeps the outcome it came to, such as the colour the metal had, and this says
+     * whether the work is there now, will be, or is past it. Never by how long the player took. {@code ctx} changes nothing. Now, by default.
+     */
+    default Moment moment(final StepContext<S, T> ctx, final A act) {
+        return Moment.NOW;
+    }
 }

@@ -126,6 +126,7 @@ public final class Stint {
                 // the lookup the game reads its recipes with: as a server starts, it knows a tag before the tag is filled
                 new StintLoader(() -> env(e.getServerResources().getRegistryLookup()), d -> data = d)));
         NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, e -> e.addListener(new dev.acemagex.stint.table.PieceFiles()));
+        NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, e -> e.addListener(new dev.acemagex.stint.replay.PaceFiles()));
         NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class, e -> start(e.getServer()));
         if (TEST) NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class, dev.acemagex.stint.test.TagRows::started);
         // 0.3.1 (B-168): after a /reload the target files may name other blocks: claim the kinds again (no player: the reload's sync)

@@ -10,3 +10,6 @@ dwindle:crossed
 # Dwindle 0.6.0: the block that holds tiny ones, and its block entity type.
 # suite/dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyBlockEntity.java
 dwindle:tiny_blocks
+# Dwindle 0.7.0: the particle on a tiny candle.
+# suite/dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyFlame.java
+dwindle:tiny_flame

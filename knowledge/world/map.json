@@ -68,7 +68,7 @@
       "summary": "How to add, build, check, unit-test, headless-test, update, install, and release-stamp patches in fixes/.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "fixes/build.gradle",
@@ -137,6 +137,25 @@
       ],
       "relates_to": []
     },
+    "fixes/docs/guide-book.md": {
+      "id": "fixes/docs/guide-book.md",
+      "title": "Faetouched Fixes: The Guide Book",
+      "summary": "patchouli_guide_book hands Patchouli the pack's guide book as a mod's own, so that scripts can make its pages.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2027-01-01",
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/patchouli/**",
+        "fixes/src/main/resources/guide_book.json"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/factories.md"
+      ]
+    },
     "fixes/docs/immersive-portals.md": {
       "id": "fixes/docs/immersive-portals.md",
       "title": "Faetouched Fixes: Immersive Portals",
@@ -160,7 +179,7 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router for Faetouched Fixes (1.41.3): 57 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
+      "summary": "Router for Faetouched Fixes (1.42.0): 58 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
       "kind": "router",
       "status": "active",
       "updated": "2027-01-01",
@@ -880,7 +899,7 @@
       "summary": "Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open questions.",
       "kind": "spec",
       "status": "draft",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [
         "mbd2/README.md",
@@ -1409,7 +1428,7 @@
       "summary": "Design of golems: a player's recorded stint repeated at one station; what the author settled, recording, luck, items, hearth, and work done by handles.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1827,7 +1846,7 @@
       "summary": "Flax, wool and thistledown as the game has them: every step by hand and by machine from the raw stuff to the cloth, and what decides grade and quality.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_textiles.js",
@@ -1853,7 +1872,7 @@
       "summary": "Moon silk as built: moths that come by night, the leaf-lined frame they lay on, worms and cocoons, steam, boiling, the reeler and the cloth.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_moon_moth.js",
@@ -2705,7 +2724,7 @@
       "summary": "Path-scoped traps in working out and drawing shapes of our own: pictures on faces, the way a face points, and the world a block to be drawn lies in.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [
         "suite/**/client/**"
@@ -4364,7 +4383,7 @@
     "knowledge/technical/suite-bridges/suite-qualia.md": {
       "id": "knowledge/technical/suite-bridges/suite-qualia.md",
       "title": "Qualia (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Qualia (0.12.0), linking its canonical standalone docs under suite/qualia/docs/.",
+      "summary": "Faetouched pack integration notes for Qualia (0.13.0), linking its canonical standalone docs under suite/qualia/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2027-01-01",
@@ -4649,10 +4668,10 @@
     "knowledge/world/creatures/sheerie-jar.md": {
       "id": "knowledge/world/creatures/sheerie-jar.md",
       "title": "The Sheerie in a Jar",
-      "summary": "Catching a Sheerie in the glass jar of Supplementaries: what the jar does by itself, what the pack adds, how it looks, what the author decided, and its test.",
+      "summary": "Catching a Sheerie in the glass jar of Supplementaries, a lantern in the hand: what the pack adds, what the light costs, what the author decided, its test.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/client_scripts/faetouched_sheerie_jar.js",
@@ -6335,7 +6354,7 @@
     "suite/qualia/docs/index.md": {
       "id": "suite/qualia/docs/index.md",
       "title": "Qualia Documentation",
-      "summary": "Canonical standalone technical documentation for Qualia (0.12.0), data-driven properties on items, fluids, gases, and entities.",
+      "summary": "Canonical standalone technical documentation for Qualia (0.13.0), data-driven properties on items, fluids, gases, and entities.",
       "kind": "router",
       "status": "active",
       "updated": "2027-01-01",
@@ -6349,11 +6368,11 @@
     },
     "suite/qualia/docs/look-overlays-and-items.md": {
       "id": "suite/qualia/docs/look-overlays-and-items.md",
-      "title": "Qualia Client Looks: Overlays, Glow, Items & Config",
-      "summary": "Entity overlays, client glow colour, particles, name tags, item model overrides, EntityJS texture helpers, and qualia-client.toml.",
+      "title": "Qualia Client Looks: Overlays, Fleece, Glow, Items & Config",
+      "summary": "Entity overlays, a sheep's fleece, client glow colour, particles, name tags, item model overrides, EntityJS texture helpers, and qualia-client.toml.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/qualia/schemas/look.schema.json",
@@ -6370,7 +6389,7 @@
       "summary": "Schema-validated resource-pack format for Qualia look files and cached texture tint modes (multiply, colourise, hue_shift).",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/qualia/schemas/look.schema.json",
@@ -6548,17 +6567,19 @@
     "suite/stint/docs/acts-and-replay.md": {
       "id": "suite/stint/docs/acts-and-replay.md",
       "title": "Stint Acts: Recorded and Replayed",
-      "summary": "A stint's acts recorded as a player works and played again by a worker (0.25.0): its luck, its scores, a step type's form, restarts, limits and cost.",
+      "summary": "A stint's acts recorded as a player works and played again by a worker: its pace and the right moment (0.32.0), luck, scores, a step type's form, limits and cost.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/replay/**",
         "suite/stint/src/main/java/dev/acemagex/stint/run/ActNotice.java",
         "suite/stint/src/main/java/dev/acemagex/stint/record/Luck.java",
         "suite/stint/src/main/java/dev/acemagex/stint/api/Recordings.java",
-        "suite/stint/src/main/java/dev/acemagex/stint/api/ActForm.java"
+        "suite/stint/src/main/java/dev/acemagex/stint/api/ActForm.java",
+        "suite/stint/src/main/java/dev/acemagex/stint/api/Measure.java",
+        "suite/stint/src/main/java/dev/acemagex/stint/api/Moment.java"
       ],
       "depends_on": [
         "suite/stint/docs/architecture.md",
@@ -6708,7 +6729,7 @@
       "summary": "A part of Stint that ships switched off: the charm, recordings, the hearth, what a golem does each second, where every item is, and the files to replace.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/golem/**",
@@ -6725,7 +6746,7 @@
     "suite/stint/docs/index.md": {
       "id": "suite/stint/docs/index.md",
       "title": "Stint Documentation",
-      "summary": "Canonical standalone technical documentation for Stint (0.31.0), the library for in-world physical crafting and gathering stints.",
+      "summary": "Canonical standalone technical documentation for Stint (0.32.0), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
       "updated": "2027-01-01",

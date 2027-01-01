@@ -25,7 +25,7 @@ Every test client runs on a Windows desktop of its own (the author, 2026-12-30).
 | Client | Command |
 |---|---|
 | The full pack, with a scene | `node prototypes/performance/run.js <name> <scene>` |
-| The runners of `truly-tiny`, `photon-effects`, `portal-crossing`, `workshop-look`, `plate-look`, `mail-look`, `guardian-edge`, `failed-join`, `lobby-door`, `wicket-doorway`, `wicket-waking` and `wicket-title` | `node prototypes/<name>/run.js ...` |
+| The runners of `truly-tiny`, `photon-effects`, `portal-crossing`, `workshop-look`, `plate-look`, `fleece-look`, `mail-look`, `guardian-edge`, `failed-join`, `lobby-door`, `wicket-doorway`, `wicket-waking` and `wicket-title` | `node prototypes/<name>/run.js ...` |
 | A mod's own client through Gradle | `node tools/suite.js gradle :<mod>:run<Name>` |
 | Anything else that starts a client | `node tools/hidden-desktop.js -- <command>` |
 
@@ -38,6 +38,10 @@ The first three hide by themselves. `--visible` keeps a runner's window on the d
 **The other rules stay:** a client takes a turn, starts with `java.exe` and is muted. A `client` turn waits until its `--gb` and 4 GB more are free. A `whole` turn doesn't look at free memory, so a runner refuses by itself (exit code 7) and the turn is spent: wait until there is enough, and ask for the turn then. Another session's Java may hold 13 GB long after its own turn (2026-12-31).
 
 **A game that runs out of memory goes on half alive:** its scene never ends, and no crash report tells the runner. One held the whole computer 11 minutes for nothing (2027-01-01). Start a test client and its server with `-XX:+ExitOnOutOfMemoryError`, and let the runner look for "Terminating due to java.lang.OutOfMemoryError" in what they wrote, as [Wicket's trial](../../../prototypes/wicket-title/README.md) does. What a player starts never gets that switch.
+
+**A crash within seconds that names `FMLConfig.getBoolConfigValue` and `DisplayWindow.initRender` is NeoForge's own:** it reads `config/fml.toml` twice at the start, and its early window may ask for a value while the second reading has only begun. It can hit any client. Of the fleeces' client it hit the first start of all three turns, and never the one right after, so probably when little of the game is in memory yet; no other run whose folder was still there had it. Start again once in the same turn, as [the fleece runner](../../../prototypes/fleece-look/run.js) does. Without the early window there is nothing to trip: `earlyWindowControl = false` in the copy's own `config/fml.toml` (read in NeoForge's source, not tried). (2027-01-01)
+
+**A scene's `cmd` is silent:** neither its answer nor `Test passed` reaches the chat or the log, so a command that did nothing looks like one that worked. Ask with `execute if ... run say <text>` and look for the text in the log.
 
 **No sound:** set `soundCategory_master:0.0` in the copy's `options.txt`, never in the author's own (on 2026-12-23 they heard a client whose settings were copied from theirs). `whole` can't check this, since it doesn't see what its command starts: the script that starts the client refuses a copy that isn't muted, unless the run says why it needs sound.
 

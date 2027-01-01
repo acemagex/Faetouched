@@ -21,9 +21,9 @@
 
 - `suite/tendon/docs/index.md` (router, 2 KB): Standalone client-side inverse kinematics mod fitting GeckoLib creatures to terrain height, steps, slopes, quadrupedal sprints, and arm clearance. [covers: suite/tendon/src/**, suite/tendon/schemas/**]
 
-- `suite/stint/docs/index.md` (router, 4 KB): Canonical standalone technical documentation for Stint (0.31.0), the library for in-world physical crafting and gathering stints. [covers: suite/stint/gradle.properties, suite/stint/src/main/java/dev/acemagex/stint/api/**]
+- `suite/stint/docs/index.md` (router, 4 KB): Canonical standalone technical documentation for Stint (0.32.0), the library for in-world physical crafting and gathering stints. [covers: suite/stint/gradle.properties, suite/stint/src/main/java/dev/acemagex/stint/api/**]
 
-- `suite/qualia/docs/index.md` (router, 4 KB): Canonical standalone technical documentation for Qualia (0.12.0), data-driven properties on items, fluids, gases, and entities. [covers: suite/qualia/gradle.properties, suite/qualia/src/main/java/dev/acemagex/qualia/api/**]
+- `suite/qualia/docs/index.md` (router, 4 KB): Canonical standalone technical documentation for Qualia (0.13.0), data-driven properties on items, fluids, gases, and entities. [covers: suite/qualia/gradle.properties, suite/qualia/src/main/java/dev/acemagex/qualia/api/**]
 
 - `suite/lode/docs/index.md` (router, 1 KB): Canonical standalone technical documentation for Lode (0.2.3), chunk-complete sealed ore veins and attuned dowsing rods. [covers: suite/lode/gradle.properties, suite/lode/src/main/java/dev/acemagex/lode/api/**]
 
@@ -39,7 +39,7 @@
 
 ## Faetouched Fixes Router
 
-- `fixes/docs/index.md` (router, 2 KB): Router for Faetouched Fixes (1.41.3): 57 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked. [covers: fixes/gradle.properties, fixes/src/main/java/net/faetouched/fixes/core/Fixes.java]
+- `fixes/docs/index.md` (router, 2 KB): Router for Faetouched Fixes (1.42.0): 58 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked. [covers: fixes/gradle.properties, fixes/src/main/java/net/faetouched/fixes/core/Fixes.java]
 
 ## Faetouched Pack Integration Bridges (Suite APIs)
 
@@ -55,7 +55,7 @@
 
 - `knowledge/technical/suite-bridges/suite-lode.md` (reference, 6 KB): Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art. [covers: suite/lode/gradle.properties, minecraft/kubejs/data/faetouched/lode/**, ...]
 
-- `knowledge/technical/suite-bridges/suite-qualia.md` (reference, 5 KB): Faetouched pack integration notes for Qualia (0.12.0), linking its canonical standalone docs under suite/qualia/docs/. [covers: suite/qualia/gradle.properties, suite/qualia/docs/index.md]
+- `knowledge/technical/suite-bridges/suite-qualia.md` (reference, 5 KB): Faetouched pack integration notes for Qualia (0.13.0), linking its canonical standalone docs under suite/qualia/docs/. [covers: suite/qualia/gradle.properties, suite/qualia/docs/index.md]
 
 - `knowledge/technical/suite-bridges/suite-stint.md` (reference, 5 KB): Faetouched pack integration notes for Stint (0.29.0): tin vein sequences, block protection checks, and Cantrip broken staff hook. [covers: suite/stint/gradle.properties, minecraft/kubejs/data/faetouched/stint/**]
 
@@ -145,7 +145,7 @@
 
 - `knowledge/world/creatures/roster-and-spawns.md` (spec, 6 KB): Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022). [covers: minecraft/config/incontrol/**]
 
-- `knowledge/world/creatures/sheerie-jar.md` (proposal, 4 KB): Catching a Sheerie in the glass jar of Supplementaries: what the jar does by itself, what the pack adds, how it looks, what the author decided, and its test. [covers: minecraft/kubejs/client_scripts/faetouched_sheerie_jar.js, minecraft/kubejs/data/faetouched/catchable_mobs_properties/sheerie.json, ...]
+- `knowledge/world/creatures/sheerie-jar.md` (proposal, 6 KB): Catching a Sheerie in the glass jar of Supplementaries, a lantern in the hand: what the pack adds, what the light costs, what the author decided, its test. [covers: minecraft/kubejs/client_scripts/faetouched_sheerie_jar.js, minecraft/kubejs/data/faetouched/catchable_mobs_properties/sheerie.json, ...]
 
 - `knowledge/world/creatures/sheerie.md` (proposal, 16 KB): The second creature on Instinct: a floating marsh light that leads travellers to a find or into mud, its files, its command, what it needs, tests and art. [covers: minecraft/kubejs/startup_scripts/faetouched_sheerie.js, minecraft/kubejs/server_scripts/faetouched_sheerie.js, ...]
 

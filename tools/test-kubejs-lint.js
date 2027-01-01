@@ -54,6 +54,24 @@ test('B-046: fixed smoke scripts give no warnings', () => {
   }
 });
 
+// --- functions declared in a block ---
+const refused = (src) => lintSource(src, byName).filter((h) => h.refused).map((h) => `${h.line}:${h.name}`);
+test('a function declared in a block is refused', () => {
+  assert.deepStrictEqual(refused('if (ON) {\n  var a = 1\n  function kit() { return a }\n  go(kit)\n}'), ['3:kit'], 'after a line without a semicolon');
+  for (const open of ['if (a(b)) {', 'if (a) { b() } else {', 'for (var i = 0; i < 3; i++) {', 'while (a) {', 'do {', 'try {', 'try { a() } catch (e) {', 'try { a() } finally {', 'go(); {', 'x.on(function (e) { if (e) {', 'x.on((e) => { if (e) {']) {
+    assert.deepStrictEqual(refused(`${open}\n  function f() {}\n}`), ['2:f'], open);
+  }
+  assert.deepStrictEqual(refused("if (a) {\n  say('x')\n  function f() {}\n  function g() {}\n}"), ['3:f', '4:g']);
+});
+test('functions that KubeJS does define pass', () => {
+  for (const src of [
+    'function f() {\n  function g() {}\n}', 'x.on(function (e) {\n  if (!e) return\n  function g() {}\n})', 'x.on((e) => {\n  function g() {}\n})',
+    'if (a) {\n  var f = function () {}\n}', 'if (a) {\n  x.each(function () {\n    function g() {}\n  })\n}', 'if (a) {\n  x.on(function named() {})\n}',
+    'if (a) {\n  b = {\n    c: function d() {}\n  }\n}', 'if (a) {\n  return function f() {}\n}', 'var o = {\n  m() {\n    function g() {}\n  }\n}',
+    '// if (a) { function f() {} }', "var s = 'if (a) { function f() {} }'", 'if (a) b()\nfunction f() {}', 'if (a) { b() }\nfunction f() {}',
+  ]) assert.deepStrictEqual(refused(src), [], src);
+});
+
 // --- false positives the tool must avoid ---
 test('comments and strings are not code', () => {
   assert.deepStrictEqual(names("// mob.getStringUUID()\n/* entity.getYRot() */\nconst s = 'x.getUUID()'; const t = \"y.level()\""), []);

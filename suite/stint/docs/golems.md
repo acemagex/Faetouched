@@ -3,7 +3,7 @@ title: "Stint's Golems and Their Switch"
 summary: "A part of Stint that ships switched off: the charm, recordings, the hearth, what a golem does each second, where every item is, and the files to replace."
 kind: spec
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - suite/stint/src/main/java/dev/acemagex/stint/golem/**
   - suite/stint/src/main/java/dev/acemagex/stint/client/golem/**
@@ -37,7 +37,7 @@ Who is in the world while it is switched on finds the things in the creative men
 |---|---|
 | `stint:golem_charm` | Worn or held in the other hand, it remembers the last ten pieces its wearer finished alone. The newest is chosen; used in the hand it turns to the next, sneaking to the one before. Its tooltip lists them |
 | `stint:blank_recording` | Used by who wears the charm, it becomes a recording of the chosen piece, which the charm keeps. Used beside a recording in the other hand, it becomes a copy of that |
-| `stint:recording` | Names the piece, who made it, what it takes, how long and how well. Copies are free, like a book's |
+| `stint:recording` | Names the piece, who made it, what it takes and how well it was made. Copies are free, like a book's |
 
 **The acts are a file of the server,** `<world>/data/stint/recordings/<id>.dat`; items and golems carry its ID and the few lines a tooltip shows. Files are written and read on a thread of their own. A piece that falls out of the ten takes its file with it, unless a recording was made of it. The file of a recording that is lost stays.
 
@@ -61,7 +61,7 @@ It nods when it has understood, and says nothing.
 
 **Each second while it is idle** it goes down this list and stops at the first thing in the way: its hearth burns; what it still holds goes into the chest; it knows a piece, whose file can be read; the chest holds all of it; no unfinished piece lies at the station. Then it takes exactly what the recording used and begins.
 
-**While it works** it plays the recorded acts at their own ticks and swings its arm at each. When the hearth goes out it lets go of the piece, and goes on at the next act once the hearth burns. After three pieces in a row went wrong it waits for somebody.
+**While it works** it plays the recorded acts [at the pace of their kind of work](acts-and-replay.md#its-pace-0320), not at its teacher's, and swings its arm at each. Where time decides it waits for [the right moment](acts-and-replay.md#the-right-moment-0320), and stops when that has passed. When the hearth goes out it lets go of the piece, and goes on at the next act once the hearth burns. After three pieces in a row went wrong it waits for somebody.
 
 ## How It Stands
 
@@ -101,9 +101,9 @@ The golem's stand-in draws from and is paid into its own inventory, which is the
 
 ## Commands and Tests
 
-For operators: `/stint golem on|off`, `/stint golem setup` (a place to try it) and `/stint golem look` (in words why the nearest golem stands still, what it holds and how far it has played). `/stint golem test row <name>` exists only with the test switch.
+For operators: `/stint golem on|off`, `/stint golem setup` (a place to try it) and `/stint golem look` (in words why the nearest golem stands still or waits, what it holds and how far it has played). `/stint golem test row <name>` exists only with the test switch.
 
-`testing/golems.json` holds nine rows on a bare server, at a table of two traced lines whose second line needs a part of its own, so that something is still in the golem's hands half-way: `charm`, `works`, `full`, `cold`, `taken-over`, `goes-on`, `killed`, `stale` (a changed craft or a lost file) and `off`. In most of them the parts and pieces in chest, stint, hands and on the ground are counted at the end of every tick. Ten faults are planted, where items or files could be lost or doubled, fuel not paid, the switch passed over, or the body show nothing. The rows run with Heddle's test switch, under which any stand-in counts as a player, so they don't show that a machine is refused: Heddle's own rows do.
+`testing/golems.json` holds ten rows on a bare server, at a table of two traced lines whose second line needs a part of its own, so that something is still in the golem's hands half-way: `charm`, `works`, `full`, `cold`, `taken-over`, `goes-on`, `killed`, `stale` (a changed craft or a lost file), `off` and `moment` (work with a pace of its own and a teacher who dawdled; then work that is not ready, and work that is past it). In most of them the parts and pieces in chest, stint, hands and on the ground are counted at the end of every tick. Faults are planted where items or files could be lost or doubled, fuel not paid, the switch passed over, the teacher's times read, the moment not asked for, or the body show nothing. The rows run with Heddle's test switch, under which any stand-in counts as a player, so they don't show that a machine is refused: Heddle's own rows do.
 
 In a client, `node prototypes/truly-tiny/run.js --golem` makes a sheaf at Nock's fletching table tap by tap, wakes a golem, brings it into every stance and takes pictures ([how to start it](../../../prototypes/truly-tiny/README.md)).
 
