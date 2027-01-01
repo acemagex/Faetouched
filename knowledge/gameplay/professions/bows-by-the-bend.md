@@ -39,6 +39,7 @@ Scraping the right places keeps a strong bow. Overshooting one place means bring
 
 - **Split from a log that was felled by hand,** with a wedge ([felling](felling-by-the-lean.md#the-log-on-the-ground)). A piece two blocks long and 4 pixels in radius makes one stave, which is half a log's wood. The stave is as good as the log.
 - **Or crafted from two logs,** one over the other. The stave is as good as the poorer of them, and any bought or chopped log is plain.
+- **A stave gives four sticks** when crafted by itself, whatever its grade. That is half a log's worth, so splitting a log never costs a player their sticks.
 
 **Only clear wood tells in the bow:** its limbs start 30% closer to even. Careful tillering then takes about 13 scrapes instead of 21, and the bow keeps about an eighth more weight. A log or stave of clear wood says so in its tooltip. The rough bow bears no grade, since the wood has done its work.
 

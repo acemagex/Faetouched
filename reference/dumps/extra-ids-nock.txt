@@ -50,3 +50,5 @@ nock:string_gives
 # 2027-01-01, the pack's own: the stave from two logs, which takes the poorer log's soundness (minecraft/kubejs/server_scripts/faetouched_bow_wood.js);
 # the recipe, its result handler and its Qualia carry file (minecraft/kubejs/data/faetouched/qualia/carry/bow_stave.json) have the same name
 faetouched:bow_stave
+# four sticks out of a stave (same script)
+faetouched:sticks_from_bow_stave

@@ -50,6 +50,13 @@ pairs.forEach(([first, second, grade], i) => {
   else add(`${id}-no-grade`, `data get block ${barrel} Items[0].components."qualia:values"`, 'Found no elements', 'has the following block data')
 })
 
+// A stave by itself gives the four sticks that splitting a log gave before
+add('bow-wood-sticks-crafter', 'setblock 12 205 4 minecraft:crafter[orientation=up_north]{Items:[{Slot:0b,id:"nock:bow_stave",count:1}]}', 'Changed the block at', 'not loaded|Unknown|Incorrect')
+add('bow-wood-sticks-barrel', 'setblock 12 206 4 minecraft:barrel', 'Changed the block at', 'not loaded')
+add('bow-wood-sticks-pulse', 'setblock 13 205 4 minecraft:redstone_block', 'Changed the block at', 'not loaded')
+add('bow-wood-sticks-wait', 'tick sprint 40', 'Sprint completed', 'Unknown or incomplete')
+add('bow-wood-sticks', 'execute if items block 12 206 4 container.0 minecraft:stick[count=4]', 'Test passed', 'Test failed|Unknown|Expected')
+
 // What a split log's pieces are marked by, and that the files were taken
 add('bow-wood-tag-barrel', 'setblock 0 200 4 minecraft:barrel{Items:[{Slot:0b,id:"nock:bow_stave",count:1}]}', 'Changed the block at', 'not loaded')
 add('bow-wood-tag', 'execute if items block 0 200 4 container.0 #pollard:keeps_soundness', 'Test passed', 'Test failed|Unknown')

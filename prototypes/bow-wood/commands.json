@@ -39,6 +39,11 @@
   {"id":"bow-wood-clear-plain-wait","cmd":"tick sprint 40","waitFor":"Sprint completed","failOn":"Unknown or incomplete","timeoutMin":2},
   {"id":"bow-wood-clear-plain-stave","cmd":"data get block 6 206 4 Items[0].id","waitFor":"nock:bow_stave","failOn":"Found no elements","timeoutMin":2},
   {"id":"bow-wood-clear-plain-no-grade","cmd":"data get block 6 206 4 Items[0].components.\"qualia:values\"","waitFor":"Found no elements","failOn":"has the following block data","timeoutMin":2},
+  {"id":"bow-wood-sticks-crafter","cmd":"setblock 12 205 4 minecraft:crafter[orientation=up_north]{Items:[{Slot:0b,id:\"nock:bow_stave\",count:1}]}","waitFor":"Changed the block at","failOn":"not loaded|Unknown|Incorrect","timeoutMin":2},
+  {"id":"bow-wood-sticks-barrel","cmd":"setblock 12 206 4 minecraft:barrel","waitFor":"Changed the block at","failOn":"not loaded","timeoutMin":2},
+  {"id":"bow-wood-sticks-pulse","cmd":"setblock 13 205 4 minecraft:redstone_block","waitFor":"Changed the block at","failOn":"not loaded","timeoutMin":2},
+  {"id":"bow-wood-sticks-wait","cmd":"tick sprint 40","waitFor":"Sprint completed","failOn":"Unknown or incomplete","timeoutMin":2},
+  {"id":"bow-wood-sticks","cmd":"execute if items block 12 206 4 container.0 minecraft:stick[count=4]","waitFor":"Test passed","failOn":"Test failed|Unknown|Expected","timeoutMin":2},
   {"id":"bow-wood-tag-barrel","cmd":"setblock 0 200 4 minecraft:barrel{Items:[{Slot:0b,id:\"nock:bow_stave\",count:1}]}","waitFor":"Changed the block at","failOn":"not loaded","timeoutMin":2},
   {"id":"bow-wood-tag","cmd":"execute if items block 0 200 4 container.0 #pollard:keeps_soundness","waitFor":"Test passed","failOn":"Test failed|Unknown","timeoutMin":2}
 ]
