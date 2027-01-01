@@ -52,6 +52,7 @@ function fill(key, args) {
 // A text component as the game would show it. A thing's name is the key of its words, here its ID in brackets.
 function shown(c) {
   if (typeof c === 'string') return c;
+  assert.ok(!(c.text && c.extra), `Patchouli shows "${c.text}" and drops what is attached to it`);
   const own = c.translate === undefined ? c.text : c.translate.startsWith('<') ? c.translate : fill(c.translate, (c.with || []).map(shown));
   return own + (c.extra || []).map(shown).join('');
 }

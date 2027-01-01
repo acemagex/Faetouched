@@ -37,6 +37,8 @@ The first three hide by themselves. `--visible` keeps a runner's window on the d
 
 **A game that runs out of memory goes on half alive:** its scene never ends, and no crash report tells the runner. One held the whole computer 11 minutes for nothing (2027-01-01). Start a test client and its server with `-XX:+ExitOnOutOfMemoryError`, and let the runner look for "Terminating due to java.lang.OutOfMemoryError" in what they wrote, as [Wicket's trial](../../../prototypes/wicket-title/README.md) does. What a player starts never gets that switch.
 
+**A scene's `cmd` is silent:** neither its answer nor `Test passed` reaches the chat or the log, so a command that did nothing looks like one that worked. Ask with `execute if ... run say <text>` and look for the text in the log.
+
 **No sound:** set `soundCategory_master:0.0` in the copy's `options.txt`, never in the author's own (on 2026-12-23 they heard a client whose settings were copied from theirs). `whole` can't check this, since it doesn't see what its command starts: the script that starts the client refuses a copy that isn't muted, unless the run says why it needs sound.
 
 ## A Stand-In for Something a Mod Starts

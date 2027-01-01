@@ -87,7 +87,8 @@ ClientEvents.generateAssets('after_mods', function (e) {
     var first = others.shift()
     if (frame != null) {
       // The picture: the frame with the plainest parts in its open places, in the schematic's own places. A turning corner reaches
-      // below its frame, so the words begin one line lower.
+      // out of its frame: the words begin one line lower, and there is no heading, which it would cover. Patchouli drops what is
+      // attached to a text that isn't empty, so the line break is attached too.
       var key = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz', mapping = {}, places = {}, keyOf = {}
       var put = function (state, pos) {
         if (!keyOf[state]) { keyOf[state] = key.charAt(Object.keys(keyOf).length); mapping[keyOf[state]] = state; places[keyOf[state]] = [] }
@@ -95,7 +96,7 @@ ClientEvents.generateAssets('after_mods', function (e) {
       }
       Object.keys(frame.at).forEach(function (at) { put(frame.at[at], at.split(' ').map(Number)) })
       frame.open.forEach(function (at) { put(file.fillers[0].blocks[0], at) })
-      pages.push({ type: 'patchouli:multiblock', name: String(Item.of('faetouched:' + name).getDescriptionId()), multiblock: { mapping: mapping, sparse_pattern: places }, enable_visualize: false, text: { text: '$(br)', extra: [words(first)] } })
+      pages.push({ type: 'patchouli:multiblock', name: '', multiblock: { mapping: mapping, sparse_pattern: places }, enable_visualize: false, text: { text: '', extra: [{ text: '$(br)' }, words(first)] } })
     } else pages.push({ type: 'patchouli:text', text: words(first) })
     // A book's page is small: the full sets stand together, every other line on a page of its own.
     pages.push({ type: 'patchouli:text', text: { text: '', extra: full.reduce(function (all, line) { return all.concat(all.length ? [{ text: '$(br2)' }, words(line)] : [words(line)]) }, []) } })

@@ -1,5 +1,6 @@
 # The factories' chapter in the guide book: its title page, the chapter, the two pages of each opening of the Bone Works' entry,
-# the same page in EMI beside it, and the book in the creative menu's search. The log must say "Test passed" for the kit's book. Needs a Faetouched Fixes with the book (--add <jar>). Run as look.txt.
+# the same page in EMI beside it, and the book in the creative menu's search. The log must say "the kit gave the guide book". Build
+# the probe first (prototypes/performance/build-probe.js). Needs a Faetouched Fixes with the book (--add <jar>). Run as look.txt.
 flat factorybook
 waitworld
 cmd gamerule doDaylightCycle false
@@ -13,7 +14,7 @@ settle 60
 cmd faetouched_factory kit
 sleep 2
 shot 1-kit
-cmd execute if items entity @s container.* patchouli:guide_book[patchouli:book="faetouched:guide"]
+cmd execute if items entity @s container.* patchouli:guide_book[patchouli:book="faetouched:guide"] run say the kit gave the guide book
 cmd open-patchouli-book @s faetouched:guide
 sleep 2
 shot 2-title
