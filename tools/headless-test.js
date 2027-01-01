@@ -163,6 +163,9 @@
 //                     (so the runner treats it as a test world), then run `testworld start <ids>` (ids or a module letter,
 //                     comma-separated, or "all" for a plain run) and wait for the runner's "run ... finished" line
 //                     (10 min). Not with --commands. Add --collect-dir to keep local/test-world/world/latest.json.
+//                     Tests that need a player get a stand-in by themselves (cantrip.standin=true); for a run without one
+//                     give --jvm-prop cantrip.standin=false. What was skipped for want of a player stands in the report's
+//                     first lines and above "report:"; such a run still doesn't fail.
 //   --collect-dir <dir>  after the server stops, copy local/visualizer/biome-*.json (flat) and every other file the
 //                     commands wrote under the server's local/ (not the probe's) into <dir>
 //   --allow-client    run beside the author's game (the default is to wait until it has been closed for five
@@ -259,6 +262,9 @@ function clientFolder(run, given) {
   return process.platform === 'win32' ? whole.toLowerCase() : whole;
 }
 
+/** Cantrip's switch that lets a pack's own tests use a stand-in player. */
+const STAND_IN = 'cantrip.standin';
+
 function parseArgs(argv) {
   const opts = { command: argv[0], tier: 'test', timeout: 25, memory: 6 };
   if ([...TURNS, 'series'].includes(opts.command) && argv.includes('--')) {
@@ -345,6 +351,8 @@ function parseArgs(argv) {
   if (opts.seed !== undefined && !/^-?\d{1,19}$/.test(opts.seed)) throw new Error('--seed is an integer, like 7637826658531608882');
   for (const k of ['overlay', 'commands', 'then', 'collectDir']) if (opts[k] !== undefined) opts[k] = path.resolve(opts[k]);
   opts.dropMods = dropMods;
+  // Forgotten, it once cost a whole turn: every test that needs a player was skipped, and the run ended well.
+  if (opts.command === 'run' && opts.testWorld !== undefined && !jvmProps.some((p) => p.startsWith(`${STAND_IN}=`))) jvmProps.push(`${STAND_IN}=true`);
   opts.jvmProps = jvmProps;
   // For hold (B-121): whether these were given, since a held server has its own defaults.
   opts.timeoutGiven = argv.includes('--timeout');
@@ -1331,6 +1339,16 @@ function addTestWorld(opts, server) {
   return { dimension: TEST_DIM };
 }
 
+// The tests that were skipped because no player was there: [{ id, why }], from the runner's "[testworld] <id>: skipped - <why>".
+// One skipped for a mod or a gate that is missing is no such test.
+function skippedForAPlayer(log) {
+  return [...log.matchAll(/\[testworld\] (\w+): skipped - ([^\r\n]*)/g)].map((m) => ({ id: m[1], why: m[2].trim() })).filter((s) => /stand-?in|nobody is near/i.test(s.why));
+}
+function skippedLine(skipped) {
+  const why = [...new Set(skipped.map((s) => s.why))];
+  return skipped.length ? `NOT TESTED, no player was there: ${skipped.map((s) => s.id).join(', ')} (${why.join('; ')})` : null;
+}
+
 // The console command a --test-world run sends: the runner logs "[testworld] run <id> finished: ..." at the end.
 function testWorldCommands(ids) {
   return [{ cmd: ids === 'all' ? 'testworld start' : `testworld start ${ids}`, waitFor: /\[testworld\] run \S+ finished/, failOn: null, timeoutMin: 10 }];
@@ -1900,7 +1918,9 @@ function analyse(opts, selection, run) {
   // 1. Did it start and stop?
   const crashDir = path.join(server, 'crash-reports');
   a.crashes = fs.existsSync(crashDir) ? fs.readdirSync(crashDir) : [];
-  a.log = scanLog(readServerLog(server));
+  const said = readServerLog(server);
+  a.log = scanLog(said);
+  a.skipped = opts.testWorld ? skippedLine(skippedForAPlayer(said)) : null;
   if (run.doneSeconds === null) check('The server starts', 'fail', run.eula ? 'it stopped at the EULA: run with --accept-eula' : `it never reported "Done" (${run.killed || `exit code ${run.exit}`})`);
   else check('The server starts', 'pass', `"Done" after ${Math.round(run.doneAfter)} s (${run.doneSeconds} s of that making the world)`);
   if (a.crashes.length) check('No crash report', 'fail', `${a.crashes.length} written: ${a.crashes.join(', ')}`);
@@ -2069,6 +2089,7 @@ function buildReport(opts, ctx) {
   const failed = a.checks.filter((c) => c.status === 'fail').length;
   const L = [];
   L.push(`Result: ${failed ? `**${failed} of ${a.checks.length} checks failed**` : `all ${a.checks.length} checks passed`}${a.checks.some((c) => c.status === 'warn') ? ' (some are worth a look)' : ''}.`, '');
+  if (a.skipped) L.push(`**${a.skipped}.**`, '');
   L.push('| Check | Result | What was seen |', '|---|---|---|');
   for (const c of a.checks) L.push(`| ${c.name} | ${mark[c.status]} | ${c.summary} |`);
   L.push('', '## The run', '');
@@ -2301,6 +2322,7 @@ async function runInSlot(opts, versions, java, selection, commands) {
   if (opts.report) fs.writeFileSync(path.resolve(opts.report), header + report.text + '\n');
   console.log('');
   for (const c of a.checks) console.log(`${c.status.toUpperCase().padEnd(5)} ${c.name}: ${c.summary}`);
+  if (a.skipped) console.log(`\n${a.skipped}`);
   console.log(`\nreport: ${path.join(runDir, 'report.md')}${opts.report ? ` and ${path.resolve(opts.report)}` : ''}`);
   console.log(`console output: ${path.join(runDir, 'console.log')}`);
   return report.failed ? 1 : 0;
@@ -3362,7 +3384,7 @@ if (require.main === module) {
   );
 }
 
-module.exports = { readOverrides, FRESH, commandsStopLine, withDropMods, namedRecipeLines, runPort, splitNamedMissing, splitExportMissing, serverJavaArgs, serverDir, describeRun, addTestWorld, testWorldCommands, parseArgs, parseModList, syncMods, isInside, parseModsToml, readDropLists, selectMods, scanLog, scanKubeLog, resolveIds, compareData, PROBE, serverProperties, editTomlLine, readConfigEdits, applyOverlay, parseCommands, createCommandRunner, snapshotLocal, collectLocal, findClientProcesses, listJavaProcesses, normalisePackPath, parseNameStatus, choosePins, findPins, packView, collectPackIds, scriptRecipeIds, poolLocations, collectTemplateRefs, templateIdOf, packTemplates, resolveTemplates, findVanillaDataJar, prepare, holdProperties, holdLine, isLocalAddress, makeRedactor, lostName, varInt, readVarInt, statusRequest, parseStatusResponse, statusPing, portState, findServerProcesses, makeLogTail, checkNoHold, readHoldLock, holdAlive };
+module.exports = { readOverrides, FRESH, commandsStopLine, withDropMods, namedRecipeLines, runPort, splitNamedMissing, splitExportMissing, serverJavaArgs, serverDir, describeRun, addTestWorld, testWorldCommands, skippedForAPlayer, skippedLine, parseArgs, parseModList, syncMods, isInside, parseModsToml, readDropLists, selectMods, scanLog, scanKubeLog, resolveIds, compareData, PROBE, serverProperties, editTomlLine, readConfigEdits, applyOverlay, parseCommands, createCommandRunner, snapshotLocal, collectLocal, findClientProcesses, listJavaProcesses, normalisePackPath, parseNameStatus, choosePins, findPins, packView, collectPackIds, scriptRecipeIds, poolLocations, collectTemplateRefs, templateIdOf, packTemplates, resolveTemplates, findVanillaDataJar, prepare, holdProperties, holdLine, isLocalAddress, makeRedactor, lostName, varInt, readVarInt, statusRequest, parseStatusResponse, statusPing, portState, findServerProcesses, makeLogTail, checkNoHold, readHoldLock, holdAlive };
 // Apart from the list above: that is one long line, and two branches adding to it always conflict.
 Object.assign(module.exports, { checkNoClient, takeSlotNoClient, inSlotAgain, runServer });
 Object.assign(module.exports, { nestedModIds });

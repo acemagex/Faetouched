@@ -107,4 +107,4 @@ The looks are the game's own textures, named in the models. No texture file is a
 
 `C5` traces a staff on all four faces at Stint's table and takes it back: each glyph is on the face of its side, it can't be tipped onto its end, and a full staff begins no side.
 
-All three need `-Dcantrip.standin=true`.
+All three need a stand-in player, whom `--test-world` brings by itself.
