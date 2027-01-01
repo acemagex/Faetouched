@@ -107,6 +107,8 @@ public final class Stint {
         dev.acemagex.stint.work.HalfWorked.register(modBus);
         // 0.29.0: what sheets are linked on
         dev.acemagex.stint.link.LinkBoards.register(modBus);
+        // 0.31.0: what a piece is set on to be traced on all sides
+        dev.acemagex.stint.table.TracingTables.register(modBus);
         dev.acemagex.stint.pattern.PatternServer.register(modBus, container);
         // 0.26.0: golems, behind a switch of their own
         dev.acemagex.stint.golem.Golems.register(modBus);
@@ -123,6 +125,8 @@ public final class Stint {
         NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, e -> e.addListener(
                 // the lookup the game reads its recipes with: as a server starts, it knows a tag before the tag is filled
                 new StintLoader(() -> env(e.getServerResources().getRegistryLookup()), d -> data = d)));
+        NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, e -> e.addListener(new dev.acemagex.stint.table.PieceFiles()));
+        NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, e -> e.addListener(new dev.acemagex.stint.replay.PaceFiles()));
         NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class, e -> start(e.getServer()));
         if (TEST) NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class, dev.acemagex.stint.test.TagRows::started);
         // 0.3.1 (B-168): after a /reload the target files may name other blocks: claim the kinds again (no player: the reload's sync)
@@ -134,11 +138,13 @@ public final class Stint {
             }
         });
         NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class, e -> stop());
+        NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class, e -> dev.acemagex.stint.table.TracingTables.stop());
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> {
             // nothing Stint does on a tick may throw out to the server: a fault is logged and the next tick tries again
             try {
                 final Engine en = engine;
                 if (en != null) en.tick();
+                dev.acemagex.stint.table.TracingTables.tick(e.getServer());
                 final Sender s = sender;
                 if (s != null) s.flush();
                 if (TEST) {
@@ -153,6 +159,7 @@ public final class Stint {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, UnusedUseEvent.class, Stint::onUnusedUse);
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock.class, dev.acemagex.stint.work.HalfWorked::onRightClick);
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock.class, dev.acemagex.stint.link.LinkBoards::onRightClick);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock.class, dev.acemagex.stint.table.TracingTables::onRightClick);
         NeoForge.EVENT_BUS.addListener(ChunkWatchEvent.Sent.class, e -> {
             final Sender s = sender;
             if (s != null) s.chunkSent(e.getPlayer(), e.getLevel(), e.getPos());
@@ -239,6 +246,8 @@ public final class Stint {
         e.stepType(dev.acemagex.stint.step.CarveStep.ID, new dev.acemagex.stint.step.CarveStep());
         e.stepType(dev.acemagex.stint.step.TraceStep.ID, new dev.acemagex.stint.step.TraceStep(REGISTRY::path));
         e.tracePath(dev.acemagex.stint.step.PointsSource.ID, dev.acemagex.stint.step.PointsSource.INSTANCE);
+        // 0.31.0: on the side of a piece that is turned to its worker
+        e.tracePath(dev.acemagex.stint.table.SideSource.ID, new dev.acemagex.stint.table.SideSource());
         // 0.8.0: the veins' new order: a web over the whole vein to trace, and the spikes struck in by hand
         e.tracePath(dev.acemagex.stint.step.WebSource.ID, dev.acemagex.stint.step.WebSource.INSTANCE);
         e.stepType(dev.acemagex.stint.step.HammerStep.ID, new dev.acemagex.stint.step.HammerStep());
@@ -280,6 +289,7 @@ public final class Stint {
         e.pickHandler(dev.acemagex.stint.step.ChiselPicks.SCENE, new dev.acemagex.stint.step.ChiselPicks());
         e.pickHandler(dev.acemagex.stint.step.SoundPicks.SCENE, new dev.acemagex.stint.step.SoundPicks());
         e.pickHandler(dev.acemagex.stint.link.LinkPicks.SCENE, new dev.acemagex.stint.link.LinkPicks());
+        e.pickHandler(dev.acemagex.stint.table.TablePicks.SCENE, new dev.acemagex.stint.table.TablePicks());
         // the remains row's outcome, under the test switch only
         if (TEST) e.outcome(dev.acemagex.stint.test.TestDouble.ID, new dev.acemagex.stint.test.TestDouble());
         if (TEST) e.outcome(dev.acemagex.stint.test.TestScore.ID, new dev.acemagex.stint.test.TestScore());
@@ -431,6 +441,9 @@ public final class Stint {
         reg.playToClient(Payloads.Linked.TYPE, Payloads.Linked.CODEC, (p, c) -> sink(s -> s.linked(p)));
         reg.playToClient(Payloads.Format.TYPE, Payloads.Format.CODEC, (p, c) -> { });
         reg.playToServer(Payloads.Act.TYPE, Payloads.Act.CODEC, Stint::onAct);
+        reg.playToServer(Payloads.TableTurn.TYPE, Payloads.TableTurn.CODEC, (p, c) -> {
+            if (c.player() instanceof ServerPlayer player) dev.acemagex.stint.table.TracingTables.turn(player, p.pos(), p.to());
+        });
     }
 
     /** Test only: the last stint:mark note the server received from each player, by name ("none" when the report had none). */

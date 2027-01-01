@@ -63,6 +63,7 @@ public final class StintClient {
             return OptionalLong.of(MarkNote.of(seen.map(ClientRecord::identity)));
         }));
         dev.acemagex.stint.client.pattern.EditorInput.register(modBus);
+        TableInput.register(modBus);
         // 0.2.0: the vein's client halves (docs/veins.md)
         final BeatClient beat = new BeatClient(map::byKey);
         modBus.addListener(RegisterHeddleClientEvent.class, e -> {
@@ -84,6 +85,8 @@ public final class StintClient {
             e.scene(dev.acemagex.stint.step.ChiselPicks.SCENE, ChiselClient.INSTANCE);
             // 0.29.0: the sheets on boards
             e.scene(LinkClient.SCENE, LinkClient.INSTANCE);
+            // 0.31.0: what lies on tracing tables
+            e.scene(TableClient.SCENE, TableClient.INSTANCE);
             // and a finish's light over it: drawings alone, no picks
             e.scene(LightClient.SCENE, new dev.acemagex.heddle.api.client.SceneListener() { });
             e.hudPiece(ClockPiece.ID, new ClockPiece(map::all));
@@ -113,9 +116,13 @@ public final class StintClient {
             ChiselClient.INSTANCE.tick();
             SoundClient.INSTANCE.tick();
             LinkClient.INSTANCE.tick();
+            TableClient.INSTANCE.tick();
+            TableInput.INSTANCE.tick();
         });
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.LevelEvent.Unload.class, e -> {
-            if (e.getLevel().isClientSide()) LinkClient.INSTANCE.unloaded(e.getLevel());
+            if (!e.getLevel().isClientSide()) return;
+            LinkClient.INSTANCE.unloaded(e.getLevel());
+            TableClient.INSTANCE.unloaded(e.getLevel());
         });
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent.class, LinkClient::tooltip);
         // each frame, the notch of the beat to come, on the cue's own clock
@@ -130,6 +137,8 @@ public final class StintClient {
             if (e.getStage() != net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_SKY) return;
             CarveClient.INSTANCE.frame(e.getPartialTick().getGameTimeDeltaPartialTick(false));
             LinkClient.INSTANCE.frame(e.getPartialTick().getGameTimeDeltaPartialTick(false));
+            TableClient.INSTANCE.frame();
+            TableInput.INSTANCE.frame();
             beside.world(e);
         });
         // 0.7.0: sneak and scroll on a workpiece sets the chip's size
@@ -161,6 +170,7 @@ public final class StintClient {
                 net.minecraft.commands.Commands.literal("stint").then(net.minecraft.commands.Commands.literal("client").executes(c -> {
                     final java.util.List<ClientRecord> held = map.all();
                     dev.acemagex.stint.client.pattern.EditorClient.INSTANCE.describe().forEach(l -> c.getSource().sendSystemMessage(net.minecraft.network.chat.Component.literal(l)));
+                    TableClient.INSTANCE.describe().forEach(l -> c.getSource().sendSystemMessage(net.minecraft.network.chat.Component.literal(l)));
                     LinkClient.INSTANCE.describe().forEach(l -> c.getSource().sendSystemMessage(net.minecraft.network.chat.Component.literal(l)));
                     c.getSource().sendSystemMessage(net.minecraft.network.chat.Component.translatable("stint.client.count", held.size()));
                     c.getSource().sendSystemMessage(net.minecraft.network.chat.Component.translatable("stint.client.beside", beside.describe()));
@@ -186,6 +196,7 @@ public final class StintClient {
             ChiselClient.INSTANCE.clear();
             SoundClient.INSTANCE.clear();
             LinkClient.INSTANCE.clear();
+            TableClient.INSTANCE.clear();
         });
         // the server forgets what a player holds on a change of dimension, not on a respawn in the same one
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.Clone.class, e -> {

@@ -1,10 +1,10 @@
 ---
 title: The Staff Workshop, Worked by Hand
-summary: "Replaces Cantrip's staff menu with four blocks, one for each job: what is done at each, how they work together, and what code stays."
+summary: "Cantrip's staff workshop: four blocks, one for each job, what is done at each, how they work together, and how players learn the order."
 kind: spec
 status: active
 date: 2026-12-22
-updated: 2026-12-30
+updated: 2027-01-01
 depends_on:
   - knowledge/gameplay/diegetic-ui/library.md
 relates_to:
@@ -14,13 +14,19 @@ relates_to:
 
 # The Staff Workshop, Worked by Hand
 
-Cantrip's first staff station is one LDLib2 screen. This design replaces it with **four blocks**, and all four are built ([as built](../../../suite/cantrip/docs/workshop.md)). The old station [stands beside them](#changing-over) until the author has played them; "today" and "the screen" below mean that one. Every figure and name here is a placeholder. In plain words: [the author's page](plain-words.md).
+A staff is fitted out at **four blocks**, each worked by hand, and all four are built ([as built](../../../suite/cantrip/docs/workshop.md)). They replace Cantrip's first staff station, which was one LDLib2 screen ("the old screen" below). Every figure and name here is a placeholder. In plain words: [the author's page](plain-words.md).
 
 ## Rulings
 
 **The direction, 2026-12-22:** the author chose "A workshop", described to them as "Every job has its own block", over one stand for everything and over a camera that flies to a bench. Gem cutting therefore has its own block. The same day they chose to **recharge at the attuning stone**, and to build the **reading stand last**. On blocks near each other they said: "Workshop blocks near each other should have a way a player can move an output with one click to a near compatible workshop block. That will feel the best and keep player interaction true."
 
 **Settled, 2026-12-30:** asked what the next stretch of building should go into, the author chose the workshop, to be built as written here.
+
+**After playing it, 2027-01-01:**
+
+- On the old station and its screen: "It can go now" ([what becomes of one](#the-old-station)).
+- The page beside a part stays **in the world**. On the screen stays a setting of Helve's (`page`).
+- On how players learn the order from a tree to a staff: "There will be a quest for this which is given by an NPC, so it will be explained by the NPC, then restated in the quest chapter. The stations should only inform their status as text when they are accessed, so it doesn't clutter the world when glancing around." The quest and the NPC are the author's content. The second sentence is [a rule for every station](index.md#the-authors-rule).
 
 **Replaced:** Q170 = A, "everything on one screen" (2026-12-16).
 
@@ -91,9 +97,9 @@ The general rules are Helve's ([Send](library.md#sending)). In the workshop:
 | A cut gem | What this face would be with that gem |
 | Another staff | How the two differ, face by face |
 
-## Every Present Action
+## Every Action of the Old Screen
 
-| The screen today | In the workshop | Fate |
+| The old screen | In the workshop | Fate |
 |---|---|---|
 | Opening it with your own staff in hand recharges it | **Attuning stone:** click with your own staff in the main hand, or in the off hand with the main hand empty | Kept |
 | "Make mine" and "Yours" | **Attuning stone:** its caption says which. Hold click with the staff in hand to make it yours. A **stand's** caption also says "Yours" | Kept |
@@ -124,10 +130,10 @@ What a glyph does *before* it is carved is read at the reading stand, and later 
 
 - **Turning** is shared: the block stores which side faces front, and everyone sees the same staff. A click names the *face*, so a turn at the wrong moment can't set a gem in the wrong place.
 - **Two players at once:** each sees captions for what they themselves look at and hold. A click says which gem the player saw there; if somebody changed it first, the server refuses.
-- **Anyone may take a staff left on the stand**, as today.
+- **Anyone may take a staff left on the stand.**
 - **A gem that can't be read is never overwritten**, and a spell already on the staff is refused with a reason in the caption.
 - **A click that misses every part does nothing,** but for a staff in hand on an empty stand, which it sets down. The block must use it up on both sides, or the staff in hand casts a spell at the stand.
-- **A stint that has claimed the place goes first**, as today.
+- **A stint that has claimed the place goes first.**
 
 ## The Cutting Block
 
@@ -158,7 +164,7 @@ The spellbook lies open on it, and its pages are turned by hand: cuts by gem typ
 | Later work | Place |
 |---|---|
 | Cutting a gem as a stint | **In the workshop:** the cutting block. The stint replaces step 4 |
-| Tracing a glyph onto a face, which is how a glyph is carved | **Beside it:** Stint's own tracing station, which serves every mod (Q99 = B). You carry the staff there and set it on |
+| Tracing a glyph onto a face, which is how a glyph is carved | **Beside it:** Stint's own [tracing table](../../../suite/stint/docs/tracing-table.md), which serves every mod (Q99 = B). You carry the staff there and set it on |
 | Carving a staff's shape from a log | **Outside it:** the work is done on a felled log, which needs room |
 | Putting an enchantment on a staff | Not designed, so no place is kept for it |
 
@@ -170,39 +176,28 @@ The spellbook lies open on it, and its pages are turned by hand: cuts by gem typ
 | Page | Every stat and the pair effect for a face; every frame and wood bonus; the full list for a glyph; comparison columns | One part, only while looking closer |
 | Spellbook and reading stand | Everything known, and what the player wears | The book is read anywhere |
 
-## What Code Stays
-
-**The rules stay. How a player reaches them changes.**
-
-| Stays | Changes | Goes |
-|---|---|---|
-| `Cutting`, `Codex`, `Words`, the gem rules in `StaffEdits` | `StationView` and `StationRequest`: named by block position, not menu number | The layout of `StationScreen` |
-| `attune`, as it is, and `fill`, whose message moves to the caption. `attune` takes any staff it is given: today the one on the bench, and by command the one in the hand | `StationSession`: lives in the open menu today, and needs a new start and end | `StationSlots` and `screen()` in `Stations`; their limits move to the sockets |
-| The stat work behind `StationView` | `StationEntity`: must be sent to players nearby, which it never is today. It becomes two, one for a staff and one for raw gems and the tray | The `COMPARE` slot and the trade request |
-| `CodexView`, with `Pen` and `Board`, for the spellbook | `WorkstationBlock`, a public class built on LDLib2's screen type | `StationRows` tests of the layout, replaced by tests of the clicks |
+## What the Design Asks of the Code
 
 - **The server must learn who is looking.** Without a menu nothing tells it. The client says when it starts and stops looking at a block, and the server also ends it by distance.
-- **The menu gave reach and validity checks for free.** Each click now checks distance, the block, the held item, claims and what the player saw. A look, a hold or a page ends when its block is gone, and an unfinished cut spends nothing.
+- **A menu gives reach and validity checks for free.** Here each click checks distance, the block, the held item, claims and what the player saw. A look, a hold or a page ends when its block is gone, and an unfinished cut spends nothing.
 - **The attuning stone stays out of `#cantrip:recharge_sites`.** That tag's own click handler looks at both hands, and would take the click from a player who holds to attune.
 - **Reading a neighbour is a small search,** done when a look begins and when a stand nearby changes, not every tick.
-- **"What you wear" needs no message.** The client can work it out, as the curio tooltips already do.
 - **LDLib2 stays required** while the spellbook uses its screen.
+- The blocks' slots and their single "may I touch this" check follow the [station contract](../suite-roadmap/station-contract.md) proposed for all our stations.
 
-## Changing Over
+## The Old Station
 
-The four are **new blocks beside the old station**, which stays until the author has played the workshop and says that it may go.
+Its name is one more name of the staff stand (`minecraft/kubejs/startup_scripts/faetouched_cantrip.js`), so every old station in a world or a chest [is a stand](../../../suite/cantrip/docs/workshop.md#an-old-workstation). Its staff stands there. A second staff and raw gems lie at its foot, go to the first player who clicks them, and drop when it is broken: dropped on their own, a staff could be lost while nobody is near.
 
-**The change is built and switched off:** `OLD_STATION_GOES` in `minecraft/kubejs/startup_scripts/faetouched_cantrip.js`. Switched on, every old station in a world or a chest is a [staff stand](../../../suite/cantrip/docs/workshop.md#a-workstation-that-is-given-up). Its staff stands there. A second staff and raw gems lie at its foot, go to the first player who clicks them, and drop when it is broken: dropped on their own, a staff could be lost while nobody is near. It can't be taken back, so the world is backed up first. The recipe, the recipe viewer's page and `/cantrip test station` go by themselves. **Still to do that day:** rewrite the test C2 and C3's step, which work the old screen, give the workshop's blocks in `/function faetouched:try/staff`, correct [From a Log to a Cast](../../technical/suite-bridges/cantrip-log-to-cast.md), and look at one changed station in daylight: the light in its place is worked out anew.
-
-The blocks' slots and their single "may I touch this" check follow the [station contract](../suite-roadmap/station-contract.md) proposed for all our stations.
+**There is no easy way back.** A Cantrip older than `0.25.0` loses what lies at the foot, so the world is backed up before the change, and the pack refuses to start with such a jar.
 
 ## Placeholders and Art
 
-Each block starts as a plain cube with one flat texture, as the test workstation does. Final art is the author's. For each of `staff_stand`, `cutting_block`, `attuning_stone` and `reading_stand`, under `minecraft/kubejs/assets/faetouched/`:
+Each block starts as a plain cube with one flat texture. Final art is the author's. For each of `staff_stand`, `cutting_block`, `attuning_stone` and `reading_stand`, under `minecraft/kubejs/assets/faetouched/`:
 
 - `models/block/cantrip_<name>.json`
 - `textures/block/cantrip_<name>.png`
 
 ## Not Decided Here
 
-- **Left for later:** spell names, art and sound; recipes for the blocks; the gem-cutting stint; the tracing station's own design.
+- **Left for later:** spell names, art and sound; recipes for the blocks; the gem-cutting stint.

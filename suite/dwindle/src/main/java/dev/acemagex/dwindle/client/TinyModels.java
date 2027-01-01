@@ -2,6 +2,7 @@ package dev.acemagex.dwindle.client;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
+import dev.acemagex.dwindle.cells.Spot;
 import dev.acemagex.dwindle.cells.TinyBlockEntity;
 import dev.acemagex.dwindle.cells.TinyCells;
 import dev.acemagex.dwindle.rules.Flood;
@@ -25,6 +26,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -150,7 +152,7 @@ public final class TinyModels {
             final boolean[] hidden = new boolean[SIDES.length];
             for (final Direction d : SIDES) {
                 final BlockPos next = pos.relative(d);
-                if (level.getBlockEntity(next) instanceof TinyBlockEntity n && n.cells().side() == cells.side()) beside[d.ordinal()] = n.cells();
+                if (level.getBlockEntity(next) instanceof TinyBlockEntity n) beside[d.ordinal()] = n.cells();
                 hidden[d.ordinal()] = level.getBlockState(next).isSolidRender(level, next);
             }
             return data.derive().with(HERE, new Here(faces, beside, hidden)).build();
@@ -176,12 +178,12 @@ public final class TinyModels {
             final TinyCells next = side == null ? null : here.beside[side.ordinal()];
             if (next == null || on.isEmpty()) return on;
             final List<Integer> of = layer.of.get(side.ordinal());
-            final int last = next.side() - 1;
+            final int last = TinyCells.SIDE - 1;
             final List<BakedQuad> seen = new ArrayList<>();
             for (int i = 0; i < on.size(); i++) {
-                final BlockPos p = next.place(of.get(i));
-                final BlockState s = next.state(side.getStepX() == 0 ? p.getX() : last - p.getX(), side.getStepY() == 0 ? p.getY() : last - p.getY(), side.getStepZ() == 0 ? p.getZ() : last - p.getZ());
-                if (!TinyCells.solid(s)) seen.add(on.get(i));
+                final BlockPos p = Spot.place(of.get(i));
+                final int over = Spot.whole(side.getStepX() == 0 ? p.getX() : last - p.getX(), side.getStepY() == 0 ? p.getY() : last - p.getY(), side.getStepZ() == 0 ? p.getZ() : last - p.getZ());
+                if (!TinyCells.solid(next.state(over))) seen.add(on.get(i));
             }
             return seen;
         }
@@ -210,7 +212,6 @@ public final class TinyModels {
         private final TinyCells cells;
         private final BlockAndTintGetter level;
         private final BlockPos pos;
-        private final int side;
         private final byte[] dark;
         private final byte[] day;
         private final byte[] lamps;
@@ -223,41 +224,35 @@ public final class TinyModels {
             this.level = level;
             this.pos = pos;
             this.icon = icon;
-            side = cells.side();
             dark = cells.dark();
-            day = Flood.day(side, dark);
-            lamps = Flood.lamps(side, dark, cells.lamps());
+            day = Flood.day(dark);
+            lamps = Flood.lamps(dark, cells.lamps());
         }
 
         Faces make() {
             final long from = System.nanoTime();
             final BlockModelShaper models = Minecraft.getInstance().getModelManager().getBlockModelShaper();
             final RandomSource rand = RandomSource.create();
-            final int[] which = cells.which();
-            boolean first = true;
-            for (int i = 0; i < which.length; i++) {
-                final BlockState s = cells.states().get(which[i]);
-                if (s.getRenderShape() != RenderShape.MODEL) continue;
+            cells.forEach((spot, s) -> {
+                if (s.getRenderShape() != RenderShape.MODEL) return;
                 final BakedModel model = models.getBlockModel(s);
-                final BlockPos at = cells.place(i);
-                if (first) icon = model.getParticleIcon(ModelData.EMPTY);
-                first = false;
-                final long seed = s.getSeed(at);
+                if (faces == 0) icon = model.getParticleIcon(ModelData.EMPTY);
+                final long seed = s.getSeed(Spot.place(spot));
                 rand.setSeed(seed);
                 for (final RenderType type : model.getRenderTypes(s, rand, ModelData.EMPTY)) {
                     for (final Direction d : SIDES) {
-                        final BlockState next = cells.state(at.getX() + d.getStepX(), at.getY() + d.getStepY(), at.getZ() + d.getStepZ());
-                        if (TinyCells.solid(next) || s.skipRendering(next, d)) continue;
+                        final int next = Spot.beside(spot, d);
+                        if (next != Spot.NONE && hides(next, s, d)) continue;
                         rand.setSeed(seed);
-                        add(model.getQuads(s, d, rand, ModelData.EMPTY, type), type, s, i, at, d);
+                        add(model.getQuads(s, d, rand, ModelData.EMPTY, type), type, s, spot, d, next == Spot.NONE);
                     }
                     rand.setSeed(seed);
-                    add(model.getQuads(s, null, rand, ModelData.EMPTY, type), type, s, i, at, null);
+                    add(model.getQuads(s, null, rand, ModelData.EMPTY, type), type, s, spot, null, false);
                 }
-            }
+            });
             final int[] chests = cells.chests();
             final int[] lit = new int[chests.length];
-            for (int i = 0; i < lit.length; i++) lit[i] = LightTexture.pack(lamps[chests[i]], day[chests[i]]);
+            for (int i = 0; i < lit.length; i++) lit[i] = LightTexture.pack(lamps[Spot.cell(chests[i])], day[Spot.cell(chests[i])]);
             CHESTS.put(cells, lit);
             TIMES.incrementAndGet();
             FACES.addAndGet(faces);
@@ -265,33 +260,44 @@ public final class TinyModels {
             return new Faces(layers, ChunkRenderTypeSet.of(layers.keySet()), icon);
         }
 
-        private void add(final List<BakedQuad> quads, final RenderType type, final BlockState s, final int i, final BlockPos at, @Nullable final Direction d) {
+        /** Whether the side of a block is covered by what stands beside it: by one as large, or for a small piece by the whole tiny block there. */
+        private boolean hides(final int next, final BlockState s, final Direction d) {
+            final BlockState beside = cells.state(next);
+            return TinyCells.solid(beside) || s.skipRendering(beside, d) || Spot.small(next) && TinyCells.solid(cells.state(Spot.cell(next)));
+        }
+
+        /**
+         * @param edge whether that side is one of the real block's
+         */
+        private void add(final List<BakedQuad> quads, final RenderType type, final BlockState s, final int spot, @Nullable final Direction d, final boolean edge) {
             if (quads.isEmpty()) return;
             final Layer layer = layers.computeIfAbsent(type, t -> new Layer());
-            final boolean edge = d != null && !within(at.getX() + d.getStepX()) | !within(at.getY() + d.getStepY()) | !within(at.getZ() + d.getStepZ());
             final int list = edge ? d.ordinal() : SIDES.length;
             for (final BakedQuad q : quads) {
-                layer.on.get(list).add(small(q, s, i, at, d));
-                if (edge) layer.of.get(list).add(i);
+                layer.on.get(list).add(small(q, s, spot, d));
+                if (edge) layer.of.get(list).add(Spot.cell(spot));
                 faces++;
             }
         }
 
-        private boolean within(final int n) {
-            return n >= 0 && n < side;
+        private static boolean within(final int n) {
+            return n >= 0 && n < TinyCells.SIDE;
         }
 
-        private BakedQuad small(final BakedQuad q, final BlockState s, final int i, final BlockPos at, @Nullable final Direction d) {
+        private BakedQuad small(final BakedQuad q, final BlockState s, final int spot, @Nullable final Direction d) {
             final int[] v = q.getVertices().clone();
+            final int i = Spot.cell(spot);
+            final Vec3 at = Spot.corner(spot);
+            final float size = (float) Spot.size(spot);
             final int tint = q.isTinted() ? Minecraft.getInstance().getBlockColors().getColor(s, level, pos, q.getTintIndex()) : -1;
             for (int c = 0; c < 4; c++) {
                 final int o = c * IQuadTransformer.STRIDE;
-                final float x = at.getX() + Float.intBitsToFloat(v[o + IQuadTransformer.POSITION]);
-                final float y = at.getY() + Float.intBitsToFloat(v[o + IQuadTransformer.POSITION + 1]);
-                final float z = at.getZ() + Float.intBitsToFloat(v[o + IQuadTransformer.POSITION + 2]);
-                v[o + IQuadTransformer.POSITION] = Float.floatToRawIntBits(x / side);
-                v[o + IQuadTransformer.POSITION + 1] = Float.floatToRawIntBits(y / side);
-                v[o + IQuadTransformer.POSITION + 2] = Float.floatToRawIntBits(z / side);
+                final float x = (float) at.x + size * Float.intBitsToFloat(v[o + IQuadTransformer.POSITION]);
+                final float y = (float) at.y + size * Float.intBitsToFloat(v[o + IQuadTransformer.POSITION + 1]);
+                final float z = (float) at.z + size * Float.intBitsToFloat(v[o + IQuadTransformer.POSITION + 2]);
+                v[o + IQuadTransformer.POSITION] = Float.floatToRawIntBits(x / TinyCells.SIDE);
+                v[o + IQuadTransformer.POSITION + 1] = Float.floatToRawIntBits(y / TinyCells.SIDE);
+                v[o + IQuadTransformer.POSITION + 2] = Float.floatToRawIntBits(z / TinyCells.SIDE);
                 if (d == null) lit(v, o, tint, SHOWN[day[i]], SHOWN[lamps[i]], lamps[i] > 0, 1);
                 else lit(v, o, tint, x, y, z, d);
             }
@@ -321,7 +327,7 @@ public final class TinyModels {
                 final float near = ((k & 1) == 0 ? 1 - nearA : nearA) * (k >> 1 == 0 ? 1 - nearB : nearB);
                 if (near <= 0) continue;
                 final boolean in = within(at[0]) && within(at[1]) && within(at[2]);
-                final int i = in ? cells.index(at[0], at[1], at[2]) : -1;
+                final int i = in ? Flood.index(at[0], at[1], at[2]) : -1;
                 if (in && dark[i] == Flood.SOLID) {
                     corner += near * CORNER;
                     continue;

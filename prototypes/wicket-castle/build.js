@@ -25,7 +25,7 @@ const VIEWS = {
   gate: () => ({ x: 0.5, y: 103, z: 44, yaw: 180, pitch: -8, fov: 70 }),
   side: () => ({ x: 120, y: 150, z: 110, yaw: 132, pitch: 14, fov: 60 }),
   back: () => ({ x: -70, y: 130, z: -90, yaw: -38, pitch: 5, fov: 65 }),
-  arrive: () => ({ x: 0.5, y: 102.62, z: 4.5, yaw: 180, pitch: 0, fov: 70 }),
+  arrive: () => ({ ...flight.PLAYER, fov: 70 }),
   hall: () => ({ x: 0.5, y: 103.5, z: 20, yaw: 180, pitch: -18, fov: 80 }),
   nave: () => ({ x: 0.5, y: 103, z: 1.5, yaw: 0, pitch: -24, fov: 85 }),
 };

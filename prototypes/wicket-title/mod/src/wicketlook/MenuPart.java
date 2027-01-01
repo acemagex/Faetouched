@@ -111,7 +111,7 @@ final class MenuPart {
     /** Through the door and into it. What the land is called, by both sides and by the minimap, at first and a while later, and in the game's own words. */
     private void visit(String save, String shot) {
         part.cross(save, false);
-        s.until("the castle is closed behind them", 60, () -> DoorPart.field("Sessions", null, "front") == null && DoorPart.back() == null);
+        part.leavesTheDoor();
         s.ticks(40);
         shot(shot + "-at-first");
         part.playedIn(save);

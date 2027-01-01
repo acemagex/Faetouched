@@ -182,7 +182,7 @@
     },
     {
       "name": "tiny-blocks-work",
-      "says": "a shut door of tiny blocks stops a tiny player and an open one lets them in; a lever lights the lamps of its real block, a chest keeps what is put in, and a ladder is held where it stands",
+      "says": "a shut small door stops a tiny player, and one click opens both its leaves and lets them in; a small lever lights the lamps of its real block, a candle is lit and put out, a chest keeps what is put in, and a ladder is held where it stands and leads up to the loft",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyWorks.java"
     },
     {
@@ -192,7 +192,7 @@
     },
     {
       "name": "tiny-blocks-are-kept",
-      "says": "tiny blocks and what lies in their chests are read as they were saved, and nobody is told what lies in a chest",
+      "says": "tiny blocks, small pieces and what lies in their chests are read as they were saved; of a house that can no longer be read the chests still spill; nobody is told what lies in a chest",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyBlockEntity.java"
     }
   ]

@@ -19,7 +19,7 @@
     "haft_trait": {
       "schema": "trait.schema.json",
       "pack": "minecraft/kubejs/data/faetouched/haftandhelm/trait",
-      "world": ["name", "places", "when", "attributes", "against", "pricks"]
+      "world": ["name", "places", "when", "attributes", "against", "pricks", "lasts", "mining_speed", "damage"]
     },
     "haft_build": {
       "schema": "build.schema.json",

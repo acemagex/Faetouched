@@ -4,6 +4,26 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2027-01-01
 
+- **A guide book beside the pages in the recipe viewer (the author's choice), waiting for their yes to go in:** one book for all crafts, factories first, made from the same lines as the pages ([how](gameplay/factories.md)). It needs the next Faetouched Fixes.
+- **Good metal and clear wood can be felt in use (Haft and Helm 0.7.0, the author's yes):** a finely forged blade or head stays keen up to twice as long as a poor one, and its temper makes it bite harder or last longer. A log felled with a clean notch splits into a stave whose bow is even after about 13 scrapes in place of 21. The tooltips say so in words ([what each grade does](gameplay/professions/grades-by-craft.md)).
+- **A block that was made well keeps its grade where it is placed (Qualia 0.12.0):** broken again, it gives the grade back.
+- **The staff lies on the tracing table, large and flat (Stint 0.31.0, the author's choice):** it is rolled over with arrows, and M brings the view closer. The old tracing table for tests stays until the author has played this one.
+- **The old staff station is gone (Cantrip 0.27.0, the author's "It can go now"):** every old one is a staff stand now, and what else lay in it lies at its foot.
+- **The castle's door has clear corners, and one arrives farther back from it (Wicket 0.10.1, the author's two calls).**
+- **The creative tabs build in half the time (Faetouched Fixes 1.41.3, the author's yes):** two log lines of NeoForge that nobody reads took 42% of it ([how](../fixes/docs/item-groups.md)).
+- **How well the worms are fed sets the grade of moon silk, and the moon no longer does** (the author: "Care decides instead").
+- **A Sheerie's jar lights the way in the hand, a little less than a torch** (the author: "Yes, like a lantern"). A light in the hand costs nothing that can be measured.
+- **All the jars were tried together before they went in:** six tests on a server, and one new world through the castle's door and back in the whole pack, 89 of 89 facts.
+- **The castle's door works in both directions (Wicket 0.10.0, the author's yes):** it stands in the world one enters until its owner is two blocks away, and walking back through it leads into the hall in the next picture. After "Save and Quit to Title" a step back in goes on without loading, as long as the land still stands in the door. 180 of 180 facts held in the whole pack, and every save came through ([how](../suite/wicket/docs/back.md)).
+- **With it came what 0.8.1 to 0.9.0 brought:** the door is a night of stars that opens in a whirl of gold, with a bar and the percentage over it; a new world's door waits until all its land is there; the two faults a review had found in 0.8.0 are mended; the recipe book is whole again after the door; and `/wicket castle edit` opens the castle to build on, with a door that nothing can break.
+- **No map of World Preview leaves a level in memory any more (Faetouched Fixes 1.41.2, the author's yes).**
+- **The author answered everything that was open and needed no playing.** Written here because each holds for more than one page:
+  - Tested versions of what they asked for go into their game by themselves, once it is closed.
+  - Machines get better through [better parts that are built onto them](gameplay/professions/reusable-patterns.md#machines-and-handwork-settled).
+  - Words at a station show only [while somebody uses it](gameplay/diegetic-ui/index.md#the-authors-rule).
+  - A golem repeats steps, never pauses ([golems](gameplay/professions/golems.md)).
+  - Tiny blocks are sixteenths, with half blocks and slabs for what a hand touches, and a tiny player stays as brisk on them as now.
+  - [Leshies appear by themselves](world/creatures/guardians.md) in large forests that nobody has explored.
 - **A world is left through the castle's door, and a waiting one can hurt (Wicket 0.8.0, the author's yes):** after "Save and Quit to Title" the view draws back out of the world into the hall, 4.1 seconds until the player walks again, where it was 9.6 in the same test. The land stays in the door for about three seconds and fades. Who is hurt over there while they wait is pulled in, with half a heart left at the least until their first step through. 172 of 172 facts held in the whole pack with shaders, and every save came through ([how](../suite/wicket/docs/door.md)).
 - **A review found two rare faults in it, which 0.8.1 is to mend:** a player saved dead when a mod takes the last heart without a blow in the tick the world closes, and the pushes of animals in a tight pen, which add up and fling the player away at the step.
 - **The author has played it, and the menus for a new world (tests A37 and A38): "Exiting the world looks great", "The world generation menu looks great."** Open is only whether poison pulls them in.

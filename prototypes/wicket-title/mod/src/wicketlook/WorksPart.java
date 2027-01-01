@@ -55,8 +55,8 @@ import net.neoforged.neoforge.common.NeoForge;
 final class WorksPart {
     private static final Minecraft MC = Minecraft.getInstance();
     private static final String OWN = "wickets_castle", OTHER = "look";
-    /** A place in the hall where nothing stands, and the floor under the place of arrival. */
-    private static final BlockPos MARK = new BlockPos(0, 101, 8), FLOOR = new BlockPos(0, 100, 4);
+    /** A place in the hall where nothing stands, and the one before where somebody arrives: they stand on z 5 and 6. */
+    private static final BlockPos MARK = new BlockPos(0, 101, 8), AHEAD = new BlockPos(0, 101, 4);
     /** One of the door's stones, a place in its opening, and their neighbours that anybody may change. */
     private static final BlockPos STONE = new BlockPos(2, 102, -1), OPEN = new BlockPos(0, 101, -1), BESIDE = new BlockPos(3, 102, -1), BEFORE = new BlockPos(0, 101, 0);
 
@@ -333,8 +333,8 @@ final class WorksPart {
             Scene.shot("harmed");
         });
         // the hall again, as far as one has to walk on it
-        command("the floor again", "fill -5 94 0 5 100 3 minecraft:stone", 5);
-        command("and the room over it", "fill -5 101 0 5 106 3 minecraft:air", 5);
+        command("the floor again", "fill -5 94 0 5 100 6 minecraft:stone", 5);
+        command("and the room over it", "fill -5 101 0 5 106 6 minecraft:air", 5);
     }
 
     // ---------------------------------------------------------------- saving
@@ -342,12 +342,12 @@ final class WorksPart {
     private void save() {
         s.section++;
         s.act("the place of arrival walled in", () -> does(l -> {
-            BlockPos.betweenClosed(-1, 101, 3, 1, 103, 5).forEach(p -> { if (!p.equals(FLOOR.above()) && !p.equals(FLOOR.above(2))) l.setBlockAndUpdate(p, Blocks.STONE.defaultBlockState()); });
+            BlockPos.betweenClosed(-1, 101, 4, 1, 103, 7).forEach(p -> { if (p.getX() != 0 || p.getY() == 103 || p.getZ() == 4 || p.getZ() == 7) l.setBlockAndUpdate(p, Blocks.STONE.defaultBlockState()); });
             l.setBlockAndUpdate(MARK, Blocks.GOLD_BLOCK.defaultBlockState());
         }));
         s.ticks(20);
         s.act("/wicket castle save", () -> {
-            Scene.fact("the place of arrival isn't protected", there(l -> l.getBlockState(FLOOR.above().north()).is(Blocks.STONE)), "");
+            Scene.fact("the place of arrival isn't protected", there(l -> l.getBlockState(AHEAD).is(Blocks.STONE)), "");
             Scene.fact("there is no castle of the player's yet", !Files.exists(Path.of(Building.OWN)), "");
             MC.player.connection.sendCommand("wicket castle save");
         });
@@ -357,7 +357,7 @@ final class WorksPart {
             Scene.fact("save: one line says that nobody gets to the door, and it is saved all the same", said("wicket.works.no_way") == 1, said("wicket.works.no_way") + " lines");
             Scene.shot("warned");
             try { first = Files.getLastModifiedTime(Path.of(Building.OWN)); } catch (IOException x) { throw new IllegalStateException(x); }
-            does(l -> BlockPos.betweenClosed(-1, 101, 3, 1, 103, 5).forEach(p -> l.removeBlock(p, false)));
+            does(l -> BlockPos.betweenClosed(-1, 101, 4, 1, 103, 7).forEach(p -> l.removeBlock(p, false)));
             MC.player.connection.sendCommand("wicket castle save");
         });
         s.until("it is saved again", 60, () -> said("wicket.works.saved") > 1);

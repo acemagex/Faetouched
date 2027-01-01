@@ -93,7 +93,7 @@ public record Doorway(Vec3 sill, float yaw, double wide, double high, double dee
     public Vec3 standing(final Vec3 p, final double broad, final double tall) {
         final Place at = place(p);
         final double aside = (wide - broad) / 2 - 0.01;
-        // the corners under the lintel are filled
+        // in somebody's own castle the corners under the lintel may be filled
         return point(Math.clamp(at.right(), -aside, aside), Math.clamp(at.up(), 0, Math.max(0, high - 1 - tall)), Math.min(at.ahead(), 0));
     }
 

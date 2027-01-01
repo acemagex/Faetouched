@@ -104,7 +104,6 @@ Replacing a file is safe: the script leaves any file it did not write untouched,
 | `textures/cantrip/glyph/l4.png` | sheet | cantrip_glyph |
 | `textures/cantrip/glyph/l5.png` | ingot | cantrip_glyph |
 | `textures/cantrip/glyph/l6.png` | raw | cantrip_glyph |
-| `textures/block/cantrip_workstation.png` | block | cantrip_staff |
 | `textures/block/cantrip_staff_stand.png` | block | cantrip_staff |
 | `textures/block/cantrip_cutting_block.png` | block | cantrip_staff |
 | `textures/block/cantrip_attuning_stone.png` | block | cantrip_staff |

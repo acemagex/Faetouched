@@ -15,9 +15,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
-/** The codex [contract 3.8]: the cuts its reader knows by gem type, and what each glyph does with them. Over the middle of the
- *  workstation, and alone when the spellbook is read. */
-final class CodexView {
+/** The codex [contract 3.8], the spellbook's screen: the cuts its reader knows by gem type, what each glyph does with them, and what
+ *  the reader wears. */
+public final class CodexView {
 
     private ResourceLocation gem;
     private ResourceLocation spell;
@@ -27,15 +27,12 @@ final class CodexView {
     private int gemMost;
     /** Whether the mouse was over the gem types when the last frame was drawn: the wheel moves what is under it. */
     private boolean overGems;
-    /** Whether it is read by itself: at the workstation what is worn has a place of its own. */
-    private final boolean alone;
     private boolean wearing;
 
-    CodexView(final boolean alone) {
-        this.alone = alone;
+    private CodexView() {
     }
 
-    void wheel(final double by) {
+    private void wheel(final double by) {
         if (overGems) gemScroll = (int) Math.max(0, Math.min(gemMost, gemScroll - by * 12));
         else scroll = (int) Math.max(0, Math.min(most, scroll - by * 2 * Pen.LINE));
     }
@@ -46,13 +43,13 @@ final class CodexView {
         scroll = 0;
     }
 
-    void draw(final Pen pen, final int x, final int y, final int w, final int h) {
+    private void draw(final Pen pen, final int x, final int y, final int w, final int h) {
         final PartsValue parts = CantripItems.sentParts();
         final List<Codex.GemPage> pages = Codex.pages(parts, CantripItems.CASTER.get(Minecraft.getInstance().player).known());
         pen.box(x, y, w, h, 0xFF23272E);
         pen.done();
         pen.line(Component.translatable("cantrip.codex"), x + 4, y + 4, w - 8, Pen.HEAD);
-        if (alone) pen.button(Component.translatable("cantrip.station.worn"), x + w - 74, y + 2, 70, 11, wearing, this::turnToWorn);
+        pen.button(Component.translatable("cantrip.station.worn"), x + w - 74, y + 2, 70, 11, wearing, this::turnToWorn);
         if (wearing) {
             overGems = false;
             most = pen.window(x + 4, y + 15, w - 8, h - 19, scroll, from -> worn(pen, x + 4, from, w - 12));
@@ -124,8 +121,8 @@ final class CodexView {
     }
 
     /** The spellbook is opened: the codex on a screen of its own. Nothing is asked of the server. */
-    static void open() {
-        final CodexView view = new CodexView(true);
+    public static void open() {
+        final CodexView view = new CodexView();
         final Board board = new Board(260, 200, (pen, b) -> {
             pen.box(0, 0, 260, 200, 0xFF6B7380);
             pen.box(1, 1, 258, 198, 0xFF2B3038);

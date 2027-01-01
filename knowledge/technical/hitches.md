@@ -3,7 +3,7 @@ title: What Makes the Pack Hitch
 summary: "The measured causes of frames and ticks that stand still, what is not to blame, and how to measure a change before believing it."
 kind: reference
 status: active
-updated: 2026-12-29
+updated: 2027-01-01
 relates_to:
   - reference/research/2026-12-23-performance-profile.md
   - reference/research/2026-12-24-spark-and-thread-ranks.md
@@ -42,6 +42,25 @@ A hitch is a frame over 50 ms, or a server tick that begins more than 100 ms aft
 **A steady small stutter is something else.** With the game's own limit of 60 and vsync at once, 11 to 22% of the pictures leave the game too early or too late; with vsync alone 1 to 3% ([measured](../../reference/research/2026-12-25-frame-limit-and-vsync.md)). No count of hitches shows it: a missed refresh takes about 33 ms. Whether it is the stutter seen in play is for the author to test.
 
 **Java's memory clearing is most of the rest of it.** G1 stops the game about twice a second over new land, for 15 to 20 ms each, and nearly every stop costs a refresh at 60 Hz. The option `-XX:MaxTenuringThreshold=1` halves the usual stop, and a later start of the background rounds takes away most of the long ones (11 to 2 a minute); ZGC hardly stops the game but ran out of memory here ([measured](../../reference/research/2026-12-25-java-memory-measured.md)).
+
+## The Item Groups
+
+Each time a world opens, the groups of the creative menu are built on the drawing thread, since JEI and EMI make their lists from them: 0.2 to 0.7 s in one piece. In an ordinary join the loading screen hides it.
+
+| Who has them built | When | With operator rights? |
+|---|---|---|
+| JEI, the ordinary groups | It has heard of the login and of the recipes | As the player has them at that moment |
+| EMI, all of them, the search group too | Its own thread reaches its index. It waits for the drawing thread | Never |
+| The creative menu | It opens | Only with the game's option for operator items |
+
+- **ModernFix remembers what a group was last built with** (`perf.memoize_creative_tab_build`): the same features, the same rights and the very same registries cost nothing. It keeps one set. Whoever asks with another one has everything built anew, and the next asker too.
+- **JEI and EMI agree only because of the order of the login:** the server sends the recipes before the rights, so JEI starts without rights, as EMI does. Code that holds messages back keeps that order, or somebody in creative with cheats gets everything built twice.
+- **The search group** gathers all others, can't be split and takes 0.08 to 0.16 s. It is built after the ordinary ones, or ModernFix forgets it.
+- **AgriCraft's group reads the plants from `Minecraft.level`,** not from what it is handed.
+- **Two log lines take 42% of the building.** NeoForge writes "Firing event for phase" and "Fired event for phase" for every mod, group and priority (`ModContainer.acceptEvent`). Its log settings let all that is marked LOADING through, so the text is put together and then dropped, since no log takes that level. [Faetouched Fixes leaves the two lines out](../../fixes/docs/item-groups.md).
+- **The rest of JEI's start** is mostly Create's recipes, 0.1 to 0.5 s, spread over many small steps.
+
+Read from samples of the drawing thread in 14 joins of the whole pack (2027-01-01).
 
 ## Not to Blame
 

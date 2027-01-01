@@ -11,6 +11,7 @@ import net.faetouched.fixes.core.Fixes;
 import net.faetouched.fixes.fix.flight.FlightSettings;
 import net.faetouched.fixes.fix.flywheel.HelperCommand;
 import net.faetouched.fixes.fix.lithostitched.CellularCells;
+import net.faetouched.fixes.fix.patchouli.GuideBook;
 import net.faetouched.fixes.fix.unium.ParityProbe;
 import net.faetouched.fixes.fix.worldpreview.RunningWorld;
 import net.neoforged.bus.api.IEventBus;
@@ -48,6 +49,10 @@ public final class FaetouchedFixes {
         }
         if (armed(Fixes.FLIGHT_SPEED_LIMIT.id())) {
             FlightSettings.setup(mods, mod);
+        }
+        // Names Patchouli's types.
+        if (armed(Fixes.PATCHOULI_GUIDE_BOOK.id())) {
+            GuideBook.setup(mods);
         }
         // Client classes: the fix is never armed on a dedicated server.
         if (armed(Fixes.FLYWHEEL_HELPERS.id())) {

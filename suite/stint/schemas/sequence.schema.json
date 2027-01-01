@@ -418,7 +418,7 @@
     },
     "line_path": {
       "description": "What stint:trace follows and stint:chisel cuts: a path source and its settings.",
-      "type": "object", "required": ["type"], "properties": { "type": { "$ref": "#/$defs/id", "description": "A registered path source (stint:points, stint:web); its other keys are that source's settings." } },
+      "type": "object", "required": ["type"], "properties": { "type": { "$ref": "#/$defs/id", "description": "A registered path source (stint:points, stint:web, stint:side); its other keys are that source's settings." } },
       "if": { "properties": { "type": { "const": "stint:web" } }, "required": ["type"] },
       "then": {
         "required": ["along"],

@@ -5,18 +5,22 @@ import dev.acemagex.heddle.api.CellMask;
 import dev.acemagex.heddle.api.TargetId;
 import dev.acemagex.heddle.api.TargetIdentity;
 import dev.acemagex.heddle.api.Touched;
-import dev.acemagex.stint.api.ActForm;
 import dev.acemagex.stint.api.ActResult;
+import dev.acemagex.stint.api.Moment;
+import dev.acemagex.stint.api.StepType;
 import dev.acemagex.stint.api.StintReplay;
 import dev.acemagex.stint.api.StintStart;
 import dev.acemagex.stint.data.Defs.SequenceFile;
 import dev.acemagex.stint.record.Rec;
 import dev.acemagex.stint.run.Engine;
 import dev.acemagex.stint.work.Workpiece;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,18 +31,24 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A recording played at another target (0.20.0, the second golem proof): the same acts at the same ticks of work, each through
+ * A recording played at another target (0.20.0, the second golem proof): the same acts in the same order, each through
  * {@code Stints.act}, so the step's own rules judge them afresh, with the recorded stint's luck (0.25.0). It stops at the first act
- * refused, or that comes out another way than it did, and says so when the two pieces differ in the end. How far it is stands in the stint's
+ * refused, or that comes out another way than it did, and says so when the two pieces differ in the end. Since 0.32.0 each act comes at the
+ * rate of its kind of work ({@link Timing}), and when the work is ready for it ({@link StepType#moment}): the player's tempo and pauses are not read. How far it is stands in the stint's
  * record ({@link Rec.Played}). Internal.
  */
 public final class Replay implements StintReplay {
 
     private final Recording rec;
-    private final Spot there;
     private final Work work;
     private final Rec.Played at;
+    private final Timing timing;
+    private final List<Object> acts;
     private final Map<String, ResourceLocation> types;
+    /** The run of one step's acts that the next one is in, and the ticks before each. */
+    private int from;
+    private int[] gaps = {};
+    private boolean waiting;
     private String stopped;
     private boolean done;
 
@@ -47,6 +57,16 @@ public final class Replay implements StintReplay {
 
         /** Hands a step an act; why not, when it was refused. */
         Optional<String> hand(String step, Object act);
+
+        /** Whether the work is ready for an act. */
+        default Moment moment(final String step, final Object act) {
+            return Moment.NOW;
+        }
+
+        /** The ticks a step still has, where it has a limit. */
+        default OptionalLong left(final String step) {
+            return OptionalLong.empty();
+        }
 
         /** Why the stint is no longer this replay's; empty while it is. */
         default Optional<String> lost() {
@@ -63,11 +83,13 @@ public final class Replay implements StintReplay {
         default void leave() { }
     }
 
-    Replay(final Recording rec, final BlockPos origin, final Rec.Played at, final Work work) {
+    /** {@code acts}: the recording's, as {@link #acts} reads them at the piece. */
+    Replay(final Recording rec, final List<Object> acts, final Rec.Played at, final Work work, final Timing timing) {
         this.rec = rec;
-        this.there = new Spot(new Frame(origin, at.turn));
+        this.acts = acts;
         this.at = at;
         this.work = work;
+        this.timing = timing;
         this.types = types(rec);
     }
 
@@ -84,6 +106,15 @@ public final class Replay implements StintReplay {
     }
 
     public static Begun begin(final Engine engine, final ServerPlayer worker, final UUID id, final Recording rec, final BlockPos at, final Rotation turn) {
+        return begin(engine, worker, id, rec, at, turn, seq -> paced(rec, seq));
+    }
+
+    private static Timing paced(final Recording rec, final SequenceFile seq) {
+        return Timing.paced(rec, types(rec), step -> seq.steps().get(seq.index(step)).settings(), type -> PaceFiles.of(type, rec.sequence()));
+    }
+
+    /** As above, its acts timed so: for the rows and trials that play them as they were recorded. */
+    public static Begun begin(final Engine engine, final ServerPlayer worker, final UUID id, final Recording rec, final BlockPos at, final Rotation turn, final Function<SequenceFile, Timing> timing) {
         final Optional<Workpiece.Entity> piece = Workpiece.at(worker.serverLevel(), at);
         if (piece.isEmpty() && rec.start().cells().isPresent()) return Begun.not("there is no workpiece");
         final BlockPos low = piece.map(Workpiece.Entity::getBlockPos).orElse(at);
@@ -93,14 +124,20 @@ public final class Replay implements StintReplay {
         if (seq.isEmpty()) return Begun.not("its target file " + rec.file() + " is gone");
         final Optional<String> unfit = rec.unfit(seq.get().id(), Recording.Step.of(seq.get()), Recording.Start.of(piece, seq.get(), turn));
         if (unfit.isPresent()) return Begun.not(unfit.get());
+        final Read read = Read.of(rec, new Frame(low, turn));
+        if (read.why().isPresent()) return Begun.not(read.why().get());
         final Rec.Played played = new Rec.Played(id, worker.getUUID(), turn, rec.scores());
         final StintStart s = engine.play(worker, rec.file(), new Touched.Block(low, Direction.UP, Vec3.atCenterOf(low)), played, rec.luck());
         if (!(s instanceof StintStart.Begun b)) return Begun.not("the stint did not begin: " + (s instanceof StintStart.Refused r ? r.reason().getString() : "its target file does not take what stands there"));
-        return new Begun(Optional.of(new Replay(rec, low, played, new Live(engine, worker, b.record().identity(), played, piece.map(Workpiece.Entity::grid)))), "");
+        return new Begun(Optional.of(new Replay(rec, read.acts(), played, new Live(engine, worker, b.record().identity(), played, piece.map(Workpiece.Entity::grid)), timing.apply(seq.get()))), "");
     }
 
     /** Goes on with one begun before: after a restart, or once the worker let go. */
     public static Begun resume(final Engine engine, final ServerPlayer worker, final UUID id, final Recording rec, final BlockPos at) {
+        return resume(engine, worker, id, rec, at, seq -> paced(rec, seq));
+    }
+
+    public static Begun resume(final Engine engine, final ServerPlayer worker, final UUID id, final Recording rec, final BlockPos at, final Function<SequenceFile, Timing> timing) {
         final Optional<Workpiece.Entity> piece = Workpiece.at(worker.serverLevel(), at);
         final BlockPos low = piece.map(Workpiece.Entity::getBlockPos).orElse(at);
         final Optional<Rec> of = engine.file().at(worker.level().dimension(), low).filter(r -> !r.released);
@@ -111,9 +148,22 @@ public final class Replay implements StintReplay {
         final Optional<SequenceFile> seq = sequence(engine, rec);
         if (seq.isEmpty() || !rec.steps().equals(Recording.Step.of(seq.get()))) return Begun.not("the steps of " + rec.sequence() + " changed since it was recorded");
         if (played.next >= rec.acts().size()) return Begun.not("every act of it was played");
+        final Read read = Read.of(rec, new Frame(low, played.turn));
+        if (read.why().isPresent()) return Begun.not(read.why().get());
         final StintStart s = engine.begin(worker, rec.file(), new Touched.Block(low, Direction.UP, Vec3.atCenterOf(low)));
         if (!(s instanceof StintStart.Resumed)) return Begun.not("the stint did not go on: " + (s instanceof StintStart.Refused no ? no.reason().getString() : "it is over"));
-        return new Begun(Optional.of(new Replay(rec, low, played, new Live(engine, worker, r.identity(), played, piece.map(Workpiece.Entity::grid)))), "");
+        return new Begun(Optional.of(new Replay(rec, read.acts(), played, new Live(engine, worker, r.identity(), played, piece.map(Workpiece.Entity::grid)), timing.apply(seq.get()))), "");
+    }
+
+    /** A recording's acts, or which of them cannot be read: asked before anything is begun. */
+    private record Read(List<Object> acts, Optional<String> why) {
+        static Read of(final Recording rec, final Frame there) {
+            try {
+                return new Read(Replay.acts(rec, there), Optional.empty());
+            } catch (final IllegalStateException ex) {
+                return new Read(List.of(), Optional.of(ex.getMessage()));
+            }
+        }
     }
 
     private static Optional<SequenceFile> sequence(final Engine engine, final Recording rec) {
@@ -159,6 +209,16 @@ public final class Replay implements StintReplay {
         }
 
         @Override
+        public Moment moment(final String step, final Object act) {
+            return engine.moment(worker, id, step, act);
+        }
+
+        @Override
+        public OptionalLong left(final String step) {
+            return engine.left(id, step);
+        }
+
+        @Override
         public boolean ended() {
             return rec().filter(r -> r.played == played).isEmpty();
         }
@@ -181,11 +241,17 @@ public final class Replay implements StintReplay {
         return Workpiece.at(level, b.pos()).map(Workpiece.Entity::grid).filter(g -> g.id() == piece);
     }
 
-    /** The recorded acts as they are handed over at a piece there. */
-    public static List<Object> acts(final Recording rec, final Frame there) {
-        final Spot spot = new Spot(there);
+    /** The recorded acts as they are handed over at a piece there. @throws IllegalStateException for one that cannot be read */
+    public static List<Object> acts(final Recording rec, final Frame frame) {
+        final Spot there = new Spot(frame);
         final Map<String, ResourceLocation> types = types(rec);
-        return rec.acts().stream().map(a -> ActForms.of(types.get(a.step())).orElseThrow().load(a.kept(), spot).getOrThrow()).toList();
+        final List<Object> out = new ArrayList<>(rec.acts().size());
+        for (final Recording.Act a : rec.acts()) {
+            final Optional<Object> act = Optional.ofNullable(types.get(a.step())).flatMap(ActForms::of).flatMap(f -> f.load(a.kept(), there).result());
+            if (act.isEmpty()) throw new IllegalStateException("act " + (out.size() + 1) + " of " + rec.acts().size() + " cannot be read");
+            out.add(act.get());
+        }
+        return out;
     }
 
     private static Map<String, ResourceLocation> types(final Recording rec) {
@@ -200,22 +266,54 @@ public final class Replay implements StintReplay {
             stopped = lost.get();
             return;
         }
-        while (!over() && rec.acts().get(at.next).at() <= at.elapsed) play(rec.acts().get(at.next));
-        if (!over()) at.elapsed++;
+        waiting = false;
+        while (!over() && at.since >= gap()) {
+            final Recording.Act next = rec.acts().get(at.next);
+            final Moment moment = work.moment(next.step(), acts.get(at.next));
+            if (moment instanceof Moment.NotYet) {
+                // its clock stands still, so what follows comes as long after it as ever
+                waiting = true;
+                return;
+            }
+            if (moment instanceof Moment.Never never) {
+                stopped = which() + " can no longer be done: " + never.why().getString();
+                return;
+            }
+            play(next, acts.get(at.next));
+        }
+        if (over()) return;
+        at.elapsed++;
+        at.since++;
     }
 
-    private void play(final Recording.Act a) {
-        final Optional<ActForm<Object, Object>> form = Optional.ofNullable(types.get(a.step())).flatMap(ActForms::of);
-        final Optional<Object> act = form.flatMap(f -> f.load(a.kept(), there).result());
-        final String which = "act " + (at.next + 1) + " of " + rec.acts().size();
-        final Optional<String> no = act.isEmpty() ? Optional.of("it cannot be read") : work.hand(a.step(), act.get());
+    /** The ticks between the act before the next one and that one. */
+    private int gap() {
+        if (gaps.length == 0 || at.next < from || at.next >= from + gaps.length) {
+            final String step = rec.acts().get(at.next).step();
+            from = at.next;
+            while (from > 0 && rec.acts().get(from - 1).step().equals(step)) from--;
+            int to = at.next + 1;
+            while (to < acts.size() && rec.acts().get(to).step().equals(step)) to++;
+            gaps = timing.gaps(from, acts.subList(from, to), at.next - from, work.left(step));
+        }
+        return gaps[at.next - from];
+    }
+
+    private String which() {
+        return "act " + (at.next + 1) + " of " + rec.acts().size();
+    }
+
+    private void play(final Recording.Act a, final Object act) {
+        final String which = which();
+        final Optional<String> no = work.hand(a.step(), act);
         if (no.isPresent()) {
             stopped = which + " was not taken: " + no.get();
             return;
         }
         // counted in the tick it was taken in: the record that holds the count holds what the act did
         at.next++;
-        final int refused = form.orElseThrow().refused(act.get());
+        at.since = 0;
+        final int refused = ActForms.of(types.get(a.step())).orElseThrow().refused(act);
         if (refused != a.refused()) {
             stopped = which + " came out another way: " + refused + " of it refused, not " + a.refused();
             return;
@@ -228,12 +326,17 @@ public final class Replay implements StintReplay {
     /** What is not as the recorded stint left it, once every act is played; null for nothing. */
     private String differs() {
         if (!work.ended()) return "every act was played, and the stint goes on";
-        return work.cells().equals(rec.left().map(c -> Turn.cells(c, there.turn()))) ? null : "every act was played, and the piece is not as the recorded one was left";
+        return work.cells().equals(rec.left().map(c -> Turn.cells(c, at.turn))) ? null : "every act was played, and the piece is not as the recorded one was left";
     }
 
     @Override
     public boolean over() {
         return done || stopped != null;
+    }
+
+    @Override
+    public boolean waiting() {
+        return waiting && !over();
     }
 
     @Override

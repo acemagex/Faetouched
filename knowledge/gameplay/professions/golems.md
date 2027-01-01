@@ -4,7 +4,7 @@ summary: "Design of golems: a player's recorded stint repeated at one station; w
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-31
+updated: 2027-01-01
 depends_on:
   - suite/stint/docs/acts-and-replay.md
   - suite/stint/docs/golems.md
@@ -17,9 +17,9 @@ relates_to:
 
 # Golems That Repeat a Stint
 
-A player wears a curio and makes one good piece at a station. A golem kindled from a hearth beside that station is shown the recording, and makes the same piece again and again: the same movements, at the same pace, with the same result. It takes its materials from a chest and lays its work there. Anyone near sees it work ([issue 54](https://github.com/acemagex/Faetouched/issues/54)).
+A player wears a curio and makes one good piece at a station. A golem kindled from a hearth beside that station is shown the recording, and makes the same piece again and again: the same steps in the same order, at a steady pace of its own, with the same result. It takes its materials from a chest and lays its work there. Anyone near sees it work ([issue 54](https://github.com/acemagex/Faetouched/issues/54)).
 
-**What stands so far:** the charm, recordings, the hearth and a golem with a placeholder body, which works at one station ([Stint's golems](../../../suite/stint/docs/golems.md), Stint 0.27.0). It is switched off as shipped, and its things have no recipe.
+**What stands so far:** the charm, recordings, the hearth and a golem with a placeholder body, which works at one station ([Stint's golems](../../../suite/stint/docs/golems.md), Stint 0.32.0). It is switched off as shipped, and its things have no recipe.
 
 ## Settled by the Author
 
@@ -37,16 +37,33 @@ A player wears a curio and makes one good piece at a station. A golem kindled fr
 12. **A golem has no words.** One learns what it lacks from how it stands and where it looks ([its stances](../../../suite/stint/docs/golems.md#how-it-stands)).
 13. **The stations' small words for each tap** ("Nearer", "True") are for players only. A golem's taps are only heard and seen.
 
-Answers 6 to 13 and the copying are of 2026-12-30.
+14. **A golem repeats the steps, never the pauses.** "A golem should not replicate pauses, only steps, at a fixed rate which matches the task. If something is time dependent it always completes steps at the pace appropriate for the outcome." So it may be faster than its teacher, and is never better.
+
+Answers 6 to 13 and the copying are of 2026-12-30, answer 14 of 2027-01-01.
 
 ## What "Exactly" Means
 
-A replay hands the station every act of the recorded stint at its own tick, and the station's rules judge each as they judge a player's. Two things keep the result the same:
+A replay hands the station every act of the recorded stint in its order, and the station's rules judge each as they judge a player's. Two things keep the result the same:
 
 - **The luck is the recorded one.** Every draw of a stint comes from one number in its record. A replay begins with the recorded number, so the arrow over the table is glued just as crooked as the teacher's was, and the same taps true it.
 - **The score is the recorded one.** A step that passes gets the score the teacher got, even if a pack has changed the scoring since. One that fails never gets a better one.
 
-The golem is therefore never better than its teacher and never faster. The teacher's pauses are part of the recording.
+The golem is therefore never better than its teacher.
+
+## Its Pace and the Right Moment
+
+**Each kind of work has one fixed rate,** in a data file ([the files](../../../suite/stint/docs/acts-and-replay.md#its-pace-0320)): a tap on an arrow every 12 ticks, a line at 40 ticks a block. The rates are placeholders. Nothing of the teacher's time is read, so recordings made earlier work on.
+
+**Where time decides the outcome,** the golem does the step at the moment that gives the outcome it was shown. The mechanism stands; no work that golems can be taught needs it yet. Meant for later:
+
+| Work | It waits until |
+|---|---|
+| A blow at the anvil | The metal has the colour it had at that blow |
+| Taking a piece from the hearth, and the quench | The same heat |
+| Tempering | The same colour has run up the blade |
+| Retting, bleaching | The fibre stands as it did when it was lifted |
+
+Past that moment it stops and leaves the piece. What it does after its teacher's own mistake (a blow struck too cold) is open until smithing can be taught.
 
 ## What Can Be Taught
 
@@ -64,7 +81,7 @@ A new step type says how its acts are kept, or a stint with that step can't be r
 ## The Recording
 
 - **Only a finished piece is recorded.** One that failed, was cut short, or that somebody else had a hand in gives nothing.
-- **It is a file of the server,** one for each recording, in the world's own data folder. The item names it, and says which craft it is, who made it, what it needs, how long it takes and how good the work is. A carving is some 200 KB, too much for an item.
+- **It is a file of the server,** one for each recording, in the world's own data folder. The item names it, and says which craft it is, who made it, what it needs and how good the work is. A carving is some 200 KB, too much for an item.
 - **A client never hands one in.** A player's game can only ask for things a player may do anyway: use the curio, show a golem the recording.
 - **A lost item leaves its file.** A command that lists files nobody has asked for in a long time is still to be built; nothing is deleted by itself but the piece that falls out of the ten and was never recorded.
 
@@ -123,7 +140,7 @@ Hand and Hearth would tell Stint of each move that did something, and Stint woul
 
 ## Beside Create and the Factories
 
-A golem makes one piece at a time at the pace of a hand, and keeps the maker's quality. [Factories](../factories.md) and Create make goods in bulk; their first machines make [only stock](grades-by-craft.md#machines), and upgrades lift that ([Machines and Handwork](reusable-patterns.md#machines-and-handwork-settled)). A golem's own place is that it needs one good recording and no factory.
+A golem makes one piece at a time at about the pace of a hand, and keeps the maker's quality. [Factories](../factories.md) and Create make goods in bulk; their first machines make [only stock](grades-by-craft.md#machines), and upgrades lift that ([Machines and Handwork](reusable-patterns.md#machines-and-handwork-settled)). A golem's own place is that it needs one good recording and no factory.
 
 ## Cost
 

@@ -29,16 +29,15 @@ import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.RenderTypeHelper;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.client.model.pipeline.VertexConsumerWrapper;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
 /**
@@ -53,11 +52,11 @@ final class Frame implements BlockAndTintGetter {
     private static final double IN_THE_STONES = 0.25;
 
     private Map<BlockPos, BlockState> stones = own();
-    /** The world they are drawn in just now, and how bright it is before the door there. */
-    private ClientLevel level;
+    /** The world they are drawn in, only while they are: kept any longer, a closed world would stay in memory. And how bright it is before the door there. */
+    @Nullable private ClientLevel level;
     private int sky, lamps;
 
-    /** The places for the frame: one block to each side and above, and the opening itself, whose corners may be filled. */
+    /** The places for the frame: one block to each side and above, and the opening itself, whose corners may be filled in somebody's own castle. */
     private static Iterable<BlockPos> places() {
         final Set<BlockPos> all = new HashSet<>();
         for (double right = -(CASTLE.wide() + 1) / 2; right <= CASTLE.wide() / 2 + 1; right++)
@@ -71,9 +70,7 @@ final class Frame implements BlockAndTintGetter {
         final double side = (CASTLE.wide() + 1) / 2;
         for (final BlockPos p : places()) {
             final Doorway.Place at = CASTLE.place(Vec3.atCenterOf(p));
-            final boolean corner = Math.abs(at.right()) > side - 1.5 && at.up() > CASTLE.high() - 1;
             if (Math.abs(at.right()) > side - 0.5 || at.up() > CASTLE.high()) own.put(p, Blocks.POLISHED_DEEPSLATE.defaultBlockState());
-            else if (corner) own.put(p, Blocks.POLISHED_DEEPSLATE_STAIRS.defaultBlockState().setValue(StairBlock.HALF, Half.TOP).setValue(StairBlock.FACING, at.right() < 0 ? Direction.WEST : Direction.EAST));
         }
         return own;
     }
@@ -135,7 +132,6 @@ final class Frame implements BlockAndTintGetter {
 
     private void each(final ClientLevel in, final Vec3 eye, final Doorway door, final double size, final PoseStack pose, final Function<RenderType, VertexConsumer> into) {
         final BlockPos before = BlockPos.containing(door.point(0, 1, 0));
-        level = in;
         sky = in.getBrightness(LightLayer.SKY, before);
         lamps = in.getBrightness(LightLayer.BLOCK, before);
         final Vec3 at = door.middle().subtract(eye), middle = CASTLE.middle();
@@ -145,15 +141,20 @@ final class Frame implements BlockAndTintGetter {
         pose.scale((float) size, (float) size, (float) size);
         pose.translate(-middle.x, -middle.y, -middle.z);
         final BlockRenderDispatcher models = Minecraft.getInstance().getBlockRenderer();
-        stones.forEach((p, b) -> {
-            final BakedModel m = models.getBlockModel(b);
-            final long seed = b.getSeed(p);
-            pose.pushPose();
-            pose.translate(p.getX(), p.getY(), p.getZ());
-            for (final RenderType t : m.getRenderTypes(b, RandomSource.create(seed), ModelData.EMPTY))
-                models.getModelRenderer().tesselateBlock(this, m, b, p, pose, into.apply(t), true, RandomSource.create(), seed, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, t);
-            pose.popPose();
-        });
+        level = in;
+        try {
+            stones.forEach((p, b) -> {
+                final BakedModel m = models.getBlockModel(b);
+                final long seed = b.getSeed(p);
+                pose.pushPose();
+                pose.translate(p.getX(), p.getY(), p.getZ());
+                for (final RenderType t : m.getRenderTypes(b, RandomSource.create(seed), ModelData.EMPTY))
+                    models.getModelRenderer().tesselateBlock(this, m, b, p, pose, into.apply(t), true, RandomSource.create(), seed, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, t);
+                pose.popPose();
+            });
+        } finally {
+            level = null;
+        }
     }
 
     /** The same, but only partly there. */

@@ -1,15 +1,15 @@
 ---
 title: "Dwindle Documentation"
-summary: "Standalone technical documentation for Dwindle (0.6.1): a tiny player's body, flying and climbing, the way in and back, what they can't do, and tiny blocks."
+summary: "Standalone technical documentation for Dwindle (0.7.0): a tiny player's body, flying and climbing, the way in and back, what they can't do, and tiny blocks."
 kind: router
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - suite/dwindle/gradle.properties
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/**
 ---
 
-# Dwindle (`0.6.1`)
+# Dwindle (`0.7.0`)
 
 The game can make a player a sixteenth as large and no smaller, and then leaves them walking 16 of their own widths in a step, seeing through every wall they touch, and stuck in the ceiling when they grow. Dwindle mends that, and [goes down to 1/32](body.md#how-small). It lets players shrink by a drink and grow back by a key, and refuses what they are too small for.
 
@@ -19,7 +19,7 @@ The game can make a player a sixteenth as large and no smaller, and then leaves 
 | [Climbing](climbing.md) | What a tiny player climbs, the block tag for it, how fast |
 | [Growing back](growing.md) | How room is found, what is saved, death and other worlds |
 | [Among the large](tiny.md) | The way in and back, what is refused while tiny and how one sees it, who doesn't notice, no harm to the large |
-| [Tiny blocks](tiny-blocks.md) | Real blocks full of tiny ones, how they are kept, drawn and used, and the trial of two sizes |
+| [Tiny blocks](tiny-blocks.md) | Real blocks full of tiny ones and small furniture: how they are kept, drawn and used, and the house to see them in |
 
 ## Commands
 
@@ -34,9 +34,8 @@ For operators, but for `/dwindle grow` without a name: anybody may grow back. `/
 | `/dwindle try <number> [<value> or back]` | Shows a number, or changes it for everybody at once and in the file |
 | `/dwindle try stay_tiny_after_death <true or false>` | The one setting that is no number |
 | `/dwindle try all back` | Every number as shipped |
-| `/dwindle pace <snug, stately, brisk or quick>` | Walk, sprint, jump, gravity and step together ([paces](body.md#paces)) |
-| `/dwindle trial` | Makes a player tiny and sets [the same small house](tiny-blocks.md#the-trial-of-two-sizes) down before them in two sizes |
-| `/dwindle trial away` | Clears it, and makes them big |
+| `/dwindle house` | Makes a player tiny and sets [a small house](tiny-blocks.md#the-house) down before them |
+| `/dwindle house away` | Takes it away, and makes them big |
 | `/dwindle look [player]` | What the server holds: size, box, every factor, both places kept, and what else changes their size |
 
 ## For Other Mods
@@ -58,12 +57,12 @@ How small anybody is, whatever the cause, is the game's own `getScale()`. What a
 
 | Package | What it holds |
 |---|---|
-| `rules` | The numbers, the paces, the order of the search for room, and how light spreads among tiny blocks. Knows nothing of the game, so the unit tests hold it |
+| `rules` | The numbers, the order of the search for room, and how light spreads among tiny blocks. Knows nothing of the game, so the unit tests hold it |
 | `body` | The attributes that follow the size (`Body`), shrinking and growing (`Sizes`), what is saved (`Small`), the file (`Settings`) |
 | `tiny` | [Among the large](tiny.md): the way in (`WayIn`) and back (`WayBack`), `Refused`, `Unnoticed`, `Harmless`, `Comforts`, `Crossed`, `Voice`; [what is climbed](climbing.md) (`Rough`) |
-| `cells` | [Tiny blocks](tiny-blocks.md): what a real block holds of them (`TinyCells`), their shape, their use, and the trial |
+| `cells` | [Tiny blocks](tiny-blocks.md): what a real block holds of them (`TinyCells`) and where (`Spot`), their shape, their use, and the house |
 | `net` | The server's numbers, to each player as they join and at each change; the key, to the server |
-| `client` | The camera (`Eyes`), the key, how tiny blocks are drawn (`TinyModels`, `TinyLooks`), and the mixins: a player's own computer moves them, so pushes without an attribute are mended there |
+| `client` | The camera (`Eyes`), the key, how tiny blocks are drawn (`TinyModels`, `TinyLooks`, `Flame`), and the mixins: a player's own computer moves them, so pushes without an attribute are mended there |
 | `test` | The server rows, `/dwindle test row <name>` under Heddle's test switch |
 
-**Tests:** the unit tests run with the build; 39 server rows ([testing/world.json](../testing/world.json)) play shrinking, growing, gliding, climbing, dying, leaving, joining and each refusal with a stand-in player, the refusals beside the same thing done at full size, and living in both tiny houses; two planted faults guard what is saved and what is refused. What tiny blocks cost: `node tools/suite-rows.js dwindle --list times.json`. The mixins can only be looked at in a client.
+**Tests:** the unit tests run with the build; 39 server rows ([testing/world.json](../testing/world.json)) play shrinking, growing, gliding, climbing, dying, leaving, joining and each refusal with a stand-in player, the refusals beside the same thing done at full size, and living in the tiny house; three planted faults guard what is saved, what is refused and what lies in a tiny chest. What tiny blocks cost: `node tools/suite-rows.js dwindle --list times.json`. The mixins can only be looked at in a client.

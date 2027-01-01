@@ -83,7 +83,7 @@ final class DoorPart {
     /** The other half stands in the room: the player can walk through. */
     private static final String HEDDLE = "dev.acemagex.heddle.client.HeddleClient";
     private final boolean doorway = there("dev.acemagex.wicket.client.doorway.Doorstep");
-    private boolean crossNow;
+    private boolean crossNow, backNow;
     /** The commands that the chat knows after the first ordinary opening. */
     private Set<String> asAlways;
     /** Servers that a mod only draws with: begun, and ended. */
@@ -125,6 +125,10 @@ final class DoorPart {
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> { if (!(e.getServer() instanceof IntegratedServer)) standInsGone++; });
         // as the doorway does it: between two pictures
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> {
+            if (backNow) {
+                backNow = false;
+                door.goBack((world, castle) -> { castle.setYRot(world.getYRot()); castle.setXRot(world.getXRot()); });
+            }
             if (!crossNow) return;
             crossNow = false;
             door.cross((castle, world) -> { world.setYRot(castle.getYRot()); world.setXRot(castle.getXRot()); });
@@ -164,6 +168,8 @@ final class DoorPart {
         s.until("the title", 60, () -> MC.level == null && Scene.is("TitleScreen"));
         s.ticks(20);
         ordinary("normal3", false);
+        // other mods of the pack keep some after ordinary openings too
+        if (!there(EMI)) s.act("what the game still holds", () -> Scene.fact("with nothing open any more, the game has let go of every world and of the castle", Digest.lands == 0, Digest.lands + " lands; " + Digest.dumpedIfAny()));
         if (there(ASTAGES)) s.act("look at the stopwatch", () -> Scene.fact("control: AStages' stopwatch ran all the while", stopwatch().isRunning(), stopwatch()));
     }
 
@@ -206,7 +212,7 @@ final class DoorPart {
         ready("own");
         s.ticks(60);
         cross("own", false);
-        s.until("the castle is closed behind them", 60, () -> field("Sessions", null, "front") == null && field("Sessions", null, "back") == null);
+        leavesTheDoor();
         s.ticks(200);
         s.act("the castle", () -> Scene.fact("asleep: the castle sleeps behind the world", !s.ended() && s.castle.rests() && s.castle.state() == Castle.State.STANDS, s.castle.state()));
     }
@@ -240,14 +246,15 @@ final class DoorPart {
             s.ticks(20);
             s.act("look", () -> Scene.fact("control: while a world waits, such a thread finds it too, for a moment in every tick", glance.end().sawAnother(), glance));
         }
-        s.act("such a thread, from the step on", () -> { Object world = back(); glance = new Glance(beyond, () -> field("Sessions", null, "front") == world); });
         if (save.equals("door") && there(HEDDLE)) known();
         cross(save, walks);
         if (save.equals("door") && there(HEDDLE)) stillKnown();
         int[] played = {0};
         s.act("just after", () -> Scene.fact(save + ": through the door, in the world that was seen in it", MC.level == beyond && !door.inCastle() && door.state().stage() == Beyond.Stage.NOTHING && door.view() == null, MC.screen));
-        s.until("the castle is closed behind them", 60, () -> field("Sessions", null, "front") == null && field("Sessions", null, "back") == null);
+        s.act("such a thread, from the castle's end on", () -> { Object world = field("Sessions", null, "front"); glance = new Glance(beyond, () -> field("Sessions", null, "front") == world); BackPart.letGo(); });
+        leavesTheDoor();
         s.act("that thread", () -> Scene.fact(save + ": while the castle was closed, it found the player's own world and nothing else", glance.end().alwaysTheirs(), glance));
+        s.act("and it is over", () -> glance = null);
         s.act("the castle", () -> Scene.fact(save + ": the castle is kept behind them", !s.ended() && s.castle.rests() && s.castle.state() == Castle.State.STANDS, s.castle.state()));
         s.ticks(20);
         s.act("a picture", () -> Scene.shot("door-" + save + "-through"));
@@ -332,7 +339,8 @@ final class DoorPart {
         s.until("somebody is in it", 120, () -> Set.of("JOINED", "READY").contains(String.valueOf(field("Beside", null, "stage"))));
         s.act("give it up", () -> { door.cancel(); Scene.fact("given up: at once nothing is chosen", door.state().stage() == Beyond.Stage.NOTHING && door.inCastle(), door.state()); glance = new Glance(MC.level, () -> true); });
         s.until("it is closed", 90, () -> field("Sessions", null, "back") == null);
-        s.act("that thread", () -> Scene.fact("given up: a thread that reads the game's world found the castle and nothing else", glance.end().alwaysTheirs(), glance));
+        s.act("that thread", () -> Scene.fact("given up: a thread that reads the game's world found the castle, and almost never the closing one", glance.end().nearlyAlwaysTheirs(), glance));
+        s.act("and it is over", () -> glance = null);
         s.ticks(5);
         newWorld("givenup");
         s.ticks(20);
@@ -419,11 +427,27 @@ final class DoorPart {
         }
         cross("again", true);
         s.act("just after", () -> Scene.fact("again: through the door, in the second world", MC.level == beyond && !door.inCastle(), ""));
-        s.until("the castle is closed behind them", 60, () -> field("Sessions", null, "front") == null && field("Sessions", null, "back") == null);
+        // out of it and in again in both ways, before anything of it is written down
+        s.act("the castle may sleep", () -> Scene.keep("ALWAYS"));
+        s.until("they may walk back", 60, door::mayGoBack);
+        s.act("walk back", () -> backNow = true);
+        s.until("in the castle", 10, door::inCastle);
+        s.ticks(40);
+        s.act("and in again", () -> crossNow = true);
+        s.until("in the world", 10, () -> !door.inCastle());
+        leavesTheDoor();
+        s.ticks(20);
+        s.act("save and quit", DoorPart::byTheMenu);
+        s.until("in the hall, and it still stands", 60, () -> door.inCastle() && MC.screen == null && door.mayStepBack());
+        s.ticks(20);
+        s.act("and back in", () -> { Scene.fact("again: it can be stepped back into", door.mayStepBack(), door.left()); crossNow = true; });
+        s.until("in the world once more", 10, () -> !door.inCastle());
+        leavesTheDoor();
         s.ticks(20);
         playedIn("again");
-        leave("again", true);
+        leave("again", false);
         s.in("after a second time");
+        s.act("the castle won't sleep", () -> Scene.keep("NEVER"));
         halves.castleStill("back from again");
     }
 
@@ -660,6 +684,12 @@ final class DoorPart {
         leave(save, false);
     }
 
+    /** The castle lives on behind the player until they are two blocks away. A save would show that walk, so it is let go without one. */
+    void leavesTheDoor() {
+        s.act("let the castle go", BackPart::letGo);
+        s.until("the castle is closed behind them", 60, () -> field("Sessions", null, "front") == null && field("Sessions", null, "back") == null);
+    }
+
     void playedIn(String save) {
         s.ticks(PLAYED);
         commands(save);
@@ -805,7 +835,7 @@ final class DoorPart {
     }
 
     void written(String save) {
-        s.until("no land is left behind the door", 30, () -> !"LEAVING".equals(String.valueOf(field("Beside", null, "stage"))));
+        s.until("no land is left behind the door", 30, () -> !List.of("LEAVING", "CLOSING").contains(String.valueOf(field("Beside", null, "stage"))));
         s.act("write down the save", () -> { Digest.saved(save); Digest.kept(save); });
     }
 
@@ -872,7 +902,8 @@ final class DoorPart {
     /** The player on the world's own server, whether it stands beside the castle or in front. */
     static void onServer(Consumer<ServerPlayer> r) {
         Object b = back();
-        IntegratedServer server = b == null ? MC.getSingleplayerServer() : (IntegratedServer) field("Session", b, "server");
+        // the one beside may be the castle, whose server isn't in this game
+        IntegratedServer beside = b == null ? null : (IntegratedServer) field("Session", b, "server"), server = beside == null ? MC.getSingleplayerServer() : beside;
         Throwable[] failed = {null};
         // waited for, so that the facts stand in their order
         server.submit(() -> { try { r.accept(server.getPlayerList().getPlayers().get(0)); } catch (Throwable t) { failed[0] = t; } }).join();
@@ -896,7 +927,7 @@ final class DoorPart {
         return f;
     }
 
-    private static void copy(Path from, Path to) {
+    static void copy(Path from, Path to) {
         try {
             Files.walkFileTree(from, new SimpleFileVisitor<>() {
                 @Override public FileVisitResult preVisitDirectory(Path d, BasicFileAttributes a) throws IOException { Files.createDirectories(to.resolve(from.relativize(d))); return FileVisitResult.CONTINUE; }

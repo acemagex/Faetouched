@@ -2651,14 +2651,14 @@
         "mod_ids":  [
                         "cantrip"
                     ],
-        "version":  "0.26.0",
+        "version":  "0.27.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "cantrip-0.26.0.jar",
-        "description":  "A magic mod of the systems suite: a carved staff whose four gems are spells, each changed by a glyph, with charges, statuses, crowd control that always ends, resistances, triggers and curios that combine. At a workstation a player cuts raw gems into the spells they know, swaps gems and compares two staves; a cutting block, a staff stand and an attuning stone do the same by hand, in the world; worn curios work together; and some spells are held.",
+        "file":  "cantrip-0.27.0.jar",
+        "description":  "A magic mod of the systems suite: a carved staff whose four gems are spells, each changed by a glyph, with charges, statuses, crowd control that always ends, resistances, triggers and curios that combine. At a cutting block a player cuts raw gems into the spells they know, at a staff stand they swap gems and read and compare staves, and at an attuning stone they fill a staff and make it theirs, all by hand, in the world; worn curios work together; and some spells are held.",
         "authors":  "acemagex",
         "license":  "MIT",
         "display_url":  "",
@@ -8788,13 +8788,13 @@
         "mod_ids":  [
                         "faetouched_fixes"
                     ],
-        "version":  "1.41.0",
+        "version":  "1.41.3",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "faetouched_fixes-1.41.0.jar",
+        "file":  "faetouched_fixes-1.41.3.jar",
         "description":  "The Faetouched modpack's own compatibility fixes. Each fix applies only when the mods it patches are loaded at the versions it was tested with, and can be turned off in config/faetouched_fixes.properties.",
         "authors":  "acemagex",
         "license":  "MIT AND Apache-2.0",
@@ -10598,13 +10598,13 @@
         "mod_ids":  [
                         "haftandhelm"
                     ],
-        "version":  "0.6.0",
+        "version":  "0.7.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "haftandhelm-0.6.0.jar",
+        "file":  "haftandhelm-0.7.0.jar",
         "description":  "Tools and armour made of parts, where each part wears in its own visible way and is mended rather than replaced.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -16730,13 +16730,13 @@
         "mod_ids":  [
                         "qualia"
                     ],
-        "version":  "0.11.3",
+        "version":  "0.12.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "qualia-0.11.3.jar",
+        "file":  "qualia-0.12.0.jar",
         "description":  "Named values carried by items, fluids, gases and entities: each quale's shape, its rules, how it carries through crafting and breeding, what it does and how it looks.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -16759,7 +16759,8 @@
                        "kubejs"
                    ],
         "data_namespaces":  [
-
+                                "neoforge",
+                                "qualia"
                             ],
         "nested_jars":  [
 
@@ -18400,13 +18401,13 @@
         "mod_ids":  [
                         "stint"
                     ],
-        "version":  "0.30.0",
+        "version":  "0.31.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "stint-0.30.0.jar",
+        "file":  "stint-0.31.0.jar",
         "description":  "A library for stints: sequences of physical actions a player takes on a target in the world to obtain a resource. Records kept for the world and sent to every watching player, steps and sessions on the world's clock, failing, yields, and a public api system mods build on.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -20053,13 +20054,13 @@
         "mod_ids":  [
                         "wicket"
                     ],
-        "version":  "0.8.0",
+        "version":  "0.10.1",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "wicket-0.8.0.jar",
+        "file":  "wicket-0.10.1.jar",
         "description":  "The game starts in a castle to walk in instead of the title menu, on a server of its own that starts and ends with the game.",
         "authors":  "acemagex",
         "license":  "MIT",

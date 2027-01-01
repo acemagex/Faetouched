@@ -1,6 +1,7 @@
 package dev.acemagex.stint.client.pattern;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.acemagex.stint.client.Closer;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -32,7 +33,6 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class EditorInput {
 
     private static final String CATEGORY = "key.categories.stint.pattern";
-    private static final double[] ZOOM_STEPS = {2, 4, 8};
 
     /** Active only while a pattern is edited and no screen is open, so these keys are free for anything else. */
     private static final IKeyConflictContext EDITING = new IKeyConflictContext() {
@@ -62,10 +62,7 @@ public final class EditorInput {
 
     /** The mouse buttons whose press the editor took, until each comes up. */
     private final Set<Integer> taken = new HashSet<>();
-    private boolean zoomOn;
-    private double strength = 4;
-    private double zoomNow = 1;
-    private long lastFrame;
+    private final Closer closer = new Closer();
 
     private EditorInput() {
     }
@@ -87,15 +84,15 @@ public final class EditorInput {
             in.tick();
             ed.tick();
         });
-        NeoForge.EVENT_BUS.addListener(ViewportEvent.ComputeFov.class, in::fov);
-        NeoForge.EVENT_BUS.addListener(CalculatePlayerTurnEvent.class, in::turn);
+        NeoForge.EVENT_BUS.addListener(ViewportEvent.ComputeFov.class, in.closer::fov);
+        NeoForge.EVENT_BUS.addListener(CalculatePlayerTurnEvent.class, in.closer::turn);
         NeoForge.EVENT_BUS.addListener(RenderHighlightEvent.Block.class, e -> {
             // the block behind the log too: a press there is the editor's, so nothing else is to look aimed at
             if (ed.editing() && (e.getTarget().getBlockPos().equals(ed.pos()) || ed.ray(e.getDeltaTracker().getGameTimeDeltaPartialTick(false)).isPresent())) e.setCanceled(true);
         });
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, e -> {
             if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
-            in.easeZoom();
+            in.closer.frame(ed.editing());
             ed.frame(e.getPartialTick().getGameTimeDeltaPartialTick(false));
         });
         // ahead of Heddle's see-through drawings of the same stage, so the selection lies over these lines
@@ -156,8 +153,8 @@ public final class EditorInput {
             else return;
         } else if (Screen.hasControlDown() && ed.layer().isPresent()) {
             ed.moveLayer(by);
-        } else if (zoomOn) {
-            step(by);
+        } else if (closer.on()) {
+            closer.step(by);
         } else {
             return;
         }
@@ -171,7 +168,7 @@ public final class EditorInput {
         if (!ed.editing() || Minecraft.getInstance().player == null) {
             // a press made while nothing is edited belongs to nothing
             for (final KeyMapping k : keys()) while (k.consumeClick()) { }
-            zoomOn = false;
+            closer.off();
             return;
         }
         while (select.consumeClick()) ed.selecting(!ed.selecting());
@@ -182,7 +179,7 @@ public final class EditorInput {
         // up brings the top toward the player, as the third trial's did
         while (up.consumeClick()) arrow(EditorClient.up(), 1, EditorClient.right(), 1);
         while (down.consumeClick()) arrow(EditorClient.up(), -1, EditorClient.right(), -1);
-        while (zoom.consumeClick()) zoomOn = !zoomOn;
+        while (zoom.consumeClick()) closer.toggle();
     }
 
     /** An arrow moves the floating piece; with none, or with Ctrl held, it turns the log. */
@@ -196,44 +193,15 @@ public final class EditorInput {
 
     /** The strength now, or 0 with the zoom off. */
     double zoom() {
-        return zoomOn ? strength : 0;
+        return closer.strength();
     }
 
     /** How many times larger the world looks this moment, 1 with no zoom. */
     double magnified() {
-        return zoomNow;
+        return closer.magnified();
     }
 
     void zoomOff() {
-        zoomOn = false;
-    }
-
-    private void step(final int by) {
-        int i = 0;
-        while (i < ZOOM_STEPS.length - 1 && ZOOM_STEPS[i] < strength) i++;
-        strength = ZOOM_STEPS[Math.max(0, Math.min(ZOOM_STEPS.length - 1, i + by))];
-    }
-
-    private void easeZoom() {
-        final long now = System.nanoTime();
-        final double dt = lastFrame == 0 ? 0 : Math.min(0.1, (now - lastFrame) / 1e9);
-        lastFrame = now;
-        final double target = zoomOn && EditorClient.INSTANCE.editing() ? strength : 1;
-        // eased in log space, a time constant of 0.08 s, so every strength takes the same time to reach
-        zoomNow = Math.exp(Math.log(zoomNow) + (Math.log(target) - Math.log(zoomNow)) * (1 - Math.exp(-dt / 0.08)));
-        if (Math.abs(zoomNow - target) < 0.001) zoomNow = target;
-    }
-
-    private void fov(final ViewportEvent.ComputeFov e) {
-        if (zoomNow <= 1.0001 || !e.usedConfiguredFov()) return;
-        e.setFOV(Math.toDegrees(2 * Math.atan(Math.tan(Math.toRadians(e.getFOV()) / 2) / zoomNow)));
-    }
-
-    /** While zoomed the mouse turns slower by the same factor, so a hand's move carries the crosshair as far on the screen. */
-    private void turn(final CalculatePlayerTurnEvent e) {
-        if (zoomNow <= 1.0001) return;
-        // the game turns by (s * 0.6 + 0.2)^3 * 8 for each unit of mouse movement
-        final double base = e.getMouseSensitivity() * 0.6 + 0.2;
-        e.setMouseSensitivity((Math.cbrt(1 / zoomNow) * base - 0.2) / 0.6);
+        closer.off();
     }
 }
