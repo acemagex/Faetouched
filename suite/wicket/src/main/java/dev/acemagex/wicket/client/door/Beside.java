@@ -53,7 +53,7 @@ public final class Beside {
     /** What a world does beside the castle. READY: its land is there and drawn. LEAVING: the player comes from it, and only its land is left. */
     enum Stage { NONE, STARTING, JOINING, JOINED, READY, LEAVING, CLOSING }
 
-    /** The land is waited for this long at most, and then taken as it is. */
+    /** The land is waited for until nothing new of it has come for so long, or five times as long in all. Then it is taken as it is. */
     private static final long LONGEST_WAIT_NS = 60_000_000_000L;
 
     /**
@@ -69,8 +69,6 @@ public final class Beside {
     private static double wanted;
     private static int steady;
     private static boolean told;
-    /** How far its server is with the land about the spawn. */
-    private static volatile LoggerChunkProgressListener spawn;
     private static volatile boolean asleep;
     /** The folder of the save that is open beside the castle, until it is closed. */
     private static volatile Path held;
@@ -126,23 +124,30 @@ public final class Beside {
         return h != null && h.toAbsolutePath().normalize().equals(save.toAbsolutePath().normalize());
     }
 
-    /** How far the world is, 0 to 1. */
-    static double progress() {
-        final LoggerChunkProgressListener l = spawn;
-        return switch (stage) {
-            case NONE, CLOSING -> 0;
-            case STARTING -> 0.05 + (l == null ? 0 : 0.004 * Math.clamp(l.getProgress(), 0, 100));
-            case JOINING -> 0.5;
-            case JOINED -> 0.55 + 0.4 * Math.min(1, chunks / wanted);
-            case READY, LEAVING -> 1;
-        };
+    /** How many chunks of its land are there. */
+    static int land() {
+        return stage == Stage.JOINED || stage == Stage.READY ? chunks : 0;
+    }
+
+    /** How many are in view from there. */
+    static double inView() {
+        if (stage == Stage.JOINED || stage == Stage.READY) return wanted / MOST;
+        final int side = 2 * Minecraft.getInstance().options.renderDistance().get() + 1;
+        return side * side;
+    }
+
+    /** Whether it was only just made. */
+    static boolean isNew() {
+        return newWorld;
     }
 
     /** Immersive Portals sends another shape than the game does, so no exact count is awaited but most of the square. */
     private static double awaited() {
         final int side = 2 * Minecraft.getInstance().options.getEffectiveRenderDistance() + 1;
-        return 0.75 * side * side;
+        return MOST * side * side;
     }
+
+    private static final double MOST = 0.75;
 
     /** The way into the castle begins. {@code connects} ends whatever the game is in first, and that is not what stands behind the door. */
     public static void enter(final Runnable connects) {
@@ -176,7 +181,6 @@ public final class Beside {
         if (Sessions.back != null) closeNow();
         since = System.nanoTime();
         told = false;
-        spawn = null;
         chunks = 0;
         final Session s;
         try {
@@ -190,7 +194,7 @@ public final class Beside {
             GameProfileCache.setUsesAuthentication(false);
             s = Sessions.openBack();
             // known before its thread runs: whoever asks from there gets the right session
-            final IntegratedServer server = MinecraftServer.spin(thread -> s.server = new IntegratedServer(thread, mc, access, packs, stem, services, radius -> spawn = LoggerChunkProgressListener.createFromGameruleRadius(radius)));
+            final IntegratedServer server = MinecraftServer.spin(thread -> s.server = new IntegratedServer(thread, mc, access, packs, stem, services, LoggerChunkProgressListener::createFromGameruleRadius));
             // else it learns whose world it is only when the game has joined, and a world closed before that loses the mount its player sits on
             server.setUUID(mc.getUser().getProfileId());
             Sessions.in(s, () -> Sessions.useServer(server));
@@ -281,7 +285,7 @@ public final class Beside {
             chunks = 0;
             wanted = awaited();
             steady = 0;
-            joined = System.nanoTime();
+            joined = grew = System.nanoTime();
         }
         level.tickRateManager().tick();
         mc.gameMode.tick();
@@ -302,10 +306,15 @@ public final class Beside {
         }
     }
 
-    private static long joined;
+    private static long joined, grew;
 
     /** The game's own sign that it may show the world, and then the rest of the land in view. */
     private static boolean landIsThere(final Minecraft mc) {
+        // nothing new for half a second
+        final int now = mc.level.getChunkSource().getLoadedChunksCount();
+        steady = now == chunks ? steady + 1 : 0;
+        if (now > chunks) grew = System.nanoTime();
+        chunks = now;
         try {
             final Field f = ClientPacketListener.class.getDeclaredField("levelLoadStatusManager");
             f.setAccessible(true);
@@ -313,11 +322,8 @@ public final class Beside {
         } catch (final ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
-        // and nothing new for half a second
-        final int now = mc.level.getChunkSource().getLoadedChunksCount();
-        steady = now == chunks ? steady + 1 : 0;
-        chunks = now;
-        return now >= wanted && steady >= 10 && mc.levelRenderer.hasRenderedAllSections() || System.nanoTime() - joined > LONGEST_WAIT_NS;
+        final long t = System.nanoTime();
+        return now >= wanted && steady >= 10 && mc.levelRenderer.hasRenderedAllSections() || t - grew > LONGEST_WAIT_NS || t - joined > 5 * LONGEST_WAIT_NS;
     }
 
     // ---------------------------------------------------------------- the crossing

@@ -46,7 +46,7 @@ final class WaitPart {
     private long rushMs = -1;
     private float health;
     private int deaths, ticks, age;
-    private Vec3 stood;
+    private Vec3 stood, early;
     private boolean holds;
 
     /** The way out: when they left, when the world's picture began to go, when they could walk; and the pictures on the way. */
@@ -226,6 +226,26 @@ final class WaitPart {
             Scene.fact("given up: it is closed at once with its player alive", door.inCastle() && door.view() == null && DoorPart.back() == null && near(left, 1), left);
         });
         s.ticks(20);
+        // a mod takes the last heart without a blow, and no tick of theirs follows before they are saved
+        d.choose("other");
+        d.ready("other");
+        s.act("the last heart goes without a blow, and the world is given up in the same tick", () -> {
+            DoorPart.onServer(p -> {
+                Object watched = DoorPart.field("Watch", null, "watched");
+                DoorPart.set("Watch", "watched", null);
+                p.setHealth(0);
+                float without = p.saveWithoutId(new CompoundTag()).getFloat("Health");
+                DoorPart.set("Watch", "watched", watched);
+                float with = p.saveWithoutId(new CompoundTag()).getFloat("Health");
+                Scene.fact("control: without the watch they would be saved dead", without == 0, without);
+                Scene.fact("no blow: they are saved alive, with half a heart", near(with, 1) && p.isAlive(), with);
+                p.setHealth(0);
+            });
+            call("Beside", "giveUpNow");
+            float left = healthIn("other");
+            Scene.fact("no blow: so they are in the closed world", door.inCastle() && DoorPart.back() == null && near(left, 1), left);
+        });
+        s.ticks(20);
         s.act("look", () -> Scene.fact("given up: the castle goes on", door.inCastle() && s.castle.state() == Castle.State.STANDS, s.castle.state()));
     }
 
@@ -261,7 +281,7 @@ final class WaitPart {
         s.until("its player is there, and the way is not open", 120, () -> {
             if (DoorPart.back() == null || !String.valueOf(DoorPart.field("Beside", null, "stage")).equals("JOINED")) return false;
             IntegratedServer server = (IntegratedServer) DoorPart.field("Session", DoorPart.back(), "server");
-            if (server.getPlayerList().getPlayers().isEmpty()) return false;
+            if (server.getPlayerList().getPlayers().isEmpty() || DoorPart.field("Session", DoorPart.back(), "rest") == null) return false;
             DoorPart.onServer(p -> {
                 health = p.getHealth();
                 deaths = deathsOf(p);
@@ -278,6 +298,9 @@ final class WaitPart {
                 p.invulnerableTime = 0;
                 p.hurtTime = 0;
                 p.setHealth(health);
+                // as much as a pen full of animals gives them in a few seconds
+                early = p.position();
+                p.setDeltaMovement(3, 0, 3);
             });
             return was[0] = true;
         });
@@ -286,6 +309,7 @@ final class WaitPart {
 
     /** Seen or not, the world goes on, and the player in it grows older; only a page that stops the game stops it. */
     private void goesOn() {
+        s.act("look", () -> DoorPart.onServer(p -> Scene.fact("waiting: what pushed them before the way was open doesn't fling them off", p.position().distanceTo(early) < 0.1 && p.getDeltaMovement().horizontalDistance() < 0.1, p.position() + " from " + early + ", " + p.getDeltaMovement())));
         s.act("turn the back to it", () -> { MC.player.setYRot(0); count(); });
         s.ticks(100);
         s.act("look", () -> {
@@ -421,7 +445,7 @@ final class WaitPart {
         s.until("the land is gone", 10, () -> DoorPart.back() == null);
         s.act("how long", () -> { long ms = (System.nanoTime() - walks) / 1_000_000; Scene.fact(save + ", the way out: it was gone by itself, 4 s after they could walk", ms > 3700 && ms < 4900, ms + " ms"); });
         s.ticks(5);
-        s.act("look", () -> Scene.fact(save + ", the way out: then it is gone, and the castle is as it was", !here() && DoorPart.back() == null && door.view() == null && door.state().stage() == Beyond.Stage.NOTHING && door.inCastle() && door.noWay() == null && s.castle.state() == Castle.State.STANDS, door.state()));
+        s.act("look", () -> Scene.fact(save + ", the way out: then it is gone, nothing holds it any more, and the castle is as it was", !here() && DoorPart.field("Leaving", null, "last") == null && DoorPart.back() == null && door.view() == null && door.state().stage() == Beyond.Stage.NOTHING && door.inCastle() && door.noWay() == null && s.castle.state() == Castle.State.STANDS, door.state()));
     }
 
     /** After each picture on the way out, as the player has it before their eyes. */

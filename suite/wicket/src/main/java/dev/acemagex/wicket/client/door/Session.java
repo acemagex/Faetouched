@@ -6,6 +6,7 @@ import dev.acemagex.wicket.door.Waiting;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.world.phys.Vec3;
 
 /** One of the game's two sessions: the castle or the world. While its values are not in the game's fields they lie here. */
 final class Session {
@@ -28,6 +29,8 @@ final class Session {
     final Waiting<Packet<?>> out = new Waiting<>();
     /** What may happen to its player while they still walk in the castle. */
     final Vigil vigil = new Vigil();
+    /** How they moved when they began to stand still. Only the world's own thread asks. */
+    Vec3 rest;
 
     Session(final String name, final Slots.Kept kept) {
         this.name = name;
