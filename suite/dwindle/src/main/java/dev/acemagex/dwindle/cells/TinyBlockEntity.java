@@ -45,13 +45,13 @@ public final class TinyBlockEntity extends BlockEntity implements Clearable {
 
     private static final String CELLS = "tiny";
     private static final String CHESTS = "chests";
-    private static final String CELL = "cell";
+    private static final String SPOT = "cell";
     private static final String OPEN = "open";
     /** As far as a hand reaches into a chest of the game's own. */
     private static final double NEAR = 8;
 
     private volatile TinyCells cells = TinyCells.NONE;
-    /** On the server, by their cell. */
+    /** On the server, by their {@link Spot}. */
     private final Map<Integer, Chest> chests = new TreeMap<>();
     /** On a client: the chests whose lids are up, and when each lid moved last. */
     private final IntOpenHashSet up = new IntOpenHashSet();
@@ -64,6 +64,7 @@ public final class TinyBlockEntity extends BlockEntity implements Clearable {
     public static void register(final IEventBus modBus) {
         BLOCKS.register(modBus);
         TYPES.register(modBus);
+        TinyFlame.register(modBus);
     }
 
     public TinyCells cells() {
@@ -76,7 +77,7 @@ public final class TinyBlockEntity extends BlockEntity implements Clearable {
         setChanged();
         if (level == null || level.isClientSide) return;
         chests.values().removeIf(c -> {
-            final boolean gone = c.cell < 0 || c.cell >= next.size() || !(next.state(c.cell).getBlock() instanceof ChestBlock);
+            final boolean gone = !(next.state(c.spot).getBlock() instanceof ChestBlock);
             if (gone) Containers.dropContents(level, worldPosition, c);
             return gone;
         });
@@ -93,12 +94,12 @@ public final class TinyBlockEntity extends BlockEntity implements Clearable {
 
     /** What lies in one chest. */
     final class Chest extends SimpleContainer {
-        final int cell;
+        final int spot;
         private int hands;
 
-        Chest(final int cell) {
+        Chest(final int spot) {
             super(27);
-            this.cell = cell;
+            this.spot = spot;
         }
 
         @Override
@@ -109,7 +110,7 @@ public final class TinyBlockEntity extends BlockEntity implements Clearable {
 
         @Override
         public boolean stillValid(final Player player) {
-            return !isRemoved() && chests.get(cell) == this && player.distanceToSqr(Vec3.atCenterOf(worldPosition)) < NEAR * NEAR;
+            return !isRemoved() && chests.get(spot) == this && player.distanceToSqr(Vec3.atCenterOf(worldPosition)) < NEAR * NEAR;
         }
 
         @Override
@@ -123,13 +124,13 @@ public final class TinyBlockEntity extends BlockEntity implements Clearable {
         }
 
         private void lid(final boolean opens) {
-            TinyWorks.sounds(TinyBlockEntity.this, cells.place(cell), opens ? SoundEvents.CHEST_OPEN : SoundEvents.CHEST_CLOSE, 1);
+            TinyWorks.sounds(TinyBlockEntity.this, spot, opens ? SoundEvents.CHEST_OPEN : SoundEvents.CHEST_CLOSE, 1);
             tell();
         }
     }
 
-    Chest chest(final int cell) {
-        return chests.computeIfAbsent(cell, Chest::new);
+    Chest chest(final int spot) {
+        return chests.computeIfAbsent(spot, Chest::new);
     }
 
     /** Everything in the chests falls out. */
@@ -148,10 +149,10 @@ public final class TinyBlockEntity extends BlockEntity implements Clearable {
     }
 
     /** On a client: how far a lid is up, 0 to 1. */
-    public float lid(final int cell, final float partial) {
-        final boolean open = up.contains(cell);
-        if (level == null || !moved.containsKey(cell)) return open ? 1 : 0;
-        final float way = Math.clamp((float) (level.getGameTime() - moved.get(cell) + (double) partial) / 10, 0, 1);
+    public float lid(final int spot, final float partial) {
+        final boolean open = up.contains(spot);
+        if (level == null || !moved.containsKey(spot)) return open ? 1 : 0;
+        final float way = Math.clamp((float) (level.getGameTime() - moved.get(spot) + (double) partial) / 10, 0, 1);
         return open ? way : 1 - way;
     }
 
@@ -165,7 +166,7 @@ public final class TinyBlockEntity extends BlockEntity implements Clearable {
         for (final Chest c : chests.values()) {
             if (c.isEmpty()) continue;
             final CompoundTag one = ContainerHelper.saveAllItems(new CompoundTag(), c.getItems(), registries);
-            one.putInt(CELL, c.cell);
+            one.putInt(SPOT, c.spot);
             list.add(one);
         }
         if (!list.isEmpty()) tag.put(CHESTS, list);
@@ -178,11 +179,11 @@ public final class TinyBlockEntity extends BlockEntity implements Clearable {
         chests.clear();
         final ListTag list = tag.getList(CHESTS, Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
-            final Chest c = new Chest(list.getCompound(i).getInt(CELL));
+            final Chest c = new Chest(list.getCompound(i).getInt(SPOT));
             final NonNullList<ItemStack> items = NonNullList.withSize(c.getContainerSize(), ItemStack.EMPTY);
             ContainerHelper.loadAllItems(list.getCompound(i), items, registries);
             for (int slot = 0; slot < items.size(); slot++) c.getItems().set(slot, items.get(slot));
-            chests.put(c.cell, c);
+            chests.put(c.spot, c);
         }
     }
 
@@ -192,7 +193,7 @@ public final class TinyBlockEntity extends BlockEntity implements Clearable {
         final CompoundTag tag = new CompoundTag();
         tag.put(CELLS, cells.save());
         final IntArrayList open = new IntArrayList();
-        for (final Chest c : chests.values()) if (c.hands > 0) open.add(c.cell);
+        for (final Chest c : chests.values()) if (c.hands > 0) open.add(c.spot);
         tag.putIntArray(OPEN, open.toIntArray());
         return tag;
     }

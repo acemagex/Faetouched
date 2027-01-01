@@ -2,10 +2,12 @@ package dev.acemagex.dwindle.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import dev.acemagex.dwindle.cells.Spot;
 import dev.acemagex.dwindle.cells.TinyBlock;
 import dev.acemagex.dwindle.cells.TinyBlockEntity;
 import dev.acemagex.dwindle.cells.TinyCells;
 import dev.acemagex.heddle.api.SmallBodies;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -64,17 +66,14 @@ final class TinyLooks {
         @Override
         public void render(final TinyBlockEntity here, final float partial, final PoseStack pose, final MultiBufferSource buffers, final int light, final int overlay) {
             final TinyCells cells = here.cells();
-            final float one = 1f / cells.side();
             final int[] chests = cells.chests();
             for (int n = 0; n < chests.length; n++) {
-                final int i = chests[n];
-                final BlockPos at = cells.place(i);
                 pose.pushPose();
-                pose.translate((at.getX() + 0.5f) * one, at.getY() * one, (at.getZ() + 0.5f) * one);
-                pose.scale(one, one, one);
-                pose.mulPose(Axis.YP.rotationDegrees(-cells.state(i).getValue(HorizontalDirectionalBlock.FACING).toYRot()));
+                onto(pose, chests[n]);
+                pose.translate(0.5f, 0, 0.5f);
+                pose.mulPose(Axis.YP.rotationDegrees(-cells.state(chests[n]).getValue(HorizontalDirectionalBlock.FACING).toYRot()));
                 pose.translate(-0.5f, 0, -0.5f);
-                lid.open = here.lid(i, partial);
+                lid.open = here.lid(chests[n], partial);
                 Minecraft.getInstance().getBlockEntityRenderDispatcher().renderItem(lid, pose, buffers, TinyModels.chestLight(cells, n, light), overlay);
                 pose.popPose();
             }
@@ -85,6 +84,14 @@ final class TinyLooks {
         public int getViewDistance() {
             return 24;
         }
+    }
+
+    /** From the real block to what stands at a spot in it: from there on a whole one is as large as a real block. */
+    private static void onto(final PoseStack pose, final int spot) {
+        final float size = (float) Spot.size(spot) / TinyCells.SIDE;
+        final Vec3 at = Spot.corner(spot).scale(1.0 / TinyCells.SIDE);
+        pose.translate(at.x, at.y, at.z);
+        pose.scale(size, size, size);
     }
 
     /** Round the tiny block that a tiny player aims at, and round all of them for a large one. */
@@ -101,11 +108,9 @@ final class TinyLooks {
         pose.translate(pos.getX() - from.x, pos.getY() - from.y, pos.getZ() - from.z);
         final VoxelShape shape;
         if (SmallBodies.tiny(mc.player)) {
-            final BlockPos at = TinyBlock.at(cells, e.getTarget());
-            final float one = 1f / cells.side();
-            pose.scale(one, one, one);
-            pose.translate(at.getX(), at.getY(), at.getZ());
-            shape = TinyCells.outline(cells.state(at.getX(), at.getY(), at.getZ()));
+            final int spot = TinyBlock.at(cells, e.getTarget());
+            onto(pose, spot);
+            shape = TinyCells.outline(cells.state(spot));
         } else {
             shape = Shapes.create(cells.outline().bounds());
         }
@@ -117,11 +122,11 @@ final class TinyLooks {
     private static final class Crumbs implements IClientBlockExtensions {
         @Override
         public boolean addDestroyEffects(final BlockState state, final Level level, final BlockPos pos, final ParticleEngine engine) {
-            final TinyCells cells = TinyBlock.in(level, pos);
-            if (cells.states().size() < 2) return true;
+            final List<BlockState> blocks = TinyBlock.in(level, pos).blocks();
+            if (blocks.isEmpty()) return true;
             final RandomSource random = level.random;
             for (int i = 0; i < CRUMBS; i++) {
-                final BlockState of = cells.states().get(1 + random.nextInt(cells.states().size() - 1));
+                final BlockState of = blocks.get(random.nextInt(blocks.size()));
                 level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, of), pos.getX() + random.nextDouble(), pos.getY() + random.nextDouble() * 0.6, pos.getZ() + random.nextDouble(), 0, 0.05, 0);
             }
             return true;

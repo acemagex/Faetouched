@@ -5,7 +5,7 @@ A small hidden, muted client plays one scene as a player of 1/32 and writes down
 | File | What it is |
 |---|---|
 | `run.js` | Compiles the test mod, prepares a game folder of its own, plays, judges. Its head says how to call it |
-| `check.js` | Judges the results; `--self-test` plants 83 faults in good results and must find each |
+| `check.js` | Judges the results; `--self-test` plants 93 faults in good results and must find each |
 | `needs.js` | Names what the mods need and the list lacks. `run.js` asks it first, `run.js build` too: do that before joining the line |
 | `mod/` | The scene. `UnmendedMixin` puts the picture's beginning back to 0.05 blocks for the control pictures |
 
@@ -30,7 +30,7 @@ A small hidden, muted client plays one scene as a player of 1/32 and writes down
 
 **`--flight` flies on open wings with the flight limit** of Faetouched Fixes: Icarus' wings level, ahead, straight down, steeply up and opened in a fall, an elytra, and a rocket, at full size and tiny. Each must come to the speed that [speeds.js](../../reference/research/2026-12-30-flight-speed/speeds.js) works out. Then `/faetouched_flight speed 25.2` gives the wings the game's own pace, so that only the limit holds. The server takes the player for a guest and must never set them back, until the player's own game cheats, leaping three blocks a tick. **`--numbers` flies nowhere:** it asks the player's own game and the server at what pace they would glide, as the player has joined, after `/faetouched_flight speed 10`, after leaving and joining again, and after `back`.
 
-**`--houses` plays the trial of two block sizes** (step 4), with the real keys, once in the house of 1/16 blocks and once in that of 1/32: in through the door, the lever, the chest, up the ladder onto the loft, eight blocks walked and a jump at two paces. Pictures by day and by night, with shaders and without. Then a hundred real blocks full of houses of each size, twice in turns: frame times from above and from the street, graphics memory, the heap, faces made anew while doors swing, and whether they are let go after. `--rooms` leaves out the villages and takes about three minutes. [What came out](../../reference/research/2026-12-27-truly-tiny/11-two-block-sizes.md).
+**`--houses` lives in the tiny house** of `/dwindle house` (step 4), with the real keys: in through the small double door, a jump, the lever, the candle and the chest, up the ladder onto the loft, and straight at a fence, a table and a chest to see what one walks over. Then a shelf, with a door and a lantern of the game's own beside a door of Macaw's Doors and a lantern of Macaw's Lights, small and whole, and a small chest beside a whole one. Pictures by day and by night, with shaders and without. Last a hundred houses beside bare grass: frame times from above and from the street, graphics memory, the heap, faces made anew while doors swing, and whether they are let go after. `--rooms` leaves out the hundred. What the trial of two sizes before it gave: [the study](../../reference/research/2026-12-27-truly-tiny/11-two-block-sizes.md).
 
 It is played in sections, once full-size and once tiny. A step that fails ends its own section, and the judge names it. What the game answers to each command stands in `console.log`.
 

@@ -2,14 +2,16 @@ package trulytiny;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import dev.acemagex.dwindle.cells.House;
+import dev.acemagex.dwindle.cells.Spot;
 import dev.acemagex.dwindle.cells.TinyBlock;
 import dev.acemagex.dwindle.cells.TinyBlockEntity;
 import dev.acemagex.dwindle.cells.TinyCells;
-import dev.acemagex.dwindle.cells.Trial;
 import dev.acemagex.dwindle.client.TinyModels;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
@@ -17,15 +19,20 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -33,14 +40,14 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
- * The trial of two sizes of tiny blocks (step 4): the same house of sixteenths and of thirty-seconds, set down by the command, seen from
- * outside and inside by day and night, lived in with the real keys, and then a hundred real blocks full of each to see what they cost.
+ * The house of tiny blocks and its small furniture (step 4): set down by the command, seen from outside and inside by day and night, lived
+ * in with the real keys; small pieces of the game's own beside another mod's; and then a hundred houses to see what they cost.
  */
 final class Houses {
 
     /** Where the player stands as the command is given, on the flat world's own grass, looking north. */
     private static final int X = 300, Y = -60, Z = 300;
-    private static final BlockPos LEFT = new BlockPos(X - 1, Y, Z - 1), RIGHT = new BlockPos(X + 1, Y, Z - 1);
+    private static final BlockPos HOUSE = new BlockPos(X, Y, Z - 1), SHELF = new BlockPos(X + 8, Y, Z);
     /** The villages' south-west corner, and how many real blocks each way. */
     private static final int VILLAGE_X = 340, VILLAGE_Z = 300, ACROSS = 10;
     private static final int FRAMES_FOR = 100;
@@ -68,8 +75,8 @@ final class Houses {
         d.command("gamemode survival @s");
         scene.place(X + 0.5, Y, Z + 0.5, 180, 0, false);
         d.ticks(60);
-        d.command("dwindle trial");
-        d.until(() -> mc.player.getScale() < 0.1 && cells(LEFT).side() == 16 && cells(RIGHT).side() == 32 && cells(RIGHT).states().size() > 5);
+        d.command("dwindle house");
+        d.until(() -> mc.player.getScale() < 0.1 && cells(HOUSE).count() > 5);
         d.ticks(60);
         d.client(() -> {
             final JsonObject o = Driver.part("set down");
@@ -77,26 +84,23 @@ final class Houses {
             o.addProperty("size", mc.player.getScale());
             Driver.say(o);
         });
-
         if (rooms) d.client(() -> Driver.say(Driver.part("rooms only")));
+
         d.section("pictures by day, unlit");
         pictures("day", false);
-        for (final int side : new int[] {16, 32}) {
-            lives(side, "brisk");
-            lives(side, side == 16 ? "stately" : "snug");
-        }
-        d.command("dwindle pace brisk");
+        lives();
+        steps();
+        shelf();
 
-        d.section("the lamps of both on");
-        for (final BlockPos in : new BlockPos[] {LEFT, RIGHT}) {
-            d.server(() -> {
-                final TinyBlockEntity here = (TinyBlockEntity) Scene.level().getBlockEntity(in);
-                final int lamp = here.cells().where(b -> b.getBlock() instanceof RedstoneLampBlock)[0];
-                here.put(here.cells().with(Map.of(lamp, here.cells().state(lamp).setValue(RedstoneLampBlock.LIT, true))));
-            });
-            d.until(() -> state(in, b -> b.getBlock() instanceof RedstoneLampBlock).getValue(RedstoneLampBlock.LIT));
-        }
         d.section("pictures by day, lit");
+        for (final Predicate<BlockState> lamp : List.<Predicate<BlockState>>of(b -> b.getBlock() instanceof RedstoneLampBlock, b -> b.getBlock() instanceof CandleBlock)) {
+            d.server(() -> {
+                final TinyBlockEntity here = (TinyBlockEntity) Scene.level().getBlockEntity(HOUSE);
+                final int at = here.cells().where(lamp)[0];
+                here.put(here.cells().with(Map.of(at, here.cells().state(at).setValue(BlockStateProperties.LIT, true))));
+            });
+            d.until(() -> state(HOUSE, lamp).getValue(BlockStateProperties.LIT));
+        }
         pictures("lit", false);
         d.section("pictures by night");
         d.command("time set 18000");
@@ -109,6 +113,7 @@ final class Houses {
         d.command("time set 5000");
         d.ticks(40);
         pictures("lit", true);
+        shelfPictures("-shaders", 25);
         d.section("without shaders again");
         d.client(() -> Driver.shaders(false));
         d.ticks(60);
@@ -116,18 +121,20 @@ final class Houses {
         d.section("seen by a large player");
         d.command("dwindle grow");
         d.ticks(20);
-        scene.place(X + 0.5, Y, Z + 2.6, 180, 48, false);
+        scene.place(X + 0.5, Y, Z + 2.2, 180, 48, false);
         picture("large", 5);
-        scene.place(X + 0.5, Y, Z + 0.5, 180, 0, false);
-        d.command("dwindle trial away");
-        d.until(() -> !mc.level.getBlockState(LEFT).is(TinyBlockEntity.BLOCK.get()) && !mc.level.getBlockState(RIGHT).is(TinyBlockEntity.BLOCK.get()));
+        scene.place(X + 0.5, Y + 1, Z + 0.5, 180, 0, false);
+        d.command("dwindle house away");
+        d.until(() -> !mc.level.getBlockState(HOUSE).is(TinyBlockEntity.BLOCK.get()));
 
         if (rooms) return;
-        for (final int side : new int[] {0, 16, 32, 32, 16, 0}) village(side, false);
+        village(false, false);
+        village(true, false);
         d.section("shaders for the villages");
         d.client(() -> Driver.shaders(true));
         d.ticks(80);
-        for (final int side : new int[] {0, 16, 32}) village(side, true);
+        village(false, true);
+        village(true, true);
     }
 
     // ---- where things are -------------------------------------------------------------------------------------------
@@ -136,13 +143,13 @@ final class Houses {
         return TinyBlock.in(mc.level, in);
     }
 
-    /** A place in a house, in its own blocks: x from the west wall, y from the ground, z from the back wall. */
-    private static Vec3 in(final int side, final double x, final double y, final double z) {
-        return side == 16 ? Vec3.atLowerCornerOf(LEFT).add((1 + x) / 16, y / 16, (2 + z) / 16) : Vec3.atLowerCornerOf(RIGHT).add((9 + x) / 32, (1 + y) / 32, (15 + z) / 32);
+    /** A place in the house, in tiny blocks: x from the west wall, y from the ground, z from the back wall. */
+    private static Vec3 in(final double x, final double y, final double z) {
+        return Vec3.atLowerCornerOf(HOUSE).add((1 + x) / 16, y / 16, (2 + z) / 16);
     }
 
-    private void stands(final int side, final double x, final double y, final double z, final float yaw, final float pitch) {
-        final Vec3 at = in(side, x, y, z);
+    private void stands(final double x, final double y, final double z, final float yaw, final float pitch) {
+        final Vec3 at = in(x, y, z);
         scene.place(at.x, at.y, at.z, yaw, pitch, false);
     }
 
@@ -152,18 +159,21 @@ final class Houses {
         final String end = "-" + when + (shaders ? "-shaders" : "");
         final int wait = shaders ? 25 : 5;
         scene.place(X + 0.5, Y + 1 / 16.0, Z + 0.5, 180, -4, false);
-        picture("both" + end, wait);
-        for (final int side : new int[] {16, 32}) {
-            final String of = "-" + side + end;
-            stands(side, 9.5, 1, 17, 160, -8);
-            picture("front" + of, wait);
-            stands(side, 2.5, 1, 9, -140, 2);
-            picture("inside" + of, wait);
-            stands(side, 9, 1, 2.5, 30, 0);
-            picture("back" + of, wait);
-            stands(side, 3.5, 6, 1.8, -75, 5);
-            picture("loft" + of, wait);
-        }
+        picture("garden" + end, wait);
+        stands(8.8, 1, 15, 160, -8);
+        picture("front" + end, wait);
+        stands(2.5, 1, 9, -140, 4);
+        picture("inside" + end, wait);
+        stands(9, 1, 2.8, 30, 2);
+        picture("back" + end, wait);
+        stands(8.7, 1, 5.6, -90, 30);
+        picture("table" + end, wait);
+        stands(9, 1, 2.8, -150, 25);
+        picture("chest" + end, wait);
+        stands(2.6, 1, 8.4, 170, -15);
+        picture("ladder" + end, wait);
+        stands(3.5, 5, 2.4, -75, 8);
+        picture("loft" + end, wait);
     }
 
     private void picture(final String name, final int wait) {
@@ -173,35 +183,23 @@ final class Houses {
 
     // ---- lived in ---------------------------------------------------------------------------------------------------
 
-    /** Through the door, up the ladder, to the lever and the chest, with the real keys, at one of the paces. */
-    private void lives(final int side, final String pace) {
-        final String name = "1/" + side + ", " + pace;
-        final BlockPos in = side == 16 ? LEFT : RIGHT;
+    /** Through the door, up the ladder, to the lever, the candle and the chest, with the real keys. */
+    private void lives() {
         final JsonObject o = Driver.part("house");
-        o.addProperty("side", side);
-        o.addProperty("pace", pace);
         final int[] n = {0};
 
-        d.section("the door of " + name);
-        d.command("dwindle pace " + pace);
-        final Predicate<BlockState> lower = b -> b.getBlock() instanceof DoorBlock && b.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER;
-        stands(side, 6.5, 1, 12.2, 180, 0);
-        shuts(in, lower);
-        aim(in, lower);
-        use(o, "door", () -> state(in, lower).getValue(DoorBlock.OPEN));
+        d.section("the door");
+        final Predicate<BlockState> door = b -> b.getBlock() instanceof DoorBlock && b.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER;
+        stands(6.5, 1, 12.2, 180, 0);
+        aim(HOUSE, door);
+        d.client(() -> Driver.shot("house-aims-at-the-door"));
+        use(o, "door", () -> cells(HOUSE).where(b -> b.getBlock() instanceof DoorBlock && b.getValue(DoorBlock.OPEN)).length == 4);
         look(180, 0);
-        d.client(() -> {
-            n[0] = 0;
-            mc.options.keyUp.setDown(true);
-        });
-        d.until(() -> ++n[0] > 200 || mc.player.getZ() < in(side, 0, 0, 3).z);
-        d.client(() -> {
-            mc.options.keyUp.setDown(false);
-            o.addProperty("crossing", n[0]);
-        });
+        d.client(() -> Driver.shot("house-door-open"));
+        walks(o, "crossing", 200, () -> mc.player.getZ() < in(0, 0, 3).z);
 
-        d.section("a jump in " + name);
-        stands(side, 6.5, 1, 7.5, 180, 0);
+        d.section("a jump");
+        stands(6.5, 1, 7.5, 180, 0);
         final double[] top = {0};
         d.client(() -> {
             n[0] = 0;
@@ -213,62 +211,161 @@ final class Houses {
             top[0] = Math.max(top[0], mc.player.getY());
             return n[0] > 60;
         });
-        d.client(() -> o.addProperty("jump", Driver.round((top[0] - in(side, 0, 1, 0).y) * side)));
+        d.client(() -> o.addProperty("jump", Driver.round((top[0] - in(0, 1, 0).y) * 16)));
 
-        d.section("the lever of " + name);
+        d.section("the lever");
         final Predicate<BlockState> lever = b -> b.getBlock() instanceof LeverBlock, lamp = b -> b.getBlock() instanceof RedstoneLampBlock;
-        stands(side, 8.5, 1, 7.8, 0, 0);
+        stands(8.3, 1, 8.5, 0, 0);
         final boolean[] was = {false};
-        d.client(() -> was[0] = state(in, lamp).getValue(RedstoneLampBlock.LIT));
-        aim(in, lever);
-        use(o, "lever", () -> state(in, lamp).getValue(RedstoneLampBlock.LIT) != was[0]);
+        d.client(() -> was[0] = state(HOUSE, lamp).getValue(RedstoneLampBlock.LIT));
+        aim(HOUSE, lever);
+        d.client(() -> Driver.shot("house-aims-at-the-lever"));
+        use(o, "lever", () -> state(HOUSE, lamp).getValue(RedstoneLampBlock.LIT) != was[0]);
+        // and off again, for the pictures
+        d.ticks(5);
+        use(o, "lever again", () -> state(HOUSE, lamp).getValue(RedstoneLampBlock.LIT) == was[0]);
 
-        d.section("the ladder of " + name);
-        stands(side, 2.5, 1, 8, 180, 0);
-        d.client(() -> {
-            n[0] = 0;
-            mc.options.keyUp.setDown(true);
-        });
+        d.section("the candle");
+        final Predicate<BlockState> candle = b -> b.getBlock() instanceof CandleBlock;
+        stands(9, 1, 5.3, -90, 20);
+        aim(HOUSE, candle);
+        use(o, "candle", () -> state(HOUSE, candle).getValue(CandleBlock.LIT));
+        d.ticks(40);
+        d.client(() -> Driver.shot("house-candle"));
+        use(o, "candle again", () -> !state(HOUSE, candle).getValue(CandleBlock.LIT));
+
+        d.section("the ladder");
+        stands(2.25, 1, 8, 180, 0);
         // nothing but forward: up the ladder, over the edge, a step onto the loft
-        d.until(() -> ++n[0] > 300 || mc.player.getZ() < in(side, 0, 0, 4.5).z);
-        d.client(() -> {
-            o.addProperty("climb", n[0]);
-            mc.options.keyUp.setDown(false);
-        });
+        walks(o, "climb", 300, () -> mc.player.getZ() < in(0, 0, 4.5).z);
         d.ticks(20);
-        d.client(() -> o.addProperty("loft", Driver.round((mc.player.getY() - in(side, 0, 6, 0).y) * side)));
+        d.client(() -> o.addProperty("loft", Driver.round((mc.player.getY() - in(0, 5, 0).y) * 16)));
 
-        d.section("the chest of " + name);
-        stands(side, 9.2, 1, 3, 180, 10);
-        aim(in, b -> b.getBlock() instanceof ChestBlock);
+        d.section("the chest");
+        stands(10.2, 1, 3, 180, 10);
+        aim(HOUSE, b -> b.getBlock() instanceof ChestBlock);
         use(o, "chest", () -> mc.screen instanceof ContainerScreen);
         d.ticks(12);
         d.client(() -> {
-            Driver.shot("house-chest-" + side + "-" + pace);
+            Driver.shot("house-chest-open");
             if (mc.screen != null) mc.player.closeContainer();
         });
         d.until(() -> mc.screen == null);
-        d.section("told of " + name);
+        d.section("told of the house");
         d.client(() -> Driver.say(o));
     }
+
+    /** With nothing but forward: what does somebody walk over, with the step that the pack gives them? */
+    private void steps() {
+        final JsonObject o = Driver.part("steps");
+        final Object[][] all = {{"the garden fence", 13.0, 1.0, 17.0, -90f}, {"the table", 8.5, 1.0, 6.2, -90f}, {"the chest", 10.25, 1.0, 3.0, 180f}, {"a whole block", 4.5, 1.0, 3.0, 180f}};
+        for (final Object[] a : all) {
+            final String what = (String) a[0];
+            d.section("walking against " + what);
+            stands((double) a[1], (double) a[2], (double) a[3], (float) a[4], 0);
+            final double[] top = {0};
+            final int[] n = {0};
+            d.client(() -> mc.options.keyUp.setDown(true));
+            d.until(() -> {
+                top[0] = Math.max(top[0], (mc.player.getY() - in(0, 1, 0).y) * 16);
+                return ++n[0] > 40;
+            });
+            d.client(() -> {
+                mc.options.keyUp.setDown(false);
+                o.addProperty(what, Driver.round(top[0]));
+            });
+        }
+        d.section("told of the steps");
+        d.client(() -> Driver.say(o));
+    }
+
+    private void walks(final JsonObject o, final String what, final int most, final java.util.function.BooleanSupplier there) {
+        final int[] n = {0};
+        d.client(() -> mc.options.keyUp.setDown(true));
+        d.until(() -> ++n[0] > most || there.getAsBoolean());
+        d.client(() -> {
+            mc.options.keyUp.setDown(false);
+            o.addProperty(what, n[0]);
+        });
+    }
+
+    // ---- the game's own small pieces, and another mod's -------------------------------------------------------------
+
+    private static final String[] DOORS = {"minecraft:oak_door", "mcwdoors:oak_cottage_door"}, LANTERNS = {"minecraft:lantern", "mcwlights:tavern_lantern"};
+
+    /**
+     * In a row, from the west: for the game's own and then for the other mod's, a small door that is shut, one that is open, a lantern that
+     * stands and one that hangs, each small. Behind them the same as whole tiny blocks. At the east end a small chest and a whole one.
+     */
+    private void shelf() {
+        d.section("the shelf");
+        final Map<Integer, BlockState> all = new HashMap<>();
+        d.server(() -> {
+            for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) all.put(Spot.whole(x, 0, z), Blocks.SPRUCE_PLANKS.defaultBlockState());
+            for (int x = 0; x < 16; x++) for (int y = 1; y < 5; y++) all.put(Spot.whole(x, y, 0), Blocks.WHITE_TERRACOTTA.defaultBlockState());
+            for (int x = 0; x < 16; x++) for (final int z : new int[] {3, 6}) all.put(Spot.whole(x, z == 3 ? 3 : 2, z), Blocks.OAK_PLANKS.defaultBlockState());
+            for (int i = 0; i < 2; i++) {
+                final int x = 1 + 6 * i;
+                for (final boolean open : new boolean[] {false, true}) {
+                    for (final DoubleBlockHalf half : DoubleBlockHalf.values()) {
+                        final BlockState leaf = block(DOORS[i]).setValue(DoorBlock.FACING, Direction.NORTH).setValue(DoorBlock.HALF, half).setValue(DoorBlock.OPEN, open);
+                        final int up = half == DoubleBlockHalf.UPPER ? 1 : 0, at = x + (open ? 2 : 0);
+                        all.put(Spot.small(2 * at, 2 + up, 13), leaf.setValue(DoorBlock.HINGE, DoorHingeSide.LEFT));
+                        all.put(Spot.small(2 * at + 1, 2 + up, 13), leaf.setValue(DoorBlock.HINGE, DoorHingeSide.RIGHT));
+                        all.put(Spot.whole(at, 1 + up, 3), leaf.setValue(DoorBlock.HINGE, DoorHingeSide.LEFT));
+                    }
+                }
+                for (final boolean hangs : new boolean[] {false, true}) {
+                    final BlockState lantern = block(LANTERNS[i]).setValue(BlockStateProperties.HANGING, hangs);
+                    all.put(Spot.small(2 * (x + 4), hangs ? 3 : 2, 13), lantern);
+                    all.put(Spot.whole(x + 4, hangs ? 2 : 1, 3), lantern);
+                    if (!hangs) all.put(Spot.small(2 * (x + 4), 2, 13), lantern);
+                }
+            }
+            all.put(Spot.small(28, 2, 13), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
+            all.put(Spot.whole(14, 1, 3), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
+            House.set(Scene.level(), SHELF, TinyCells.of(all));
+        });
+        d.until(() -> cells(SHELF).count() > 5);
+        d.ticks(40);
+        shelfPictures("", 5);
+
+        final JsonObject o = Driver.part("shelf");
+        for (int i = 0; i < 2; i++) {
+            d.section("the small door of " + DOORS[i]);
+            final int at = 1 + 6 * i;
+            final Predicate<BlockState> door = b -> b.is(block(DOORS[at / 6]).getBlock());
+            final Vec3 before = Vec3.atLowerCornerOf(SHELF).add((at + 0.5) / 16, 1 / 16.0, 8.6 / 16);
+            scene.place(before.x, before.y, before.z, 180, 20, false);
+            d.ticks(5);
+            use(o, DOORS[i], () -> cells(SHELF).where(b -> door.test(b) && b.getValue(DoorBlock.OPEN)).length == 10);
+        }
+        d.section("told of the shelf");
+        d.client(() -> Driver.say(o));
+    }
+
+    private void shelfPictures(final String end, final int wait) {
+        for (int i = 0; i < 2; i++) {
+            final Vec3 at = Vec3.atLowerCornerOf(SHELF).add((3.5 + 6 * i) / 16, 1 / 16.0, 10.4 / 16);
+            scene.place(at.x, at.y, at.z, 180, 6, false);
+            picture("shelf-" + (i == 0 ? "game" : "other-mod") + end, wait);
+        }
+        final Vec3 at = Vec3.atLowerCornerOf(SHELF).add(13.2 / 16, 1 / 16.0, 9 / 16.0);
+        scene.place(at.x, at.y, at.z, 190, 12, false);
+        picture("shelf-chests" + end, wait);
+    }
+
+    private static BlockState block(final String id) {
+        return BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse(id)).orElseThrow(() -> new IllegalStateException("no " + id)).defaultBlockState();
+    }
+
+    // ---- with one's own hands ---------------------------------------------------------------------------------------
 
     private BlockState state(final BlockPos in, final Predicate<BlockState> kind) {
         final TinyCells c = cells(in);
         final int[] all = c.where(kind);
         if (all.length == 0) throw new IllegalStateException("nothing of that kind stands there");
         return c.state(all[0]);
-    }
-
-    private void shuts(final BlockPos in, final Predicate<BlockState> lower) {
-        d.server(() -> {
-            final TinyBlockEntity here = (TinyBlockEntity) Scene.level().getBlockEntity(in);
-            final int at = here.cells().where(lower)[0];
-            final BlockPos above = here.cells().place(at).above();
-            final int upper = here.cells().index(above.getX(), above.getY(), above.getZ());
-            here.put(here.cells().with(Map.of(at, here.cells().state(at).setValue(DoorBlock.OPEN, false), upper, here.cells().state(upper).setValue(DoorBlock.OPEN, false))));
-        });
-        d.until(() -> !state(in, lower).getValue(DoorBlock.OPEN));
-        d.ticks(5);
     }
 
     private void look(final float yaw, final float pitch) {
@@ -285,9 +382,9 @@ final class Houses {
     private void aim(final BlockPos in, final Predicate<BlockState> kind) {
         d.client(() -> {
             final TinyCells c = cells(in);
-            final int cell = c.where(kind)[0];
-            final Vec3 middle = c.state(cell).getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).bounds().getCenter();
-            final Vec3 to = Vec3.atLowerCornerOf(in).add(Vec3.atLowerCornerOf(c.place(cell)).add(middle).scale(1.0 / c.side())).subtract(mc.player.getEyePosition());
+            final int spot = c.where(kind)[0];
+            final Vec3 middle = TinyCells.outline(c.state(spot)).bounds().getCenter().scale(Spot.size(spot));
+            final Vec3 to = Vec3.atLowerCornerOf(in).add(Spot.corner(spot).add(middle).scale(1.0 / TinyCells.SIDE)).subtract(mc.player.getEyePosition());
             final float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z)), pitch = (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance()));
             mc.player.setYRot(yaw);
             mc.player.setXRot(pitch);
@@ -304,8 +401,7 @@ final class Houses {
             String on = "nothing";
             if (mc.hitResult instanceof BlockHitResult hit && mc.level.getBlockState(hit.getBlockPos()).is(TinyBlockEntity.BLOCK.get())) {
                 final TinyCells c = cells(hit.getBlockPos());
-                final BlockPos at = TinyBlock.at(c, hit);
-                on = c.state(at.getX(), at.getY(), at.getZ()).getBlock().getDescriptionId();
+                on = c.state(TinyBlock.at(c, hit)).getBlock().getDescriptionId();
             }
             o.addProperty(what + " aimed at", on);
             KeyMapping.click(mc.options.keyUse.getKey());
@@ -316,11 +412,12 @@ final class Houses {
 
     // ---- what they cost ---------------------------------------------------------------------------------------------
 
-    /** A hundred real blocks full of houses of one size, or bare grass: frames, memory, and what one door's swing costs. */
-    private void village(final int side, final boolean shaders) {
-        d.section("a village of " + side + (shaders ? " with shaders" : ""));
+    /** A hundred houses, or bare grass: frames, memory, and what one door's swing costs. */
+    private void village(final boolean houses, final boolean shaders) {
+        final String name = houses ? "houses" : "grass";
+        d.section("a field of " + name + (shaders ? " with shaders" : ""));
         final JsonObject o = Driver.part("village");
-        o.addProperty("side", side);
+        o.addProperty("houses", houses);
         o.addProperty("shaders", shaders);
         final BlockPos from = new BlockPos(VILLAGE_X, Y, VILLAGE_Z);
         final long[] before = new long[3];
@@ -337,8 +434,8 @@ final class Houses {
         d.ticks(100);
         d.client(() -> System.arraycopy(TinyModels.tally(), 0, before, 0, 3));
         d.client(() -> o.addProperty("heap before", heap()));
-        if (side > 0) {
-            d.server(() -> Trial.village(Scene.level(), from, side, ACROSS));
+        if (houses) {
+            d.server(() -> House.village(Scene.level(), from, ACROSS));
             d.until(() -> TinyModels.tally()[0] - before[0] >= ACROSS * ACROSS);
         }
         d.ticks(100);
@@ -351,14 +448,14 @@ final class Houses {
             o.addProperty("sodium", sodium());
         });
         frames(o, "from above");
-        d.client(() -> Driver.shot("village-" + side + "-above" + (shaders ? "-shaders" : "")));
+        d.client(() -> Driver.shot("village-" + name + "-above" + (shaders ? "-shaders" : "")));
         d.command("dwindle");
         d.ticks(10);
-        scene.place(middle + 0.02, Y + (side == 0 ? 0 : 1 / 16.0), edge - 0.04, 180, -4, false);
+        scene.place(middle + 0.02, Y + (houses ? 1 / 16.0 : 0), edge - 0.04, 180, -4, false);
         d.ticks(20);
         frames(o, "from the street");
-        d.client(() -> Driver.shot("village-" + side + "-street" + (shaders ? "-shaders" : "")));
-        if (side > 0) {
+        d.client(() -> Driver.shot("village-" + name + "-street" + (shaders ? "-shaders" : "")));
+        if (houses) {
             // twenty doors, half a second apart
             final long[] then = new long[3];
             d.client(() -> {

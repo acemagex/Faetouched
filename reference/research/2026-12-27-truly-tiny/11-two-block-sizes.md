@@ -1,16 +1,18 @@
 ---
 title: "Truly tiny 11: two block sizes, tried"
-summary: "The same small house in 1/16 and in 1/32 blocks, lived in by a 1/32 player: how it feels, what it costs in frames and memory, what gets hard later, the pick."
+summary: "The same small house in 1/16 and in 1/32 blocks, lived in by a 1/32 player: how it feels, what it costs in frames and memory, what gets hard later, the choice."
 kind: reference
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 ---
 
 # Truly Tiny 11: Two Block Sizes, Tried
 
-Part of [Truly tiny](README.md), and the answer to its question 26. `/dwindle trial` sets the same house down twice, of 1/16 blocks and of 1/32 (Dwindle 0.6.0, [how it is built](../../../suite/dwindle/docs/tiny-blocks.md)). Measured on 2026-12-30 by [the hidden client](../../../prototypes/truly-tiny/README.md) with the pack's drawing mods, at 1280 by 720, the frame rate not held back.
+Part of [Truly tiny](README.md), and the answer to its question 26. In Dwindle 0.6.0 `/dwindle trial` set the same house down twice, of 1/16 blocks and of 1/32. Measured on 2026-12-30 by [the hidden client](../../../prototypes/truly-tiny/README.md) with the pack's drawing mods, at 1280 by 720, the frame rate not held back.
 
-**Pick: 1/32.** A room of 1/32 blocks is a normal room to a tiny player, and everything the game has for hands and feet fits as it is. It costs no more for the same house.
+**The author chose C on 2027-01-01, having walked through both: "1/16 with small furniture".** [Dwindle 0.7.0](../../../suite/dwindle/docs/tiny-blocks.md) builds it: what a hand touches is an ordinary block at half size within the 1/16 grid, so nobody has to draw a twin of it, and `/dwindle house` sets down one house. The trial and its second size are gone. What follows is the record of both.
+
+**The pick had been 1/32.** A room of 1/32 blocks is a normal room to a tiny player, and everything the game has for hands and feet fits as it is. It costs no more for the same house.
 
 ## What Fits
 
@@ -20,7 +22,7 @@ The player is 0.9 blocks tall among 1/16 blocks, and 1.8 among 1/32, as in the n
 |---|---|---|
 | Door | Twice one's height; the handle is above the eyes | As in the normal game |
 | Table, chest, workbench | The top is above the eyes. One sees no tool lying on it | One looks down on it |
-| Stairs and slabs | A half block is climbed, a whole one is a wall to the chest | As in the normal game at the true pace. At the shipped pace whole blocks are steps too |
+| Stairs and slabs | With the game's own step a half block is climbed, and a whole one is a wall to the chest. With Steppy, which the pack has, one walks up 1.25 blocks, so also over a fence | As in the normal game at the true pace. At the shipped pace whole blocks are steps too |
 | A ladder on the far wall, through a hole of one block | One falls back into it: the floor's edge is 1.7 bodies away, and small hands hold a ladder from one body away | As in the normal game |
 | A jump at the true pace | 1.25 blocks (`stately`) | 1.25 blocks (`snug`) |
 | A jump at the shipped pace | 2.5 blocks | 5 blocks: over the fence, against the ceiling |
