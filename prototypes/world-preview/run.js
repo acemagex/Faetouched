@@ -25,7 +25,7 @@ const RUNS = {
 };
 const MUST = ['second', 'first', 'untouched'];
 /** So many fixes are for World Preview. world_preview_put_away and world_preview_cooked_tags stay on in every run: without the first no map can be closed beside C2ME. */
-const FIXES = 6;
+const FIXES = 7;
 const SEEDS = ['20261231', '-7340915526687421', '4711'];
 
 const argv = process.argv.slice(2);
@@ -108,7 +108,7 @@ function facts(name) {
     const off = m.high.map((h, i) => Math.abs(h - r.high[i])).filter((d) => d > 0);
     say('land', `its heights (${m.when})`, !off.length, `${off.length} of ${m.high.length} differ${off.length ? ', by up to ' + Math.max(...off) : ''}`);
     const s = starts(m.structures, r.structures);
-    say('land', `its structures (${m.when})`, !s.length, `${s.length} of ${Object.keys(r.structures).length} chunks differ${s.length ? ': ' + s.slice(0, 3).map((k) => `${k} map ${m.structures[k]} world ${r.structures[k]}`).join(' | ') : ''}`);
+    say('other', `its structures (${m.when})`, !s.length, `${s.length} of ${Object.keys(r.structures).length} chunks differ${s.length ? ': ' + s.slice(0, 3).map((k) => `${k} map ${m.structures[k]} world ${r.structures[k]}`).join(' | ') : ''}`);
   }
   for (const m of maps.filter((x) => x.when === 'beside')) {
     const t = maps.find((x) => x.when === 'title' && x.seed === m.seed);
