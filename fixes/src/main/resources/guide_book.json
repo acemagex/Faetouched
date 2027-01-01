@@ -1,0 +1,10 @@
+{
+  "name": "book.faetouched.guide.name",
+  "subtitle": "book.faetouched.guide.subtitle",
+  "landing_text": "book.faetouched.guide.landing",
+  "i18n": true,
+  "use_resource_pack": true,
+  "creative_tab": "minecraft:tools_and_utilities",
+  "show_progress": false,
+  "text_overflow_mode": "resize"
+}

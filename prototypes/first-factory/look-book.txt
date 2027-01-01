@@ -1,0 +1,46 @@
+# The factories' chapter in the guide book: its title page, the chapter, the two pages of each opening of the Bone Works' entry,
+# the same page in EMI beside it, and the book in the creative menu's search. The log must say "Test passed" for the kit's book. Needs a Faetouched Fixes with the book (--add <jar>). Run as look.txt.
+flat factorybook
+waitworld
+cmd gamerule doDaylightCycle false
+cmd gamerule doWeatherCycle false
+cmd gamerule doMobSpawning false
+cmd time set 6000
+cmd weather clear
+cmd kill @e[type=!minecraft:player]
+cmd tp @s 0.5 -60 -2.4 0 4
+settle 60
+cmd faetouched_factory kit
+sleep 2
+shot 1-kit
+cmd execute if items entity @s container.* patchouli:guide_book[patchouli:book="faetouched:guide"]
+cmd open-patchouli-book @s faetouched:guide
+sleep 2
+shot 2-title
+cmd open-patchouli-book @s faetouched:guide faetouched:factories/bone_works 0
+sleep 2
+shot 3-picture
+sleep 2
+shot 3b-picture-turned
+cmd open-patchouli-book @s faetouched:guide faetouched:factories/bone_works 2
+sleep 2
+shot 4-parts
+cmd open-patchouli-book @s faetouched:guide faetouched:factories/bone_works 4
+sleep 2
+shot 5-missing
+cmd open-patchouli-book @s faetouched:guide faetouched:factories/bone_works 6
+sleep 2
+shot 6-stops
+screen close
+cmd factorypage 1 faetouched:bone_works
+sleep 2
+shot 7-emi
+screen close
+screen inventory
+sleep 1
+key 84
+sleep 1
+type guide book
+sleep 1
+shot 8-creative
+quit

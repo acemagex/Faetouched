@@ -4,6 +4,7 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2027-01-01
 
+- **A guide book beside the pages in the recipe viewer (the author's choice), waiting for their yes to go in:** one book for all crafts, factories first, made from the same lines as the pages ([how](gameplay/factories.md)). It needs the next Faetouched Fixes.
 - **The castle's door works in both directions (Wicket 0.10.0, the author's yes):** it stands in the world one enters until its owner is two blocks away, and walking back through it leads into the hall in the next picture. After "Save and Quit to Title" a step back in goes on without loading, as long as the land still stands in the door. 180 of 180 facts held in the whole pack, and every save came through ([how](../suite/wicket/docs/back.md)).
 - **With it came what 0.8.1 to 0.9.0 brought:** the door is a night of stars that opens in a whirl of gold, with a bar and the percentage over it; a new world's door waits until all its land is there; the two faults a review had found in 0.8.0 are mended; the recipe book is whole again after the door; and `/wicket castle edit` opens the castle to build on, with a door that nothing can break.
 - **No map of World Preview leaves a level in memory any more (Faetouched Fixes 1.41.2, the author's yes).**

@@ -1,6 +1,6 @@
 ---
 title: "Faetouched Fixes"
-summary: "Router for Faetouched Fixes (1.41.2): 56 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked."
+summary: "Router for Faetouched Fixes (1.42.0): 57 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked."
 kind: router
 status: active
 updated: 2026-12-31
@@ -11,7 +11,7 @@ depends_on:
   - knowledge/decisions/0017-faetouched-fixes.md
 ---
 
-# Faetouched Fixes (`1.41.2`)
+# Faetouched Fixes (`1.42.0`)
 
 Pack-owned patches (`faetouched_fixes`). Policy: [ADR 0017](../../knowledge/decisions/0017-faetouched-fixes.md).
 
@@ -35,6 +35,7 @@ Pack-owned patches (`faetouched_fixes`). Policy: [ADR 0017](../../knowledge/deci
 | [far-land-shaders.md](far-land-shaders.md) | reference | Shaders beside Distant Horizons |
 | [small-players.md](small-players.md) | reference | Shaders, swimming, jumps, wings and gliders at a small size; building tools refused |
 | [flight-speed.md](flight-speed.md) | reference | How fast one glides, and its settings file |
+| [guide-book.md](guide-book.md) | reference | The pack's guide book |
 | [development.md](development.md) | guide | Build, test, install |
 
 ## Sources
