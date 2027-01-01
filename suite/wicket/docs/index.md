@@ -157,8 +157,8 @@ Four starts with the whole pack, 2026-12-30, on one computer:
 
 ## Not Tried Yet
 
-- The sleeping castle: written, not yet run. How long it takes to wake once Windows has really taken its memory is not known.
-
+- **The sleeping castle in the whole pack**, and one whose memory Windows has really taken. In the small client it held 0.03 to 0.09 GB instead of 0.52, and 2.2 s after leaving a world the player stood in it again (2026-12-31).
+- **The game killed while the castle sleeps.** The castle watches for that by itself, asleep or not, and only the small Java program of `WatchTest` has shown it.
 - Launchers other than Prism.
 - What is kept about a server that was joined, by the game (`servers.dat` is written anew, without the castle in it) and by other mods, such as a map of the room.
 - The line to the castle being closed before a world opens. The game's own way in (`Minecraft.doWorldLoad`) closes none, since it expects nobody to be on a server; left open, it broke as the castle ended, and the game wrote a report of 93 KB into `debug` each time.
