@@ -14,7 +14,7 @@ Both runners refuse to start beside another client, and `performance/run.js` end
 - **The author's game stops both, as before.** It is a `javaw.exe`, and that is asked for apart from the neighbour.
 - **So no castle of Wicket's own in a pair:** it is a `javaw.exe` too. `--press-accept` and `--beside` refuse each other.
 - **A stranger is refused,** and so is a client that names the wrong folder.
-- **It is for this trial only.** A run that measures speed has no neighbour.
+- **It is for this trial only,** inside one whole turn. Everywhere else two clients run as two [client's turns](../../knowledge/guides/testing/whole-computer.md#a-clients-turn-headless-testjs-client), and the PC's line names the neighbour. A run that measures speed has none.
 
 ## What two share
 

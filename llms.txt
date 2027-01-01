@@ -415,7 +415,7 @@
 
 - [While the Author Plays](knowledge/guides/testing/while-the-author-plays.md): Our builds, servers and tests stand still beside the author's Minecraft; for another heavy game the author chooses (off, gentle or still).
 
-- [The Whole Computer & Places](knowledge/guides/testing/whole-computer.md): Taking every slot in one turn with headless-test.js whole, for timed runs and scripted clients, and keeping one slot for another program with place.
+- [The Whole Computer & Places](knowledge/guides/testing/whole-computer.md): Every slot in one turn (whole) for timed runs, a turn that two test clients may share (client), and one slot for another program (place).
 
 ## Reference & Machine-Readable Data
 

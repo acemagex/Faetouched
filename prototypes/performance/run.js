@@ -19,7 +19,7 @@
 //   --set <NAME>=<text>  replaces $NAME in the scene file (may repeat)
 //   --sound on           leaves the author's volume. Without it every client is silent: a hidden one was heard on 2026-12-23
 //   --beside <folder>    lets one other test client run beside this one: the one whose --work is that folder (neighbour.js). Only for
-//                        the trial of two at once; a timed run has no neighbour
+//                        the trial of two at once. In a client's turn the PC's line names the neighbour; a timed run has none
 //   --visible            on the author's desktop, for a timed run with nobody at the PC. Without it nobody sees the client
 //                        (tools/hidden-desktop.js), and it draws up to twice as many frames
 //

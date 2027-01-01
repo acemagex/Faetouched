@@ -1,5 +1,6 @@
-// The one other test client that may run beside this one: for the trial of two at once (prototypes/two-clients), and for nothing else.
-//   --beside <folder>    the neighbour's work folder (its --work). Without it a runner refuses beside any client, as always.
+// The one other test client that may run beside this one. In a client's turn (tools/headless-test.js client) the PC's line names it, and
+// nobody else is let past. In a whole turn there is none, but for the trial of two at once (prototypes/two-clients):
+//   --beside <folder>    the neighbour's work folder (its --work)
 //
 // Each runner notes its pid in its own work folder. Whatever descends from the neighbour's is let past: its client, the server it was
 // lent, its tools. A command line is no proof, since Sodium writes over it in a running game. The author's game is asked for elsewhere, by
@@ -9,7 +10,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { listProcesses } = require('../../tools/headless-slots.js');
+const { listProcesses, neighbours } = require('../../tools/headless-slots.js');
 
 const NOTE = 'runner.json';
 const noted = (folder) => { try { const n = JSON.parse(fs.readFileSync(path.join(folder, NOTE), 'utf8')); return { pid: n.pid, began: Date.parse(n.began) }; } catch { return null; } };
@@ -45,12 +46,12 @@ function folder(argv, work, fail) {
 /**
  * Gives a question: is this pid the neighbour's? The list of all programs is taken only for a pid it doesn't know yet, so a guard may ask
  * every few seconds. A runner that was killed leaves its note behind, and Windows gives its number away again: whoever was born after the
- * note was written isn't that runner. It throws if Windows gives no list: whoever starts anew then refuses, and a run that is under way asks again.
+ * note was written isn't that runner. With no folder named, the PC's line answers by the same rule. It throws if Windows gives no list: whoever starts anew then refuses, and a run that is under way asks again.
  */
-function neighbour(beside, { processes = listProcesses, root = () => noted(beside) } = {}) {
+function neighbour(beside, { processes = listProcesses, root = () => noted(beside), line = neighbours() } = {}) {
+  if (!beside) return line;
   let known = new Set(), of = null;
   return (pid) => {
-    if (!beside) return false;
     const now = root();
     if (!now) return false;
     if (now.pid !== of?.pid || now.began !== of.began) { known = new Set(); of = now; }
@@ -82,7 +83,9 @@ if (require.main === module) {
   assert.strictEqual(is(21), false, 'a killed runner\'s note, and its number belongs to a later program now');
   root = null;
   assert.strictEqual(is(21), false, 'its runner has ended');
-  assert.strictEqual(neighbour(null)(12), false, 'no neighbour was named');
+  assert.deepStrictEqual([12, 21].map(neighbour(null, { line: (pid) => pid === 12 })), [true, false], 'no folder named: the line answers');
+  delete process.env.FAETOUCHED_CLIENT_TURN;
+  assert.strictEqual(neighbour(null)(12), false, 'and outside a client\'s turn it knows no neighbour');
   const stop = (text) => { throw new Error(text); };
   const argv = ['door', '--beside', 'b', '--work', 'a'];
   assert.strictEqual(folder(argv, 'a', stop), path.resolve('b'));

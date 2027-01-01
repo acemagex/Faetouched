@@ -20,6 +20,7 @@ const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const env = require('../performance/env.js');
 const { listJavaProcesses } = require(path.join(env.repo, 'tools/headless-test.js'));
+const isNeighbour = require(path.join(env.repo, 'tools/headless-slots.js')).neighbours(); // the other test client, when the line lets two run
 const { withBuildSlot } = require(path.join(env.repo, 'tools/headless-slots.js'));
 const { watcher } = require('../wicket-title/author.js');
 const hidden = require(path.join(env.repo, 'tools/hidden-desktop.js'));
@@ -118,7 +119,7 @@ function commandLine() {
 
 let testGame; // its pid, once it runs
 const authorPlays = watcher(() => testGame);
-const otherClient = () => listJavaProcesses().some((p) => /assetIndex|org\.prismlauncher|forgeclient|neoforgeclient/i.test(p.cmd));
+const otherClient = () => listJavaProcesses().some((p) => /assetIndex|org\.prismlauncher|forgeclient|neoforgeclient/i.test(p.cmd) && !isNeighbour(p.pid));
 
 /** The castle's server: a bare one of tools/headless-test.js, since Wicket's own needs a player's yes to Minecraft's terms. */
 function lendServer(test, log) {

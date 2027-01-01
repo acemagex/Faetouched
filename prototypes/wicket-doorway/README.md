@@ -10,7 +10,7 @@ Tries [the doorway and the orbs beside it](../../suite/wicket/docs/doorway.md) i
 ## Steps
 
 1. `node tools/suite.js gradle :wicket:build`
-2. `node tools/line.js add --what "Wicket: the castle's doorway" -- node tools/headless-test.js whole --what "Wicket: the castle's doorway" --minutes 28 -- node prototypes/wicket-doorway/run.js`
+2. `node tools/line.js add --what "Wicket: the castle's doorway" -- node tools/headless-test.js client --gb 6 --what "Wicket: the castle's doorway" --minutes 28 -- node prototypes/wicket-doorway/run.js`
 
 Results and pictures go to `~/faetouched-wicket-doorway/run`, or into the folder given with `--work`. **Look at the pictures too:** the judge only knows the facts below.
 
