@@ -1,0 +1,13 @@
+{
+  "vertex": "wicket:stars",
+  "fragment": "wicket:stars",
+  "attributes": ["Position"],
+  "samplers": [],
+  "uniforms": [
+    { "name": "Seconds", "type": "float", "count": 1, "values": [0] },
+    { "name": "Level", "type": "float", "count": 1, "values": [0] },
+    { "name": "Turned", "type": "float", "count": 1, "values": [0] },
+    { "name": "Fallen", "type": "float", "count": 1, "values": [0] },
+    { "name": "Open", "type": "float", "count": 1, "values": [0] }
+  ]
+}

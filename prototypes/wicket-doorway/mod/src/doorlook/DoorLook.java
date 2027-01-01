@@ -20,7 +20,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -54,7 +53,17 @@ public final class DoorLook {
             server.getCommands().performPrefixedCommand(at, String.format(Locale.ROOT, "summon block_display %.1f %.1f %.1f {block_state:{Name:gold_block},brightness:{sky:15,block:15}}", of(c, "x"), of(c, "y"), of(c, "z")));
             return 1;
         }))))));
-        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> { if (e.getServer().getTickCount() % 20 == 0 && Files.exists(shared("stop.txt"))) LOG.info("CASTLE OVER"); });
+        // on a thread of its own: a castle that rests has no ticks, and hears no console
+        NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> Thread.ofPlatform().daemon().name("the trial's end").start(() -> {
+            try {
+                while (!Files.exists(shared("stop.txt"))) Thread.sleep(500);
+                LOG.info("CASTLE OVER");
+                Thread.sleep(3000);
+                e.getServer().halt(false);
+            } catch (InterruptedException x) {
+                LOG.info("the trial's end is not awaited any more");
+            }
+        }));
     }
 
     private static RequiredArgumentBuilder<CommandSourceStack, Double> number(String name) { return Commands.argument(name, DoubleArgumentType.doubleArg()); }

@@ -78,12 +78,22 @@ public final class Feel {
     public static final double LOW_BACK = 0.25, LOW_COMES = 0.25;
 
     /**
-     * The words over the door: from the top of the way through up to their lowest line, so low that all of them are in view from where
-     * one arrives; how large one point of the letters is, in the name and under it; and what is free between the two.
+     * The words over the door: from the top of the way through up to their lowest line, at least, which is
+     * in view from where one arrives, and at most, where they hang over the frame; how large one point of the letters is, in the name and under it;
+     * what is free between two of them, and between the name and the upper edge of what is in view.
      */
-    public static final double OVER_DOOR = 0.1, OVER_DOOR_NAME = 0.024, OVER_DOOR_WORDS = 0.014, OVER_DOOR_FREE = 0.02;
+    public static final double OVER_DOOR = 0.06, OVER_FRAME = 1.08, OVER_DOOR_NAME = 0.022, OVER_DOOR_WORDS = 0.014, OVER_DOOR_FREE = 0.03, OVER_DOOR_TOP = 0.12;
+    /**
+     * Lower than over the frame the words hang before its gold, and have a dark plate behind them: how dark it is, how far down they
+     * are once it is as dark as that, and how far it stands out.
+     */
+    public static final double SHADE = 0.66, SHADE_COMES = 0.3, SHADE_OUT = 0.05;
+    /** The bar under the name: from its middle to its end, how high it is, and how wide its edge. */
+    public static final double BAR = 1.3, BAR_HIGH = 0.075, BAR_EDGE = 0.015;
     /** So far they hang before the door, out of its stones. */
     public static final double BEFORE_DOOR = 0.52;
+    /** So far before the door's plane the faces of its stones lie. */
+    public static final double STONES = 0.5;
 
     // ---------------------------------------------------------------- the gold about a world
 
