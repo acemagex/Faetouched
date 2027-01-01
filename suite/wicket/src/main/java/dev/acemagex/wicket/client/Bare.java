@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -52,7 +53,8 @@ final class Bare {
             }
             e.setCanceled(true);
             // on the way in there is no hand yet that could aim
-            if (!(Minecraft.getInstance().screen instanceof Arrival)) draw(e);
+            if (Minecraft.getInstance().screen instanceof Arrival a) border(e, a.border());
+            else draw(e);
             if (Minecraft.getInstance().screen != null) cover.keep(e.getGuiGraphics());
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ScreenEvent.Render.Pre.class, e -> cover.lay(e.getGuiGraphics()));
@@ -84,6 +86,20 @@ final class Bare {
             } catch (final IllegalArgumentException x) {
                 // its mod isn't there: the event has no way to ask
             }
+        }
+    }
+
+    /** The game's dark border alone, and only so much of it: all at once it would be a step in the picture as the flight ends. A shader pack may leave it out. */
+    private void border(final RenderGuiEvent.Pre e, final double much) {
+        final LayeredDraw.Layer l = layers.get(VanillaGuiLayers.CAMERA_OVERLAYS);
+        if (l == null || much <= 0) return;
+        final Gui gui = Minecraft.getInstance().gui;
+        final float whole = gui.vignetteBrightness;
+        gui.vignetteBrightness = (float) (whole * much);
+        try {
+            l.render(e.getGuiGraphics(), e.getPartialTick());
+        } finally {
+            gui.vignetteBrightness = whole;
         }
     }
 
