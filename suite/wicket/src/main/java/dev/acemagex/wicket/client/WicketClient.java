@@ -34,10 +34,12 @@ import net.minecraft.client.gui.screens.ProgressScreen;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -135,9 +137,9 @@ public final class WicketClient {
             met = true;
             Minecraft.getInstance().setScreen(new TitleScreen());
         });
-        // whatever world it is, the castle's memory is given back. One that opens beside it comes to the next listener when the player goes there
+        // whatever world it is, the castle's memory is given back. A server that a mod only draws with is none. One that opens beside it comes to the next listener when the player goes there
         NeoForge.EVENT_BUS.addListener(ServerAboutToStartEvent.class, e -> {
-            if (!Sessions.isBeside(e.getServer())) castle.end();
+            if (!Sessions.isBeside(e.getServer()) && !Sessions.standsIn(e.getServer())) castle.end();
         });
         // the game's own way into a world expects nobody to be on a server: the line would stay open until the castle is ended, and
         // its end be noted as a fault, with a report in the game's folder each time
@@ -171,8 +173,14 @@ public final class WicketClient {
         }
     }
 
+    /** The page to make a new world, or the one before it that says the data is being read. */
+    private static boolean makesAWorld(final Screen s) {
+        return s instanceof CreateWorldScreen || s instanceof GenericMessageScreen && s.getTitle().getContents() instanceof TranslatableContents t && t.getKey().equals("createWorld.preparing");
+    }
+
     private void opening(final ScreenEvent.Opening e) {
         final Screen next = e.getNewScreen();
+        if (makesAWorld(next) && inside()) Beside.giveUpNow();
         if (visiting != null) {
             if (next instanceof PauseScreen && inside()) {
                 e.setNewScreen(new CastleMenu());
