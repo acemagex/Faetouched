@@ -11,6 +11,7 @@ import com.mojang.blaze3d.vertex.VertexSorting;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.wicket.Wicket;
 import dev.acemagex.wicket.client.door.Beyond;
+import dev.acemagex.wicket.client.newworld.Land;
 import dev.acemagex.wicket.doorway.Doorway;
 import dev.acemagex.wicket.doorway.Opening;
 import java.io.IOException;
@@ -30,6 +31,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.lifecycle.InterModProcessEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
@@ -37,6 +39,7 @@ import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
@@ -97,10 +100,13 @@ public final class Doorstep {
             LOG.error("Wicket: no world can be seen through the doorway in this run", e);
         }
         modBus.addListener(RegisterShadersEvent.class, d::shaders);
+        // another mod may say that World Preview's map is right: without that word there is none in the castle
+        modBus.addListener(InterModProcessEvent.class, e -> e.getIMCStream("true_map"::equals).forEach(m -> Land.vouch(m.senderModId(), m.messageSupplier().get())));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> d.tick());
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RenderFrameEvent.Pre.class, e -> d.beforeThePicture(e.getPartialTick()));
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, d::draw);
         NeoForge.EVENT_BUS.addListener(InputEvent.InteractionKeyMappingTriggered.class, d.orbs::click);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ScreenEvent.Opening.class, d.orbs::opening);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RenderHighlightEvent.Block.class, d.orbs::outline);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, MovementInputUpdateEvent.class, Crossing::walk);
         return d.sight != null;

@@ -545,6 +545,15 @@ public final class Fixes {
             List.of("fabricapi.ClientLeftMixin"),
             "Forgified Fabric API forgets the player's own connection when they leave a world; each kept that world's recipes");
 
+    /** Both ways, for the game and a server have the same two places. */
+    public static final Fix FABRIC_EARLY_PACKETS = new Fix(
+            "fabric_early_packets",
+            Fix.Side.BOTH,
+            Map.of("fabric_networking_api_v1", List.of("4.3.1+204211bf19"), "neoforge", NEOFORGE),
+            List.of("fabricapi.KnownToFabric", "fabricapi.EarlyPacketMixin"),
+            "A packet of a Fabric mod that comes before anybody listens to its kind is dropped, as Forgified Fabric API means "
+                    + "it; the first player on a server could be put out for it (No Handler for do_a_barrel_roll:roll_sync)");
+
     /** Only the server inside the game: another has one world until it stops. */
     public static final Fix CONNECTIVITY_CLOSED_WORLDS = new Fix(
             "connectivity_closed_worlds",
@@ -577,6 +586,40 @@ public final class Fixes {
             "A singleplayer server that has stopped lets go of its structure templates, the largest thing it holds, as the game "
                     + "does at /reload; a mod that keeps the server keeps less with it");
 
+    /** Both sides: World Preview loads on a server as well, where the fix is tested. */
+    public static final Fix WORLD_PREVIEW_QUIET_SERVER = new Fix(
+            "world_preview_quiet_server",
+            Fix.Side.BOTH,
+            Map.of("world_preview", List.of("1.3.1"), "terrablender", List.of("4.1.0.8"), "structurify", List.of("2.0.43")),
+            List.of("worldpreview.AnnouncementMixin", "worldpreview.SettledMixin"),
+            "World Preview's stand-in server is no longer announced to every mod at its start and its end, which took a running "
+                    + "world's settings away; it gets TerraBlender's regions and Structurify's names and nothing more");
+
+    public static final Fix WORLD_PREVIEW_OWN_LAND = new Fix(
+            "world_preview_own_land",
+            Fix.Side.BOTH,
+            Map.of("world_preview", List.of("1.3.1"), "lithostitched", List.of("1.8.1")),
+            List.of("worldpreview.LandMixin", "worldpreview.BiomeSourceMixin", "worldpreview.StandInSeedMixin",
+                    "lithostitched.WorldSeedMixin", "lithostitched.CellularSeedMixin"),
+            "World Preview's map has the land that Lithostitched gives a world, for each seed its own; it was never told of the "
+                    + "stand-in, and keeps one seed for the whole game");
+
+    public static final Fix WORLD_PREVIEW_RUNNING_WORLD = new Fix(
+            "world_preview_running_world",
+            Fix.Side.BOTH,
+            Map.of("world_preview", List.of("1.3.1"), "wover", List.of("21.0.37"), "betterend", List.of("21.0.44")),
+            List.of("worldpreview.AnyReadingMixin", "worldpreview.ReadingMixin", "worldpreview.RunningWorldMixin",
+                    "worldpreview.PutAwayMixin"),
+            "A map of World Preview leaves what KubeJS, Wover, BetterEnd, Structurify, Immersive Portals and others know of the "
+                    + "world as it was; and a map put away while it is read makes no stand-in any more");
+
+    public static final Fix WORLD_PREVIEW_ONE_READING = new Fix(
+            "world_preview_one_reading",
+            Fix.Side.BOTH,
+            Map.of("world_preview", List.of("1.3.1")),
+            List.of("worldpreview.ReadBeforeMixin", "worldpreview.ReadOnceMixin"),
+            "World Preview reads the game's data once for each map, in the background, and no second time while the game waits");
+
     /** Both sides: World Preview loads on a server as well. */
     public static final Fix WORLD_PREVIEW_PUT_AWAY = new Fix(
             "world_preview_put_away",
@@ -586,6 +629,23 @@ public final class Fixes {
             "A map of World Preview that was drawn can be closed beside C2ME; the error kept the page for a new world open, or "
                     + "ended the game");
 
+    /** Both sides, as the one above. */
+    public static final Fix WORLD_PREVIEW_COOKED_TAGS = new Fix(
+            "world_preview_cooked_tags",
+            Fix.Side.BOTH,
+            Map.of("world_preview", List.of("1.3.1"), "lmft", List.of("1.1.1+1.21.9")),
+            List.of("worldpreview.CookedTagsAccess", "worldpreview.CookedTagsMixin"),
+            "A map of World Preview no longer makes Load My F***ing Tags say in the chat of every later world that tags are cooked");
+
+    /** Client: a server never makes these lists. */
+    public static final Fix COPYCATS_IDLE_REFRESH = new Fix(
+            "copycats_idle_refresh",
+            Fix.Side.CLIENT,
+            Map.of("copycats", List.of("3.0.11+mc.1.21.1-neoforge"), "emi", List.of("1.1.24+1.21.1+neoforge")),
+            List.of("copycats.IdleRefreshMixin"),
+            "Copycats+ makes the creative tabs and its entries in EMI anew only when one of its blocks is switched off or on; "
+                    + "it took about half a second in every world, and its blocks were missing in EMI from the second one on");
+
     public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, REGISTRATE_LISTENER_DEDUPE,
             REGISTRATE_TABLE_LOCK, CREATE_ITEM_RESCUE, BOP_CHEST_BOAT_CONTENTS, BOP_BOAT_LEASH, FERMENTER_PACKAGES,
             EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
@@ -593,9 +653,10 @@ public final class Fixes {
             RENDERER_REGISTRATION_LOCK,
             LITHO_PARAMETER_ORDER, LITHO_LEAN_LOOKUP, JUXTUI_FULL_UI_CHECK, CHUNKSFADEIN_FAR_LAND_SHADERS, UNIUM_DT_PREVIEW,
             C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
-            RHINO_CLOSED_WORLDS, FABRIC_LOCAL_RECEIVERS, FABRIC_LOCAL_RECEIVERS_CLIENT, CONNECTIVITY_CLOSED_WORLDS, WATUT_CLOSED_WORLDS, ALEXSCAVES_CLOSED_WORLDS,
+            RHINO_CLOSED_WORLDS, FABRIC_LOCAL_RECEIVERS, FABRIC_LOCAL_RECEIVERS_CLIENT, FABRIC_EARLY_PACKETS, CONNECTIVITY_CLOSED_WORLDS, WATUT_CLOSED_WORLDS, ALEXSCAVES_CLOSED_WORLDS,
             CLOSED_SERVER_TEMPLATES,
-            WORLD_PREVIEW_PUT_AWAY,
+            WORLD_PREVIEW_QUIET_SERVER, WORLD_PREVIEW_OWN_LAND, WORLD_PREVIEW_RUNNING_WORLD, WORLD_PREVIEW_ONE_READING,
+            WORLD_PREVIEW_PUT_AWAY, WORLD_PREVIEW_COOKED_TAGS, COPYCATS_IDLE_REFRESH,
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, FLYWHEEL_HELPERS,
             IRIS_NEAR_DISTANCE, AMENDMENTS_SMALL_SWIMMERS, NEOFORGE_EDGE_REACTIONS,
             WALLJUMP_SMALL_PLAYERS, ICARUS_SMALL_PLAYERS, AILERON_SMALL_PLAYERS, AILERON_SMALL_SMOKE, HANGGLIDER_SMALL_PLAYERS, HANGGLIDER_SMALL_PICTURE,

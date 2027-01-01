@@ -172,6 +172,21 @@ class DoorTest {
         assertEquals(Set.of("wicket$lost"), Hooks.uncalled(n, List.of("wicket$found", "wicket$lost")));
     }
 
+    /** The creation page's constructor and button are opened for us, not hooked: taken for hooks, they closed the door in every run. */
+    @Test
+    void whatOnlyOpensAMethodIsNoHook() throws IOException {
+        assertEquals(List.of(), Hooks.hooks(mixin("CreateWorldScreenInvoker")));
+        assertEquals(List.of("wicket$noPage"), Hooks.hooks(mixin("CreateWorldScreenMixin")));
+    }
+
+    private static ClassNode mixin(final String name) throws IOException {
+        final ClassNode n = new ClassNode();
+        try (InputStream in = DoorTest.class.getResourceAsStream("/dev/acemagex/wicket/client/doorway/mixin/" + name + ".class")) {
+            new ClassReader(in.readAllBytes()).accept(n, 0);
+        }
+        return n;
+    }
+
     @Test
     void everyHookOnTheListIsThere() throws IOException {
         final String text;

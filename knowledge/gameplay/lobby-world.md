@@ -8,6 +8,7 @@ updated: 2026-12-31
 relates_to:
   - knowledge/gameplay/lobby-trials.md
   - knowledge/gameplay/lobby-wheel.md
+  - knowledge/gameplay/lobby-new-world.md
   - suite/wicket/docs/index.md
   - knowledge/ideas.md
 ---
@@ -76,10 +77,10 @@ These are a first world's times without a lobby beside it; with both at work it 
 
 - **A lobby action reaches the save.** Until the crossing, the save's connection lets only technical answers out; mod messages wait and are sent at the crossing. In the trial this guard let nothing through.
 - **The lobby changes tables that both use in the game:** item numbers, tags and configs. Joining the lobby would give the save the lobby's numbers, so [the game hands its own to the lobby](lobby-trials.md#what-the-real-lobby-must-do) first. Then every table is as in a normal opening.
-- **The player already stands in the save.** They must be unhurtable and unseen by monsters, without the game's own flag for it, which would be stored in the save.
+- **The player already stands in the save,** and is [as vulnerable there as anybody](lobby-trials.md#the-author-after-playing-it) (the author, 2026-12-31).
 - **Changing one's mind** stops the loaded save, which unloads configs the castle still reads (`ServerLifecycleHooks`, line 134). It needs its own handling.
 
-**Coming back:** on leaving a world the waking screen is there at once, and the lobby's server starts again behind it. Escape leads to the ordinary title. While the player is in a world, the lobby takes no memory.
+**Coming back:** the view draws back [out through the door](lobby-trials.md#the-author-after-playing-it) (the author, 2026-12-31). Without a lobby that sleeps, the waking screen comes and its server starts anew.
 
 **Memory and time:** a second modded process beside the game, 3.2 GB. With both worlds open the two take 12 GB with a heap of 6 GB for the game; [with 12 GB of heap the author's computer has none left](lobby-trials.md#memory). The process starts while the game loads, and the waking screen fills the rest. In play it is gone.
 
@@ -138,7 +139,7 @@ Objects are examples; the castle is the author's to design.
 |---|---|
 | Continue the last world | The world in the centre when the [wheel](lobby-wheel.md) opens |
 | Singleplayer | An orb beside the door, which opens into a [wheel](lobby-wheel.md) of worlds (the author's design) |
-| Create a world | A small plus beside the wheel. Name, seed and other choices use the normal screen |
+| Create a world | A small plus beside the wheel opens [a menu](lobby-new-world.md). Rare choices use the normal screen |
 | Delete | A small minus beside the wheel, with the game's own question first. Renaming and backups stay in the normal list |
 | Multiplayer | The orb on the door's other side, with a wheel of servers |
 | Add a server | The same small plus. An address must be typed, on the normal screen |

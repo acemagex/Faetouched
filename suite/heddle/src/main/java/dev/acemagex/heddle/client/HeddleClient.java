@@ -190,14 +190,17 @@ public final class HeddleClient {
             outlines.clear();
             playerData.clearAll();
             guard("scenes at logout", () -> sceneParts.clear(true));
-            entities.clear();
             guard("the x-ray guide's picture at logout", guides::close);
         };
-        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> left.run());
+        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> {
+            left.run();
+            guard("the entities at logout", () -> entities.onLogout(e.getPlayer()));
+        });
         // Another server behind the same connection (a proxy's) is entered with no logging out said and no Clone.
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, ClientPlayerNetworkEvent.LoggingIn.class, e -> {
             guard("the input claims' login", dev.acemagex.heddle.claim.ClaimClientBridge::loggedOut);
             left.run();
+            guard("the entities at login", () -> entities.onLogin(e.getPlayer()));
         });
         if (dev.acemagex.heddle.ServerConfig.testRun()) {
             // /heddle test draw and the watched round's client half, for the author's check (suite/heddle/docs/testing.md, 0.10.0)

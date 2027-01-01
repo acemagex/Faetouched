@@ -51,6 +51,18 @@
       "summary": "The author's words on the castle that the loading picture turns into, and what the first draft makes of them: lake, island, hall, gate and flight."
     },
     {
+      "id": "lobby-new-world",
+      "category": "gameplay",
+      "date": "2026-12-31",
+      "title": "The Lobby World: Making a World by the Door",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/lobby-new-world.md",
+      "summary": "Plus beside the wheel of worlds opens a menu in the wheel's place: name, kind of game, difficulty, commands and seed about a map of the land, all in..."
+    },
+    {
       "id": "magic",
       "category": "gameplay",
       "date": "2026-12-31",

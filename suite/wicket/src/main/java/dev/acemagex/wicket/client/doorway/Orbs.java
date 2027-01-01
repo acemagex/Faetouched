@@ -2,7 +2,10 @@ package dev.acemagex.wicket.client.doorway;
 
 import com.mojang.logging.LogUtils;
 import dev.acemagex.wicket.client.door.Beyond;
+import dev.acemagex.wicket.client.newworld.Typing;
+import dev.acemagex.wicket.doorway.Board;
 import dev.acemagex.wicket.doorway.Doorway;
+import dev.acemagex.wicket.doorway.Feel;
 import dev.acemagex.wicket.doorway.Gilt;
 import dev.acemagex.wicket.doorway.Grip;
 import dev.acemagex.wicket.doorway.Opening;
@@ -29,15 +32,17 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.DirectoryLock;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import org.slf4j.Logger;
 
 /**
  * The two orbs beside the door and what a hand does with them: a right click opens one into its wheel, held on the wheel it
  * grabs it, a left click turns to a world or loads the one in the centre, and a punch beside it all closes it again. And the
- * words over the door.
+ * words over the door. Plus on the wheel of worlds has the menu for a new one grow in the wheel's place.
  */
 final class Orbs implements Menu.Say {
 
@@ -47,8 +52,7 @@ final class Orbs implements Menu.Say {
     /** So many milliseconds minus says why it did nothing. */
     private static final long WHY = 3000;
     private static final int WHITE = 0xFFFFFFFF, PALE = 0xFFB8BCC8;
-    /** The size of one point of the letters over the door, in metres, and how wide those are at most. */
-    private static final double OVER_DOOR = 0.024, UNDER_THAT = 0.014;
+    /** So many points of the lower lines go side by side over the door. */
     private static final int OVER_DOOR_WIDE = 230;
 
     private record Target(Menu menu, Stand.Spot spot) {
@@ -59,21 +63,30 @@ final class Orbs implements Menu.Say {
     private final Menu worlds = new Menu(Stand.LEFT, Component.translatable("menu.singleplayer"), Component.translatable("wicket.doorway.no_worlds"), this);
     private final Menu servers = new Menu(Stand.RIGHT, Component.translatable("menu.multiplayer"), Component.translatable("wicket.doorway.no_servers"), this);
     private final List<Menu> both = List.of(worlds, servers);
+    private final NewWorld fresh;
     private Beyond.State state = Beyond.State.NOTHING;
     /** The outline of the one the door leads to, and which one that is, or was while its light goes out. */
     private final Gilt gilt = new Gilt();
     private Beyond.Choice lit;
     private Target target;
+    /** What of the menu for a new world is looked at, and then nothing else is. */
+    private Board.Spot part;
+    /** The world that was asked for last, and whether the wheel is still to turn to it: a new one isn't in the list at first. */
+    private Beyond.Choice listed;
+    private boolean turnThere;
     /** The wheel in the hand, and how the hand holds it. */
     private Menu grabbed;
     private Grip grip;
     private String told = "";
     private boolean here, screen, held, used, before;
+    /** What waited behind the door was given up, and may still be closing. */
+    private boolean givenUp;
     private Component why;
     private long whyUntil;
 
     Orbs(final Beyond beyond) {
         this.beyond = beyond;
+        fresh = new NewWorld(beyond);
     }
 
     private Menu other(final Menu m) {
@@ -99,11 +112,25 @@ final class Orbs implements Menu.Say {
             lists.readServers();
             lists.readWorlds();
         } else if (state.stage() != before && (state.stage() == Beyond.Stage.READY || state.stage() == Beyond.Stage.FAILED)) lists.readWorlds();
+        // or else the list goes on saying that another game holds it
+        if (before != Beyond.Stage.NOTHING && state.stage() == Beyond.Stage.NOTHING) givenUp = true;
+        if (givenUp && beyond.closed()) {
+            givenUp = false;
+            lists.readWorlds();
+        }
         if (state.choice() != null) lit = state.choice();
+        if (state.choice() instanceof Beyond.Save s && !s.equals(listed)) {
+            listed = s;
+            if (lists.worlds().stream().noneMatch(h -> h.is(s))) {
+                turnThere = true;
+                lists.readWorlds();
+            }
+        }
         here = true;
         screen = mc.screen != null;
         lists.tick();
         worlds.things(lists.worlds());
+        if (turnThere && worlds.toChosen()) turnThere = false;
         servers.things(lists.servers());
         held = mc.options.keyAttack.isDown() || mc.options.keyUse.isDown();
         if (servers.bloom.isOpen() && !alone()) lists.ask();
@@ -111,14 +138,21 @@ final class Orbs implements Menu.Say {
     }
 
     /** Before each picture, so that all of it moves as smoothly as the pictures come. */
-    void frame(final float part, final Opening light, final double seconds) {
+    void frame(final float partial, final Opening light, final double seconds) {
         if (!here) return;
         gilt.step(light, seconds);
         final Minecraft mc = Minecraft.getInstance();
         final boolean hands = mc.screen == null;
-        final Vec3 eye = mc.player.getEyePosition(part), look = mc.player.getViewVector(part);
+        final Vec3 eye = mc.player.getEyePosition(partial), look = mc.player.getViewVector(partial);
         target = hands ? target(eye, look) : null;
-        before = both.stream().anyMatch(m -> m.before(eye, look));
+        part = hands && grabbed == null ? fresh.spot(eye, look) : null;
+        if (part != null && target != null) {
+            if (target.spot().far() < part.far()) part = null;
+            else target = null;
+        }
+        before = fresh.before(eye, look) || both.stream().anyMatch(m -> m.before(eye, look));
+        fresh.frame(mc, eye, look, part, hands && (mc.options.keyUse.isDown() || mc.options.keyAttack.isDown()), seconds);
+        worlds.left = fresh.wheel();
         final boolean use = hands && mc.options.keyUse.isDown();
         if (use && !used && target != null && (target.spot().kind() == Stand.Kind.THUMBNAIL || target.spot().kind() == Stand.Kind.WHEEL)) {
             grabbed = target.menu();
@@ -150,13 +184,22 @@ final class Orbs implements Menu.Say {
         if (here && (before || grabbed != null)) e.setCanceled(true);
     }
 
+    void opening(final ScreenEvent.Opening e) {
+        if (here) fresh.opening(e);
+    }
+
     void forget() {
         if (!here) return;
         here = false;
         before = false;
         target = null;
+        part = null;
         grabbed = null;
         lit = null;
+        listed = null;
+        turnThere = false;
+        fresh.forget();
+        worlds.left = 1;
         told = "";
         for (final Menu m : both) {
             m.close();
@@ -196,6 +239,7 @@ final class Orbs implements Menu.Say {
                 }
             }
         }
+        if (part != null && part.part() != null) l.add(fresh.said(part.part()));
         final String now = l.isEmpty() ? "" : l.getFirst().getString();
         if (now.equals(told)) return;
         told = now;
@@ -206,10 +250,19 @@ final class Orbs implements Menu.Say {
 
     void click(final InputEvent.InteractionKeyMappingTriggered e) {
         if (!here || !beyond.inCastle() || !(e.isAttack() || e.isUseItem())) return;
+        if (part != null) {
+            e.setCanceled(true);
+            if (held) e.setSwingHand(false);
+            else if (fresh.click(part)) click();
+            held = true;
+            return;
+        }
         final Target t = target;
         if (grabbed == null && (t == null || t.spot().kind() == Stand.Kind.ORB && e.isAttack())) {
             // a punch beside the menu, and the game goes on with it as with any other
-            if (e.isAttack() && !held) both.forEach(Menu::punchedBeside);
+            if (held) return;
+            if (e.isAttack()) punchedBeside();
+            else Typing.end();
             return;
         }
         e.setCanceled(true);
@@ -219,11 +272,13 @@ final class Orbs implements Menu.Say {
             return;
         }
         held = true;
+        Typing.end();
         if (t == null) return;
         final Menu m = t.menu();
         final boolean done = switch (t.spot().kind()) {
             case ORB -> {
                 other(m).close();
+                fresh.close();
                 m.open();
                 yield true;
             }
@@ -237,6 +292,17 @@ final class Orbs implements Menu.Say {
             case WHEEL, MENU -> false;
         };
         if (done) click();
+    }
+
+    /** All of it closes, but for a line that somebody types in: that ends first. */
+    private void punchedBeside() {
+        if (fresh.typing()) {
+            Typing.end();
+            return;
+        }
+        if (fresh.isOpen() && fresh.there() < 0.5) return;
+        fresh.close();
+        both.forEach(Menu::punchedBeside);
     }
 
     /** The one that comes into the centre is heard by itself. */
@@ -259,15 +325,24 @@ final class Orbs implements Menu.Say {
         final Hung h = m.at(place);
         // once more on the same one, as in a double click, changes nothing
         if (h == null || chosen(h) || barred(h) != null) return false;
-        if (h instanceof Hung.Server) warned(() -> beyond.choose(h.choice()));
-        else beyond.choose(h.choice());
+        if (h instanceof Hung.Server) warned(() -> choose(h));
+        else choose(h);
         return true;
+    }
+
+    /** While the game reads what a new world needs nothing else may open, so it waits for the end of that. */
+    private void choose(final Hung h) {
+        fresh.letGo(() -> beyond.choose(h.choice()));
     }
 
     private boolean plus(final Menu m) {
         final Minecraft mc = Minecraft.getInstance();
-        if (m == worlds) CreateWorldScreen.openFresh(mc, null);
-        else if (alone()) return false;
+        if (m == worlds) {
+            if (fresh.isWanted()) return false;
+            // with no way through the door a new world is made as it always was
+            if (beyond.noWay() == null) fresh.open(m.stand, mc.player.getEyePosition(1));
+            else CreateWorldScreen.openFresh(mc, null);
+        } else if (alone()) return false;
         else {
             warned(() -> {
                 final ServerData d = new ServerData(I18n.get("selectServer.defaultName"), "", ServerData.Type.OTHER);
@@ -418,8 +493,14 @@ final class Orbs implements Menu.Say {
         overTheDoor(ink);
         // the farther one first, since one sees through both
         final boolean left = worlds.stand.middle().distanceToSqr(eye) > servers.stand.middle().distanceToSqr(eye);
-        (left ? worlds : servers).draw(ink);
-        (left ? servers : worlds).draw(ink);
+        if (left) worlds(ink);
+        servers.draw(ink);
+        if (!left) worlds(ink);
+    }
+
+    private void worlds(final Ink ink) {
+        worlds.draw(ink);
+        fresh.draw(ink);
     }
 
     private void overTheDoor(final Ink ink) {
@@ -441,13 +522,16 @@ final class Orbs implements Menu.Say {
             default -> {
                 name = Component.empty();
                 final boolean turning = both.stream().anyMatch(m -> m.bloom.isOpen() && m.centred() != null);
-                line = no != null ? no : Component.translatable(turning ? "wicket.doorway.choose.centre" : "wicket.doorway.choose");
+                final Component making = fresh.speaks() ? fresh.line() : null;
+                line = no != null ? no : making != null ? making : Component.translatable(fresh.isOpen() ? "wicket.new.hint" : turning ? "wicket.doorway.choose.centre" : "wicket.doorway.choose");
             }
         }
         final Doorway d = Doorway.CASTLE;
-        ink.sheet(d.point(0, d.high() + 0.62, -0.52), d.yaw(), () -> {
-            ink.words(ink.cut(name, (int) (OVER_DOOR_WIDE * UNDER_THAT / OVER_DOOR), 1), 0, -0.24, 0, OVER_DOOR, WHITE, 0);
-            ink.words(ink.font.split(line, OVER_DOOR_WIDE), 0, 0.02, 0, UNDER_THAT, PALE, 0);
+        final List<FormattedCharSequence> under = ink.font.split(line, OVER_DOOR_WIDE);
+        final double up = ink.high(under.size(), Feel.OVER_DOOR_WORDS), over = up + Feel.OVER_DOOR_FREE + ink.high(1, Feel.OVER_DOOR_NAME);
+        ink.sheet(d.point(0, d.high() + Feel.OVER_DOOR, -Feel.BEFORE_DOOR), d.yaw(), () -> {
+            ink.words(ink.cut(name, (int) (OVER_DOOR_WIDE * Feel.OVER_DOOR_WORDS / Feel.OVER_DOOR_NAME), 1), 0, -over, 0, Feel.OVER_DOOR_NAME, WHITE, 0);
+            ink.words(under, 0, -up, 0, Feel.OVER_DOOR_WORDS, PALE, 0);
         });
     }
 
@@ -463,6 +547,6 @@ final class Orbs implements Menu.Say {
     /** For a trial: both menus and what is looked at. */
     @Override
     public String toString() {
-        return "worlds: " + worlds + "; servers: " + servers + "; looks at " + (target == null ? "nothing" : (target.menu() == worlds ? "worlds " : "servers ") + target.spot()) + "; in the hand: " + Objects.toString(grabbed == null ? null : grabbed.name.getString());
+        return "worlds: " + worlds + "; servers: " + servers + "; looks at " + (target == null ? "nothing" : (target.menu() == worlds ? "worlds " : "servers ") + target.spot()) + "; new world: " + fresh + "; in the hand: " + Objects.toString(grabbed == null ? null : grabbed.name.getString());
     }
 }

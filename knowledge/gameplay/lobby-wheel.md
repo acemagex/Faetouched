@@ -48,7 +48,7 @@ The wheel turns round and round: after the last world the first comes up again. 
 | Left clicks a world beside the centre | The wheel turns to it quickly |
 | Left clicks the world in the centre | It loads, and the door opens to it when it is ready. The gold about its picture shows both |
 | Clicks the button on the right, left or right | The wheel turns to the world played last |
-| Clicks plus | The game's normal screen for a new world or a new server |
+| Clicks plus | [The menu for a new world](lobby-new-world.md) grows in the wheel's place. For a server it is the game's normal screen |
 | Clicks minus | The game's own question about deleting the one in the centre |
 | Punches outside | Everything shrinks into the wheel's centre, and the orb is back |
 
