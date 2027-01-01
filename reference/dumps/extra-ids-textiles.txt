@@ -103,3 +103,5 @@ minecraft:entity.bat.hurt
 minecraft:entity.bat.death
 # What happens on the lined frame, by file name (data/faetouched/handandhearth/process/raising_moon_silkworms.json)
 faetouched:raising_moon_silkworms
+# How a mob came into the world, kept in its saved data: NeoForge 21.1, net/minecraft/world/entity/Mob.java (addAdditionalSaveData)
+neoforge:spawn_type  # held by nothing: a key in a mob's saved data
