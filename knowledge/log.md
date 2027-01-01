@@ -4,6 +4,16 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2027-01-01
 
+- **The castle's door works in both directions (Wicket 0.10.0, the author's yes):** it stands in the world one enters until its owner is two blocks away, and walking back through it leads into the hall in the next picture. After "Save and Quit to Title" a step back in goes on without loading, as long as the land still stands in the door. 180 of 180 facts held in the whole pack, and every save came through ([how](../suite/wicket/docs/back.md)).
+- **With it came what 0.8.1 to 0.9.0 brought:** the door is a night of stars that opens in a whirl of gold, with a bar and the percentage over it; a new world's door waits until all its land is there; the two faults a review had found in 0.8.0 are mended; the recipe book is whole again after the door; and `/wicket castle edit` opens the castle to build on, with a door that nothing can break.
+- **No map of World Preview leaves a level in memory any more (Faetouched Fixes 1.41.2, the author's yes).**
+- **The author answered everything that was open and needed no playing.** Written here because each holds for more than one page:
+  - Tested versions of what they asked for go into their game by themselves, once it is closed.
+  - Machines get better through [better parts that are built onto them](gameplay/professions/reusable-patterns.md#machines-and-handwork-settled).
+  - Words at a station show only [while somebody uses it](gameplay/diegetic-ui/index.md#the-authors-rule).
+  - A golem repeats steps, never pauses ([golems](gameplay/professions/golems.md)).
+  - Tiny blocks are sixteenths, with half blocks and slabs for what a hand touches, and a tiny player stays as brisk on them as now.
+  - [Leshies appear by themselves](world/creatures/guardians.md) in large forests that nobody has explored.
 - **A world is left through the castle's door, and a waiting one can hurt (Wicket 0.8.0, the author's yes):** after "Save and Quit to Title" the view draws back out of the world into the hall, 4.1 seconds until the player walks again, where it was 9.6 in the same test. The land stays in the door for about three seconds and fades. Who is hurt over there while they wait is pulled in, with half a heart left at the least until their first step through. 172 of 172 facts held in the whole pack with shaders, and every save came through ([how](../suite/wicket/docs/door.md)).
 - **A review found two rare faults in it, which 0.8.1 is to mend:** a player saved dead when a mod takes the last heart without a blow in the tick the world closes, and the pushes of animals in a tight pen, which add up and fling the player away at the step.
 - **The author has played it, and the menus for a new world (tests A37 and A38): "Exiting the world looks great", "The world generation menu looks great."** Open is only whether poison pulls them in.

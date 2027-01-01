@@ -46,7 +46,9 @@ A replay hands the station every act of the recorded stint at its own tick, and 
 - **The luck is the recorded one.** Every draw of a stint comes from one number in its record. A replay begins with the recorded number, so the arrow over the table is glued just as crooked as the teacher's was, and the same taps true it.
 - **The score is the recorded one.** A step that passes gets the score the teacher got, even if a pack has changed the scoring since. One that fails never gets a better one.
 
-The golem is therefore never better than its teacher and never faster. The teacher's pauses are part of the recording.
+The golem is therefore never better than its teacher and never faster. As built, the teacher's pauses are part of the recording.
+
+**That is to change** (the author, 2027-01-01): "A golem should not replicate pauses, only steps, at a fixed rate which matches the task. If something is time dependent it always completes steps at the pace appropriate for the outcome."
 
 ## What Can Be Taught
 

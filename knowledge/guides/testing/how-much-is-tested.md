@@ -3,7 +3,7 @@ title: How Much Is Tested
 summary: Which tests a change needs to show that it works, which wait for a release, when a result still counts, and what a failing test gets.
 kind: guide
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - tools/suite-world.js
   - tools/needs-build.js
@@ -24,6 +24,7 @@ The author, 2026-12-25: "How much is necessary to ensure things function, as opp
 | When | What runs |
 |---|---|
 | Every change | `node tools/verify.js --changed`. For a mod also its build, its unit tests and `suite.js check` or `fixes.js check` |
+| A pack file in `stint/sequence/`, `instinct/` or `trellis/` | That mod's unit tests too (`node tools/suite.js gradle :stint:test`): they load the pack's own files, and `verify.js` does not run them |
 | A mod's behaviour changes | That mod's server rows, once, on the final text: `node tools/jobs.js github <mod>` |
 | Code is only moved or renamed | The build and the unit tests |
 | A new visible feature | One short [hidden client](hidden-clients.md) that shows it. Again only if it failed or that code changed |

@@ -3,13 +3,13 @@ title: "Qualia Architecture & Settled Invariants"
 summary: "Core terminology, shape/combine/remainder contracts, storage defaults, unified formatter, EMI/Jade hooks, entities, effects, and client looks."
 kind: spec
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 covers:
   - suite/qualia/src/main/java/dev/acemagex/qualia/api/**
 ---
 # Qualia Architecture & Settled Invariants
 
-Qualia (`qualia`, package `dev.acemagex.qualia`, current version `0.11.3`, network version `"5"`) gives items, fluids, gases, and entities pack-defined properties (**qualia**; singular **quale**). Qualia supplies the storage, shape registry, combining, carry/breeding/spawn/effect/look engines, recipe ingredients, and display formatting; packs declare all qualia and rules as data.
+Qualia (`qualia`, package `dev.acemagex.qualia`, current version `0.12.0`, network version `"5"`) gives items, fluids, gases, and entities pack-defined properties (**qualia**; singular **quale**). Qualia supplies the storage, shape registry, combining, carry/breeding/spawn/effect/look engines, recipe ingredients, and display formatting; packs declare all qualia and rules as data.
 
 ## Core Principles & Terms
 
@@ -63,6 +63,8 @@ See [display.md](display.md), [carry-rules.md](carry-rules.md), and [recipes.md]
 - **Client looks (`assets/<ns>/qualia/look/`):** Three tint modes — **`multiply`**, **`colourise`**, and **`hue_shift`** — all drawn via cached recoloured texture copies (`0.7.0` removed the z-fighting colour wash and `by: vertex`, falling back to passed model colour only when texture copying is unavailable), plus cutout/translucent/emissive overlays, client glow colour (winning over team colour), particles, and name tags. Items use per-quale/per-value item model properties (no item tint). Client switches live in `config/qualia-client.toml` (`mixins = false` hard off-switch).
 
 See [entities.md](entities.md), [breeding-spawning.md](breeding.md), [effects.md](effects-attributes.md), and [look.md](look-tints.md).
+
+- **Placed blocks (`placed/`):** A block keeps the qualia of the item it was placed from, in the chunk beside its blocks (`qualia:placed`, `{format: 1}`), and its drop has them again ([placed-blocks.md](placed-blocks.md)).
 
 ## Open / Deferred Items
 

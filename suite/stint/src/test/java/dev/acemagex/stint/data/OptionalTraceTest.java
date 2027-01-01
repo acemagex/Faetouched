@@ -156,16 +156,23 @@ class OptionalTraceTest {
     /**
      * Every sequence of the pack around this suite loads. Left out are its yields, which are other mods', its tools, which name blocks
      * of a running game, what a stint:link step makes of what (the pack's own items), and what a step needs where a condition of another mod's or of the pack's own is in it. A copy of the suite
-     * alone has none.
+     * alone has none. A sequence with a step of another mod of the suite (Pollard's felled log) is left out, and named in the output: only a
+     * running game has that step. Its own steps of Stint's must be known all the same.
      */
     @Test
     void thePacksOwnSequencesLoad() throws Exception {
         final Path data = Path.of(System.getProperty("stint.sources")).resolve("../../../../../minecraft/kubejs/data").normalize();
         assumeTrue(Files.isDirectory(data), "no pack around this copy: " + data);
+        final Path suite = data.resolve("../../../suite").normalize();
+        final List<String> skipped = new ArrayList<>();
         int read = 0;
         try (Stream<Path> files = Files.walk(data)) {
             for (final Path f : files.filter(p -> p.toString().endsWith(".json") && p.toString().replace('\\', '/').contains("/stint/sequence/")).toList()) {
                 final JsonObject json = JsonParser.parseString(Files.readString(f)).getAsJsonObject();
+                if (hasStepOfAnotherMod(json, suite, f)) {
+                    skipped.add(data.relativize(f).toString());
+                    continue;
+                }
                 json.remove("yield");
                 for (final JsonElement step : json.getAsJsonArray("steps")) {
                     if (step.getAsJsonObject().has("settings")) step.getAsJsonObject().getAsJsonObject("settings").remove("tool");
@@ -181,6 +188,22 @@ class OptionalTraceTest {
                 read++;
             }
         }
-        assertTrue(read > 0, "the pack has no sequence: is it kept elsewhere?");
+        System.out.println("sequences of the pack read: " + read + ", left out for another mod's step: " + skipped);
+        assertTrue(read > 0, "the pack has no sequence of Stint's own steps: is it kept elsewhere? Left out: " + skipped);
+    }
+
+    /** Whether a step is another suite mod's. A type of no mod in the suite is a slip of the pen, and so is an unknown stint: one: both fail. */
+    private static boolean hasStepOfAnotherMod(final JsonObject sequence, final Path suite, final Path file) {
+        boolean another = false;
+        for (final JsonElement step : sequence.getAsJsonArray("steps")) {
+            final ResourceLocation type = ResourceLocation.parse(step.getAsJsonObject().get("type").getAsString());
+            if (type.getNamespace().equals("stint")) {
+                assertTrue(TestEnv.ENV.types().apply(type).isPresent(), file + ": Stint has no step " + type);
+            } else {
+                assertTrue(Files.isDirectory(suite.resolve(type.getNamespace())), file + ": no mod of the suite has the step " + type);
+                another = true;
+            }
+        }
+        return another;
     }
 }

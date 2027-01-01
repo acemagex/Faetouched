@@ -45,7 +45,8 @@ public final class Passage extends Screen {
     private static final double ROOM = 0.4;
     /** So far behind the door's plane the player is put, in blocks: past it, as the doorway asks. A camera no farther behind it stood in it. */
     private static final double PAST = 0.05;
-    private static final double BACK = 1.2;
+    /** From the door to the player's own eyes, in seconds. */
+    private static final double BACK = 1.5;
     /** The hall, in chunks round the player; the most that is waited for it, and until it is surely drawn, in seconds. */
     private static final int HALL = 2;
     private static final double LAND_WAIT = 15, LOOK_WAIT = 2, LOOKS = 0.3;

@@ -25,6 +25,16 @@ Both runners refuse to start beside another client, and `performance/run.js` end
 | KubeJS' web server | It tries ten ports in a row, so the second game takes the next one. A small client has none |
 | Hidden desktop | Each has its own |
 
+## Before you believe a comparison of heaps
+
+- **A background job may look at the free memory itself.** The smallest heap was the fastest, because a mod had paused its work there ([the loot index](../../knowledge/technical/mods/content-and-qol/justenoughstructures.md#the-loot-index-and-what-it-costs)). Compare the processor time of each thread before you suspect a setting of Java's, then change that one job alone and run again.
+- **Count the runs against the table of runs.** A search over "all" logs had left one folder out.
+- **A comparison of two empty files says "the same".** Ask for the number of lines too.
+- **A trial that runs out of memory may hang** until its time limit instead of ending. Give it a short one.
+- **Write each result down as it comes.** A turn that runs out of time ends the keeper too, and its last table with it.
+- **A program's line may arrive in two pieces** (`nvidia-smi` did): put them together up to the line's end before reading a number.
+- **Wait for another job by its process ID,** never by the name it may have in the line.
+
 ## A turn
 
 ```

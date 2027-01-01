@@ -53,6 +53,8 @@ final class Glance {
     }
 
     boolean alwaysTheirs() { return looks > 1000 && otherWorld == 0 && otherPlayer == 0; }
+    /** But for what the world's server still asks for while it ends. 0.9.0 showed 1 in 7,600 in the whole pack (2027-01-01). */
+    boolean nearlyAlwaysTheirs() { return looks > 1000 && otherWorld * 40_000 < looks && otherPlayer * 40_000 < looks; }
     boolean sawAnother() { return otherWorld > 0 && otherPlayer > 0; }
 
     @Override

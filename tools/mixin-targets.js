@@ -7,7 +7,9 @@
 //   - the @Mixin class (value = classes, or targets = names);
 //   - each injector's method selectors (method = "name" or "name(desc)ret"), on the target class itself;
 //   - each @At(target = "Lowner;name(desc)ret" or "Lowner;name:Ltype;"), on the owner or a class or interface it
-//     extends (a method declared on a superclass is found there, as getTextureLocation on EntityRenderer).
+//     extends (a method declared on a superclass is found there, as getTextureLocation on EntityRenderer). The game's
+//     code also calls NeoForge's event bus, a library in a jar of its own: Heddle's build lays the one it resolved into
+//     suite/heddle/build/called-libraries, and only an @At target is looked up there. No mixin can go into a library.
 // Used by tools/suite.js check; proved by its mutants (a mistyped @At target and a mistyped method).
 'use strict';
 const fs = require('fs');
@@ -189,6 +191,13 @@ function findMergedJar(suiteDir) {
   return f ? path.join(dir, f) : null;
 }
 
+/** A lookup of the classes in the libraries that the game's code calls, as the build resolved them. It knows none if the build laid none there. */
+function libraryClasses(suiteDir) {
+  const dir = path.join(suiteDir, 'heddle', 'build', 'called-libraries');
+  const lookups = fs.existsSync(dir) ? fs.readdirSync(dir).filter((n) => n.endsWith('.jar')).map((n) => gameClasses(path.join(dir, n))) : [];
+  return (name) => lookups.reduce((found, lookup) => found || lookup(name), null);
+}
+
 /** A lookup of a jar's classes, such as the game's, by internal name, parsed on first ask. */
 function gameClasses(mergedJar) {
   const buf = fs.readFileSync(mergedJar);
@@ -245,12 +254,13 @@ function splitTarget(t) {
 
 /**
  * The problems of one mixin class file against the game's classes: each named class, method selector and @At target
- * that does not exist. A class with no @Mixin gives none.
+ * that does not exist. A class with no @Mixin gives none. Only an @At target may also be a library's (libraryClasses).
  */
-function mixinTargetProblems(entryName, buf, classes) {
+function mixinTargetProblems(entryName, buf, classes, libraries = () => null) {
   const c = parseClass(buf);
   const mixin = c.annotations.find((a) => a.type === MIXIN);
   if (!mixin) return [];
+  const called = (name) => classes(name) || libraries(name);
   const out = [];
   const targets = [];
   for (const v of asList(mixin.values.value)) if (v && v.classDescriptor) targets.push(v.classDescriptor.replace(/^L|;$/g, ''));
@@ -269,12 +279,12 @@ function mixinTargetProblems(entryName, buf, classes) {
         if (!at || at.type !== AT || typeof at.values.target !== 'string') continue;
         const t = splitTarget(at.values.target);
         if (!t) continue;
-        if (!classes(t.owner)) out.push(`${entryName}: ${m.name}'s @At target names ${t.owner}, which is not a class of the game`);
-        else if (!hasMember(classes, t.owner, t.name, t.descriptor, t.kind, true)) out.push(`${entryName}: ${m.name}'s @At target "${at.values.target}" names a ${t.kind} that ${t.owner} and its super classes do not have`);
+        if (!called(t.owner)) out.push(`${entryName}: ${m.name}'s @At target names ${t.owner}, which is not a class of the game or of a library its build laid into suite/heddle/build/called-libraries`);
+        else if (!hasMember(called, t.owner, t.name, t.descriptor, t.kind, true)) out.push(`${entryName}: ${m.name}'s @At target "${at.values.target}" names a ${t.kind} that ${t.owner} and its super classes do not have`);
       }
     }
   }
   return out;
 }
 
-module.exports = { parseClass, findMergedJar, gameClasses, hasMember, mixinTargetProblems, splitTarget, splitMethod };
+module.exports = { parseClass, findMergedJar, gameClasses, libraryClasses, hasMember, mixinTargetProblems, splitTarget, splitMethod };

@@ -2,15 +2,15 @@
 
 What is waiting for you in the game, and nothing else. Say only what is wrong: "A2 ok" closes A2, and a line you say nothing about worked. **A2.3** is step 3 of A2. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.36.1, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.30.0, Lode 0.2.3, Trellis 0.7.0, Instinct 0.40.0, Haft and Helm 0.6.0, Anneal 0.2.1, Cantrip 0.26.0, Helve 0.7.1, Hand and Hearth 0.9.0, Pollard 0.8.0, Nock 0.7.1, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Wicket 0.8.0, Faetouched Fixes 1.41.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.36.1, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.30.0, Lode 0.2.3, Trellis 0.7.0, Instinct 0.40.0, Haft and Helm 0.6.0, Anneal 0.2.1, Cantrip 0.26.0, Helve 0.7.1, Hand and Hearth 0.9.0, Pollard 0.8.0, Nock 0.7.1, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Wicket 0.10.0, Faetouched Fixes 1.41.2, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
 ## Ready now
 
-Every test has a number, A for author test, and keeps it: a new one goes to the end and takes the next. Next free: **A39**.
+Every test has a number, A for author test, and keeps it: a new one goes to the end and takes the next. Next free: **A41**.
 
-**Play first:** A38 (its last step), then A2 (armour) and A3 (moon silk).
+**Play first:** A39 (the castle's door, both ways) and A38 (its last step), then A2 (armour) and A3 (moon silk).
 
 ### A2. Armour: the knee plate and the sheet of mail (Anneal 0.2.1, Stint 0.30.0)
 
@@ -60,14 +60,6 @@ Any world, open and even ground. Run `/function faetouched:try/moon_moths`: it t
 3. Lay a few of your own eggs on it too, and click it with leaves until it takes no more (each worm eats one). Run `/tick sprint 6200`: silkworms lie there. Try to pick one up: it stays.
 4. Run `/tick sprint 12200`: they have spun themselves in. Take a cocoon off by hand.
 5. In EMI, look up how moon silk is made, then open the page of the leaf-lined frame: between them they say how to get from the moth to the cloth.
-
-**Choose:**
-- The worms eat silver birch leaves, and the moths drink from lily of the valley or glowflowers. Keep those, or others?
-- The moon sets the grade: fine under a full moon, poor under a new one, plain on all other nights. Keep that?
-- Moths come by themselves at night in birch and flower forests, three round a player at most. Keep that, or should they be found some other way?
-- Each cocoon gives one thread, and a cloth takes four. More?
-- "Boiled Moon Cocoon": keep the name, or another?
-- It takes a moth up to three minutes to find a flower and a frame and lay. Is that wait fine, or should moths find things sooner?
 
 Known: shapes, pictures and movements are placeholders. Steam has no easy source yet, so cocoons that fall by themselves are for later; by hand none is needed. A hopper takes only cocoons that steam has loosened.
 
@@ -137,9 +129,7 @@ Any world with a bit of flat open ground, in creative, your off hand empty. Gole
 3. **Read its body.** Take the flint out of the chest and wait for the sheaf in hand to be done: from a few blocks off, can you tell what it lacks? Put the flint back.
 4. **Put its fire out.** In the middle of a sheaf click the hearth with an empty hand: it slumps, its eyes dark. Click again: it goes on with the same sheaf.
 
-**Choose:** it keeps your pauses, all of them. Should a golem leave out pauses longer than a second or two?
-
-Known: body, stances, hearth, items, sounds and names are placeholders, and nothing has a recipe. It works at one station and never walks. Crafts that need a tool in the hand, and carving, can't be handed to it yet. If its stance leaves you guessing, `/stint golem look` says the reason in words. When you're done: `/stint golem off`.
+Known: it still keeps your pauses; at a steady pace of its own, as you want it, it comes later. Body, stances, hearth, items, sounds and names are placeholders, and nothing has a recipe. It works at one station and never walks. Crafts that need a tool in the hand, and carving, can't be handed to it yet. If its stance leaves you guessing, `/stint golem look` says the reason in words. When you're done: `/stint golem off`.
 
 ### A9. Flax and wool, by hand and by machine (Hand and Hearth 0.8.1)
 
@@ -154,10 +144,7 @@ Any world, open and even ground. Run `/function faetouched:try/textiles`: it tur
 7. In EMI, look up how linen is made and go back step by step to the flax.
 
 **Choose:**
-- A heap of eight linens takes about 12.5 buckets of glimmermist to bleach. Keep that, or make it cheaper?
-- A machine does fine work only with brass in all four corners. Is one such step enough, or should there be more between plain and fine?
 - A linen lining dries a doublet three times as fast as others. Keep three, or another number?
-- Wild sheep are all plain, and one lamb in five is a step finer than its parent. Should a few wild sheep have a fine fleece as well?
 
 Known: shapes and pictures are placeholders. Retting to the end takes half a day in the vat and a day in a pond. Lanolin, which washing wool gives now and then, has no use yet.
 
@@ -171,7 +158,6 @@ Any world, open and even ground. Run `/function faetouched:try/thistledown`: it 
 4. In EMI, look up how thistledown silk is made, then open the page of the thistle seeds: between them they say how to get from the grass to the cloth.
 
 **Choose:**
-- Thistle seeds come out of short grass, one tuft in 40. Keep that, or should thistles grow wild in the world?
 - Fine down comes from leaving a ripe thistle to stand until it turns silver. Keep that, or should the grade come from somewhere else?
 
 Known: shapes and pictures are placeholders. The silk softens a fall as a lining; the number is a placeholder too.
@@ -225,8 +211,6 @@ Any world, beside an oak or birch with a trunk of about a block, your bag empty.
 3. **The staff.** Set down a log with two free blocks above it, strip it with the axe, use the carving tool on it and take chips with the left button until the staff is free (sneak and turn the wheel for larger chips).
 4. **Glyph and spell.** Use the staff on the tracing table and follow the line with the right button held. Then use the study with an empty hand and follow its line.
 5. **Gem and cast.** Lay the raw gem on the cutting block, hold on its mark, set the cut gem and the staff on the stand, take the staff up, hold it to the attuning stone, and cast.
-
-**Choose:** nothing in the game says what comes next; the recipe viewer has a page for each part, not for the order. What should tell it? **a)** a quest chapter, **b)** pages of the spellbook, **c)** words beside each station, **d)** nothing, players find out.
 
 Known: shapes, stations, recipes, glyph and spell are placeholders. A chip out of the stave itself breaks the staff: two logs are left over for another try.
 
@@ -374,27 +358,7 @@ Any world, open ground, your main hand empty. Run `/function faetouched:try/work
 5. **Attuning stone.** Take the other staff to the stone and hold the button: it is yours now. Cast with it, and click the stone: it is full again.
 6. **Reading stand.** Look at the book and press M, click its halves to turn the page, and click a bookmark. Then put the curio on, use the spellbook from your bag and press "What you wear".
 
-**Choose:** where the sheet of 2 stands. In the world beside the part is the default for now. For the other way open Mods, Helve, Config, "Looking closer: where the page stands", and choose the screen. Which one do you want to keep?
-
-**Choose,** once you have worked with the workshop: may the old staff station and its screen go? Every old station then becomes a staff stand with its staff on it, and what else lay in it lies at its foot for you to take.
-
-Known: all shapes, sizes, sounds, texts and recipes are placeholders. The old station still works.
-
-### A29. Two sizes of tiny blocks (Dwindle 0.6.0)
-
-I would take the **thirty-seconds**: a room of them is a normal room to you, so door, table, chest and ladder fit as the game has them, while with sixteenths each would need a smaller twin.
-
-Any world, on open level ground: run `/dwindle trial`. You are tiny, and the same small house stands before you twice, on the left of blocks a sixteenth as large as normal ones, on the right of thirty-seconds.
-
-1. Walk into the left one: open the door, throw the lever beside it, look at the table and into the chest, climb the ladder to the loft.
-2. The same in the right one. Run `/dwindle pace snug` there: you walk and jump as in a normal house. `/dwindle pace stately` does that for the left one, and `/dwindle pace brisk` is as shipped.
-3. Look at both by night too (`/time set night`), from within and from the garden.
-4. Press **Home** and look at both as a big player. Right-click a chest: nothing opens for large hands.
-5. `/dwindle trial away` clears it all.
-
-Known: tiny hands can't break or place these blocks yet, a big hand breaks the whole real block at once, and a lever lights every lamp in its real block, without wires. What each size costs stands in the pull request.
-
-**Choose:** A. thirty-seconds. B. Sixteenths. C. Sixteenths, with half blocks and slabs for what a hand touches.
+Known: all shapes, sizes, sounds, texts and recipes are placeholders. The old station still works until the next version of Cantrip takes it out.
 
 ### A30. Slower wings (Faetouched Fixes 1.37.0)
 
@@ -434,16 +398,11 @@ Known: sound, spark, words and motes are placeholders. If you see no motes at al
 
 ### A33. A place for a guardian (Instinct 0.32.0)
 
-In creative. No guardian appears by itself yet: this pass is how you decide whether one may. Fly to a large forest, more than 1,000 blocks from where the world begins, where you have not been for longer than 5 minutes.
+In creative. Leshies appear by themselves now, in large forests that nobody had explored before, about 2 km apart. This is how you see whether their places are good. Fly to a large forest, more than 1,000 blocks from where the world begins, where you have not been for longer than 5 minutes.
 
 1. Stand on the ground in the middle of it and run `/instinct guard judge faetouched:leshy`. After some seconds you read what it found, and everything that is against this place, with one spot of each kind to go and look at. Try a few places: a flat wood, a steep one, one beside a village. Is it right each time? About one place in ten is good, so look for a wide, even wood.
 2. Where it says "A good place", run `/instinct guard place faetouched:leshy`: a Leshy stands near you, and its land is locked.
 3. Fight it there in survival. Does the land fit the fight: room enough, nowhere to stand out of its reach?
-
-Choose:
-
-A. A Leshy may appear by itself in large forests that nobody has explored: counted in one world, four of 16 squares of 1,024 blocks had a place for one, so roughly 2 km from one to the next.
-B. Not yet: only by command, until something is changed. Say what.
 
 Known: the numbers are placeholders, not yet yours. A place may have 50 blocks of land where the Leshy can't reach you (of about 7,000), 100 in crevices too narrow for it and 50 in pits; and how many Leshies there are is one number in its file. Forests are those the game's own tag names, so some of the mods' woods may be missing. `/instinct guard free` frees the land you stand in.
 
@@ -463,7 +422,25 @@ Escape, "Save and Quit to Title", and stay in the hall.
 
 3. Choose the same world again. A few seconds after the world is there, the poison hurts you over there, and you are pulled through the door into it.
 
-Known: leaving a server goes the old way. Each map in the menu for a new world leaves about 200 MB in memory until you close the game. If you leave a world from a narrow tunnel, you see caves through the rock beside it in the door. The game freezes for up to a second shortly after the door. Animals crowding you in a tight pen can throw you about 10 blocks at the step, until Wicket 0.8.1.
+Known: leaving a server goes the old way.
+
+### A39. The castle's door, both ways (Wicket 0.10.0)
+
+Any world of your own. Stay in the hall at first.
+
+1. Look at the door before you choose: a night with stars. Choose a world: its stars turn into a golden whirl, and a bar over the door says how far the world is. At the end gold fills the door, and the whirl opens onto your land.
+2. Step through and turn round without walking on: your door stands behind you. Walk back through it: you are in the hall, and your world goes on behind the door. Go in again.
+3. Walk more than two blocks away from it: it shrinks to a point and is gone.
+4. Escape, "Save and Quit to Title". Back in the hall, step into the door while the land is still in it: you go on where you were, and nothing loads. It waits while you are within two blocks of it.
+
+Known: the game still freezes for up to a second shortly after the first step into a world. The stairs in the door's corners and the place where you arrive in the hall are being moved. Other players only see mist in your door, and a server can't be walked back out of yet.
+
+### A40. The castle to build on (Wicket 0.10.0)
+
+1. In any world run `/wicket castle edit`. You stand in your castle, in creative. Try to break its door: it holds. Everything else can be changed.
+2. Change something you'll see from the door, run `/wicket castle save`, and quit to the title. The next time the game starts, the castle has it.
+
+Known: to have the first castle back, delete `config/wicket/castle.zip`. Leave the door, and the spot where you arrive before it, free to walk.
 
 ## Your own reminders
 
@@ -473,10 +450,12 @@ None now. (Java 25's smaller object headers are on in your instance, and on 2026
 
 Each arrives as one test.
 
-- **The castle's door in the world you enter,** open until you are two blocks away from it.
-- **A door that shows how far the world is:** night blue with sparkles when empty, a golden whirl while it loads, and a bar with the percentage.
-- **Back into a world you have just left,** as long as its land still stands in the door.
-- **The castle to build on,** with a door that nothing can break.
+- **Bows, blades and tool heads that are better for better wood and metal.**
+- **A tracing table on which the staff lies flat.**
+- **Golems at a steady pace.** (Stint)
+- **Tiny blocks of sixteenths, with small furniture.** (Dwindle)
+- **Moon silk by how well you feed the worms, thistles that grow wild, and a few wild sheep with a finer fleece.**
+- **Sea silk, from clams over methane.**
 - **No freeze after the step through the door.**
 - **The workshop's two drawing faults, mended:** a gem on the cutting block that jumps as you move, and the glass drawn over the words. (Helve)
 - **A cleaner cut of tin smelts sooner and crushes to more.** (Pull request 282)

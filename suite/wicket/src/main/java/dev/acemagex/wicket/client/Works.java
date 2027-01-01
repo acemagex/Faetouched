@@ -2,6 +2,7 @@ package dev.acemagex.wicket.client;
 
 import com.mojang.logging.LogUtils;
 import dev.acemagex.wicket.client.door.Beyond;
+import dev.acemagex.wicket.flight.Plan;
 import dev.acemagex.wicket.room.Building;
 import dev.acemagex.wicket.room.Room;
 import dev.acemagex.wicket.room.Walk;
@@ -59,8 +60,8 @@ final class Works {
     private static final Logger LOG = LogUtils.getLogger();
     /** The world's folder among the player's worlds. */
     private static final String FOLDER = "wickets_castle";
-    /** A world was just made, and nobody has stood in it yet. */
-    private static volatile boolean isNew;
+    /** The castle of which a world was just made, as long as nobody has stood in it yet. */
+    private static volatile Plan made;
     /** Where the player asked for the castle while something was still read or open behind its door. */
     private static Level asked;
 
@@ -95,13 +96,13 @@ final class Works {
         });
         NeoForge.EVENT_BUS.addListener(LevelEvent.CreateSpawnPosition.class, e -> {
             final MinecraftServer s = e.getLevel().getServer();
-            if (s != null && isOne(s)) Room.begins(e);
+            if (made != null && s != null && isOne(s)) Room.begins(e, made);
         });
         // the game looks for the highest ground near the place to begin at: the roof
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, e -> {
-            if (!isNew || !(e.getEntity() instanceof ServerPlayer p) || !isOne(p.server)) return;
-            isNew = false;
-            Room.intoTheHall(p);
+            if (made == null || !(e.getEntity() instanceof ServerPlayer p) || !isOne(p.server)) return;
+            Room.intoTheHall(p, made);
+            made = null;
         });
     }
 
@@ -123,13 +124,14 @@ final class Works {
     private static void edit() {
         final Minecraft mc = Minecraft.getInstance();
         final Path world = mc.getLevelSource().getLevelPath(FOLDER);
+        Plan castle = null;
         final boolean there = Stream.of(LevelResource.LEVEL_DATA_FILE, LevelResource.OLD_LEVEL_DATA_FILE).anyMatch(r -> Files.isRegularFile(world.resolve(r.getId())));
         try {
             if (!there) {
                 // a folder without these files is no world to the game: it neither opens nor lists it
                 final Path left = Building.aside(world);
                 if (left != null) LOG.warn("Wicket: {} holds no world that the game could open. It is kept as {}", world, left.getFileName());
-                Building.put(mc.gameDirectory.toPath(), world);
+                castle = Building.put(mc.gameDirectory.toPath(), world);
             }
         } catch (final IOException | IllegalArgumentException x) {
             LOG.error("Wicket: no world could be made of the castle", x);
@@ -145,7 +147,7 @@ final class Works {
             mc.createWorldOpenFlows().openWorld(FOLDER, () -> mc.setScreen(new TitleScreen()));
             return;
         }
-        isNew = true;
+        made = castle;
         final GameRules rules = new GameRules();
         Room.stands(rules, null);
         final LevelSettings settings = new LevelSettings(Component.translatable("wicket.works.name").getString(), GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules, WorldDataConfiguration.DEFAULT);
@@ -180,7 +182,7 @@ final class Works {
                 answer = Component.translatable("wicket.works.saved", chunks, Building.OWN);
                 done = true;
                 LOG.info("Wicket: the castle is saved, {} chunks, {} KB", chunks, Files.size(file) / 1024);
-                leads = Walk.leadsToTheDoor(s.overworld());
+                leads = Walk.leadsToTheDoor(s.overworld(), Building.plan(s.getWorldPath(LevelResource.ROOT)).arrives());
             } catch (final IOException | RuntimeException x) {
                 LOG.error("Wicket: the castle could not be saved, and the last one is as it was", x);
                 answer = Component.translatable("wicket.works.not_saved", String.valueOf(x.getMessage())).withStyle(ChatFormatting.RED);

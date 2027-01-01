@@ -30,6 +30,13 @@ final class PieceReaders {
     /** The most that a piece does to whoever strikes its wearer. */
     private static final double MOST_PRICKED = 1024;
 
+    /** The least and the most that a trait multiplies a part's life by: never 0, which would be no life at all. */
+    private static final double LEAST_LASTS = 0.01;
+    private static final double MOST_TIMES = 100;
+
+    /** What a trait can give, of which it gives one at least. */
+    private static final List<String> GIVES = List.of("attributes", "against", "pricks", "lasts", "mining_speed", "damage");
+
     private PieceReaders() {
     }
 
@@ -60,8 +67,8 @@ final class PieceReaders {
     }
 
     static Trait trait(final ResourceLocation id, final JsonElement json, final Collection<Piece> pieces, final ReadEnv env, final Consumer<String> warn) {
-        final JsonObject o = Json.file(json, id, Readers.TRAIT, List.of("format", "name", "places", "when", "attributes", "against", "pricks"));
-        if (!o.has("attributes") && !o.has("against") && !o.has("pricks")) throw new Json.Refusal("it gives nothing: attributes, against or pricks");
+        final JsonObject o = Json.file(json, id, Readers.TRAIT, List.of("format", "name", "places", "when", "attributes", "against", "pricks", "lasts", "mining_speed", "damage"));
+        if (GIVES.stream().noneMatch(o::has)) throw new Json.Refusal("it gives nothing: one of " + String.join(", ", GIVES));
         final Set<String> places = new LinkedHashSet<>();
         for (final JsonElement e : Json.several(o.get("places"))) {
             final String place = Json.name(Json.text(e, "places"), "places");
@@ -87,7 +94,15 @@ final class PieceReaders {
             }
         }
         final Optional<Quantity> pricks = o.has("pricks") ? Optional.of(amount(o.get("pricks"), "pricks", 0, MOST_PRICKED, env)) : Optional.empty();
-        return new Trait(id, Json.text(o.get("name"), "name"), places, when, attributes, against, pricks, o);
+        final Map<String, Quantity> lasts = new LinkedHashMap<>();
+        if (o.has("lasts")) {
+            for (final Map.Entry<String, JsonElement> e : Json.some(o.get("lasts"), "lasts").entrySet()) {
+                lasts.put(Json.name(e.getKey(), "lasts"), amount(e.getValue(), "lasts." + e.getKey(), LEAST_LASTS, MOST_TIMES, env));
+            }
+        }
+        final Optional<Quantity> speed = o.has("mining_speed") ? Optional.of(amount(o.get("mining_speed"), "mining_speed", 0, MOST_TIMES, env)) : Optional.empty();
+        final Optional<Quantity> damage = o.has("damage") ? Optional.of(amount(o.get("damage"), "damage", 0, MOST_TIMES, env)) : Optional.empty();
+        return new Trait(id, Json.text(o.get("name"), "name"), places, when, attributes, against, pricks, lasts, speed, damage, o);
     }
 
     /** Refuses a rule that asks how worn a part of the piece is: a piece is no tool, so it would never hold. */
