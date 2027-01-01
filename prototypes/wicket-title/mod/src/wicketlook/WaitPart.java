@@ -12,12 +12,14 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.level.block.Blocks;
@@ -120,11 +122,13 @@ final class WaitPart {
         d.ready("hurt");
         goesOn();
         s.act("a picture of the open door", () -> Scene.shot("wait-1-open"));
-        s.act("a blow, and a page opens in the same moment", () -> {
+        boolean[] no = {false};
+        s.act("a blow, and a question of the game about another world is open in the same moment", () -> {
             strike(p -> p.hurt(p.damageSources().generic(), BLOW));
-            MC.setScreen(new SelectWorldScreen(null));
+            MC.setScreen(new BackupConfirmScreen(() -> { no[0] = true; MC.setScreen(new SelectWorldScreen(null)); }, (backup, erase) -> { }, Component.literal("a question"), Component.literal("about a save that it holds open"), false));
         });
         rushed("hurt", true);
+        s.act("look", () -> Scene.fact("hurt: the question was answered with no, so its save is let go", no[0], MC.screen));
         s.act("look", () -> DoorPart.onServer(p -> Scene.fact("hurt: the blow cost what it costs, and no more", near(p.getHealth(), health - BLOW), p.getHealth() + " of " + health)));
         // the game's own protection after a blow is over by then
         s.ticks(60);
