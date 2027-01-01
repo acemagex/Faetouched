@@ -613,6 +613,15 @@ public final class Fixes {
             "A map of World Preview leaves what KubeJS, Wover, BetterEnd, Structurify, Immersive Portals and others know of the "
                     + "world as it was; and a map put away while it is read makes no stand-in any more");
 
+    /** Both sides: World Preview loads on a server as well, where the fix is tested. */
+    public static final Fix WORLD_PREVIEW_PORTALS_SERVER = new Fix(
+            "world_preview_portals_server",
+            Fix.Side.BOTH,
+            Map.of("world_preview", List.of("1.3.1"), "immersive_portals_core", List.of("6.0.7")),
+            List.of("worldpreview.PortalsServerMixin"),
+            "Immersive Portals no longer takes World Preview's stand-in server for the one that runs while it is made: each tick of a "
+                    + "running world in those seconds ended that world with an error");
+
     public static final Fix WORLD_PREVIEW_ONE_READING = new Fix(
             "world_preview_one_reading",
             Fix.Side.BOTH,
@@ -655,7 +664,7 @@ public final class Fixes {
             C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
             RHINO_CLOSED_WORLDS, FABRIC_LOCAL_RECEIVERS, FABRIC_LOCAL_RECEIVERS_CLIENT, FABRIC_EARLY_PACKETS, CONNECTIVITY_CLOSED_WORLDS, WATUT_CLOSED_WORLDS, ALEXSCAVES_CLOSED_WORLDS,
             CLOSED_SERVER_TEMPLATES,
-            WORLD_PREVIEW_QUIET_SERVER, WORLD_PREVIEW_OWN_LAND, WORLD_PREVIEW_RUNNING_WORLD, WORLD_PREVIEW_ONE_READING,
+            WORLD_PREVIEW_QUIET_SERVER, WORLD_PREVIEW_OWN_LAND, WORLD_PREVIEW_RUNNING_WORLD, WORLD_PREVIEW_PORTALS_SERVER, WORLD_PREVIEW_ONE_READING,
             WORLD_PREVIEW_PUT_AWAY, WORLD_PREVIEW_COOKED_TAGS, COPYCATS_IDLE_REFRESH,
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, FLYWHEEL_HELPERS,
             IRIS_NEAR_DISTANCE, AMENDMENTS_SMALL_SWIMMERS, NEOFORGE_EDGE_REACTIONS,
