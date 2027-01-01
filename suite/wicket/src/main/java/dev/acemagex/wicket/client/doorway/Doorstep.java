@@ -80,6 +80,10 @@ public final class Doorstep {
     private boolean stepped;
     /** The player has gone out of the castle, and the game's own drawer has not been set right since. */
     private boolean left;
+    /** What was said of it for the last picture. */
+    private Beyond.Left land = Beyond.Left.NO;
+    /** The land that the player came out of has faded, and whoever keeps it was told. */
+    private boolean faded;
 
     private Doorstep(final Beyond beyond) {
         this.beyond = beyond;
@@ -103,7 +107,11 @@ public final class Doorstep {
         // another mod may say that World Preview's map is right: without that word there is none in the castle
         modBus.addListener(InterModProcessEvent.class, e -> e.getIMCStream("true_map"::equals).forEach(m -> Land.vouch(m.senderModId(), m.messageSupplier().get())));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> d.tick());
-        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RenderFrameEvent.Pre.class, e -> d.beforeThePicture(e.getPartialTick()));
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RenderFrameEvent.Pre.class, e -> {
+            d.beforeThePicture(e.getPartialTick());
+            // whatever makes or drops a target in there leaves the game drawing into the window, and this picture's land would go nowhere
+            Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+        });
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, d::draw);
         NeoForge.EVENT_BUS.addListener(InputEvent.InteractionKeyMappingTriggered.class, d.orbs::click);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ScreenEvent.Opening.class, d.orbs::opening);
@@ -130,12 +138,16 @@ public final class Doorstep {
         }
     }
 
-    private static Opening.Way way(final Beyond.Stage s) {
-        return switch (s) {
-            case NOTHING -> Opening.Way.SHUT;
-            case LOADING -> Opening.Way.COMING;
-            case READY -> Opening.Way.THERE;
-            case FAILED -> Opening.Way.LOST;
+    private static Opening.Way way(final Beyond.Left l, final Beyond.Stage s) {
+        return switch (l) {
+            case OPEN -> Opening.Way.LEFT;
+            case FADES -> Opening.Way.FADING;
+            case NO -> switch (s) {
+                case NOTHING -> Opening.Way.SHUT;
+                case LOADING -> Opening.Way.COMING;
+                case READY -> Opening.Way.THERE;
+                case FAILED -> Opening.Way.LOST;
+            };
         };
     }
 
@@ -149,8 +161,17 @@ public final class Doorstep {
         }
         final long now = Util.getNanos();
         final double seconds = last == 0 ? 0 : (now - last) / 1e9;
-        opening.step(way(state.stage()), state.choice(), state.progress(), seconds);
+        final Beyond.Left said = beyond.left();
+        // the state is asked once a tick, but the two belong together: a world just let go is no longer one to step into
+        if (said != land) state = beyond.state();
+        land = said;
+        opening.step(way(land, state.stage()), state.choice(), state.progress(), seconds);
         last = now;
+        if (land != Beyond.Left.FADES) faded = false;
+        else if (!faded && opening.veil() == 1) {
+            faded = true;
+            beyond.faded();
+        }
 
         final float part = t.getGameTimeDeltaPartialTick(true);
         orbs.frame(part, opening, seconds);
@@ -183,8 +204,28 @@ public final class Doorstep {
         c.setup(mc.level, from, !mc.options.getCameraType().isFirstPerson(), mc.options.getCameraType().isMirrored(), part);
         // the game builds the land only while it is drawn, so until it is there nobody has to look
         if (state.stage() != Beyond.Stage.LOADING && !inView(mc, c)) return;
-        sight.draw(beyond, new Doorway.Arrival(view.player().position(), view.player().getYRot()), t, part, c);
+        final float over = view.still() ? view.at() : part;
+        sight.draw(beyond, new Doorway.Arrival(view.player().getPosition(over), view.player().getViewYRot(over)), view.still() ? new Still(over) : t, over, c);
         seen = true;
+    }
+
+    /** The game's time for a world in which nothing moves. */
+    private record Still(float at) implements DeltaTracker {
+
+        @Override
+        public float getGameTimeDeltaTicks() {
+            return 0;
+        }
+
+        @Override
+        public float getGameTimeDeltaPartialTick(final boolean runs) {
+            return at;
+        }
+
+        @Override
+        public float getRealtimeDeltaTicks() {
+            return 0;
+        }
     }
 
     private boolean inView(final Minecraft mc, final Camera c) {
@@ -206,6 +247,8 @@ public final class Doorstep {
         left = true;
         seen = false;
         stepped = false;
+        faded = false;
+        land = Beyond.Left.NO;
         state = Beyond.State.NOTHING;
         opening = new Opening();
         if (sight != null) sight.forget();
@@ -240,7 +283,8 @@ public final class Doorstep {
         final RenderTarget picture = seen ? sight.picture() : null;
         shader.safeGetUniform("Level").set((float) opening.level());
         shader.safeGetUniform("Glow").set((float) opening.glow());
-        shader.safeGetUniform("Veil").set((float) opening.veil());
+        // without a picture of the land that was left there is nothing to fade: no mist either
+        shader.safeGetUniform("Veil").set(picture == null && opening.isLeft() ? 1F : (float) opening.veil());
         shader.safeGetUniform("Seen").set(picture == null ? 0F : 1F);
         // a float counts seconds finely for some hours only
         shader.safeGetUniform("Seconds").set((float) (Util.getMillis() % 3_600_000 / 1000.0));

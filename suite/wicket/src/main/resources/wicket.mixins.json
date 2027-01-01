@@ -11,6 +11,7 @@
     "DirectoryLockMixin",
     "MinecraftMixin",
     "PlayerMixin",
+    "ServerGamePacketListenerImplMixin",
     "ServerLifecycleHooksMixin",
     "ServerPlayerMixin",
     "SoundEngineMixin",

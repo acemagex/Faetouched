@@ -1,4 +1,4 @@
-package dev.acemagex.wicket.client;
+package dev.acemagex.wicket.client.flight;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -22,21 +22,21 @@ import org.joml.Matrix4f;
 /**
  * Behind an open screen lies the room alone. Some mods draw their things right before the screen, where no event refuses them
  * (JourneyMap its round map). So the finished picture of the room is kept, and laid over what they drew as the screen begins.
- * {@link Arrival} lays one over another picture by degrees.
+ * The flights lay one over another picture by degrees.
  */
-final class Cover {
+public final class Cover {
 
     private RenderTarget room;
     private boolean kept;
 
     /** The room is drawn, and nothing over it but what the castle allows. */
-    void keep(final GuiGraphics g) {
+    public void keep(final GuiGraphics g) {
         g.flush();
         keep();
     }
 
     /** The picture as it is now. Between two pictures that is the last one, whole. */
-    void keep() {
+    public void keep() {
         final RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
         if (room == null) room = new TextureTarget(main.width, main.height, false, Minecraft.ON_OSX);
         else if (room.width != main.width || room.height != main.height) room.resize(main.width, main.height, Minecraft.ON_OSX);
@@ -45,7 +45,7 @@ final class Cover {
     }
 
     /** Screens can lie on one another: only what comes before the first of them is covered. */
-    void lay(final GuiGraphics g) {
+    public void lay(final GuiGraphics g) {
         if (!kept) return;
         kept = false;
         g.flush();
@@ -57,7 +57,7 @@ final class Cover {
     }
 
     /** Over whatever was drawn since, from 0 (not at all) to 1. It stays kept. */
-    void over(final GuiGraphics g, final double there) {
+    public void over(final GuiGraphics g, final double there) {
         final int k = (int) Math.round(255 * Math.min(1, there));
         if (!kept || k <= 0) return;
         g.flush();
@@ -100,7 +100,7 @@ final class Cover {
         BufferUploader.drawWithShader(b.buildOrThrow());
     }
 
-    void free() {
+    public void free() {
         kept = false;
         if (room == null) return;
         // the flights end when a picture has just begun

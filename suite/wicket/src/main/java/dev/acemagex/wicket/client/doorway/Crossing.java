@@ -47,7 +47,7 @@ public final class Crossing {
      * The keys of movement that are held. To be asked before the two worlds change places: from then on the waiting one's loading
      * screen counts as open, and while a screen is open the game calls no such key held.
      */
-    static Set<KeyMapping> held() {
+    public static Set<KeyMapping> held() {
         final Options o = Minecraft.getInstance().options;
         final Set<KeyMapping> s = new HashSet<>(List.of(o.keyUp, o.keyDown, o.keyLeft, o.keyRight, o.keyJump, o.keyShift));
         s.removeIf(k -> !k.isDown());
@@ -56,7 +56,7 @@ public final class Crossing {
 
     /** @param held from {@link #held()} */
     static void take(final Doorway door, final Portals portals, final Set<KeyMapping> held, final LocalPlayer here, final LocalPlayer there) {
-        final Vec3 saved = there.position();
+        final Vec3 saved = there.position(), old = new Vec3(there.xo, there.yo, there.zo), own = there.getDeltaMovement();
         final Doorway.Arrival to = new Doorway.Arrival(saved, there.getYRot());
         final Vec3 now = door.through(here.position(), to), before = door.through(new Vec3(here.xo, here.yo, here.zo), to), push = door.throughTurned(here.getDeltaMovement(), to);
         there.setYRot(door.through(here.getYRot(), to));
@@ -83,10 +83,11 @@ public final class Crossing {
         final boolean walks = beside && goesOn;
         // whoever jumps through the door doesn't jump on
         if (goesOn) WAIT.retainAll(Set.of(o.keyJump));
-        there.setDeltaMovement(walks && push.x * way.x + push.z * way.z > ALONG * push.horizontalDistance() * way.horizontalDistance() ? new Vec3(push.x, 0, push.z) : Vec3.ZERO);
+        there.setDeltaMovement(walks && push.x * way.x + push.z * way.z > ALONG * push.horizontalDistance() * way.horizontalDistance() ? new Vec3(push.x, 0, push.z) : own);
         LOG.info("Wicket: the player comes out {} where they were last, and {}", beside ? "beside" : "exactly", goesOn ? "walks on" : led ? "stands until the keys were let go" : "stands");
 
-        final Vec3 from = walks ? last : at;
+        // whoever falls or is carried goes on as they did
+        final Vec3 from = walks ? last : at.subtract(saved).add(old);
         there.xo = there.xOld = from.x;
         there.yo = there.yOld = from.y;
         there.zo = there.zOld = from.z;
@@ -104,6 +105,18 @@ public final class Crossing {
         there.setSprinting(walks && here.isSprinting());
         sway(here, there);
         portals.forgetTheStep();
+    }
+
+    /** Somebody who was brought through and didn't walk. They stand where they are already; what is left is their look, their hands and the keys. */
+    public static void brought(final Set<KeyMapping> held, final LocalPlayer here, final LocalPlayer there) {
+        hold(Minecraft.getInstance().options, held, there.isPassenger());
+        there.setXRot(here.getXRot());
+        there.xRotO = there.xBob = there.xBobO = there.getXRot();
+        there.yRotO = there.yBob = there.yBobO = there.getYRot();
+        there.yHeadRot = there.yHeadRotO = there.yBodyRot = there.yBodyRotO = there.getYRot();
+        if (there.isPassenger()) here.input.shiftKeyDown = false;
+        there.input = here.input;
+        rest = Vec3.ZERO;
     }
 
     private static int side(final Set<KeyMapping> held, final KeyMapping one, final KeyMapping other) {
@@ -150,7 +163,16 @@ public final class Crossing {
         if (WAIT.contains(o.keyShift)) i.shiftKeyDown = false;
     }
 
-    /** The view sways with the steps of the one who walks, on both sides of the door alike. */
+    /**
+     * The view sways with the steps of the one who walks, on both sides of the door alike. As it is so far between two ticks,
+     * whatever moment the other world is drawn at.
+     */
+    static void sway(final LocalPlayer from, final LocalPlayer to, final float part) {
+        to.walkDist = to.walkDistO = from.walkDist + (from.walkDist - from.walkDistO) * part;
+        to.bob = to.oBob = from.oBob + (from.bob - from.oBob) * part;
+    }
+
+    /** And the same for one who goes on walking over there. */
     static void sway(final LocalPlayer from, final LocalPlayer to) {
         to.walkDist = from.walkDist;
         to.walkDistO = from.walkDistO;

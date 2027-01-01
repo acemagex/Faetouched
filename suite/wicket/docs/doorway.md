@@ -100,6 +100,7 @@ The world in the centre has an even gold outline, wide enough to be seen on the 
 | Ready | The light fills it, then thins until the world behind is clear. Only then does the step count |
 | Ready, but nothing to show (a server) | Pale mist. The step leads to the game's own way of joining |
 | Failed | The light dies |
+| The player has just come out of it | Open from the first picture on, without any light, and no step counts. Then the land fades into the dark within a second, and the gold about it too. `Beyond.left` says which of the two it is, and `Beyond.faded` is called at the end |
 
 ## The World Behind It
 
@@ -108,6 +109,9 @@ Before each picture of the castle, `Sight` draws the other world with the game's
 - **Nothing between the eye and the door over there is drawn:** the near plane is laid into the door. With a shader pack another way is needed (below).
 - **While a world loads it is drawn all the time,** since the game builds land only where it draws. Once it is ready, only while the door is in view.
 - **The opening is drawn as a shallow box,** not as a flat plane, so an eye right in the plane still sees it.
+- **The one who waits over there may move:** they fall, or a current or a minecart carries them along. The door goes with them, smoothly between two ticks, and who steps through goes on as fast as they did.
+- **A world in which nothing is ticked** is drawn at one moment between its last two ticks (`View.at`), or what moved last would jerk back and forth. With the moment of the last picture in that world, the door shows the very same.
+- **What tilts or twists the view over there doesn't count,** such as a hit, death or nausea: the land would no longer fit the door.
 - **When the castle's land is built anew,** after a change of settings or of the shader pack, the land beyond is too. The game tells only the world that is its own at the moment.
 - **Immersive Portals** hangs its own work round each picture of a world. `Portals` does the same round this one. It finds those parts by name at the start of the game; if one is missing, there is no door in that run, and the log says so.
 
@@ -135,7 +139,7 @@ Before each picture of the castle, `Sight` draws the other world with the game's
 
 ## Reading the Lists
 
-- **They are read again** when one of the game's screens closes, since a world may have been made, renamed or deleted there, and when another world is open behind the door.
+- **They are read again** when one of the game's screens closes, since a world may have been made, renamed or deleted there, and when another world is open behind the door. Never twice at once: both would try the same lock file, and the game leaves a world out whose lock it can't try.
 - **No server hears anything before its wheel is open.** Then all are asked, and again after 30 seconds at the earliest.
 - **Pictures** are the save's `icon.png` and the server's icon, 64 by 64 as in the game.
 

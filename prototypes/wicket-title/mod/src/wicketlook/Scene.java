@@ -62,7 +62,7 @@ final class Scene {
     static final boolean ACCEPT = "yes".equals(System.getenv("WICKETLOOK_ACCEPT"));
     static final boolean PACK = "yes".equals(System.getenv("WICKETLOOK_PACK"));
     /** Which start of the game this is: "first" (nobody has answered the terms yet), "own" (the launcher's heap, Wicket as shipped), "off" or "early". */
-    private static final String PART = System.getenv().getOrDefault("WICKETLOOK_PART", "first");
+    static final String PART = System.getenv().getOrDefault("WICKETLOOK_PART", "first");
     private record Step(int section, String name, BooleanSupplier run) {}
 
     private final List<Step> steps = new ArrayList<>();
@@ -104,6 +104,8 @@ final class Scene {
             case "start-own" -> { new DoorPart(this, false).start(); quit(); }
             case "asleep-own" -> { new DoorPart(this, false).asleep(); killedGame(); }
             case "flight", "flight-shaders" -> { new FlightPart(this, PART.equals("flight") && !PACK).play(); quit(); }
+            case "passage", "passage-shaders" -> { new PassagePart(this).play(); quit(); }
+            case "wait" -> { new WaitPart(this, new DoorPart(this, false)).play(); quit(); }
             case "page", "page-unmended" -> { new DoorPart(this, false).page(PART.equals("page")); quit(); }
             case "own" -> { early(); stay(); aWorldFromTheList(); quit(); }
             case "early" -> { early(); aWorldFromTheList(); killedGame(); }

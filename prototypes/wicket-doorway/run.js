@@ -3,7 +3,7 @@
 //   node run.js build    compile the test mod only (in a build slot)
 //   node run.js          compile, start the client and the castle's server, play the scene, judge it
 //
-//   --part <door|new|land|menus|shaders|step|gold>  only one of the five, or of the door only the ways through it, or of the shaders only the gold
+//   --part <door|new|land|left|menus|shaders|step|gold>  only one of the six, or of the door only the ways through it, or of the shaders only the gold
 //   --wicket <jar> another Wicket than the one that was built here, to see what it did before. The scene is compiled against the built one
 //   --fixes <jar>  another Faetouched Fixes than the pack's: the land needs one that mends World Preview
 //   --work <folder>      results and the small game folder (default ~/faetouched-wicket-doorway)
@@ -205,7 +205,7 @@ function judge(out) {
   fs.mkdirSync(work, { recursive: true });
   const test = withBuildSlot('javac of prototypes/wicket-doorway', build);
   if (argv[0] === 'build') return;
-  const parts = ONE ? [ONE] : ['door', 'new', 'land', 'menus', 'shaders'];
+  const parts = ONE ? [ONE] : ['door', 'new', 'land', 'left', 'menus', 'shaders'];
   // the pictures of a part that isn't played now are kept
   for (const part of parts) fs.rmSync(path.join(work, 'run', part), { recursive: true, force: true });
   let bad = 0;

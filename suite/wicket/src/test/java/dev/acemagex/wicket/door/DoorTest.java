@@ -73,6 +73,39 @@ class DoorTest {
         assertTrue(g.own.isEmpty());
     }
 
+    /** A world is left: the game empties its fields one by one, and the land is put aside before the last of them. */
+    @Test
+    void whatWasRememberedBeforeTheEndComesBackWithTheLand() throws Exception {
+        final Game g = new Game();
+        final Slots s = new Slots();
+        s.field(g, Game.class, "level", null);
+        s.field(g, Game.class, "health", 0);
+        Game.WORLDS.clear();
+        s.map(Game.class, "WORLDS");
+        g.level = "world";
+        g.health = 7;
+        Game.WORLDS.put("overworld", "world");
+        final Slots.Kept last = s.look();
+        assertEquals("world", g.level, "looking takes nothing away");
+        g.level = null;
+
+        final Slots.Kept land = s.fresh(), castle = s.fresh();
+        s.change(land, castle);
+        s.remember(land, last);
+        assertNull(g.level);
+        assertTrue(Game.WORLDS.isEmpty(), "the game lets go of nothing of the world's");
+        g.level = "castle";
+        Game.WORLDS.put("overworld", "castle");
+
+        s.change(castle, land);
+        assertEquals("world", g.level);
+        assertEquals(7, g.health);
+        assertEquals(Map.of("overworld", "world"), Game.WORLDS);
+        s.change(land, castle);
+        assertEquals("castle", g.level);
+        Game.WORLDS.clear();
+    }
+
     @Test
     void whatWaitsMayComeOverSeveralPicturesAndNothingOvertakesIt() {
         final Waiting<String> w = new Waiting<>();
@@ -197,7 +230,7 @@ class DoorTest {
         assertEquals(Hooks.class.getName(), json.get("plugin").getAsString());
         final String in = "/" + json.get("package").getAsString().replace('.', '/') + "/";
         final var names = json.getAsJsonArray("client");
-        assertEquals(10, names.size());
+        assertEquals(11, names.size());
         for (final JsonElement e : names) assertTrue(DoorTest.class.getResource(in + e.getAsString() + ".class") != null, e.getAsString());
     }
 }

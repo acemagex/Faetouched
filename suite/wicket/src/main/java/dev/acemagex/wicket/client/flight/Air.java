@@ -1,6 +1,5 @@
 package dev.acemagex.wicket.client.flight;
 
-import dev.acemagex.wicket.client.door.Sessions;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.world.level.material.FogType;
@@ -47,9 +46,12 @@ public final class Air {
         });
     }
 
-    /** What is drawn or asked for just now is the castle. */
+    /**
+     * What is drawn or asked for just now is the castle, also where it is looked into from a world: with another distance or another
+     * air the game would build all of its land anew.
+     */
     public static boolean isHere() {
-        return inside.getAsBoolean() && !Sessions.inBack();
+        return inside.getAsBoolean();
     }
 
     /** How far the game draws, in chunks, if its own answer is {@code own}. */
