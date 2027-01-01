@@ -37,6 +37,7 @@ As `Fixes.java` declares them. A fix arms only when every mod it targets is load
 | `rhino_closed_worlds` | both | Active | `rhino 2101.2.8-build.91` | [page](closed-worlds.md) |
 | `fabric_local_receivers` | both | Active | `fabric_networking_api_v1 4.3.1+204211bf19` | [page](closed-worlds.md) |
 | `fabric_local_receivers_client` | client | Active | `fabric_networking_api_v1 4.3.1+204211bf19` | [page](closed-worlds.md) |
+| `fabric_early_packets` | both | Active | `fabric_networking_api_v1 4.3.1+204211bf19`, `neoforge 21.1.265`-`268` | [page](start-races.md) |
 | `connectivity_closed_worlds` | client | Active | `connectivity 7.7` | [page](closed-worlds.md) |
 | `watut_closed_worlds` | client | Active | `watut 1.21.0-1.2.7` | [page](closed-worlds.md) |
 | `alexscaves_closed_worlds` | client | Active | `alexscaves 2.0.4` | [page](closed-worlds.md) |
