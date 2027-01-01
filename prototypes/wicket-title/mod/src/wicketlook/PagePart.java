@@ -44,6 +44,7 @@ final class PagePart {
         switch (start) {
             case "page-unmended" -> part.page(false);
             case "page-waits" -> { aWorld(false); theOtherSeed(); readOnce(); }
+            case "page-left" -> { aWorld(true); madeMeanwhile(); leftMeanwhile(); readOnce(); }
             default -> { aWorld(true); madeMeanwhile(); typedMeanwhile(); leftMeanwhile(); part.page(true); readOnce(); }
         }
     }

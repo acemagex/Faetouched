@@ -112,7 +112,7 @@ final class Scene {
             case "back" -> { new BackPart(this, new DoorPart(this, false)).play(); quit(); }
             // its last step closes the game itself, and its world's server writes down the end
             case "stand" -> new StandPart(this, new DoorPart(this, false)).play();
-            case "page", "page-waits", "page-unmended" -> { new PagePart(this, new DoorPart(this, false)).play(PART); quit(); }
+            case "page", "page-left", "page-waits", "page-unmended" -> { new PagePart(this, new DoorPart(this, false)).play(PART); quit(); }
             case "own" -> { early(); stay(); aWorldFromTheList(); quit(); }
             case "early" -> { early(); aWorldFromTheList(); killedGame(); }
             default -> {

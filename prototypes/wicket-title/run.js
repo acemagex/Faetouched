@@ -30,6 +30,7 @@
 //   node run.js [pack] door page   without a castle: the page for a new world with World Preview's map (PagePart), beside C2ME. Once as it
 //                        ships, once with the Fixes' world_preview_no_standstill off, and with few mods first with world_preview_put_away off:
 //                        there the picture must stand still, and here the page must not be left. The land must be the same (--fixes <jar>)
+//   node run.js [pack] door page left   of that only who leaves while the map's server is made, with one world from a finished map as the control
 //
 //   node run.js pack door start --press-accept   Wicket's own castle and nothing lent: the yes, its process, the hall, one world through the door
 //                        and back; then a second start, where the game is killed while the castle sleeps behind that world
@@ -79,7 +80,7 @@ const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-ti
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
 const beside = folder(argv, work, env.fail), isNeighbour = neighbour(beside);
 if ((beside || process.env.FAETOUCHED_CLIENT_TURN) && argv.includes('--press-accept')) env.fail('--press-accept starts a javaw.exe, which stops a neighbour: not with --beside or in a client\'s turn');
-const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), START = DOOR && argv.includes('start'), MAPS = DOOR && argv.includes('maps'), MENU = MAPS || DOOR && argv.includes('menu'), ONCE = DOOR && argv.includes('once'), PASSAGE = argv.includes('passage'), WORKS = argv.includes('works'), FLIGHT = PASSAGE || WORKS || argv.includes('flight'), WAIT = DOOR && argv.includes('wait'), BACK = DOOR && argv.includes('back'), STAND = DOOR && argv.includes('stand'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK && (PASSAGE || WORKS) ? 30 : PACK || DOOR ? 20 : 10;
+const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), LEFT = PAGE && argv.includes('left'), START = DOOR && argv.includes('start'), MAPS = DOOR && argv.includes('maps'), MENU = MAPS || DOOR && argv.includes('menu'), ONCE = DOOR && argv.includes('once'), PASSAGE = argv.includes('passage'), WORKS = argv.includes('works'), FLIGHT = PASSAGE || WORKS || argv.includes('flight'), WAIT = DOOR && argv.includes('wait'), BACK = DOOR && argv.includes('back'), STAND = DOOR && argv.includes('stand'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK && (PASSAGE || WORKS) ? 30 : PACK || DOOR ? 20 : 10;
 if (START && !(ACCEPT && PACK)) env.fail('"start" is played with "pack" and --press-accept only');
 if (MENU && (!PACK || START || PAGE || ACCEPT)) env.fail('"menu" is played with "pack door", and in a castle that is lent');
 const WITHOUT = argv.includes('--without') ? argv[argv.indexOf('--without') + 1] || '' : null;
@@ -568,7 +569,7 @@ function judge({ part, out }) {
     const log = path.join(out, 'latest.log');
     for (const x of saves.judgeLog(fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '')) { console.log(`${x.ok ? 'ok  ' : 'FAIL'} ${x.name}${x.ok ? '' : ': ' + x.more}`); if (!x.ok) more++; }
   }
-  if (['page', 'page-waits'].includes(part)) {
+  if (['page', 'page-left', 'page-waits'].includes(part)) {
     const log = path.join(out, 'latest.log'), text = fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '';
     const wrong = text.split(/\r?\n/).filter((l) => /\/(ERROR|FATAL)\] \[world_preview\//.test(l) || /\/(WARN|ERROR)\] \[faetouched_fixes\/.*world_preview/.test(l));
     console.log(`${text && !wrong.length ? 'ok  ' : 'FAIL'} neither World Preview nor its fixes complain in the log${wrong.length ? ': ' + wrong.slice(0, 4).join(' | ').slice(0, 900) : ''}`);
@@ -618,10 +619,10 @@ function sameLand(played) {
   const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : PASSAGE ? '-passage' : WORKS ? '-works' : FLIGHT ? '-flight' : '')), played = [];
   fs.rmSync(all, { recursive: true, force: true });
   // the first start finds nothing in the computer's memory yet, so the two whose times are compared come after it
-  const parts = START ? ['start-own', 'asleep-own'] : MENU ? [MAPS ? 'maps' : 'menu'] : PAGE ? [...(PACK ? [] : ['page-unmended']), 'page-waits', 'page'] : WAIT ? ['wait'] : BACK ? ['back'] : STAND ? ['stand'] : ONCE ? ['door-once'] : WORKS ? ['works', 'works-next'] : PASSAGE ? (PACK || argv.includes('plain') ? ['passage'] : ['passage', 'passage-shaders']) : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
+  const parts = START ? ['start-own', 'asleep-own'] : MENU ? [MAPS ? 'maps' : 'menu'] : LEFT ? ['page-left'] : PAGE ? [...(PACK ? [] : ['page-unmended']), 'page-waits', 'page'] : WAIT ? ['wait'] : BACK ? ['back'] : STAND ? ['stand'] : ONCE ? ['door-once'] : WORKS ? ['works', 'works-next'] : PASSAGE ? (PACK || argv.includes('plain') ? ['passage'] : ['passage', 'passage-shaders']) : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
   for (const part of parts) {
     played.push(await play(test, part, all));
     if (played.at(-1).why) break; // stopped from outside: the next would fare no better
   }
-  process.exit(played.map(judge).concat(PAGE ? sameLand(played) : 0).some(Boolean) || played.some((p) => p.why) || played.length < parts.length ? 1 : 0); // the meter runs for ever, and would keep this open with the whole computer held
+  process.exit(played.map(judge).concat(PAGE && !LEFT ? sameLand(played) : 0).some(Boolean) || played.some((p) => p.why) || played.length < parts.length ? 1 : 0); // the meter runs for ever, and would keep this open with the whole computer held
 })();
