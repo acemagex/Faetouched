@@ -2,6 +2,12 @@
 
 New entries go at the top. Full October–December 2026 history is preserved in [archive/log-2026-q4.md](archive/log-2026-q4.md).
 
+## 2027-01-01
+
+- **A world is left through the castle's door, and a waiting one can hurt (Wicket 0.8.0, the author's yes):** after "Save and Quit to Title" the view draws back out of the world into the hall, 4.1 seconds until the player walks again, where it was 9.6 in the same test. The land stays in the door for about three seconds and fades. Who is hurt over there while they wait is pulled in, with half a heart left at the least until their first step through. 172 of 172 facts held in the whole pack with shaders, and every save came through ([how](../suite/wicket/docs/door.md)).
+- **A review found two rare faults in it, which 0.8.1 is to mend:** a player saved dead when a mod takes the last heart without a blow in the tick the world closes, and the pushes of animals in a tight pen, which add up and fling the player away at the step.
+- **How the door in the world itself looks at night (the author's choice):** its mist dims with the light around it and keeps a faint glow.
+
 ## 2026-12-31
 
 - **A new world is made in the castle (Wicket 0.7.0 and Faetouched Fixes 1.41.0, the author's yes):** plus has the wheel give way to a menu with name, mode, difficulty, commands and seed about a map of the land. The map is World Preview's, mended so that it shows the land the world will really have: 36 of 36 places compared were the same. Each map leaves about 200 MB in memory until the game is closed ([how](../suite/wicket/docs/new-world.md)).
