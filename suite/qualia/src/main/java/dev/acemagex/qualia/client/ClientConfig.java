@@ -21,13 +21,14 @@ public final class ClientConfig {
     private static final ModConfigSpec.BooleanValue PARTICLES;
     private static final ModConfigSpec.BooleanValue OVERLAYS;
     private static final ModConfigSpec.BooleanValue NAMES;
+    private static final ModConfigSpec.BooleanValue FLEECE;
     private static final ModConfigSpec.IntValue PARTICLE_DISTANCE;
     private static final ModConfigSpec.BooleanValue MIXINS;
     private static final ModConfigSpec.BooleanValue RECIPE_VIEWER;
 
     static {
         final ModConfigSpec.Builder b = new ModConfigSpec.Builder();
-        LOOK = b.comment("Every look mechanism at once (look files' tints, overlays, glows, particles and names; item models by value).",
+        LOOK = b.comment("Every look mechanism at once (look files' tints, overlays, glows, particles, names and fleeces; item models by value).",
                 "The tooltip fix for zero bonuses is not look and stays.").define("look", true);
         // A boolean since 0.7.0 (suite/qualia/docs/look-tints.md): a 0.6 file's "model", "wash" or "off" fails the spec's
         // check and NeoForge corrects it to true at the first load, with a backup. (0.6.0's first build defined it with
@@ -41,9 +42,10 @@ public final class ClientConfig {
         PARTICLES = b.comment("Particles from look files.").define("particles", true);
         OVERLAYS = b.comment("Overlay textures from look files.").define("overlays", true);
         NAMES = b.comment("Name tags from look files.").define("names", true);
+        FLEECE = b.comment("Sheep's wool from look files: false draws the game's own.").define("fleece", true);
         PARTICLE_DISTANCE = b.comment("Blocks from the camera beyond which look-file particles spawn nothing.").defineInRange("particle_distance", 32, 0, 512);
-        MIXINS = b.comment("The hard switch: false stops Qualia's three client mixins (tint and recolour, glow, glow colour) from being applied",
-                "at all, read as text before they apply, so it takes effect at the next start. With them off, no tint and no client glow is drawn.")
+        MIXINS = b.comment("The hard switch: false stops Qualia's four client mixins (tint and recolour, glow, glow colour, fleece) from being applied",
+                "at all, read as text before they apply, so it takes effect at the next start. With them off, no tint, no client glow and no other fleece is drawn.")
                 .define("mixins", true);
         // 0.8.0: a plain boolean (no list validator, the rule since the launch crash), read at EMI's reload
         RECIPE_VIEWER = b.comment("The recipe viewer (EMI): a mark on recipes that demand or keep a quale, and info pages for graded items.",
@@ -59,6 +61,7 @@ public final class ClientConfig {
     private static volatile boolean particles = true;
     private static volatile boolean overlays = true;
     private static volatile boolean names = true;
+    private static volatile boolean fleece = true;
     private static volatile int particleDistance = 32;
     private static volatile boolean mixins = true;
     private static volatile boolean recipeViewer = true;
@@ -85,6 +88,7 @@ public final class ClientConfig {
             final boolean pa = PARTICLES.get();
             final boolean ov = OVERLAYS.get();
             final boolean nm = NAMES.get();
+            final boolean fl = FLEECE.get();
             final int pd = PARTICLE_DISTANCE.get();
             final boolean mx = MIXINS.get();
             final boolean rv = RECIPE_VIEWER.get();
@@ -96,6 +100,7 @@ public final class ClientConfig {
             particles = pa;
             overlays = ov;
             names = nm;
+            fleece = fl;
             particleDistance = pd;
             mixins = mx;
             refreshFailed = false; // a later failure is logged again
@@ -138,6 +143,11 @@ public final class ClientConfig {
         return look && names;
     }
 
+    /** Whether a sheep's wool may be drawn with a look file's texture (0.13.0). */
+    public static boolean fleece() {
+        return look && fleece;
+    }
+
     public static int particleDistance() {
         return particleDistance;
     }
@@ -151,7 +161,7 @@ public final class ClientConfig {
     static java.util.List<String[]> settings() {
         return java.util.List.of(new String[] {"look", String.valueOf(look)}, new String[] {"tint", String.valueOf(tint)},
                 new String[] {"recolour", String.valueOf(recolour)}, new String[] {"glow", String.valueOf(glow)}, new String[] {"particles", String.valueOf(particles)},
-                new String[] {"overlays", String.valueOf(overlays)}, new String[] {"names", String.valueOf(names)},
+                new String[] {"overlays", String.valueOf(overlays)}, new String[] {"names", String.valueOf(names)}, new String[] {"fleece", String.valueOf(fleece)},
                 new String[] {"particle_distance", String.valueOf(particleDistance)}, new String[] {"mixins (read again at the next start)", String.valueOf(mixins)});
     }
 }

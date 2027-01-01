@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "quale": "fleecelook:grade",
+  "on": {
+    "entities": [
+      "minecraft:sheep"
+    ]
+  },
+  "fleece": [
+    {
+      "when": {
+        "exactly": "plain"
+      },
+      "texture": "fleecelook:textures/entity/sheep/gone.png"
+    }
+  ]
+}

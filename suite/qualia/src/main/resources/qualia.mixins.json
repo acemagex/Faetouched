@@ -7,7 +7,8 @@
   "client": [
     "LivingEntityRendererMixin",
     "MinecraftMixin",
-    "LevelRendererMixin"
+    "LevelRendererMixin",
+    "SheepFurLayerMixin"
   ],
   "injectors": {
     "defaultRequire": 0
