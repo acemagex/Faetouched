@@ -18,6 +18,8 @@
 //   --jars <folder>      takes perfrecord.jar and perfdrive.jar from there instead of the work folder
 //   --set <NAME>=<text>  replaces $NAME in the scene file (may repeat)
 //   --sound on           leaves the author's volume. Without it every client is silent: a hidden one was heard on 2026-12-23
+//   --beside <folder>    lets one other test client run beside this one: the one whose --work is that folder (neighbour.js). Only for
+//                        the trial of two at once; a timed run has no neighbour
 //   --visible            on the author's desktop, for a timed run with nobody at the PC. Without it nobody sees the client
 //                        (tools/hidden-desktop.js), and it draws up to twice as many frames
 //
@@ -34,10 +36,11 @@ const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const env = require('./env.js');
 const others = require('./others.js');
+const { note, folder, neighbour } = require('./neighbour.js');
 const { listJavaProcesses } = require(path.join(env.repo, 'tools/headless-test.js'));
 const hidden = require(path.join(env.repo, 'tools/hidden-desktop.js'));
 
-const work = env.work();
+const args = process.argv.slice(2), work = env.work(), beside = folder(args, work, env.fail), isNeighbour = neighbour(beside);
 const client = path.join(work, 'client'), pristine = path.join(work, 'pristine'), parked = path.join(work, 'parked');
 const NEVER = /(^|[\\/])(web_server\.json|resourceful-config-web\.json|\.env[^\\/]*)$/; // these two hold logins: never copied, never read
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -62,7 +65,7 @@ function withoutCastle(file) {
 }
 
 function copy() {
-  if (listJavaProcesses().some(mine)) env.fail('one of our clients is running');
+  if (listJavaProcesses().some((p) => mine(p) && !isNeighbour(p.pid))) env.fail('one of our clients is running');
   const game = path.join(env.main, 'minecraft');
   fs.mkdirSync(client, { recursive: true });
   fs.rmSync(pristine, { recursive: true, force: true });
@@ -226,9 +229,9 @@ const took = new Map(); // seconds the last run of a scene took, with everything
 async function one(o) {
   const begun = Date.now(), needs = took.get(o.scene) || Number(o.minutes) * 60 * 0.8;
   if (begun + needs * 1000 > turnEnd) { console.log(`${clock()} ${o.label}: LEFT OUT, it needs about ${Math.round(needs)} s and the turn has ${Math.round((turnEnd - begun) / 1000)} s left`); return true; }
-  if (gameOpen() || listJavaProcesses().some((p) => isClient(p))) { console.log(`${o.label}: NOT STARTED, a game client is running (${gameOpen() || 'java.exe'})`); process.exitCode = 6; return false; }
+  if (gameOpen() || listJavaProcesses().some((p) => isClient(p) && !isNeighbour(p.pid))) { console.log(`${o.label}: NOT STARTED, a game client is running (${gameOpen() || 'java.exe'})`); process.exitCode = 6; return false; }
   // Windows' own desktop draws more than the limit while somebody looks on from afar: that spoils a timing, and no picture
-  const large = others.big({ except: Number(o.quiet) > 0 ? [] : ['dwm'] });
+  const large = others.big({ except: Number(o.quiet) > 0 ? [] : ['dwm'], allowed: isNeighbour });
   if (large.length) { console.log(`${o.label}: NOT STARTED, too big to measure beside: ${large.join('; ')}`); process.exitCode = 7; return false; }
   const changed = prepare(o);
   const out = path.join(work, 'runs', o.label);
@@ -246,7 +249,8 @@ async function one(o) {
     let list;
     try { list = others.processes(); } catch (e) { return; } // the next look comes in ten seconds
     if (gameOpen(list)) stop(`the author started the game (${gameOpen(list)})`);
-    const opened = others.big({ list, quick: true, mine: [java.pid] });
+    let opened = [];
+    try { opened = others.big({ list, quick: true, mine: [java.pid], allowed: isNeighbour }); } catch (e) { return; }
     if (opened.length) stop('opened beside the run: ' + opened.join('; '));
   }, 10000);
   const timer = setTimeout(() => {
@@ -305,10 +309,11 @@ async function watch(label, hours) {
 }
 
 (async () => {
-  const argv = process.argv.slice(2);
+  const argv = args;
   if (argv[0] === 'copy') return copy();
   if (argv[0] === 'watch') return watch(argv[1], Number(argv[2] || 4));
   if (hidden.again(argv)) return;
+  note(work);
   const runs = [[]];
   for (const a of argv) a === '+' ? runs.push([]) : runs[runs.length - 1].push(a);
   const all = runs.map(readOptions);

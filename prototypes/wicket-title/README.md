@@ -16,7 +16,7 @@ Tries [Wicket](../../suite/wicket/docs/index.md) in a hidden, muted test client:
 
 **The trial sets Wicket's switch itself, both ways.** The pack's own `wicket-client.toml` holds whatever its player chose. Any other test client that copies the pack's config and waits for the title must write `castle = false` there, or it waits in front of the terms or the castle.
 
-Results and pictures go to `~/faetouched-wicket-title/`, or the folder given with `--work`.
+Results and pictures go to `~/faetouched-wicket-title/`, or the folder given with `--work`. `--heap <MB>` gives the game another heap than the trial's own. `--beside <folder>` lets one other test client run at the same time ([two clients at once](../two-clients/README.md)); not with `--press-accept`.
 
 ## The terms
 
