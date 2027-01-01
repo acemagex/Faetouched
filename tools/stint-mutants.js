@@ -485,7 +485,7 @@ const MUTANTS = [
     from: "k.reach(), new ArrayList<>()", to: "64, new ArrayList<>()", expect: 'ReplayTest' },
   { name: '0.20.0 replay: each act a stroke of its own', file: JAVA + 'replay/ChipsForm.java',
     from: "there.shared(k.stroke(), StrokeTally.class, StrokeTally::new)", to: "new dev.acemagex.heddle.api.CellReplay.StrokeTally()", expect: 'ReplayTest' },
-  { name: '0.20.0 replay: every act at once', file: JAVA + 'replay/Replay.java',
+  { name: '0.32.0 replay: every act at once', file: JAVA + 'replay/Replay.java',
     from: "at.since >= gap()", to: "true", expect: 'ReplayTest' },
   { name: '0.20.0 log: the acts of another player kept as its own', file: JAVA + 'replay/ActLog.java',
     from: "!by.equals(Optional.of(player))", to: "false", expect: 'ReplayTest' },
@@ -510,7 +510,7 @@ const MUTANTS = [
     from: "return passes ? was : Double.isNaN(was) ? judged : Math.min(was, judged);", to: "return judged;", expect: 'RecTest' },
   { name: '0.25.0 luck: every asking of a step draws the same', file: JAVA + 'record/Luck.java',
     from: "s.draws++", to: "s.draws", expect: 'RecTest' },
-  { name: '0.25.0 replay: its time runs too fast', file: JAVA + 'replay/Replay.java',
+  { name: '0.32.0 replay: its time runs too fast', file: JAVA + 'replay/Replay.java',
     from: "at.since++;", to: "at.since += 2;", expect: 'ReplayTest' },
   // 0.32.0: work at a rate of its own
   { name: '0.32.0 pace: a ray held still is work', file: JAVA + 'replay/TraceForm.java',
