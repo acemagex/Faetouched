@@ -1,9 +1,9 @@
 ---
 title: "Faetouched Fixes"
-summary: "Router for Faetouched Fixes (1.41.2): 56 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked."
+summary: "Router for Faetouched Fixes (1.41.3): 57 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked."
 kind: router
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 covers:
   - fixes/gradle.properties
   - fixes/src/main/java/net/faetouched/fixes/core/Fixes.java
@@ -11,7 +11,7 @@ depends_on:
   - knowledge/decisions/0017-faetouched-fixes.md
 ---
 
-# Faetouched Fixes (`1.41.2`)
+# Faetouched Fixes (`1.41.3`)
 
 Pack-owned patches (`faetouched_fixes`). Policy: [ADR 0017](../../knowledge/decisions/0017-faetouched-fixes.md).
 
@@ -25,6 +25,7 @@ Pack-owned patches (`faetouched_fixes`). Policy: [ADR 0017](../../knowledge/deci
 | [item-losses.md](item-losses.md) | reference | Lost items |
 | [start-races.md](start-races.md) | reference | Mods that collide, at the start or as a player joins or leaves |
 | [cancelled-hits.md](cancelled-hits.md) | reference | Cancelled hits a creature remembers |
+| [item-groups.md](item-groups.md) | reference | The creative tabs, built at every opening of a world |
 | [worldgen-and-c2me.md](worldgen-and-c2me.md) | reference | Worldgen and previews |
 | [world-preview.md](world-preview.md) | reference | World Preview's map of a seed, and the world that runs beside it |
 | [liquid-reactions.md](liquid-reactions.md) | reference | Reactions beside unmade land |
