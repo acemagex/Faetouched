@@ -56,6 +56,7 @@
     "trellis": { "src": ["suite/trellis/src/main/java/dev/acemagex/trellis/core/world/TrellisCommands.java", "suite/trellis/src/main/java/dev/acemagex/trellis/wiring/GardenRows.java"] },
     "trellisc": { "src": ["suite/trellis/src/main/java/dev/acemagex/trellis/wiring/client/RingRow.java"] },
     "effluvia": { "src": ["suite/effluvia/src/main/java/dev/acemagex/effluvia/test/TestCommand.java", "suite/effluvia/src/main/java/dev/acemagex/effluvia/world/GasData.java", "suite/effluvia/src/main/java/dev/acemagex/effluvia/rig/RigCommand.java"] },
+    "wicket": { "src": ["suite/wicket/src/main/java/dev/acemagex/wicket/client/Works.java"] },
     "vein": { "src": ["minecraft/kubejs/server_scripts/faetouched_vein_command.js"] },
     "leshy": { "src": ["minecraft/kubejs/server_scripts/faetouched_leshy.js"] },
     "sheerie": { "src": ["minecraft/kubejs/server_scripts/faetouched_sheerie.js"] },
@@ -437,6 +438,15 @@
       ]
     },
     {
+      "id": "wicket",
+      "title": "Wicket: build on the castle",
+      "blurb": "The castle in which the game begins, as a world to change. Only while the castle is switched on.",
+      "commands": [
+        { "cmd": "/wicket castle edit", "does": "Leaves the world you are in and opens the castle as a creative world, \"Wicket's Castle\". It is made the first time, and opened as you left it after that.", "side": "client", "op": 0, "use": "play" },
+        { "cmd": "/wicket castle save", "does": "In that world: writes the castle into `config/wicket/castle.zip`. It stands from the castle's next start on.", "side": "client", "op": 0, "use": "play" }
+      ]
+    },
+    {
       "id": "pack",
       "title": "Pack tools",
       "blurb": "Scripts of the pack itself (KubeJS), and two commands of Faetouched Fixes.",
@@ -506,6 +516,7 @@
         { "cmd": "/heddle test row hold-restart-before|hold-restart-after", "does": "The chunk holds' restart row, one half before the server stops and one after it starts again on the same world.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/heddle test row watch-unloads|watch-catches-up", "does": "Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/guest join|heard", "does": "For the server row of Fixes' flight limit (the test mod only): a player with no computer joins, or says what Fixes sent them since last asked.", "side": "server", "op": 2, "use": "harness" },
+        { "cmd": "/guest early", "does": "For the server row of Fixes' early packets (the test mod only, beside Do a Barrel Roll): the player with no computer sends a roll before that mod listens, and it says whether they are still there or were put out.", "side": "server", "op": 2, "use": "harness" },
         { "cmd": "/guest writes <setting> <value>", "does": "Changes a line of Fixes' settings file, as somebody with an editor would.", "side": "server", "op": 2, "use": "harness" },
         { "cmd": "/stopwatch leave|join", "does": "For the server row of Fixes' AStages stopwatch (the test mod only): leaves that stopwatch running, or has a player with no computer join and says whether they came in.", "side": "server", "op": 2, "use": "harness" },
         { "cmd": "/trough build|row", "does": "For the server row of Fixes' liquid reactions (the test mod only): writes lava and water across four chunks with nothing reacted, or says what each block of it is now.", "side": "server", "op": 2, "use": "harness" },

@@ -160,7 +160,7 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router for Faetouched Fixes (1.40.1): 48 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
+      "summary": "Router for Faetouched Fixes (1.40.3): 51 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-31",
@@ -289,7 +289,7 @@
     "fixes/docs/start-races.md": {
       "id": "fixes/docs/start-races.md",
       "title": "Faetouched Fixes: Mods That Collide",
-      "summary": "Two threads at one thing: renderers and packets at the start, AStages' one stopwatch at a join, settings gone after a failed one.",
+      "summary": "Two threads at one thing: renderers and packets at the start, AStages' stopwatch, Copycats+'s blocks and an early packet at a join, settings after one.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-31",
@@ -297,6 +297,9 @@
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/commonnetworking/**",
         "fixes/src/main/java/net/faetouched/fixes/mixin/astages/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/fabricapi/EarlyPacketMixin.java",
+        "fixes/src/main/java/net/faetouched/fixes/fix/copycats/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/copycats/**",
         "fixes/src/main/java/net/faetouched/fixes/mixin/effortlessbuildingexpanded/ConfigValueMixin.java",
         "fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/EntityRendererLockMixin.java",
         "fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/BlockEntityRendererLockMixin.java"
@@ -970,6 +973,23 @@
       "covers": [],
       "depends_on": [],
       "relates_to": []
+    },
+    "knowledge/gameplay/lobby-castle.md": {
+      "id": "knowledge/gameplay/lobby-castle.md",
+      "title": "The Lobby World: the Castle and the Way In",
+      "summary": "The author's words on the castle that the loading picture turns into, and what the first draft makes of them: lake, island, hall, gate and flight.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-31",
+      "depth": 1,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/lobby-world.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/lobby-wheel.md",
+        "suite/wicket/docs/castle.md"
+      ]
     },
     "knowledge/gameplay/lobby-trials.md": {
       "id": "knowledge/gameplay/lobby-trials.md",
@@ -2273,7 +2293,7 @@
       "summary": "How a test client runs on a Windows desktop that nobody sees, why it can't take the mouse, how to end it from outside, and what the proof showed.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "tools/hidden-desktop.js",
@@ -2604,7 +2624,7 @@
       "summary": "Path-scoped traps when reading mod jars, class files and source clones: nested jars, false empties, commented JSON, hanging clones.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [
         "tools/jar.js",

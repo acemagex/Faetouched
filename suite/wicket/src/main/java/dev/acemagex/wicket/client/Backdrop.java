@@ -51,6 +51,11 @@ final class Backdrop implements Brush {
         return only;
     }
 
+    /** The soft round light, for whoever draws it into the world. */
+    int glow() {
+        return glow.getId();
+    }
+
     /** Seconds of pictures so far, for what moves with them. After a hitch it goes on from where it stood, so nothing jumps. */
     double seconds() {
         return seconds;
@@ -69,6 +74,12 @@ final class Backdrop implements Brush {
             if (!room) night.draw(wide(), high(), 1, seconds);
             night.veil(wide(), high(), seconds, room ? there : 1);
         });
+    }
+
+    /** The picture's mist over the real castle, 0 to 1. */
+    void haze(final GuiGraphics g, final double there) {
+        tick();
+        paint(g, () -> night.haze(wide(), high(), seconds, there));
     }
 
     /** One window of the castle at a place of the interface, dark or lit or between, with its light around it. */
