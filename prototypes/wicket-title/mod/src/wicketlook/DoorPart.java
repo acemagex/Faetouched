@@ -260,10 +260,7 @@ final class DoorPart {
         s.until("the page to make one", 180, () -> MC.screen instanceof CreateWorldScreen);
         s.act("look", () -> Scene.fact("new world: the one that waited is closed and free by then", field("Sessions", null, "back") == null && !locked(save) && door.state().stage() == Beyond.Stage.NOTHING, door.state()));
         if (there("com.caeruleusTait.world.preview.WorldPreview")) {
-            s.act("open its preview", () -> {
-                var bar = (TabNavigationBar) MC.screen.children().stream().filter(c -> c instanceof TabNavigationBar).findFirst().orElseThrow();
-                bar.selectTab(bar.children().size() - 1, false);
-            });
+            s.act("open its preview", DoorPart::preview);
             s.until("the preview's own server", 180, () -> standIns > 0);
             s.ticks(100);
             s.act("a picture of it", () -> { Scene.shot("door-new-world"); castleHolds("new world: with its preview drawn"); });
@@ -272,6 +269,39 @@ final class DoorPart {
         s.until("the preview's server is gone", 60, () -> MC.screen == null && standInsGone == standIns);
         s.ticks(20);
         s.act("look", () -> castleHolds("new world: given up again"));
+    }
+
+    /** With no castle and no world: a drawn map is put away with Escape, twice, as the second map begins with what the first has left. */
+    void page(boolean mended) {
+        s.first();
+        s.until("the title", 60, () -> Scene.is("TitleScreen"));
+        for (int time = 1; time <= (mended ? 2 : 1); time++) {
+            final int n = time;
+            s.act("make a new world", () -> CreateWorldScreen.openFresh(MC, MC.screen));
+            s.until("the page to make one", 180, () -> MC.screen instanceof CreateWorldScreen);
+            s.act("open its preview", DoorPart::preview);
+            s.until("the preview's own server", 180, () -> standIns >= n);
+            s.ticks(100);
+            s.act("a picture of it", () -> Scene.shot("page-" + n));
+            if (!mended) {
+                // called, not pressed: by a key the error would end the game
+                s.act("think better of it", () -> {
+                    String said = "nothing";
+                    try { MC.screen.onClose(); } catch (RuntimeException x) { said = x.toString(); }
+                    Scene.fact("control: without the mend a drawn map can't be put away beside C2ME", said.contains("Async update chunks") && MC.screen instanceof CreateWorldScreen, said);
+                });
+                return;
+            }
+            s.act("Escape", () -> Scene.key(256));
+            s.until("the title again", 60, () -> Scene.is("TitleScreen") && standInsGone == n);
+            s.act("look", () -> Scene.fact("new world: Escape leaves the page after its map was drawn, time " + n, standIns == n, standIns + " stand-ins made, " + standInsGone + " gone"));
+            s.ticks(20);
+        }
+    }
+
+    private static void preview() {
+        var bar = (TabNavigationBar) MC.screen.children().stream().filter(c -> c instanceof TabNavigationBar).findFirst().orElseThrow();
+        bar.selectTab(bar.children().size() - 1, false);
     }
 
     private void castleHolds(String when) {

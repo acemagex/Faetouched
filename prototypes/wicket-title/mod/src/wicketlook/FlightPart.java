@@ -79,6 +79,7 @@ final class FlightPart {
     /** How bright it was before the boat, and in it. */
     private double light, dark;
     private int looks, gone;
+    private boolean met;
 
     FlightPart(Scene s, boolean builds) {
         this.s = s;
@@ -195,7 +196,11 @@ final class FlightPart {
         s.until("out of the boat", 2, () -> MC.player.getVehicle() == null);
         s.act("let go", () -> hold(340, false));
         s.ticks(60);
-        s.act("look", () -> Scene.fact("the boat: whoever steps out stays, and it is light again", mean(grid()) > light * 0.6, round(mean(grid()))));
+        // they swim now, and under a shader pack the lake itself is dark by night
+        s.act("look", () -> {
+            Scene.fact("the boat: whoever steps out stays, and the dark lifts", mean(grid()) > dark * 1.3, round(dark) + " in the boat, now " + round(mean(grid())));
+            Scene.shot("after-the-boat");
+        });
         s.until("the boat comes back", 20, () -> boats().size() == 1 && Math.hypot(boats().getFirst().getX() - 5.5, boats().getFirst().getZ() - 41.6) < 0.5);
         s.act("look", () -> Scene.fact("the boat: an empty one comes back to the shore", true, boats()));
         s.act("swim", () -> hold(32, true));
@@ -415,6 +420,12 @@ final class FlightPart {
     private void drawn() {
         if (whole != 0 && theirs == 0 && isTheirs()) theirs = System.nanoTime();
         boolean on = flies() && "FLIGHT".equals(stage());
+        // what the player sees first, as it is before all land has been there once. The halt for it is no halt of the flight
+        if (watch == Watch.TIMES && on && !met && second() >= 0) {
+            met = true;
+            Scene.shot("first-at-0.0");
+            last = 0;
+        }
         if (watch == Watch.PICTURES && on && taken < moments.length && second() >= moments[taken]) {
             Scene.shot(kind + "-" + taken + "-at-" + moments[taken]);
             taken++;
