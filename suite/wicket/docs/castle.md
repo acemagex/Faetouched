@@ -133,7 +133,6 @@ Three flights, 2026-12-31, on one computer, in a window of 1280 by 720. The cast
 # Not Tried Yet
 
 - The two ways at the door, in a game.
-- The game's dark border coming in with the flight, seen in the game. Before, it came at once as the flight ended, and one picture in the flight without a shader pack differed from the next by 12.5 of 255.
 - Both commands in the whole pack. With few mods they hold.
 - A window of another shape than 16 by 9; only `NightTest` covers it. Another shader pack than the modpack's.
 - A castle of somebody's own with a gate, ways or a reach of its own.

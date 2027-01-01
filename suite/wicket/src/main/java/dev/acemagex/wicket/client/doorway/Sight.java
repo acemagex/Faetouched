@@ -3,6 +3,7 @@ package dev.acemagex.wicket.client.doorway;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.GlConst;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.acemagex.wicket.client.door.Beyond;
 import dev.acemagex.wicket.doorway.Doorway;
@@ -75,8 +76,18 @@ public final class Sight {
         return picture;
     }
 
+    /**
+     * The game binds the window itself whenever a target is let go, also in the middle of a frame, and the rest of that frame would
+     * be lost. So whatever was drawn into before is bound again.
+     */
+    public static void free(final RenderTarget t) {
+        final int into = GlStateManager.getBoundFramebuffer(), gone = t.frameBufferId;
+        t.destroyBuffers();
+        if (into != gone) GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, into);
+    }
+
     void forget() {
-        if (picture != null) picture.destroyBuffers();
+        if (picture != null) free(picture);
         picture = null;
         anew = null;
     }

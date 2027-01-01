@@ -9,6 +9,7 @@ import com.ishland.c2me.opts.dfc.common.gen.opencl.OpenCLCGenContext;
 import com.ishland.c2me.opts.dfc.common.gen.opencl.OpenCLCGenFunctionContext;
 import dev.worldgen.lithostitched.impl.LithostitchedInternalHooks;
 import dev.worldgen.lithostitched.impl.worldgen.densityfunction.CellularDensityFunction;
+import net.faetouched.fixes.fix.lithostitched.StandInSeed;
 
 /**
  * OpenCL translator for Lithostitched's cellular density function without a cell condition (B-231): the same
@@ -64,7 +65,7 @@ public final class CellularOpenCl implements OpenCLCEmitter<LithoCellularNode> {
         if (HELPERS_ADDED.putIfAbsent(global, Boolean.TRUE) == null) {
             global.appendRaw(HELPERS);
         }
-        final long seed = LithostitchedInternalHooks.WORLD_SEED;
+        final long seed = StandInSeed.of(f, LithostitchedInternalHooks.WORLD_SEED);
         final int h = f.gridDimensions().horizontal();
         final int v = f.gridDimensions().vertical();
         final int returnType = f.returnType().ordinal();
