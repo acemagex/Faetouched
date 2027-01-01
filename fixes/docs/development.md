@@ -3,7 +3,7 @@ title: "Faetouched Fixes: Development, Building & Testing"
 summary: "How to add, build, check, unit-test, headless-test, update, install, and release-stamp patches in fixes/."
 kind: guide
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - fixes/build.gradle
   - fixes/gradle.properties
@@ -33,7 +33,7 @@ relates_to:
    - Where a class has several constructors or methods of one name, write the target with its full descriptor: a bare `method = "<init>"` means only the one that stands first, and the mixin then finds nothing and stops the class (World Preview's `SampleUtils`, 2026-12-31).
    - For mixin-free Mixin extensions, pass `List.of()`, register in `Fixes.WITHOUT_MIXINS`, and install from `FixesMixinPlugin.onLoad`.
    - For exactness-critical speed fixes, add a verify mode (`FixSwitches.verify`, `VerifyCounter`, optional `*VerifyMixin` class) and bit-for-bit unit tests against a copy of the original logic.
-5. Document the fix in [runtime-and-ui.md](runtime-and-ui.md), [worldgen-and-c2me.md](worldgen-and-c2me.md), [world-preview.md](world-preview.md), [immersive-portals.md](immersive-portals.md), [item-losses.md](item-losses.md), [small-players.md](small-players.md) or [flywheel-helpers.md](flywheel-helpers.md) and add its row to [status.md](status.md).
+5. Document the fix in [runtime-and-ui.md](runtime-and-ui.md), [worldgen-and-c2me.md](worldgen-and-c2me.md), [world-preview.md](world-preview.md), [immersive-portals.md](immersive-portals.md), [item-losses.md](item-losses.md), [small-players.md](small-players.md) or [flywheel-helpers.md](flywheel-helpers.md) and add its row to [status.md](status.md): `FixesListTest` fails for a fix without one.
 6. Raise `mod_version` in `fixes/gradle.properties`, and with it the version and the counts of fixes in [index.md](index.md) (its summary too) and [the README](../README.md). Then run `node tools/gen-docs-index.js --write`, since `llms.txt` holds that summary.
 
 ## Building & Checking

@@ -149,6 +149,7 @@ dependencies {
 
 test {
     useJUnitPlatform()
+    inputs.file('docs/status.md') // FixesListTest reads it
 }
 
 tasks.register('faultJar', Jar) {

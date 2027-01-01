@@ -6,7 +6,7 @@ This area holds Faetouched's KubeJS 7 scripts (`2101.7`), pack datapacks, recipe
 
 ```bash
 node tools/id-check.js --changed     # Fails on every name that neither the dumps nor a file of ours holds
-node tools/kubejs-lint.js            # Catch vanilla methods renamed or hidden by KubeJS 7 mixins
+node tools/kubejs-lint.js            # Catch vanilla methods renamed or hidden by KubeJS 7 mixins, and functions declared in a block
 node tools/commands.js --check       # Required if adding/renaming any custom command
 node tools/suite-schemas.js          # Required if editing suite mod data under data/faetouched/
 ```
