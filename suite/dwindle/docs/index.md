@@ -1,6 +1,6 @@
 ---
 title: "Dwindle Documentation"
-summary: "Standalone technical documentation for Dwindle (0.9.0): a tiny player's body, flying and climbing, the way in and back, what they can't do, and building tiny."
+summary: "Standalone technical documentation for Dwindle (0.9.0): a tiny player's body, flying, climbing, the way in and back, their limits, tiny blocks and hands."
 kind: router
 status: active
 updated: 2027-01-01
