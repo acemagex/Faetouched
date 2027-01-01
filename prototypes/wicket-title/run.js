@@ -19,6 +19,9 @@
 //   node run.js door wait   who waits behind the door can be hurt, and the first blow brings the player there; and the way out of a world
 //                        through its door (WaitPart)
 //
+//   node run.js [pack] door back   the castle's door stands in the world the player came into: back through it, in again, away from it, and
+//                        what a blow, a death, another choice and the menu do meanwhile (BackPart)
+//
 //   node run.js door page   without a castle: the page for a new world is left after World Preview has drawn its map, beside C2ME;
 //                        first with the Fixes' world_preview_put_away off, where that must fail (--fixes <jar> for Fixes that have it)
 //
@@ -60,7 +63,7 @@ if (!['build', 'server', 'check'].includes(argv[0]) && hidden.again(argv)) retur
 const at = argv.indexOf('--work');
 const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-title') : argv[at + 1] || env.fail('--work wants a folder'));
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
-const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), START = DOOR && argv.includes('start'), MENU = DOOR && argv.includes('menu'), ONCE = DOOR && argv.includes('once'), PASSAGE = argv.includes('passage'), FLIGHT = PASSAGE || argv.includes('flight'), WAIT = DOOR && argv.includes('wait'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK && PASSAGE ? 30 : PACK || DOOR ? 20 : 10;
+const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), START = DOOR && argv.includes('start'), MENU = DOOR && argv.includes('menu'), ONCE = DOOR && argv.includes('once'), PASSAGE = argv.includes('passage'), FLIGHT = PASSAGE || argv.includes('flight'), WAIT = DOOR && argv.includes('wait'), BACK = DOOR && argv.includes('back'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK && PASSAGE ? 30 : PACK || DOOR ? 20 : 10;
 if (START && !(ACCEPT && PACK)) env.fail('"start" is played with "pack" and --press-accept only');
 if (MENU && (!PACK || START || PAGE || ACCEPT)) env.fail('"menu" is played with "pack door", and in a castle that is lent');
 const WITHOUT = argv.includes('--without') ? argv[argv.indexOf('--without') + 1] || '' : null;
@@ -555,7 +558,7 @@ function judge({ part, out }) {
   const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : PASSAGE ? '-passage' : FLIGHT ? '-flight' : '')), played = [];
   fs.rmSync(all, { recursive: true, force: true });
   // the first start finds nothing in the computer's memory yet, so the two whose times are compared come after it
-  const parts = START ? ['start-own', 'asleep-own'] : MENU ? ['menu'] : PAGE ? ['page-unmended', 'page'] : WAIT ? ['wait'] : ONCE ? ['door-once'] : PASSAGE ? (PACK || argv.includes('plain') ? ['passage'] : ['passage', 'passage-shaders']) : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
+  const parts = START ? ['start-own', 'asleep-own'] : MENU ? ['menu'] : PAGE ? ['page-unmended', 'page'] : WAIT ? ['wait'] : BACK ? ['back'] : ONCE ? ['door-once'] : PASSAGE ? (PACK || argv.includes('plain') ? ['passage'] : ['passage', 'passage-shaders']) : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
   for (const part of parts) {
     played.push(await play(test, part, all));
     if (played.at(-1).why) break; // stopped from outside: the next would fare no better

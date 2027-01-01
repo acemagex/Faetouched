@@ -35,7 +35,8 @@ public final class Watch {
 
     static void listen() {
         NeoForge.EVENT_BUS.addListener(EntityTickEvent.Pre.class, e -> {
-            if (watched == null) return;
+            if (Sessions.back == null) return;
+            // whoever waits behind the door has no hands, in the world or in the castle
             if (e.getEntity() instanceof ServerPlayer p ? stands(p) : e.getEntity() instanceof LocalPlayer && Sessions.inBack()) e.setCanceled(true);
         });
         NeoForge.EVENT_BUS.addListener(EntityInvulnerabilityCheckEvent.class, e -> {
@@ -50,7 +51,12 @@ public final class Watch {
         // a totem was asked before. First of all, so that no mod digs a grave for somebody who lives
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, LivingDeathEvent.class, e -> {
             final Vigil v = of(e.getEntity());
-            if (v == null || v.mayDie()) return;
+            if (v == null) return;
+            if (v.mayDie()) {
+                // they had walked back into the castle, and are brought to see it
+                strike(v, e.getSource().getMsgId());
+                return;
+            }
             e.setCanceled(true);
             e.getEntity().setHealth(LEFT);
             strike(v, e.getSource().getMsgId());

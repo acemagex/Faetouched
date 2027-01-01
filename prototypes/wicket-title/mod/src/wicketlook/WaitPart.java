@@ -259,7 +259,7 @@ final class WaitPart {
         d.ready("other");
         s.act("a blow", () -> strike(p -> { p.setHealth(10); p.invulnerableTime = 0; p.hurt(p.damageSources().generic(), 1); }));
         s.until("they are there", 20, () -> !door.inCastle());
-        s.until("the castle is closed behind them", 60, () -> DoorPart.field("Sessions", null, "front") == null && DoorPart.back() == null);
+        d.leavesTheDoor();
         s.ticks(40);
         leave("escape");
         s.until("the way back", 30, () -> MC.level == null && MC.screen != null);
@@ -376,7 +376,7 @@ final class WaitPart {
             DoorPart.onServer(p -> Scene.fact(save + ": they stand where they stood, for game and server", here.distanceTo(stood) < 0.05 && p.position().distanceTo(here) < 0.05, here + ", " + p.position() + ", before " + stood));
             Scene.shot("wait-2-there-" + save);
         });
-        s.until("the castle is closed behind them", 60, () -> DoorPart.field("Sessions", null, "front") == null && DoorPart.back() == null);
+        d.leavesTheDoor();
     }
 
     /** Null: the door's own way to do without. */

@@ -77,6 +77,57 @@ class VigilTest {
         assertTrue(v.mayDie());
     }
 
+    private static Vigil played() {
+        final Vigil v = open();
+        assertTrue(v.through());
+        assertTrue(v.over());
+        return v;
+    }
+
+    @Test
+    void aWorldTheyHaveJustLeftStandsStillAndTakesThemBack() {
+        final Vigil v = played();
+        assertTrue(v.stand());
+        assertTrue(v.isStill());
+        assertFalse(v.isCarried());
+        assertFalse(v.mayBeHurt());
+        assertFalse(v.strike(), "nothing goes on there, so nothing pulls them in");
+        assertTrue(v.through());
+        assertTrue(v.over());
+        assertTrue(v.stand(), "and they may leave it again");
+        assertTrue(v.shut());
+        assertFalse(v.through(), "it is closed");
+    }
+
+    @Test
+    void whoeverWalkedBackIsPulledInByABlowButMayDieOfIt() {
+        final Vigil v = played();
+        assertTrue(v.away());
+        assertFalse(v.isStill());
+        assertTrue(v.isCarried());
+        assertTrue(v.mayBeHurt());
+        assertFalse(v.diedHere(false));
+        assertTrue(v.strike());
+        assertFalse(v.mayBeHurt(), "nothing else until they are there");
+        assertTrue(v.mayDie(), "the blow that pulls them in may be their last");
+        assertFalse(v.diedHere(true), "a death like any other");
+        assertTrue(v.through());
+        assertFalse(v.diedHere(true), "nobody comes back to life on the way in");
+        assertTrue(v.over());
+    }
+
+    @Test
+    void onlyAWorldThatIsPlayedCanBeLeftOrWalkedOutOf() {
+        for (final Vigil v : new Vigil[] {new Vigil(), open()}) {
+            assertFalse(v.stand());
+            assertFalse(v.away());
+        }
+        final Vigil arriving = open();
+        arriving.through();
+        assertFalse(arriving.stand(), "they haven't seen anything of it yet");
+        assertFalse(arriving.away());
+    }
+
     @Test
     void aDeathThatNobodyAskedAboutIsNoticedAndAnOldOneStays() {
         final Vigil left = open();

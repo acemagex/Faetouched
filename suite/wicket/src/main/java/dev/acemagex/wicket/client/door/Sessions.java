@@ -48,6 +48,11 @@ public final class Sessions {
     static volatile Session back;
     /** The world the player steps into, while what has waited for them there is let go. */
     static volatile Session arriving;
+    /**
+     * The one that other mods know: always one, told of by its greeting and its farewell. A world stays it for as long as it is open,
+     * also while its player has walked back into the castle, since a world's server tells its mods' things only once for each line.
+     */
+    static volatile Session known;
     /** The one whose values lie in the game's fields now. Written by the game's own thread only. */
     private static volatile Session current;
     /** The one that is being closed from outside it: its world and its player never lie in the fields, {@link #current} or not. */
@@ -145,6 +150,7 @@ public final class Sessions {
             waiting = world;
             current = castle;
             front = castle;
+            known = castle;
             return true;
         } catch (final ReflectiveOperationException | RuntimeException e) {
             LOG.error("Wicket: the game can't hold two sessions, so there is no door", e);
@@ -192,6 +198,7 @@ public final class Sessions {
             waiting = world;
             current = castle;
             front = castle;
+            known = castle;
             back = leaves;
             entering = true;
             return true;
@@ -223,6 +230,7 @@ public final class Sessions {
         front = null;
         current = null;
         waiting = null;
+        known = null;
     }
 
     /** Frees what {@link #enter} made. The castle's values lie in the fields. */
@@ -243,7 +251,8 @@ public final class Sessions {
 
     /** Resource packs were loaded anew. The game tells its own renderer; the castle's has nobody else to tell it. */
     static void reloaded(final ResourceManager m) {
-        if (front != null && current == front && waiting != null) ((LevelRenderer) slots.live(renderer)).onResourceManagerReload(m);
+        final Session castle = castle();
+        if (castle != null && waiting != null) ((LevelRenderer) has(castle, renderer)).onResourceManagerReload(m);
     }
 
     // ---------------------------------------------------------------- the world beside it
@@ -273,6 +282,21 @@ public final class Sessions {
         back = castle;
     }
 
+    /** The player has walked back through the castle's door: the same the other way round, and the world is the one beside again. */
+    static void crossBack() {
+        final Session castle = back, world = front;
+        if (castle == null || current != world || !castle.isCastle()) throw new IllegalStateException("no castle stands behind the world");
+        change(castle);
+        front = castle;
+        back = world;
+    }
+
+    /** The castle, in front or behind; null without one. */
+    static Session castle() {
+        final Session f = front, b = back;
+        return f != null && f.isCastle() ? f : b != null && b.isCastle() ? b : null;
+    }
+
     /** The castle was closed behind the player: there is one session again, with the game's own objects in it. */
     static void dropCastle() {
         final Session s = back;
@@ -289,6 +313,15 @@ public final class Sessions {
         final ClientLevel l = level(s);
         final LocalPlayer p = player(s);
         return l == null || p == null ? null : s.left ? new Beyond.View(l, p, true, Leaving.at()) : new Beyond.View(l, p);
+    }
+
+    /** The castle behind the world that the player is in, and who waits in it. */
+    static Beyond.View castlesView() {
+        final Session s = back;
+        if (s == null || !s.isCastle()) return null;
+        final ClientLevel l = level(s);
+        final LocalPlayer p = player(s);
+        return l == null || p == null ? null : new Beyond.View(l, p);
     }
 
     static void useServer(final IntegratedServer s) {
@@ -425,6 +458,21 @@ public final class Sessions {
         synchronized (GATE) {
             final Session s = of();
             return s == null ? slots.live(slot) : has(s, slot);
+        }
+    }
+
+    /**
+     * The castle's land lies in the game's field for each picture of the hall, and a thread of another mod may take it for the player's.
+     * What such a one asks it, the world that mods know answers: EMI makes its book of recipes so, and would make it of the castle's.
+     *
+     * @return the land that answers instead; null if this one does
+     */
+    public static ClientLevel answersFor(final ClientLevel asked) {
+        final Session b = back;
+        if (b == null || mc.isSameThread() || READING.get() != null) return null;
+        synchronized (GATE) {
+            final Session k = known, castle = castle();
+            return k == null || castle == null || k.isCastle() || level(castle) != asked ? null : level(k);
         }
     }
 

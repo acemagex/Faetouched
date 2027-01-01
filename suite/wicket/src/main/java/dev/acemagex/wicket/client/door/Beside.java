@@ -3,6 +3,7 @@ package dev.acemagex.wicket.client.door;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import dev.acemagex.wicket.client.CastleMenu;
 import dev.acemagex.wicket.door.Hooks;
+import dev.acemagex.wicket.door.Vigil;
 import java.lang.reflect.Field;
 import java.net.SocketAddress;
 import java.nio.file.Path;
@@ -50,8 +51,8 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 /** The world beside the castle: opened and joined step by step from the game's tick, and closed again, while the player walks about in the castle. */
 public final class Beside {
 
-    /** What a world does beside the castle. READY: its land is there and drawn. LEAVING: the player comes from it, and only its land is left. */
-    enum Stage { NONE, STARTING, JOINING, JOINED, READY, LEAVING, CLOSING }
+    /** What a world does beside the castle. READY: its land is there and drawn. LEAVING: the player comes from it, and only its land is left. BEHIND: they are in it, and the castle is the one beside. */
+    enum Stage { NONE, STARTING, JOINING, JOINED, READY, LEAVING, BEHIND, CLOSING }
 
     /** The land is waited for until nothing new of it has come for so long, or five times as long in all. Then it is taken as it is. */
     private static final long LONGEST_WAIT_NS = 60_000_000_000L;
@@ -73,7 +74,22 @@ public final class Beside {
     /** The folder of the save that is open beside the castle, until it is closed. */
     private static volatile Path held;
 
+    /** The player is on their way into a world, and the castle stays. */
+    private static boolean crossing;
+    /** Told once the castle behind the player is let go. */
+    private static Runnable castleGoes = () -> {
+    };
+
     private Beside() {
+    }
+
+    /** The player is in a world that they came into by the door, or is about to be, and the castle lives on behind it. */
+    public static boolean staysBehind() {
+        return crossing || stage == Stage.BEHIND;
+    }
+
+    public static void whenTheCastleGoes(final Runnable r) {
+        castleGoes = r;
     }
 
     public static Stage stage() {
@@ -250,6 +266,12 @@ public final class Beside {
                     // as long as something waits, both must be there: with one session nobody asks any more whose a message is
                     if (Sessions.arriving == null && ended(s)) closed(s);
                 }
+                case BEHIND -> {
+                    if (Stands.isLeft(Minecraft.getInstance().player)) letTheCastleGo("the player has left its door");
+                    else if (Choosing.IT.isShort()) letTheCastleGo("the game is short of memory");
+                    else if (s.connection.isConnected()) Sessions.in(s, () -> live(s));
+                    else letTheCastleGo("its connection ended");
+                }
                 case NONE, LEAVING -> {
                 }
             }
@@ -330,8 +352,11 @@ public final class Beside {
 
     /**
      * The player goes through. Mods hear of one session at a time, so in this order: farewell to the castle, the two change
-     * places, the player's step, and then what has waited for them in the world, over as many pictures as it needs. The castle is
-     * closed in the ticks after.
+     * places, the player's step, and then what has waited for them in the world, over as many pictures as it needs. The castle
+     * lives on behind its door until they have left that.
+     *
+     * <p>Whoever walked back into the castle and now comes again never left this world for mods. They hear of it as of somebody who
+     * comes from another dimension.
      */
     static void cross(final Beyond.Step step) {
         final Session world = Sessions.back;
@@ -341,21 +366,29 @@ public final class Beside {
         final long begun = System.nanoTime();
         final LocalPlayer here = mc.player;
         final int waiting = world.in.size();
-        ClientHooks.firePlayerLogout(mc.gameMode, here);
+        final boolean first = Sessions.known != world;
+        final Session castle = Sessions.front;
+        crossing = true;
+        if (first) ClientHooks.firePlayerLogout(mc.gameMode, here);
         final long toldOut = System.nanoTime();
-        NeoForge.EVENT_BUS.post(new LevelEvent.Unload(mc.level));
+        if (first) NeoForge.EVENT_BUS.post(new LevelEvent.Unload(mc.level));
         final long toldGone = System.nanoTime();
         mc.getSoundManager().stop();
         final long silent = System.nanoTime();
         // until all that waited has been let go, what comes now queues behind it
         Sessions.arriving = world;
+        castle.mute = true;
         Sessions.cross();
+        Sessions.known = world;
         told = true;
         since = begun;
-        stage(Stage.CLOSING);
+        stage(Stage.BEHIND);
+        crossing = false;
         final LocalPlayer there = mc.player;
         final Vec3 at = there.position();
         final float yaw = there.getYRot(), pitch = there.getXRot();
+        // where the land was seen from until now
+        Stands.comes(mc.level, at, yaw);
         try {
             step.take(here, there);
         } catch (final RuntimeException e) {
@@ -370,11 +403,86 @@ public final class Beside {
         pictures = 0;
         longest = 0;
         final long stepped = System.nanoTime();
+        if (!first) ClientHooks.firePlayerRespawn(mc.gameMode, here, there, world.connection);
         arrive(A_PICTURES_SHARE_NS);
         final long told = System.nanoTime();
-        hangUp(Sessions.back);
         mc.updateTitle();
-        Sessions.LOG.info("Wicket: the player went through the door, in {} ms: farewell {}, world {}, sounds {}, step {}, first word {}, line {}; {} things had waited for them, and {} ms have gone since a blow", ms(begun, System.nanoTime()), ms(begun, toldOut), ms(toldOut, toldGone), ms(toldGone, silent), ms(silent, stepped), ms(stepped, told), ms(told, System.nanoTime()), waiting, Watch.sinceTheBlow());
+        Sessions.LOG.info("Wicket: the player went through the door{}, in {} ms: farewell {}, world {}, sounds {}, step {}, first word {}; {} things had waited for them, and {} ms have gone since a blow", first ? "" : " once more", ms(begun, System.nanoTime()), ms(begun, toldOut), ms(toldOut, toldGone), ms(toldGone, silent), ms(silent, stepped), ms(stepped, told), waiting, Watch.sinceTheBlow());
+    }
+
+    // ---------------------------------------------------------------- the way back
+
+    /** Whether the player may walk back into the castle now: everything of the world was told, they live, and nothing else has their hands. */
+    static boolean mayGoBack() {
+        final Session castle = Sessions.back, world = Sessions.front;
+        final Minecraft mc = Minecraft.getInstance();
+        return stage == Stage.BEHIND && Sessions.arriving == null && world.vigil.state() == Vigil.State.OVER && mc.screen == null && mc.getOverlay() == null
+                && !Stands.isLeft(mc.player) && castle.connection.isConnected() && Sessions.castlesView() != null;
+    }
+
+    /**
+     * The player walks back into the castle, and the world goes on without them behind its door. For mods they are still in it, so those
+     * are told no farewell, and not that its land is unloaded: one that draws what moves would forget all of it, and it would be
+     * missing in the door and after the next step.
+     */
+    static void goBack(final Beyond.Step step) {
+        if (!mayGoBack()) return;
+        final Minecraft mc = Minecraft.getInstance();
+        final long begun = System.nanoTime();
+        final Session world = Sessions.front, castle = Sessions.back;
+        final LocalPlayer here = mc.player;
+        if (!world.vigil.away()) return;
+        mc.getSoundManager().stop();
+        Stands.forget();
+        Watch.begin(world);
+        Sessions.crossBack();
+        since = begun;
+        stage(Stage.READY);
+        final LocalPlayer there = mc.player;
+        try {
+            step.take(here, there);
+        } catch (final RuntimeException e) {
+            Sessions.LOG.error("Wicket: the step back through the door failed, so the player stands where they went in", e);
+            there.setDeltaMovement(Vec3.ZERO);
+        }
+        mc.screen = null;
+        Choosing.IT.walksBack(held.toAbsolutePath().normalize().getFileName().toString());
+        ClientHooks.firePlayerRespawn(mc.gameMode, here, there, castle.connection);
+        mc.updateTitle();
+        Sessions.LOG.info("Wicket: the player walked back into the castle, in {} ms", ms(begun, System.nanoTime()));
+    }
+
+    /** The door vanishes, and the castle behind it is closed in the next ticks. */
+    private static void letTheCastleGo(final String why) {
+        Sessions.LOG.info("Wicket: the castle behind the world is let go: {}", why);
+        close();
+    }
+
+    /** Mods take leave of a world whose player is in the castle, and hear of the castle again. */
+    private static void farewell(final Session world) {
+        world.gone = true;
+        tell(world, () -> {
+            final Minecraft mc = Minecraft.getInstance();
+            if (mc.level == null) return;
+            ClientHooks.firePlayerLogout(mc.gameMode, mc.player);
+            NeoForge.EVENT_BUS.post(new LevelEvent.Unload(mc.level));
+        });
+        final Session castle = Sessions.front;
+        castle.mute = false;
+        Sessions.known = castle;
+        tell(castle, () -> {
+            final Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null) ClientHooks.firePlayerLogin(mc.gameMode, mc.player, mc.player.connection.getConnection());
+        });
+    }
+
+    /** With everything of that session in the fields, its land too: this is the one that is spoken of. */
+    private static void tell(final Session s, final Runnable r) {
+        try {
+            Sessions.in(s, r);
+        } catch (final RuntimeException e) {
+            Sessions.LOG.error("Wicket: a mod failed on the word that the player has come or gone", e);
+        }
     }
 
     private static long ms(final long from, final long to) {
@@ -408,6 +516,12 @@ public final class Beside {
 
     /** The world ends by itself. The castle goes on. */
     static void lost(final String why, final Throwable cause) {
+        final Session b = Sessions.back;
+        if (b != null && b.isCastle()) {
+            if (cause != null) Sessions.LOG.error("Wicket: the castle behind the world failed", cause);
+            letTheCastleGo(why);
+            return;
+        }
         if (!told || cause != null) Sessions.LOG.error("Wicket: the world beside the castle is lost: {}", why, cause);
         told = true;
         Choosing.IT.lost();
@@ -423,10 +537,13 @@ public final class Beside {
             closed(s);
             return;
         }
+        if (s.isCastle()) Stands.goes();
+        else if (Sessions.known == s) farewell(s);
         s.vigil.shut();
         since = System.nanoTime();
         stage(Stage.CLOSING);
         hangUp(s);
+        if (s.isCastle()) castleGoes.run();
         halted = false;
     }
 
@@ -490,7 +607,7 @@ public final class Beside {
             try {
                 if (gone != null) {
                     // of the castle's end mods were told at the crossing, and of a world's that was played as it ended
-                    if (!s.isCastle() && !s.left) NeoForge.EVENT_BUS.post(new LevelEvent.Unload(gone));
+                    if (!s.isCastle() && !s.left && !s.gone) NeoForge.EVENT_BUS.post(new LevelEvent.Unload(gone));
                     forgetParticles(mc, gone);
                 }
                 if (s.left) OtherMods.farewell();

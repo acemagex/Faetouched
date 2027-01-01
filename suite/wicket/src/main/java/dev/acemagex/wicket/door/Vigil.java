@@ -19,12 +19,18 @@ public final class Vigil {
         THROUGH,
         /** It is a world like any other. */
         OVER,
+        /** They have left it and may step back in as long as it isn't closed. It stands still, and so do they. */
+        STANDS,
+        /** They have walked back into the castle, and it goes on without them. */
+        AWAY,
         /** The world is closed without them. They stand still again, and nothing touches them. */
         SHUT
     }
 
     private State state = State.COMING;
     private boolean alive;
+    /** They have been in it. From then on a death there is one like any other. */
+    private boolean been;
 
     public synchronized State state() {
         return state;
@@ -45,41 +51,53 @@ public final class Vigil {
 
     /** A blow has landed. True: it is the one that brings them through. */
     public boolean strike() {
-        return go(State.STRUCK, State.OPEN);
+        return go(State.STRUCK, State.OPEN, State.AWAY);
     }
 
     public boolean through() {
-        return go(State.THROUGH, State.OPEN, State.STRUCK);
+        return go(State.THROUGH, State.OPEN, State.STRUCK, State.STANDS, State.AWAY);
     }
 
-    public boolean over() {
-        return go(State.OVER, State.THROUGH);
+    public synchronized boolean over() {
+        if (!go(State.OVER, State.THROUGH)) return false;
+        been = true;
+        return true;
+    }
+
+    /** They leave a world that they play. */
+    public boolean stand() {
+        return go(State.STANDS, State.OVER);
+    }
+
+    /** They walk back out of it through the castle's door. */
+    public boolean away() {
+        return go(State.AWAY, State.OVER);
     }
 
     /** A world that is played can't be shut so any more. */
     public boolean shut() {
-        return go(State.SHUT, State.COMING, State.OPEN, State.STRUCK);
+        return go(State.SHUT, State.COMING, State.OPEN, State.STRUCK, State.STANDS, State.AWAY);
     }
 
     /** Nothing of their own goes on: no gravity, no hunger, no time. */
     public boolean isStill() {
         final State s = state();
-        return s == State.COMING || s == State.SHUT;
+        return s == State.COMING || s == State.STANDS || s == State.SHUT;
     }
 
     /** Nobody steers them: where the world carries them, there they are. */
     public boolean isCarried() {
         final State s = state();
-        return s == State.OPEN || s == State.STRUCK;
+        return s == State.OPEN || s == State.STRUCK || s == State.AWAY;
     }
 
     public boolean mayBeHurt() {
         final State s = state();
-        return s == State.OPEN || s == State.OVER;
+        return s == State.OPEN || s == State.OVER || s == State.AWAY;
     }
 
-    public boolean mayDie() {
-        return state() == State.OVER;
+    public synchronized boolean mayDie() {
+        return been;
     }
 
     /**

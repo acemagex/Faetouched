@@ -198,7 +198,7 @@ final class DoorPart {
         ready("own");
         s.ticks(60);
         cross("own", false);
-        s.until("the castle is closed behind them", 60, () -> field("Sessions", null, "front") == null && field("Sessions", null, "back") == null);
+        leavesTheDoor();
         s.ticks(200);
         s.act("the castle", () -> Scene.fact("asleep: the castle sleeps behind the world", !s.ended() && s.castle.rests() && s.castle.state() == Castle.State.STANDS, s.castle.state()));
     }
@@ -232,13 +232,13 @@ final class DoorPart {
             s.ticks(20);
             s.act("look", () -> Scene.fact("control: while a world waits, such a thread finds it too, for a moment in every tick", glance.end().sawAnother(), glance));
         }
-        s.act("such a thread, from the step on", () -> { Object world = back(); glance = new Glance(beyond, () -> field("Sessions", null, "front") == world); });
         if (save.equals("door") && there(HEDDLE)) known();
         cross(save, walks);
         if (save.equals("door") && there(HEDDLE)) stillKnown();
         int[] played = {0};
         s.act("just after", () -> Scene.fact(save + ": through the door, in the world that was seen in it", MC.level == beyond && !door.inCastle() && door.state().stage() == Beyond.Stage.NOTHING && door.view() == null, MC.screen));
-        s.until("the castle is closed behind them", 60, () -> field("Sessions", null, "front") == null && field("Sessions", null, "back") == null);
+        s.act("such a thread, from the castle's end on", () -> { Object world = field("Sessions", null, "front"); glance = new Glance(beyond, () -> field("Sessions", null, "front") == world); BackPart.letGo(); });
+        leavesTheDoor();
         s.act("that thread", () -> Scene.fact(save + ": while the castle was closed, it found the player's own world and nothing else", glance.end().alwaysTheirs(), glance));
         s.act("the castle", () -> Scene.fact(save + ": the castle is kept behind them", !s.ended() && s.castle.rests() && s.castle.state() == Castle.State.STANDS, s.castle.state()));
         s.ticks(20);
@@ -411,7 +411,7 @@ final class DoorPart {
         }
         cross("again", true);
         s.act("just after", () -> Scene.fact("again: through the door, in the second world", MC.level == beyond && !door.inCastle(), ""));
-        s.until("the castle is closed behind them", 60, () -> field("Sessions", null, "front") == null && field("Sessions", null, "back") == null);
+        leavesTheDoor();
         s.ticks(20);
         playedIn("again");
         leave("again", true);
@@ -650,6 +650,12 @@ final class DoorPart {
             s.act("and back", () -> Digest.plant = false);
         }
         leave(save, false);
+    }
+
+    /** The castle lives on behind the player until they are two blocks away. A save would show that walk, so it is let go without one. */
+    void leavesTheDoor() {
+        s.act("let the castle go", BackPart::letGo);
+        s.until("the castle is closed behind them", 60, () -> field("Sessions", null, "front") == null && field("Sessions", null, "back") == null);
     }
 
     void playedIn(String save) {
