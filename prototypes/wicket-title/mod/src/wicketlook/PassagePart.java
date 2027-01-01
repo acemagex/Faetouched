@@ -134,7 +134,7 @@ final class PassagePart {
     private void back(String what, Doorway.Place from, float yaw, float pitch, Vec3 begins, Watch how, boolean key) {
         s.act("draw back: " + what, () -> {
             begin(what, how);
-            Passage.out(from, yaw, pitch, () -> { seen++; asked = System.nanoTime(); }, () -> { done++; there = System.nanoTime(); });
+            Passage.out(new Passage.From(from, yaw, pitch), () -> { seen++; asked = System.nanoTime(); }, () -> { done++; there = System.nanoTime(); });
         });
         s.until("it is seen: " + what, 20, () -> seen > 0);
         if (key) s.act("press a key", () -> Scene.key(32));

@@ -57,13 +57,25 @@ public final class Passage extends Screen {
 
     private enum Stage { PULLED, LAND, LOOK, REST, BACK, SKIPPED }
 
+    /**
+     * Where a camera was in a world, as seen from the feet of the one who stood there and the way they faced.
+     *
+     * @param yaw how far it was turned from that way, in degrees
+     */
+    public record From(Doorway.Place at, float yaw, float pitch) {
+
+        public static From of(final Vec3 feet, final float faced, final Camera c) {
+            final Doorway d = Doorway.CASTLE;
+            return new From(new Doorway(feet, faced, d.wide(), d.high(), d.deep()).place(c.getPosition()), c.getYRot() - faced, c.getXRot());
+        }
+    }
+
     /** What was asked for and hasn't begun, and what is going on. */
     private static Passage next, now;
 
     private final Runnable atTheDoor, seen, inTheHall;
     /** Where the way back begins, as the player saw their world last. */
-    private final Doorway.Place place;
-    private final float yaw, pitch;
+    private final From from;
     private final Cover last = new Cover();
     private ClientLevel level;
     private Stage stage;
@@ -75,13 +87,11 @@ public final class Passage extends Screen {
     private long before;
     private boolean melts, hurried;
 
-    private Passage(final Stage stage, final Runnable atTheDoor, final Doorway.Place place, final float yaw, final float pitch, final Runnable seen, final Runnable inTheHall) {
+    private Passage(final Stage stage, final Runnable atTheDoor, final From from, final Runnable seen, final Runnable inTheHall) {
         super(Component.empty());
         this.stage = stage;
         this.atTheDoor = atTheDoor;
-        this.place = place;
-        this.yaw = yaw;
-        this.pitch = pitch;
+        this.from = from;
         this.seen = seen;
         this.inTheHall = inTheHall;
     }
@@ -106,20 +116,19 @@ public final class Passage extends Screen {
      */
     public static void in(final Runnable atTheDoor) {
         if (isPulling()) return;
-        next = new Passage(Stage.PULLED, atTheDoor, null, 0, 0, null, null);
+        next = new Passage(Stage.PULLED, atTheDoor, null, null, null);
     }
 
     /**
      * Draws the view back out of the door to the player, who already stands in the castle. Until {@code seen} something must cover
      * the whole picture: the hall is built meanwhile.
      *
-     * @param from      where the camera was in the world, as seen from the player's feet and the way they faced
-     * @param yaw       how far it was turned from the way they faced, in degrees
+     * @param from      how the player saw their world last
      * @param seen      the picture that is about to be drawn is the one from there
      * @param inTheHall the player has control
      */
-    public static void out(final Doorway.Place from, final float yaw, final float pitch, final Runnable seen, final Runnable inTheHall) {
-        next = new Passage(Stage.LAND, null, from, yaw, pitch, seen, inTheHall);
+    public static void out(final From from, final Runnable seen, final Runnable inTheHall) {
+        next = new Passage(Stage.LAND, null, from, seen, inTheHall);
     }
 
     /** Nobody can aim on that way, so nothing helps them to. */
@@ -265,9 +274,10 @@ public final class Passage extends Screen {
 
     /** Where the way back begins. A camera before the player's face was behind the door, where the castle's stones are: then it is the door itself. */
     private Way.Eye first(final LocalPlayer p) {
-        final Vec3 v = Doorway.CASTLE.point(place.right(), place.up(), Math.min(0, place.ahead()));
-        if (place.ahead() > PAST || !isFree(v, v) || !isFree(v, p.getEyePosition())) return door(0);
-        return new Way.Eye(v.x, v.y, v.z, Doorway.CASTLE.yaw() + yaw, pitch);
+        final Doorway.Place at = from.at();
+        final Vec3 v = Doorway.CASTLE.point(at.right(), at.up(), Math.min(0, at.ahead()));
+        if (at.ahead() > PAST || !isFree(v, v) || !isFree(v, p.getEyePosition())) return door(0);
+        return new Way.Eye(v.x, v.y, v.z, Doorway.CASTLE.yaw() + from.yaw(), from.pitch());
     }
 
     private boolean isThere(final LocalPlayer p) {
