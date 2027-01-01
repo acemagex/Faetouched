@@ -42,7 +42,7 @@
       "summary": "Seven fixes for what keeps a closed singleplayer world in memory, who else holds one, and how to find a holder.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/rhino/**",
@@ -737,7 +737,7 @@
       "summary": "Router and author's rule for in-world interfaces across our own systems, with the staff workshop and the shared library.",
       "kind": "router",
       "status": "draft",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -3121,7 +3121,7 @@
       "summary": "The measured causes of frames and ticks that stand still, what is not to blame, and how to measure a change before believing it.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -3335,7 +3335,7 @@
       "summary": "A structure browser (key K) with 3D previews, chest loot, mobs and block lists, plus pack tools for editing loot.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 3,
       "covers": [
         "minecraft/config/justenoughstructures/server.json5"
