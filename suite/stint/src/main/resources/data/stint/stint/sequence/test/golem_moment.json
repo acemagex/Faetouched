@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "harvest": false,
+  "steps": [
+    {
+      "id": "first",
+      "type": "stint:test_open",
+      "input": {
+        "item": "minecraft:stick",
+        "count": 1
+      }
+    },
+    {
+      "id": "second",
+      "type": "stint:test_open"
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:bow"
+    }
+  ]
+}

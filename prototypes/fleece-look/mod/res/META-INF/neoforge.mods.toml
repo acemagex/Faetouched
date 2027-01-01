@@ -1,0 +1,18 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "fleecelook"
+version = "1"
+displayName = "A look at sheep's fleeces (a test, not for play)"
+
+[[mixins]]
+config = "fleecelook.mixins.json"
+
+[[dependencies.fleecelook]]
+modId = "qualia"
+type = "required"
+versionRange = "[0.13,)"
+ordering = "AFTER"
+side = "BOTH"

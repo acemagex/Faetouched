@@ -2,15 +2,15 @@
 
 What is waiting for you in the game, and nothing else. Say only what is wrong: "A2 ok" closes A2, and a line you say nothing about worked. **A2.3** is step 3 of A2. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.36.1, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.30.0, Lode 0.2.3, Trellis 0.7.0, Instinct 0.40.0, Haft and Helm 0.6.0, Anneal 0.2.1, Cantrip 0.26.0, Helve 0.7.1, Hand and Hearth 0.9.0, Pollard 0.8.0, Nock 0.7.1, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Wicket 0.10.0, Faetouched Fixes 1.41.2, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.36.1, Dwindle 0.6.1, Qualia 0.12.0, Knack 0.4.4, Stint 0.31.0, Lode 0.2.3, Trellis 0.7.0, Instinct 0.40.0, Haft and Helm 0.7.0, Anneal 0.2.1, Cantrip 0.27.0, Helve 0.7.1, Hand and Hearth 0.9.0, Pollard 0.8.0, Nock 0.7.1, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Wicket 0.10.1, Faetouched Fixes 1.41.3, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
 ## Ready now
 
-Every test has a number, A for author test, and keeps it: a new one goes to the end and takes the next. Next free: **A41**.
+Every test has a number, A for author test, and keeps it: a new one goes to the end and takes the next. Next free: **A44**.
 
-**Play first:** A39 (the castle's door, both ways) and A38 (its last step), then A2 (armour) and A3 (moon silk).
+**Play first:** A39 (the castle's door, both ways) and A38 (its last step), then A42 (the tracing table), A41 (good metal and wood), A2 (armour) and A3 (moon silk).
 
 ### A2. Armour: the knee plate and the sheet of mail (Anneal 0.2.1, Stint 0.30.0)
 
@@ -51,17 +51,17 @@ If it gets too cold, the rings disappear and a blow would crack it. Tap use to l
 
 Known: every look and sound is a placeholder. If something can't be seen, look at it and run `/anneal look` for the plate or `/stint client` for the mail, and send what it prints.
 
-### A3. Moon silk, from the moth to the cocoon (Hand and Hearth 0.9.0)
+### A3. Moon silk, from the moth to the cocoon: care decides (Hand and Hearth 0.9.0)
 
-Any world, open and even ground. Run `/function faetouched:try/moon_moths`: it turns you south, makes it a night of full moon, and sets out two bare bamboo frames, two lilies of the valley and two moon moths. You get silver birch leaves and eight eggs.
+Any world with commands allowed, open and even ground, not in a birch or flower forest. Run `/function faetouched:try/moon_moths`: it turns you south, makes it night, and sets out two bare bamboo frames, two lilies of the valley and two moon moths. You get silver birch leaves and eight eggs.
 
-1. Click a frame with a silver birch leaf: it becomes a lined one, with a rustle, and no block of leaves is placed.
-2. Watch the moths: each flies to a lily, drinks, then flies to the lined frame and lays eggs on it. Eggs can lie there after half a minute or only after three, since they search by chance. None after five minutes is a fault.
-3. Lay a few of your own eggs on it too, and click it with leaves until it takes no more (each worm eats one). Run `/tick sprint 6200`: silkworms lie there. Try to pick one up: it stays.
-4. Run `/tick sprint 12200`: they have spun themselves in. Take a cocoon off by hand.
-5. In EMI, look up how moon silk is made, then open the page of the leaf-lined frame: between them they say how to get from the moth to the cloth.
+1. Click one frame with a silver birch leaf, once: it becomes a lined one, with a rustle, and no block of leaves is placed.
+2. Watch the moths: each flies to a lily, drinks, then flies to the lined frame and lays eggs on it. Eggs can lie there after half a minute or only after three, since they search by chance. None after five minutes is a fault. Once eggs lie there, run `/kill @e[type=faetouched:moon_moth]`, so that no more are laid, and take eggs off with an empty hand until two are left. Give this frame no more leaves.
+3. Line the other frame too, lay three of your own eggs on it, and click it with leaves until it takes no more (15). Run `/tick sprint 6200`: silkworms lie in both frames. Try to pick one up: it stays.
+4. Run `/tick sprint 12200`. In the full frame all three have spun themselves in: take one off, and the Moon Cocoon says "Grade: fine". In the other the two worms still lie there, starved. Give them six leaves and run `/tick sprint 12200` again: now they have spun too, and their cocoons say "Grade: poor".
+5. In EMI, look up how moon silk is made, then open the pages of the leaf-lined frame: between them they say how to get from the moth to the cloth, and that a worm without leaves spins worse.
 
-Known: shapes, pictures and movements are placeholders. Steam has no easy source yet, so cocoons that fall by themselves are for later; by hand none is needed. A hopper takes only cocoons that steam has loosened.
+Known: shapes, pictures and movements are placeholders. Steam has no easy source yet, so take the cocoons off by hand; a hopper gets only those that steam has loosened.
 
 ### A4. The first factory (the Bone Works; Heddle 0.33.0)
 
@@ -98,10 +98,10 @@ Commands allowed, in **survival**: in creative the full jar lands in another slo
 1. **Catch it.** Crouch, creep right up to it and click it with the jar. It should hang still and let you. If you walk up to it, it should go out.
 2. **Put the jar down.** Sneak and click the ground. The jar should light up in the Sheerie's colour, by day too (`/time set noon`).
 3. **Let it out somewhere else.** Take the jar up again and click a block with it. It should drift there, and still be about there the next night.
+4. **Carry it at night.** Hold the full jar and walk. The ground around you should be lit, and dark again once you put the jar away.
 
 **Choose:**
 - One that is leading you waits when you crouch near it, for up to 15 seconds, and then goes on. Is that **a)** right, **b)** too long, **c)** too short?
-- A jar in the hand shows a small glowing cube, not the orb, and lights no ground. **a)** Fine as a placeholder, **b)** the jar in the hand should light the ground too.
 - Is the light of a jar on the ground **a)** right, **b)** too bright, **c)** too weak? It is 12; a torch is 14.
 
 Known: every look is a placeholder.
@@ -347,7 +347,7 @@ In survival, with Icarus' wings, a hang glider and `/give @s dwindle:draught 8`.
 
 Known: the leap off a wall and the second jump go by `jump`, the hang glider and the jetpack by `gravity`.
 
-### A28. The staff workshop (Cantrip 0.25.0, Helve 0.7.0)
+### A28. The staff workshop (Cantrip 0.27.0, Helve 0.7.1)
 
 Any world, open ground, your main hand empty. Run `/function faetouched:try/workshop`. Place the two staff stands with the cutting block between them, and the attuning stone and the reading stand beside them.
 
@@ -357,8 +357,9 @@ Any world, open ground, your main hand empty. Run `/function faetouched:try/work
 4. **Sending.** Look at the arrow beside the tray: it marks the empty face of your staff. Click it: the gem flies there. A left click points it at another place first.
 5. **Attuning stone.** Take the other staff to the stone and hold the button: it is yours now. Cast with it, and click the stone: it is full again.
 6. **Reading stand.** Look at the book and press M, click its halves to turn the page, and click a bookmark. Then put the curio on, use the spellbook from your bag and press "What you wear".
+7. **An old station.** Only if one still stands in a world of yours. Go to it by day: a staff stand is in its place, with the staff on it. Is the stand as bright as the blocks around it, or dark? Then click what lies at its foot, if anything does: all of it goes into your bag.
 
-Known: all shapes, sizes, sounds, texts and recipes are placeholders. The old station still works until the next version of Cantrip takes it out.
+Known: all shapes, sizes, sounds, texts and recipes are placeholders. The old station and its screen are gone: every old one is a staff stand now, in chests too.
 
 ### A30. Slower wings (Faetouched Fixes 1.37.0)
 
@@ -424,7 +425,7 @@ Escape, "Save and Quit to Title", and stay in the hall.
 
 Known: leaving a server goes the old way.
 
-### A39. The castle's door, both ways (Wicket 0.10.0)
+### A39. The castle's door, both ways (Wicket 0.10.1)
 
 Any world of your own. Stay in the hall at first.
 
@@ -433,7 +434,7 @@ Any world of your own. Stay in the hall at first.
 3. Walk more than two blocks away from it: it shrinks to a point and is gone.
 4. Escape, "Save and Quit to Title". Back in the hall, step into the door while the land is still in it: you go on where you were, and nothing loads. It waits while you are within two blocks of it.
 
-Known: the game still freezes for up to a second shortly after the first step into a world. The stairs in the door's corners and the place where you arrive in the hall are being moved. Other players only see mist in your door, and a server can't be walked back out of yet.
+Known: the game still freezes for up to a second shortly after the first step into a world. Other players only see mist in your door, and a server can't be walked back out of yet.
 
 ### A40. The castle to build on (Wicket 0.10.0)
 
@@ -441,6 +442,46 @@ Known: the game still freezes for up to a second shortly after the first step in
 2. Change something you'll see from the door, run `/wicket castle save`, and quit to the title. The next time the game starts, the castle has it.
 
 Known: to have the first castle back, delete `config/wicket/castle.zip`. Leave the door, and the spot where you arrive before it, free to walk.
+
+### A41. Good metal and clear wood, side by side (Haft and Helm 0.7.0)
+
+Any world with commands, on flat, open ground. Run `/function faetouched:try/grades`. It turns you south and switches you to survival. Two tillering sticks stand there, each with a bow, and stone to the left. You get a poor and a fine sword, a poor and a fine pickaxe, a drawknife and a clear bow stave.
+
+1. **Read them.** Each says in plain words how it was made, for example "finely forged, stays keen much longer".
+2. **Dig ten blocks of stone with each pickaxe,** the poor one first. Both start almost dull. The poor one turns dull after about five blocks and gets slower; the fine one is still only "worn" after ten.
+3. **Draw the left bow, then the right one.** Hold until the wood creaks and let go at once. The left one is plain wood, and its string stops in the first notch. The right one is clear wood and reaches the second.
+
+Known: the attack number in the tooltip doesn't change with the grade, only the blow does. Graded pickaxes come only from this command for now. If a bow does something else, stand at it and send what `/nock look` prints.
+
+### A42. The tracing table (Stint 0.31.0)
+
+Survival, any world with commands, your bag not full. This gives the table and a staff with the first frame, ready to trace:
+
+```
+/loot give @s loot {pools:[{rolls:1,entries:[{type:item,name:"stint:tracing_table"}]},{rolls:1,entries:[{type:item,name:"faetouched:cantrip_staff",functions:[{function:set_components,components:{"cantrip:staff":{frame:"faetouched:f1"}}}]}]}]}
+```
+
+1. **Trace.** Set the table down and use the staff on it: it lies flat and large on the top. Hold the right button and follow the lit line to its end.
+2. **Roll it over.** Click a small arrow beside the staff, or press an arrow key: the staff rolls onto another side, and that side's line lights up.
+3. **Closer.** Press M: you look down on the table. Trace a little there, and press M again to come back.
+4. **Take it back.** Sneak and right-click with an empty hand: the staff is in your hand, with what you traced on it.
+
+Known: the table's look and its sounds are placeholders. The old "Test Tracing Table (glyph L1)" is still in the game and still works; don't use it for this.
+
+### A43. A good block stays good (Qualia 0.12.0)
+
+Any world with commands allowed. Stand on open, even ground and run:
+
+```
+/function faetouched:try/textiles
+```
+
+It sets you to survival, turns you south and gives you shears. The white sheep on the far right has a fine fleece. The machines are not needed here.
+
+1. Shear the sheep and pick up the wool. It says **Grade: fine**.
+2. Place one of the wool blocks, break it again and pick it up. It still says **Grade: fine**.
+
+Known: only the block itself gives its grade back. If breaking it drops something else, as ore does, the grade is lost. Stripped, waxed and weathered blocks keep theirs. Looking at a placed block doesn't show its grade yet. Sand, gravel and other falling blocks lose theirs, and so do blocks moved by a Create contraption.
 
 ## Your own reminders
 
@@ -450,11 +491,10 @@ None now. (Java 25's smaller object headers are on in your instance, and on 2026
 
 Each arrives as one test.
 
-- **Bows, blades and tool heads that are better for better wood and metal.**
-- **A tracing table on which the staff lies flat.**
 - **Golems at a steady pace.** (Stint)
 - **Tiny blocks of sixteenths, with small furniture.** (Dwindle)
-- **Moon silk by how well you feed the worms, thistles that grow wild, and a few wild sheep with a finer fleece.**
+- **Linen that bleaches for about one bucket, thistles that grow wild, and a few wild sheep with a finer fleece.**
+- **A guide book for the factories.**
 - **Sea silk, from clams over methane.**
 - **No freeze after the step through the door.**
 - **The workshop's two drawing faults, mended:** a gem on the cutting block that jumps as you move, and the glass drawn over the words. (Helve)

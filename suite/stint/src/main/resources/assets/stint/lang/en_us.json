@@ -230,8 +230,8 @@
   "stint.golem.taken": "An unfinished piece lies before it",
   "stint.golem.hearth.empty": "It needs fuel",
   "stint.golem.recording.of": "%s, as made by %s",
-  "stint.golem.recording.takes": "Time: %s s, how well: %s%%",
+  "stint.golem.recording.well": "How well: %s%%",
   "stint.golem.charm.chosen": "Piece %s of %s: %s",
-  "stint.golem.charm.piece": "%s, how well: %s%%, %s s",
+  "stint.golem.charm.piece": "%s, how well: %s%%",
   "stint.golem.off": "It stands still: golems are switched off here"
 }

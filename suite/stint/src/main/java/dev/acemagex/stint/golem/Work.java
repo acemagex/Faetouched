@@ -131,6 +131,11 @@ public final class Work {
         return replay != null;
     }
 
+    /** Whether it stands before work that is not ready for its next act. */
+    public boolean waiting() {
+        return replay != null && replay.waiting();
+    }
+
     public int played() {
         return replay == null ? 0 : replay.played();
     }

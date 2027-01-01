@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "fleecelook.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ThickMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

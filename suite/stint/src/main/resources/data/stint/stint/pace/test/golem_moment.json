@@ -1,0 +1,6 @@
+{
+  "format": 1,
+  "step": "stint:test_open",
+  "sequence": "stint:test/golem_moment",
+  "ticks": 30
+}

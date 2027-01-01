@@ -3,7 +3,7 @@ title: "Qualia Client Looks: File Format & Tint Modes"
 summary: "Schema-validated resource-pack format for Qualia look files and cached texture tint modes (multiply, colourise, hue_shift)."
 kind: reference
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - suite/qualia/schemas/look.schema.json
   - suite/qualia/src/main/java/dev/acemagex/qualia/client/**
@@ -12,7 +12,7 @@ depends_on:
 ---
 # How a quale looks
 
-For a pack maker. Since 0.6.0 a quale can change how the mobs that carry it look, on each player's client: a tint of the mob's own texture, overlay textures drawn over it, a coloured outline, particles and a name tag. Items look by value through their models. All of it is client-side: nothing is saved on the mob, nothing crosses the network, and a player who removes the pack's resource pack sees the mobs plain.
+For a pack maker. Since 0.6.0 a quale can change how the mobs that carry it look, on each player's client: a tint of the mob's own texture, overlay textures drawn over it, a sheep's fleece, a coloured outline, particles and a name tag. Items look by value through their models. All of it is client-side: nothing is saved on the mob, nothing crosses the network, and a player who removes the pack's resource pack sees the mobs plain.
 
 **Coming from 0.6:** in 0.7.0 the tint key `by` is gone (a look file that still has it is refused, with a hint), `tint` in the client config is simply on or off (`true` or `false`), and there is no wash: Qualia tints a copy of the mob's texture where it can, and the colour passed to the model where it cannot.
 
@@ -39,11 +39,11 @@ A **look file** sits in a **resource pack**, not a data pack: `assets/<namespace
 | `format` | 1 |
 | `quale` | The quale every entry's `when` tests. It must list `entity` among its carriers |
 | `on` | `{"entities": [...]}`: entity types and `#tags`. Nothing else: an item's look is [its model](look-overlays-and-items.md#items-a-model-by-value). **An entity type that is not registered refuses the whole file**, the other mobs in it too: give each optional mod's mobs a look file of their own |
-| `tint`, `overlays`, `glow`, `particles`, `name` | Optional lists, at least one. Each entry is described below |
+| `tint`, `overlays`, `glow`, `particles`, `name`, `fleece` | Optional lists, at least one. Tints are described below, the others under [overlays, fleece, glow and items](look-overlays-and-items.md) |
 
 - **`when`** is the effect files' test: one of `at_least`, `at_most`, `exactly`, `has` or `lacks`, read by the quale's shape ([What a quale does](effects-attributes.md)). With no `when`, an entry applies whenever the mob **stores** a value of the quale, so a mob nobody gave a value stays plain.
 - **Colours** are written `"#RRGGBB"`. A particle's own options keep vanilla's form (`"color": [r, g, b]`).
-- **Several files may name one mob or one quale.** Each list is gathered across files in file ID order, then entry order: every overlay that holds is drawn, in that order; tints multiply channel by channel (a silver tint and a pale one give a paler silver); the first glow and the first name that hold win.
+- **Several files may name one mob or one quale.** Each list is gathered across files in file ID order, then entry order: every overlay that holds is drawn, in that order; tints multiply channel by channel (a silver tint and a pale one give a paler silver); the first glow, the first name and the first fleece that hold win.
 - An unknown key is refused, and so is a file in the `minecraft` or `qualia` namespace. Every refusal names the file, in the log and in `/qualia look refused`; the other files load.
 
 **When it loads.** At every resource reload (start-up, F3+T) each file is read for its form. When a world's definitions arrive (joining, or a server's `/reload`), each file is checked against them: its quale, its `when` tests and its particles. A file that fails is left out with one log line until the next change. Before any definitions arrive no look file applies. Entity tags are the server's, synced to the client.
@@ -59,7 +59,7 @@ A **look file** sits in a **resource pack**, not a data pack: `assets/<namespace
 
 The American `color` and `"colorize"` are read as `colour` and `"colourise"` (since 0.9.2); a file that gives both spellings of one key is refused.
 
-A tint is drawn on the mob's **base model**, by one small client mixin, with two wraps on the calls that draw it. It does not reach the mob's layers: a sheep's wool, a saddle, armour, a spider's eyes, a mooshroom's mushrooms and a villager's clothes keep their own colours.
+A tint is drawn on the mob's **base model**, by one small client mixin, with two wraps on the calls that draw it. It does not reach the mob's layers: a sheep's wool (it has [an entry of its own](look-overlays-and-items.md#fleece)), a saddle, armour, a spider's eyes, a mooshroom's mushrooms and a villager's clothes keep their own colours.
 
 **How a tint is drawn.** Qualia picks the route itself:
 

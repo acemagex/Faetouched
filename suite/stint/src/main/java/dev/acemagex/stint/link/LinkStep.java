@@ -9,12 +9,17 @@ import com.mojang.serialization.MapCodec;
 import dev.acemagex.heddle.api.Spelling;
 import dev.acemagex.heddle.api.TargetId;
 import dev.acemagex.stint.api.ActForm;
+import dev.acemagex.stint.api.Measure;
+import dev.acemagex.stint.api.RecordedAt;
 import dev.acemagex.stint.api.StepAct;
 import dev.acemagex.stint.api.StepContext;
 import dev.acemagex.stint.api.StepFormat;
 import dev.acemagex.stint.api.StepSettings;
 import dev.acemagex.stint.api.StepType;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -78,8 +83,34 @@ public final class LinkStep implements StepType<LinkPlan, LinkStep.State, LinkSt
 
     @Override
     public Optional<ActForm<LinkPlan, To>> recorded() {
-        return Optional.of(ActForm.of(To.CODEC));
+        return Optional.of(FORM);
     }
+
+    /** The links closed: each act says how many there are by then. */
+    private static final ActForm<LinkPlan, To> FORM = new ActForm<>() {
+        private final ActForm<LinkPlan, To> plain = ActForm.of(To.CODEC);
+
+        @Override
+        public Optional<CompoundTag> save(final LinkPlan settings, final To act, final RecordedAt here) {
+            return plain.save(settings, act, here);
+        }
+
+        @Override
+        public DataResult<To> load(final CompoundTag kept, final RecordedAt there) {
+            return plain.load(kept, there);
+        }
+
+        @Override
+        public List<Measure> measure(final LinkPlan settings, final List<To> acts) {
+            final List<Measure> out = new ArrayList<>(acts.size());
+            int most = 0;
+            for (final To to : acts) {
+                out.add(new Measure(Math.max(0, to.links() - most), out.isEmpty(), 0));
+                most = Math.max(most, to.links());
+            }
+            return out;
+        }
+    };
 
     /** Taken up where there is nothing to link: over at once, so it holds nobody's board. */
     @Override

@@ -1,10 +1,13 @@
 package dev.acemagex.qualia.look;
 
 import dev.acemagex.qualia.effect.EffectFile;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
@@ -18,7 +21,7 @@ import net.minecraft.resources.ResourceLocation;
  * @param tags entity type tags named (without the {@code #})
  */
 public record LookFile(ResourceLocation id, ResourceLocation quale, Set<ResourceLocation> types, Set<ResourceLocation> tags, List<Tint> tints,
-        List<Overlay> overlays, List<Glow> glows, List<EffectFile.ParticleEntry> particles, List<Name> names) {
+        List<Overlay> overlays, List<Glow> glows, List<EffectFile.ParticleEntry> particles, List<Name> names, List<Fleece> fleeces) {
 
     public LookFile {
         types = Set.copyOf(types);
@@ -28,6 +31,17 @@ public record LookFile(ResourceLocation id, ResourceLocation quale, Set<Resource
         glows = List.copyOf(glows);
         particles = List.copyOf(particles);
         names = List.copyOf(names);
+        fleeces = List.copyOf(fleeces);
+    }
+
+    /** This file without the fleece entries whose texture isn't there; each such texture is handed to {@code missing}. */
+    public LookFile withFleecesThatExist(final Predicate<ResourceLocation> exists, final Consumer<ResourceLocation> missing) {
+        final List<Fleece> kept = new ArrayList<>();
+        for (final Fleece f : fleeces) {
+            if (exists.test(f.texture())) kept.add(f);
+            else missing.accept(f.texture());
+        }
+        return kept.size() == fleeces.size() ? this : new LookFile(id, quale, types, tags, tints, overlays, glows, particles, names, kept);
     }
 
     /** How an overlay is drawn: hard edges, soft, or full-bright. */
@@ -87,5 +101,9 @@ public record LookFile(ResourceLocation id, ResourceLocation quale, Set<Resource
 
     /** A name entry: the name tag's text. */
     public record Name(Optional<EffectFile.When> when, Component text, Show show) {
+    }
+
+    /** A fleece entry (0.13.0): the texture a sheep's wool is drawn with in place of the game's. */
+    public record Fleece(Optional<EffectFile.When> when, ResourceLocation texture) {
     }
 }

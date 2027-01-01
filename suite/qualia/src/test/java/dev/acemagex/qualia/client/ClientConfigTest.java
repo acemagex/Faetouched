@@ -114,17 +114,24 @@ class ClientConfigTest {
     @Test
     void refreshReadsTheLoadedValues(@TempDir final Path dir) throws Exception {
         final Path file = dir.resolve("qualia-client.toml");
-        Files.writeString(file, "look = true\ntint = false\nrecolour = false\nparticle_distance = 12\nrecipe_viewer = false\n");
+        Files.writeString(file, "look = true\ntint = false\nrecolour = false\nparticle_distance = 12\nrecipe_viewer = false\nfleece = false\n");
         accept(load(file));
         ClientConfig.refresh();
         assertFalse(ClientConfig.recipeViewer());
+        assertFalse(ClientConfig.fleece());
         assertFalse(ClientConfig.tint());
         assertFalse(ClientConfig.recolour());
         assertEquals(12, ClientConfig.particleDistance());
+        // the switch over all looks stops the fleece too
+        Files.writeString(file, "look = false\nfleece = true\n");
+        accept(load(file));
+        ClientConfig.refresh();
+        assertFalse(ClientConfig.fleece());
         // back to the defaults for the other tests
         accept(read(firstLoad(dir)));
         ClientConfig.refresh();
         assertTrue(ClientConfig.tint());
+        assertTrue(ClientConfig.fleece());
     }
 
     @Test
