@@ -1,6 +1,7 @@
 package dev.acemagex.wicket.client;
 
 import com.mojang.logging.LogUtils;
+import dev.acemagex.wicket.client.door.Beyond;
 import dev.acemagex.wicket.room.Building;
 import dev.acemagex.wicket.room.Room;
 import dev.acemagex.wicket.room.Walk;
@@ -41,6 +42,7 @@ import net.minecraft.world.level.levelgen.flat.FlatLayerInfo;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelResource;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -59,22 +61,37 @@ final class Works {
     private static final String FOLDER = "wickets_castle";
     /** A world was just made, and nobody has stood in it yet. */
     private static volatile boolean isNew;
+    /** Where the player asked for the castle while something was still read or open behind its door. */
+    private static Level asked;
 
     private Works() {
     }
 
-    /** @param anew ends the castle that rests meanwhile: it holds the land as it was */
-    static void listen(final Runnable anew) {
+    /**
+     * @param door what lies behind the castle's door
+     * @param anew ends the castle that rests meanwhile: it holds the land as it was
+     */
+    static void listen(final Beyond door, final Runnable anew) {
         Doorkeeper.listen(Works::isOne);
         NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, e -> {
             if (!WicketConfig.on()) return;
             e.getDispatcher().register(Commands.literal("wicket").then(Commands.literal("castle")
                     .then(Commands.literal("edit").executes(c -> {
                         // once the command is through: it ends the world it was typed in
-                        Minecraft.getInstance().tell(Works::edit);
+                        Minecraft.getInstance().tell(() -> edit(door));
                         return 1;
                     }))
                     .then(Commands.literal("save").executes(c -> save(anew)))));
+        });
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> {
+            if (asked == null) return;
+            final Minecraft mc = Minecraft.getInstance();
+            // they may have gone elsewhere meanwhile
+            if (mc.level != asked) asked = null;
+            else if (door.closed()) {
+                asked = null;
+                mc.tell(Works::edit);
+            }
         });
         NeoForge.EVENT_BUS.addListener(LevelEvent.CreateSpawnPosition.class, e -> {
             final MinecraftServer s = e.getLevel().getServer();
@@ -91,6 +108,16 @@ final class Works {
     /** Whether a world was made from the castle's file. */
     private static boolean isOne(final MinecraftServer s) {
         return Files.isRegularFile(s.getWorldPath(LevelResource.ROOT).resolve(Building.PLAN));
+    }
+
+    /**
+     * Whatever was chosen at the door goes first. The game reads a world within one call, and the castle's ticks and commands go on in it:
+     * another one opened from in there would get in its way. And the one behind the door may be this very world.
+     */
+    private static void edit(final Beyond door) {
+        door.cancel();
+        if (door.closed()) edit();
+        else asked = Minecraft.getInstance().level;
     }
 
     private static void edit() {

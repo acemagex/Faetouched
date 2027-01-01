@@ -7,6 +7,7 @@ import dev.acemagex.wicket.room.Building;
 import dev.acemagex.wicket.room.Frame;
 import java.io.IOException;
 import java.lang.reflect.Field;
+import java.nio.channels.OverlappingFileLockException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -21,11 +22,12 @@ import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.locale.Language;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.DirectoryLock;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.decoration.HangingEntity;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -63,10 +65,16 @@ final class WorksPart {
     /** The land of a world was kept behind the castle's door since the last look. */
     private boolean keptBehind;
     private FileTime first;
+    /** In how many ticks the player saw something wrong about the door, while it is counted. */
+    private int seenWrong;
+    private boolean counts;
 
     WorksPart(Scene s) {
         this.s = s;
-        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> keptBehind |= Leaving.isOn());
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> {
+            keptBehind |= Leaving.isOn();
+            if (counts && MC.level != null && wrong(MC.level) > 0) seenWrong++;
+        });
     }
 
     void play() {
@@ -101,22 +109,27 @@ final class WorksPart {
         s.section++;
         s.act("back to a castle", () -> {
             s.castle.begin(s.lent = new Lent(s.castleDir));
-            leave();
-            Scene.title();
+            DoorPart.byTheMenu();
         });
         hall();
-        choose();
+        choose(OWN);
         through();
         s.act("look", () -> {
             Scene.fact("the building world behind the door: it is entered like any other, in creative", own() && MC.gameMode.getPlayerMode() == GameType.CREATIVE, MC.player.position());
             keptBehind = false;
         });
         command("there, /fill over the whole door", "fill -2 100 -2 2 105 -1 minecraft:gold_block", 5);
-        s.act("leave it", () -> { leave(); Scene.title(); });
-        hall();
+        home();
         s.act("look", () -> Scene.fact("control: leaving a world for the castle keeps its land behind the door, and is seen here", keptBehind, ""));
-        choose();
+        choose(OWN);
+        s.until("the door is open", 300, () -> { s.repairs(); return FlightPart.door().state().stage() == Beyond.Stage.READY; });
         edit("in the castle, while the building world waits behind its door");
+
+        s.section++;
+        home();
+        choose(OTHER);
+        edit("in the castle, while the game reads another world for its door");
+        s.act("look", () -> Scene.fact("the world that was being read is let go of", !isHeld(OTHER), ""));
     }
 
     /** The next start of the game. Wicket's own way of starting a castle copies the file; here a castle is lent, so it is laid there. */
@@ -147,7 +160,19 @@ final class WorksPart {
         s.ticks(20);
     }
 
-    private void choose() { s.act("choose the building world", () -> FlightPart.door().choose(new Beyond.Save(OWN))); }
+    /** Out of a world by the game's own menu. The castle has rested, so it takes the player at once. */
+    private void home() {
+        s.act("leave it by the menu", DoorPart::byTheMenu);
+        s.until("the player is in the hall", 90, () -> MC.screen == null && FlightPart.door().inCastle());
+        s.until("nothing lies behind the door any more", 60, () -> FlightPart.door().closed());
+        s.ticks(20);
+    }
+
+    private void choose(String world) { s.act("choose " + world, () -> FlightPart.door().choose(new Beyond.Save(world))); }
+
+    private static boolean isHeld(String world) {
+        try { return DirectoryLock.isLocked(MC.getLevelSource().getLevelPath(world)); } catch (OverlappingFileLockException x) { return true; } catch (IOException x) { throw new IllegalStateException(x); }
+    }
 
     private void through() {
         s.until("the door is open", 300, () -> { s.repairs(); return FlightPart.door().state().stage() == Beyond.Stage.READY; });
@@ -164,9 +189,11 @@ final class WorksPart {
     }
 
     private void edit(String from) {
-        s.act("/wicket castle edit, " + from, () -> {
+        s.until("/wicket castle edit, " + from, 30, () -> {
+            if (from.contains("reads") && !(Boolean) DoorPart.field("Reading", null, "waits")) return false;
             keptBehind = false;
             MC.player.connection.sendCommand("wicket castle edit");
+            return true;
         });
         s.until("in the building world", 300, () -> { s.repairs(); return MC.level != null && MC.player != null && MC.screen == null && own() && MC.level.getBlockState(FLOOR).is(Blocks.PURPLE_WOOL); });
         s.ticks(60);
@@ -225,6 +252,8 @@ final class WorksPart {
         return there(l -> (long) l.getEntitiesOfClass(HangingEntity.class, new AABB(x - 1, 100, -2, x + 2, 106, 1)).size());
     }
 
+    private static long stones(ServerLevel l) { return BlockPos.betweenClosedStream(-7, 97, -3, 8, 108, 8).filter(p -> !l.getBlockState(p).isAir()).count(); }
+
     private void harm() {
         s.section++;
         command("the player a step before the door", "tp @s 0.5 101.0 2.5 180 10", 20);
@@ -260,13 +289,21 @@ final class WorksPart {
         s.ticks(5);
         s.act("look", () -> whole("past every event"));
 
-        s.act("water", () -> does(l -> l.setBlockAndUpdate(new BlockPos(0, 101, 1), Blocks.WATER.defaultBlockState())));
+        s.act("water", () -> {
+            counts = true;
+            does(l -> l.setBlockAndUpdate(new BlockPos(0, 101, 1), Blocks.WATER.defaultBlockState()));
+        });
         s.ticks(60);
         s.act("look", () -> {
-            Scene.fact("water: none stands in the opening after a tick", there(this::wrong) == 0, there(this::wrong));
+            counts = false;
+            Scene.fact("water: none stands in the opening, and the player sees none", there(this::wrong) == 0 && wrong(MC.level) == 0, "it was seen there in " + seenWrong + " of 60 ticks");
             Scene.fact("control: the water has come as far as the door", there(l -> !l.getFluidState(BEFORE).isEmpty()), "");
-            does(l -> l.removeBlock(new BlockPos(0, 101, 1), false));
+            // removeBlock leaves the water that was in the block, and so water itself
+            does(l -> l.setBlockAndUpdate(new BlockPos(0, 101, 1), Blocks.AIR.defaultBlockState()));
         });
+        // or it keeps the explosion from the floor
+        s.until("the water is gone", 20, () -> there(l -> BlockPos.betweenClosedStream(-8, 101, -1, 8, 101, 9).allMatch(p -> l.getFluidState(p).isEmpty())));
+        s.ticks(5);
 
         s.act("pistons", () -> does(l -> {
             l.setBlockAndUpdate(BESIDE, Blocks.PISTON.defaultBlockState().setValue(PistonBaseBlock.FACING, Direction.WEST));
@@ -280,12 +317,18 @@ final class WorksPart {
             Scene.fact("control: the one beside it does", there(l -> l.getBlockState(BESIDE.above(2)).getValue(PistonBaseBlock.EXTENDED)), "");
         });
 
-        s.act("an explosion before the door", () -> does(l -> l.explode(null, 0.5, 102.5, 0.6, 6, Level.ExplosionInteraction.TNT)));
+        s.act("an explosion before the door", () -> {
+            long[] n = there(l -> {
+                long before = stones(l);
+                l.explode(null, 0.5, 102.5, 0.6, 6, Level.ExplosionInteraction.TNT);
+                return new long[] {before - stones(l), wrong(l)};
+            });
+            Scene.fact("control: an explosion takes what stands round the door", n[0] > 0, n[0] + " blocks");
+            Scene.fact("an explosion: no stone of the door goes even for a tick, so none lies about", n[1] == 0, n[1]);
+        });
         s.ticks(20);
         s.act("look", () -> {
             whole("an explosion");
-            Scene.fact("control: it took something", there(l -> l.getBlockState(new BlockPos(0, 100, 0)).isAir()), there(l -> l.getBlockState(new BlockPos(0, 100, 0))));
-            Scene.fact("an explosion: no stone of the door lies about", there(l -> l.getEntitiesOfClass(ItemEntity.class, new AABB(-20, 80, -20, 20, 120, 20), i -> i.getItem().is(Items.POLISHED_DEEPSLATE)).isEmpty()), "");
             Scene.shot("harmed");
         });
         // the hall again, as far as one has to walk on it
@@ -327,7 +370,8 @@ final class WorksPart {
 
     /** How many lines of the chat hold the beginning of these words. */
     private static long said(String key) {
-        String words = I18n.get(key), begins = words.substring(0, Math.min(20, words.length()));
+        // not by I18n: that one wants the numbers that belong into it
+        String words = Language.getInstance().getOrDefault(key), begins = words.substring(0, Math.min(20, words.length()));
         return WorksPart.<List<GuiMessage>>of(ChatComponent.class, MC.gui.getChat(), "allMessages").stream().filter(m -> m.content().getString().contains(begins)).count();
     }
 
