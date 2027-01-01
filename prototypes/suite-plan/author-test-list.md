@@ -2,15 +2,15 @@
 
 What is waiting for you in the game, and nothing else. Say only what is wrong: "A2 ok" closes A2, and a line you say nothing about worked. **A2.3** is step 3 of A2. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.35.0, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.30.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.40.0, Haft and Helm 0.6.0, Anneal 0.2.1, Cantrip 0.26.0, Helve 0.7.1, Hand and Hearth 0.9.0, Pollard 0.8.0, Nock 0.7.1, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Wicket 0.6.0, Faetouched Fixes 1.40.1, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.36.1, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.30.0, Lode 0.2.3, Trellis 0.7.0, Instinct 0.40.0, Haft and Helm 0.6.0, Anneal 0.2.1, Cantrip 0.26.0, Helve 0.7.1, Hand and Hearth 0.9.0, Pollard 0.8.0, Nock 0.7.1, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Wicket 0.7.0, Faetouched Fixes 1.41.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
 ## Ready now
 
-Every test has a number, A for author test, and keeps it: a new one goes to the end and takes the next. Next free: **A37**.
+Every test has a number, A for author test, and keeps it: a new one goes to the end and takes the next. Next free: **A38**.
 
-**Play first:** A36 (the castle), then A2 (armour) and A3 (moon silk).
+**Play first:** A37 (a new world), then A2 (armour) and A3 (moon silk).
 
 ### A2. Armour: the knee plate and the sheet of mail (Anneal 0.2.1, Stint 0.30.0)
 
@@ -236,7 +236,7 @@ On flat, open grass. Run `/function faetouched:try/garden`.
 
 1. **Stake.** Right-click two opposite corners with the gardening tool, about 10 blocks apart: four pots and a tool hang in the air before you.
 2. **Begin.** Click each pot with another seed in hand, then hold on the tool for a second. You have nine minutes.
-3. **Plant.** Sneak and right-click the air to change the tool's mode. Till soil with the mattock, then click an empty tilled tile: the ring of seeds opens in the world, in front of everything, and stays steady as you move. Set a Dewcap and a Glimmerbean side by side. Two quick clicks plant the last kind again.
+3. **Plant.** Sneak and scroll to change the tool's mode. Till soil with the mattock, then click an empty tilled tile: the ring of seeds opens in the world, in front of everything, and stays steady as you move. Set a Dewcap and a Glimmerbean side by side. Two quick clicks plant the last kind again.
 4. **Water and harvest.** Water what looks dry. Right-click full-grown plants with the fist: they give mana and grow again. Hold the button on a tile for a moment instead: the ring of what mana buys opens.
 5. **Breed.** With 30 mana, and the Dewcap and the Glimmerbean both full grown, click one and then the other with the brush. In time you hold a Moonbell seed.
 6. **Win.** Plant the Moonbell and water it. Once it is full grown the garden is won, and what stands there is yours to break for seeds.
@@ -451,22 +451,19 @@ Known: the numbers are placeholders, not yet yours. A place may have 50 blocks o
 
 Open the visualizer's **Magic** tab. Add an entry under Gems, and a field on it with a few lines of text. Duplicate the entry, and on another entry try "Add the same fields as …". Reload: everything is still there. Say only what is wrong or awkward; from then on it is yours to fill in.
 
-### A36. The castle, the wheel and the way back (Wicket 0.6.0, Faetouched Fixes 1.40.1)
+### A37. A new world, made in the castle (Wicket 0.7.0, Faetouched Fixes 1.41.0)
 
-Start the game and touch nothing.
+In the castle, right-click Singleplayer. The world in the centre now has a bright gold outline.
 
-1. The loading picture turns into the real castle, and you fly over the lake, through the gate and into the hall. Any key skips it.
-2. The orbs have soft edges. Right-click Singleplayer: the wheel turns to face you.
-3. Hold right click on the wheel and look up or down, then flick it. Your view stays free, and every click swings your arm.
-4. The clock to the right of the wheel turns it to the world you played last, and loads nothing.
-5. Left-click the world in the centre, and walk through the door once it shows that world.
-6. Save and quit: you stand in the castle again after about 5 seconds.
-7. Walk out through the gate and look at the lake and the moon. The boat at the foot of the steps ends the game, and sneaking keeps you in it.
-8. Click the plus beside the wheel, open the preview, wait for its map and press Escape: the game goes on.
+1. Click the plus beside the wheel: a menu with a map takes the wheel's place. The castle may stand still for about two seconds at the first map.
+2. Click the name and type another. Click the mode, the difficulty and the commands: each click goes on to the next.
+3. Click the die beside the seed: another land is drawn. Hold the map and look around to move it. Under it stands the name of the land you look at.
+4. Click the three dots: the game's own page opens with everything you picked. Escape brings you back to the wheel.
+5. Click "Make it", and walk through the door once it shows your world. It is the land from the map.
 
 To build on the castle, run `/wicket castle edit` in any world: it opens as a creative world. `/wicket castle save` in there makes it yours from the next start.
 
-Known: the gold outline is thin and dark, the world's name above the open door can be cut off at the top of the screen, the game freezes for about a second shortly after the door, and after a preview map the chat says "some tags are a bit cooked".
+Known: each map leaves about 200 MB in memory until you close the game. The minimap once named a wrong land in a new world, and never again. The world's name above the open door can be cut off at the top of the screen, and the game freezes for about a second shortly after the door.
 
 ## Your own reminders
 
@@ -476,8 +473,9 @@ None now. (Java 25's smaller object headers are on in your instance, and on 2026
 
 Each arrives as one test.
 
-- **A gold outline that is bright and wide** as soon as a world stands in the centre of the wheel. (Wicket 0.6.1)
-- **Menus for a new world** in the wheel's place, with the preview map. (Wicket 0.7.0, Faetouched Fixes 1.41.0)
+- **Leaving a world through its door:** the view draws back into the hall, and the world stays to be seen behind the door until it is closed. (Wicket 0.8.0)
+- **A world that can hurt you while it waits,** and then pulls you in. (Wicket 0.8.0)
+- **The castle's door in the world you enter,** open until you are two blocks away from it.
 - **No freeze after the step through the door.**
 - **The workshop's two drawing faults, mended:** a gem on the cutting block that jumps as you move, and the glass drawn over the words. (Helve)
 - **A cleaner cut of tin smelts sooner and crushes to more.** (Pull request 282)
