@@ -3,7 +3,7 @@ title: Diegetic UI (Hands Instead of Menus)
 summary: "Router and author's rule for in-world interfaces across our own systems, with the staff workshop and the shared library."
 kind: router
 status: draft
-updated: 2026-12-30
+updated: 2027-01-01
 relates_to:
   - knowledge/ideas.md
   - knowledge/gameplay/magic.md
@@ -26,6 +26,8 @@ It holds for **all of our own systems**, and not for other mods.
 - 2026-12-23, after trying the throwaway workshop: "I prefer the workshop words beside the part." and "The text should always render in front." Apart from two drawing bugs: "Everything else works."
 - 2026-12-24, on the garden's ring of choices: the author chose "In the world, in front", not flat on the screen.
 - 2026-12-30: the author chose the staff workshop as the next thing to build, as [the design](staff-station.md) has it. The present station and its screen stay until they have played it.
+- 2027-01-01, on what tells a player the order from a tree to a staff: "There will be a quest for this which is given by an NPC, so it will be explained by the NPC, then restated in the quest chapter. The stations should only inform their status as text when they are accessed, so it doesn't clutter the world when glancing around." The second sentence holds for every station; those that still show words to somebody who only looks past are being listed.
+- 2027-01-01, on a tooltip that counts a plate's blows: "Keep it for now. We'll audit unnecessary text throughout the pack later."
 
 ## Pages
 
