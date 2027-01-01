@@ -61,6 +61,7 @@ In the whole pack it also leaves AStages' stopwatch running before the last two 
 
 The doorway's picture must be at least a third as bright as the world is after the step. In the opening `again` two more things are looked at (`Pictures`):
 
+- **The world `door` is chosen on the wheel** (only where Wicket has its orbs), with the player's own mouse buttons, among all the pack's mods; the others by a call. What fails there is a failed fact, and the trial goes on. The wheel itself is measured finely in [its own trial](../wicket-doorway/README.md).
 - **Heddle still finds an entity by its ID after the crossing** (only where Heddle is, so in the whole pack). It keeps a list of its own, which empties at a farewell and at a login. An entity that only the client knows is asked for before and after, and as a control one that comes later.
 - **A creature behind the door is seen in it.** Mods that leave out what the eye can't see ask from the castle. The creature is the client's alone, so no save hears of it.
 - **The shader pack is switched off and on** (only where Iris is, so in the whole pack). The door must then show that world as if its land were built for the other way of drawing, and at the end what it showed before. Iris writes the switch into its config, in the copy.
