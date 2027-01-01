@@ -78,6 +78,8 @@ Only the person who may answer for that PC can allow it. They read [the terms](h
 
 ## Limits
 
-- **A slower PC fails nothing by being slow.** How long the way back into the castle took stands in `result.txt` under `told` if it was over its 5 seconds, and decides nothing (`--times-told`).
+- **No scene of the whole pack begins in Wicket's castle.** `castle = false` is written for each, whatever the commit's own setting says. Only the castle's own scenes (`small-wicket-*`, `pack-door`, `pack-door-straight`) play one, and it is lent to them.
+- **The castle's scenes say right or wrong, never how fast.** Whoever asks how long a transition takes doesn't ask there. A fact that missed only by a time stands in `result.txt` under `told` and fails nothing. A world that stood still, or a moment that never came, still fails (`prototypes/wicket-title/times.js`).
+- **The whole pack with a castle fits into 16 GB, but tightly:** `pack-door` with 5,120 MB for the game, 1,536 MB for the castle and 6 chunks of view took 9.2 GB in all, measured once on a PC with more memory. Its row plays so. With 4,096 MB the game ran out of memory.
 - **A hidden picture is a picture, not a speed.** Only `fresh-world` is drawn on the desktop in use, since it is timed. Its figures are compared with others from the same PC alone.
 - **Another graphics card draws slightly differently,** so the pictures are for looking at. No row compares them with pictures from elsewhere.

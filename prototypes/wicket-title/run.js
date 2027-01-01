@@ -50,7 +50,7 @@
 //   --overlay <folder>   with "pack": this tree over the copy's game folder, e.g. <folder>/kubejs/... (may repeat)
 //   --world <folder>     with "pack door": a copy of this world in place of the one that was played last
 //   --heap <MB>          the game's heap in place of the trial's own (HEAP_MB below); not for a part that plays with the launcher's
-//   --times-told         how long the way back took is told (TOLD) and fails nothing: for a computer that may be slower than this one
+//   --times-told         a fact that missed only by a time is told (TOLD) and fails nothing: for a computer that may be slower than this one (times.js)
 //   --castle-heap <MB>   the same for the castle that is lent. Both end at once when they run out of it, and the trial fails
 //   --beside <folder>    lets one other test client run beside this one: the one whose --work is that folder (../performance/neighbour.js).
 //                        Only for the trial of two at once: in a client's turn the PC's line names it. Neither goes with a castle of
@@ -75,6 +75,7 @@ const { withBuildSlot } = require(path.join(env.repo, 'tools/headless-slots.js')
 const { watcher } = require('./author.js');
 const hidden = require(path.join(env.repo, 'tools/hidden-desktop.js'));
 
+const { onlyLate } = require('./times.js');
 const argv = process.argv.slice(2);
 if (!['build', 'server', 'check'].includes(argv[0]) && hidden.again(argv)) return;
 const at = argv.indexOf('--work');
@@ -82,7 +83,7 @@ const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-ti
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
 const beside = folder(argv, work, env.fail), isNeighbour = neighbour(beside);
 if ((beside || process.env.FAETOUCHED_CLIENT_TURN) && argv.includes('--press-accept')) env.fail('--press-accept starts a javaw.exe, which stops a neighbour: not with --beside or in a client\'s turn');
-const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), START = DOOR && argv.includes('start'), MAPS = DOOR && argv.includes('maps'), MENU = MAPS || DOOR && argv.includes('menu'), ONCE = DOOR && argv.includes('once'), STRAIGHT = ONCE && argv.includes('straight'), TOLD = argv.includes('--times-told') ? /, the way out: back within 5 s$/ : null, PASSAGE = argv.includes('passage'), WORKS = argv.includes('works'), FLIGHT = PASSAGE || WORKS || argv.includes('flight'), WAIT = DOOR && argv.includes('wait'), BACK = DOOR && argv.includes('back'), STAND = DOOR && argv.includes('stand'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK && (PASSAGE || WORKS) ? 30 : PACK || DOOR ? 20 : 10;
+const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), START = DOOR && argv.includes('start'), MAPS = DOOR && argv.includes('maps'), MENU = MAPS || DOOR && argv.includes('menu'), ONCE = DOOR && argv.includes('once'), STRAIGHT = ONCE && argv.includes('straight'), TOLD = argv.includes('--times-told'), PASSAGE = argv.includes('passage'), WORKS = argv.includes('works'), FLIGHT = PASSAGE || WORKS || argv.includes('flight'), WAIT = DOOR && argv.includes('wait'), BACK = DOOR && argv.includes('back'), STAND = DOOR && argv.includes('stand'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK && (PASSAGE || WORKS) ? 30 : PACK || DOOR ? 20 : 10;
 if (START && !(ACCEPT && PACK)) env.fail('"start" is played with "pack" and --press-accept only');
 if (argv.includes('straight') && !(STRAIGHT && PACK)) env.fail('"straight" is played with "pack door once": it opens a world that was brought along');
 if (MENU && (!PACK || START || PAGE || ACCEPT)) env.fail('"menu" is played with "pack door", and in a castle that is lent');
@@ -102,7 +103,8 @@ const game = PACK ? path.join(work, 'pack/client') : path.join(work, 'game'), sh
 const megabytes = (name) => { const n = Number(argv[argv.indexOf(name) + 1]); return !argv.includes(name) ? 0 : n >= 100 && n <= 16000 ? n : env.fail(name + ' wants megabytes, 100 to 16000'); };
 const GIVEN = megabytes('--heap'), CASTLE_MB = megabytes('--castle-heap') || 2560;
 const USUAL_MB = PACK ? (DOOR ? 8000 : FLIGHT ? 6000 : 5000) : DOOR || FLIGHT ? 3000 : 2000, HEAP_MB = GIVEN || USUAL_MB;
-const NEEDS_GB = (PACK ? (DOOR ? 15 : 13) : DOOR || FLIGHT ? 8 : 6) + (HEAP_MB - USUAL_MB) / 1000; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
+// "pack door once" with 5120 MB and a castle of 1536 took 9.2 GB (2027-01-01), and asks for 10.6
+const NEEDS_GB = (PACK ? (ONCE ? 14.5 : DOOR ? 15 : 13) : DOOR || FLIGHT ? 8 : 6) + (HEAP_MB - USUAL_MB + CASTLE_MB - 2560) / 1000; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
 const slash = (p) => p.split(path.sep).join('/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // what Wicket's own start gives its server (start/Launch.java), save that the terms were settled for this one by whoever set it up
@@ -511,7 +513,7 @@ function hitches(out, lines) {
 function judge({ part, out }) {
   const file = path.join(out, 'wicketlook/results.jsonl');
   const lines = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim().split('\n').map((l) => JSON.parse(l)) : [];
-  const facts = lines.filter((l) => l.kind === 'fact'), told = (f) => !f.ok && TOLD && TOLD.test(f.name), bad = facts.filter((f) => !f.ok && !told(f)), ended = lines.some((l) => l.kind === 'end');
+  const facts = lines.filter((l) => l.kind === 'fact'), told = (f) => TOLD && onlyLate(f), bad = facts.filter((f) => !f.ok && !told(f)), ended = lines.some((l) => l.kind === 'end');
   console.log(`\n== ${part}`);
   for (const f of facts) console.log(`${f.ok ? 'ok  ' : told(f) ? 'TOLD' : 'FAIL'} ${f.name}${f.detail ? '  (' + f.detail.slice(0, 400) + ')' : ''}`);
   const s = (ms) => (ms / 1000).toFixed(1) + ' s';

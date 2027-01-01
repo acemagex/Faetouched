@@ -245,11 +245,13 @@ function restore(root = ROOT, deps = {}) {
   const note = readNote(root);
   if (!note) return null;
   const ended = endNoted(note.programs, deps);
-  for (const rel of note.laid || []) {
+  const inside = (rel) => {
     const at = path.resolve(root, rel);
     if (!at.startsWith(path.resolve(root) + path.sep)) throw new Error(`the note names ${rel}, outside the clone`);
-    fs.rmSync(at, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
-  }
+    return at;
+  };
+  for (const rel of note.laid || []) fs.rmSync(inside(rel), { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+  for (const [rel, text] of Object.entries(note.was || {})) fs.writeFileSync(inside(rel), text);
   fs.rmSync(path.join(placeOf(root), 'work'), { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
   fs.rmSync(noteFile(root), { force: true });
   return { scene: note.scene, ended: ended.length, laid: (note.laid || []).length };
@@ -396,9 +398,12 @@ async function build(jdk, until) {
   return stamps;
 }
 
-/** What a player has answered once and the repository doesn't hold: no castle in place of the title, and no welcome page of Immersive Portals before it. */
+const CASTLE = 'minecraft/config/wicket-client.toml';
+/** No castle in place of the title, whatever the commit's own setting says. A scene that plays the castle is lent one, and its runner sets the switch for itself. */
+const castleOff = (text) => (/^[ \t]*castle[ \t]*=/m.test(text) ? text.replace(/^([ \t]*castle[ \t]*=).*$/m, '$1 false') : `castle = false\n${text}`);
+/** What a player has answered once and the repository doesn't hold: no castle, and no welcome page of Immersive Portals before the title. */
 const ANSWERED = {
-  'minecraft/config/wicket-client.toml': 'castle = false\n',
+  [CASTLE]: castleOff(''),
   'minecraft/config/immersive_portals.json': JSON.stringify({ checkModInfoFromInternet: false, enableUpdateNotification: false, initialScreenShown: true }, null, 2) + '\n',
 };
 /** The game's settings. render: the render distance in chunks, which a row may set where memory is short. */
@@ -440,8 +445,9 @@ async function run(asked, { say, words }) {
 
   const ours = scene.pack === false ? [] : setup.expectedCustomJars(ROOT).filter((j) => !setup.readEnabledMods(ROOT).disabled.has(path.basename(j.src)));
   const own = ['instance.cfg', 'minecraft/options.txt', ...[...Object.keys(ANSWERED), 'minecraft/local', 'minecraft/shaderpacks'].filter((f) => !fs.existsSync(path.join(ROOT, f)))];
+  const was = scene.pack !== false && fs.existsSync(path.join(ROOT, CASTLE)) ? { [CASTLE]: fs.readFileSync(path.join(ROOT, CASTLE), 'utf8') } : {}; // the commit's own, put back at the end
   const me = slots.listProcesses().find((p) => p.pid === process.pid);
-  writeNote(ROOT, { scene: scene.name, commit, pid: process.pid, born: me && me.born, began: new Date(began).toISOString(), laid: scene.pack === false ? [] : [...own, ...[...theirs, ...ours.map((j) => path.basename(j.src))].map((f) => `minecraft/mods/${f}`)] });
+  writeNote(ROOT, { scene: scene.name, commit, pid: process.pid, born: me && me.born, began: new Date(began).toISOString(), was, laid: scene.pack === false ? [] : [...own, ...[...theirs, ...ours.map((j) => path.basename(j.src))].map((f) => `minecraft/mods/${f}`)] });
   let end = { verdict: 'FAILED', why: 'it was cut off' }, stayed = [], playing = false, told = [], memoryGb;
   try {
     fs.mkdirSync(texts, { recursive: true });
@@ -454,6 +460,7 @@ async function run(asked, { say, words }) {
       if (own.includes('minecraft/shaderpacks')) { if (fs.existsSync(packs)) fs.cpSync(packs, path.join(ROOT, 'minecraft/shaderpacks'), { recursive: true }); else fs.mkdirSync(path.join(ROOT, 'minecraft/shaderpacks')); }
       if (own.includes('minecraft/local')) fs.mkdirSync(path.join(ROOT, 'minecraft/local'));
       for (const [f, text] of Object.entries(ANSWERED)) if (own.includes(f)) fs.writeFileSync(path.join(ROOT, f), text);
+      for (const [f, text] of Object.entries(was)) fs.writeFileSync(path.join(ROOT, f), castleOff(text));
       fs.writeFileSync(path.join(ROOT, 'minecraft/options.txt'), options(scene.render));
       fs.writeFileSync(path.join(ROOT, 'instance.cfg'), ['[General]', `name=${MARK}`, `JavaPath=${path.join(jdk.home, 'bin/javaw.exe').split(path.sep).join('/')}`, `MaxMemAlloc=${memory || 4096}`, 'MinMemAlloc=512', `JvmArgs="${JAVA[java || 'usual'].join(' ')}"`, ''].join('\n'));
       Object.assign(stamps, await build(jdk, until));
