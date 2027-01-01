@@ -194,7 +194,7 @@ final class FreeDoors {
     }
 
     private void opening(final ClientLevel level, final Matrix4f view, final Vec3 eye, final Shown d) {
-        pane.draw(d.door, view, eye, through(d, eye), Pane.Light.NONE, d.look.there(), d.look.size(), mist(level, d.door));
+        pane.draw(d.door, view, eye, through(d, eye), d.look.there(), d.look.size(), mist(level, d.door));
     }
 
     /** By the light where the stones take theirs from. */

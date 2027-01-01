@@ -23,27 +23,16 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Vector3f;
 
-/** The opening of a door, drawn into the picture of the world it stands in: light, mist, or what lies beyond. */
+/** The opening of a door, drawn into the picture of the world it stands in: its own night of stars, mist, or what lies beyond. */
 final class Pane {
 
     /** The walls of the opening, drawn a little before the stones they lie on. */
-    private static final float NEARER = -1, NEARER_STILL = -10;
+    static final float NEARER = -1, NEARER_STILL = -10;
     /**
      * With a shader pack, the share of the way to the eye by which they are nearer. A pack moves its picture by a part of a point
      * from frame to frame to smooth it, and the stones in the corners would come through as thin lines that flicker.
      */
     private static final float NEARER_IN_A_PACK = 0.02F;
-
-    /**
-     * @param level how high the light stands
-     * @param glow  how strongly it burns
-     * @param veil  how much of what lies behind is covered
-     */
-    record Light(double level, double glow, double veil) {
-
-        /** Nothing covers what lies behind. */
-        static final Light NONE = new Light(0, 0, 0);
-    }
 
     private final ShaderPacks packs;
     /** Null until the game has loaded it. */
@@ -99,21 +88,29 @@ final class Pane {
     }
 
     /** All of it, where it stands. */
-    void draw(final Doorway door, final Matrix4f view, final Vec3 eye, @Nullable final RenderTarget picture, final Light light) {
-        draw(door, view, eye, picture, light, 1, 1, 1);
+    void draw(final Doorway door, final Matrix4f view, final Vec3 eye, @Nullable final RenderTarget picture, @Nullable final RenderTarget stars, final double cover) {
+        draw(door, view, eye, picture, stars, cover, 1, 1, 1);
+    }
+
+    /** One that stands free: no night of its own. */
+    void draw(final Doorway door, final Matrix4f view, final Vec3 eye, @Nullable final RenderTarget picture, final double there, final double size, final double bright) {
+        draw(door, view, eye, picture, null, 0, there, size, bright);
     }
 
     /**
      * @param picture of what lies beyond, null for mist
-     * @param there   how much there is to be seen of it, 0 to 1
+     * @param stars   the door's own, null if there is none yet
+     * @param cover   how much of that lies over what is beyond, 0 to 1
+     * @param there   how much there is to be seen of all of it, 0 to 1
      * @param size    about the door's middle
      * @param bright  how much light falls on the mist, 0 for its own faint glow
      */
-    void draw(final Doorway door, final Matrix4f view, final Vec3 eye, @Nullable final RenderTarget picture, final Light light, final double there, final double size, final double bright) {
+    private void draw(final Doorway door, final Matrix4f view, final Vec3 eye, @Nullable final RenderTarget picture, @Nullable final RenderTarget stars, final double cover, final double there, final double size, final double bright) {
         if (shader == null) return;
-        shader.safeGetUniform("Level").set((float) light.level());
-        shader.safeGetUniform("Glow").set((float) light.glow());
-        shader.safeGetUniform("Veil").set((float) light.veil());
+        final Doorway.Place from = door.place(eye);
+        shader.safeGetUniform("Door").set((float) door.wide(), (float) door.high(), (float) door.deep());
+        shader.safeGetUniform("Eye").set((float) from.right(), (float) from.up(), (float) from.ahead());
+        shader.safeGetUniform("Cover").set(stars == null ? 0F : (float) cover);
         shader.safeGetUniform("Seen").set(picture == null ? 0F : 1F);
         shader.safeGetUniform("There").set((float) there);
         shader.safeGetUniform("Bright").set((float) bright);
@@ -133,7 +130,8 @@ final class Pane {
         RenderSystem.polygonOffset(NEARER, NEARER_STILL);
         RenderSystem.setShader(() -> shader);
         // a texture must be there for the shader even where it isn't read
-        RenderSystem.setShaderTexture(0, picture == null ? Minecraft.getInstance().getTextureManager().getTexture(MissingTextureAtlasSprite.getLocation()).getId() : picture.getColorTextureId());
+        RenderSystem.setShaderTexture(0, colours(picture));
+        RenderSystem.setShaderTexture(1, colours(stars));
         BufferUploader.drawWithShader(walls(door, view, eye, size).buildOrThrow());
         RenderSystem.polygonOffset(0, 0);
         RenderSystem.disablePolygonOffset();
@@ -141,9 +139,13 @@ final class Pane {
         RenderSystem.enableCull();
     }
 
+    private static int colours(@Nullable final RenderTarget t) {
+        return t == null ? Minecraft.getInstance().getTextureManager().getTexture(MissingTextureAtlasSprite.getLocation()).getId() : t.getColorTextureId();
+    }
+
     /** The end, floor, ceiling and sides of the opening and not its plane, so that an eye right in the plane still sees it. */
     private BufferBuilder walls(final Doorway door, final Matrix4f view, final Vec3 eye, final double size) {
-        final BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        final BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         final double l = -door.wide() / 2, r = door.wide() / 2, u = door.high(), k = door.deep();
         final float nearer = packs.inUse() ? 1 - NEARER_IN_A_PACK : 1;
         final Vec3 middle = door.middle();
@@ -156,7 +158,7 @@ final class Pane {
         for (final double[] c : corners) {
             final Vec3 at = door.point(c[0], c[1], c[2]), sized = size == 1 ? at : middle.lerp(at, size);
             final Vector3f p = view.transformPosition(sized.subtract(eye).toVector3f()).mul(nearer);
-            b.addVertex(p.x, p.y, p.z).setUv((float) (c[0] / door.wide() + 0.5), (float) (c[1] / u));
+            b.addVertex(p.x, p.y, p.z).setUv((float) (c[0] / door.wide() + 0.5), (float) (c[1] / u)).setColor(c[2] == 0 ? 0 : 255, 0, 0, 255);
         }
         return b;
     }

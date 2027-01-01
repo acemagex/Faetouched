@@ -63,7 +63,7 @@ final class StandPart {
     void play() {
         s.first();
         s.act("listen", this::listen);
-        d.copies = List.of("stand", "quick", "held", "other", "next");
+        d.copies = List.of("stand", "quick", "held", "feet", "other", "next");
         d.source();
         s.act("none was told", () -> tags = 0);
         s.lend();
@@ -75,6 +75,8 @@ final class StandPart {
         quick();
         s.section++;
         held();
+        s.section++;
+        onFoot();
         s.section++;
         another();
         s.section++;
@@ -173,6 +175,41 @@ final class StandPart {
         gone("held");
         d.written("held");
     }
+
+    /** With the player's own feet, so that what is seen of the door says when a step counts: out of the castle, back into it, and in again. */
+    private void onFoot() {
+        d.choose("feet");
+        d.ready("feet");
+        s.act("walk in", () -> { s.clear(); world = door.view().level(); walks(true); });
+        s.until("they are in it on foot", 20, () -> !door.inCastle());
+        s.act("stand", () -> walks(false));
+        s.until("all is told", 60, door::mayGoBack);
+        s.act("a little on", () -> walks(true));
+        s.ticks(4);
+        s.act("and round", () -> { walks(false); MC.player.setYRot(MC.player.getYRot() + 180); });
+        s.ticks(20);
+        s.act("look", () -> { Scene.fact("on foot: they are out of the door and near it, and its way is open", door.mayGoBack() && door.standing(1).size() == 1, door.standing(1) + ", " + MC.player.position()); Scene.shot("stand-3-before-the-free-door"); walks(true); });
+        s.until("they are in the castle on foot", 5, door::inCastle);
+        s.act("look", () -> { walks(false); Scene.fact("on foot: back in the castle, and the world goes on behind its door", door.view() != null && door.view().level() == world && !door.view().still() && door.state().stage() == Beyond.Stage.READY, door.state()); });
+        s.ticks(10);
+        s.act("look", () -> { Scene.shot("stand-4-back-in-the-hall"); MC.player.setYRot(180); MC.player.setXRot(0); put(0, -2.5); });
+        s.ticks(10);
+        s.act("walk in again", () -> walks(true));
+        s.until("they are in it once more", 10, () -> !door.inCastle());
+        s.act("stand", () -> walks(false));
+        d.leavesTheDoor();
+        menu("feet");
+        s.act("walk in, as soon as they can", () -> walks(true));
+        s.until("they are in it again, after Save and Quit", 10, () -> !door.inCastle());
+        s.act("look", () -> { walks(false); Scene.fact("on foot: back in after \"Save and Quit\", in the land it was, and nobody was told of a farewell", MC.level == world && out == 0 && in == 0, told()); });
+        s.until("all is told", 60, door::mayGoBack);
+        d.leavesTheDoor();
+        menu("feet");
+        gone("feet");
+        d.written("feet");
+    }
+
+    private static void walks(boolean on) { MC.options.keyUp.setDown(on); }
 
     /** Another world is chosen while the first one still stands. */
     private void another() {

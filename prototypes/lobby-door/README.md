@@ -11,7 +11,7 @@ The trial at the heart of [the lobby world](../../knowledge/gameplay/lobby-world
 ## Steps
 
 1. Try the judge and the compiler: `node prototypes/lobby-door/check.js --self-test`, `node prototypes/lobby-door/run.js build`.
-2. Queue the run: `node tools/line.js add --what "lobby door" -- node tools/headless-test.js whole --what "lobby door" --minutes 25 -- node prototypes/lobby-door/run.js`.
+2. Queue the run: `node tools/line.js add --what "lobby door" -- node tools/headless-test.js client --gb 6 --what "lobby door" --minutes 25 -- node prototypes/lobby-door/run.js`.
 
 Results and pictures go to `~/faetouched-lobby-door/run/`, or the folder given with `--work`.
 

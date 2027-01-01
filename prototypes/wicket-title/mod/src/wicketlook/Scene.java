@@ -101,10 +101,13 @@ final class Scene {
             case "off" -> { switchedOff(); quit(); }
             case "door", "door-own", "door-without", "door-once" -> { new DoorPart(this, PART.equals("door-own")).play(!PART.equals("door-without") && !PART.equals("door-once")); quit(); }
             case "menu" -> { new DoorPart(this, false).menu(); quit(); }
+            case "maps" -> { new DoorPart(this, false).maps(); quit(); }
             case "start-own" -> { new DoorPart(this, false).start(); quit(); }
             case "asleep-own" -> { new DoorPart(this, false).asleep(); killedGame(); }
             case "flight", "flight-shaders" -> { new FlightPart(this, PART.equals("flight") && !PACK).play(); quit(); }
             case "passage", "passage-shaders" -> { new PassagePart(this).play(); quit(); }
+            case "works" -> { new WorksPart(this).play(); quit(); }
+            case "works-next" -> { new WorksPart(this).next(); quit(); }
             case "wait" -> { new WaitPart(this, new DoorPart(this, false)).play(); quit(); }
             case "back" -> { new BackPart(this, new DoorPart(this, false)).play(); quit(); }
             case "stand" -> { new StandPart(this, new DoorPart(this, false)).play(); quit(); }

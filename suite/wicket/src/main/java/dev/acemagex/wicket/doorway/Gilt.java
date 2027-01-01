@@ -1,10 +1,10 @@
 package dev.acemagex.wicket.doorway;
 
 /**
- * The gold about the picture of the world that the door leads to. It goes with the light in the doorway and takes everything
- * from it: while that light rises, this outline fills as high, from the middle of its lower edge up both sides, and a gleam runs
- * round it. Once the light thins and the world is seen in the door, the outline is whole and glows calmly. With the land that the
- * player came out of it fades.
+ * The gold about the picture of the world that the door leads to. It goes with the door and takes everything from it: while the
+ * gold rises on the door's frame, this outline fills as high, from the middle of its lower edge up both sides, and a gleam runs
+ * round it. Once the door opens and the world is seen in it, the outline is whole and glows calmly. With the land that the player
+ * came out of it fades.
  */
 public final class Gilt {
 
@@ -19,7 +19,7 @@ public final class Gilt {
         this.seconds += seconds;
         level = light.level();
         there = light.there();
-        calm = light.isLeft() ? 1 : 1 - light.veil();
+        calm = light.calm();
     }
 
     /** How much of it is seen at all, 0 to 1. The rest is the plain outline, if there is one. */

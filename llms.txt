@@ -59,7 +59,7 @@
 
 - [The Lobby World: What the Trials Showed](knowledge/gameplay/lobby-trials.md): Three trials for the lobby: a save seen through a door, a save open beside a lobby, and the door between both alive.
 
-- [The Lobby World: Choosing a World by the Door](knowledge/gameplay/lobby-wheel.md): How a player picks a world or server in the castle: two orbs beside the door, each opening into a wheel of thumbnails that is turned by hand.
+- [The Lobby World: Choosing a World by the Door](knowledge/gameplay/lobby-wheel.md): How a player picks a world or server in the castle: two orbs beside the door, each a wheel of pictures turned by hand, and a door of stars that fills...
 
 - [The Lobby World](knowledge/gameplay/lobby-world.md): A walkable fae castle in place of the title menu, running beside the world that loads.
 
@@ -361,9 +361,9 @@
 
 - [Trellis Documentation](suite/trellis/docs/index.md): Canonical standalone technical documentation for Trellis (0.7.0), the Stint-based live-session gardening mod.
 
-- [Wicket Documentation](suite/wicket/docs/index.md): How Wicket (0.8.1) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is...
+- [Wicket Documentation](suite/wicket/docs/index.md): How Wicket (0.10.0) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what...
 
-- [Faetouched Fixes](fixes/docs/index.md): Router for Faetouched Fixes (1.41.1): 56 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.
+- [Faetouched Fixes](fixes/docs/index.md): Router for Faetouched Fixes (1.41.2): 56 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.
 
 ## Contributor & Workflow Guides (v2)
 
@@ -415,7 +415,7 @@
 
 - [While the Author Plays](knowledge/guides/testing/while-the-author-plays.md): Our builds, servers and tests stand still beside the author's Minecraft; for another heavy game the author chooses (off, gentle or still).
 
-- [The Whole Computer & Places](knowledge/guides/testing/whole-computer.md): Taking every slot in one turn with headless-test.js whole, for timed runs and scripted clients, and keeping one slot for another program with place.
+- [The Whole Computer & Places](knowledge/guides/testing/whole-computer.md): Every slot in one turn (whole) for timed runs, a turn that two test clients may share (client), and one slot for another program (place).
 
 ## Reference & Machine-Readable Data
 

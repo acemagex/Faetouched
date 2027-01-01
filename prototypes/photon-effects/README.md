@@ -15,10 +15,10 @@ design page [Photon as the Effects Backbone](../../knowledge/technical/photon-ef
 
 ```
 node tools/line.js add --what "..." --kind build -- node prototypes/photon-effects/run.js build
-node tools/line.js add --kind whole --what "..." -- node tools/headless-test.js whole --minutes 8 --what "..." -- node prototypes/photon-effects/run.js
+node tools/line.js add --kind whole --what "..." -- node tools/headless-test.js client --gb 6 --minutes 8 --what "..." -- node prototypes/photon-effects/run.js
 ```
 
-It starts nothing while Minecraft or Hardspace: Shipbreaker is open, and stops if one of them opens: exit code 6, so queue it again
+The scenes that measure a cost (`cost`, `orb-cost`) take `whole` in place of `client --gb 6`. It starts nothing while Minecraft or Hardspace: Shipbreaker is open, and stops if one of them opens: exit code 6, so queue it again
 later. `build` takes a build slot, so that no compile runs inside another session's measurement.
 
 It wants Heddle's and Gobo's jars of this checkout (`node tools/suite.js gradle :heddle:jar :gobo:jar`) and copies Photon, LDLib2, Sodium, Iris and the

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The castle's door while a world loads</title>
+<style>
+body{margin:0;background:#0b0b10;color:#f3efe2;font:17px/1.3 monospace;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+#stage{position:relative;width:min(96vw,576px,calc((100vh - 90px)*.905));aspect-ratio:96/106}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+#over{position:absolute;left:0;right:0;top:1.2%;text-align:center;pointer-events:none}
+#name{font-size:24px;font-weight:600;text-shadow:2px 2px 0 #1c1b22}
+#bar{width:44%;height:12px;margin:4px auto;background:#15141c;border:3px solid #3b3942;box-sizing:border-box;box-shadow:0 0 0 3px #0b0b10}
+#fill{height:100%;width:0;background:linear-gradient(#ffd966 50%,#c8821e 50%)}
+#word{font-size:17px;color:#e6dcb8;text-shadow:2px 2px 0 #1c1b22}
+#ctl{display:flex;gap:12px;align-items:center;width:min(92vw,540px);padding:10px 0 14px}
+button{font:inherit;color:inherit;background:#22232e;border:2px solid #55566a;padding:6px 14px;min-width:84px}
+input{flex:1;accent-color:#f0b232}
+</style></head><body>
+<div id="stage"><canvas id="c" role="img" aria-label="The castle's door in pixels: a night-blue surface turns into a golden whirlpool of stars as the world loads, then opens onto the world"></canvas>
+<div id="over"><div id="name"></div><div id="bar"><div id="fill"></div></div><div id="word"></div></div></div>
+<div id="ctl"><button id="play">Pause</button><label for="r">Loading</label><input id="r" type="range" min="0" max="1000" value="0"></div>
+<script id="fs" type="x-shader">
+precision highp float;
+uniform vec2 R;
+uniform float T;   // seconds, in steps of a twentieth
+uniform float L;   // how far the world is, 0 to 1
+uniform float P;   // how far the whirl has turned (its speed grows with L, so it is summed up outside)
+uniform float Q;   // how far the stars were drawn in
+uniform float O;   // the opening, 0 to 1, once the world is there
+
+// everything is worked out once for each pixel of a block, 16 to a side, and ends in one of a few colours
+vec2 snap(vec2 v) { return (floor(v * 16.0) + 0.5) / 16.0; }
+vec3 rgb(float r, float g, float b) { return vec3(r, g, b) / 255.0; }
+
+vec3 night(float i, float v) {
+    vec3 c = mix(rgb(6., 7., 26.), rgb(11., 7., 32.), v);
+    c = mix(c, mix(rgb(10., 14., 48.), rgb(24., 14., 60.), v), step(1.0, i));
+    c = mix(c, mix(rgb(17., 27., 84.), rgb(41., 25., 96.), v), step(2.0, i));
+    c = mix(c, mix(rgb(27., 47., 130.), rgb(64., 40., 140.), v), step(3.0, i));
+    c = mix(c, mix(rgb(43., 78., 182.), rgb(94., 64., 184.), v), step(4.0, i));
+    c = mix(c, mix(rgb(78., 130., 224.), rgb(138., 106., 222.), v), step(5.0, i));
+    return mix(c, mix(rgb(156., 200., 248.), rgb(200., 174., 246.), v), step(6.0, i));
+}
+vec3 gold(float i) {
+    vec3 c = rgb(92., 50., 18.);
+    c = mix(c, rgb(146., 84., 22.), step(1.0, i));
+    c = mix(c, rgb(200., 130., 30.), step(2.0, i));
+    c = mix(c, rgb(240., 178., 50.), step(3.0, i));
+    c = mix(c, rgb(255., 217., 102.), step(4.0, i));
+    return mix(c, rgb(255., 244., 196.), step(5.0, i));
+}
+
+float h1(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+vec2 h2(vec2 p) { return vec2(h1(p), h1(p + 37.3)); }
+float noise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y);
+}
+float fbm(vec2 p) {
+    float s = 0.0, a = 0.5;
+    for (int i = 0; i < 3; i++) { s += a * noise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= 0.5; }
+    return s * 1.14;
+}
+
+// one star: a pixel, a cross, or a cross with long arms, as strongly as it twinkles just now
+float star(vec2 q, vec2 at, float big, float tw) {
+    vec2 d = abs(floor(q * 16.0) - floor(at * 16.0));
+    float far = d.x + d.y, arm = min(d.x, d.y);
+    if (far < 0.5) return tw > 0.12 ? (tw > 0.45 ? 3.0 : 2.0) : 0.0;
+    if (far < 1.5) return tw > 0.50 && big > 0.35 ? 2.0 : 0.0;
+    return far < 2.5 && arm < 0.5 && tw > 0.72 && big > 0.68 ? 1.0 : 0.0;
+}
+// x is white, y is gold
+vec2 kind(float s, float k) { return k > 0.45 ? vec2(0, s) : vec2(s, 0); }
+
+// stars on a net of spokes and rings that turns and is drawn in to the middle
+vec2 falling(vec2 q, float r, float a, float spokes, float rings, float turn, float pull, float seed, float much) {
+    vec2 cell = floor(vec2((a + turn) / 6.28318 * spokes, log(r + 0.04) * rings + pull));
+    vec2 id = vec2(mod(cell.x, spokes), cell.y) + seed, rnd = h2(id);
+    float k = h1(id + 9.0), a1 = (cell.x + 0.2 + 0.6 * rnd.x) / spokes * 6.28318 - turn, r1 = exp((cell.y + 0.2 + 0.6 * rnd.y - pull) / rings) - 0.04;
+    vec2 w = vec2(cos(a1), sin(a1));
+    if (k < 0.30 || r1 < 0.22) return vec2(0);
+    return kind(star(q, w * r1 / length(w * vec2(1.0, 0.84)), k * 1.1 - 0.1, much * (0.5 + 0.5 * sin(T * (1.5 + 2.0 * k) + k * 40.0))), rnd.x);
+}
+// the same at rest: they twinkle and rise slowly, spread over the whole door
+vec2 drifting(vec2 q, float net, float seed, float much) {
+    vec2 o = vec2(sin(T * 0.13 + seed) * 0.35, -T * 0.05 * (2.0 + seed)), cell = floor(q * net + o), id = cell + seed * 31.0, rnd = h2(id);
+    float k = h1(id + 9.0);
+    if (k < 0.58) return vec2(0);
+    return kind(star(q, (cell + 0.25 + 0.5 * rnd - o) / net, k, much * pow(0.5 + 0.5 * sin(T * (0.7 + 1.3 * k) + k * 60.0), 1.4)), rnd.y);
+}
+
+// a stand-in for the world's own picture, which is as fine as everything beyond a door is
+vec3 world(vec2 q) {
+    vec3 c = mix(vec3(0.72, 0.87, 0.98), vec3(0.34, 0.62, 0.93), smoothstep(-0.2, 2.0, q.y));
+    c = mix(c, vec3(1.0, 0.97, 0.80), step(max(abs(q.x - 0.75), abs(q.y - 1.25)), 0.2));
+    float far = -0.1 + 0.5 * noise(vec2(floor(q.x * 8.0) / 8.0 * 1.6 + 3.0, 1.0));
+    c = mix(c, vec3(0.42, 0.58, 0.68), step(q.y, far));
+    float near = -0.7 + 0.5 * noise(vec2(floor(q.x * 5.0) / 5.0 * 1.3 + 8.0, 4.0));
+    c = mix(c, vec3(0.38, 0.60, 0.26) * (0.88 + 0.2 * h1(floor(q * 20.0))), step(q.y, near));
+    c = mix(c, vec3(0.36, 0.25, 0.15) * (0.85 + 0.3 * h1(floor(q * 20.0))), step(abs(q.x + 0.8), 0.1) * step(q.y, 0.1) * step(-0.7, q.y));
+    return mix(c, vec3(0.20, 0.42, 0.18) * (0.75 + 0.5 * h1(floor(q * 20.0))), step(abs(q.x + 0.8), 0.45) * step(abs(q.y - 0.25), 0.35));
+}
+
+// how far along the frame a point lies: up a side, round the corner, to the middle of the top (6.5), and how far off its middle line
+vec2 along(vec2 v) {
+    float x = abs(v.x);
+    if (v.y < 4.0) return vec2(v.y, x - 2.0);
+    if (x < 1.5) return vec2(5.0 + 1.5 - x, v.y - 4.5);
+    vec2 k = vec2(x - 1.5, v.y - 4.0);
+    return vec2(4.0 + atan(k.y, k.x) / 1.5708, length(k) - 0.5);
+}
+
+vec3 surface(vec2 q, vec2 fine, float rim, float lit) {
+    float r = length(q * vec2(1.0, 0.84)), a = atan(q.y, q.x);
+    float turn = a + P + mix(0.35, 2.3, L) * log(r + 0.10);
+    vec2 n = vec2(cos(turn), sin(turn)) * r;
+    float f = fbm(n * 1.5 + vec2(3.0, T * 0.05)), g = fbm(n * 2.6 + f * 2.0 + vec2(7.0, -T * 0.07));
+    float dark = 0.06 + 0.46 * smoothstep(0.30, 0.78, f) + 0.10 * smoothstep(0.5, 0.9, g), warm = 0.0;
+    // arms of light, blue without and gold within
+    float arm = pow(0.5 + 0.5 * cos(3.0 * turn + g * 2.4), 3.0) * smoothstep(0.04, 0.45, L) * smoothstep(2.4, 0.15, r);
+    dark += arm * (0.30 + 0.30 * L);
+    warm += arm * smoothstep(1.35, 0.15, r) * smoothstep(0.10, 0.75, L) * 0.95;
+    // rings that fall into it
+    for (int i = 0; i < 3; i++) {
+        float k = fract(T * 0.28 + float(i) / 3.0), e = (r - 2.5 * (1.0 - k) * (1.0 + 0.05 * sin(a * 5.0 + T))) * 9.0;
+        dark += exp(-e * e) * k * (1.0 - k) * 1.5 * smoothstep(0.30, 0.50, L);
+    }
+    // threads of gold
+    warm += smoothstep(0.050, 0.010, abs(fbm(n * 2.1 + vec2(T * 0.10, 11.0)) - 0.50)) * smoothstep(0.50, 0.85, L) * smoothstep(1.9, 0.4, r) * 0.55;
+    // comets, one after another
+    float comet = 0.0;
+    for (int i = 0; i < 6; i++) {
+        float j = float(i), on = step(0.20 + 0.11 * j, L), head = 2.6 * (1.0 - fract(T * (0.20 + 0.025 * j) + j * 0.37));
+        float way = j * 2.3 - P * 0.35 - 1.5 * log(r + 0.10), off = (mod(a - way + 3.14159, 6.28318) - 3.14159) * r, tail = r - head;
+        comet = max(comet, on * step(0.0, tail) * step(abs(off), 0.055 - 0.02 * tail) * (1.0 - tail / 0.9) * step(0.12, head));
+    }
+    // rays and the heart
+    warm += pow(0.5 + 0.5 * sin(a * 8.0 + T * 0.6 + 2.0 * sin(a * 3.0 - T * 0.8)), 3.0) * exp(-r * 1.2) * smoothstep(0.55, 1.0, L) * 0.55;
+    float heart = (0.05 + 0.36 * L * L) * (1.0 + 0.07 * sin(T * 5.0));
+    warm += exp(-r * r / (heart * heart)) * 1.3 * smoothstep(0.0, 0.06, L) + exp(-r / (heart * 2.4)) * 0.5 * L;
+    // the world is there: the gold goes on turning and spreads along its own arms, until it fills the door
+    float spread = clamp(O / 0.46, 0.0, 1.0), strands = 0.5 + 0.5 * cos(3.0 * turn + g * 3.2), full = 0.0;
+    if (O > 0.0) full = step(r, 0.35 + 3.0 * spread * spread * (3.0 - 2.0 * spread) + 0.9 * (strands - 0.6) * (1.0 - spread * spread));
+
+    float violet = step(0.56, noise(n * 1.9 + vec2(20.0, T * 0.04)));
+    vec3 c = night(clamp(floor(dark * 7.5) - step(rim, 0.07), 0.0, 6.0), violet);
+    if (warm > 0.22) c = gold(min(1.0 + floor((warm - 0.22) * 5.5), 5.0));
+    if (full > 0.5) {
+        float grain = 0.55 * strands + 0.75 * fbm(n * vec2(2.4, 2.4) + vec2(T * 0.3, 4.0)) - 0.18 + 0.35 * exp(-r * 1.6);
+        c = gold(clamp(floor(1.0 + grain * 4.2), 1.0, 5.0));
+    }
+    float k = smoothstep(0.01, 0.14, L) * (1.0 - full);
+    vec2 s = vec2(0);
+    if (L < 0.14) s = max(max(drifting(q, 1.6, 1.0, 1.0 - k), drifting(q, 2.5, 2.0, 0.85 * (1.0 - k))), drifting(q, 3.6, 3.0, 0.44 * (1.0 - k)));
+    if (k > 0.0) s = max(s, max(max(falling(q, r, a, 11.0, 2.9, P * 0.55, Q * 0.55, 1.0, k), falling(q, r, a, 8.0, 2.2, P * 0.8, Q * 0.8, 21.0, k)), falling(q, r, a, 6.0, 1.6, P * 1.1, Q * 1.1, 51.0, k)));
+    if (s.x > 0.5) c = s.x > 2.5 ? vec3(1) : s.x > 1.5 ? rgb(190., 216., 255.) : rgb(108., 150., 232.);
+    if (s.y > 0.5) c = gold(s.y > 2.5 ? 5.0 : s.y > 1.5 ? 3.0 : 2.0);
+    if (comet > 0.0 && full < 0.5) c = comet > 0.75 ? vec3(1) : gold(floor(1.0 + comet * 5.5));
+    // the frame's gold lies on the rim of it
+    if (rim < 0.07 && lit > 0.5 && full < 0.5) c = gold(1.0 + step(0.5, h1(floor(q * 16.0) + floor(T * 4.0))));
+
+    // then the middle opens in the same whirl, ever faster, and the world is behind it
+    float open = clamp((O - 0.34) / 0.66, 0.0, 1.0);
+    if (open > 0.0) {
+        float wind = a + P * 1.25 + (2.9 - 1.2 * open) * log(r + 0.10), curl = fbm(vec2(cos(wind), sin(wind)) * r * 2.2 + vec2(5.0, T * 0.4)) - 0.5;
+        float reach = 3.9 * pow(open, 1.9), arms = 0.5 * cos(3.0 * wind + 4.0 * curl) + 1.1 * curl;
+        float e = r - reach + arms * min(0.16 + 0.75 * reach, 0.85) * (1.0 - open * open * open);
+        if (e < 0.0) c = world(fine);
+        else if (e < 0.065) c = gold(5.0);
+        else if (e < 0.15) c = gold(4.0);
+    }
+    return c;
+}
+
+// stone as the game draws it: a few greys, strewn
+vec3 stone(vec2 px, float light) {
+    float k = h1(px) * 0.55 + 0.45 * noise(px * 0.35);
+    return vec3(0.40, 0.40, 0.45) * (0.78 + 0.12 * floor(k * 4.0)) * light;
+}
+
+vec3 frame(vec2 v, vec2 px) {
+    vec2 p = along(v), b = mod(px + vec2(8.0, 0.0), 16.0);
+    vec3 c = stone(px, 1.0) * (b.x < 0.5 || b.y < 0.5 ? 0.70 : b.x > 14.5 || b.y > 14.5 ? 1.16 : 1.0);
+    // two strands that wind about each other, rails beside them, a pearl in every eye; each fills at its own pace
+    float front = L * 7.6 - 0.2, wave = 0.24 * sin(p.x * 3.1416), rough = (h1(px + 3.0) - 0.5) * 0.30;
+    float a1 = abs(p.y - wave), a2 = abs(p.y + wave), eye = length(vec2(fract(p.x) - 0.5, p.y)), at = p.x + rough - front;
+    float line = 0.0, full = 0.0;
+    if (abs(abs(p.y) - 0.406) < 0.033) { line = 1.0; full = step(at, -0.65); }
+    if (a2 < 0.062) { line = 1.0; full = step(at, -0.35); }
+    if (a1 < 0.062) { line = 1.0; full = step(at, 0.0); }
+    if (eye < 0.062) { line = 1.0; full = step(at, -0.20); }
+    float tip = smoothstep(0.55, 0.0, abs(p.x - front)) * step(0.005, L) * step(L, 0.985), flash = smoothstep(0.02, 0.18, O) * (1.0 - smoothstep(0.2, 0.9, O));
+    float gleam = pow(0.5 + 0.5 * sin(p.x * 1.9 - T * 2.4), 10.0);
+    if (line > 0.5) {
+        float flow = fbm(vec2(p.x * 2.5 - T * 1.1, p.y * 7.0));
+        c = full > 0.5 ? gold(clamp(floor(1.4 + flow * 2.6 + gleam * 2.0 + flash * 2.0 + 2.0 * step(-0.18, at)), 1.0, 5.0)) : c * 0.52;
+    } else {
+        // the gold lights the stone beside it
+        float near = exp(-min(a1, a2) * 7.0) * step(p.x, front);
+        c *= mix(vec3(1), vec3(1.55, 1.22, 0.72), clamp(near * (0.5 + 0.5 * gleam + flash) + 0.55 * tip, 0.0, 1.2));
+    }
+    // sparks that fly up from the tip
+    float up = floor(T * (9.0 + 9.0 * h1(vec2(px.x, 1.0))));
+    if (p.y > -9.0 && h1(vec2(px.x, px.y - up)) > 0.90 && tip * step(front - 0.15, p.x) > 0.25) c = gold(3.0 + floor(3.0 * h1(px)));
+    return c;
+}
+
+void main() {
+    vec2 fine = gl_FragCoord.xy / R * vec2(6.0, 6.625) - vec2(3.0, 0.3125), v = snap(fine), px = floor(fine * 16.0);
+    vec3 c;
+    if (abs(v.x) < 1.5 && v.y > 0.0 && v.y < 4.0) {
+        float rim = min(1.5 - abs(v.x), 4.0 - v.y);
+        vec2 p = along(vec2(1.5, v.y));
+        c = surface(v - vec2(0.0, 2.0), fine - vec2(0.0, 2.0), rim, step(4.0 - v.y < 0.07 ? 6.5 - abs(v.x) : p.x, L * 7.6 - 0.2));
+    } else {
+        float near = length(max(abs(v - vec2(0.0, 2.0)) - vec2(1.5, 2.0), 0.0));
+        vec3 glow = mix(vec3(0.07, 0.13, 0.38), vec3(0.62, 0.38, 0.10), smoothstep(0.1, 0.9, L));
+        if (abs(v.x) < 2.5 && v.y > 0.0 && v.y < 5.0) c = frame(v, px) + glow * exp(-near * 2.6) * (0.10 + 0.20 * L);
+        else {
+            vec2 b = vec2(mod(px.x + 8.0 * mod(floor(px.y / 8.0), 2.0), 16.0), mod(px.y, 8.0));
+            c = stone(px + 99.0, 0.33) * (b.x < 0.5 || b.y < 0.5 ? 0.62 : 1.0) + glow * exp(-near * 1.5) * (0.28 + 0.30 * L);
+        }
+    }
+    // dust that drifts out of the door into the hall
+    for (int i = 0; i < 2; i++) {
+        float j = float(i), z = 2.2 + j * 1.3;
+        vec2 o = vec2(sin(T * 0.4 + j) * 0.4, -T * (0.35 + 0.15 * j)), id = floor(v * z + o), at = (id + 0.2 + 0.6 * h2(id + j * 17.0) - o) / z;
+        float k = h1(id + 3.0 + j), tw = (0.5 + 0.5 * sin(T * 2.0 + k * 50.0)) * smoothstep(0.45, 0.9, L) * (1.0 - 0.6 * O);
+        if (k > 0.72 && tw > 0.35 && length(v - vec2(0.0, 2.2)) < 3.1 && floor(at * 16.0) == px) c = gold(3.0 + floor(tw * 2.9));
+    }
+    gl_FragColor = vec4(c, 1.0);
+}
+</script>
+<script>
+const $=i=>document.getElementById(i),cv=$('c'),gl=cv.getContext('webgl',{antialias:false,preserveDrawingBuffer:true});
+cv.width=576;cv.height=636;
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))document.body.append(gl.getShaderInfoLog(o));return o};
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,$('fs').textContent.trim()));gl.bindAttribLocation(pr,0,'p');gl.linkProgram(pr);gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+const U={};for(const k of 'RTLPQO')U[k]=gl.getUniformLocation(pr,k);
+let end=0,t=0,clock=0,hand=null,run=!matchMedia('(prefers-reduced-motion: reduce)').matches,P=0,Q=0,oc=0,last=0,wait=0,shown=0;
+$('play').textContent=run?'Pause':'Play';
+$('play').onclick=()=>{run=!run;if(run&&hand!==null){clock=3+hand*13;hand=null}$('play').textContent=run?'Pause':'Play'};
+$('r').oninput=()=>{hand=$('r').value/1000};
+function draw(L,O){gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(U.R,cv.width,cv.height);gl.uniform1f(U.T,t);gl.uniform1f(U.L,L);gl.uniform1f(U.P,P);gl.uniform1f(U.Q,Q);gl.uniform1f(U.O,O);gl.drawArrays(gl.TRIANGLES,0,3);
+const on=L>0;$('name').textContent=on?'New world':'Choose a world';$('bar').style.visibility=on?'visible':'hidden';$('fill').style.width=L*100+'%';$('word').textContent=!on?'':L>=1?'Step through':(L<.2?'Starting':'Making land')+', '+Math.floor(L*100)+' %'}
+function step(dt){t+=dt;if(run&&hand===null)clock=(clock+dt)%23;const goal=hand!==null?hand:clock<3?0:Math.min(1,(clock-3)/13);shown=goal<shown-.2?goal:shown+(goal-shown)*Math.min(1,dt*8);const L=goal>=1&&shown>.995?1:shown<.002?0:shown;
+P+=dt*(.10+1.4*L*L+5.5*end*end);Q+=dt*(.07+.85*L);oc=L>=1?oc+dt:0;if(hand===null)$('r').value=L*1000;end=L>=1?Math.min(1,oc/3.2):0;return[L,end]}
+const q=new URLSearchParams(location.search);
+if(q.has('l')){t=+q.get('t')||9;const L=+q.get('l');P=3+L*6;Q=2+L*5;const o=+q.get('o')||0;P+=o*o*8;draw(L,o)}
+else{draw(...step(.05));requestAnimationFrame(function f(n){wait+=Math.min(.1,(n-last)/1000||0);last=n;while(wait>=.05){wait-=.05;if(run||hand!==null)draw(...step(.05))}requestAnimationFrame(f)})}
+</script></body></html>

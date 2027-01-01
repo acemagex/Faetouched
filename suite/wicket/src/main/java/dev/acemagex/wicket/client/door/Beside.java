@@ -6,7 +6,6 @@ import dev.acemagex.wicket.door.Hooks;
 import dev.acemagex.wicket.door.Vigil;
 import java.lang.reflect.Field;
 import java.net.SocketAddress;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -73,8 +72,6 @@ public final class Beside {
     private static int steady;
     private static boolean told;
     private static volatile boolean asleep;
-    /** The folder of the save that is open beside the castle, until it is closed. */
-    private static volatile Path held;
 
     /** The player is on their way into a world, and the castle stays. */
     private static boolean crossing;
@@ -134,12 +131,6 @@ public final class Beside {
     /** There is a doorway to go through: worlds open beside the castle. */
     public static void openFromNowOn() {
         open = true;
-    }
-
-    /** Whether this is the save that is open beside the castle. Any thread may ask. */
-    public static boolean holds(final Path save) {
-        final Path h = held;
-        return h != null && h.toAbsolutePath().normalize().equals(save.toAbsolutePath().normalize());
     }
 
     /** How many chunks of its land are there. */
@@ -220,7 +211,6 @@ public final class Beside {
         mc.getSoundManager().stop();
         Stands.forget();
         Watch.begin(world);
-        held = server.getWorldPath(LevelResource.ROOT);
         Sessions.LOG.info("Wicket: the world is saved, in {} ms, and stands still behind the door", ms(begun, saved));
         left();
         return true;
@@ -287,7 +277,6 @@ public final class Beside {
         }
         Watch.begin(s);
         newWorld = created;
-        held = access.getLevelDirectory().path();
         Choosing.IT.opens(access.getLevelId());
         asleep = false;
         stage(Stage.STARTING);
@@ -524,7 +513,7 @@ public final class Beside {
             there.setDeltaMovement(Vec3.ZERO);
         }
         mc.screen = null;
-        Choosing.IT.walksBack(held.toAbsolutePath().normalize().getFileName().toString());
+        Choosing.IT.walksBack(world.server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().getFileName().toString());
         ClientHooks.firePlayerRespawn(mc.gameMode, here, there, castle.connection);
         mc.updateTitle();
         Sessions.LOG.info("Wicket: the player walked back into the castle, in {} ms", ms(begun, System.nanoTime()));
@@ -732,7 +721,6 @@ public final class Beside {
             Sessions.dropBack();
             Watch.end();
         }
-        held = null;
         stage(Stage.NONE);
     }
 

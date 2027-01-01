@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Comparator;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -63,9 +64,33 @@ public final class Building {
                 LOG.error("Wicket: {} is no castle, so Wicket's own stands in its place", OWN, e);
             }
         }
+        return putWickets(world);
+    }
+
+    private static Plan putWickets(final Path world) throws IOException {
         try (InputStream in = Building.class.getResourceAsStream(WICKETS)) {
             if (in == null) throw new IOException("Wicket's jar holds no " + WICKETS);
             return unpack(in, world);
+        }
+    }
+
+    /** The door as Wicket brings it. Any other castle may have been saved with a damaged one. */
+    public static Frame door() throws IOException {
+        final Path work = Files.createTempDirectory("wicket-door");
+        try {
+            putWickets(work);
+            return Frame.of(new Land(work));
+        } finally {
+            sweep(work);
+        }
+    }
+
+    /** Takes away a folder of our own, with nothing in it that isn't a copy. */
+    public static void sweep(final Path work) {
+        try (var all = Files.walk(work)) {
+            for (final Path p : all.sorted(Comparator.reverseOrder()).toList()) Files.delete(p);
+        } catch (final IOException x) {
+            LOG.warn("Wicket: {} could not be taken away", work, x);
         }
     }
 

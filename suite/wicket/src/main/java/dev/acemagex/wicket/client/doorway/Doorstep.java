@@ -37,7 +37,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
 /**
- * The castle's doorway as the player sees it: dark while nothing is chosen, light that rises in it while a world is on its way,
+ * The castle's doorway as the player sees it: a night with stars while nothing is chosen, a whirl and gold while a world is on its way,
  * then that world itself, alive, and the step into it. What is chosen and how it comes is asked of {@link Beyond}.
  */
 public final class Doorstep {
@@ -52,6 +52,7 @@ public final class Doorstep {
     private final Doorway door = Doorway.CASTLE;
     private final ShaderPacks packs = ShaderPacks.find();
     private final Pane pane = new Pane(packs);
+    private final Stars stars = new Stars(pane);
     /** The same door where it stands in a world that the player came into by it. */
     private FreeDoors free;
     private Opening opening = new Opening();
@@ -116,7 +117,9 @@ public final class Doorstep {
     }
 
     private void shaders(final RegisterShadersEvent e) {
-        shader(e, "doorway", DefaultVertexFormat.POSITION_TEX, pane::shader);
+        shader(e, "doorway", DefaultVertexFormat.POSITION_TEX_COLOR, pane::shader);
+        shader(e, "stars", DefaultVertexFormat.POSITION, stars::paint);
+        shader(e, "leaf", DefaultVertexFormat.POSITION_TEX, stars::leaf);
         shader(e, "soft", DefaultVertexFormat.POSITION_COLOR, s -> Ink.soft = s);
     }
 
@@ -163,9 +166,10 @@ public final class Doorstep {
         }
         land = said;
         opening.step(way(land, state.stage()), state.choice(), state.progress(), seconds);
+        stars.frame(opening, seconds);
         last = now;
         if (land != Beyond.Left.FADES) faded = false;
-        else if (!faded && opening.veil() == 1) {
+        else if (!faded && opening.isCovered()) {
             faded = true;
             beyond.faded();
         }
@@ -197,7 +201,7 @@ public final class Doorstep {
         }
         if (view == null) {
             // the last picture stays until it is covered
-            if (opening.veil() == 1) seen = false;
+            if (opening.isCovered()) seen = false;
             return;
         }
         final Camera c = Sight.camera(part);
@@ -227,7 +231,7 @@ public final class Doorstep {
         }
     }
 
-    /** The first picture of the castle. Whoever walks back into it from a world looks on into that world, with no light rising before it. */
+    /** The first picture of the castle. Whoever walks back into it from a world looks on into that world, with no stars before it. */
     private void enter(final Minecraft mc) {
         free.forget();
         final Beyond.State now = beyond.state();
@@ -256,6 +260,7 @@ public final class Doorstep {
         land = Beyond.Left.NO;
         state = Beyond.State.NOTHING;
         opening = new Opening();
+        stars.forget();
         if (sight != null) sight.forget();
         orbs.forget();
     }
@@ -273,8 +278,9 @@ public final class Doorstep {
         Pane.plainly(e.getProjectionMatrix(), () -> {
             final RenderTarget picture = seen ? sight.picture() : null;
             // without a picture of the land that was left there is nothing to fade: no mist either
-            final double veil = picture == null && opening.isLeft() ? 1 : opening.veil();
-            pane.draw(door, e.getModelViewMatrix(), at, picture, new Pane.Light(opening.level(), opening.glow(), veil));
+            final double cover = picture == null && opening.isLeft() ? 1 : opening.cover();
+            pane.draw(door, e.getModelViewMatrix(), at, picture, stars.picture(), cover);
+            stars.onTheStones(door, Minecraft.getInstance().level, e.getModelViewMatrix(), at);
             final Ink ink = new Ink(e.getModelViewMatrix(), at);
             orbs.draw(ink, at);
             ink.dry();

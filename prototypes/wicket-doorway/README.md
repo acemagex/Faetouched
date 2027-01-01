@@ -10,7 +10,7 @@ Tries [the doorway and the orbs beside it](../../suite/wicket/docs/doorway.md) i
 ## Steps
 
 1. `node tools/suite.js gradle :wicket:build`
-2. `node tools/line.js add --what "Wicket: the castle's doorway" -- node tools/headless-test.js whole --what "Wicket: the castle's doorway" --minutes 28 -- node prototypes/wicket-doorway/run.js`
+2. `node tools/line.js add --what "Wicket: the castle's doorway" -- node tools/headless-test.js client --gb 6 --what "Wicket: the castle's doorway" --minutes 28 -- node prototypes/wicket-doorway/run.js`
 
 **Leave `mod/` alone while a run waits for its turn:** the mod is compiled when the run starts, not when it is queued. A half-written mixin laid there ended a turn of three parts after 6 seconds. (2026-12-31)
 
@@ -23,7 +23,7 @@ Results and pictures go to `~/faetouched-wicket-doorway/run`, or into the folder
 ## What It Plays
 
 - **Saves:** one world is made, with a magenta wall, sheep and box right behind the place where its player stands, and copied seven times with other names and pictures. One name is far too long, one world has no picture.
-- **Shut:** the dark door. Standing in it leads nowhere.
+- **Shut:** the door's night. Standing in it leads nowhere.
 - **Orbs:** the one that is looked at turns green and grows. A left click opens nothing, a right click opens the wheel (a film).
 - **Their rim:** one orb from close by, compared with the same view without it. What it changes fades out over many points of the screen.
 - **Turned to the player:** a wheel opened from the left faces them, one opened from far to the right turns 48 degrees and no more, and it stays so while they walk.
@@ -45,7 +45,7 @@ Results and pictures go to `~/faetouched-wicket-doorway/run`, or into the folder
 - **Times:** from one picture to the next with a wheel open, with nothing, with a world in view and with one behind the back.
 - **Through:** on foot into the world that was seen (a film), then onto a pillar and onto a ledge with the keys held all the way, onto a pillar once more while the world opens a screen as a greeting, and on foot to a server, first with a menu open.
 
-**On the screen:** what the menus and the door say of themselves doesn't show that they are seen. So the light, the mist of a server's door, a thumbnail and the green of an orb must have their known colours in the picture, and the open door must show what a direct look into that world from the same place shows, square by square. Each of these has its planted fault in every run: with nothing drawn it must not hold. The rim, the turn, the gold and the new button have faults of their own: an orb that doesn't fade, a wheel that doesn't turn, no gold, gold that stands still, and a click that does nothing. So have the grip and the arm: a view that is locked, a wheel that slides in the hand, and an arm that hangs still. And so has the drawing: everything of one kind at once, and together with what the castle still holds back.
+**On the screen:** what the menus and the door say of themselves doesn't show that they are seen. So the gold, the night, the mist of a server's door, a thumbnail and the green of an orb must have their known colours in the picture, and the open door must show what a direct look into that world from the same place shows, square by square. Each of these has its planted fault in every run: with nothing drawn it must not hold. The rim, the turn, the gold and the new button have faults of their own: an orb that doesn't fade, a wheel that doesn't turn, no gold, gold that stands still, and a click that does nothing. So have the grip and the arm: a view that is locked, a wheel that slides in the hand, and an arm that hangs still. And so has the drawing: everything of one kind at once, and together with what the castle still holds back.
 
 **The part with shaders** plays the light, the mist, an orb's rim, the wheel from close up, the arm, the gold, the seven views, an orb beside the open door, the costs and the step once more, all with the same facts. Then the shader pack is switched off and on again while a world stands in the door, and both pictures must be near a direct look. While it is off, a block that stands in the castle must be seen where it stands: Iris still holds it back when the menus are drawn. At the end the player turns round: what is magenta must count as magenta in the pack's colours too. Two short films of a still view show whether the picture flickers. A world is open in all of its times but the last. Each start of `run.js` empties the folders of the parts that it plays. With a shader pack the door is drawn at another moment, so no other part says anything about it.
 
@@ -53,7 +53,9 @@ Results and pictures go to `~/faetouched-wicket-doorway/run`, or into the folder
 
 **The part `land`** has World Preview and the mods that its mending names, and the pack's shaders. Twelve places on the map are looked at and their names noted. Then the world is made and asked for its biomes at those places: once with any seed, once with a typed one. The map is dragged by hand, must be seen in the picture (with its planted fault), and may leave no server of World Preview's behind. The test mod itself vouches for the map here, since this small game lacks some of the mods that Faetouched Fixes asks for. **Whether the map is right in the whole pack** is the matter of two other trials: `wicket-title` with its part `menu`, and the one of Faetouched Fixes on a server.
 
-**The part `left`** plays what the door does with a world that the player has come out of, and with one who waits and is carried along. The scene says both by hand. The land is seen in the open door, nobody steps through, it fades to the dark without any light, and its keeper is told once. One who is carried takes the door along evenly from picture to picture, and one who falls goes on falling as fast after the step.
+**The parts `stars` and `stars-shaded`** play [the door of stars](../../suite/wicket/docs/door-of-stars.md), without the pack's shaders and with them. The scene itself says how far a world is. The shut door must be blue and its stars must move. The gold must stand as high on the frame's left side as the world has come, run back down for another world and not vanish, and fill the whole opening before the middle tears. Planted faults: stars that stand still, and nothing laid on the stones. Then a real world is loaded, and no gold may be left over it. The pictures `53-*` and `58-*` show the door from the side, from close up and from afar.
+
+**The part `left`** plays what the door does with a world that the player has come out of, and with one who waits and is carried along. The scene says both by hand. The land is seen in the open door, nobody steps through, it fades to the night without any gold, and its keeper is told once. One who is carried takes the door along evenly from picture to picture, and one who falls goes on falling as fast after the step.
 
 **A game that hangs** ends itself after 180 seconds without a tick, and writes down where it stood. Otherwise it would hold the computer until its time is up.
 

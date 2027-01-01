@@ -214,7 +214,27 @@ final class MenuPart {
         bare();
     }
 
-    // ---------------------------------------------------------------- steps
+    /** Three maps, each put away again: what is left after each one, counted, and then all of the memory written down for who holds it. */
+    void maps() {
+        s.act("before any map", () -> Digest.kept("no map"));
+        open();
+        String[] seeds = {null, "crocus", SEED};
+        for (int i = 0; i < seeds.length; i++) {
+            String which = "map " + (i + 1);
+            plus("for " + which);
+            if (seeds[i] != null) type(Board.Part.SEED, seeds[i]);
+            drawn(which);
+            pick(Board.Part.MORE);
+            s.until("the game's own page", 60, () -> MC.screen instanceof CreateWorldScreen);
+            s.ticks(20);
+            s.act("Escape", () -> Scene.key(256));
+            s.until("the castle again", 60, () -> MC.screen == null);
+            s.ticks(100);
+            part.tried("maps: put away", () -> Scene.fact("maps: no stand-in is left in World Preview's own hands after " + which, works("sampleUtils") == null && making().stage() == Making.Stage.NOTHING, fresh()));
+            s.act("after " + which, () -> Digest.kept(which));
+        }
+        s.act("all of it", () -> Digest.dump(Path.of("maps.hprof")));
+    }
 
     private void open() {
         wheel.look(() -> WheelRow.stand().middle());
@@ -298,8 +318,8 @@ final class MenuPart {
             Scene.fact("menu: the new world opens behind the door", new Beyond.Save(NAME).equals(door.state().choice()), door.state());
         });
         part.ready(NAME);
-        // the light in the door has to thin first
-        s.ticks(60);
+        // the door opens in a whirl of gold first
+        s.ticks(100);
         part.tried("menu: ready", () -> Scene.fact("menu: the wheel is back in its place", grown() == 0 && WheelRow.bloom().isOpen() && making().page() == null, fresh()));
         part.tried("menu: what the land is called", () -> DoorPart.alike("menu: the world behind the door", door.view().level(), door.view().player().blockPosition()));
         shot("7-behind-the-door");

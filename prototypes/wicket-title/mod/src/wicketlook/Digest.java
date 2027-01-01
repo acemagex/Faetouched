@@ -158,15 +158,21 @@ final class Digest {
         } catch (JMException | IOException e) { throw new IllegalStateException(e); }
     }
 
-    /** All that the game holds goes into a file when it holds a land that it shouldn't: who holds that is to be read there. */
+    /** Who holds a land that should be gone can be read in a file then, with prototypes/performance/HeapHolders.java. */
     static String dumpedIfAny() {
         if (lands == 0) return "";
+        Path to = Path.of("wicketlook", "kept.hprof");
+        dump(to);
+        return "written down in " + to.getFileName();
+    }
+
+    /** All that is reachable, for prototypes/performance/HeapHolders.java. Several GB, with the player's name and chat: it stays on the computer. */
+    static void dump(Path to) {
         try {
-            Path to = Path.of("wicketlook", "kept.hprof").toAbsolutePath();
             Files.deleteIfExists(to);
-            ManagementFactory.newPlatformMXBeanProxy(ManagementFactory.getPlatformMBeanServer(), "com.sun.management:type=HotSpotDiagnostic", com.sun.management.HotSpotDiagnosticMXBean.class).dumpHeap(to.toString(), true);
-            return "written down in " + to.getFileName();
-        } catch (IOException e) { return "and it could not be written down: " + e; }
+            ManagementFactory.getPlatformMXBean(com.sun.management.HotSpotDiagnosticMXBean.class).dumpHeap(to.toAbsolutePath().toString(), true);
+            Scene.line("dump", "mb", Files.size(to) >> 20);
+        } catch (IOException e) { throw new IllegalStateException(e); }
     }
 
     private static void packed(String at, Path p, List<String> o) {

@@ -38,7 +38,7 @@ final class Lists {
 
     private List<Hung> worlds = List.of(), servers = List.of();
     private CompletableFuture<List<Read>> reading;
-    /** Two readings at once would try the same lock file. Java refuses the second within one game, and the game leaves that world out of its list. Kept over forget(). */
+    /** One reading at a time is enough. Kept over forget(). */
     private final InTurn readings = new InTurn();
     private ServerStatusPinger pinger = new ServerStatusPinger();
     private long asked;

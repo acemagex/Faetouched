@@ -115,7 +115,6 @@ public final class WicketClient {
         new Bare(modBus, () -> visiting != null && !Beside.staysBehind());
         // before the doorway listens: both do it first of all, and the door's picture is drawn from where the eye is set here
         Arrival.listen(this::inside);
-        Works.listen(castle::end);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, ScreenEvent.Opening.class, this::opening);
         // last, so that the buttons of other mods are there already
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ScreenEvent.Init.Post.class, e -> {
@@ -173,6 +172,7 @@ public final class WicketClient {
         });
         NeoForge.EVENT_BUS.addListener(GameShuttingDownEvent.class, e -> castle.end());
         final Beyond beyond = Beside.listen(modBus, this::inside);
+        Works.listen(beyond, castle::end);
         // it must stand already: a world is left faster than a castle is built
         Leaving.listen(() -> WicketConfig.on() && !ordinary && castle.rests(), lastSight);
         Choosing.rushesBy(Passage::in);

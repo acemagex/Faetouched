@@ -32,11 +32,11 @@ function drawing() {
   return by;
 }
 
-/** Those over a limit, largest first, as text. `mine`: pids that belong to the run itself. `quick`: memory only. `except`: names left out. */
-function big({ mine = [], except = [], quick = false, list = processes(), gpu = quick ? null : drawing() } = {}) {
+/** Those over a limit, largest first, as text. `mine`: pids that belong to the run itself. `quick`: memory only. `except`: names left out. `allowed`: asked for each one that is over. */
+function big({ mine = [], except = [], quick = false, allowed = () => false, list = processes(), gpu = quick ? null : drawing() } = {}) {
   return list.filter((p) => !mine.includes(p.pid) && !WINDOWS_OWN.includes(p.name.toLowerCase()) && !except.includes(p.name.toLowerCase()))
     .map((p) => ({ ...p, gpu: (gpu && gpu.get(p.pid)) || 0 }))
-    .filter((p) => p.gb > LIMIT.gb || p.gpu > LIMIT.gpu)
+    .filter((p) => (p.gb > LIMIT.gb || p.gpu > LIMIT.gpu) && !allowed(p.pid))
     .sort((a, b) => b.gb - a.gb)
     .map((p) => `${p.name} (${p.gb.toFixed(1)} GB${p.gpu >= 1 ? `, ${p.gpu.toFixed(0)}% of the graphics card` : ''})`);
 }

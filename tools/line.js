@@ -28,7 +28,7 @@ const { spawn, spawnSync } = require('child_process');
 const slots = require('./headless-slots.js');
 const game = require('./game-pause.js');
 
-const VERSION = 4; // raise it when the runner changes: a runner of an older version makes way once nothing of its runs
+const VERSION = 5; // raise it when the runner changes: a runner of an older version makes way once nothing of its runs
 const PASS_MS = 5000;
 const DEAD_MS = 60000; // a runner that has not written for so long is gone
 const REST_MS = 10 * 60000; // without a job for so long, the runner ends
@@ -90,12 +90,12 @@ function wants(command, given = {}) {
   let found = null;
   if (script === 'headless-test.js') {
     const o = require('./headless-test.js').parseArgs(command.slice(at + 1));
-    if (!['run', 'series', 'whole'].includes(o.command)) throw new Error(`"${o.command}" does not wait in this line: start it by itself`);
+    if (!['run', 'series', 'whole', 'client'].includes(o.command)) throw new Error(`"${o.command}" does not wait in this line: start it by itself`);
     if (o.first) throw new Error('a turn that stands first (--first) is started by itself');
     if (o.noWait) throw new Error('--no-wait does not wait: start it by itself');
-    const kind = o.command === 'whole' ? 'whole' : o.bare || o.command === 'series' ? 'bare' : 'pack';
+    const kind = ['whole', 'client'].includes(o.command) ? 'whole' : o.bare || o.command === 'series' ? 'bare' : 'pack';
     const needGb = kind === 'whole' ? undefined : o.memory + (kind === 'bare' ? slots.BARE_NONHEAP_GB : slots.NONHEAP_GB) + slots.KEEP_FREE_GB;
-    found = { kind, needGb, what: o.what && kind === 'whole' ? `${o.what} (up to ${o.minutes} min)` : o.what, ...(o.command === 'series' ? { series: true } : {}), ...(o.client ? { client: true } : {}), ...(o.pauses ? { pauses: true } : {}), wait: o.wait };
+    found = { kind, needGb, what: o.what && kind === 'whole' ? `${o.what} (up to ${o.minutes} min)` : o.what, ...(o.command === 'series' ? { series: true } : {}), ...(o.client ? { client: true } : {}), ...(o.command === 'client' ? { client: { gb: o.gb, folder: o.folder } } : {}), ...(o.pauses ? { pauses: true } : {}), wait: o.wait };
   } else if (BUILDERS.test(script)) found = { kind: 'build' };
   const kind = given.kind || (found && found.kind);
   if (!KINDS.includes(kind)) throw new Error(`what does this command wait for first? Say --kind ${KINDS.join('|')}`);
@@ -204,7 +204,7 @@ function pass(scratch, state, deps = {}) {
       continue;
     }
     const body = { toolPid: process.pid, tool: path.basename(__filename), line: job.id, what: job.what, since: new Date(job.at).toISOString(), givesUp: new Date(job.givesUp).toISOString(),
-      ...(job.kind === 'whole' ? { id: job.id, ...(job.pauses ? { pauses: true } : {}) } : { slots: slots.slotNames(job.kind, slots.readSettings(scratch)).length, needGb: job.needGb, client: Boolean(job.client), ...(job.series ? { series: true } : {}) }) };
+      ...(job.kind === 'whole' ? { id: job.id, ...(job.client ? { client: job.client } : {}), ...(job.pauses ? { pauses: true } : {}) } : { slots: slots.slotNames(job.kind, slots.readSettings(scratch)).length, needGb: job.needGb, client: Boolean(job.client), ...(job.series ? { series: true } : {}) }) };
     const ticket = path.join(queue, slots.keepPlace(scratch, fs.existsSync(path.join(queue, behind)) ? behind : plain, slots.standsBehind(slots.readSettings(scratch), [job.what], at), now));
     if (!fs.existsSync(ticket) || later || stood) put(ticket, body);
     if (slots.olderTicket(scratch, job.kind, path.basename(ticket), alive, (e) => slots.cannotUse(e, job.kind, slots.locksNow(scratch)))) continue;
@@ -383,7 +383,7 @@ async function main(argv) {
     tidy(scratch);
     const job = add(scratch, command, given);
     wake(scratch);
-    console.log(`${job.id} is in the line for a ${job.kind === 'whole' ? 'turn of the whole computer' : `${job.kind} slot`}\noutput: ${file(scratch, job.id, 'log')}\nto be woken when it ends, in the background: sh tools/line-wait.sh ${job.id}`);
+    console.log(`${job.id} is in the line for a ${job.kind === 'whole' ? job.client ? 'test client\'s turn' : 'turn of the whole computer' : `${job.kind} slot`}\noutput: ${file(scratch, job.id, 'log')}\nto be woken when it ends, in the background: sh tools/line-wait.sh ${job.id}`);
   } else if (verb === 'list') {
     const r = runnerAt(scratch);
     const all = jobs(scratch).filter((j) => !j.end || Date.now() - Date.parse(j.end.at) < 86400000);

@@ -1,6 +1,6 @@
 ---
 title: "Wicket: Two Sessions in One Game"
-summary: "How the castle and a world take turns in the game's fields, what threads of other mods find there, and what a castle behind a played world would need."
+summary: "How the castle and a world take turns in the game's fields, what threads of other mods find there, and how a castle lives on behind a played world."
 kind: spec
 status: active
 updated: 2027-01-01
@@ -33,18 +33,24 @@ All turns are taken on the game's own thread, so no code that runs there sees ha
 
 **What is left:** while a world waits beside the castle, its values lie in the fields for a moment in every tick and every picture of it. A thread that reads the field then finds the world instead of the castle. EMI doesn't read at that time, because [it isn't told of the castle's recipes](door.md#how-a-world-opens).
 
-## If the Castle Is to Stay Alive Behind a World
+## While the Castle Lives Behind a World
 
-Not built. The door in a world that is played needs it: its player looks back into a hall that goes on living, and EMI fills its book for that world meanwhile, for some ten seconds after the step. The castle's values lie in the two fields for each picture of the hall then, and `Sessions.closing` can't help, since those pictures read them.
+Somebody who came by the castle's door [can walk back through it](back.md), so the castle lives on behind the world for a while, and EMI fills its book for that world meanwhile, for some ten seconds after the step. The castle's values lie in the two fields for each picture of the hall then, and `Sessions.closing` can't help, since those pictures read them.
 
-A field that is read can't be guarded, but what is asked of the land in it can: those are methods. Asked by a thread that works for no session, the castle's land can answer for the world. What EMI 1.1.24 and its add-ons ask on other threads than the game's, read in their source:
+**A field that is read can't be guarded, but what is asked of the land in it can.** Asked by a thread that works for no session, the castle's land answers with what the world has that mods know (`Sessions.answersFor`). What EMI 1.1.24 and its add-ons ask on other threads than the game's, read in their source:
 
-| Asked | By | If the castle answers |
+| Asked | By | Answered by the world |
 |---|---|---|
-| `registryAccess()` | EMI for enchantments, results and tags; EMI Ores for biomes | Recipes are left out, as above |
-| `getRecipeManager()` | EMI, for each kind of recipe; add-ons through it | That kind holds the castle's recipes, and all of the mods' are missing |
-| `potionBrewing()`, `enabledFeatures()` | EMI, once each | Nothing is known to differ |
-| The land itself, handed on | EMI Loot, on threads of its own: it makes one creature of each kind in it | No method reaches this. The creatures keep the castle's land in memory as long as the book holds them |
-| `player.connection.enabledFeatures()` | EMI, once | As above: nothing is known to differ |
+| `registryAccess()` | EMI for enchantments, results and tags; EMI Ores for biomes | Yes |
+| `getRecipeManager()` | EMI, for each kind of recipe; add-ons through it | Yes |
+| `potionBrewing()`, `enabledFeatures()` | EMI, once each | Yes |
+| The land itself, handed on | EMI Loot, on threads of its own: it makes one creature of each kind in it | No method reaches this. The creatures would keep the castle's land in memory as long as the book holds them |
+| `player.connection.enabledFeatures()` | EMI, once | No, and nothing is known to differ |
+
+**The game's own threads that build the hall's picture are answered so too.** They work for no session either. At worst a stone of the hall has a wrong shade.
 
 Which other mods read the two fields on threads of their own is not looked up yet.
+
+## Whose a Task Is
+
+What a network thread reads becomes a task on the game's list, and each runs in the session that put it there (`Sessions.tag`). **With only one session open nobody notes that.** So whoever opens a second one from within a world lets the world's line finish first and runs what lies on the list (`Sessions.finish`). Without it two to six messages of the world ran in the castle and were lost, and only the log said so.
