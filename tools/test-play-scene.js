@@ -43,6 +43,9 @@ async function parts(tmp) {
       // a small client may share the computer, and then says how much it takes; a scene of the whole pack plays alone
       assert.strictEqual(r.gb === undefined, r.memory !== undefined, `${r.name}: gb or memory`);
       if (r.gb !== undefined) assert(r.name.startsWith('small-') && r.gb >= 2 && r.gb <= 12, `${r.name}: gb`);
+      // a small runner that can play with the pack's shaders names their folder. Whether this row does, somebody read in it: true or false
+      const canShade = r.gb !== undefined && r.steps.some((s) => s[0].startsWith('prototypes/') && fs.readFileSync(path.join(ROOT, s[0]), 'utf8').includes("'shaderpacks'"));
+      assert(!canShade || typeof r.shaders === 'boolean', `${r.name}: shaders, true or false`);
     }
   });
   await test('a castle\'s scene tells its times and fails on everything else', () => {

@@ -59,26 +59,26 @@ Checked in table order (`R20` precedes `R11`/`R12`; `R8` precedes `R19`; `R39` p
 
 | Rule | Gas + Partner | Result (`x -n` = partner consumed) | Chance |
 |---|---|---|---|
-| **R7** `souring_reek` | `glimmermist` + `reek` | As R5 → `reek` (`at: 'partner'`, `whenFull: 'flip'`) | `0.1` |
+| **R7** `souring_sulfur_dioxide` | `glimmermist` + `sulfur_dioxide` | As R5 → `sulfur_dioxide` (`at: 'partner'`, `whenFull: 'flip'`) | `0.1` |
 | **R9** `moonwater_ice` | `glimmermist` (8) + `#minecraft:ice` | `8` `moonwater_condensate` (settles → `faetouched:moonwater`) | `1` |
 | **R10** `moonwater_rime` | `glimmermist` (8) + `rime` | `8` `moonwater_condensate`, `rime -1` | `1` |
-| **R20** `recombination` | `argent` (8) + `reek` | `8` `vermilion_condensate` (settles → `faetouched:vermilion`), `reek -2` | `0.25` |
+| **R20** `recombination` | `argent` (8) + `sulfur_dioxide` | `8` `vermilion_condensate` (settles → `faetouched:vermilion`), `sulfur_dioxide -2` | `0.25` |
 | **R11** `quicksilver_ice` | `argent` (8) + `#minecraft:ice` | `8` `quicksilver_condensate` (settles → `faetouched:quicksilver`) | `1` |
 | **R12** `quicksilver_rime` | `argent` (8) + `rime` | `8` `quicksilver_condensate`, `rime -2` | `1` |
 | **R13** `thaw` | `rime` + open flame | Whole cell → `steam` | `1` |
 | **R14** `frost_condensation` | `steam` (≥2) + `rime` | `condensate` 2:1, `rime -2`; skipped in ultrawarm | `1` |
-| **R15** `fouling` | `rime` + `reek` | `-1` each, `minecraft:white_ash` | `0.25` |
-| **R16** `afterdamp` | `firedamp` + open flame | Flash (`0.15`/layer, max `1.2`, no fire, `mode: 'none'`), `carbon_dioxide` 2:1 | `1` |
+| **R15** `fouling` | `rime` + `sulfur_dioxide` | `-1` each, `minecraft:white_ash` | `0.25` |
+| **R16** `afterdamp` | `methane` + open flame | Flash (`0.15`/layer, max `1.2`, no fire, `mode: 'none'`), `carbon_dioxide` 2:1 | `1` |
 | **R17** `burn_off` | `bog_miasma` + open flame | Whole cell → `carbon_dioxide`, `minecraft:flame` | `0.5` |
 | **R18** `sweetening` | `bog_miasma` + `chlorine` | `-1` each, `minecraft:white_ash` | `0.3` |
-| **R19** `acid_mist` | `reek` (8) + `steam`/`scalding_steam` | `8` `vitriol_condensate` (settles → `faetouched:vitriol`), partner `-4` | `0.25` |
+| **R19** `acid_mist` | `sulfur_dioxide` (8) + `steam`/`scalding_steam` | `8` `sulfuric_acid_mist` (settles → `faetouched:sulfuric_acid`), partner `-4` | `0.25` |
 | **R21** `sublimate` | `argent` + `chlorine` | `-1` each, `minecraft:white_ash` | `0.25` |
-| **R22** `hepar` | `hydrogen` + `reek` | Whole cell → `bog_miasma`, `reek -1` | `0.25` |
+| **R22** `hepar` | `hydrogen` + `sulfur_dioxide` | Whole cell → `bog_miasma`, `sulfur_dioxide -1` | `0.25` |
 | **R23** `thaw_ultrawarm` | `rime` + `ultrawarm` | Whole cell → `steam` | `1` |
 | **R24** `bleaching` | `glimmermist` + `chlorine` | `-1` each, `minecraft:white_ash`; bleaches porous blocks (radius 2) | `0.25` |
 | **R25** `grounding` | `zephyr` + cold iron | `-1` zephyr | `0.25` |
 | **R26** `quenching_wind` | `zephyr` + `#minecraft:lava` | Whole cell → `steam` | `1` |
-| **R27** `ventilation` | `firedamp` + `zephyr` | `-1` each | `0.25` |
+| **R27** `ventilation` | `methane` + `zephyr` | `-1` each | `0.25` |
 | **R28** `flash_boil` | `condensate` + `#minecraft:lava` | `steam` 1:2 (up to 8 in cell, rest spills) | `1` |
 | **R37** `cooling` | `scalding_steam` + water/ice/rime/condensate | Whole cell → `steam` (partner unchanged) | `1` |
 | **R40** `scorching` | `steam` + open flame | Whole cell → `scalding_steam` | `0.25` |
@@ -87,7 +87,7 @@ Checked in table order (`R20` precedes `R11`/`R12`; `R8` precedes `R19`; `R39` p
 
 | Rule | Gas + Partner | Result | Used | Chance |
 |---|---|---|---|---|
-| **R8** `vitriol_scrub` | `reek` (8) + `#minecraft:water` (`source`) | Water cell → `faetouched:vitriol` source | `8` | `1` |
+| **R8** `acid_scrub` | `sulfur_dioxide` (8) + `#minecraft:water` (`source`) | Water cell → `faetouched:sulfuric_acid` source | `8` | `1` |
 | **R29** `smothering` | `carbon_dioxide` + `#minecraft:fire` | Fire → `minecraft:air` | `0` | `0.5` |
 | **R30** `snuffing` | `carbon_dioxide` + lit campfire/candle | `lit: false` (other properties kept) | `0` | `0.5` |
 | **R31** `fertilizing` | `carbon_dioxide` + `#minecraft:crops` or `agricraft:crop` (`growing`, light ≥9) | `1` random tick (~every 46t) | `0` | `0.2` |
@@ -103,7 +103,7 @@ Placed last in each gas's rule list so partner rules run first.
 |---|---|---|---|---|
 | **R34** `sublimation` | `rime` + `warm` | `1` layer → `steam` (~25–30s mean) | `1` | `0.02` |
 | **R35** `fading` | `glimmermist` + `day`, `sky` | `-1` layer | `1` | `0.2` |
-| **R36** `thunder_flash` | `firedamp` + `storm` | As R16 flash + `carbon_dioxide` 2:1; primes nearby explosives | `all` | `0.02` |
+| **R36** `thunder_flash` | `methane` + `storm` | As R16 flash + `carbon_dioxide` 2:1; primes nearby explosives | `all` | `0.02` |
 | **R38** `slow_cooling` | `scalding_steam` + `always` (not ultrawarm) | Whole cell → `steam` (~10s settled, ~7s rising) | `all` | `0.05` |
 
 - **Steam at an open flame never comes to rest, by design:** it swings between `R40` and `R38` for as long as the flame stands, and loses nothing.
@@ -132,7 +132,7 @@ Rules may override via `vibration: 'minecraft:<event>'` or `vibration: false`.
 
 ## Reaction Fluids & Recipes
 
-- Registered KubeJS fluids (with blocks and buckets; **not** in `#faetouched:gases`): `faetouched:vitriol` (`thin`, `0xC8D86A`), `faetouched:moonwater` (`thin`, `0xD8D0FF`), `faetouched:vermilion` (`thick`, `0xC8302C`). `faetouched:quicksilver` comes from the metals script.
+- Registered KubeJS fluids (with blocks and buckets; **not** in `#faetouched:gases`): `faetouched:sulfuric_acid` (`thin`, `0xC8D86A`), `faetouched:moonwater` (`thin`, `0xD8D0FF`), `faetouched:vermilion` (`thick`, `0xC8302C`). `faetouched:quicksilver` comes from the metals script.
 - **Vermilion compacting (`faetouched:gases/vermilion_compacting`):** Create compactor presses `1,000 mB` `faetouched:vermilion` → `1` `faetouched:cinnabar` (~250 mB quicksilver recovery).
 
 ## Sources
