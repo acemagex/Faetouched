@@ -18,6 +18,8 @@ import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.gui.components.tabs.TabNavigationBar;
+import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.commands.CommandBuildContext;
@@ -41,6 +43,9 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.ClientCommandHandler;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.NeoForgeConfig;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 /**
  * The door, played: copies of one world are opened as always, and beside the castle, given up, changed for another, and with
@@ -65,6 +70,8 @@ final class DoorPart {
     private boolean crossNow;
     /** The commands that the chat knows after the first ordinary opening. */
     private Set<String> asAlways;
+    /** Servers that a mod only draws with: begun, and ended. */
+    private volatile int standIns, standInsGone;
     private ClientLevel beyond;
     private double furthest;
     /** How bright the open doorway was, of 255. */
@@ -78,6 +85,8 @@ final class DoorPart {
         this.own = own;
         halves = new Halves(s, this);
         if (!doorway) set("Beside", "open", true);
+        NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> { if (!(e.getServer() instanceof IntegratedServer)) standIns++; });
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> { if (!(e.getServer() instanceof IntegratedServer)) standInsGone++; });
         // as the doorway does it: between two pictures
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> {
             if (!crossNow) return;
@@ -212,9 +221,39 @@ final class DoorPart {
         s.until("it is on its way", 120, () -> door.state().progress() > 0.1);
         s.act("give it up", () -> { door.cancel(); Scene.fact("given up: at once nothing is chosen", door.state().stage() == Beyond.Stage.NOTHING && door.inCastle(), door.state()); });
         s.until("it is closed", 90, () -> field("Sessions", null, "back") == null);
+        s.ticks(5);
+        newWorld("givenup");
         s.ticks(20);
         s.act("look", () -> { Scene.fact("given up: the castle goes on, and the save is free", door.inCastle() && !locked("givenup") && s.castle.state() == Castle.State.STANDS, s.castle.state()); Digest.saved("givenup"); });
         halves.castleStill("given up");
+    }
+
+    /** The page to make a new world, with its preview, while another world waits in the door. */
+    private void newWorld(String save) {
+        choose(save);
+        ready(save);
+        s.act("make a new world", () -> CreateWorldScreen.openFresh(MC, null));
+        s.until("the page to make one", 180, () -> MC.screen instanceof CreateWorldScreen);
+        s.act("look", () -> Scene.fact("new world: the one that waited is closed and free by then", field("Sessions", null, "back") == null && !locked(save) && door.state().stage() == Beyond.Stage.NOTHING, door.state()));
+        if (there("com.caeruleusTait.world.preview.WorldPreview")) {
+            s.act("open its preview", () -> {
+                var bar = (TabNavigationBar) MC.screen.children().stream().filter(c -> c instanceof TabNavigationBar).findFirst().orElseThrow();
+                bar.selectTab(bar.children().size() - 1, false);
+            });
+            s.until("the preview's own server", 180, () -> standIns > 0);
+            s.ticks(100);
+            s.act("a picture of it", () -> { Scene.shot("door-new-world"); castleHolds("new world: with its preview drawn"); });
+        }
+        s.act("think better of it", () -> MC.screen.onClose());
+        s.until("the preview's server is gone", 60, () -> MC.screen == null && standInsGone == standIns);
+        s.ticks(20);
+        s.act("look", () -> castleHolds("new world: given up again"));
+    }
+
+    private void castleHolds(String when) {
+        String settings;
+        try { settings = "read: " + NeoForgeConfig.SERVER.fullBoundingBoxLadders.get(); } catch (RuntimeException x) { settings = "gone: " + x; }
+        Scene.fact(when + ", the castle stands and has its server's settings", s.castle.state() == Castle.State.STANDS && door.inCastle() && MC.getConnection().getConnection().isConnected() && settings.startsWith("read"), s.castle.state() + ", settings " + settings + ", " + standIns + " stand-ins, " + standInsGone + " gone");
     }
 
     private void changedForAnother() {
