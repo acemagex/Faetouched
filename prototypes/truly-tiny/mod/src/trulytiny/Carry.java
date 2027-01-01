@@ -76,6 +76,7 @@ final class Carry {
         });
 
         d.section("taken by hand");
+        d.client(Moves::grabbed);
         d.client(() -> {
             mc.options.hideGui = false;
             KeyMapping.click(mc.options.keyAttack.getKey());
