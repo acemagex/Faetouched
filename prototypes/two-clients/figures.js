@@ -35,21 +35,22 @@ function read(stepFolder, name, step) {
   const dir = path.join(stepFolder, 'runs', name), log = fs.readFileSync(path.join(dir, 'latest.log'), 'utf8').split(/\r?\n/), run = JSON.parse(fs.readFileSync(path.join(dir, 'run.json'), 'utf8'));
   const at = (s) => when(log.find((l) => l.includes(s)) || ''), own = step.runs.find((r) => r.name === name);
   const scene = fs.readFileSync(path.join(dir, 'probe.txt'), 'utf8'), names = [...new Set([...scene.matchAll(/^measure (\S+)/gm)].map((m) => m[1]))], all = parts(stepFolder, name);
-  // a run that flew ahead of its land held less of it, and needed less memory: each wait for land has to end before its limit
-  const limits = [...scene.matchAll(/^settle (\d+)/gm)].map((m) => Number(m[1])), waits = log.map((l) => /SETTLED after (\d+) s, C: (\d+)\/\d+/.exec(l)).filter(Boolean).map((m) => m.slice(1).map(Number));
+  // a run that flew ahead of its land held less of it, and needed less memory: each wait for land has to end before its limit, with as many
+  // sections loaded as the scene names ("settle <seconds> <sections>")
+  const limits = [...scene.matchAll(/^settle (\d+)(?: (\d+))?/gm)].map((m) => [Number(m[1]), Number(m[2] || 0)]), waits = log.map((l) => /SETTLED after (\d+) s, C: (\d+)\/(\d+)/.exec(l)).filter(Boolean).map((m) => m.slice(1).map(Number));
   const places = log.filter((l) => l.includes('client pos=')).map((l) => /client pos=\(([-\d.]+), ([-\d.]+), ([-\d.]+)/.exec(l)).filter(Boolean).map((m) => m.slice(1).map(Number));
   const wrong = [
     run.exit !== 0 && `exit ${run.exit}`, run.stopped && `stopped: ${run.stopped}`, run.failed && `${run.failed} failed steps`, !log.some((l) => l.includes('STEP quit')) && 'never got to quit',
     log.some((l) => /OutOfMemoryError/.test(l)) && 'OUT OF MEMORY', log.some((l) => /Preparing crash report|#@!@#/.test(l)) && 'crashed',
     places.some((p, k) => k && Math.hypot(...p.map((x, n) => x - places[k - 1][n])) < 16) && 'stood still where it should fly', names.some((n) => !all[n]) && 'a measured part is missing',
-    waits.length !== limits.length && `${waits.length} of ${limits.length} waits for land`, waits.some(([s, drawn], k) => s >= limits[k] || drawn < LEAST_DRAWN) && 'THE LAND WAS NOT THERE',
+    waits.length !== limits.length && `${waits.length} of ${limits.length} waits for land`, waits.some(([s, drawn, loaded], k) => s >= limits[k]?.[0] || drawn < LEAST_DRAWN || (limits[k]?.[1] && loaded !== limits[k][1])) && 'THE LAND WAS NOT THERE',
     own.memory && own.memory.fullOwn.length && `${own.memory.fullOwn.length} full clean-ups of Java's own accord`,
   ].filter(Boolean);
   return {
     trial: name, run: path.basename(stepFolder), note: step.note || '', before: step.freeGb, heap: run.options.xmx || 'default', verdict: wrong.join(', ') || 'passed',
     figures: {
       'menu s': (at('STEP ') - Date.parse(run.start)) / 1000, 'world s': (at('IN WORLD') - at('STEP world ')) / 1000, 'save s': (at('STEP quit') - at('STEP savequit')) / 1000, 'whole run s': run.seconds,
-      ...Object.fromEntries(names.filter((n) => all[n]).flatMap((n) => [[n + ' fps', all[n].fps], [n + ' slowest 1%', all[n].low], [n + ' stop ms', all[n].stop], [n + ' ticks/s', all[n].tps]])),
+      ...Object.fromEntries(names.filter((n) => all[n]).flatMap((n) => [[n + ' fps', all[n].fps], [n + ' slowest 1%', all[n].low], [n + ' longest frame ms', all[n].longest], [n + ' stop ms', all[n].stop], [n + ' ticks/s', all[n].tps]])),
       ...(waits.length && { 'least drawn': Math.min(...waits.map((w) => w[1])), 'longest wait for land s': Math.max(...waits.map((w) => w[0])), 'all waits s': waits.reduce((a, w) => a + w[0], 0) }),
       'heap held MB': own.memory ? own.memory.heapMb : NaN, 'least free GB': step.leastFreeGb, 'least card MB': step.leastCardMb,
     },
