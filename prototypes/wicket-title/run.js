@@ -57,7 +57,7 @@ const NEEDS_GB = PACK ? 13 : DOOR || FLIGHT ? 8 : 6; // the client's heap and wh
 const slash = (p) => p.split(path.sep).join('/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // what Wicket's own start gives its server (start/Launch.java), save that the terms were settled for this one by whoever set it up
-const CASTLE_JAVA = ['-Xmx1280M', '-XX:+UseSerialGC', '-XX:TieredStopAtLevel=1', '-XX:+UseCompactObjectHeaders'];
+const CASTLE_JAVA = ['-Xmx2560M', '-XX:+UseSerialGC', '-XX:TieredStopAtLevel=1', '-XX:ReservedCodeCacheSize=192M', '-XX:MetaspaceSize=256M', '-XX:MaxNewSize=640M', '-XX:+UseCompactObjectHeaders'];
 
 const every = (name) => argv.flatMap((a, i) => (a === name ? [path.resolve(argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : env.fail(name + ' wants a value'))] : []));
 /** What isn't in the pack yet: jars, and pack files. Laid into the copy, from which Wicket takes its castle's too. */
@@ -280,14 +280,22 @@ async function measureServer(test, name, settings) {
 /**
  * What headless-test.js leaves out of its server, and the game has: Multiblocked2's machines behind a gate, which are blocks made out of
  * files, and the test switches in local/, which more things are registered by. A castle of Wicket's own gets both, and it refuses to
- * stand if it lacks a name of the game's.
+ * stand if it lacks a name of the game's. And what Wicket switches off in its castle's copies, as in start/Folder.java, switches: else
+ * the pack's own land is made round the castle, and the castle's comes late.
  */
+const SWITCHED_OFF = { 'config/immersive_portals.json': ['enableWarning'], 'config/wover/main.json': ['force_default_world_preset'], 'config/reflowing.properties': ['generateStreams', 'generateLakes', 'largeRivers', 'playersHelpServer'] };
 function machines() {
   const to = path.join(work, 'machines'), files = 'ldlib2/assets/mbd2';
   fs.rmSync(to, { recursive: true, force: true });
   fs.cpSync(path.join(game, files), path.join(to, files), { recursive: true });
   fs.mkdirSync(path.join(to, 'local'));
   for (const f of fs.readdirSync(path.join(game, 'local'))) if (f.endsWith('.json')) fs.copyFileSync(path.join(game, 'local', f), path.join(to, 'local', f));
+  for (const [f, keys] of Object.entries(SWITCHED_OFF)) {
+    let text = fs.readFileSync(path.join(game, f), 'utf8');
+    for (const key of keys) text = text.replace(new RegExp(`((?:^|")${key}"?\\s*[:=]\\s*)true`, 'm'), '$1false');
+    fs.mkdirSync(path.dirname(path.join(to, f)), { recursive: true });
+    fs.writeFileSync(path.join(to, f), text);
+  }
   return to;
 }
 
@@ -328,7 +336,7 @@ async function play(test, part, all) {
   if (authorPlays() || otherClient()) { console.log('NOT STARTED, a game client is running'); process.exit(6); }
   const free = os.freemem() / 2 ** 30;
   if (free < NEEDS_GB) { console.log(`NOT STARTED, ${free.toFixed(1)} GB free, wants ${NEEDS_GB}`); process.exit(7); }
-  for (const f of ['pid.txt', 'stop.txt', 'go.txt', 'kill-game.txt', 'stands.txt']) fs.rmSync(path.join(shared, f), { force: true });
+  for (const f of ['pid.txt', 'stop.txt', 'go.txt', 'kill-game.txt', 'stands.txt', 'land.txt']) fs.rmSync(path.join(shared, f), { force: true });
   for (const f of ['wicketlook', 'crash-reports']) fs.rmSync(path.join(game, f), { recursive: true, force: true });
   fs.mkdirSync(path.join(game, 'wicketlook'), { recursive: true });
   castleSwitch(part !== 'off', /own$/.test(part) ? 4500 : 500);
@@ -400,6 +408,10 @@ async function play(test, part, all) {
   const code = await new Promise((r) => java.on('exit', r));
   clearInterval(poll); clearInterval(guard); clearInterval(lowest); clearInterval(look); clearTimeout(limit);
   if (PACK) idle();
+  if (server) {
+    const land = path.join(shared, 'land.txt'), is = fs.existsSync(land) ? fs.readFileSync(land, 'utf8') : 'it never said so';
+    fact("round the lent castle is an empty world, as round Wicket's own", is === 'nothing', is);
+  }
   if (PACK && ACCEPT && part !== 'off') sameInTheCastle();
   if (killed) {
     let s = 0;

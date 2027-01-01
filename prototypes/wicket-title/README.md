@@ -70,11 +70,11 @@ And after each world that was closed the trial writes down how many worlds the g
 
 ## The way in
 
-`run.js flight` tries [the flight from the waking picture into the hall](../../suite/wicket/docs/castle.md#the-way-in) with few mods, once plain and once with Sodium, Iris and the pack's shader pack; `run.js pack flight` in the whole pack (`--minutes 25`). The castle's server is a lent one. `FlightPart` flies the way several times, since a picture that is saved halts the game:
+`run.js flight` tries [the flight from the waking picture into the hall](../../suite/wicket/docs/castle.md#the-way-in) with few mods, once plain and once with Sodium, Iris and the pack's shader pack; `run.js pack flight` in the whole pack (`--minutes 25`). The castle's server is a lent one. `run.js` gives it Wicket's own Java settings and switches (`CASTLE_JAVA`, `SWITCHED_OFF`), or its times say nothing about Wicket's: with less memory, or with the pack's own land made round it, the castle's land comes late. `FlightPart` flies the way several times, since a picture that is saved halts the game:
 
 | Flight | What is looked at |
 |---|---|
-| Untouched | Its parts in their order, all of the land there before the picture goes, the longest picture. Then the player's own eyes, the floor, a step forwards by key, and on foot out of the open gate to the boat, which is boarded, left again and comes back by itself, and far out onto the lake, where the mist leads back into the hall. The run with shaders, and the one in the pack, end by the boat. **Planted:** a camera that stays outside must be seen |
+| Untouched | Its parts in their order, all of the land there before the picture goes, the longest picture. One picture as the painting is gone (`first-at-0.0`), whose halt isn't counted: only here the land comes for the first time. Then the player's own eyes, the floor, a step forwards by key, and on foot out of the open gate to the boat, which is boarded, left again and comes back by itself, and far out onto the lake, where the mist leads back into the hall. The run with shaders, and the one in the pack, end by the boat. **Planted:** a camera that stays outside must be seen |
 | Every picture sampled | None is black, and none is a cut, up to half a second after the player has control: a step from one picture to the next that stands out from the eight around it. **Control:** a cut from the painting to the hall and a single black picture, put among the steps, are found |
 | For its pictures | Eight of the long way, two of the hall, three of the short way. Look at them |
 | A key in the middle | In the hall within a second |

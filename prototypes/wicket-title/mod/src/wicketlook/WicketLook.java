@@ -6,6 +6,7 @@ import java.lang.management.ManagementFactory;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.common.Mod;
@@ -32,6 +33,8 @@ public final class WicketLook {
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> e.getServer().setUsesAuthentication(false));
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (ServerStartedEvent e) -> {
             e.getServer().getPlayerList().setUsingWhiteList(false);
+            var land = e.getServer().overworld().getChunkSource().getGenerator();
+            put("land.txt", land instanceof FlatLevelSource f && f.settings().getLayers().stream().allMatch(b -> b == null || b.isAir()) ? "nothing" : land.getClass().getSimpleName());
             put("stands.txt", String.valueOf(System.currentTimeMillis() - ManagementFactory.getRuntimeMXBean().getStartTime()));
         });
         // on a thread of its own: a castle that rests has no ticks, and hears no console
