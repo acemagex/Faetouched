@@ -223,6 +223,8 @@ final class TableRows {
         level.destroyBlock(pos, true);
         final List<ItemStack> fell = level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2)).stream().map(ItemEntity::getItem).filter(s -> s.is(Items.BONE)).toList();
         if (fell.size() != 1 || fell.getFirst().getCount() != 1 || !half(fell.getFirst(), 2) || !half(fell.getFirst(), 3)) return "the broken table let fall " + fell;
+        // what a tick ends with: a broken block's record is looked at only then
+        Stint.engine().recheckAll();
         return record(level, pos).isPresent() ? "the stint outlived its table" : null;
     }
 
