@@ -6,30 +6,36 @@ A small hidden, muted client puts sheep of each grade side by side and keeps pic
 |---|---|
 | `run.js` | Compiles the test mod, prepares a game folder of its own, plays, says what held. Its head says how to call it |
 | `paint.js` | Draws the two test fleeces from sums alone. They are placeholders for this look, not the pack's |
-| `mod/` | The scene, a test quale `fleecelook:grade`, its look file, and a mixin that draws one sheep's wool thicker |
+| `mod/` | The scene and two test qualia with their look files: `fleecelook:grade` (poor, plain, fine) and `fleecelook:thickness` (the fine texture at four thicknesses) |
 
-**What it shows,** with Heddle, Qualia, Sodium, ImmediatelyFast, and Iris with the pack's shader. From the left: poor, plain, fine, and fine again with the wool a little thicker. The thicker wool is only a proposal to look at: Qualia can't do it.
+**What it shows,** with Heddle, Qualia, Sodium, ImmediatelyFast, and Iris with the pack's shader. From the left: poor, plain and fine. The fine wool is one pixel thicker (`"thicker": 1`).
 
 - White, grey, brown and black sheep, from 5 and from 10 blocks, without shaders and with them.
 - A grade that changes while the sheep is in view, and the change back.
-- Lambs, a shorn sheep, and two invisible ones that glow.
+- The fine texture at four thicknesses, on white and on black: as the game's, then 0.5, 1 and 2 pixels more.
+- One and the same sheep against the empty place: how much of the picture it covers with each wool.
+- Lambs, a shorn sheep, and three invisible ones that glow.
 - Fifty sheep: the frame time with no grades, with a third of each, and with all looks off.
 
-**Last run of the pictures: 2027-01-01,** with Heddle 0.36.1 and Qualia 0.13.0: all 17 checks held in 1.6 minutes, and the pictures were looked at one by one. A new grade shows at once, and plain again is the game's own wool to the last pixel.
+**Last run of the pictures: 2027-01-01,** with Heddle 0.36.1 and Qualia 0.13.1, in 2.2 minutes: 18 of 19 checks held, and the pictures were looked at one by one. The 19th asked that wool thicker by a pixel cover 0.3% more of the picture, which was a guess; it covered 0.24% more, while another texture alone covered exactly what the game's wool does. The bound is 0.1% since, and the run was not repeated for it.
 
 | How much one sheep changes (mean change of brightness, of 255) | White | Grey | Brown | Black |
 |---|---|---|---|---|
 | Plain wool becomes poor | 40 | 21 | 22 | 19 |
-| Plain wool becomes fine | 25 | 7 | 8 | 3 |
+| Plain wool becomes fine, one pixel thicker | 30 | 19 | 19 | 22 |
+| The same without the thickness (Qualia 0.13.0) | 25 | 7 | 8 | 3 |
 
 | Seen | What it is |
 |---|---|
-| On white, grey and brown sheep the three grades can be told apart from 10 blocks | Poor by its holes and flecks, fine by its curls |
-| On black sheep fine can hardly be told from plain: faint curls from 5 blocks, next to nothing from 10, and less with shaders | The dye multiplies the texture, and little is left of its greys. Poor still shows by its holes |
-| Fine wool drawn 12% thicker stands out on black too | By its outline. Scaled as one piece it also hides the face: each part would have to grow about its own middle |
-| From 10 blocks the numbers are the same as from 5 | Only the sheep gets smaller |
+| The three grades can be told apart from 10 blocks on all four colours, with and without shaders | Poor by its holes and flecks, fine by its curls and its fuller outline |
+| On black sheep nearly all of fine wool's difference is the outline | The dye multiplies the texture, and little is left of its greys |
+| The face stays free at every thickness | Each part grows about its own middle, and the wool around the head by 0.7 pixels at most. Scaled as one piece, as an earlier try did, it hid the face |
+| One pixel shows from 10 blocks, half a pixel hardly does | With two the sheep looks round and its belly hangs low |
+| Lambs and the glowing outline follow | The game itself puts the model into its pose |
 
-**Last run of the fifty: 2027-01-01,** same versions, in a turn of the whole computer, on empty flat land without shaders. Each figure is the mean of four windows of 80 ticks; equal windows lay at most 0.004 ms apart.
+The sheep stand turned alike, but each is seen from a slightly different side, so part of what tells them apart in a picture is the angle. The figures above are of one and the same sheep.
+
+**Last run of the fifty: 2027-01-01,** with Qualia 0.13.0, which asked once for each sheep (0.13.1 asks twice, for the texture and for the model), in a turn of the whole computer, on empty flat land without shaders. Each figure is the mean of four windows of 80 ticks; equal windows lay at most 0.004 ms apart.
 
 | Fifty sheep in view | One frame |
 |---|---|

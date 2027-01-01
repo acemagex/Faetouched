@@ -17,7 +17,8 @@
       "when": {
         "exactly": "fine"
       },
-      "texture": "fleecelook:textures/entity/sheep/fleece_fine.png"
+      "texture": "fleecelook:textures/entity/sheep/fleece_fine.png",
+      "thicker": 1
     }
   ]
 }

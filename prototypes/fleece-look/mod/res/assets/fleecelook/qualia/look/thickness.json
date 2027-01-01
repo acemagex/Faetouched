@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "quale": "fleecelook:thickness",
+  "on": {
+    "entities": [
+      "minecraft:sheep"
+    ]
+  },
+  "fleece": [
+    {
+      "when": {
+        "exactly": "none"
+      },
+      "texture": "fleecelook:textures/entity/sheep/fleece_fine.png"
+    },
+    {
+      "when": {
+        "exactly": "half"
+      },
+      "texture": "fleecelook:textures/entity/sheep/fleece_fine.png",
+      "thicker": 0.5
+    },
+    {
+      "when": {
+        "exactly": "one"
+      },
+      "texture": "fleecelook:textures/entity/sheep/fleece_fine.png",
+      "thicker": 1
+    },
+    {
+      "when": {
+        "exactly": "two"
+      },
+      "texture": "fleecelook:textures/entity/sheep/fleece_fine.png",
+      "thicker": 2
+    }
+  ]
+}

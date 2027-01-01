@@ -108,6 +108,15 @@ class LookReaderTest {
     }
 
     @Test
+    void readsHowMuchThicker() {
+        final LookFile f = ok(SHEEP + "\"fleece\":[{\"texture\":\"pack:textures/a.png\"},{\"texture\":\"pack:textures/a.png\",\"thicker\":0.5},{\"texture\":\"pack:textures/a.png\",\"thicker\":2}]}");
+        assertEquals(List.of(0F, 0.5F, 2F), f.fleeces().stream().map(LookFile.Fleece::thicker).toList());
+        for (final String no : List.of("0", "-1", "2.01", "\"1\"", "null", "true", "[1]")) {
+            assertTrue(refused(read(SHEEP + "\"fleece\":[{\"texture\":\"pack:textures/a.png\",\"thicker\":" + no + "}]}")).contains("\"fleece\"[0]: \"thicker\" is a number of pixels above 0 and at most 2"), no);
+        }
+    }
+
+    @Test
     void fleeceRefusals() {
         assertTrue(refused(read(SHEEP + "\"fleece\":[]}")).contains("one or more entries"));
         assertTrue(refused(read(SHEEP + "\"fleece\":[{}]}")).contains("\"fleece\"[0]: \"texture\" is a texture's full path"));

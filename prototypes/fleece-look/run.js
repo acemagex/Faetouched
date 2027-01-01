@@ -99,6 +99,8 @@ function prepare(test) {
   const iris = path.join(game, 'config/iris.properties');
   if (!fs.existsSync(iris)) env.fail('the pack has no iris.properties, so no shader pack is chosen');
   fs.writeFileSync(iris, fs.readFileSync(iris, 'utf8').replace(/^enableShaders=.*$/m, 'enableShaders=false'));
+  // without NeoForge's early window, which now and then trips over its own settings at the start
+  fs.writeFileSync(path.join(game, 'config/fml.toml'), 'earlyWindowControl = false\n');
   fs.writeFileSync(path.join(game, 'options.txt'), ['version:3955', 'soundCategory_master:0.0', 'onboardAccessibility:false', 'tutorialStep:none', 'skipMultiplayerWarning:true', 'joinedFirstServer:true',
     'pauseOnLostFocus:false', 'narrator:0', 'fullscreen:false', 'renderDistance:6', 'simulationDistance:5', 'maxFps:260', 'enableVsync:false', 'guiScale:2', 'renderClouds:"false"', 'bobView:false', ''].join('\n'));
   return game;
@@ -169,11 +171,12 @@ async function play(test, again = false) {
   const said = log.filter((l) => l.includes('PROOF {')).map((l) => JSON.parse(l.slice(l.indexOf('PROOF {') + 6)));
   for (const s of said) console.log(JSON.stringify(s));
   console.log(log.filter((l) => /STEP FAILED|\/(ERROR|FATAL)\]|\[Iris compat\]|Parent transform/.test(l)).slice(0, 25).map((l) => l.slice(0, 300)).join('\n'));
-  // what Mixin made of the wool layer: both places that read its texture must ask Qualia
+  // what Mixin made of the wool layer: each place that reads its texture or its model must ask Qualia
   const made = path.join(game, '.mixin.out/class/net/minecraft/client/renderer/entity/layers/SheepFurLayer.class');
   const asm = fs.existsSync(made) ? spawnSync(path.join(env.jdk, 'bin/javap.exe'), ['-c', '-p', made], { encoding: 'utf8' }).stdout : '';
-  const asks = asm.split(/\r?\n/).filter((l) => /invoke.*qualia\$fleece/.test(l)).length;
-  said.push({ check: `the wool and the outline both ask Qualia: ${asks} calls`, ok: asks === 2 });
+  const asks = (what) => asm.split(/\r?\n/).filter((l) => l.includes('invoke') && l.includes(`qualia$${what}:`)).length;
+  const texture = asks('fleece'), model = asks('fleeceModel');
+  said.push({ check: `the wool and the outline both ask Qualia: ${texture} times for the texture, ${model} for the model`, ok: texture === 2 && model === 5 });
   const lost = log.filter((l) => l.includes('there is no texture fleecelook:textures/entity/sheep/gone.png')).length;
   said.push({ check: `a missing texture is named in the log: ${lost} times`, ok: lost > 0 });
   for (const s of said.slice(-2)) console.log(JSON.stringify(s));

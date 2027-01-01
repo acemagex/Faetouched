@@ -103,7 +103,12 @@ public record LookFile(ResourceLocation id, ResourceLocation quale, Set<Resource
     public record Name(Optional<EffectFile.When> when, Component text, Show show) {
     }
 
-    /** A fleece entry (0.13.0): the texture a sheep's wool is drawn with in place of the game's. */
-    public record Fleece(Optional<EffectFile.When> when, ResourceLocation texture) {
+    /**
+     * A fleece entry (0.13.0): the texture a sheep's wool is drawn with in place of the game's, and how many pixels further
+     * than the game's the wool stands out (0.13.1; 0 is the game's own model).
+     */
+    public record Fleece(Optional<EffectFile.When> when, ResourceLocation texture, float thicker) {
+        /** The most a file may ask for, in pixels. */
+        public static final float MOST_THICKER = 2;
     }
 }

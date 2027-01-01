@@ -44,7 +44,7 @@ public final class LookReader {
     private static final Set<String> TINT_KEYS = Set.of("when", "mode", "colour", "degrees");
     private static final Set<String> OVERLAY_KEYS = Set.of("when", "texture", "render");
     private static final Set<String> GLOW_KEYS = Set.of("when", "colour");
-    private static final Set<String> FLEECE_KEYS = Set.of("when", "texture");
+    private static final Set<String> FLEECE_KEYS = Set.of("when", "texture", "thicker");
     private static final Set<String> NAME_KEYS = Set.of("when", "text", "show");
     private static final Pattern COLOUR = Pattern.compile("#[0-9A-Fa-f]{6}");
 
@@ -253,7 +253,14 @@ public final class LookReader {
         if (texture.error().isPresent()) return texture.map(v -> null);
         final DataResult<Optional<EffectFile.When>> when = whens.apply(o.get("when"));
         if (when.error().isPresent()) return when.map(v -> null);
-        return DataResult.success(new LookFile.Fleece(when.getOrThrow(), texture.getOrThrow()));
+        float thicker = 0;
+        final JsonElement by = o.get("thicker");
+        if (by != null) {
+            final double v = by.isJsonPrimitive() && by.getAsJsonPrimitive().isNumber() ? by.getAsDouble() : Double.NaN;
+            if (!(v > 0 && v <= LookFile.Fleece.MOST_THICKER)) return DataResult.error(() -> "\"thicker\" is a number of pixels above 0 and at most 2, not " + by);
+            thicker = (float) v;
+        }
+        return DataResult.success(new LookFile.Fleece(when.getOrThrow(), texture.getOrThrow(), thicker));
     }
 
     private static DataResult<LookFile.Glow> glow(final JsonElement element, final Function<JsonElement, DataResult<Optional<EffectFile.When>>> whens) {

@@ -18,11 +18,11 @@ import net.minecraft.world.entity.animal.Sheep;
 final class Scene {
 
     private static final ResourceLocation WOOL = ResourceLocation.withDefaultNamespace("textures/entity/sheep/sheep_fur.png");
-    private static final String[] GRADES = {"poor", "plain", "fine", "fine"};
+    private static final String[] GRADES = {"poor", "plain", "fine"};
     private static final Object[][] DYES = {{"white", 0}, {"grey", 7}, {"brown", 12}, {"black", 15}};
 
     private final Driver d;
-    private int[] before;
+    private int[] before, empty;
 
     Scene(final Driver d) {
         this.d = d;
@@ -39,22 +39,25 @@ final class Scene {
     }
 
     private void look() {
-        // from the left: poor, plain, fine, and fine with the wool a little thicker
-        for (int i = 0; i < 4; i++) sheep("f" + i, i * 2 - 3, 0, "", GRADES[i]);
         near();
         d.ticks(40);
-        d.client(() -> Thick.id = seen().get(3).getId());
+        d.client(() -> empty = Driver.pixels());
+        // from the left: poor, plain, and fine, whose entry asks for thicker wool
+        for (int i = 0; i < 3; i++) sheep("f" + i, i * 2 - 2, 0, "", GRADES[i]);
+        d.ticks(40);
         theGradeShows("white");
         atOnce();
+        outline();
         pictures("");
+        howMuch("");
         other();
         d.client(() -> Driver.shaders(true));
         d.ticks(200);
         d.command("kill @e[type=minecraft:sheep]");
-        for (int i = 0; i < 4; i++) sheep("f" + i, i * 2 - 3, 0, "", GRADES[i]);
+        for (int i = 0; i < 3; i++) sheep("f" + i, i * 2 - 2, 0, "", GRADES[i]);
         d.ticks(40);
-        d.client(() -> Thick.id = seen().get(3).getId());
         pictures("-shaders");
+        howMuch("-shaders");
         d.client(() -> Driver.shaders(false));
         d.ticks(60);
     }
@@ -94,9 +97,13 @@ final class Scene {
     // ---- the checks and the pictures --------------------------------------------------------------------------------
 
     private void theGradeShows(final String when) {
+        theGradeShows(when, GRADES);
+    }
+
+    private void theGradeShows(final String when, final String... wanted) {
         d.client(() -> {
             final List<String> is = seen().stream().map(Scene::fleece).toList();
-            Driver.check("each sheep has the fleece of its grade, " + when + ": " + is, is.equals(List.of(GRADES)));
+            Driver.check("each sheep has the fleece of its grade, " + when + ": " + is, is.equals(List.of(wanted)));
         });
     }
 
@@ -117,6 +124,49 @@ final class Scene {
             final double left = Driver.differs(before, Driver.pixels());
             Driver.check(String.format(Locale.ROOT, "plain again is the game's own wool: %.3f%% of the picture differs from before", left), left < 0.02);
         });
+    }
+
+    /** One and the same sheep against the empty place: with other wool it covers as much as before, with thicker wool more. */
+    private void outline() {
+        final double[] covers = new double[3];
+        final String[] by = {"game", "none", "one"};
+        for (int i = 0; i < 3; i++) {
+            final int at = i;
+            thickness("f1", by[i]);
+            d.ticks(6);
+            d.client(() -> covers[at] = Driver.differs(empty, Driver.pixels()));
+        }
+        d.client(() -> {
+            Driver.check(String.format(Locale.ROOT, "another texture alone covers what the game's wool does: %.2f%% and %.2f%% of the picture", covers[0], covers[1]), Math.abs(covers[1] - covers[0]) < 0.02);
+            Driver.check(String.format(Locale.ROOT, "wool thicker by a pixel covers more: %.2f%%", covers[2]), covers[2] - covers[1] > 0.1);
+        });
+        thickness("f1", "game");
+        d.ticks(6);
+    }
+
+    private void thickness(final String tag, final String to) {
+        d.command("qualia set entity @e[type=minecraft:sheep,tag=" + tag + ",limit=1] fleecelook:thickness " + to);
+    }
+
+    /** The fine texture four times: as thick as the game's wool, then half a pixel, one and two more. White and black. */
+    private void howMuch(final String how) {
+        final String[] by = {"none", "half", "one", "two"};
+        d.command("kill @e[type=minecraft:sheep]");
+        d.ticks(30);
+        for (int i = 0; i < 4; i++) {
+            sheep("t" + i, i * 2 - 3, 0, "", "plain");
+            thickness("t" + i, by[i]);
+        }
+        for (final Object[] dye : new Object[][] {DYES[0], DYES[3]}) {
+            d.command("execute as @e[type=minecraft:sheep] run data merge entity @s {Color:" + dye[1] + "b}");
+            near();
+            d.ticks(how.isEmpty() ? 20 : 60);
+            d.client(() -> Driver.shot("thickness-near-" + dye[0] + how));
+            far();
+            d.ticks(how.isEmpty() ? 20 : 60);
+            d.client(() -> Driver.shot("thickness-far-" + dye[0] + how));
+        }
+        near();
     }
 
     private void pictures(final String how) {
@@ -148,24 +198,23 @@ final class Scene {
         d.ticks(6);
     }
 
-    /** Lambs and a shorn sheep, then two that only glow. */
+    /** Lambs and a shorn sheep, then three that only glow. */
     private void other() {
-        d.client(() -> Thick.id = -1);
         d.command("kill @e[type=minecraft:sheep]");
         d.ticks(30);
         for (int i = 0; i < 3; i++) sheep("f" + i, i * 2 - 3, 0, ",Age:-24000", GRADES[i]);
         sheep("f3", 3, 0, ",Sheared:1b", "fine");
         d.ticks(40);
-        theGradeShows("three lambs and a shorn one");
+        theGradeShows("three lambs and a shorn one", "poor", "plain", "fine", "fine");
         d.client(() -> Driver.shot("lambs-and-shorn"));
         d.command("kill @e[type=minecraft:sheep]");
         d.ticks(30);
-        for (int i = 0; i < 2; i++) sheep("f" + i, i * 2 - 1, 0, ",Glowing:1b,active_effects:[{id:\"minecraft:invisibility\",duration:-1,show_particles:0b}]", GRADES[i]);
+        for (int i = 0; i < 3; i++) sheep("f" + i, i * 2 - 2, 0, ",Glowing:1b,active_effects:[{id:\"minecraft:invisibility\",duration:-1,show_particles:0b}]", GRADES[i]);
         d.ticks(40);
         d.client(() -> {
-            final List<Sheep> two = seen();
-            Driver.check("two invisible sheep glow: " + two.size(), two.size() == 2 && two.stream().allMatch(s -> s.isInvisible() && Minecraft.getInstance().shouldEntityAppearGlowing(s)));
-            Driver.check("with the fleece of their grade", two.stream().map(Scene::fleece).toList().equals(List.of("poor", "plain")));
+            final List<Sheep> three = seen();
+            Driver.check("three invisible sheep glow: " + three.size(), three.size() == 3 && three.stream().allMatch(s -> s.isInvisible() && Minecraft.getInstance().shouldEntityAppearGlowing(s)));
+            Driver.check("with the fleece of their grade", three.stream().map(Scene::fleece).toList().equals(List.of(GRADES)));
             Driver.shot("invisible-and-glowing");
         });
     }

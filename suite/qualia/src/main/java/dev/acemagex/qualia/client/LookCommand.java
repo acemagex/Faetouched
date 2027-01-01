@@ -184,9 +184,9 @@ final class LookCommand {
                         ? String.format("#%06X", plan.glow().get().rgb().getAsInt()) : "(the game's colour)" : "none")
                 + ", particles " + plan.particles().size() + ", name " + (plan.name().isPresent() ? plan.name().get().text().getString() : "none"));
         if (files.stream().anyMatch(f -> !f.fleeces().isEmpty())) {
-            final ResourceLocation fleece = LookPlan.fleece(files, ClientLook.qualia(), Qualia.core().entities().get(e));
+            final LookFile.Fleece fleece = LookPlan.fleece(files, ClientLook.qualia(), Qualia.core().entities().get(e));
             final String unseen = fleeceUnseen(e);
-            say(ctx, "  fleece: " + (fleece == null ? "the game's own" : fleece.toString()) + (unseen == null ? "" : " (not drawn: " + unseen + ")"));
+            say(ctx, "  fleece: " + (fleece == null ? "the game's own" : fleece.texture() + (fleece.thicker() > 0 ? ", thicker by " + fleece.thicker() + " pixels" : "")) + (unseen == null ? "" : " (not drawn: " + unseen + ")"));
         }
         // the one texture the plan asks for (suite/qualia/docs/look-tints.md), and its stand-in by the colour route
         final RecolourKey key = plan.key(ResourceLocation.fromNamespaceAndPath("qualia", "texture"));

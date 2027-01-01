@@ -32,10 +32,12 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.SheepFurModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -54,6 +56,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.phys.Vec3;
@@ -489,20 +492,41 @@ public final class ClientLook {
      * Never throws: the first throw switches the fleece off for the session.
      */
     public static ResourceLocation fleeceFor(final Entity sheep, final ResourceLocation original) {
-        if (!fleeceRan) fleeceRan = true; // read before writing: no memory fence on every draw
-        if (fleeceOff || !ClientConfig.fleece()) return original;
+        final LookFile.Fleece fleece = fleece(sheep);
+        return fleece == null ? original : fleece.texture();
+    }
+
+    /** The model of that wool: a thicker one if the entry asks for it, else {@code original}. Never throws, as above. */
+    public static SheepFurModel<Sheep> fleeceModelFor(final Sheep sheep, final SheepFurModel<Sheep> original) {
+        final LookFile.Fleece fleece = fleece(sheep);
+        if (fleece == null || fleece.thicker() == 0) return original;
         try {
-            final List<LookFile> files = index.forType(sheep.getType());
-            if (files.isEmpty()) return original;
-            final ResourceLocation texture = LookPlan.fleece(files, qualia, core().entities().get(sheep));
-            if (texture == null) return original;
-            if (!drewFleece) drewFleece = true;
-            return texture;
+            return ThickFleece.by(fleece.thicker());
         } catch (final RuntimeException | LinkageError e) {
-            fleeceOff = true;
-            LOG.error("Qualia: the fleece failed on {} and is off for this session", BuiltInRegistries.ENTITY_TYPE.getKey(sheep.getType()), e);
+            fleeceFailed(sheep, e);
             return original;
         }
+    }
+
+    @Nullable
+    private static LookFile.Fleece fleece(final Entity sheep) {
+        if (!fleeceRan) fleeceRan = true; // read before writing: no memory fence on every draw
+        if (fleeceOff || !ClientConfig.fleece()) return null;
+        try {
+            final List<LookFile> files = index.forType(sheep.getType());
+            if (files.isEmpty()) return null;
+            final LookFile.Fleece fleece = LookPlan.fleece(files, qualia, core().entities().get(sheep));
+            if (fleece != null && !drewFleece) drewFleece = true;
+            return fleece;
+        } catch (final RuntimeException | LinkageError e) {
+            fleeceFailed(sheep, e);
+            return null;
+        }
+    }
+
+    private static void fleeceFailed(final Entity sheep, final Throwable e) {
+        fleeceOff = true;
+        LOG.error("Qualia: the fleece failed on {} and is off for this session", BuiltInRegistries.ENTITY_TYPE.getKey(sheep.getType()), e);
     }
 
     // ---- L7, the glow (MinecraftMixin, LevelRendererMixin)

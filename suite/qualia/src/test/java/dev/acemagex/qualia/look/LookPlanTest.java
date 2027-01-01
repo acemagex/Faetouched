@@ -77,8 +77,8 @@ class LookPlanTest {
     }
 
     static String fleece(final List<LookFile> files, final QualiaValues values) {
-        final ResourceLocation t = LookPlan.fleece(files, LookReaderTest.SET.lookup(), values);
-        return t == null ? null : t.getPath();
+        final LookFile.Fleece f = LookPlan.fleece(files, LookReaderTest.SET.lookup(), values);
+        return f == null ? null : f.texture().getPath() + (f.thicker() > 0 ? " +" + f.thicker() : "");
     }
 
     @Test
@@ -91,6 +91,13 @@ class LookPlanTest {
         org.junit.jupiter.api.Assertions.assertNull(fleece(files, null));
         // another quale's value is none of its business
         org.junit.jupiter.api.Assertions.assertNull(fleece(files, values(COAT, SILVER)));
+    }
+
+    @Test
+    void theThicknessComesWithItsEntry() {
+        final List<LookFile> files = List.of(sheep("pack:sheep", "{\"when\":{\"exactly\":\"poor\"},\"texture\":\"pack:poor.png\"},{\"when\":{\"exactly\":\"fine\"},\"texture\":\"pack:fine.png\",\"thicker\":1.5}"));
+        assertEquals("poor.png", fleece(files, values(GRADE, 1)));
+        assertEquals("fine.png +1.5", fleece(files, values(GRADE, 3)));
     }
 
     @Test

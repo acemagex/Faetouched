@@ -161,7 +161,7 @@
     },
     "fleeceEntry": {
       "title": "Fleece Entry",
-      "description": "Draws a sheep's wool with another texture, multiplied by the dye's colour as the game's own is.",
+      "description": "Draws a sheep's wool with another texture, multiplied by the dye's colour as the game's own is, and thicker if asked.",
       "type": "object",
       "required": ["texture"],
       "additionalProperties": false,
@@ -174,6 +174,12 @@
           "type": "string",
           "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+\\.png$",
           "description": "Full resource path of a texture laid out like the game's sheep_fur.png (such as \"mypack:textures/entity/sheep/fleece_fine.png\"). One that doesn't exist leaves this entry out."
+        },
+        "thicker": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 2,
+          "description": "How many pixels further than the game's the wool stands out, each part about its own middle (a sixteenth of a block each). Around the head at most 0.7, so the face stays free, and on the legs 0.4. Omitted: the game's own thickness."
         }
       }
     },
