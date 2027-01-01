@@ -105,6 +105,8 @@ final class Scene {
             case "asleep-own" -> { new DoorPart(this, false).asleep(); killedGame(); }
             case "flight", "flight-shaders" -> { new FlightPart(this, PART.equals("flight") && !PACK).play(); quit(); }
             case "passage", "passage-shaders" -> { new PassagePart(this).play(); quit(); }
+            case "works" -> { new WorksPart(this).play(); quit(); }
+            case "works-next" -> { new WorksPart(this).next(); quit(); }
             case "wait" -> { new WaitPart(this, new DoorPart(this, false)).play(); quit(); }
             case "page", "page-unmended" -> { new DoorPart(this, false).page(PART.equals("page")); quit(); }
             case "own" -> { early(); stay(); aWorldFromTheList(); quit(); }

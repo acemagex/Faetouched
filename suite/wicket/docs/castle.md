@@ -3,7 +3,7 @@ title: "Wicket: the Castle Itself and the Way In"
 summary: "The castle as a file of ready-made land, how to change it in the game, castle.json, and the flight from the waking picture through the gate into the hall."
 kind: spec
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 covers:
   - suite/wicket/src/main/java/dev/acemagex/wicket/flight/**
   - suite/wicket/src/main/java/dev/acemagex/wicket/client/flight/**
@@ -11,7 +11,11 @@ covers:
   - suite/wicket/src/main/java/dev/acemagex/wicket/client/Outside.java
   - suite/wicket/src/main/java/dev/acemagex/wicket/client/Ferry.java
   - suite/wicket/src/main/java/dev/acemagex/wicket/client/Works.java
+  - suite/wicket/src/main/java/dev/acemagex/wicket/client/Doorkeeper.java
   - suite/wicket/src/main/java/dev/acemagex/wicket/room/Building.java
+  - suite/wicket/src/main/java/dev/acemagex/wicket/room/Frame.java
+  - suite/wicket/src/main/java/dev/acemagex/wicket/room/Land.java
+  - suite/wicket/src/main/java/dev/acemagex/wicket/room/Walk.java
   - suite/wicket/src/main/java/dev/acemagex/wicket/room/Leaf.java
   - suite/wicket/src/main/resources/wicket/castle.zip
 depends_on:
@@ -39,10 +43,12 @@ Only `castle.json` and files of the world's land are taken out of it, so a file 
 ## Changing It in the Game
 
 1. `/wicket castle edit`, in any world: an ordinary creative world, "Wicket's Castle", is made of the castle and opened. If there is one already, that one is opened as it was left. A folder `saves/wickets_castle` without a `level.dat`, which the game can't open, is kept as `wickets_castle-left-1` beside it; the log says so.
-2. Build. Leave these places as they are: the door's (x -1 to 1, y 101 to 104, z -1; [where it lies](doorway.md)) and the place of arrival (0.5, 101, 4.5). **Build the gate shut:** in the castle each leaf stands open, turned by half a circle about its inner edge, flat against the wall inside. Leave the room for that free, or the leaf has a hole there. Every boat in the castle leads out of the game, wherever it lies, and comes back to that place. The wall with the door gets its light from two blocks of the game's that are seen only with such a light in the hand (`light`, at x -3 and 3, y 106, z 1).
-3. `/wicket castle save`, in that world: it is written into `config/wicket/castle.zip`, and stands from the castle's next start on.
+2. Build. **The door can't be harmed,** everything else can. Leave the place of arrival free (0.5, 101, 4.5), and a way from there to the door. **Build the gate shut:** in the castle each leaf stands open, turned by half a circle about its inner edge, flat against the wall inside. Leave the room for that free, or the leaf has a hole there. Every boat in the castle leads out of the game, wherever it lies, and comes back to that place. The wall with the door gets its light from two blocks of the game's that are seen only with such a light in the hand (`light`, at x -3 and 3, y 106, z 1).
+3. `/wicket castle save`, in that world: it is written into `config/wicket/castle.zip`, and stands from the castle's next start on. If nobody can walk from the place of arrival to the door, one line says so, and it is saved all the same. The look at it is a generous one: it takes every closed door for open.
 
 Both commands are there while the castle is switched on. Saved are the chunks in which something stands. To go back to Wicket's own, delete the file. To begin the building world anew, delete it in the list of worlds.
+
+**What the door is there:** its frame, its opening, the sill and the wall behind it (x -2 to 2, y 100 to 105, z -2 and -1; [where it lies](doorway.md)), as they stand in Wicket's own castle, whatever `castle.zip` counts. `client.Doorkeeper` refuses a player's hand, pistons, explosions, and paintings or boats set into the opening. Whatever comes another way (commands, water, mods that build) it puts right within the tick, and a line over the hotbar says so. It does that in the building world alone, whether the castle is switched on or not.
 
 ## `castle.json`
 
@@ -93,10 +99,13 @@ Long at the start of the game, short after a world (`flight` in the settings: `L
 | `client.Outside` | The light around the moon, and the mist on the lake |
 | `client.flight.Air` | How far and through which air the castle is seen |
 | `client.Works` | The two commands |
+| `client.Doorkeeper`, `room.Frame` | The door that stays whole while somebody builds |
+| `room.Land` | The blocks of a castle's file, read without a world |
+| `room.Walk` | Whether one gets from the place of arrival to the door |
 
 # The Two Ways at the Door
 
-`client.flight.Passage` moves the eye between the hall and the doorway. Nothing in Wicket calls it yet: [what it is for](../../../knowledge/gameplay/lobby-trials.md#the-way-out-and-the-one-who-waits-planned-not-built) is being built.
+`client.flight.Passage` moves the eye between the hall and the doorway. It is called for [the rush and the way out](door.md#who-waits-lives-there).
 
 - **Pulled in** (`in`): from wherever the player is in the castle to the door in 0.25 to 0.4 s, by distance and turn. The eye gathers speed all the way, looks at the door while it is still slow, and comes in from the front. If walls are in the way, the last picture dissolves within 0.15 s into the hall, up to 14 blocks before the door, and the pull goes on from there. An open page closes, and whoever sits in the boat is out of it. At the end the player stands in the door, and its usual step takes them through.
 - **Drawn back out** (`out`): the hall is built and drawn unseen for about half a second, while something else covers the picture. Then the eye goes from where the camera was in the world to the player's own eyes, in 1.2 s. It begins with the field of view that the world was last seen with (whoever flies, runs or swims sees more or less than somebody in the hall) and gives it back along the way, so the land in the door goes on as it was seen. The game's dark border, which that last sight doesn't have, comes in along the way. A camera that stood before the player's face would be in the wall, so that way begins in the door. Any key ends it.
@@ -145,7 +154,6 @@ All three held with the player at the gate, beside the hall with the menu open, 
 
 # Not Tried Yet
 
-- The two ways at the door as they are called in play: until then only the trial asks for them.
 - Both commands in the whole pack. With few mods they hold.
 - A window of another shape than 16 by 9; only `NightTest` covers it. Another shader pack than the modpack's.
 - A castle of somebody's own with a gate, ways or a reach of its own.

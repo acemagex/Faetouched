@@ -3,10 +3,10 @@ package dev.acemagex.wicket.client;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.wicket.room.Building;
 import dev.acemagex.wicket.room.Room;
+import dev.acemagex.wicket.room.Walk;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -15,6 +15,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.Holder;
@@ -64,6 +65,7 @@ final class Works {
 
     /** @param anew ends the castle that rests meanwhile: it holds the land as it was */
     static void listen(final Runnable anew) {
+        Doorkeeper.listen(Works::isOne);
         NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, e -> {
             if (!WicketConfig.on()) return;
             e.getDispatcher().register(Commands.literal("wicket").then(Commands.literal("castle")
@@ -109,7 +111,8 @@ final class Works {
         }
         if (mc.level != null) {
             mc.level.disconnect();
-            mc.disconnect(new GenericMessageScreen(Component.translatable("menu.savingLevel")));
+            // the game's own words, but not its own page: that one leads back into the castle, and this goes on to another world
+            mc.disconnect(new GenericMessageScreen(Component.literal(I18n.get("menu.savingLevel"))));
         }
         if (there) {
             mc.createWorldOpenFlows().openWorld(FOLDER, () -> mc.setScreen(new TitleScreen()));
@@ -140,38 +143,32 @@ final class Works {
         final Path file = mc.gameDirectory.toPath().resolve(Building.OWN);
         s.execute(() -> {
             Component answer;
-            boolean done = false;
+            boolean done = false, leads = true;
             Path work = null;
             try {
+                Doorkeeper.mend(s.overworld());
                 s.saveEverything(true, true, true);
                 work = Files.createTempDirectory("wicket-castle");
                 final int chunks = Building.pack(s.getWorldPath(LevelResource.ROOT), file, work);
                 answer = Component.translatable("wicket.works.saved", chunks, Building.OWN);
                 done = true;
                 LOG.info("Wicket: the castle is saved, {} chunks, {} KB", chunks, Files.size(file) / 1024);
+                leads = Walk.leadsToTheDoor(s.overworld());
             } catch (final IOException | RuntimeException x) {
                 LOG.error("Wicket: the castle could not be saved, and the last one is as it was", x);
                 answer = Component.translatable("wicket.works.not_saved", String.valueOf(x.getMessage())).withStyle(ChatFormatting.RED);
             } finally {
-                if (work != null) sweep(work);
+                if (work != null) Building.sweep(work);
             }
             final Component said = answer;
-            final boolean written = done;
+            final boolean written = done, warns = !leads;
             mc.execute(() -> {
                 if (written) anew.run();
                 say(said);
+                if (warns) say(Component.translatable("wicket.works.no_way").withStyle(ChatFormatting.GOLD));
             });
         });
         return 1;
-    }
-
-    /** A folder of our own, with nothing in it that isn't a copy. */
-    private static void sweep(final Path work) {
-        try (var all = Files.walk(work)) {
-            for (final Path p : all.sorted(Comparator.reverseOrder()).toList()) Files.delete(p);
-        } catch (final IOException x) {
-            LOG.warn("Wicket: {} could not be taken away", work, x);
-        }
     }
 
     private static void say(final Component words) {
