@@ -1,9 +1,9 @@
 ---
 title: "Wicket: the Doorway and the Orbs Beside It"
-summary: "What the player sees of the castle's door: two orbs that open into wheels of worlds and servers, the light while one loads, the world behind the door, and the step."
+summary: "What the player sees of the castle's door: two orbs that open into wheels of worlds and servers, the world behind the door, and the step."
 kind: spec
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 covers:
   - suite/wicket/src/main/java/dev/acemagex/wicket/doorway/**
   - suite/wicket/src/main/java/dev/acemagex/wicket/client/doorway/**
@@ -16,7 +16,7 @@ depends_on:
 
 # The Doorway and the Orbs Beside It
 
-One great door in the castle's wall, and an orb in the air on each side of it: Singleplayer and Multiplayer. An orb opens into a wheel of the player's worlds or servers, and what is chosen there opens behind the door ([the author's design](../../../knowledge/gameplay/lobby-wheel.md), 2026-12-30). This half of the door shows and asks; [the other half](door.md) opens worlds. All that the two know of each other is `client.door.Beyond`. In the world one came into, the same door [stands free for a while](free-door.md).
+One great door in the castle's wall, and an orb in the air on each side of it: Singleplayer and Multiplayer. An orb opens into a wheel of the player's worlds or servers, and what is chosen there opens behind the door ([the author's design](../../../knowledge/gameplay/lobby-wheel.md), 2026-12-30). This half of the door shows and asks; [the other half](door.md) opens worlds. All that the two know of each other is `client.door.Beyond`. What the door itself looks like, from the shut night to the open view, has [a page of its own](door-of-stars.md). In the world one came into, the same door [stands free for a while](free-door.md).
 
 ## What the Player Does
 
@@ -27,13 +27,13 @@ One great door in the castle's wall, and an orb in the air on each side of it: S
 | Hold right click on the wheel and look up or down | What they took hold of stays under the crosshair, so the wheel turns. Let go in motion, it flies on, is braked and settles on the nearest world |
 | Click an arrow, left or right | The wheel turns by one |
 | Left click a world beside the centre | The wheel turns to it |
-| Left click the world in the centre | It is chosen, and the light in the door begins to rise. The wheel stays. Another one that is chosen takes its place |
+| Left click the world in the centre | It is chosen, and gold begins to climb the door's frame. The wheel stays. Another one that is chosen takes its place |
 | Click the clock on the right, left or right | The wheel of worlds turns to the one played last, the shorter way round. Nothing is loaded |
 | Click plus | On the wheel of worlds the [menu for a new world](new-world.md) grows in the wheel's place. For a server it is the game's own screen |
 | Click minus | The game's own question about deleting the one in the centre. The world that is open behind the door says no |
 | Punch beside the menu, the other orb included | All of it shrinks into its middle, and the orb is back |
 | Walk into the open door | They step through |
-| Walk into the closed door | Nothing: a shallow, dark niche |
+| Walk into the closed door | Nothing: a shallow niche with the night in it |
 
 - **Order:** the worlds as in the game's list, the last played first. The servers as the player has sorted them. The wheel opens with the chosen one in the centre, or else with the first.
 - **Round and round:** after the last the first comes again. The wheel has seven places at least; with fewer worlds the rest are empty, and none is seen twice.
@@ -49,7 +49,7 @@ One great door in the castle's wall, and an orb in the air on each side of it: S
 - **The game's own reader** says what is looked at, and which world came to stand in the centre.
 - **The game's warning** about online play comes before the first server, until the player switches it off there.
 
-**Over the door** stands which click comes next while nothing is chosen. After that it is the name of what was chosen, and under it what is being done, that one may step through, or why it failed. All of it is in view from where one arrives (`Feel.OVER_DOOR`, and a test for it).
+**Over the door** stands which click comes next while nothing is chosen. After that it is the name of what was chosen, [a slim bar](door-of-stars.md#what-the-door-shows), and under it what is being done, that one may step through, or why it failed.
 
 **Every light letter has a dark edge,** as on a glowing sign, so it can be read before a lantern or a bright world too.
 
@@ -77,30 +77,17 @@ One great door in the castle's wall, and an orb in the air on each side of it: S
 
 ## The Gold
 
-The world in the centre has an even gold outline, wide enough to be seen on the brown stones without any glow. The one the door leads to has a wider one with a soft glow about it, wherever on the wheel it stands. `Gilt` takes that one's state from the light in the door (`Opening`), so the two always agree:
+The world in the centre has an even gold outline, wide enough to be seen on the brown stones without any glow. The one the door leads to has a wider one with a soft glow about it, wherever on the wheel it stands. `Gilt` takes that one's state from the door (`Opening`), so the two always agree:
 
-| The light in the door | The outline |
+| The door | The outline |
 |---|---|
-| Rises | Filled as high, from the middle of its lower edge up both sides. A gleam runs round it once in 1.8 seconds, also while nothing is known of the progress |
-| Thins, and the world is seen | Whole and bright. It swells and sinks a little, once in 3.6 seconds |
-| Dies | Fades back to the plain one, or to none beside the centre |
+| The gold climbs its frame | Filled as high, from the middle of its lower edge up both sides. A gleam runs round it once in 1.8 seconds, also while nothing is known of the progress |
+| It opens, and the world is seen | Whole and bright. It swells and sinks a little, once in 3.6 seconds |
+| The gold sinks | Fades back to the plain one, or to none beside the centre |
 
 **What fades has a shader of its own** (`shaders/core/soft.*`): the orbs, the outline and its glow. The game's shader for words, which draws the rest, throws away every point that is less than a tenth there, and a soft rim would end in a hard edge.
 
 **The order is `Ink`'s own.** What is drawn later lies on top, so everything of one kind goes to the screen before another kind begins. The game does that by itself, but ImmediatelyFast gathers all of a kind first, and the dark plate behind a picture would then lie over its gold.
-
-## What the Door Shows
-
-`Opening` decides it, and plain tests cover it.
-
-| State of the other half | The door |
-|---|---|
-| Nothing chosen | Dark |
-| Loading | Warm light rises from the sill with the real progress, and never falls back. It follows gently, as on [the waking screen](screens.md), and creeps on a little when nothing is said |
-| Ready | The light fills it, then thins until the world behind is clear. Only then does the step count |
-| Ready, but nothing to show (a server) | Pale mist. The step leads to the game's own way of joining |
-| Failed | The light dies |
-| The player has just come out of it | Open from the first picture on, without any light. A step back into it counts while the other half allows it (`Beyond.mayStepBack`), and for whoever arrives in the niche only once they have come out of it. Then the land fades into the dark within a second, and the gold about it too. `Beyond.left` says which of the two it is, and `Beyond.faded` is called at the end. Until the fading begins the other half hears whether the player is within two blocks (`Beyond.nearTheDoor`), and may wait for them |
 
 ## The World Behind It
 
@@ -146,7 +133,7 @@ Before each picture of the castle, `Sight` draws the other world with the game's
 
 ## Placeholders
 
-The castle's look is the author's. These are stand-ins: the stones round the door (blocks of [the castle's file](castle.md)), the orbs, arrows, plus, minus and the clock (plain shapes, drawn by `Ink`), the colours (constants in `Menu`, `Orbs` and `doorway.fsh`), and the click, which is the game's own button sound. No file of art or sound is used.
+The castle's look is the author's. These are stand-ins: the stones round the door (blocks of [the castle's file](castle.md)), the orbs, arrows, plus, minus and the clock (plain shapes, drawn by `Ink`), the colours (constants in `Menu`, `Orbs`, `doorway.fsh` and `stars.fsh`), and the click, which is the game's own button sound. No file of art or sound is used.
 
 ## Not Tried Yet
 

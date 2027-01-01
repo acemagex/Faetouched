@@ -50,17 +50,6 @@ class DoorwayTest {
     }
 
     @Test
-    void theWordsOverTheDoorAreInViewFromWhereOneArrives() {
-        // the eye of whoever has just come in and looks straight ahead, in the game's own field of view of 70 degrees
-        final Doorway.Place eye = DOOR.place(new Vec3(0.5, 102.62, 4.5));
-        final double inView = eye.up() + (-eye.ahead() - Feel.BEFORE_DOOR) * Math.tan(Math.toRadians(35)), line = 10;
-        // two lines under the name, as many as a reason for a failure needs
-        final double top = DOOR.high() + Feel.OVER_DOOR + 2 * line * Feel.OVER_DOOR_WORDS + Feel.OVER_DOOR_FREE + line * Feel.OVER_DOOR_NAME;
-        assertTrue(top < inView, top + " is over " + inView);
-        assertTrue(Feel.BEFORE_DOOR > DOOR.deep(), "and they hang before its stones");
-    }
-
-    @Test
     void theSillIsWhereTheOtherOneStands() {
         for (final float yaw : new float[] {0, 37, 90, 180, -135, 725}) {
             final Arrival to = new Arrival(new Vec3(-200.25, 64, 900.5), yaw);

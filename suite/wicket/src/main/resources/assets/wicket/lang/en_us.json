@@ -56,6 +56,8 @@
   "wicket.doorway.online": "Players: %s",
   "wicket.doorway.choose": "Right click an orb to choose a world",
   "wicket.doorway.choose.centre": "Left click the one in the centre",
+  "wicket.doorway.progress": "%1$s, %2$s%%",
+  "wicket.doorway.opens": "The door opens",
   "wicket.doorway.ready": "The door is open: step through",
   "wicket.doorway.ready.joining": "The door is open: step through to join",
   "wicket.terms.title": "Before the castle opens",
