@@ -86,11 +86,13 @@ A target file of kind `heddle:block` with `"blocks": "stint:tracing_table"` and 
 
 The piece is a body of cells drawn by Heddle, as a carving is. A turn takes a third of a second. The arrows are drawn strokes, so they need no texture: half see-through glass that grows and turns green when it is looked at, and comes and goes softly, as [the arrows of the castle's wheel](../../wicket/docs/doorway.md) do.
 
+What is clicked of an arrow is a small bent sheet over it, not a box: Heddle draws a yellow box round a box that is aimed at. A finished line is left out while its side is seen from its edge, since it lies a hair over the wood and would stick out past it.
+
 **The view from above moves only the camera** (`Above`): it swings about the point the player looks at, so the crosshair stays on it, and aiming, strokes and the server's checks go on from the player's own eye. The hand is not drawn meanwhile.
 
 Three classes hold what somebody may want otherwise: how a piece lies and rolls (`Resting`), which key goes which way (`Way`), and the view (`Above`).
 
-[The words beside the piece](words-beside-the-work.md) say what to do next: trace this side, look closer (until the player has done so once), this side is done, take it off. `/stint client` tells what lies on each table.
+[The words beside the piece](words-beside-the-work.md) say what to do next: trace this side, look closer (until the player has done so once), this side is done, every side is done and how to take it off. `/stint client` tells what lies on each table.
 
 ## Art to Draw
 

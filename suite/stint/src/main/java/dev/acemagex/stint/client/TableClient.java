@@ -12,6 +12,7 @@ import dev.acemagex.heddle.api.PickVolume;
 import dev.acemagex.heddle.api.PropPose;
 import dev.acemagex.heddle.api.RibbonPoint;
 import dev.acemagex.heddle.api.Scene;
+import dev.acemagex.heddle.api.Sheet;
 import dev.acemagex.heddle.api.TargetId;
 import dev.acemagex.heddle.api.TargetIdentity;
 import dev.acemagex.heddle.api.client.HeddleClientApi;
@@ -70,6 +71,10 @@ final class TableClient implements SceneListener {
     private static final double ARROW = 0.06;
     private static final double GAP = 0.17;
     private static final double GROWS = 0.3;
+    /** What of an arrow is clicked: a low tent over it, as a sheet, since Heddle draws a box round a box that is aimed at. */
+    private static final PickShape TENT = new PickShape.Surface(Sheet.of(2, 2, 0, (u, v) -> new Vec3((u - 0.5) * ARROW * 3.2, u == 0.5 && v == 0.5 ? ARROW : 0, (v - 0.5) * ARROW * 3.2)));
+    /** A side seen flatter than this (the sine of the angle) doesn't show its finished lines: they lie a hair over it and would stick out past its edge. */
+    private static final double FLAT = 0.1;
     /** Seconds, the time constant with which an arrow comes, goes, grows and brightens. */
     private static final double SOFT = 0.07;
     /** Half see-through glass, and bright green when it is looked at: as the arrows of the castle's wheel. */
@@ -118,6 +123,8 @@ final class TableClient implements SceneListener {
         boolean clicks;
         List<Direction> ways = List.of();
         Direction aimed;
+        /** The sides done that are seen, a bit each, as the scene was last put. */
+        int seen;
         final Map<Direction, Arrow> arrows = new EnumMap<>(Direction.class);
         SceneHandle scene;
 
@@ -296,8 +303,23 @@ final class TableClient implements SceneListener {
             for (final Map.Entry<Direction, Arrow> a : s.arrows.entrySet()) {
                 moved |= a.getValue().step(s.ways.contains(a.getKey()), a.getKey() == s.aimed, s.shape.reach(s.lie, a.getKey()) + GAP, share);
             }
-            if (moved) put(s);
+            if (moved || seen(s) != s.seen) put(s);
         }
+    }
+
+    private static int seen(final Shown s) {
+        if (s.finished.isEmpty()) return 0;
+        final Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        final Vec3 middle = s.middleAt(now());
+        final Quaternionf q = s.at(now());
+        int seen = 0;
+        for (final Finished f : s.finished) {
+            final PieceShape.Side side = s.shape.side(f.side()).orElse(null);
+            if (side == null) continue;
+            final Vec3 to = eye.subtract(middle.add(turned(q, side.centre())));
+            if (to.normalize().dot(turned(q, Vec3.atLowerCornerOf(side.normal().getNormal()))) > FLAT) seen |= 1 << f.side();
+        }
+        return seen;
     }
 
     // ---- drawing ---------------------------------------------------------------------------------------------------
@@ -310,7 +332,8 @@ final class TableClient implements SceneListener {
         final List<Drawing> drawings = new ArrayList<>();
         drawings.add(new Drawing.Body(TablePicks.PIECE, top, new PropPose(offset, ViewTurn.angles(q), 1F, s.shape.middle()),
                 new CellSnapshot(s.pos.asLong(), s.version, s.shape.cells()), Optional.empty(), s.shape.look(), s.clicks ? Optional.of(CLICK) : Optional.empty()));
-        for (final Finished f : s.finished) done(s, f, middle, q, drawings);
+        s.seen = seen(s);
+        for (final Finished f : s.finished) if ((s.seen & 1 << f.side()) != 0) done(s, f, middle, q, drawings);
         final List<PickVolume> picks = new ArrayList<>();
         for (final Map.Entry<Direction, Arrow> e : s.arrows.entrySet()) {
             final Direction d = e.getKey();
@@ -318,7 +341,7 @@ final class TableClient implements SceneListener {
             final Vec3 at = middle.add(way(d, a.far));
             if (a.there > 0.03) drawings.add(chevron(s, d, a, at));
             if (s.ways.contains(d)) picks.add(new PickVolume(d.getSerializedName(), top, new PropPose(AnchorFrames.toLocal(AnchorFrames.of(top), at), new Vector3f(), 1F, Vec3.ZERO),
-                    new PickShape.Box(new AABB(-ARROW * 1.3, -ARROW * 1.3, -ARROW * 1.3, ARROW * 1.3, ARROW * 1.3, ARROW * 1.3)), CLICK));
+                    TENT, CLICK));
         }
         s.scene = HeddleClientApi.scenes().put(SCENE, Scene.of(id(s)).withDrawings(drawings).withPicks(picks));
     }
@@ -365,7 +388,8 @@ final class TableClient implements SceneListener {
         final Vec3 eye = player.getEyePosition();
         final Vec3 end = eye.add(player.getViewVector(1F).scale(NEAR + 1));
         for (final Direction d : ways) {
-            if (AABB.ofSize(s.middle.add(way(d, s.shape.reach(s.lie, d) + GAP)), ARROW * 2.6, ARROW * 2.6, ARROW * 2.6).clip(eye, end).isPresent()) return d;
+            final Vec3 at = s.middle.add(way(d, s.shape.reach(s.lie, d) + GAP));
+            if (TENT.clip(eye.subtract(at), end.subtract(at)).isPresent()) return d;
         }
         return null;
     }
@@ -384,10 +408,20 @@ final class TableClient implements SceneListener {
         final Component text;
         if (HalfWorked.lifting(player)) text = Component.translatable("stint.words.table.lift", use);
         else if (mine) text = WordsConfig.CLOSER_KNOWN.get() ? null : Component.translatable("stint.words.table.closer", TableInput.INSTANCE.closerKey());
+        else if (done(s)) text = Component.translatable("stint.words.table.all", use);
         else if (s.finished.stream().anyMatch(f -> f.side() == s.side)) text = Component.translatable("stint.words.table.done");
         else if (s.shape.side(s.side).isEmpty()) text = null;
         else text = Component.translatable("stint.words.table.trace", use);
         return Optional.ofNullable(text).map(t -> new Words(s.box(), t));
+    }
+
+    /** Whether every side on which something can be traced is done. */
+    private static boolean done(final Shown s) {
+        for (int n = 1; n <= Lie.COUNT; n++) {
+            final int side = n;
+            if (s.shape.side(side).isPresent() && s.finished.stream().noneMatch(f -> f.side() == side)) return false;
+        }
+        return true;
     }
 
     /** For {@code /stint client}: each table, its side and what can be clicked. */

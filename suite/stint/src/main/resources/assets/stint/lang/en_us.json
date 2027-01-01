@@ -15,6 +15,7 @@
   "stint.words.table.trace": "%s: trace this side",
   "stint.words.table.closer": "%s: look closer",
   "stint.words.table.done": "This side is done. Turn the piece for the next one.",
+  "stint.words.table.all": "Every side is done. To take it off: sneak, empty hand, %s",
   "stint.words.table.lift": "%s: take it off the table",
   "stint.piece.no_place": "This piece cannot be put down here.",
   "stint.piece.not_now": "This piece cannot be lifted off now.",
