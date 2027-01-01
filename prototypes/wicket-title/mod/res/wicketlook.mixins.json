@@ -1,0 +1,7 @@
+{
+  "required": false,
+  "package": "wicketlook.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["OrbsMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

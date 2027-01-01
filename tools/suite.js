@@ -66,7 +66,7 @@
 //      its allowance marks client-only), and every class a mod names comes from the JDK's java.*, Minecraft, NeoForge,
 //      the libraries they ship (ALLOWED_PREFIXES) or a dependency the mod declares. LWJGL is on the player's side only,
 //      so it is not in that list: its calls to the system (org/lwjgl/system/) are open to the classes an entry's
-//      `lwjgl` names, and to no other. A class naming an optional
+//      `lwjgl` names, and to no other. JNA's (com/sun/jna/) go the same way, by `jna`. A class naming an optional
 //      mod's classes sits under dev/acemagex/<mod>/compat/<that mod>/, and no class outside a compat package names
 //      one inside it, so nothing that names an optional mod is loaded without it. Mixins, the one kind of invasive
 //      code (Qualia 0.6.0, B-102: the author asked for it "fenced in one client-only package"), are held to the client
@@ -145,6 +145,8 @@ const LIBRARY = 'heddle';
 // mod's classes must sit under dev/acemagex/<mod>/compat/<optional mod>/, which nothing else names (rule 4).
 // `lwjgl` names the single classes outside a client package that may use LWJGL's calls to the system (Snag's Cycles): the
 // game brings LWJGL along on the player's side alone, so such a class is reached from the client and does without it.
+// `jna` names the single classes that may call the system through JNA (Wicket's Rest). Minecraft ships it for the game and the server
+// alike, but a call past Java can end the program, so no other class gets it unasked.
 // `compileAgainst` lists the optional mods whose installed jars the build compiles against (passed to Gradle as
 // -P<id>Jar=<path>, found by mod ID in the main folder's reference/modlist.csv).
 const SUITE_MODS = [
@@ -235,7 +237,7 @@ const SUITE_MODS = [
   { id: 'dwindle', name: 'Dwindle', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Wicket: standalone, a castle beside the title menu, on a server of its own that the game starts. Its jar holds a second,
   // small one with that server's start class (suite/wicket/build.gradle).
-  { id: 'wicket', name: 'Wicket', standalone: true, requires: [], optional: {}, compileAgainst: [] },
+  { id: 'wicket', name: 'Wicket', standalone: true, requires: [], optional: {}, jna: ['dev/acemagex/wicket/room/Rest'], compileAgainst: [] },
 ];
 // The suite mods another may require (rule 2), each with the one package of its own a dependent may name: its api
 // (api.client included, from client code only: rule 4). Heddle, which every suite mod requires but a standalone one; and Stint (B-144):
@@ -265,8 +267,8 @@ const ALLOWED_PREFIXES = [
   // dependency; rule 4 keeps it to client packages (MIXIN_CLASSES below).
   'com/llamalad7/mixinextras/',
 ];
-// LWJGL's calls to the system, for the classes an entry's `lwjgl` names. On a server it is missing.
-const LWJGL_PREFIX = 'org/lwjgl/system/';
+// The ways past Java into the system, each for the classes an entry names under that word. LWJGL is missing on a server.
+const SYSTEM_CALLS = { lwjgl: 'org/lwjgl/system/', jna: 'com/sun/jna/' };
 const CLIENT_PREFIXES = ['net/minecraft/client/', 'com/mojang/blaze3d/', 'com/mojang/realmsclient/', 'net/neoforged/neoforge/client/'];
 // A mod's entry class (it carries @Mod on the class itself, read from its RuntimeVisibleAnnotations) may name its own client classes, which it reaches only behind its dist check:
 // rule 4's one exception to "common code names no class under the mod's own client packages" (B-124,
@@ -689,10 +691,11 @@ function tableProblems(mods) {
     }
     if (m.license !== undefined && (typeof m.license !== 'string' || !m.license.trim() || m.license === LICENSE)) say(`has license ${JSON.stringify(m.license)}: name it only where it is another than ${LICENSE}`);
     if (m.license !== undefined && SUITE_LIBRARIES[m.id]) say(`is a library under ${m.license}: the mods that require it are ${LICENSE}`);
-    if (m.lwjgl !== undefined) {
+    for (const way of Object.keys(SYSTEM_CALLS)) {
+      if (m[way] === undefined) continue;
       const own = `${ROOT_PACKAGE}/${m.id}/`;
-      if (!Array.isArray(m.lwjgl) || !m.lwjgl.length) say('has lwjgl without a class: name each class that may use it');
-      else for (const c of m.lwjgl) if (typeof c !== 'string' || !c.startsWith(own) || !/^[A-Za-z0-9_/$]*[A-Za-z0-9_$]$/.test(c)) say(`gives lwjgl ${JSON.stringify(c)}: one class of its own, such as ${own}look/Cycles`);
+      if (!Array.isArray(m[way]) || !m[way].length) say(`has ${way} without a class: name each class that may use it`);
+      else for (const c of m[way]) if (typeof c !== 'string' || !c.startsWith(own) || !/^[A-Za-z0-9_/$]*[A-Za-z0-9_$]$/.test(c)) say(`gives ${way} ${JSON.stringify(c)}: one class of its own, such as ${own}look/Cycles`);
     }
     // notInstalled (B-169, the plan session's call after Cantrip reached the author's game unrun): install leaves the
     // mod out until it is cleared; the value says why, so a bare "true" or an empty reason is refused.
@@ -887,8 +890,8 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
   // The schemas and typings the jar carries (B-161).
   if (shipped) for (const p of shippedProblems(entries, mod, shipped)) say(p);
 
-  const lwjgl = new Set((mod.lwjgl || []).map((c) => `${c}.class`));
-  for (const c of lwjgl) if (!names.has(c)) say(`${c}: named under lwjgl in tools/suite.js, and not in the jar (take it out there)`);
+  const system = Object.entries(SYSTEM_CALLS).map(([way, prefix]) => ({ way, prefix, classes: new Set((mod[way] || []).map((c) => `${c}.class`)) }));
+  for (const { way, classes } of system) for (const c of classes) if (!names.has(c)) say(`${c}: named under ${way} in tools/suite.js, and not in the jar (take it out there)`);
   const undeclared = new Set();
   // A jar of its own that a mod carries (Wicket's start class) is opened: packed, its classes would show no names, and its
   // table of contents false ones. Rules 2 and 3 hold in there.
@@ -955,7 +958,8 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
     // A package of the mod's own with a "client" segment (dev/acemagex/<mod>/client/, .../api/client/, .../hud/client/).
     const ownClient = (c) => c.startsWith(own) && c.slice(own.length).split('/').slice(0, -1).includes('client');
     const inCompat = compatOf(e.name);
-    if (lwjgl.has(e.name) && ![...refs].some((c) => c.startsWith(LWJGL_PREFIX))) say(`${e.name}: named under lwjgl in tools/suite.js, and uses none of it (take it out there)`);
+    const open = system.filter((x) => x.classes.has(e.name));
+    for (const { way, prefix } of open) if (![...refs].some((c) => c.startsWith(prefix))) say(`${e.name}: named under ${way} in tools/suite.js, and uses none of it (take it out there)`);
     for (const c of refs) {
       // Rule 4, optional mods: named only from their own compat package, which only its own package names. A library that
       // several optional mods bring (LDLib2: Photon and Multiblocked2) is there beside each, so each one's package may name it.
@@ -976,7 +980,7 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
       if (common && otherClient && otherClient[1] !== mod.id) say(`${e.name}: common code names ${c}, in ${otherClient[1]}'s api.client package (reach it only from client code)`);
       if (common && isMixinClass(c) && !(patchPkg && e.name.startsWith(patchPkg))) say(`${e.name}: common code names the mixin class ${c} (a mixin sits in a "client" package)`);
       // A class this same jar ships is not a dependency (one outside the mod's package already failed rule 1).
-      if (!c.startsWith(`${ROOT_PACKAGE}/`) && !names.has(`${c}.class`) && !allowed.some((p) => c.startsWith(p)) && !(lwjgl.has(e.name) && c.startsWith(LWJGL_PREFIX))) say(`${e.name}: names ${c}, which is not from the JDK's java.*, Minecraft, NeoForge, their libraries or a declared dependency`);
+      if (!c.startsWith(`${ROOT_PACKAGE}/`) && !names.has(`${c}.class`) && !allowed.some((p) => c.startsWith(p)) && !open.some((x) => c.startsWith(x.prefix))) say(`${e.name}: names ${c}, which is not from the JDK's java.*, Minecraft, NeoForge, their libraries or a declared dependency`);
     }
   }
   for (const id of undeclared) say(`compat/${id}/ names ${id}'s api, and mods.toml does not declare ${id} as optional`);

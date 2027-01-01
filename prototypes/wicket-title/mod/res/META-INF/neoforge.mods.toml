@@ -5,3 +5,6 @@ license="MIT"
 modId="wicketlook"
 version="1.0.0"
 displayName="Wicket look test"
+
+[[mixins]]
+config="wicketlook.mixins.json"

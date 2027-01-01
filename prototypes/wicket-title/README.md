@@ -59,8 +59,14 @@ In the whole pack it also leaves AStages' stopwatch running before the last two 
 
 **A new world's preview** (World Preview, in the small client too): with a world waiting in the door, the page to make a new one is opened and its preview drawn. The waiting world must be closed and saved before the page is there, the castle must stay, and its server's settings must still be there once the preview has ended.
 
+**The same page beside C2ME:** `run.js door page --fixes <jar>` plays it alone, with no castle and in a few minutes, and leaves the page with Escape once its map is drawn, twice. First it starts the game with the Fixes' [`world_preview_put_away`](../../fixes/docs/worldgen-and-c2me.md) off, and then World Preview's error must come. In the whole pack a run without that fix stays on this page, and everything behind it fails.
+
+**The lent castle gets Java's settings as Wicket gives them** (`CASTLE_JAVA`, after `start/Launch.java`): change both together. With half the heap its server ran at a quarter of its speed in the whole pack, and the way back took 42 s, which said nothing about Wicket.
+
 The doorway's picture must be at least a third as bright as the world is after the step. In the opening `again` two more things are looked at (`Pictures`):
 
+- **The world `door` is chosen on the wheel** (only where Wicket has its orbs), with the player's own mouse buttons, among all the pack's mods; the others by a call. What fails there is a failed fact, and the trial goes on. The wheel itself is measured finely in [its own trial](../wicket-doorway/README.md).
+- **Heddle still finds an entity by its ID after the crossing** (only where Heddle is, so in the whole pack). It keeps a list of its own, which empties at a farewell and at a login. An entity that only the client knows is asked for before and after, and as a control one that comes later.
 - **A creature behind the door is seen in it.** Mods that leave out what the eye can't see ask from the castle. The creature is the client's alone, so no save hears of it.
 - **The shader pack is switched off and on** (only where Iris is, so in the whole pack). The door must then show that world as if its land were built for the other way of drawing, and at the end what it showed before. Iris writes the switch into its config, in the copy.
 
