@@ -1,9 +1,9 @@
 ---
 title: The Whole Computer & Places
-summary: "Taking every slot in one turn with headless-test.js whole, for timed runs and scripted clients, and keeping one slot for another program with place."
+summary: "Every slot in one turn (whole) for timed runs, a turn that two test clients may share (client), and one slot for another program (place)."
 kind: guide
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - tools/headless-test.js
   - tools/headless-slots.js
@@ -15,10 +15,10 @@ relates_to:
 
 # The Whole Computer & Places
 
-Two commands of `tools/headless-test.js` that start no server themselves: one takes every slot, one keeps a single slot for a program that isn't ours. How slots and memory are shared out: [Headless Server & Slots](headless-server.md).
+Three commands of `tools/headless-test.js` that start no server themselves: one takes every slot, one lets a test client run beside one other, and one keeps a single slot for a program that isn't ours. How slots and memory are shared out: [Headless Server & Slots](headless-server.md).
 ## The Whole Computer (`headless-test.js whole`)
 
-Work that must run with nothing beside it (a timed run, a scripted client, a quiet gap) takes every slot in one turn:
+Work that must run with nothing beside it (a timed run, a quiet gap) takes every slot in one turn:
 
 `node tools/headless-test.js whole --what "<why>" --minutes <n> [--wait <min>|--no-wait] [-- <command>]`
 
@@ -29,8 +29,31 @@ Work that must run with nothing beside it (a timed run, a scripted client, a qui
 - **From a script:** `tools/whole-run.js` starts a script again inside a turn and tells "nothing ran" (exit 3) and "no verdict" (exit 4) from a result. The gas control uses it for more than 40 mutants. Heavy runs need no approval (the author, 2026-12-23). Tests: `node tools/test-whole-run.js`.
 - **Inside the turn,** the command's own `headless-test.js run`, `--bare` runs and builds work in the turn's slots, and keep them if they outlive it. A copy of the tool from before 2026-12-23 can't: its runs would wait for the very turn they are in, so merge `main` into that branch first.
 - **A `hold`:** it waits while one is up, and holds nothing and nobody up meanwhile. A `gradlew` started by hand is not seen, nor a build by a copy of the tool from before 2026-12-22 (it takes no slot).
-- **A client** runs unseen and muted: [Hidden Test Clients](hidden-clients.md).
+- **A test client** that measures no time takes a client's turn instead (below). How it runs unseen and muted: [Hidden Test Clients](hidden-clients.md).
 - **Scripts:** start the script after `--`. Taking slots one by one jams, so a process that holds a slot can't wait for another. `acquireAll` in the module works only inside `headless-test.js`, because older copies of the tool remove the locks of any other program.
+
+## A Client's Turn (`headless-test.js client`)
+
+`node tools/headless-test.js client --gb <n> --what "<why>" --minutes <n> [--folder <folder>] -- <command>` plays one test client. A second one may run beside it, and nothing else.
+
+| Takes `client` | Takes `whole` |
+|---|---|
+| Looks, scenes, trials with a right or wrong answer | Every run that measures time or frames |
+| A Wicket trial with a lent castle | A Wicket trial that starts its own castle (`--press-accept`): that is a `javaw.exe`, like the author's game, and would end the neighbour |
+
+- **Order:** clients and whole turns stand in one line. A second client starts only when no turn, run or build that came before it waits, and never before one that was waiting when the last client ended. So clients that keep coming hold nobody up for long.
+- **Memory:** `--gb` is all that the command takes at its peak, a lent server included, not the heap. For a small client with a heap of 3 GB say 6: with a lent server one took up to 4 (three runs, 2027-01-01), and a heap that fills takes about 2 more (worked out, not measured). It starts when that much and 4 GB more are free, less what the other client may still take. If memory is missing that nothing of ours holds, it steps out of the line after 3 minutes and comes back to its place.
+- **Two folders:** the command's own `--work`, or `--folder`, says where the game plays. Two with the same one never run together.
+- **It ends** as a whole turn does; the stop file is `<scratch>/slots/client-<pid>.stop`. The author's game and another heavy game stop both clients.
+- **Runners** let exactly this neighbour pass: `neighbours()` in `tools/headless-slots.js` knows it by its process. A runner from a branch without that is refused before it waits.
+
+**Switches:** `slots --clients 1` puts one client at a time back, `slots --clients 2` allows two (the default). `slots --client-builds on` lets builds start beside clients; it is off until somebody has measured it.
+
+**What `slots` shows:** `client by pid ...` in the rows, `waiting as a test client: ...`, and `a new test client may start now, with up to <n> GB`. `whole by pid ...` means a whole turn alone.
+
+**Older copies of the tool** take a client's turn for a whole one and start nothing beside it: its ticket and its locks are a whole turn's, and while a client runs all nine slots are locked. The second client takes over one slot of each kind; whoever ends leaves its slots to the other. If one is killed, the other takes them within a second.
+
+Tests, with planted faults and real older copies: `node tools/test-two-clients.js`.
 
 ## A Place for Another Program (`headless-test.js place`)
 

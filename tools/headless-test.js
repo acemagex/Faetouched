@@ -16,6 +16,10 @@
 //                                               author's word only (tools/game-pause.js; off unless they chose)
 //   node tools/headless-test.js whole --what "<why>" --minutes <n> [--pauses] [--first] [-- <command>]  have the whole computer: no run or build
 //                                                of this tool beside it (see below)
+//   node tools/headless-test.js client --gb <n> --what "<why>" --minutes <n> [--folder <folder>] -- <command>  play a test
+//                                                client that measures no time; a second one may run beside it (see below)
+//   node tools/headless-test.js slots [--clients <1|2>] [--client-builds <on|off>]  how many of them at once (default 2), and
+//                                                whether builds start beside them (default off)
 //   node tools/headless-test.js place --what "<why>" --minutes <n> --memory <GB>  keep one pack slot for a program that
 //                                                isn't ours, beside our runs and builds (see below)
 //   node tools/headless-test.js series --what "<why>" --minutes <n> -- <command>  one bare slot for every `run --bare` the
@@ -35,6 +39,12 @@
 // itself between two pieces (tools/whole-run.js, whileGame): then it stands still, its --minutes too, until the game has closed.
 // --first: only when the author says that this one goes next. It then stands before everyone who waits, other turns too; what
 // runs ends normally, and `slots` shows it as first in the line.
+//
+// Client: a whole turn that one other client may share, and nothing else. It waits in the whole turns' own line, ends as they do
+// (stop file <scratch>/slots/client-<pid>.stop) and prints CLIENT TURN HELD and CLIENT TURN LET GO. --gb: all the memory that its command
+// takes at its peak, a server it is lent included, not its heap; it starts only when that much and 4 GB more are free, less what the
+// other client may still take. The two must play in different folders: the command's own --work, or --folder. A timed run, and
+// a trial in which Wicket starts its own castle, take `whole`. What the command starts finds FAETOUCHED_CLIENT_TURN set.
 //
 // Place: starts nothing, only keeps a pack slot and --memory GB (all the other program may use, not a heap) in the
 // slots' memory rule. It waits its turn like a run, up to --wait <min> (default 240; --no-wait: exit 2), and never starts
@@ -197,6 +207,7 @@ const BARE_MEMORY_GB = 1; // a bare run's heap unless --memory says otherwise (B
 const WHOLE_MAX_MIN = 120; // a place's too, since whole turns wait for one, and so does every run queued after them
 
 const SERIES_MAX_MIN = 30; // a whole turn waits for a series with every other slot idle
+const TURNS = ['whole', 'client']; // both are wholeCommand's
 
 const MAVEN_HOST = 'maven.neoforged.net';
 const MARKER = '.faetouched-headless';
@@ -223,9 +234,34 @@ const POOL_FILE = /^(kubejs|datapacks\/[^/]+)\/data\/[^/]+\/worldgen\/template_p
 
 // ---------------------------------------------------------------- arguments
 
+// The folder that a test client plays in, since two must never share one: --folder, or the command's own --work, or the usual one
+// of its runner in prototypes/. Refuses a command that can't run beside another client, before it has waited for hours.
+function clientFolder(run, given) {
+  if (run.includes('--press-accept')) throw new Error('--press-accept starts a castle of Wicket\'s own, a javaw.exe like the author\'s game, which ends the other client: take the whole computer (headless-test.js whole)');
+  const script = run.map((a) => path.resolve(a)).find((a) => /[\\/]prototypes[\\/][^\\/]+[\\/]run\.js$/i.test(a));
+  const knows = (file, word) => fs.existsSync(file) && word.test(fs.readFileSync(file, 'utf8'));
+  if (script && fs.existsSync(script) && !(knows(script, /neighbours?\(/) && knows(path.resolve(script, '../../../tools/headless-slots.js'), /function neighbours\(/))) throw new Error(`${script} refuses to start beside another test client, or ends when one comes: merge main into that branch, or take the whole computer (headless-test.js whole)`);
+  const at = run.indexOf('--work');
+  const folder = given || at >= 0 && run[at + 1];
+  if (!folder) {
+    if (!script) throw new Error('client needs --folder <folder>: where its game plays, since two clients never share one (a runner\'s own --work says it too)');
+    return `the usual one of ${script.split(path.sep).slice(-3).join('/')}`.toLowerCase();
+  }
+  // One folder may have two names: a link somewhere above it.
+  let real = path.resolve(folder);
+  const rest = [];
+  while (!fs.existsSync(real) && path.dirname(real) !== real) {
+    rest.unshift(path.basename(real));
+    real = path.dirname(real);
+  }
+  if (fs.existsSync(real)) real = fs.realpathSync.native(real);
+  const whole = path.join(real, ...rest);
+  return process.platform === 'win32' ? whole.toLowerCase() : whole;
+}
+
 function parseArgs(argv) {
   const opts = { command: argv[0], tier: 'test', timeout: 25, memory: 6 };
-  if (['whole', 'series'].includes(opts.command) && argv.includes('--')) {
+  if ([...TURNS, 'series'].includes(opts.command) && argv.includes('--')) {
     opts.run = argv.slice(argv.indexOf('--') + 1);
     argv = argv.slice(0, argv.indexOf('--'));
     if (!opts.run.length) throw new Error('nothing follows --: give a command, or leave -- out');
@@ -234,7 +270,7 @@ function parseArgs(argv) {
   const extraMods = [];
   const dropMods = [];
   const jvmProps = [];
-  const values = { '--scratch': 'scratch', '--pack': 'pack', '--mods': 'mods', '--tier': 'tier', '--java': 'java', '--timeout': 'timeout', '--memory': 'memory', '--min-memory': 'minMemory', '--report': 'report', '--baseline': 'baseline', '--seed': 'seed', '--overlay': 'overlay', '--commands': 'commands', '--then': 'then', '--collect-dir': 'collectDir', '--use-working': 'useWorking', '--extra-mod': 'extraMod', '--test-world': 'testWorld', '--port': 'port', '--wait': 'wait', '--pack-slots': 'packSlots', '--other-games': 'otherGames', '--what': 'what', '--minutes': 'minutes' };
+  const values = { '--scratch': 'scratch', '--pack': 'pack', '--mods': 'mods', '--tier': 'tier', '--java': 'java', '--timeout': 'timeout', '--memory': 'memory', '--min-memory': 'minMemory', '--report': 'report', '--baseline': 'baseline', '--seed': 'seed', '--overlay': 'overlay', '--commands': 'commands', '--then': 'then', '--collect-dir': 'collectDir', '--use-working': 'useWorking', '--extra-mod': 'extraMod', '--test-world': 'testWorld', '--port': 'port', '--wait': 'wait', '--pack-slots': 'packSlots', '--other-games': 'otherGames', '--clients': 'clients', '--client-builds': 'clientBuilds', '--what': 'what', '--minutes': 'minutes', '--gb': 'gb', '--folder': 'folder' };
   for (let i = 1; i < argv.length; i++) {
     const a = argv[i];
     if (flags[a]) opts[flags[a]] = true;
@@ -271,13 +307,25 @@ function parseArgs(argv) {
     opts.packSlots = Number(opts.packSlots);
   }
   if (opts.otherGames !== undefined && opts.command !== 'slots') throw new Error('--other-games is for the slots command: node tools/headless-test.js slots --other-games <off|gentle|still>');
+  for (const [k, flag] of [['clients', '--clients <1|2>'], ['clientBuilds', '--client-builds <on|off>']]) if (opts[k] !== undefined && opts.command !== 'slots') throw new Error(`${flag.split(' ')[0]} is for the slots command: node tools/headless-test.js slots ${flag}`);
+  if (opts.clients !== undefined) opts.clients = Number(opts.clients);
+  if (opts.clientBuilds !== undefined) {
+    if (!['on', 'off'].includes(opts.clientBuilds)) throw new Error('--client-builds is on or off');
+    opts.clientBuilds = opts.clientBuilds === 'on';
+  }
   opts.memoryGiven = argv.includes('--memory');
-  if (['whole', 'place', 'series'].includes(opts.command)) {
+  if ([...TURNS, 'place', 'series'].includes(opts.command)) {
     const most = opts.command === 'series' ? SERIES_MAX_MIN : WHOLE_MAX_MIN;
     opts.minutes = Number(opts.minutes);
     if (!(opts.minutes > 0 && opts.minutes <= most)) throw new Error(`${opts.command} needs --minutes <n>, above 0 and at most ${most}`);
     if (!opts.what || !opts.what.trim()) throw new Error(`${opts.command} needs --what "<why>": others waiting read it`);
-  } else if (opts.what !== undefined || opts.minutes !== undefined) throw new Error('--what and --minutes are for whole, place and series only');
+  } else if (opts.what !== undefined || opts.minutes !== undefined) throw new Error('--what and --minutes are for whole, client, place and series only');
+  if (opts.command === 'client') {
+    if (!opts.run) throw new Error('client needs -- <command>: what starts the test client');
+    opts.gb = Number(opts.gb);
+    if (!(opts.gb > 0)) throw new Error('client needs --gb <n>, above 0: all the memory that its command takes at its peak, a server it is lent included');
+    opts.folder = clientFolder(opts.run, opts.folder);
+  } else if (opts.gb !== undefined || opts.folder !== undefined) throw new Error('--gb and --folder are for client only');
   if (opts.command === 'series') {
     if (!opts.run) throw new Error('series needs -- <command>: what starts the runs');
     if (!opts.memoryGiven) opts.memory = BARE_MEMORY_GB;
@@ -3005,10 +3053,13 @@ function endTree(child) {
   }
 }
 
+// Also a test client's turn (`client`), which another client may share (tools/headless-slots.js, "a client's turn").
 async function wholeCommand(opts) {
+  const client = opts.command === 'client' ? { gb: opts.gb, folder: opts.folder } : undefined;
+  const title = client ? 'CLIENT TURN' : 'WHOLE COMPUTER';
   checkScratch(opts);
   if (!fs.existsSync(path.join(opts.scratch, MARKER))) throw new Error(`no test server was set up in ${opts.scratch}, so there are no slots to take: run "node tools/headless-test.js setup" first`);
-  const stopFile = path.join(opts.scratch, 'slots', `whole-${process.pid}.stop`);
+  const stopFile = path.join(opts.scratch, 'slots', `${opts.command}-${process.pid}.stop`);
   removeInScratch(opts, stopFile); // an earlier process may have had this pid
   let end = null; // ends the turn, with the reason
   const ended = new Promise((r) => (end = r));
@@ -3020,11 +3071,20 @@ async function wholeCommand(opts) {
     });
   }
   let turn = null;
-  turn = await slots.acquireAll({ scratch: opts.scratch, wait: opts.wait, noWait: opts.noWait }, { what: `${opts.what} (up to ${opts.minutes} min)`, minutes: opts.minutes, pauses: opts.pauses, first: opts.first }, { stopped: () => fs.existsSync(stopFile) });
+  turn = await slots.acquireAll({ scratch: opts.scratch, wait: opts.wait, noWait: opts.noWait }, { what: `${opts.what} (up to ${opts.minutes} min)`, minutes: opts.minutes, pauses: opts.pauses, first: opts.first, client }, { stopped: () => fs.existsSync(stopFile) });
   const from = Date.now();
   const timers = [];
   try {
-    console.log(`WHOLE COMPUTER HELD since ${turn.since}, for up to ${opts.minutes} min: ${opts.what} (to end it early, create ${stopFile})`);
+    console.log(`${title} HELD since ${turn.since}, for up to ${opts.minutes} min: ${opts.what} (to end it early, create ${stopFile})`);
+    if (client) {
+      timers.push(setInterval(() => {
+        try {
+          turn.keep();
+        } catch (e) {
+          console.error(`note: the slots could not be looked after just now (${e.message}); next try in a second`);
+        }
+      }, 1000));
+    }
     const overAt = () => end({ why: `its ${opts.minutes} min are over`, code: opts.run ? 1 : 0, cut: true });
     let left = opts.minutes * 60000;
     let since = Date.now();
@@ -3054,7 +3114,7 @@ async function wholeCommand(opts) {
     timers.push(setInterval(() => fs.existsSync(stopFile) && end({ why: 'its stop file appeared', code: opts.run ? 1 : 0, cut: true }), 1000));
     let closed = Promise.resolve();
     if (opts.run) {
-      const env = Object.assign({}, process.env, { [slots.WHOLE_ENV]: turn.id, [slots.BUILD_ENV]: 'whole' });
+      const env = Object.assign({}, process.env, { [slots.WHOLE_ENV]: turn.id, [slots.BUILD_ENV]: 'whole', ...(client ? { [slots.CLIENT_ENV]: String(client.gb) } : {}) });
       const failed = (e) => {
         child = null;
         end({ why: `its command could not start (${e.message}; a .bat or .cmd needs cmd /c before it)`, code: 2 });
@@ -3082,7 +3142,7 @@ async function wholeCommand(opts) {
       await Promise.race([closed, new Promise((r) => timers.push(setTimeout(r, 30000)))]);
     }
     turn.release();
-    console.log(`WHOLE COMPUTER LET GO after ${((Date.now() - from) / 60000).toFixed(1)} min: ${how.why}`);
+    console.log(`${title} LET GO after ${((Date.now() - from) / 60000).toFixed(1)} min: ${how.why}`);
     return how.code;
   } finally {
     for (const t of timers) t.clear ? t.clear() : clearTimeout(t);
@@ -3265,17 +3325,19 @@ async function main(argv) {
   if (opts.command === 'run') return runCommand(opts);
   if (opts.command === 'hold') return holdCommand(opts);
   if (opts.command === 'stop') return stopCommand(opts);
-  if (opts.command === 'whole') return wholeCommand(opts);
+  if (TURNS.includes(opts.command)) return wholeCommand(opts);
   if (opts.command === 'place') return placeCommand(opts);
   if (opts.command === 'series') return seriesCommand(opts);
   if (opts.command === 'slots') {
     checkScratch(opts);
     if (opts.packSlots !== undefined) console.log(`pack slots capped at ${opts.packSlots}: written to ${slots.writeSettings(opts.scratch, { packSlots: opts.packSlots })}`);
     if (opts.otherGames !== undefined) console.log(`another heavy game: ${opts.otherGames}, written to ${slots.writeSettings(opts.scratch, { otherGames: opts.otherGames })}`);
+    if (opts.clients !== undefined) console.log(`test clients at once: ${opts.clients}, written to ${slots.writeSettings(opts.scratch, { clients: opts.clients })}`);
+    if (opts.clientBuilds !== undefined) console.log(`builds beside test clients: ${opts.clientBuilds ? 'on' : 'off'}, written to ${slots.writeSettings(opts.scratch, { clientBuilds: opts.clientBuilds })}`);
     console.log(slots.status(opts.scratch));
     return 0;
   }
-  console.error('usage: node tools/headless-test.js setup|mods|run|hold|stop|slots|whole|place|series [options]  (see the top of the file)');
+  console.error('usage: node tools/headless-test.js setup|mods|run|hold|stop|slots|whole|client|place|series [options]  (see the top of the file)');
   return 2;
 }
 
@@ -3296,3 +3358,4 @@ Object.assign(module.exports, { nestedModIds });
 Object.assign(module.exports, { packParts });
 Object.assign(module.exports, { readServerLog, bareInSlot });
 Object.assign(module.exports, { GATES, TEST_DIM, TEST_FILES }); // for tools/server-names.js
+Object.assign(module.exports, { clientFolder });

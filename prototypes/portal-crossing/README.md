@@ -13,7 +13,7 @@ A hidden client walks, rides and throws things through a portal of Immersive Por
 
 1. Build the jars under test: `node tools/fixes.js gradle jar` and `node tools/suite.js gradle :heddle:jar :stint:jar`.
 2. Try the judge and the compiler: `node prototypes/portal-crossing/check.js --self-test`, `node prototypes/portal-crossing/run.js build`.
-3. Queue the clients, about two minutes each: `node tools/line.js add --what "portal crossing" -- node tools/headless-test.js whole --minutes 20 -- node prototypes/portal-crossing/run.js`.
+3. Queue the clients, about two minutes each: `node tools/line.js add --what "portal crossing" -- node tools/headless-test.js client --gb 6 --what "portal crossing" --minutes 20 -- node prototypes/portal-crossing/run.js`.
 
 `--scenes stint` plays only the crossing beside a stint. `--stint-before <jar>` adds a third client with a Stint from before pull request 356, which must show the fault mended there. `--scenes photon` plays only [Photon's scene](#photons-effects-beside-portals), and needs only the jar of the fixes built. Results go to `~/faetouched-portal-crossing/runs/`, or the folder given with `--work`.
 

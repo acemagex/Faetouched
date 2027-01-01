@@ -10,7 +10,7 @@ Tries [the doorway and the orbs beside it](../../suite/wicket/docs/doorway.md) i
 ## Steps
 
 1. `node tools/suite.js gradle :wicket:build`
-2. `node tools/line.js add --what "Wicket: the castle's doorway" -- node tools/headless-test.js whole --what "Wicket: the castle's doorway" --minutes 28 -- node prototypes/wicket-doorway/run.js`
+2. `node tools/line.js add --what "Wicket: the castle's doorway" -- node tools/headless-test.js client --gb 6 --what "Wicket: the castle's doorway" --minutes 28 -- node prototypes/wicket-doorway/run.js`
 
 **Leave `mod/` alone while a run waits for its turn:** the mod is compiled when the run starts, not when it is queued. A half-written mixin laid there ended a turn of three parts after 6 seconds. (2026-12-31)
 

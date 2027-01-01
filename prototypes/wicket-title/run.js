@@ -23,6 +23,8 @@
 //   node run.js pack door start --press-accept   Wicket's own castle and nothing lent: the yes, its process, the hall, one world through the door
 //                        and back; then a second start, where the game is killed while the castle sleeps behind that world
 //
+//   node run.js pack door maps   three maps, each put away again: counts what stays in memory after each, and writes all of it to maps.hprof in the game's folder
+//                                for prototypes/performance/HeapHolders.java (several GB, with the player's name: recycle it once read)
 //   node run.js pack door menu   the menu for a new world in the wheel's place (MenuPart): World Preview's map, the game's own page behind its
 //                        three dots, and a world made in it, held against the map and gone through
 //
@@ -34,6 +36,10 @@
 //   --fixes <jar>        this Faetouched Fixes in place of the pack's own
 //   --add <jar>          with "pack": this jar in place of the installed one of the same mod (may repeat). Wicket and the Fixes too
 //   --overlay <folder>   with "pack": this tree over the copy's game folder, e.g. <folder>/kubejs/... (may repeat)
+//   --heap <MB>          the game's heap in place of the trial's own (HEAP_MB below); not for a part that plays with the launcher's
+//   --beside <folder>    lets one other test client run beside this one: the one whose --work is that folder (../performance/neighbour.js).
+//                        Only for the trial of two at once: in a client's turn the PC's line names it. Neither goes with a castle of
+//                        Wicket's own: that is a javaw.exe, which stops the other
 //   --visible            on the author's desktop. Without it nobody sees the client (tools/hidden-desktop.js)
 //
 // First Wicket's jar: node tools/suite.js gradle :wicket:build
@@ -48,6 +54,7 @@ const zlib = require('zlib');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const env = require('../performance/env.js');
+const { note, folder, neighbour } = require('../performance/neighbour.js');
 const { listJavaProcesses } = require(path.join(env.repo, 'tools/headless-test.js'));
 const { withBuildSlot } = require(path.join(env.repo, 'tools/headless-slots.js'));
 const { watcher } = require('./author.js');
@@ -58,7 +65,9 @@ if (!['build', 'server', 'check'].includes(argv[0]) && hidden.again(argv)) retur
 const at = argv.indexOf('--work');
 const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-title') : argv[at + 1] || env.fail('--work wants a folder'));
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
-const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), START = DOOR && argv.includes('start'), MENU = DOOR && argv.includes('menu'), PASSAGE = argv.includes('passage'), FLIGHT = PASSAGE || argv.includes('flight'), WAIT = DOOR && argv.includes('wait'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK && PASSAGE ? 30 : PACK || DOOR ? 20 : 10;
+const beside = folder(argv, work, env.fail), isNeighbour = neighbour(beside);
+if ((beside || process.env.FAETOUCHED_CLIENT_TURN) && argv.includes('--press-accept')) env.fail('--press-accept starts a javaw.exe, which stops a neighbour: not with --beside or in a client\'s turn');
+const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), START = DOOR && argv.includes('start'), MAPS = DOOR && argv.includes('maps'), MENU = MAPS || DOOR && argv.includes('menu'), PASSAGE = argv.includes('passage'), FLIGHT = PASSAGE || argv.includes('flight'), WAIT = DOOR && argv.includes('wait'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK && PASSAGE ? 30 : PACK || DOOR ? 20 : 10;
 if (START && !(ACCEPT && PACK)) env.fail('"start" is played with "pack" and --press-accept only');
 if (MENU && (!PACK || START || PAGE || ACCEPT)) env.fail('"menu" is played with "pack door", and in a castle that is lent');
 const WITHOUT = argv.includes('--without') ? argv[argv.indexOf('--without') + 1] || '' : null;
@@ -72,8 +81,10 @@ if (ACCEPT) {
 }
 const game = PACK ? path.join(work, 'pack/client') : path.join(work, 'game'), shared = path.join(work, 'shared');
 // "pack door" opens 13 worlds in one start, and each leaves 120 to 200 MB behind: 6000 was too little (2026-12-31)
-const HEAP_MB = PACK ? (DOOR ? 8000 : FLIGHT ? 6000 : 5000) : DOOR || FLIGHT ? 3000 : 2000;
-const NEEDS_GB = PACK ? (DOOR ? 15 : 13) : DOOR || FLIGHT ? 8 : 6; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
+const GIVEN = argv.includes('--heap') ? Number(argv[argv.indexOf('--heap') + 1]) : 0;
+if (argv.includes('--heap') && !(GIVEN >= 1000 && GIVEN <= 16000)) env.fail('--heap wants megabytes, 1000 to 16000');
+const USUAL_MB = PACK ? (DOOR ? 8000 : FLIGHT ? 6000 : 5000) : DOOR || FLIGHT ? 3000 : 2000, HEAP_MB = GIVEN || USUAL_MB;
+const NEEDS_GB = (PACK ? (DOOR ? 15 : 13) : DOOR || FLIGHT ? 8 : 6) + (HEAP_MB - USUAL_MB) / 1000; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
 const slash = (p) => p.split(path.sep).join('/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // what Wicket's own start gives its server (start/Launch.java), save that the terms were settled for this one by whoever set it up
@@ -195,7 +206,7 @@ function prepare(test) {
   if (PACK) {
     // the last run's: the script below takes only jars out of mods, and stops at a folder
     fs.rmSync(path.join(game, 'mods/.index'), { recursive: true, force: true });
-    const r = spawnSync(process.execPath, [path.join(env.repo, 'prototypes/performance/run.js'), 'copy', '--work', path.join(work, 'pack')], { stdio: 'inherit' });
+    const r = spawnSync(process.execPath, [path.join(env.repo, 'prototypes/performance/run.js'), 'copy', '--work', path.join(work, 'pack'), ...(beside ? ['--beside', beside] : [])], { stdio: 'inherit' });
     if (r.status !== 0) env.fail('the pack was not copied');
     // .cache: Just Enough Structures fills its list of loot minutes after the first world, and EMI then shows more pages than before
     for (const d of fs.readdirSync(game)) if (d !== 'mods' && d !== '.cache') fs.rmSync(path.join(game, d), { recursive: true, force: true });
@@ -327,7 +338,7 @@ function lendServer(test, out, log) {
 
 let testGame; // its pid, once it runs
 const authorPlays = watcher(() => testGame);
-const otherClient = () => listJavaProcesses().some((p) => /assetIndex|org\.prismlauncher|forgeclient|neoforgeclient/i.test(p.cmd));
+const otherClient = () => listJavaProcesses().some((p) => /assetIndex|org\.prismlauncher|forgeclient|neoforgeclient/i.test(p.cmd) && !isNeighbour(p.pid));
 
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } }; // 0 ends nothing, it only asks
 const fact = (name, ok, detail) => fs.appendFileSync(path.join(game, 'wicketlook/results.jsonl'), JSON.stringify({ kind: 'fact', at: Date.now(), name, ok, detail: String(detail) }) + '\n');
@@ -535,6 +546,7 @@ function judge({ part, out }) {
 
 (async () => {
   fs.mkdirSync(work, { recursive: true });
+  note(work);
   const test = withBuildSlot('javac of prototypes/wicket-title', build);
   if (argv[0] === 'build') return;
   if (argv[0] === 'server') {
@@ -549,7 +561,7 @@ function judge({ part, out }) {
   const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : PASSAGE ? '-passage' : FLIGHT ? '-flight' : '')), played = [];
   fs.rmSync(all, { recursive: true, force: true });
   // the first start finds nothing in the computer's memory yet, so the two whose times are compared come after it
-  const parts = START ? ['start-own', 'asleep-own'] : MENU ? ['menu'] : PAGE ? ['page-unmended', 'page'] : WAIT ? ['wait'] : PASSAGE ? (PACK || argv.includes('plain') ? ['passage'] : ['passage', 'passage-shaders']) : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
+  const parts = START ? ['start-own', 'asleep-own'] : MENU ? [MAPS ? 'maps' : 'menu'] : PAGE ? ['page-unmended', 'page'] : WAIT ? ['wait'] : PASSAGE ? (PACK || argv.includes('plain') ? ['passage'] : ['passage', 'passage-shaders']) : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
   for (const part of parts) {
     played.push(await play(test, part, all));
     if (played.at(-1).why) break; // stopped from outside: the next would fare no better

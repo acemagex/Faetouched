@@ -188,6 +188,14 @@ final class DoorPart {
         halves.castleStill("back from the new world");
     }
 
+    /** What World Preview's maps leave in memory. */
+    void maps() {
+        s.first();
+        s.lend();
+        s.in("before the door");
+        new MenuPart(s, this, wheel, door).maps();
+    }
+
     /** The next start: the castle begins by itself, and sleeps behind a world when the game is killed (Scene, run.js). */
     void asleep() {
         s.first();

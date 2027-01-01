@@ -73,7 +73,7 @@ What is sent is a `BooleanSupplier`: whether data is being read for a map right 
 
 ## What Stays
 
-- **Each map leaves about 200 MB in memory** until the game ends. After three maps with the whole pack three of its levels were still there, and their data with them: recipes, tags, KubeJS's scripts. The level is closed as it should be. What holds on to it isn't known.
+- **The data of the last map stays in memory** until the next world or map takes its place, about 80 MB in the whole pack: some mods keep the recipes that were read last in a field of their own (Kiwi, Attribute Setter, Mouse Tweaks, FancyMenu). The levels themselves are let go ([how](worldgen-and-c2me.md)).
 - **Structures on a map are not always those of the world.** Of two seeds that were held against their worlds, one map shows a canyon of Alex's Caves that its world lacks. On a map of another seed than the running world's, many of that mod's structures are missing. The land is right in both cases, and a world gets the same structures whether maps were drawn before it or not. The cause isn't known. World Preview shows structures only with its setting `sampleStructures` on (off in this pack).
 - **Maps of the Nether and the End are not those of the world,** not even before there is one: at most places the biome is another.
 - **Beside a running world, maps of the Nether and the End are not safe.** BetterNether keeps its caves, paths and cities in static fields, and BetterEnd its islands (`TerrainGenerator.initNoise`). A map of the overworld touches none of them.

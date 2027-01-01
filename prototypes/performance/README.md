@@ -37,12 +37,13 @@ Scripts that start a scratch copy of the game with a small measuring mod, put it
 | `costs.js` | The tables of Snag's `/snag costs` from several runs side by side, by place. |
 | `programs.js` | Which other programs took processors in one phase of a run. |
 | `others.js` | Names any other program that holds more than 2 GB or draws with more than 20% of the graphics card. No run starts beside one, and a run ends when one opens. |
+| `neighbour.js` | `--beside <folder>` of both client runners: one other client may run, the one with that work folder ([two clients at once](../two-clients/README.md)). `node neighbour.js` tries its rule. |
 | `beside.js` | How busy the computer is while somebody plays: a light count from outside, with nothing added to the game. |
 | `pollers.js` | Makes the load of sessions waiting in the queue on purpose, for a pair with and without it. |
 | `load.js` | Keeps a chosen number of threads busy beside a run, while the scene says so. |
 | `ballast.js` | Holds memory, to see what the game does when Windows has little left. |
 | `JfrReport.java` | Shares of a flight recording by mod: processor, memory, world generation. |
-| `HeapHolders.java` | Who keeps an object in memory: every holder by name, from a heap dump. It cuts the first one it finds and looks again, so the list doesn't end with the nearest. |
+| `HeapHolders.java` | Who keeps an object in memory: every holder by name, from a heap dump. It cuts the first one it finds and looks again, so the list doesn't end with the nearest. It takes more memory than a game (8 GB and more): run it only inside a turn of the whole computer, the one that made the dump or its own. |
 | `startup.js` | The start of the game and of a world, from a log. |
 | `owner.js` | Whose code a line of a stack is. |
 
