@@ -80,6 +80,8 @@ final class Orbs implements Menu.Say {
     private boolean here, screen, held, used, before;
     /** What waited behind the door was given up, and may still be closing. */
     private boolean givenUp;
+    /** The player has just come out of the world that the state names. */
+    private boolean out;
     private Component why;
     private long whyUntil;
 
@@ -101,6 +103,7 @@ final class Orbs implements Menu.Say {
     void tick(final Beyond.State now) {
         final Beyond.Stage before = state.stage();
         state = now;
+        out = beyond.left() != Beyond.Left.NO;
         final Minecraft mc = Minecraft.getInstance();
         if (!beyond.inCastle() || mc.player == null) {
             forget();
@@ -504,7 +507,7 @@ final class Orbs implements Menu.Say {
             }
             case READY -> {
                 name = name(state.choice());
-                line = Menu.gold(Component.translatable(beyond.view() == null ? "wicket.doorway.ready.joining" : "wicket.doorway.ready"));
+                line = out ? state.line() : Menu.gold(Component.translatable(beyond.view() == null ? "wicket.doorway.ready.joining" : "wicket.doorway.ready"));
             }
             case FAILED -> {
                 name = name(state.choice());

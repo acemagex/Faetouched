@@ -55,6 +55,19 @@ class GiltTest {
         assertEquals(0.45 / Feel.GLEAM, went - Math.floor(went), 0.02);
     }
 
+    @Test
+    void ofAWorldThatWasLeftItIsWholeAtOnceAndFadesWithTheLand() {
+        light.step(Way.LEFT, "a world", 1, 0);
+        gilt.step(light, 0);
+        assertEquals(1, gilt.there());
+        assertEquals(1, gilt.calm());
+        go(Way.FADING, 1, Opening.FADE / 2);
+        assertEquals(0.5, gilt.there(), 0.05);
+        assertEquals(1, gilt.calm(), "no gleam runs round it again");
+        go(Way.FADING, 1, Opening.FADE);
+        assertEquals(0, gilt.there());
+    }
+
     /** Seen for a whole round, so that the gleam is taken out of it. */
     @Test
     void itFillsFromBelowAsFarAsTheLightInTheDoorHasRisen() {

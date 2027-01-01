@@ -49,6 +49,8 @@ Results and pictures go to `~/faetouched-wicket-doorway/run`, or into the folder
 
 **The part `land`** has World Preview and the mods that its mending names, and the pack's shaders. Twelve places on the map are looked at and their names noted. Then the world is made and asked for its biomes at those places: once with any seed, once with a typed one. The map is dragged by hand, must be seen in the picture (with its planted fault), and may leave no server of World Preview's behind. The test mod itself vouches for the map here, since this small game lacks some of the mods that Faetouched Fixes asks for. **Whether the map is right in the whole pack** is [another trial's matter](../world-preview/README.md).
 
+**The part `left`** plays what the door does with a world that the player has come out of, and with one who waits and is carried along. The scene says both by hand. The land is seen in the open door, nobody steps through, it fades to the dark without any light, and its keeper is told once. One who is carried takes the door along evenly from picture to picture, and one who falls goes on falling as fast after the step.
+
 **A game that hangs** ends itself after 180 seconds without a tick, and writes down where it stood. Otherwise it would hold the computer until its time is up.
 
 The part `menus` looks at what lies behind an open screen: the castle's menu and the settings of three mods, each with Wicket's cover (`client.Cover`) and without it. **JourneyMap's round map must show in the pictures without it, and in none with it.** It gets the player's settings of the map, but asks nobody on the internet.

@@ -51,8 +51,30 @@ public interface Beyond {
         public static final State NOTHING = new State(Stage.NOTHING, null, 0, Component.empty());
     }
 
-    /** The other world and the player who stands still in it. Their place and the way they face are the arrival. */
-    record View(ClientLevel level, LocalPlayer player) {
+    /**
+     * The other world and the player who waits in it. Their place and the way they face are the arrival, also where something
+     * carries them along: between two ticks they are seen on their way from the last place to this one.
+     *
+     * @param still nothing of that world is ticked now
+     * @param at    with {@code still}, the moment between its last two ticks at which it stands, 0 to 1. With that of the last
+     *              picture drawn in that world, the door shows the very same
+     */
+    record View(ClientLevel level, LocalPlayer player, boolean still, float at) {
+
+        /** One that goes on. */
+        public View(final ClientLevel level, final LocalPlayer player) {
+            this(level, player, false, 1);
+        }
+    }
+
+    /** How it stands with a world that the player has just come out of by this door. */
+    enum Left {
+        /** There is none. */
+        NO,
+        /** Its land lies behind the open door and nobody can step through. The state is {@link Stage#READY} with this world as its choice. */
+        OPEN,
+        /** The same, and the land fades. */
+        FADES
     }
 
     /** Whether the player is in the castle. Anywhere else nothing of the doorway is drawn. */
@@ -66,6 +88,15 @@ public interface Beyond {
 
     /** Null until the other world has both a land and its player, and from the moment on that it closes. Not to be kept beyond a picture. */
     @Nullable View view();
+
+    /** Asked before each picture, so that the door is open in the first one. */
+    default Left left() {
+        return Left.NO;
+    }
+
+    /** Nothing is seen any more of the land that was {@link #left}, and it may go. Called once, just before a picture is drawn. */
+    default void faded() {
+    }
 
     /** Allowed at any time. What was chosen before is closed first, and that is a part of this one's {@link Stage#LOADING}. */
     void choose(Choice choice);

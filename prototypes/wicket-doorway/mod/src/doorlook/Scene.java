@@ -62,6 +62,7 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
 import net.minecraft.client.server.IntegratedServer;
@@ -106,7 +107,7 @@ public final class Scene {
     /** On the wheel: those, the one they are copies of, and a damaged one. */
     private static final int WORLDS = NAMES.length + 2;
     /** Which one plays: the door, what lies behind an open screen while JourneyMap is there, or how the door looks with a shader pack. */
-    private static final boolean MENUS = "menus".equals(System.getenv("DOORLOOK_PART")), STEP = "step".equals(System.getenv("DOORLOOK_PART")), SHADERS = "shaders".equals(System.getenv("DOORLOOK_PART")), NEW = "new".equals(System.getenv("DOORLOOK_PART")), LAND = "land".equals(System.getenv("DOORLOOK_PART")), GOLD = "gold".equals(System.getenv("DOORLOOK_PART"));
+    private static final boolean MENUS = "menus".equals(System.getenv("DOORLOOK_PART")), STEP = "step".equals(System.getenv("DOORLOOK_PART")), SHADERS = "shaders".equals(System.getenv("DOORLOOK_PART")), NEW = "new".equals(System.getenv("DOORLOOK_PART")), LAND = "land".equals(System.getenv("DOORLOOK_PART")), GOLD = "gold".equals(System.getenv("DOORLOOK_PART")), LEFT_ONE = "left".equals(System.getenv("DOORLOOK_PART"));
     /** One picture of a film to the next, in the game's own time. */
     private static final long FRAME = 20_000_000;
     private static final int LEFT = 0, RIGHT = 1;
@@ -123,6 +124,12 @@ public final class Scene {
     public static boolean loose, stiff, limp;
     /** And of the drawing: all of one kind is drawn at once, and with the menus goes whatever the castle still has to draw. */
     public static boolean gathered, theirs;
+    /** Said in the place of Wicket's other half: whether the player has come out of the world behind the door. And told by the mixins: how often that land had faded, and the way in for each picture of it. */
+    public static Beyond.Left leaving = Beyond.Left.NO;
+    public static int faded;
+    public static Doorway.Arrival wayIn;
+    /** So far the one who waits is carried with each tick. */
+    private Vec3 carried;
     /** Told by a mixin: how often the arm was told to swing. */
     public static int swings;
 
@@ -193,6 +200,11 @@ public final class Scene {
         else if (STEP) step();
         else if (NEW) newWorlds();
         else if (LAND) lands();
+        else if (LEFT_ONE) {
+            carried();
+            leaves();
+            falls();
+        }
         else if (SHADERS) shaders();
         else if (GOLD) {
             // the pack's shaders are made while the first pictures are drawn
@@ -1471,6 +1483,95 @@ public final class Scene {
         } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
 
+    // ---------------------------------------------------------------- a world that the player came out of, and one who is carried along
+
+    /** The one who waits is moved by hand, as a current or a cart would move them. The door goes along evenly between two ticks. */
+    private void carried() {
+        section++;
+        act("choose", () -> door.choose(new Beyond.Save("w0")));
+        add("until ready", this::isReady);
+        spot(0.5, 4.5, 180, 0);
+        ticks(60);
+        List<Double> way = new ArrayList<>();
+        act("carry", () -> carried = new Vec3(0.2, 0, 0));
+        ticks(3);
+        film("30-carried", 80, 8, n -> way.add(wayIn.at().x));
+        act("put down", () -> carried = null);
+        ticks(3);
+        act("evenly", () -> {
+            // a picture of the film is two fifths of a tick
+            double least = 9, most = -9;
+            for (int i = 2; i < way.size(); i++) { double d = way.get(i) - way.get(i - 1); least = Math.min(least, d); most = Math.max(most, d); }
+            fact("the door goes along with one who is carried, and evenly from picture to picture", least > 0.07 && most < 0.09, "0.2 in a tick: from " + least + " to " + most + " in a picture");
+        });
+    }
+
+    /** The land that was left stands behind the open door and fades when it is told to. */
+    private void leaves() {
+        section++;
+        act("before", () -> { faded = 0; picture("31-open"); leaving = Beyond.Left.OPEN; });
+        ticks(4);
+        shot("31-left");
+        act("words", () -> fact("over its door stands nothing of stepping through", (boolean) get(orbs, "out"), door.state().line().getString()));
+        act("open", () -> same("the land that was left is seen in the door as before", "31-open", "31-left", true));
+        spot(0.5, -0.6, 180, 0);
+        ticks(20);
+        act("not through", () -> fact("nobody steps back through that door", door.inCastle() && isReady(), door.state()));
+        spot(0.5, 4.5, 180, 0);
+        ready(this::worlds, "Hill of Larks");
+        ticks(20);
+        film("32-fades", 100, 10, n -> { if (n == 5) leaving = Beyond.Left.FADES; });
+        act("faded", () -> {
+            List<Integer> light = new ArrayList<>();
+            boolean warm = false;
+            for (int i = 0; i < 10; i++) try (NativeImage p = read(String.format(Locale.ROOT, "32-fades-%02d", i))) {
+                int[] c = mean(p, -60, -60, 60, 60);
+                light.add((c[0] + c[1] + c[2]) / 3);
+                if (i > 0) warm |= light.get(i) > light.get(i - 1);
+            } catch (IOException x) { throw new IllegalStateException(x); }
+            fact("the land grows darker from picture to picture, and no light comes up in the door", !warm && light.get(0) > 60 && light.get(3) < light.get(0) && light.get(3) > light.get(9), light);
+            fact("until the doorway is as dark as with nothing chosen", light.get(9) < 15, light);
+            fact("and whoever keeps the land is told of it once", faded == 1, faded);
+        });
+        shot("32-dark-wheel");
+        act("let it go", () -> { leaving = Beyond.Left.NO; door.cancel(); });
+        until("closed", 60, () -> of("Sessions", "back") == null);
+        ticks(5);
+        act("nothing", () -> fact("then nothing is chosen, and the wheel is as before", door.state().stage() == Beyond.Stage.NOTHING && open(worlds()), door.state()));
+        act("once more", () -> door.choose(new Beyond.Save("w0")));
+        add("until ready", this::isReady);
+        ticks(60);
+        act("open again", () -> fact("the same world opens again as any other", isReady(), door.state()));
+        shot("33-again");
+    }
+
+    /** Whoever steps through while the one over there falls goes on falling as fast, without a stop or a jump of the picture. */
+    private void falls() {
+        section++;
+        double[] fast = {0}, high = {0, 0};
+        int[] when = {0};
+        spot(0.5, 1.2, 180, 0);
+        act("lift them", () -> {
+            LocalPlayer p = door.view().player();
+            p.setPos(p.position().add(0, 9, 0));
+            p.setDeltaMovement(0, -0.5, 0);
+            carried = new Vec3(0, -0.5, 0);
+        });
+        takeTheMouse();
+        film("34-falls", 60, 6, n -> {
+            if (n == 1) MC.options.keyUp.setDown(true);
+            if (door.inCastle()) { high[0] = wayIn.at().y; return; }
+            if (when[0] != 0) return;
+            when[0] = n;
+            carried = null;
+            fast[0] = MC.player.getDeltaMovement().y;
+            high[1] = MC.player.yo;
+        });
+        act("let go", () -> { carried = null; MC.options.keyUp.setDown(false); });
+        act("fell on", () -> fact("one who falls over there goes on falling as fast when the player steps through", when[0] > 0 && fast[0] < -0.45 && Math.abs(high[0] - high[1]) < 1.1, "picture " + when[0] + ", " + fast[0] + " blocks a tick, from " + high[0] + " to " + high[1]));
+        ticks(40);
+    }
+
     /** What the door says when it doesn't open. Both are put there by hand: how they come about is the other trial's matter. */
     private void words() {
         section++;
@@ -2274,6 +2375,13 @@ public final class Scene {
 
     private void tick(ClientTickEvent.Post e) {
         beat = System.nanoTime();
+        if (carried != null && door.view() != null) {
+            LocalPlayer p = door.view().player();
+            p.xo = p.getX();
+            p.yo = p.getY();
+            p.zo = p.getZ();
+            p.setPos(p.position().add(carried));
+        }
         if (MC.getOverlay() != null || at >= steps.size()) return;
         // a hidden window is never in front by itself
         if (!MC.isWindowActive()) MC.setWindowActive(true);
@@ -2290,6 +2398,8 @@ public final class Scene {
             waited = 0;
             endFilm();
             uncovered = false;
+            leaving = Beyond.Left.NO;
+            carried = null;
             undrawn = hard = unturned = ungilded = still = numb = loose = stiff = limp = false;
             pressed = null;
             MC.options.keyUp.setDown(false);
