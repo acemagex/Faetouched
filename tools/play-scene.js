@@ -390,6 +390,11 @@ async function build(jdk, until) {
   return stamps;
 }
 
+/** What a player has answered once and the repository doesn't hold: no castle in place of the title, and no welcome page of Immersive Portals before it. */
+const ANSWERED = {
+  'minecraft/config/wicket-client.toml': 'castle = false\n',
+  'minecraft/config/immersive_portals.json': JSON.stringify({ checkModInfoFromInternet: false, enableUpdateNotification: false, initialScreenShown: true }, null, 2) + '\n',
+};
 /** The game's settings. render: the render distance in chunks, which a row may set where memory is short. */
 const options = (render = 12) => ['version:3955', 'soundCategory_master:0.0', 'onboardAccessibility:false', 'tutorialStep:none', 'skipMultiplayerWarning:true', 'joinedFirstServer:true', 'pauseOnLostFocus:false',
   'narrator:0', 'fullscreen:false', `renderDistance:${render}`, 'simulationDistance:8', 'maxFps:60', 'enableVsync:false', 'lang:en_us', ''].join('\n');
@@ -428,7 +433,7 @@ async function run(asked, { say, words }) {
   const commit = git('rev-parse', 'HEAD'), sums = {}, stamps = {};
 
   const ours = scene.pack === false ? [] : setup.expectedCustomJars(ROOT).filter((j) => !setup.readEnabledMods(ROOT).disabled.has(path.basename(j.src)));
-  const own = ['instance.cfg', 'minecraft/options.txt', ...['minecraft/config/wicket-client.toml', 'minecraft/local', 'minecraft/shaderpacks'].filter((f) => !fs.existsSync(path.join(ROOT, f)))];
+  const own = ['instance.cfg', 'minecraft/options.txt', ...[...Object.keys(ANSWERED), 'minecraft/local', 'minecraft/shaderpacks'].filter((f) => !fs.existsSync(path.join(ROOT, f)))];
   const me = slots.listProcesses().find((p) => p.pid === process.pid);
   writeNote(ROOT, { scene: scene.name, commit, pid: process.pid, born: me && me.born, began: new Date(began).toISOString(), laid: scene.pack === false ? [] : [...own, ...[...theirs, ...ours.map((j) => path.basename(j.src))].map((f) => `minecraft/mods/${f}`)] });
   let end = { verdict: 'FAILED', why: 'it was cut off' }, stayed = [], playing = false;
@@ -442,7 +447,7 @@ async function run(asked, { say, words }) {
       const packs = path.join(pack, 'minecraft/shaderpacks');
       if (own.includes('minecraft/shaderpacks')) { if (fs.existsSync(packs)) fs.cpSync(packs, path.join(ROOT, 'minecraft/shaderpacks'), { recursive: true }); else fs.mkdirSync(path.join(ROOT, 'minecraft/shaderpacks')); }
       if (own.includes('minecraft/local')) fs.mkdirSync(path.join(ROOT, 'minecraft/local'));
-      if (own.includes('minecraft/config/wicket-client.toml')) fs.writeFileSync(path.join(ROOT, 'minecraft/config/wicket-client.toml'), 'castle = false\n');
+      for (const [f, text] of Object.entries(ANSWERED)) if (own.includes(f)) fs.writeFileSync(path.join(ROOT, f), text);
       fs.writeFileSync(path.join(ROOT, 'minecraft/options.txt'), options(scene.render));
       fs.writeFileSync(path.join(ROOT, 'instance.cfg'), ['[General]', `name=${MARK}`, `JavaPath=${path.join(jdk.home, 'bin/javaw.exe').split(path.sep).join('/')}`, `MaxMemAlloc=${memory || 4096}`, 'MinMemAlloc=512', `JvmArgs="${JAVA[java || 'usual'].join(' ')}"`, ''].join('\n'));
       Object.assign(stamps, await build(jdk, until));

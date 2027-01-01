@@ -168,7 +168,7 @@ const [what, , work] = process.argv.slice(2), root = path.resolve(__dirname, '..
 fs.mkdirSync(path.join(run, 'shots'), { recursive: true });
 const mods = path.join(root, 'minecraft/mods'), jars = fs.existsSync(mods) ? fs.readdirSync(mods).filter((f) => f.endsWith('.jar')) : [];
 fs.writeFileSync(path.join(run, 'seen.json'), JSON.stringify({ jars: jars.length, own: jars.filter((f) => fs.readFileSync(path.join(mods, f), 'utf8') === 'ours').length, options: fs.existsSync(path.join(root, 'minecraft/options.txt')) && fs.readFileSync(path.join(root, 'minecraft/options.txt'), 'utf8'), cfg: fs.existsSync(path.join(root, 'instance.cfg')) && fs.readFileSync(path.join(root, 'instance.cfg'), 'utf8'),
-  prism: require('../performance/env.js').prism, castle: fs.existsSync(path.join(root, 'minecraft/config/wicket-client.toml')) }));
+  prism: require('../performance/env.js').prism, castle: ['wicket-client.toml', 'immersive_portals.json'].every((f) => fs.existsSync(path.join(root, 'minecraft/config', f))) }));
 fs.writeFileSync(path.join(run, 'shots/a.png'), Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10]), Buffer.alloc(100)]));
 console.log('I am ' + os.userInfo().username + ' in ' + root + ' with ' + process.argv.length);
 if (what === 'bad') { console.log('FAIL the door opens in ' + root); process.exit(1); }
