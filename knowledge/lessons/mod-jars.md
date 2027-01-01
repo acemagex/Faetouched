@@ -3,7 +3,7 @@ title: "Lessons: Mod Jars & Sources"
 summary: "Path-scoped traps when reading mod jars, class files and source clones: nested jars, false empties, commented JSON, hanging clones."
 kind: reference
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - "tools/jar.js"
   - "tools/hot-paths.js"
@@ -34,3 +34,5 @@ Loaded on demand when working on matching paths (mirrored to `.claude/rules/` an
 - A patch to send a mod developer should match their code style (explicit types, final locals, braced loops, `@SuppressWarnings` casts), not be written short: the Azimuth patch is the example ([Azimuth](../technical/mods/performance/azimuth.md)). (2026-11-25, B-063 audit)
 - **A jar can carry the right version number and still lack what that version has:** two branches had each raised Instinct to 0.35.0, and both jars that lay in their folders were built before the other branch was joined. With one of them the pack refused a creature's file, and that creature stood about. The server run even ended with exit 0, since only its rows had failed. Before a run or an install, build from `main`, or ask the jar for a class or a text that the newest change brought (`node tools/jar.js class`). (2026-12-30)
 - **Before comparing a built jar with a tried one, build it from scratch** (`node tools/suite.js gradle :<mod>:clean :<mod>:jar`). After a partial rebuild two of Anneal's classes differed from the tried jar though the sources were the same: only the flag of an unnamed method parameter (`synthetic` against `final synthetic`), so an install stopped. The clean build gave the tried bytes. `javap -v -p` of both files shows such a difference. (2026-12-31)
+- **`*sources.jar` in `suite/<mod>/build/moddev/artifacts/` also matches `neoforge-<version>-client-extra-aka-minecraft-resources.jar`,** and that one comes first: `unzip` and `jar.js read` then said "no entry" for every class of the game. Write `neoforge-<version>-sources.jar` out. (2026-12-31)
+- **Before you write that a mod "does its work again for nothing", look for who changes the method it calls:** `node tools/jar.js grep <mod> <method>` on ModernFix and the callers' neighbours, their mixins included. JEI's and EMI's own classes show no look at whether the creative tabs were just built, so a proposal wanted to add that; ModernFix has had it all along (`perf.memoize_creative_tab_build`), and the build that stayed was Copycats+'s. A stack trace in the log had named it already. (2026-12-31)

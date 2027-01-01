@@ -64,29 +64,47 @@ final class WakingScreen extends Screen {
 
     /** @param escape whether Escape leads to the ordinary title just now, which the line at the foot then says */
     void paint(final GuiGraphics g, final int wide, final int high, final boolean escape) {
+        paint(g, wide, high, escape, 1);
+    }
+
+    /** @param words how much of the words is there, 0 to 1: they go before the picture does */
+    void paint(final GuiGraphics g, final int wide, final int high, final boolean escape, final double words) {
         Backdrop.get().waking(g, rise, progress.getAsDouble());
+        // the game takes the very faintest for full
+        if (words >= 0.05) words(g, wide, high, escape, words);
+    }
+
+    private void words(final GuiGraphics g, final int wide, final int high, final boolean escape, final double there) {
         // not this screen's own: it may never have been open itself
         final Font words = Minecraft.getInstance().font;
-        final int top = (int) (high * Night.WORDS), below = top + heading(g, title, wide, top) + 5;
+        final int top = (int) (high * Night.WORDS), below = top + heading(g, title, wide, top, faint(TITLE, there)) + 5;
         final Component now = line.get();
         if (wide != wrapped || !now.equals(told)) {
             told = now;
             wrapped = wide;
             rows = words.split(now, wide - 24);
         }
-        for (int i = 0; i < Math.min(2, rows.size()); i++) g.drawCenteredString(words, rows.get(i), wide / 2, below + 10 * i, LINE);
-        if (escape) g.drawCenteredString(words, foot, wide / 2, high - 16, FOOT);
+        for (int i = 0; i < Math.min(2, rows.size()); i++) g.drawCenteredString(words, rows.get(i), wide / 2, below + 10 * i, faint(LINE, there));
+        if (escape) g.drawCenteredString(words, foot, wide / 2, high - 16, faint(FOOT, there));
+    }
+
+    private static int faint(final int colour, final double there) {
+        return colour & 0xFFFFFF | (int) (255 * there) << 24;
     }
 
     /** Words half as large again as the rest, as far as they fit, in whole points of the screen. Gives how high they are. */
     static int heading(final GuiGraphics g, final Component words, final int wide, final int top) {
+        return heading(g, words, wide, top, TITLE);
+    }
+
+    private static int heading(final GuiGraphics g, final Component words, final int wide, final int top, final int colour) {
         final Font font = Minecraft.getInstance().font;
         final double letters = Minecraft.getInstance().getWindow().getGuiScale();
         final float size = (float) (Math.max(letters + 1, Math.floor(letters * 1.5)) / letters), fits = font.width(words) * size < wide - 16 ? size : 1;
         g.pose().pushPose();
         g.pose().translate(wide / 2, top, 0);
         g.pose().scale(fits, fits, 1);
-        g.drawString(font, words, -font.width(words) / 2, 0, TITLE);
+        g.drawString(font, words, -font.width(words) / 2, 0, colour);
         g.pose().popPose();
         return Math.round(9 * fits);
     }

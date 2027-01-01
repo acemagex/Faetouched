@@ -14,7 +14,7 @@ relates_to:
 
 # The Lobby World
 
-**The lobby and the chosen world run at the same time, and the door between them shows the chosen world's chunks as they load.** The author chose idea 1 (2026-12-23): the lobby's server in a process of its own. The mod's name is **Wicket** (`wicket`; the author's choice, 2026-12-30). [Wicket 0.3.0](../../suite/wicket/docs/index.md) has both, switched off as shipped: the game starts in the castle instead of the title, and a world chosen beside the [door](../../suite/wicket/docs/door.md) shows live in it and is walked into. In the full pack a crossing leaves the save as a normal opening does ([what the trials showed first](lobby-trials.md)). The castle itself is still one plain room.
+**The lobby and the chosen world run at the same time, and the door between them shows the chosen world's chunks as they load.** The author chose idea 1 (2026-12-23): the lobby's server in a process of its own. The mod's name is **Wicket** (`wicket`; the author's choice, 2026-12-30). [Wicket](../../suite/wicket/docs/index.md) has both, switched off as shipped: the game starts in the castle instead of the title, and a world chosen beside the [door](../../suite/wicket/docs/door.md) shows live in it and is walked into. In the full pack a crossing leaves the save as a normal opening does ([what the trials showed first](lobby-trials.md)). The castle itself is a [first draft](lobby-castle.md) for the author to change.
 
 ## What the Author Wants
 
@@ -76,10 +76,10 @@ These are a first world's times without a lobby beside it; with both at work it 
 
 - **A lobby action reaches the save.** Until the crossing, the save's connection lets only technical answers out; mod messages wait and are sent at the crossing. In the trial this guard let nothing through.
 - **The lobby changes tables that both use in the game:** item numbers, tags and configs. Joining the lobby would give the save the lobby's numbers, so [the game hands its own to the lobby](lobby-trials.md#what-the-real-lobby-must-do) first. Then every table is as in a normal opening.
-- **The player already stands in the save.** They must be unhurtable and unseen by monsters, without the game's own flag for it, which would be stored in the save.
+- **The player already stands in the save,** and is [as vulnerable there as anybody](lobby-trials.md#the-author-after-playing-it) (the author, 2026-12-31).
 - **Changing one's mind** stops the loaded save, which unloads configs the castle still reads (`ServerLifecycleHooks`, line 134). It needs its own handling.
 
-**Coming back:** on leaving a world the waking screen is there at once, and the lobby's server starts again behind it. Escape leads to the ordinary title. While the player is in a world, the lobby takes no memory.
+**Coming back:** the view draws back [out through the door](lobby-trials.md#the-author-after-playing-it) (the author, 2026-12-31). Without a lobby that sleeps, the waking screen comes and its server starts anew.
 
 **Memory and time:** a second modded process beside the game, 3.2 GB. With both worlds open the two take 12 GB with a heap of 6 GB for the game; [with 12 GB of heap the author's computer has none left](lobby-trials.md#memory). The process starts while the game loads, and the waking screen fills the rest. In play it is gone.
 
@@ -144,7 +144,7 @@ Objects are examples; the castle is the author's to design.
 | Add a server | The same small plus. An address must be typed, on the normal screen |
 | Options, mods, language | A desk or book that opens the normal screens |
 | Accessibility | On a key, and by an object at the start |
-| Quit | The castle's outer door, held |
+| Quit | [A boat at the shore](lobby-castle.md) |
 
 **A key always opens the plain menu.** It is needed if the castle fails to draw, for accessibility, and on slow computers.
 

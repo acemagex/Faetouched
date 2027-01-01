@@ -56,6 +56,7 @@
     "trellis": { "src": ["suite/trellis/src/main/java/dev/acemagex/trellis/core/world/TrellisCommands.java", "suite/trellis/src/main/java/dev/acemagex/trellis/wiring/GardenRows.java"] },
     "trellisc": { "src": ["suite/trellis/src/main/java/dev/acemagex/trellis/wiring/client/RingRow.java"] },
     "effluvia": { "src": ["suite/effluvia/src/main/java/dev/acemagex/effluvia/test/TestCommand.java", "suite/effluvia/src/main/java/dev/acemagex/effluvia/world/GasData.java", "suite/effluvia/src/main/java/dev/acemagex/effluvia/rig/RigCommand.java"] },
+    "wicket": { "src": ["suite/wicket/src/main/java/dev/acemagex/wicket/client/Works.java"] },
     "vein": { "src": ["minecraft/kubejs/server_scripts/faetouched_vein_command.js"] },
     "leshy": { "src": ["minecraft/kubejs/server_scripts/faetouched_leshy.js"] },
     "sheerie": { "src": ["minecraft/kubejs/server_scripts/faetouched_sheerie.js"] },
@@ -434,6 +435,15 @@
         { "cmd": "/snag", "does": "Says how many pictures come late and what holds them up most, shows the last five standstills with their causes, and links to the page with everything (`logs/snag/latest.html`).", "side": "client", "op": 0, "use": "check" },
         { "cmd": "/snag costs [<seconds>] [<name>]", "does": "Watches for 30 seconds, or as many as you say, and adds a table to the page: what each mod costs in a frame and in a tick. The name stands above it; the page keeps the last twelve.", "side": "client", "op": 0, "use": "check", "example": "/snag costs 60" },
         { "cmd": "/snag on|off", "does": "Looks for hitches, or stops until you restart the game.", "side": "client", "op": 0, "use": "check" }
+      ]
+    },
+    {
+      "id": "wicket",
+      "title": "Wicket: build on the castle",
+      "blurb": "The castle in which the game begins, as a world to change. Only while the castle is switched on.",
+      "commands": [
+        { "cmd": "/wicket castle edit", "does": "Leaves the world you are in and opens the castle as a creative world, \"Wicket's Castle\". It is made the first time, and opened as you left it after that.", "side": "client", "op": 0, "use": "play" },
+        { "cmd": "/wicket castle save", "does": "In that world: writes the castle into `config/wicket/castle.zip`. It stands from the castle's next start on.", "side": "client", "op": 0, "use": "play" }
       ]
     },
     {
