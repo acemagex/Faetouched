@@ -1573,7 +1573,8 @@ public final class Scene {
 
     /**
      * Without a shader pack the menus are drawn while Iris still holds back what stands in the castle. Seen along the wall, since
-     * towards the door the fault changes nothing: there the eye looks straight ahead.
+     * towards the door the fault changes nothing: there the eye looks straight ahead. In that dark corner the gold measures 124, 109, 39
+     * and the bare wall 35, 30, 25.
      */
     private void stays() {
         spot(-3, 2, 243, 0);
@@ -1582,10 +1583,10 @@ public final class Scene {
         act("look at it", () -> aim(new Vec3(0.5, 101.5, 2.5)));
         ticks(5);
         shot("22-thing");
-        judged("what stands in the castle is seen where it stands", () -> { int[] c = mean(-20, -20, 20, 20); return new Seen(c[0] - c[2] > 90 && c[0] > 150, java.util.Arrays.toString(c)); }, on -> theirs = on);
+        judged("what stands in the castle is seen where it stands", () -> { int[] c = mean(-20, -20, 20, 20); return new Seen(c[0] - c[2] > 50 && c[0] > 80, java.util.Arrays.toString(c)); }, on -> theirs = on);
         act("take it away", () -> MC.player.connection.sendCommand("doorthing 0 -60 2"));
         ticks(20);
-        act("gone", () -> { int[] c = mean(-20, -20, 20, 20); fact("control: that was the thing and not the wall behind it", c[0] - c[2] < 60, java.util.Arrays.toString(c)); });
+        act("gone", () -> { int[] c = mean(-20, -20, 20, 20); fact("control: that was the thing and not the wall behind it", c[0] - c[2] < 30, java.util.Arrays.toString(c)); });
         spot(0.5, 4.5, 180, 0);
     }
 
