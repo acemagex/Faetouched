@@ -636,7 +636,7 @@ public final class Fixes {
             Map.of("world_preview", List.of("1.3.1"), "c2me", List.of("0.4.0-alpha.0.124+1.21.1")),
             List.of("worldpreview.ChunkThreadAccess", "worldpreview.ClosingThreadMixin"),
             "A map of World Preview that was drawn can be closed beside C2ME; the error kept the page for a new world open, or "
-                    + "ended the game");
+                    + "ended the game. And the level that World Preview makes first and forgets is closed with it");
 
     /** Both sides, as the one above. */
     public static final Fix WORLD_PREVIEW_COOKED_TAGS = new Fix(

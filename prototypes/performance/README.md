@@ -43,7 +43,7 @@ Scripts that start a scratch copy of the game with a small measuring mod, put it
 | `load.js` | Keeps a chosen number of threads busy beside a run, while the scene says so. |
 | `ballast.js` | Holds memory, to see what the game does when Windows has little left. |
 | `JfrReport.java` | Shares of a flight recording by mod: processor, memory, world generation. |
-| `HeapHolders.java` | Who keeps an object in memory: every holder by name, from a heap dump. It cuts the first one it finds and looks again, so the list doesn't end with the nearest. |
+| `HeapHolders.java` | Who keeps an object in memory: every holder by name, from a heap dump. It cuts the first one it finds and looks again, so the list doesn't end with the nearest. It takes more memory than a game (8 GB and more): run it only inside a turn of the whole computer, the one that made the dump or its own. |
 | `startup.js` | The start of the game and of a world, from a log. |
 | `owner.js` | Whose code a line of a stack is. |
 

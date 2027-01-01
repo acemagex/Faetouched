@@ -58,11 +58,13 @@ Covers the 6 active worldgen/preview fixes, 1 dormant OpenCL fix, and 2 parked f
 
 ### `world_preview_put_away` (both sides)
 
-- **Targets:** `world_preview 1.3.1` beside `c2me 0.4.0-alpha.0.124+1.21.1`; without C2ME nothing goes wrong.
+- **Targets:** `world_preview 1.3.1` beside `c2me 0.4.0-alpha.0.124+1.21.1`. Without C2ME a map closes by itself, but the second problem stays.
 - **Problem:** World Preview makes the level that it draws a seed's map from on one thread and closes it on another (`WorkManager.cancel`). C2ME lets only the thread that made a level save its chunks: "Async update chunks". World Preview hands the error on, so the page for a new world can't be left once its map was drawn, and by a key or a click the error ends the game.
-- **Fix:** as `SampleUtils.close` begins, the level is handed over to the thread that closes it (`ClosingThreadMixin`, `ChunkThreadAccess`). The other thread has nothing more to do by then.
-- **Tests:** `node prototypes/wicket-title/run.js door page`: a client with both mods draws a map and leaves the page with Escape, twice; with the fix off the error must come.
-- **Remove when:** World Preview closes the level on the thread that made it.
+- **And:** for each map it makes two levels. The first is there only so that other mods notice a level being made, and is never closed. Mods note it then and let go only when a level closes, so each map left one behind with all of its data, about 200 MB in the whole pack.
+- **Fix:** as `SampleUtils.close` begins, the level is handed over to the thread that closes it (`ClosingThreadMixin`, `ChunkThreadAccess`). The other thread has nothing more to do by then. The first level is remembered as it is made, and closed in the same place before the second.
+- **Tests:** `node prototypes/wicket-title/run.js door page`: a client with both mods draws a map and leaves the page with Escape, twice; with the fix off the error must come. `run.js pack door maps` counts what stays after each of three maps.
+- **Measured in the whole pack** (2027-01-01): no level is left after any of three maps, where three were before. What is in use grew by 282, 133 and 66 MB, so less each time. In a full list of the memory no level is reached from anywhere.
+- **Remove when:** World Preview closes both levels, on the thread that made them.
 
 ### `world_preview_cooked_tags` (both sides)
 

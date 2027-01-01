@@ -33,6 +33,9 @@ import java.util.Set;
  *
  *   java -Xmx8g HeapHolders.java <dump.hprof> < questions.txt
  *
+ * It takes more memory than a game, and nobody sees it in the PC's line: read a dump inside the turn of the whole computer that
+ * made it, with its minutes counted in, or in a turn of its own.
+ *
  * The dump holds the player's name and chat: it stays on the computer. This program prints names of classes and fields, and
  * numbers; a text only where "text" asks for one.
  */
