@@ -2,15 +2,15 @@
 
 What is waiting for you in the game, and nothing else. Say only what is wrong: "A2 ok" closes A2, and a line you say nothing about worked. **A2.3** is step 3 of A2. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.36.1, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.30.0, Lode 0.2.3, Trellis 0.7.0, Instinct 0.40.0, Haft and Helm 0.6.0, Anneal 0.2.1, Cantrip 0.26.0, Helve 0.7.1, Hand and Hearth 0.9.0, Pollard 0.8.0, Nock 0.7.1, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Wicket 0.7.0, Faetouched Fixes 1.41.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.36.1, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.30.0, Lode 0.2.3, Trellis 0.7.0, Instinct 0.40.0, Haft and Helm 0.6.0, Anneal 0.2.1, Cantrip 0.26.0, Helve 0.7.1, Hand and Hearth 0.9.0, Pollard 0.8.0, Nock 0.7.1, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Wicket 0.8.0, Faetouched Fixes 1.41.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
 ## Ready now
 
-Every test has a number, A for author test, and keeps it: a new one goes to the end and takes the next. Next free: **A38**.
+Every test has a number, A for author test, and keeps it: a new one goes to the end and takes the next. Next free: **A39**.
 
-**Play first:** A37 (a new world), then A2 (armour) and A3 (moon silk).
+**Play first:** A38 (out through the door) and A37 (a new world), then A2 (armour) and A3 (moon silk).
 
 ### A2. Armour: the knee plate and the sheet of mail (Anneal 0.2.1, Stint 0.30.0)
 
@@ -465,6 +465,20 @@ To build on the castle, run `/wicket castle edit` in any world: it opens as a cr
 
 Known: each map leaves about 200 MB in memory until you close the game. The minimap once named a wrong land in a new world, and never again. The world's name above the open door can be cut off at the top of the screen, and the game freezes for about a second shortly after the door.
 
+### A38. Out through the door, and a world that can hurt you (Wicket 0.8.0)
+
+Any world with commands allowed that you could bear to lose, entered through the castle's door, in survival. Paste this, then go on at once:
+
+```
+/effect give @s minecraft:poison 120
+```
+
+1. Escape, "Save and Quit to Title". The world stands still, then your view draws back out of it through the door into the hall. Nothing in the picture jumps.
+2. In the hall, look at the door: the land stays in it for about three seconds, and then fades.
+3. Choose the same world again and stay in the hall. A few seconds after the world is there, the poison hurts you over there, and you are pulled through the door into it.
+
+Known: leaving a server goes the old way. If you leave a world from a narrow tunnel, you see caves through the rock beside it in the door; that is being mended. The game still freezes for up to a second shortly after the door. Animals crowding you in a tight pen can throw you about 10 blocks at the step, until Wicket 0.8.1.
+
 ## Your own reminders
 
 None now. (Java 25's smaller object headers are on in your instance, and on 2026-12-22 you chose to keep them.)
@@ -473,8 +487,6 @@ None now. (Java 25's smaller object headers are on in your instance, and on 2026
 
 Each arrives as one test.
 
-- **Leaving a world through its door:** the view draws back into the hall, and the world stays to be seen behind the door until it is closed. (Wicket 0.8.0)
-- **A world that can hurt you while it waits,** and then pulls you in. (Wicket 0.8.0)
 - **The castle's door in the world you enter,** open until you are two blocks away from it.
 - **No freeze after the step through the door.**
 - **The workshop's two drawing faults, mended:** a gem on the cutting block that jumps as you move, and the glass drawn over the words. (Helve)
