@@ -23,6 +23,8 @@ final class Plates {
 
     /** As far as the game's own stand out over the letters. */
     private static final float EDGE = 1, HIGH = 9;
+    /** So much darker than in the game: the castle's clouds are brighter than any night sky that a name was made for. */
+    private static final int DARKER = 2;
     /** How far away they are drawn, 1 being the sky: behind all land, and just before it. */
     private static final float FAR = 0.99999F;
 
@@ -49,10 +51,11 @@ final class Plates {
         if (KEPT.isEmpty()) return;
         final BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         for (final Plate p : KEPT) {
-            b.addVertex(p.at, p.left, HIGH, 0).setColor(p.colour);
-            b.addVertex(p.at, p.right, HIGH, 0).setColor(p.colour);
-            b.addVertex(p.at, p.right, -EDGE, 0).setColor(p.colour);
-            b.addVertex(p.at, p.left, -EDGE, 0).setColor(p.colour);
+            final int dark = Math.min(255, (p.colour >>> 24) * DARKER) << 24 | p.colour & 0xFFFFFF;
+            b.addVertex(p.at, p.left, HIGH, 0).setColor(dark);
+            b.addVertex(p.at, p.right, HIGH, 0).setColor(dark);
+            b.addVertex(p.at, p.right, -EDGE, 0).setColor(dark);
+            b.addVertex(p.at, p.left, -EDGE, 0).setColor(dark);
         }
         final Matrix4fStack stack = RenderSystem.getModelViewStack();
         stack.pushMatrix();

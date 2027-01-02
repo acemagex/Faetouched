@@ -53,7 +53,7 @@ of it is in [their own words](../../knowledge/gameplay/lobby-castle.md).
 | `green.js`, `shore.js` | What grows; the landing with its rowing boat |
 | `ways.js`, `rooms.js`, `pieces.js` | Stairs, doors and bridges; what the rooms look like; showpieces |
 | `signs.js`, `galleries.js`, `wild.js` | What makes each room unlike the others; the five long galleries; the tower that a tree has taken |
-| `grounds.js`, `around.js`, `houses.js` | Paths, courts, gardens, the grotto, the clouds; the way round the island and its islets; the mill and the temple |
+| `grounds.js`, `around.js`, `houses.js` | Paths, courts, gardens, the grotto, the foam of the falls; the way round the island and its islets; the mill and the temple |
 | `gate.js` | The two leaves, shut and open |
 | `walk.js`, `edges.js`, `ids.js` | The proofs: every room is reached, no floor ends in the deep, every block exists (`--mods`: which mods it needs) |
 | `sheet.js`, `list.js` | Contact sheets of all rooms; writes `ROOMS.md` |
@@ -80,8 +80,8 @@ node prototypes/wicket-island-castle/paint.js --to local/temp/picture
 node prototypes/wicket-island-castle/build.js --zip local/temp/crescent.zip --picture local/temp/picture
 ```
 
-`build.js` stops if a room can't be reached, a block doesn't exist, something stands in the eye's or the boat's way, the clouds' mist
-would reach a place where one walks, somebody could land on a cloud and stay there, or the gate has no room to open. The land is 416 by
+`build.js` stops if a room can't be reached, a block doesn't exist, something stands in the eye's or the boat's way, the mist that
+leads back whoever falls would reach a place where one walks, or the gate has no room to open. The land is 416 by
 416 blocks at most, its level 100, its underside at about 30. [The hidden trial](../wicket-title/README.md#the-way-in) plays it in the whole pack (`run.js pack named`).
 **The file counts, not the script,** as soon as somebody has changed the
 castle in the game.

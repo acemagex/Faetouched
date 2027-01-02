@@ -84,6 +84,8 @@ class FlightPart {
     private boolean met;
     /** Pieces of land in sight that aren't built yet or still fade in: when the picture began to go, when it was gone, and a second later. */
     final List<String> unfinished = new ArrayList<>();
+    /** What the same count said while the land was still coming: if it never found any, it would prove nothing. */
+    private String control;
     private static final double[] COUNTED = {-99, 0, 1};
 
     FlightPart(Scene s, boolean builds) {
@@ -294,6 +296,7 @@ class FlightPart {
             double t = (System.nanoTime() - left[0]) / 1e9;
             Scene.fact("back from a world: the castle that rested is in view within 5 s", t < 5 && !s.ended(), round(t) + " s");
         });
+        s.act("keep", () -> LandTrace.write("land-back.csv"));
         ends("back from a world", 60);
         s.act("look", () -> {
             Scene.fact("back from a world: the short way, all of it, over land that was there", furthest > 2 && furthest < 2.8 && missing == 0 && isTheirs(), stages + ", up to second " + furthest + ", " + missing + " chunks are missing");
@@ -420,6 +423,8 @@ class FlightPart {
         furthest = -99;
         missing = -1;
         unfinished.clear();
+        control = null;
+        LandTrace.clear();
         taken = after = 0;
         last = melts = whole = theirs = 0;
         sample = first = null;
@@ -433,6 +438,11 @@ class FlightPart {
         if (!flies()) return;
         String stage = stage();
         if (stages.isEmpty() || !stages.getLast().equals(stage)) stages.add(stage);
+        LandTrace.note(stage, (Integer) get(MC.screen, "look"), second());
+        if (stage.equals("LOOKS") && control == null) {
+            String now = unfinished();
+            if (!now.startsWith("0 ")) control = now;
+        }
         if (!stage.equals("FLIGHT")) return;
         if (missing < 0) missing = missing(kind.equals("long") ? 13 : 4);
         furthest = Math.max(furthest, second());
@@ -569,35 +579,45 @@ class FlightPart {
 
     /** Whether all of the land in sight stood there when the picture was gone. */
     void whole(String way) {
-        Scene.fact(way + ": nothing fades in any more once the picture is gone", unfinished.size() == COUNTED.length && (unfinished.get(1).startsWith("0 ") || unfinished.get(1).equals(NO_SODIUM)), unfinished);
+        LandTrace.write("land-" + way.replace(' ', '-') + ".csv");
+        Scene.fact(way + ": nothing fades in any more once the picture is gone", unfinished.size() == COUNTED.length && control != null && (unfinished.get(1).startsWith("0 ") || unfinished.get(1).equals(NO_SODIUM)), unfinished + "; while it came: " + control);
     }
 
     private static final String NO_SODIUM = "no Sodium";
 
-    /** By Sodium's own lists, and by the clock that Chunks Fade In keeps for each piece (`getFadeCoeff`, 1 at the end), if it is there. */
+    /**
+     * By Sodium's own lists, and by the clock that Chunks Fade In keeps for each piece (`getFadeCoeff`, just under 1 at the end), if it is there.
+     * Sodium also marks the neighbours of what it sees, before it asks whether they are in the picture: those it never builds.
+     */
     private static String unfinished() {
         if (!net.neoforged.fml.ModList.get().isLoaded("sodium")) return NO_SODIUM;
         try {
             Object all = Class.forName("net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer").getMethod("instance").invoke(null);
             Object manager = field(all, "renderSectionManager");
             int frame = (int) field(manager, "frame"), seen = 0, unbuilt = 0, fading = 0, lowest = 999, highest = -999;
-            Method fade = null, visible = null, built = null, flags = null, y = null;
+            Method fade = null, visible = null, built = null, flags = null, x = null, y = null, z = null;
+            net.minecraft.client.renderer.culling.Frustum picture = MC.levelRenderer.getFrustum();
             for (Object o : ((java.util.Map<?, ?>) field(manager, "sectionByPosition")).values()) {
                 if (visible == null) {
                     visible = o.getClass().getMethod("getLastVisibleFrame");
                     built = o.getClass().getMethod("isBuilt");
                     flags = o.getClass().getMethod("getFlags");
+                    x = o.getClass().getMethod("getOriginX");
                     y = o.getClass().getMethod("getOriginY");
+                    z = o.getClass().getMethod("getOriginZ");
                     for (Method m : o.getClass().getMethods()) if (m.getName().equals("getFadeCoeff")) fade = m;
                 }
                 if ((int) visible.invoke(o) < frame - 1) continue;
+                int a = (int) x.invoke(o), b = (int) y.invoke(o), c = (int) z.invoke(o);
+                if (!picture.isVisible(new net.minecraft.world.phys.AABB(a, b, c, a + 16, b + 16, c + 16))) continue;
                 seen++;
-                boolean raw = !(boolean) built.invoke(o), fades = !raw && ((int) flags.invoke(o) & 1) != 0 && fade != null && (float) fade.invoke(o) < 1;
+                boolean raw = !(boolean) built.invoke(o), fades = !raw && ((int) flags.invoke(o) & 1) != 0 && fade != null && (float) fade.invoke(o) < 0.99F;
                 if (raw) unbuilt++;
                 if (fades) fading++;
                 if (!raw && !fades) continue;
-                lowest = Math.min(lowest, (int) y.invoke(o));
-                highest = Math.max(highest, (int) y.invoke(o));
+                LandTrace.late(o, raw, fades ? (float) fade.invoke(o) : 0);
+                lowest = Math.min(lowest, b);
+                highest = Math.max(highest, b);
             }
             return unbuilt + fading + " of " + seen + " in sight (" + unbuilt + " not built, " + fading + (fade == null ? " without that mod" : " fading") + (unbuilt + fading == 0 ? ")" : ", y " + lowest + " to " + highest + ")");
         } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
