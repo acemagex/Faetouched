@@ -47,7 +47,7 @@ Somebody who came by the castle's door [can walk back through it](back.md), so t
 | `registryAccess()` | EMI for enchantments, results and tags; EMI Ores for biomes | Yes |
 | `getRecipeManager()` | EMI, for each kind of recipe; add-ons through it | Yes |
 | `potionBrewing()`, `enabledFeatures()` | EMI, once each | Yes |
-| The land's blocks (`ClientChunkCache.getChunk`) | JourneyMap, for its map | There is none, as where nothing is loaded (`Sessions.hidesTheLand`). Otherwise it paints the castle into the map of the player's world: with the names of the one it has the land of the other |
+| The land's blocks (`ClientLevel.getChunkSource`) | JourneyMap, for its map | Those of the player's world, or none where nothing of it is loaded (`Sessions.landInsteadOf`). Otherwise it paints the castle into the map of that world. It is asked at the land and not at its store (`ClientChunkCache`), since Immersive Portals brings a store of its own |
 | The land itself, handed on | EMI Loot, on threads of its own: it makes one creature of each kind in it | No method reaches this. The creatures would keep the castle's land in memory as long as the book holds them |
 | `player.connection.enabledFeatures()` | EMI, once | No, and nothing is known to differ |
 

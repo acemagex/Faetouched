@@ -7,6 +7,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.EmptyLevelChunk;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 
 /**
@@ -47,19 +50,25 @@ final class Glance {
         }
     }
 
-    /** Whether the land under the player is there for whoever asks: for a thread of its own, as a map mod has one, or for the game itself. */
-    static boolean findsLand(boolean elsewhere) {
+    /** Whose land somebody finds under the player who asks the land in the field: a thread of its own, as a map mod has one, or the game itself. */
+    static String landFor(boolean elsewhere) {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel l = mc.level;
         ChunkPos at = mc.player.chunkPosition();
-        boolean[] found = new boolean[1];
-        Runnable look = () -> found[0] = l.getChunkSource().getChunk(at.x, at.z, ChunkStatus.FULL, false) != null;
+        String[] found = {"no answer"};
+        Runnable look = () -> {
+            // the three ways that other mods take
+            LevelChunk a = l.getChunkSource().getChunk(at.x, at.z, ChunkStatus.FULL, false), b = l.getChunk(at.x, at.z);
+            ChunkAccess c = l.getChunk(at.x, at.z, ChunkStatus.FULL, false);
+            found[0] = whose(a, l) + ", " + whose(b, l) + ", " + whose(c, l);
+        };
         if (!elsewhere) { look.run(); return found[0]; }
         Thread t = new Thread(look, "a mod that paints a map");
         t.start();
         try { t.join(5000); } catch (InterruptedException x) { throw new IllegalStateException(x); }
         return found[0];
     }
+    private static String whose(ChunkAccess c, ClientLevel l) { return c == null || c instanceof EmptyLevelChunk ? "none" : c instanceof LevelChunk k && k.getLevel() == l ? "its own" : "another's"; }
 
     /** Ends it. */
     Glance end() {

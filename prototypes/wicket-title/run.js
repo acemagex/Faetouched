@@ -178,7 +178,9 @@ function packJar(start) {
 }
 // Immersive Portals keeps worlds of its own beside the game's, so the door is tried with it. Without our fixes it stops the game beside this Sodium
 const fixes = DOOR || PACK ? fixesJar() : null;
-const both = DOOR && !PACK ? [...['immersive_portals-', 'cloth-config-'].map(packJar), fixes] : [], clientOnly = both.length ? [packJar('sodium-neoforge-'), packJar('world_preview-'), ...(PAGE ? [packJar('c2me-neoforge-mc')] : []), ...(HALL ? ['modernfix-neoforge-', 'ferritecore-'].map(packJar) : [])] : [];
+// the door both ways, with a mod that paints a map of each land
+const MAPPED = DOOR && !(PAGE || START || MENU || ONCE || WAIT || BACK || STAND || HALL);
+const both = DOOR && !PACK ? [...['immersive_portals-', 'cloth-config-'].map(packJar), fixes] : [], clientOnly = both.length ? [packJar('sodium-neoforge-'), packJar('world_preview-'), ...(PAGE ? [packJar('c2me-neoforge-mc')] : []), ...(HALL ? ['modernfix-neoforge-', 'ferritecore-'].map(packJar) : []), ...(MAPPED ? [packJar('journeymap-neoforge-')] : [])] : [];
 
 /** The libraries of the game and its loader, from the installer and the metadata Prism downloaded. */
 function classPath() {
@@ -499,7 +501,7 @@ async function play(test, part, all) {
   const pid = ACCEPT && fs.existsSync(path.join(shared, 'pid.txt')) && Number(fs.readFileSync(path.join(shared, 'pid.txt'), 'utf8'));
   if (pid && pid !== killed) { await sleep(5000); fact('no castle outlives the game', !alive(pid), pid); }
   // only these open several copies of one world, whose maps can be laid beside each other
-  if (PACK && ['door', 'hall'].includes(part)) for (const f of maps.judge(path.join(game, 'journeymap/data'), begun)) fact(f.name, f.ok, f.more);
+  if (part === 'door' || PACK && part === 'hall') for (const f of maps.judge(path.join(game, 'journeymap/data'), begun)) fact(f.name, f.ok, f.more);
   // told to stop and left to it: killing the tool would leave its server behind
   fs.writeFileSync(path.join(shared, 'stop.txt'), '');
   for (let i = 0; server && i < 90 && !serverEnded; i++) await sleep(1000);

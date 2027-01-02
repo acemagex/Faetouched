@@ -44,7 +44,7 @@ final class Halves {
     /** The castle, as it is before anything has ended beside it. */
     void castleAtFirst() {
         part.tried("who listens in the castle", () -> inCastle = heard(MC.getConnection()));
-        part.tried("the castle's land, asked by a mod's own thread", () -> Scene.fact("control: with no world behind the door such a thread finds the castle's land", Glance.findsLand(true), ""));
+        part.tried("the castle's land, asked by a mod's own thread", () -> Scene.fact("control: with no world behind the door such a thread finds the castle's land", Glance.landFor(true).equals("its own, its own, its own"), Glance.landFor(true)));
     }
 
     /** A world's server has just ended, and the player stands in the castle. */

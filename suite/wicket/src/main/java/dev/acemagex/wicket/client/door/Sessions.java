@@ -552,12 +552,11 @@ public final class Sessions {
     }
 
     /**
-     * Whether the land itself is hidden from whoever asks: from the same threads, since the names of the one and the land of the other
-     * would be a land that doesn't exist. JourneyMap painted squares of the castle into the map of the player's world. The game's own workers
-     * build the hall's picture, and need what they ask for.
+     * The same for the land itself: JourneyMap painted squares of the castle into the map of the world that it knew. Not for the game's own
+     * workers, who build the hall's picture and need what they ask for.
      */
-    public static boolean hidesTheLand(final ClientLevel asked) {
-        return answersFor(asked) != null && !(Thread.currentThread() instanceof ForkJoinWorkerThread);
+    public static ClientLevel landInsteadOf(final ClientLevel asked) {
+        return back == null || mc.isSameThread() || Thread.currentThread() instanceof ForkJoinWorkerThread ? null : answersFor(asked);
     }
 
     public static boolean askedFromElsewhere() {
