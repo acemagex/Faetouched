@@ -20,6 +20,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.ContainerHelper;
@@ -59,8 +60,10 @@ public final class TinyBlockEntity extends BlockEntity implements Clearable {
     private static final double NEAR = 8;
 
     private volatile TinyCells cells = TinyCells.NONE;
-    /** Which way the one looks who is taking it away. */
-    private Direction seen = Direction.NORTH;
+    /** Who is taking it away: which way they look, what they hold, and whether that is good enough for what is left of a real block. */
+    private record Taker(Direction looks, ItemStack tool, boolean gets, @Nullable Player who) { }
+
+    private Taker taker = new Taker(Direction.NORTH, ItemStack.EMPTY, true, null);
     /** The same in an item, but for the chests: of which cells, and seen from where. Whoever looks at the block may ask every tick. */
     @Nullable
     private Carried copied;
@@ -90,6 +93,7 @@ public final class TinyBlockEntity extends BlockEntity implements Clearable {
 
     /** Puts other tiny blocks in their place, for everybody. What lay in a chest that is gone falls out. */
     public void put(final TinyCells next) {
+        final int left = cells.left();
         cells = next;
         setChanged();
         if (level == null || level.isClientSide) return;
@@ -99,8 +103,32 @@ public final class TinyBlockEntity extends BlockEntity implements Clearable {
             return gone;
         });
         tell();
-        final int light = TinyBlock.gives(next);
-        if (getBlockState().getValue(TinyBlock.LIGHT) != light) level.setBlock(worldPosition, getBlockState().setValue(TinyBlock.LIGHT, light), Block.UPDATE_ALL);
+        final BlockState now = TinyBlock.of(next);
+        if (getBlockState() != now) {
+            level.setBlock(worldPosition, now, Block.UPDATE_ALL);
+        } else if (left != next.left()) {
+            // what hangs on it looks whether its place is still there
+            now.updateNeighbourShapes(level, worldPosition, Block.UPDATE_ALL);
+            level.updateNeighborsAt(worldPosition, now.getBlock());
+        }
+    }
+
+    /** Takes the place of a real block that has lost nothing yet. Nobody beside it is told: nothing happened. */
+    public static TinyBlockEntity begins(final ServerLevel level, final BlockPos pos, final TinyCells uncut) {
+        level.setBlock(pos, TinyBlock.of(uncut), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        final TinyBlockEntity here = (TinyBlockEntity) level.getBlockEntity(pos);
+        here.cells = uncut;
+        here.setChanged();
+        return here;
+    }
+
+    /** With nothing missing any more it is the real block again. */
+    public void heals() {
+        if (level == null || cells.left() < TinyCells.SIZE) return;
+        final TinyCells all = cells;
+        final BlockState real = Block.updateFromNeighbourShapes(all.rest(), level, worldPosition);
+        clearContent();
+        if (!level.setBlock(worldPosition, real.isAir() ? all.rest() : real, Block.UPDATE_ALL)) put(all);
     }
 
     /** Softer and higher than the large one's, from where it stands. */
@@ -166,8 +194,8 @@ public final class TinyBlockEntity extends BlockEntity implements Clearable {
 
     // ---- carried ----------------------------------------------------------------------------------------------------
 
-    void seen(final Direction from) {
-        seen = from;
+    void takes(final Player who, final boolean gets) {
+        taker = new Taker(who.getDirection(), who.getMainHandItem().copy(), gets, who);
     }
 
     /** Turns all that stands in it about its middle, and the chests with what lies in them. */
@@ -194,7 +222,13 @@ public final class TinyBlockEntity extends BlockEntity implements Clearable {
     /** The real block is gone: what was in it lies there as one item, unless the game's rule says that blocks leave nothing. */
     void gone() {
         if (level == null || level.isClientSide) return;
-        if (cells.standing() > 0 && level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS)) Block.popResource(level, worldPosition, takeUp(level.registryAccess()));
+        // of what is left of a real block one gets what the same tool gives of the whole one
+        if (cells.rest() != null) cells = cells.became(taker.gets ? Yield.of((ServerLevel) level, worldPosition, cells.rest(), taker.tool, taker.who) : null);
+        if (cells.left() == TinyCells.SIZE) {
+            Block.popResource(level, worldPosition, new ItemStack(cells.rest().getBlock()));
+        } else if (cells.standing() > 0 && level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS)) {
+            Block.popResource(level, worldPosition, takeUp(level.registryAccess()));
+        }
         empty();
     }
 
@@ -207,7 +241,7 @@ public final class TinyBlockEntity extends BlockEntity implements Clearable {
 
     /** All of it as one item, as it was seen last. Each chest that goes along is empty from then on; those the item can't take stay full. */
     private ItemStack takeUp(final HolderLookup.Provider registries) {
-        turn(back(seen));
+        turn(back(taker.looks));
         final CompoundTag all = new CompoundTag();
         all.put(CELLS, cells.save());
         final ListTag list = new ListTag();

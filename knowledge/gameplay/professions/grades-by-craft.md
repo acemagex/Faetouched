@@ -77,13 +77,9 @@ The same three grades from the same anvil, read by a pickaxe, axe or shovel.
 - **A piece with no grade** is plain. So is one that was forged at 0% and never tempered, since neither leaves a mark on it.
 - **The tooltip says it in words,** a line for each grade: "well forged, stays keen longer", "tempered to straw, hits harder, dulls sooner".
 
-**Missing:** the anvil makes a blade and no tool head, so graded heads come only from `/haftandhelm kit graded`.
+**The anvil makes all three,** a blade, a pickaxe head and an axe head, from one blank: [a pattern says which](smithing-by-colour.md#what-it-becomes-a-pattern). Each head carries the three grades as a blade does, and is the very item the test tools are put together from.
 
-**What Anneal needs for it:** today one blank leads to one work, and a second work file for the same blank is refused.
-
-- **A choice** of what a lump becomes, made by the smith before the first blow. How it is made is open, and the author's to settle.
-- **Both heads as works,** each with the `finish` of `plain_blade.json`, which writes the three grades.
-- **An item tag for the forged heads** in the pack's pieces, as `#faetouched:smith_blades` is for the sword. The grades' own files need nothing.
+**Missing:** no shovel is made of parts yet, and the stations, the hammer, the handles, the wedge and the hilt have no recipe.
 
 ## Felled Log
 

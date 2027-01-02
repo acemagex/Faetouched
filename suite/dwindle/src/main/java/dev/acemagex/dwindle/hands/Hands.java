@@ -3,10 +3,12 @@ package dev.acemagex.dwindle.hands;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.dwindle.Dwindle;
 import dev.acemagex.dwindle.cells.House;
+import dev.acemagex.dwindle.cells.Kinds;
 import dev.acemagex.dwindle.cells.Spot;
 import dev.acemagex.dwindle.cells.TinyBlock;
 import dev.acemagex.dwindle.cells.TinyBlockEntity;
 import dev.acemagex.dwindle.cells.TinyCells;
+import dev.acemagex.dwindle.cells.Yield;
 import dev.acemagex.dwindle.tiny.Refused;
 import dev.acemagex.heddle.api.HeddleApi;
 import dev.acemagex.heddle.api.SmallBodies;
@@ -27,12 +29,10 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -43,20 +43,14 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SolidBucketItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DirtPathBlock;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BedPart;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -78,13 +72,11 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
- * Tiny hands set whole tiny blocks down and take them up (docs/tiny-hands.md). All of it happens on the server; a player's own computer
- * only says what was aimed at. What goes into the world comes out of the bag, and the other way round, by {@link Bag}.
+ * Tiny hands set whole tiny blocks down and take them up (docs/tiny-hands.md), and carve real blocks (docs/tiny-carving.md). All of it
+ * happens on the server; a player's own computer only says what was aimed at. What goes into the world comes out of the bag, and the other
+ * way round, by {@link Bag}.
  */
 public final class Hands {
-
-    /** Blocks that no tiny hand sets down: small furniture, which comes at half the size, and what would stand there and not do its work. */
-    private static final TagKey<Block> NOT_YET = TagKey.create(Registries.BLOCK, Dwindle.id("not_tiny_yet"));
 
     /** Ticks that the button is held before one comes off, and how soon after one the next is let go at the earliest. */
     public static final int HELD = 5;
@@ -98,7 +90,8 @@ public final class Hands {
     private static final int OFTEN = 20;
     private static final double NEAR = 0.5;
 
-    private static final IntegerProperty[] SEVERAL = {BlockStateProperties.CANDLES, BlockStateProperties.PICKLES, BlockStateProperties.EGGS, BlockStateProperties.LAYERS, BlockStateProperties.FLOWER_AMOUNT};
+    /** Ticks after which the same words are said again. Before that the button was never let go. */
+    private static final int AGAIN = 4 * HELD;
     private static final ResourceLocation ASKS = Dwindle.id("tiny_hands");
     private static final Logger LOG = LogUtils.getLogger();
 
@@ -115,8 +108,15 @@ public final class Hands {
     private static final Optional<Component> FORBIDDEN = Optional.of(Component.translatable("dwindle.tiny.forbidden"));
     private static final Optional<Component> STAYS = Optional.of(Component.translatable("dwindle.tiny.stays"));
     private static final Optional<Component> SPECIAL = Optional.of(Component.translatable("dwindle.tiny.special"));
+    private static final Optional<Component> TOOL = Optional.of(Component.translatable("dwindle.tiny.tool"));
+    private static final Optional<Component> CRUMBLES = Optional.of(Component.translatable("dwindle.tiny.crumbles"));
 
     private static final Map<ServerPlayer, Long> TOOK = new WeakHashMap<>();
+
+    /** What somebody was told who holds the button, and when they last tried. */
+    private record Said(Component what, long tick) { }
+
+    private static final Map<ServerPlayer, Said> SAID = new WeakHashMap<>();
     /** Blocks whose own code failed here: each is told of once. */
     private static final Set<Block> ODD = new HashSet<>();
 
@@ -146,30 +146,15 @@ public final class Hands {
         game.addListener(ServerStoppedEvent.class, e -> {
             TinyLevel.forget();
             TOOK.clear();
+            SAID.clear();
         });
     }
 
     // ---- which kinds ------------------------------------------------------------------------------------------------
 
-    /** Whether it can stand there as a whole tiny block: nothing that holds something, does something, stands in two at once, or leaves a bucket behind. */
-    public static boolean whole(final BlockState s) {
-        final Block b = s.getBlock();
-        return !(b instanceof EntityBlock) && !s.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) && !s.hasProperty(BlockStateProperties.BED_PART) && !s.isSignalSource() && b.defaultDestroyTime() >= 0
-                && b.asItem() instanceof BlockItem item && !(item instanceof SolidBucketItem) && !s.is(NOT_YET);
-    }
-
     /** Whether a tiny hand sets this item down. A block that two items set down is of the one it names itself, or it would come back as another. */
     private static boolean sets(@Nullable final Item kind) {
-        return kind instanceof BlockItem item && item.getBlock().asItem() == kind && whole(item.getBlock().defaultBlockState());
-    }
-
-    /** How many were set down for it: a double slab is two, and of what stands in two places one half counts. */
-    static int pieces(final BlockState s) {
-        if (s.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) && s.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) return 0;
-        if (s.hasProperty(BlockStateProperties.BED_PART) && s.getValue(BlockStateProperties.BED_PART) == BedPart.HEAD) return 0;
-        if (s.hasProperty(BlockStateProperties.SLAB_TYPE)) return s.getValue(BlockStateProperties.SLAB_TYPE) == SlabType.DOUBLE ? 2 : 1;
-        for (final IntegerProperty p : SEVERAL) if (s.hasProperty(p)) return s.getValue(p);
-        return 1;
+        return kind instanceof BlockItem item && item.getBlock().asItem() == kind && Kinds.whole(item.getBlock().defaultBlockState());
     }
 
     // ---- a click ----------------------------------------------------------------------------------------------------
@@ -224,8 +209,8 @@ public final class Hands {
         }, null);
         if (next == null) return NO_HOLD;
         // a path under something is earth, and powder in water is stone: what stands is what comes back
-        if (!whole(next) || next.getBlock().asItem() != kind) return KIND;
-        final int n = pieces(next) - (next.is(was.getBlock()) ? pieces(was) : 0);
+        if (!Kinds.whole(next) || next.getBlock().asItem() != kind) return KIND;
+        final int n = Kinds.pieces(next) - (next.is(was.getBlock()) ? Kinds.pieces(was) : 0);
         if (n < 1) return NO_ROOM;
         if (stands(level, small, player, at, next)) return IN_THE_WAY;
         final boolean costs = !player.hasInfiniteMaterials();
@@ -291,24 +276,48 @@ public final class Hands {
         final Long last = TOOK.get(player);
         if (last != null && now >= last && now - last < SOONEST) return;
         TOOK.put(player, now);
-        take(player, pos, spot).ifPresent(says -> Refused.tell(player, says));
+        take(player, pos, spot).ifPresent(says -> tell(player, says, now));
+    }
+
+    /** Once while the button is held, not at every one that is tried. */
+    private static void tell(final ServerPlayer player, final Component says, final long now) {
+        final Said last = SAID.get(player);
+        final boolean told = last != null && last.what.equals(says) && now >= last.tick && now - last.tick < AGAIN;
+        if (told || Refused.tell(player, says)) SAID.put(player, new Said(says, now));
     }
 
     /**
-     * Takes one tiny block up, and with it what held to it.
+     * Takes one tiny block up, and with it what held to it; or one pixel off a real block.
      *
      * @return why not, and nothing when it is gone or never was there
      */
     public static Optional<Component> take(final ServerPlayer player, final BlockPos pos, final int spot) {
         final ServerLevel level = player.serverLevel();
-        if (!(level.getBlockEntity(pos) instanceof TinyBlockEntity here)) return Optional.empty();
-        final TinyCells stood = here.cells();
+        final BlockState real = level.getBlockState(pos);
+        final boolean begins = !real.is(TinyBlockEntity.BLOCK.get());
+        if (begins && !Kinds.carved(level, pos, real)) return Optional.empty();
+        final TinyCells stood = begins ? TinyCells.uncut(Carving.kept(real)) : TinyBlock.in(level, pos);
         final BlockState was = stood.state(spot);
         if (was.isAir()) return Optional.empty();
-        if (Spot.small(spot) || !whole(was)) return STAYS;
+        if (Spot.small(spot) || !Kinds.whole(was)) return STAYS;
         final Optional<Component> ward = ward(player, level, pos, TouchKind.BREAK);
         if (ward.isPresent()) return ward;
-        if (NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, pos, level.getBlockState(pos), player)).isCanceled()) return FORBIDDEN;
+        final boolean carves = stood.rest(spot);
+        Item gives = was.getBlock().asItem();
+        if (carves && !player.hasInfiniteMaterials()) {
+            if (!was.canHarvestBlock(level, pos, player)) return TOOL;
+            // if its pixels only gave nothing, somebody large could take the rest away and have it mended
+            final BlockState one = Yield.of(level, pos, was, player.getMainHandItem(), player);
+            if (one == null) return CRUMBLES;
+            gives = level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS) ? one.getBlock().asItem() : Items.AIR;
+        }
+
+        // asked about as a block of tiny ones, whole as it is: to a mod that fells trees or counts ores this is no log and no ore that broke
+        final TinyBlockEntity here = begins ? TinyBlockEntity.begins(level, pos, stood) : (TinyBlockEntity) level.getBlockEntity(pos);
+        if (NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, pos, level.getBlockState(pos), player)).isCanceled()) {
+            if (begins) Carving.back(level, pos, real);
+            return FORBIDDEN;
+        }
         // whoever was asked took it themselves, or changed it: it went where they say
         if (level.getBlockEntity(pos) != here || here.cells() != stood) return Optional.empty();
 
@@ -317,22 +326,29 @@ public final class Hands {
         small.note(at, Blocks.AIR.defaultBlockState());
         final List<BlockState> off = settles(small, at);
         final Map<BlockPos, TinyCells> all = cells(level, small);
-        if (all == null) return TOO_MANY;
+        if (all == null) {
+            if (begins) Carving.back(level, pos, real);
+            return TOO_MANY;
+        }
         here.sounds(spot, was.getSoundType().getBreakSound(), was.getSoundType().getPitch());
         puts(level, all);
         final Vec3 middle = small.real(new AABB(at)).getCenter();
         final Bag bag = new Bag(player);
-        gains(player, bag, middle, was);
+        gains(player, bag, middle, gives, Kinds.pieces(was));
         off.forEach(s -> gains(player, bag, middle, s));
         bag.join();
+        if (carves) Carving.wears(player, pos, was);
         return Optional.empty();
     }
 
     /** What came off goes into the bag, and to the ground when it is full: onto a heap of its kind that lies there. */
     private static void gains(final ServerPlayer player, final Bag bag, final Vec3 at, final BlockState s) {
-        final Item item = s.getBlock().asItem();
-        if (player.hasInfiniteMaterials() || item == Items.AIR || pieces(s) == 0) return;
-        final Pile more = new Pile(Pile.kind(item), pieces(s));
+        gains(player, bag, at, s.getBlock().asItem(), Kinds.pieces(s));
+    }
+
+    private static void gains(final ServerPlayer player, final Bag bag, final Vec3 at, final Item item, final int n) {
+        if (player.hasInfiniteMaterials() || item == Items.AIR || n == 0) return;
+        final Pile more = new Pile(Pile.kind(item), n);
         if (bag.add(more.kind(), more.count())) return;
         final ServerLevel level = player.serverLevel();
         for (final ItemEntity lies : level.getEntitiesOfClass(ItemEntity.class, AABB.ofSize(at, NEAR, NEAR, NEAR), ItemEntity::isAlive)) {
@@ -390,12 +406,13 @@ public final class Hands {
             final BlockPos p = next.remove();
             for (final Direction d : Direction.values()) {
                 final BlockPos beside = p.relative(d);
-                if (!small.holds(beside)) continue;
+                // what is left of a real block never changes by what goes on beside it
+                if (!small.holds(beside) || small.rest(beside)) continue;
                 final BlockState s = small.getBlockState(beside);
                 if (s.isAir()) continue;
                 final BlockState now = ask(s.getBlock(), () -> told(small, beside, s, d.getOpposite(), p), s);
                 // it never becomes another kind, or more of its own: what stands there is what somebody paid for
-                if (now == s || !now.isAir() && (now.getBlock().asItem() != s.getBlock().asItem() || pieces(now) != pieces(s))) continue;
+                if (now == s || !now.isAir() && (now.getBlock().asItem() != s.getBlock().asItem() || Kinds.pieces(now) != Kinds.pieces(s))) continue;
                 if (now.isAir()) off.add(s);
                 small.note(beside, now);
                 next.add(beside);
@@ -435,8 +452,10 @@ public final class Hands {
         all.forEach((pos, cells) -> {
             if (!(level.getBlockEntity(pos) instanceof TinyBlockEntity here)) return;
             here.put(cells);
+            if (level.getBlockEntity(pos) != here) return;
             // nothing is left in it: then it is air
             if (here.nothing()) level.removeBlock(pos, false);
+            else here.heals();
         });
     }
 

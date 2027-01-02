@@ -53,7 +53,7 @@ Immersive Portals `6.0.7` is built for Sodium 0.6 and stops the game beside Sodi
 
 ## `immersive_portals_photon`
 
-- **Targets:** `photon 2.2.14`, `ldlib2 2.2.52`.
+- **Targets:** `photon 2.2.14`, `ldlib2 2.2.52`. **Keep Photon there:** with `2.2.15` (and LDLib2 `2.2.54.a`) this fix stands aside, and once it is let in, effects under shaders are gone as soon as a portal is in view (seen 2027-01-01; the mend is in [issue 700](https://github.com/acemagex/Faetouched/issues/700)).
 - **Problem:** No Photon effect ever moves or shows. Photon hands them to the game as particles that name no world, and Immersive Portals moves and draws a particle only in its own.
 - **Fix, world and place:** Immersive Portals is told the world Photon keeps for the effect. In a view through a portal it is also told where the effect is, since the box it asks stays at 0, 0, 0.
 - **Fix, depth:** Immersive Portals gives the screen a stencil, and OpenGL refuses Photon's copies of a depth in another format: effects would show through walls, and its lights lose the picture. The copy now has the screen's format, whatever the graphics card. It is taken again after the portals, so an effect behind a portal stays hidden.

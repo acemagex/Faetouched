@@ -26,4 +26,4 @@ How Faetouched changes are verified — from automated headless servers and test
 ## Generated Artifacts & Related Lessons
 
 - **Auto-generated mod drop lists:** [Test Pack Drop Lists](../../generated/testpack-drop-lists.md)
-- **Suite & headless engineering lessons:** [Suite & Testing Lessons](../../lessons/suite-and-testing.md)
+- **Suite & headless engineering lessons:** [Suite Builds](../../lessons/suite-and-testing.md), [Headless Runs](../../lessons/headless-runs.md), [Server Rows](../../lessons/server-rows.md), [Planted Faults](../../lessons/planted-faults.md)

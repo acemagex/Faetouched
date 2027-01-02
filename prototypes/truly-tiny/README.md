@@ -36,6 +36,8 @@ It is played in sections, once full-size and once tiny. A step that fails ends i
 
 **`--carry` carries the tiny house away:** a large player breaks it with the real button in survival and sets it down looking another way. It counts what lies there, what stands there and what is in the chest, takes pictures of the item on the ground, in the hand, from before, in the bag with its words, without and with shaders, and times a bag full of houses beside one full of planks.
 
+**`--carve` carves real blocks as a tiny player,** with the real button: two pixels of stone by an iron pickaxe; stone by an empty hand, glass and a chest refused with words; a pixel of earth taken and set back, and it is real earth again. Eight kinds stand in a row, each with a niche, a step and one single pixel carved out, beside a whole one of its kind; pictures of each, from within the niche, and with shaders. The day behind a wall of stone is counted: whole, carved from outside, carved through. A large hand takes the stone, and it is seen in the hand and in the bag.
+
 **`--hands` builds as a tiny player,** with the real buttons: a stone, a fence that joins it, stairs, earth, a stone against a stone, a flower on the real grass; a door is refused. The other button held takes two up, one click each in creative. A pouch picked up takes the heaps in, and the wheel chooses what it sets down. Pictures of a heap and of the pouch in the hand and in the bag, without and with shaders. Last a large hand tries.
 
 **`--held` holds a burning piece of Anneal's** at full size and then tiny, and measures the sparks, the smoke that each spark leaves behind, and the puffs of a piece that is nearly lost.
