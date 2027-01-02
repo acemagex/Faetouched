@@ -52,6 +52,7 @@
       const { sheets, about, W, H } = this, left = Math.floor((W - wide) / 2), up = Math.round(H / 2 - level), m = about.moon, grown = smooth(p / 0.95);
       const sky = sheets.sky.px, dark = sheets.dark.px, full = sheets.full.px, gold = sheets.gold.px, when = sheets.when.px;
       const strip = about.strips.map((c, n) => ({ px: sheets[c.file].px, shift: Math.floor(s * c.speed), front: n === about.strips.length - 1 }));
+      const dip = about.dip || { x: 0, wide: 1, deep: 0 }, sunk = Array.from({ length: W }, (_, X) => Math.round(dip.deep * smooth(1.25 - Math.abs(X - dip.x) / dip.wide)));
       for (let y = 0; y < high; y++) {
         const Y = clamp(y + up, 0, H - 1);
         for (let x = 0; x < wide; x++) {
@@ -95,7 +96,10 @@
           }
           for (const c of strip) {
             if (!c.front) continue;
-            const j = (Y * W + (X + c.shift) % W) * 4;
+            // the clouds before the island sink where it floats, so that one sees what hangs under it
+            const low = Y - sunk[X];
+            if (low < 0) continue;
+            const j = (low * W + (X + c.shift) % W) * 4;
             if (!c.px[j + 3]) continue;
             const lit = 0.72 + 0.28 * grown;
             r = c.px[j] * lit; g = c.px[j + 1] * lit; b = c.px[j + 2] * lit;

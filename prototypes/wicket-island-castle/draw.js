@@ -246,7 +246,8 @@ function work() {
         dx = dx / len || 1e-9;
         dy = dy / len || 1e-9;
         dz = dz / len || 1e-9;
-        let ox = view.x - LOW, oy = view.y - FLOOR, oz = view.z - LOW, mirror, leg = 0, left = 1;
+        // (a little off the grid: a camera exactly on a corner sends its rays round in circles)
+        let ox = view.x - LOW + 0.0013, oy = view.y - FLOOR + 0.0017, oz = view.z - LOW + 0.0011, mirror, leg = 0, left = 1;
         c[0] = c[1] = c[2] = 0;
         const o3 = (py * w + pxl);
         if (hit) { hit[o3] = -1; far[o3 * 2] = Infinity; }
@@ -355,11 +356,11 @@ function work() {
                     add((0.004 + 0.05 * lm) * ripple, (0.014 + 0.05 * lm) * ripple, (0.05 + 0.05 * lm) * ripple, 0.72, t2);
                   } else {
                     // from the side: falling water, in white strands
-                    const X = ox + dx * t2, Y = oy + dy * t2, Z = oz + dz * t2, u = Math.floor((side > 3 ? Z : X) * 8), k = Math.sin(u * 12.9898) * 43758.5453, thread = k - Math.floor(k), q = Math.sin(u * 7.13 + Math.floor(Y * 1.5 + thread * 9) * 3.7) * 0.5 + 0.5, v = (0.25 + 0.75 * thread * q) * (0.35 + 0.65 * lamp[0] / 15);
+                    const X = ox + dx * t2, Y = oy + dy * t2, Z = oz + dz * t2, fine = t2 > 90 ? 1 : t2 > 35 ? 4 : 8, u = Math.floor((side > 3 ? Z : X) * fine), k = Math.sin(u * 12.9898) * 43758.5453, thread = k - Math.floor(k), q = Math.sin(u * 7.13 + Math.floor(Y * (fine > 1 ? 1.5 : 0.2) + thread * 9) * 3.7) * 0.5 + 0.5, v = (0.25 + 0.75 * thread * q) * (0.35 + 0.65 * lamp[0] / 15);
                     add(0.13 * v + 0.35 * lm * v, 0.19 * v + 0.2 * lm * v, 0.34 * v + 0.09 * lm * v, 0.5 + 0.35 * thread * q, t2);
                   }
                 }
-                if (hit && !leg && hit[o3] < 0) { hit[o3] = n; far[o3 * 2] = t2; far[o3 * 2 + 1] = 1; }
+                if (hit && !leg && hit[o3] < 0) { hit[o3] = n; far[o3 * 2] = t2; far[o3 * 2 + 1] = t2 > t + 1e-9 || side === 1 || side < 0 ? 1 : side; }
               }
             } else if (kind === PIECES) {
               // the nearest of its pieces that the ray meets; what one sees through goes on behind

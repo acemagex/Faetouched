@@ -58,6 +58,7 @@ const tone = (r, v, x, y, soft = 0.55) => {
 function classOf(name) {
   const { id, mod } = parse(name);
   if (/water/.test(id)) return 'water';
+  if (/cave_vines/.test(id) && /berries=true/.test(name)) return 'lantern';
   if (/quartz_glass|stained_glass/.test(id)) return 'glass';
   if (/glowing_yellow|yellow_bioshroom/.test(id)) return 'shroom';
   if (/froglight|sea_lantern|shroomlight/.test(id)) return 'lamp';
@@ -216,11 +217,11 @@ function colours(px, list, moonAt) {
     if (up && up.t < p.t - 5) edge -= 0.08;
     if (left && left.t < p.t - 5 || right && right.t < p.t - 5) edge -= 0.05;
     const s = p.seen[0], patch = (noise(s.bx + 300 + s.bz, s.by + 100, 4, 201) - 0.5) * 0.09 + (hash(s.bx + s.bz * 3, s.by, 202) - 0.5) * 0.05;
-    const r = RAMPS[p.c] || RAMPS.stone, lift = { pale: 0.06, roof: -0.02, gold: 0.25, moon: 0.1, violet: 0.08, water: 0.3 }[p.c] || 0;
+    const r = RAMPS[p.c] || RAMPS.stone, lift = { pale: 0.06, roof: -0.02, gold: 0.25, moon: 0.1, violet: 0.08, water: s.n[1] > 0 ? -0.16 + 0.34 * (hash(Math.floor((x + 3 * y) / 5), y, 204) < 0.3 ? 1 : 0) : 0.02 + 0.3 * hash(Math.floor(s.X), 7, 205) }[p.c] || 0;
     const shade = (moon) => p.base * (0.72 + 0.28 * moon) + p.moon * moon * 0.95 + edge * (0.35 + 0.65 * moon) + patch + lift * (0.5 + 0.5 * moon);
     // what is far lies in the mist, in a few clear steps
     const veil = Math.floor(clamp((p.t - 196) / 260) * 0.62 * 9 + lean(x, y) * 0.9) / 9;
-    const low = Math.floor(clamp((y - H / 2 - 66) / 48) * 7 + lean(x, y) * 0.9) / 7; // and the island's underside sinks into it
+    const low = Math.floor(clamp((y - H / 2 - 104) / 60) * 7 + lean(x, y) * 0.9) / 7; // and the island's underside sinks into it
     const air = (c) => c.map((v, k) => Math.round(mix(mix(v, MIST[k], veil), MIST[k] * 0.8, low * 0.72)));
     if (p.c === 'ball') {
       put(dark, i, [0, 0, 0], 0);
@@ -391,7 +392,7 @@ async function paint(to) {
   const water = [];
   px.forEach((p, i) => { if (p?.c === 'water') water.push([i % W, Math.floor(i / W)]); });
   const about = {
-    wide: W, high: H, moon: { x: moonAt.px, y: moonAt.py, r: moonAt.size }, strips: strips.map(({ file, speed }) => ({ file, speed })), stars: s.stars, water,
+    wide: W, high: H, moon: { x: moonAt.px, y: moonAt.py, r: moonAt.size }, dip: { x: W / 2, wide: 350, deep: 52 }, strips: strips.map(({ file, speed }) => ({ file, speed })), stars: s.stars, water,
     windows: list.map((w) => ({ x: Math.round(w.x * 10) / 10, y: Math.round(w.y * 10) / 10, when: Math.round(w.when * 1000) / 1000, size: w.size, name: w.name })),
   };
   fs.writeFileSync(path.join(to, 'picture.json'), JSON.stringify(about));

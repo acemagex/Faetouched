@@ -20,15 +20,17 @@ function make({ sea = true, gate = 'open', boat = true } = {}) {
   require('./ways.js').ways(kit);
   require('./rooms.js').rooms(kit);
   grounds.grounds(kit);
+  require('./ruin.js').fallen(kit);
   green.crownTree(kit, c.WILD);
   require('./wild.js').boughs(kit);
   green.trees(kit);
-  green.ivy(kit);
+  require('./ruin.js').grown(kit);
   green.springs(kit);
   grounds.grotto(kit);
   require('./shore.js').shore(kit, { boat });
   green.face(kit);
   green.rim(kit);
+  require('./ruin.js').cellars(kit);
   grounds.meadow(kit);
   green.wetland(kit);
   grounds.below(kit);

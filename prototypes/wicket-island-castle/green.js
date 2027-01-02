@@ -21,32 +21,6 @@ function curtainOf(kit, x, y, z, dir, long, leaf = LEAF.deep) {
   }
 }
 
-/** Ivy on every wall that looks out, thick where the castle is wild, and never over a window. */
-function ivy(kit) {
-  const { g } = kit, glass = g.names.map((n) => /glass|froglight|shroomlight|lantern/.test(n)), stone = g.names.map((n) => /brick|stone|deepslate|andesite|calcite|cobble|chalk|dacite/.test(n) && !/stairs|slab|wall\[|sand/.test(n));
-  const puts = [];
-  for (let y = 101; y <= 182; y++) for (let z = -90; z <= 52; z++) for (let x = -84; x <= 84; x++) {
-    if (!g.empty(x, y, z) || kit.inner[((y + 32) * WIDE + z + 208) * WIDE + x + 208]) continue;
-    for (const d of ALL) {
-      const [dx, dz] = OUT[d], k = g.cells[((y + 32) * WIDE + z - dz + 208) * WIDE + x - dx + 208];
-      if (!stone[k]) continue;
-      // it climbs from the ground and hangs from ledges
-      const w = wildness(x, y, z), high = 101 + 34 * w * (0.4 + noise(x + z, 3, 6, 95)) + 7 * noise(x, z, 5, 96);
-      const n = noise3(x, y * 0.55, z, 5, 97);
-      if (n < 0.34 + w * 0.5 - clamp((y - high) / 14) * 0.6) {
-        let near = false;
-        for (let a = -1; a <= 1 && !near; a++) for (let b = -1; b <= 1; b++) if (glass[g.cells[((y + b + 32) * WIDE + z - dz + (dx ? a : 0) + 208) * WIDE + x - dx + (dz ? a : 0) + 208]]) near = true;
-        if (!near) puts.push([x, y, z, d, n]);
-      }
-      break;
-    }
-  }
-  for (const [x, y, z, d, n] of puts) {
-    if (n < 0.27) kit.set(x, y, z, LEAF.deep(x, y, z) + keeps);
-    else kit.set(x, y, z, `vine[north=${d === 's'},south=${d === 'n'},east=${d === 'w'},west=${d === 'e'},up=false]`);
-  }
-}
-
 /** Water that falls from (x, y, z) down to `low`, `wide` blocks along x. */
 function fall(kit, x, y, z, wide, low) {
   for (let i = 0; i < wide; i++) for (let j = y; j >= low + Math.round(6 * noise(x + i, z, 2, 99)); j--) kit.set(x + i, j, z, 'water[level=8]');
@@ -92,10 +66,10 @@ function trees(kit) {
   put(97, 7, { high: 30, wide: 15, log: 'biomeswevegone:blue_enchanted_log[axis=y]', leaf: LEAF.moon, seed: 3, lean: 7, hang: 0.16 });
   put(-85, 37, { high: 20, wide: 10, leaf: LEAF.deep, seed: 4, lean: 5, hang: 0.1, vine: moss });
   put(-109, 62, { high: 16, wide: 8.5, leaf: LEAF.violet, seed: 6, lean: 4, hang: 0.08 });
-  for (const [x, z, high, wide, leaf] of [[-45, 86, 11, 6.5, 'deep'], [-31, 60, 8, 4, 'moon'], [33, 60, 9, 4.5, 'violet'], [36, 82, 8, 4.5, 'deep'], [104, 64, 12, 6.5, 'moon'], [86, 82, 11, 6, 'deep'], [-90, 88, 9, 5, 'moon'], [60, 82, 7, 4, 'violet'], [-62, 92, 8, 4.5, 'violet']]) put(x, z, { high, wide, leaf: LEAF[leaf], seed: Math.abs(x * 3 + z), lean: 2, hang: 0.1, vine: leaf === 'deep' ? moss : undefined });
+  for (const [x, z, high, wide, leaf] of [[-45, 86, 11, 6.5, 'deep'], [-31, 60, 8, 4, 'moon'], [33, 60, 9, 4.5, 'violet'], [36, 82, 8, 4.5, 'deep'], [104, 64, 12, 6.5, 'violet'], [104, 78, 10, 5.5, 'deep'], [-90, 88, 9, 5, 'moon'], [60, 82, 7, 4, 'violet']]) put(x, z, { high, wide, leaf: LEAF[leaf], seed: Math.abs(x * 3 + z), lean: 2, hang: 0.1, vine: leaf === 'deep' ? moss : undefined });
   woods(kit, put);
   // in the courts
-  for (const [x, z, high, wide, leaf] of [[-27, 8, 12, 5, 'deep'], [27, 24, 11, 5, 'moon'], [-44, -40, 17, 7, 'violet'], [52, -36, 13, 6, 'deep'], [-22, -50, 9, 4, 'moon']]) put(x, z, { high, wide, leaf: LEAF[leaf], seed: Math.abs(x * 5 + z), lean: 1.5, hang: 0.05 });
+  for (const [x, z, high, wide, leaf] of [[-27, 8, 23, 8, 'deep'], [27, 23, 22, 7.5, 'moon'], [-44, -40, 17, 7, 'violet'], [52, -36, 13, 6, 'deep'], [-22, -50, 9, 4, 'moon']]) put(x, z, { high, wide, leaf: LEAF[leaf], seed: Math.abs(x * 5 + z), lean: 1.5, hang: 0.05 });
 }
 
 /** Woods round the castle: dense and dark in the north, loose on the meadows. No tree stands on a way, in water or before a place. */
@@ -105,7 +79,7 @@ function woods(kit, put) {
   const near = (x, z, r, f) => { for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (Math.hypot(a, b) <= r + 0.5 && f(x + a, z + b)) return true; return false; };
   for (let j = -20; j < 18; j++) for (let i = -20; i < 20; i++) {
     const x = Math.round(i * 7.5 + 6 * hash(i, j, 511)), z = Math.round(j * 7.5 + 6 * hash(i, j, 512)), l = kit.tops.get(x + ',' + z), o = zone(x, z);
-    if (!l || l.wet !== undefined || l.inn < 3.5 || hash(i, j, 513) > o.much || beyond(x, z) < 7) continue;
+    if (!l || l.wet !== undefined || l.inn < 3.5 || hash(i, j, 513) > o.much || beyond(x, z) < 7 || x > -92 && x < -56 && z > 52 || x > 66 && x < 93 && z > 48) continue; // mill and crag are to be seen from the front
     const high = Math.round(o.high + o.more * hash(i, j, 514)), wide = high * (0.38 + 0.14 * hash(i, j, 515));
     if (near(x, z, 2, (a, b) => { const k = kit.tops.get(a + ',' + b); return !k || k.wet !== undefined || kit.isLane(a, k.top + 1, b) || kit.isLane(a, k.top, b) || !kit.g.empty(a, k.top + 1, b); })) continue;
     if (kit.places.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + wide * 0.8) || near(x, z, 5, (a, b) => /log|planks/.test(kit.g.get(a, l.top + 3, b)))) continue;
@@ -161,7 +135,7 @@ function face(kit) {
 
 /** On the fallen crown of the wild tower. */
 function crownTree(kit, { x, z, top }) {
-  tree(kit, x - 1, top - 6, z, { high: 13, wide: 7.5, leaf: LEAF.deep, seed: 21, lean: 3, hang: 0.3 });
+  tree(kit, x - 1, top - 6, z, { high: 15, wide: 10.5, leaf: LEAF.moon, seed: 21, lean: 3, hang: 0.34 });
 }
 
-module.exports = { springs, ivy, rim, trees, wetland, face, crownTree, fall, LEAF, curtainOf, smooth, hash3, PART };
+module.exports = { springs, rim, trees, wetland, face, crownTree, fall, LEAF, curtainOf, smooth, hash3, PART };

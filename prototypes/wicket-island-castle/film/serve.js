@@ -23,8 +23,8 @@ function words() {
     letters.write(pic, Math.round((wide - long) / 2) + 1, y + 1, text, colour.map((v) => v >> 2), size);
     letters.write(pic, Math.round((wide - long) / 2), y, text, colour, size);
   };
-  middle('The castle is waking...', Math.round(high * 0.795), [255, 226, 150], 2);
-  middle('Every block and item gets its name', Math.round(high * 0.795) + 24, [205, 214, 240], 1);
+  middle('The castle is waking...', Math.round(high * 0.885), [255, 226, 150], 2);
+  middle('Every block and item gets its name', Math.round(high * 0.885) + 22, [205, 214, 240], 1);
   return writePng(pic);
 }
 
