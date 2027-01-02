@@ -174,6 +174,8 @@ function selfTest() {
   t('hands: the fence stands alone', (o) => { o('built')['the fence joins'] = false; }, 1, judgeHands, goodHands);
   t('hands: one comes off at a touch', (o) => { o('built')['ticks to the first'] = 1; }, 1, judgeHands, goodHands);
   t('hands: none comes off', (o) => { Object.assign(o('built'), { 'ticks to the first': 0, 'ticks to the second': 61 }); }, 1, judgeHands, goodHands);
+  t('hands: the crumbs are large', (o) => { o('built')['the largest crumb'] = 0.055; }, 1, judgeHands, goodHands);
+  t('hands: no crumbs', (o) => { o('built').crumbs = 0; }, 1, judgeHands, goodHands);
   t('hands: a heap stays beside the pouch', (o) => { o('pouch')['heaps beside it'] = 1; }, 1, judgeHands, goodHands);
   t('hands: the wheel turns the hotbar', (o) => { o('pouch')['the hotbar stays'] = false; }, 1, judgeHands, goodHands);
   t('hands: the wheel chooses nothing', (o) => { o('pouch')['chosen then'] = o('pouch')['chosen first']; }, 1, judgeHands, goodHands);
@@ -548,7 +550,7 @@ function judgeCarry(all) {
 }
 
 const goodHands = () => [{ part: 'built', 'a stone': true, 'a fence beside it': true, stairs: true, earth: true, 'a stone against a stone': true, 'a flower on the real grass': true, 'the fence joins': true, 'left of the stone': '15 and 4094', 'a door': false,
-  'ticks to the first': 7, 'ticks to the second': 12, 'stones then': '16 and 0', 'the fence lets go': true }, { part: 'pouch', 'heaps beside it': 0, 'chosen first': 'minecraft:oak_fence', 'chosen then': 'minecraft:spruce_stairs', 'the hotbar stays': true, 'a stone out of it': true },
+  'ticks to the first': 7, 'ticks to the second': 12, crumbs: 40, 'the largest crumb': 0.0018, 'stones then': '16 and 0', 'the fence lets go': true }, { part: 'pouch', 'heaps beside it': 0, 'chosen first': 'minecraft:oak_fence', 'chosen then': 'minecraft:spruce_stairs', 'the hotbar stays': true, 'earth out of it': true },
 { part: 'creative', 'left standing': 3 }, { part: 'large', more: 0, 'looks at tiny blocks': true }, { part: 'over' }];
 
 /** A tiny player builds with the real buttons. How heaps and the pouch look is for eyes. */
@@ -562,7 +564,9 @@ function judgeHands(all) {
   // a quarter of a second each, and the way to the server and back
   const first = b['ticks to the first'], then = b['ticks to the second'] - first;
   say(first >= 5 && first <= 12 && then >= 4 && then <= 9, 'held, the button takes one after the other, each after a quarter of a second', [first, b['ticks to the second']]);
-  say(p['heaps beside it'] === 0 && p['a stone out of it'] === true, 'the pouch takes the heaps in and sets down what it holds', p);
+  // half an edge, in blocks: a tiny block's own half is 0.03, and the game's crumbs are up to 0.06
+  say(b.crumbs > 0 && b['the largest crumb'] < 0.005, 'the crumbs of a tiny blow are tiny', [b.crumbs, b['the largest crumb']]);
+  say(p['heaps beside it'] === 0 && p['earth out of it'] === true, 'the pouch takes the heaps in and sets down what it holds', p);
   say(p['chosen first'] && p['chosen then'] && p['chosen first'] !== p['chosen then'] && p['the hotbar stays'] === true, 'the wheel chooses another kind, and the hotbar stays', p);
   // stone, fence, stairs, earth and flower stood there
   say(c['left standing'] === 3, 'in creative a click takes one', c);

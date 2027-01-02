@@ -98,7 +98,7 @@ final class Carves {
             o.addProperty("stone in the bag", hand.tiny(Items.STONE));
             Driver.shot("carve-two-pixels");
         });
-        refused(o, "with an empty hand", Blocks.STONE, 1, "dwindle.tiny.tool");
+        refused(o, "with an empty hand", Blocks.STONE, 5, "dwindle.tiny.tool");
         refused(o, "glass", Blocks.GLASS, 0, "dwindle.tiny.crumbles");
         refused(o, "a chest", Blocks.CHEST, 0, "dwindle.refused.dig");
 
