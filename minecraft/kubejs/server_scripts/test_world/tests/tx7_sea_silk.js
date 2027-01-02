@@ -82,116 +82,118 @@ TEST_WORLD_TESTS['TX7'] = {
       return worn
     }
 
-    check('files', 'the pocket is in the seas, and the craft has its recipes and processes', function (ok) {
-      var keys = Java.loadClass('net.minecraft.core.registries.Registries'), Tag = Java.loadClass('net.minecraft.tags.TagKey'), seas = 0, without = []
-      t.level.registryAccess().registryOrThrow(keys.BIOME).getTagOrEmpty(Tag.create(keys.BIOME, RL.parse('faetouched:clam_seas'))).forEach(function (land) {
-        var has = false
-        land.value().getGenerationSettings().features().forEach(function (step) {
-          step.forEach(function (f) { if (f.unwrapKey().isPresent() && String(f.unwrapKey().get().location()) == 'faetouched:methane_pocket') has = true })
+    function inTheLab() {
+      check('files', 'the pocket is in the seas, and the craft has its recipes and processes', function (ok) {
+        var keys = Java.loadClass('net.minecraft.core.registries.Registries'), Tag = Java.loadClass('net.minecraft.tags.TagKey'), seas = 0, without = []
+        t.level.registryAccess().registryOrThrow(keys.BIOME).getTagOrEmpty(Tag.create(keys.BIOME, RL.parse('faetouched:clam_seas'))).forEach(function (land) {
+          var has = false
+          land.value().getGenerationSettings().features().forEach(function (step) {
+            step.forEach(function (f) { if (f.unwrapKey().isPresent() && String(f.unwrapKey().get().location()) == 'faetouched:methane_pocket') has = true })
+          })
+          seas++
+          if (!has) without.push(String(land.unwrapKey().get().location()))
         })
-        seas++
-        if (!has) without.push(String(land.unwrapKey().get().location()))
+        ok(seas >= 5 && without.length == 0, 'of ' + seas + ' seas these have no pocket: ' + without.join(', '))
+        var there = Data.server().definitions()
+        ;['combing_byssus', 'spinning_sea_silk'].forEach(function (id) { ok(there.processes().containsKey(RL.parse('faetouched:' + id)), 'no process ' + id) })
+        ;['rotting_wrack', 'bone_meal_from_spent_wrack', 'weave_sea_silk'].forEach(function (id) {
+          ok(t.server.getRecipeManager().byKey(RL.parse('faetouched:' + id)).isPresent(), 'no recipe ' + id)
+        })
+        ok(Item.of('faetouched:sea_silk').hasTag('faetouched:textile_cloth') && Item.of('faetouched:sea_silk').hasTag('faetouched:haft_never_soaks'), 'sea silk misses a tag')
+        ok(TEXTILE_MACHINES.machines['faetouched:hackler'].runs.some(function (r) { return r.id == 'faetouched:comb_byssus' }), 'the hackler takes no byssus')
       })
-      ok(seas >= 5 && without.length == 0, 'of ' + seas + ' seas these have no pocket: ' + without.join(', '))
-      var there = Data.server().definitions()
-      ;['combing_byssus', 'spinning_sea_silk'].forEach(function (id) { ok(there.processes().containsKey(RL.parse('faetouched:' + id)), 'no process ' + id) })
-      ;['rotting_wrack', 'bone_meal_from_spent_wrack', 'weave_sea_silk'].forEach(function (id) {
-        ok(t.server.getRecipeManager().byKey(RL.parse('faetouched:' + id)).isPresent(), 'no recipe ' + id)
-      })
-      ok(Item.of('faetouched:sea_silk').hasTag('faetouched:textile_cloth') && Item.of('faetouched:sea_silk').hasTag('faetouched:haft_never_soaks'), 'sea silk misses a tag')
-      ok(TEXTILE_MACHINES.machines['faetouched:hackler'].runs.some(function (r) { return r.id == 'faetouched:comb_byssus' }), 'the hackler takes no byssus')
-    })
 
-    check('grows', 'four layers of gas make a strand of three and fine byssus, and it rests', function (ok) {
-      var at = shaft(0, 8)
-      at.grow(1)
-      ok(at.is() == 'open, 1 long' && at.left() == 7, 'after one tick it is ' + at.is() + ' with ' + at.left() + ' layers left')
-      at.grow(3)
-      ok(at.is() == 'open, 3 long, fine' && at.left() == 4, 'after four it is ' + at.is() + ' with ' + at.left() + ' layers left')
-      at.grow(5)
-      ok(at.is() == 'open, 3 long, fine' && at.left() == 4, 'it does not rest: ' + at.is() + ' with ' + at.left() + ' layers left')
-    })
-
-    check('hungry', 'misses tell on the byssus, and only those of its own strand', function (ok) {
-      var at = shaft(4, 0)
-      at.grow(5)
-      ok(at.is() == 'shut, 0 long', 'with no gas it is ' + at.is())
-      // [misses after the first block of strand, what comes of it]; the five misses from before count in none
-      ;[[0, 'fine'], [1, 'plain'], [2, 'plain'], [3, 'poor'], [9, 'poor']].forEach(function (c) {
-        at = shaft(4, 0)
-        at.grow(5)
-        at.gas(8)
+      check('grows', 'four layers of gas make a strand of three and fine byssus, and it rests', function (ok) {
+        var at = shaft(0, 8)
         at.grow(1)
-        at.gas(0)
-        at.grow(c[0])
-        var shut = at.is()
-        at.gas(8)
+        ok(at.is() == 'open, 1 long' && at.left() == 7, 'after one tick it is ' + at.is() + ' with ' + at.left() + ' layers left')
         at.grow(3)
-        ok(at.is() == 'open, 3 long, ' + c[1], c[0] + ' misses: ' + shut + ', then ' + at.is())
+        ok(at.is() == 'open, 3 long, fine' && at.left() == 4, 'after four it is ' + at.is() + ' with ' + at.left() + ' layers left')
+        at.grow(5)
+        ok(at.is() == 'open, 3 long, fine' && at.left() == 4, 'it does not rest: ' + at.is() + ' with ' + at.left() + ' layers left')
       })
-      // another gas is none
-      at = shaft(4, 0)
-      t.setblock(X + 5, Y + 1, Z + 1, 'faetouched:steam_cloud[layers=8]')
-      at.grow(2)
-      ok(at.is() == 'shut, 0 long', 'on steam it is ' + at.is())
-    })
 
-    check('cut', 'shears give it with its grade, a bare hand gives nothing', function (ok) {
-      player.setGameMode('survival')
-      var at = shaft(8, 8)
-      at.grow(4)
-      lying(at)
-      click(at, 'minecraft:stick')
-      ok(at.is() == 'open, 3 long, fine' && lying(at) == '', 'a stick did something: ' + at.is())
-      var worn = click(at, 'minecraft:shears'), got = lying(at)
-      ok(got == '1 byssus fine' && at.is() == 'open, 0 long' && worn == 1, 'shears gave ' + (got || 'nothing') + ', the clam is ' + at.is() + ', the shears worn by ' + worn)
-      ok(t.blockId(X + 9, Y + 4, Z + 1) == 'minecraft:water' && t.blockId(X + 9, Y + 7, Z + 1) == 'minecraft:air', 'where the strand was is ' + t.blockId(X + 9, Y + 4, Z + 1))
-      at.gas(8)
-      at.grow(4)
-      player.gameMode.destroyBlock(at.clam.above(4))
-      ok(lying(at) == '' && at.is() == 'open, 3 long', 'broken by hand it gave something, or the strand went: ' + at.is())
-    })
+      check('hungry', 'misses tell on the byssus, and only those of its own strand', function (ok) {
+        var at = shaft(4, 0)
+        at.grow(5)
+        ok(at.is() == 'shut, 0 long', 'with no gas it is ' + at.is())
+        // [misses after the first block of strand, what comes of it]; the five misses from before count in none
+        ;[[0, 'fine'], [1, 'plain'], [2, 'plain'], [3, 'poor'], [9, 'poor']].forEach(function (c) {
+          at = shaft(4, 0)
+          at.grow(5)
+          at.gas(8)
+          at.grow(1)
+          at.gas(0)
+          at.grow(c[0])
+          var shut = at.is()
+          at.gas(8)
+          at.grow(3)
+          ok(at.is() == 'open, 3 long, ' + c[1], c[0] + ' misses: ' + shut + ', then ' + at.is())
+        })
+        // another gas is none
+        at = shaft(4, 0)
+        t.setblock(X + 5, Y + 1, Z + 1, 'faetouched:steam_cloud[layers=8]')
+        at.grow(2)
+        ok(at.is() == 'shut, 0 long', 'on steam it is ' + at.is())
+      })
 
-    check('fragile', 'broken, groundless or dry it is gone, with its strand and for nothing', function (ok) {
-      var at = shaft(12, 8)
-      at.grow(4)
-      lying(at)
-      player.gameMode.destroyBlock(at.clam)
-      var above = [1, 2, 3, 4].map(function (i) { return String(t.level.getBlock(at.clam.above(i)).id).split(':')[1] }).join(' ')
-      ok(at.is() == 'minecraft:water' && above == 'water water water air', 'broken it is ' + at.is() + ', over it ' + above)
-      ok(lying(at) == '', 'a broken clam gave something')
-      at = shaft(12, 8)
-      at.grow(2)
-      t.setblock(X + 13, Y + 2, Z + 1, 'minecraft:air')
-      at.grow(1)
-      ok(at.is() == 'minecraft:water' && String(t.level.getBlock(at.clam.above()).id) == 'minecraft:water' && lying(at) == '', 'with no ground it is ' + at.is())
-      at = shaft(12, 8)
-      t.setblock(X + 13, Y + 3, Z + 1, CLAM + '[waterlogged=false]')
-      at.grow(1)
-      ok(at.is() == 'minecraft:air', 'out of the water it is ' + at.is())
-      // what an explosion leaves of a strand
-      at = shaft(12, 8)
-      at.grow(4)
-      t.setblock(X + 13, Y + 3, Z + 1, 'minecraft:water')
-      ticks(t.level, at.clam.above(), 1)
-      ok(String(t.level.getBlock(at.clam.above()).id) == 'minecraft:water' && String(t.level.getBlock(at.clam.above(4)).id) == 'minecraft:air', 'a strand with no clam stays')
-    })
+      check('cut', 'shears give it with its grade, a bare hand gives nothing', function (ok) {
+        player.setGameMode('survival')
+        var at = shaft(8, 8)
+        at.grow(4)
+        lying(at)
+        click(at, 'minecraft:stick')
+        ok(at.is() == 'open, 3 long, fine' && lying(at) == '', 'a stick did something: ' + at.is())
+        var worn = click(at, 'minecraft:shears'), got = lying(at)
+        ok(got == '1 byssus fine' && at.is() == 'open, 0 long' && worn == 1, 'shears gave ' + (got || 'nothing') + ', the clam is ' + at.is() + ', the shears worn by ' + worn)
+        ok(t.blockId(X + 9, Y + 4, Z + 1) == 'minecraft:water' && t.blockId(X + 9, Y + 7, Z + 1) == 'minecraft:air', 'where the strand was is ' + t.blockId(X + 9, Y + 4, Z + 1))
+        at.gas(8)
+        at.grow(4)
+        player.gameMode.destroyBlock(at.clam.above(4))
+        ok(lying(at) == '' && at.is() == 'open, 3 long', 'broken by hand it gave something, or the strand went: ' + at.is())
+      })
 
-    check('rots', 'it gives methane, and is spent in the end', function (ok) {
-      var at = shaft(0, 0), pos = at.clam.below(3), was = [], most = 0 // in the glass under the cell of the gas
-      t.setblock(X + 1, Y, Z + 1, 'faetouched:rotting_wrack')
-      for (var i = 0; i < 4000 && was.length < 2; i++) {
-        var before = String(t.level.getBlock(pos).id)
-        ticks(t.level, pos, 1)
-        var now = String(t.level.getBlock(pos).id)
-        most = Math.max(most, at.left())
-        if (now != before) { was.push(now.split(':')[1] + ' ' + String(Effluvia.gasAt(t.level, pos.above()))); at.gas(0) }
-      }
-      ok(was.join(', ') == 'wasting_wrack ' + GAS + ', spent_wrack ' + GAS, 'it became ' + was.join(', '))
-      ok(most > 0 && most <= 8, 'the cell over it held ' + most + ' layers at most')
-      ticks(t.level, pos, 50)
-      ok(at.left() == 0, 'spent wrack gave ' + at.left() + ' layers')
-    })
+      check('fragile', 'broken, groundless or dry it is gone, with its strand and for nothing', function (ok) {
+        var at = shaft(12, 8)
+        at.grow(4)
+        lying(at)
+        player.gameMode.destroyBlock(at.clam)
+        var above = [1, 2, 3, 4].map(function (i) { return String(t.level.getBlock(at.clam.above(i)).id).split(':')[1] }).join(' ')
+        ok(at.is() == 'minecraft:water' && above == 'water water water air', 'broken it is ' + at.is() + ', over it ' + above)
+        ok(lying(at) == '', 'a broken clam gave something')
+        at = shaft(12, 8)
+        at.grow(2)
+        t.setblock(X + 13, Y + 2, Z + 1, 'minecraft:air')
+        at.grow(1)
+        ok(at.is() == 'minecraft:water' && String(t.level.getBlock(at.clam.above()).id) == 'minecraft:water' && lying(at) == '', 'with no ground it is ' + at.is())
+        at = shaft(12, 8)
+        t.setblock(X + 13, Y + 3, Z + 1, CLAM + '[waterlogged=false]')
+        at.grow(1)
+        ok(at.is() == 'minecraft:air', 'out of the water it is ' + at.is())
+        // what an explosion leaves of a strand
+        at = shaft(12, 8)
+        at.grow(4)
+        t.setblock(X + 13, Y + 3, Z + 1, 'minecraft:water')
+        ticks(t.level, at.clam.above(), 1)
+        ok(String(t.level.getBlock(at.clam.above()).id) == 'minecraft:water' && String(t.level.getBlock(at.clam.above(4)).id) == 'minecraft:air', 'a strand with no clam stays')
+      })
+
+      check('rots', 'it gives methane, and is spent in the end', function (ok) {
+        var at = shaft(0, 0), pos = at.clam.below(3), was = [], most = 0 // in the glass under the cell of the gas
+        t.setblock(X + 1, Y, Z + 1, 'faetouched:rotting_wrack')
+        for (var i = 0; i < 4000 && was.length < 2; i++) {
+          var before = String(t.level.getBlock(pos).id)
+          ticks(t.level, pos, 1)
+          var now = String(t.level.getBlock(pos).id)
+          most = Math.max(most, at.left())
+          if (now != before) { was.push(now.split(':')[1] + ' ' + String(Effluvia.gasAt(t.level, pos.above()))); at.gas(0) }
+        }
+        ok(was.join(', ') == 'wasting_wrack ' + GAS + ', spent_wrack ' + GAS, 'it became ' + was.join(', '))
+        ok(most > 0 && most <= 8, 'the cell over it held ' + most + ' layers at most')
+        ticks(t.level, pos, 50)
+        ok(at.left() == 0, 'spent wrack gave ' + at.left() + ' layers')
+      })
+    }
 
     // ---- a sea of 25 by 25 blocks in the End, 12 of stone under 8 of water
     var END = 'minecraft:the_end', sea = twLevel(t.server, END), EX = 5280, EY = 100, EZ = 32
@@ -207,9 +209,12 @@ TEST_WORLD_TESTS['TX7'] = {
     }
     var waited = 0
     t.poll(5, function () {
+      // Gas is read only where blocks tick, and a plot that was just loaded doesn't yet.
       var ready = [[-16, -16], [16, -16], [-16, 16], [16, 16]].every(function (c) { return sea.isPositionEntityTicking(t.pos(EX + c[0], EY, EZ + c[1])) })
+        && [[0, 0], [15, 0], [0, 3], [15, 3]].every(function (c) { return t.level.isPositionEntityTicking(t.pos(X + c[0], Y, Z + c[1])) })
       if (!ready && (waited += 5) < 600) return false
-      if (!ready) { t.row('pocket', 'fail', 'the land in the End did not load in 600 ticks'); leave(); return true }
+      if (!ready) { t.row('pocket', 'fail', 'the lab and the land in the End did not load in 600 ticks'); leave(); return true }
+      inTheLab()
       check('pocket', 'four of them, each with one clam that grows on it', function (ok) {
         for (var n = 0; n < 4; n++) {
           box('fill', 13, -12, 7, 'minecraft:stone')
