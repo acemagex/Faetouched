@@ -290,7 +290,9 @@ function clouds(kit, w) {
   };
   // no cloud lies in the island's shadow: without the sky's light it would be black
   const shaded = (x, z, r) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => kit.tops.has(key(Math.round(x + a * r), Math.round(z + b * r))));
-  const bowl = (x, z) => { const far = Math.hypot(x, Math.min(z, 60) * 1.05) / H; return 20 + 46 * smooth((far - 0.62) / 0.5) + 6 * noise(x + 900, z + 900, 70, 443); };
+  const bowl = (x, z) => { const far = Math.hypot(x, Math.min(z, 60) * 1.05) / H; return 20 + 14 * smooth((far - 0.45) / 0.5) + 6 * noise(x + 900, z + 900, 70, 443); };
+  // they end before the land does, in heaps that grow smaller and not all at one line: cut off they would show that they are blocks
+  const brim = (x, z) => H - 4 - 46 * noise(x + 900, z + 900, 61, 445) - 22 * noise(x + 900, z + 900, 19, 446) - (Math.abs(x) ** 3 + Math.abs(z) ** 3) ** (1 / 3);
   // whoever jumps may land on those near a way, and is led back only from far below: they lie lower
   const ways = w.squares();
   const puff = (cx, cz, high, r, flat) => {
@@ -304,8 +306,8 @@ function clouds(kit, w) {
     }
   };
   for (const [step, r0, r1, seed, lift] of [[13, 7, 19, 444, 0], [7, 4, 8, 447, 7]]) for (let j = -H; j < H; j += step) for (let i = -H; i < H; i += step) {
-    const x = i + hash(i, j, seed) * step, z = j + hash(i, j, seed + 1) * step, k = thick(x, z);
-    if (k > 0 && !shaded(x, z, 14)) puff(x, z, bowl(x, z) + Math.min(1, k * 7) * lift * (0.4 + hash(i, j, seed + 2)), mix(r0, r1, clamp(k * 5) * (0.5 + 0.5 * hash(i, j, seed + 3))), 0.72);
+    const x = i + hash(i, j, seed) * step, z = j + hash(i, j, seed + 1) * step, k = thick(x, z), left = brim(x, z), r = Math.min(left * 0.6, mix(r0, r1, clamp(k * 5) * (0.5 + 0.5 * hash(i, j, seed + 3))));
+    if (k > 0 && r > 2.5 && !shaded(x, z, 14)) puff(x, z, bowl(x, z) + Math.min(1, k * 7) * lift * (0.4 + hash(i, j, seed + 2)), r, 0.72);
   }
   // where the waters fall, the spray heaps up
   const spray = [];

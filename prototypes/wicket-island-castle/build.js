@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const land = require('./grid.js');
 const { make } = require('./see.js');
-const { Models } = require('./models.js');
+const { Models, BIOME } = require('./models.js');
 const { Drawer } = require('./draw.js');
 const { Walker } = require('./walk.js');
 const { ASSETS } = require('./swatches.js');
@@ -16,6 +16,9 @@ const flight = require('./flight.js');
 const shore = require('./shore.js');
 const { tour } = require('./tour.js');
 const { trial, lights, SKIES, UNDER } = require('./trial.js');
+
+/** The mist under the island gives its light up to here: over its clouds, and under everything one walks on. */
+const MIST = 76;
 
 /** Every state of a block that stands there, each with one place of it. */
 function states(grid) {
@@ -52,13 +55,13 @@ function main() {
   const speed = flight.check(grid);
   said(`both ways are free; the fastest of the long one is ${speed.long.toFixed(0)} blocks a second, of the short one ${speed.short.toFixed(0)}`);
   said(`the boat has ${shore.check(grid)} blocks of free water before it`);
-  const models = new Models(ASSETS), d = new Drawer(grid, models, 1), lit = d.light();
+  const models = new Models(ASSETS), d = new Drawer(grid, models, 1), lit = d.light(undefined, MIST);
   d.close();
   if (models.odd.size) throw new Error('the looks of these are missing, so their light would be wrong: ' + [...models.odd].slice(0, 9).join(', '));
   said('lit');
   const more = picture ? Object.fromEntries(PICTURE.map((f) => ['picture/' + f, fs.readFileSync(path.join(picture, f))])) : {};
   fs.mkdirSync(path.dirname(path.resolve(zip)), { recursive: true });
-  const n = require('../wicket-castle/anvil.js').write(grid, lit, zip, { ...flight.PLAN, mods: Object.keys(mods).filter((m) => m !== 'minecraft').sort() }, shore.BOATS, land, more);
+  const n = require('../wicket-castle/anvil.js').write(grid, lit, zip, { ...flight.PLAN, mods: Object.keys(mods).filter((m) => m !== 'minecraft').sort() }, shore.BOATS, { ...land, biome: BIOME }, more);
   fs.writeFileSync(zip.replace(/\.zip$/, '') + '.tour.json', JSON.stringify({ ...look, states: states(grid) }));
   said(`${zip}: ${(n / 1048576).toFixed(1)} MB${picture ? ', with its picture' : ''}`);
 }

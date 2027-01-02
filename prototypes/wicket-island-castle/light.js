@@ -1,8 +1,8 @@
 // The game's own light, worked out for the whole piece of land: the light of blocks and the light of the sky. What a block does to
-// light comes from its looks (`Models.solid`), what it gives from the list below. The game itself lights the castle once more before
-// it is packed (see README.md), so a slip here shows only in the drawings.
+// light comes from its looks (`Models.solid`), what it gives from the list below. The castle's file holds this light, and the
+// game believes it: a slip here is seen there.
 'use strict';
-const { WIDE, HIGH, parse } = require('./grid.js');
+const { WIDE, FLOOR, HIGH, parse } = require('./grid.js');
 
 /** How bright a block shines, by its whole name. Read in the mods' own code; the trial in the game compares it. */
 const SHINING = {
@@ -42,8 +42,14 @@ function nature(state, solid) {
   return solid && !/glass|ice$|cloud/.test(id) || name === 'minecraft:tinted_glass' ? { gives, takes: 15, shut: 63 } : { gives, takes: 0, shut: 0 };
 }
 
-/** @param solid for each kind of block whether it is a whole, opaque one */
-function light(grid, solid) {
+/** So much of the sky's light the mist under the island throws back. */
+const MIRRORED = 11;
+/**
+ * @param solid for each kind of block whether it is a whole, opaque one
+ * @param mist  up to this height every open place has the sky's light, which a mist throws back from below: else the island's underside
+ *              and the clouds under its islets are black. The game believes the light in the file as long as nobody builds there. 0: none
+ */
+function light(grid, solid, mist = 0) {
   const n = grid.cells.length, layer = WIDE * WIDE, cells = grid.cells, kinds = grid.names.map((name, i) => nature(name, solid[i]));
   const takes = Uint8Array.from(kinds, (k) => k.takes), shut = Uint8Array.from(kinds, (k) => k.shut), gives = Uint8Array.from(kinds, (k) => k.gives);
   const steps = [-layer, layer, -WIDE, WIDE, -1, 1];
@@ -92,7 +98,8 @@ function light(grid, solid) {
       above = k;
     }
   }
-  const edge = [];
+  const low = mist ? (mist - FLOOR + 1) * layer : 0, edge = [];
+  for (let i = 0; i < low; i++) if (sky[i] < MIRRORED && takes[cells[i]] < 15) { sky[i] = MIRRORED; edge.push(i); }
   for (let i = 0; i < n; i++) {
     if (sky[i] !== 15) continue;
     const x = i % WIDE, z = Math.floor(i / WIDE) % WIDE;
