@@ -35,7 +35,8 @@ function dice(lines, before) {
   return lines.flatMap((l) => { const m = DICE.exec(l); return !m ? [l] : known.has(m[1]) ? [m[1] + ' = thrown'] : []; });
 }
 // A recipe that comes out with another sum at each ordinary opening has a text that isn't steady (Supplementaries Squared's heavy key, which makes up an ID): of it only that it is there, and its kind, can be compared.
-const RECIPE = /^(recipe \S+ \S+) ([0-9a-f]+)$/;
+// The same goes for an advancement, a loot table or an entry of a registry.
+const RECIPE = /^(recipe \S+ \S+|advancement \S+|holds \S+ \S+|order \S+) ([0-9a-f]+)$/;
 function steady(lists) {
   const sums = new Map(), unsteady = new Set();
   for (const l of lists.flat()) { const m = RECIPE.exec(l); if (!m) continue; if (!sums.has(m[1])) sums.set(m[1], m[2]); else if (sums.get(m[1]) !== m[2]) unsteady.add(m[1]); }
@@ -128,6 +129,61 @@ function judge(texts, pack) {
     say(S(n).length > 100 && !b.length, `${n}: a world that was given up is as it was before`, b.slice(0, 12));
   }
   return { rows: out, own: [...own] };
+}
+
+// ---------------------------------------------------------------- a world read on a thread of Wicket's own
+
+const READ = { read1: "on Wicket's thread", read2: "in the game's own way", read3: "in the game's own way", read4: "on Wicket's thread", next: 'after another was given up while it was read', escape: 'with Escape pressed meanwhile', broken: 'after a mod had failed in it' };
+const KINDS = ['id', 'tag', 'key', 'reloadable', 'recipe', 'order', 'advancement', 'holds', 'function', 'config'];
+
+/** In the whole pack the worlds of a start are these. */
+const OF_A_START = { all: () => true, read: (n) => /^read/.test(n), 'read-cut': (n) => !/^read/.test(n) };
+
+/** texts: the tables of ReadPart. Three ordinary openings say what differs by itself. */
+function judgeRead(texts, played = 'all') {
+  const out = [], say = (ok, name, more) => out.push({ ok: !!ok, name, more: typeof more === 'string' ? more : JSON.stringify(more) });
+  const raw = (n) => texts['tables-' + n] || [], even = steady(NORMAL.map(raw)), T = (n) => even(raw(n)), first = T('normal1');
+  const sums = raw('normal1').filter((l) => RECIPE.test(l)).length, left = first.filter((l) => RECIPE.test(l)).length, untold = first.filter((l) => l.startsWith('untold ')).length;
+  const count = Object.fromEntries(KINDS.map((k) => [k, first.filter((l) => l.startsWith(k + ' ')).length]));
+  say(['tag', 'recipe', 'advancement', 'holds'].every((k) => count[k] > 0) && left > sums * 0.99 && untold < sums * 0.01, 'nearly all that is read can be compared', `${JSON.stringify(count)}; ${sums - left} of ${sums} entries have another text at each ordinary opening, and ${untold} can't be told`);
+  const own = new Set(NORMAL.slice(1).flatMap((n) => differences(first, T(n))).map(about)), strange = (l) => !own.has(about(l));
+  say(NORMAL.every((n) => raw(n).length > 1000) && own.size < 20, 'the ordinary openings are nearly alike', `${own.size}: ${[...own].slice(0, 20).join('; ')}`);
+  const lost = differences(first, T('planted')).filter(strange);
+  if (played !== 'read-cut') say(lost.length <= 4 && lost.some((l) => l.startsWith('- recipe ')) && lost.some((l) => l.startsWith('- advancement ')), 'control: a recipe and an advancement that a mod lost while it was read are found', lost.slice(0, 8));
+  for (const [n, how] of Object.entries(READ).filter(([n]) => OF_A_START[played](n))) {
+    const d = differences(first, T(n)).filter(strange);
+    say(raw(n).length > 1000 && !d.length, `${n}, read ${how}: it holds the same as after an ordinary opening, entry by entry`, raw(n).length ? `${d.length}: ${d.slice(0, 10).join('; ')}` : 'not written');
+  }
+  return out;
+}
+
+function goodRead() {
+  const all = Array.from({ length: 1200 }, (_, i) => `id block a:${i} ${i}`).concat('tag item a:b 3 77aa', 'key biome a:b', 'config x y = true', 'function a:f', 'order a:craft 12ab');
+  for (let i = 0; i < 300; i++) all.push(`recipe a:r${i} x.Shaped ${(i + 9).toString(16)}`, `advancement a:a${i} ${(i + 7).toString(16)}`, `holds a:loot_table a:l${i} ${(i + 5).toString(16)}`);
+  const t = {};
+  [...NORMAL, 'planted', ...Object.keys(READ)].forEach((n, i) => { t['tables-' + n] = [...all, `recipe b:key x.Shapeless ${(0x1234567 * (i + 1)).toString(16)}`].filter((l) => n !== 'planted' || !/ a:[ra]4 /.test(l)); });
+  return t;
+}
+
+const READ_FAULTS = {
+  'a recipe lost': (t) => { t['tables-read1'] = t['tables-read1'].filter((l) => !l.includes(' a:r7 ')); },
+  'an unsteady recipe lost': (t) => { t['tables-read1'] = t['tables-read1'].filter((l) => !l.includes('b:key')); },
+  'a recipe that changed': (t) => { t['tables-read4'] = t['tables-read4'].map((l) => l.replace(/^(recipe a:r7 .*) .*$/, '$1 ffff')); },
+  'recipes in another order': (t) => { t['tables-read4'] = t['tables-read4'].map((l) => l.replace('12ab', '12ac')); },
+  'an advancement that changed': (t) => { t['tables-read1'] = t['tables-read1'].map((l) => l.replace(/^(advancement a:a7) .*$/, '$1 ffff')); },
+  'a loot table that changed': (t) => { t['tables-next'] = t['tables-next'].map((l) => l.replace(/^(holds a:loot_table a:l7) .*$/, '$1 ffff')); },
+  'a tag with another thing in it': (t) => { t['tables-read1'] = t['tables-read1'].map((l) => l.replace('77aa', '77ab')); },
+  'an entry of a registry more': (t) => { t['tables-escape'].push('key biome a:c'); },
+  'a function lost': (t) => { t['tables-broken'] = t['tables-broken'].filter((l) => l !== 'function a:f'); },
+  'a world that was not written': (t) => { delete t['tables-read3']; },
+  'the planted loss is not there': (t) => { t['tables-planted'] = t['tables-normal1']; },
+  'nothing that can be compared': (t) => { NORMAL.forEach((n, k) => { t['tables-' + n] = t['tables-' + n].map((l) => l.replace(/^(advancement a:a[1-6]\d?) .*$/, '$1 ' + (k + 1))); }); },
+};
+
+function reportRead(dir, played) {
+  const rows = judgeRead(read(dir), played);
+  for (const x of rows) console.log(`${x.ok ? 'ok  ' : 'FAIL'} ${x.name}: ${x.more}`);
+  return rows.filter((x) => !x.ok).length;
 }
 
 // ---------------------------------------------------------------- the log
@@ -337,6 +393,14 @@ function selfTest() {
       if (found.length !== 1) { failed++; console.log(`FAILED: "${name}" was found ${found.length} times: ${found.map((x) => x.name).join('; ')}`); }
     }
   }
+  const fine = judgeRead(goodRead()).filter((x) => !x.ok);
+  if (fine.length) { failed++; console.log('FAILED: good readings are refused\n' + fine.map((x) => `  ${x.name}: ${x.more}`).join('\n')); }
+  for (const [name, plant] of Object.entries(READ_FAULTS)) {
+    const t = goodRead();
+    plant(t);
+    const found = judgeRead(t).filter((x) => !x.ok);
+    if (found.length !== 1) { failed++; console.log(`FAILED: "${name}" was found ${found.length} times: ${found.map((x) => x.name).join('; ')}`); }
+  }
   const inTheLog = {
     'another mod that failed': (l) => { l.splice(-3, 0, '[31Dec2026 04:00:00.000] [Render thread/ERROR] [x/]: Wicket: a mod failed on what had waited for the player', 'java.lang.UnsupportedOperationException: null', '\tat a.quest.Book.open(Book.java:1)'); },
     'EMI compares wrongly for another reason': (l) => { l.splice(-1, 0, '[31Dec2026 04:00:00.000] [Thread-9/ERROR] [EMI/]: Comparison threw an exception, disabling', 'java.lang.IllegalStateException: no data'); },
@@ -381,7 +445,7 @@ function report(dir, pack) {
   return rows.filter((x) => !x.ok).length;
 }
 
-module.exports = { report, judgeLog, emiHeld };
+module.exports = { report, reportRead, judgeLog, emiHeld };
 if (require.main === module) {
   if (process.argv[2] === '--self-test') process.exitCode = selfTest();
   else if (!process.argv[2]) { console.error('node saves.js <folder> [pack] | --self-test'); process.exitCode = 2; } else process.exitCode = report(path.resolve(process.argv[2]), process.argv[3] === 'pack') ? 1 : 0;
