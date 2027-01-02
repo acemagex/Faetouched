@@ -1,14 +1,13 @@
-// What lies round the castle and between its houses: one path all round the island with places worth walking to, wooden galleries
-// where the rock falls away, bridges to three of the small islands, the gardens in the courts, crystals under the rock, and the sea
-// of clouds. `walk.js` proves that all of it is reached on foot without a jump.
+// The tools for what lies outside (paths that follow the land, cross water and hang over the deep; level places), the gardens in the
+// courts, the grotto, flowers, crystals under the rock, and the sea of clouds. Where the paths go and what they lead to is in
+// `around.js`. `walk.js` proves that all of it is reached on foot without a jump.
 'use strict';
 const { noise, hash, hash3, clamp, smooth, mix, WIDE } = require('./grid.js');
 const { PART, stairs, slab, patches, LAMP } = require('./palette.js');
 const { RAIL, OUT, BACK, ALL } = require('./kit.js');
 const { LEAF } = require('./green.js');
-const { tree } = require('./land.js');
+const { curve } = require('./land.js');
 const { bed, strand, free, table } = require('./pieces.js');
-const { BOAT } = require('./shore.js');
 
 const G = 100, LB = 'createdeco:long_blue_bricks', GRASS = 'grass_block[snowy=false]', KEEPS = '[distance=1,persistent=true,waterlogged=false]';
 const LANTERN = (hanging) => `lantern[hanging=${hanging},waterlogged=false]`, CHAIN = 'chain[axis=y,waterlogged=false]';
@@ -17,25 +16,40 @@ const PATH = patches([['create:cut_andesite_bricks', 3], ['stone_bricks', 3], ['
 const key = (x, z) => x + ',' + z;
 const BUILT = /brick|calcite|glass|deepslate|planks|_log|chalk|cincinnasite|obsidian/;
 
-/** A curve through points, in steps of a quarter of a block. */
-function curve(points, loop = false) {
-  const out = [], n = points.length, p = (i) => loop ? points[(i + n) % n] : points[Math.max(0, Math.min(n - 1, i))];
-  for (let s = 0; s < (loop ? n : n - 1); s++) {
-    const [a, b, c, d] = [p(s - 1), p(s), p(s + 1), p(s + 2)], m = Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) * 4);
-    for (let i = 0; i < m; i++) {
-      const t = i / m, at = (k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t);
-      out.push({ x: at(0), z: at(1) });
+/** The same line with a point every quarter of a block: a curve's own points lie closer at its ends. */
+function even(line) {
+  const out = [{ ...line[0] }];
+  let need = 0.25;
+  for (let i = 1; i < line.length; i++) {
+    let a = line[i - 1];
+    const b = line[i];
+    for (let d = Math.hypot(b.x - a.x, b.z - a.z); d >= need; d = Math.hypot(b.x - a.x, b.z - a.z)) {
+      a = { x: a.x + (b.x - a.x) * need / d, z: a.z + (b.z - a.z) * need / d };
+      out.push({ ...a });
+      need = 0.25;
     }
+    need -= Math.hypot(b.x - a.x, b.z - a.z);
   }
   return out;
 }
 
 /**
  * A path along a curve. It follows the land in steps of half a block, cuts into it and fills it up where it has to, and becomes a
- * wooden gallery with a rail where there is no land. `y` keeps it level, `y0` and `y1` are its heights at the ends.
+ * wooden gallery with a rail where there is no land, and a bridge over water. `y` keeps it level, `y0` and `y1` are its heights at the
+ * ends. It climbs no more than `steep` blocks in one; `arches` ([x, z, radius, height]) say where a bridge must leave room for a boat.
  */
-function trail(kit, points, { wide = 3, loop = false, lamps = 11, y, y0, y1, of = PATH, deck = 'spruce_planks', bank = 4 } = {}) {
-  const way = curve(points, loop), n = way.length, h = wide / 2, top = (x, z) => kit.tops.get(key(Math.round(x), Math.round(z)))?.top;
+function trail(kit, points, { wide = 3, loop = false, lamps = 11, y, y0, y1, of = PATH, deck = 'spruce_planks', bank = 4, steep = 0.34, arches = [], rail } = {}) {
+  const way = even(curve(points, loop)), n = way.length, h = wide / 2, at4 = (x, z) => kit.tops.get(key(Math.round(x), Math.round(z))), top = (x, z) => { const l = at4(x, z); return l && (l.wet ?? l.top); };
+  // where it leaves or meets a way that lies already, it does so at that way's height
+  const laid = kit.laid || (kit.laid = new Map()), met = (p) => {
+    let best, far = 2.3;
+    for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) {
+      const x = Math.round(p.x) + a, z = Math.round(p.z) + b, d = Math.hypot(x - p.x, z - p.z), v = laid.get(key(x, z));
+      if (v !== undefined && d < far) { far = d; best = v - 1; }
+    }
+    return best;
+  };
+  if (!loop && y === undefined) { y0 = y0 ?? met(way[0]); y1 = y1 ?? met(way[n - 1]); }
   for (const p of way) {
     let s = 0, c = 0;
     for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const t = top(p.x + a, p.z + b); if (t !== undefined) { s += t; c++; } }
@@ -57,10 +71,31 @@ function trail(kit, points, { wide = 3, loop = false, lamps = 11, y, y0, y1, of 
     const old = way.map((p) => p.y);
     way.forEach((p, i) => { let s = 0; for (let k = -20; k <= 20; k++) s += old[at(i + k)]; p.y = s / 41; });
   }
-  way.forEach((p, i) => {
-    if (y0 !== undefined) p.y = mix(y0, p.y, smooth(clamp(i / 48)));
-    if (y1 !== undefined) p.y = mix(y1, p.y, smooth(clamp((n - 1 - i) / 48)));
-  });
+  if (y === undefined) {
+    // no steeper than one can walk: between the nearest gentle line above the land and the nearest one below it
+    const s = steep / 4, limit = (list, pick) => {
+      const o = [...list];
+      for (let pass = 0; pass < (loop ? 2 : 1); pass++) {
+        for (let i = loop ? 0 : 1; i < n; i++) o[i] = pick(o[i], o[at(i - 1)], s);
+        for (let i = loop ? n - 1 : n - 2; i >= 0; i--) o[i] = pick(o[i], o[at(i + 1)], s);
+      }
+      return o;
+    }, up = (a, b, k) => Math.max(a, b - k), down = (a, b, k) => Math.min(a, b + k);
+    const line = way.map((p) => p.y), high = limit(line, up), low = limit(line, down);
+    way.forEach((p, i) => {
+      p.y = (high[i] + low[i]) / 2;
+      if (y0 !== undefined) p.y = clamp(p.y, y0 - s * i, y0 + s * i);
+      if (y1 !== undefined) p.y = clamp(p.y, y1 - s * (n - 1 - i), y1 + s * (n - 1 - i));
+    });
+    // dry feet over water
+    const need = limit(way.map((p) => {
+      let m = -999;
+      for (let b = -Math.ceil(h); b <= h; b++) for (let a = -Math.ceil(h); a <= h; a++) { const l = at4(p.x + a, p.z + b); if (l?.wet !== undefined) m = Math.max(m, l.wet + 1); }
+      for (const [x, z, r, H] of arches) if (Math.hypot(p.x - x, p.z - z) <= r) m = Math.max(m, H);
+      return m;
+    }), up);
+    way.forEach((p, i) => { p.y = Math.max(p.y, need[i]); });
+  }
   const near = new Map(), R = h + bank;
   way.forEach((p, i) => {
     for (let z = Math.floor(p.z - R); z <= p.z + R; z++) for (let x = Math.floor(p.x - R); x <= p.x + R; x++) {
@@ -73,10 +108,11 @@ function trail(kit, points, { wide = 3, loop = false, lamps = 11, y, y0, y1, of 
     const { x, z, d } = c, l = kit.tops.get(key(x, z)), Y = way[c.i].y, court = Math.abs(x) <= 62 && z > -76 && z < 40;
     if (d > h) {
       // the banks: no steeper than one block to a block
-      if (!l || court || built(x, z, Math.round(Y)) || kit.isLane(x, l.top + 1, z)) continue;
+      if (!l || l.wet !== undefined || court || built(x, z, Math.round(Y)) || kit.isLane(x, l.top + 1, z)) continue;
       const to = Math.round(clamp(l.top, Y - (d - h), Y + (d - h)));
       if (to === l.top) continue;
-      for (let j = l.top + 1; j <= to; j++) kit.set(x, j, z, 'dirt');
+      if (to - l.top > 4) continue;
+      for (let j = l.top; j <= to; j++) kit.set(x, j, z, j < to - 1 ? hash(x, z + j, 403) < 0.4 ? PART.moss : PART.rock : 'dirt');
       for (let j = to + 1; j <= l.top; j++) kit.g.set(x, j, z, 'air');
       kit.set(x, to, z, GRASS);
       l.top = to;
@@ -84,8 +120,10 @@ function trail(kit, points, { wide = 3, loop = false, lamps = 11, y, y0, y1, of 
     }
     const level = Math.round((Y + 1) * 2) / 2, low = Math.floor(level);
     if (court && built(x, z, G)) continue;
+    if (Math.abs(laid.get(key(x, z)) - level) < 2.1) continue;
+    laid.set(key(x, z), level);
     c.level = level;
-    if (l || court) {
+    if (l && l.wet === undefined || court && !l) {
       const ground = l ? l.top : G;
       for (let j = ground; j < low; j++) kit.set(x, j, z, PART.foot);
       for (let j = low; j <= Math.max(ground, low + 4); j++) kit.set(x, j, z, 'air');
@@ -95,12 +133,13 @@ function trail(kit, points, { wide = 3, loop = false, lamps = 11, y, y0, y1, of 
     } else {
       kit.step(x, z, level, deck, 4);
       c.deck = true;
-      if (c.i % 20 < 4) kit.set(x, low - 2, z, 'dark_oak_log[axis=x]');
+      if (l) { if (d > h - 0.9 && c.i % 20 < 4) for (let j = low - 2; j > l.top; j--) kit.g.set(x, j, z, 'dark_oak_log[axis=y]'); } else if (c.i % 20 < 4) kit.set(x, low - 2, z, 'dark_oak_log[axis=x]');
     }
   }
   // the rail stands outside the gallery's own width, on a plank of its own
   for (const c of near.values()) {
-    if (c.d <= h || c.d > h + 1.3 || kit.tops.has(key(c.x, c.z)) || !loop && (c.i < 3 || c.i > n - 4)) continue;
+    const own = kit.tops.get(key(c.x, c.z));
+    if (c.d <= h || c.d > h + 1.3 || rail === false || own && own.wet === undefined || !loop && (c.i < 3 || c.i > n - 4)) continue;
     const o = ALL.map((s) => near.get(key(c.x + OUT[s][0], c.z + OUT[s][1]))).find((q) => q && q.deck);
     if (!o || kit.isLane(c.x, Math.ceil(o.level), c.z) || !kit.g.empty(c.x, Math.ceil(o.level), c.z)) continue;
     const Y = Math.ceil(o.level);
@@ -110,8 +149,8 @@ function trail(kit, points, { wide = 3, loop = false, lamps = 11, y, y0, y1, of 
   }
   // lamps along the way, now on this side and now on that
   if (lamps) for (let i = lamps * 2, s = 1; i < n - 8; i += lamps * 4, s = -s) {
-    const p = way[i], q = way[at(i + 2)], m = Math.hypot(q.x - p.x, q.z - p.z) || 1, x = Math.round(p.x - (q.z - p.z) / m * s * (h + 1.2)), z = Math.round(p.z + (q.x - p.x) / m * s * (h + 1.2)), t = kit.tops.get(key(x, z))?.top ?? (y === undefined ? undefined : y);
-    if (t === undefined || !kit.g.empty(x, t + 1, z) || kit.isLane(x, t + 1, z) || kit.g.empty(x, t, z)) continue;
+    const p = way[i], q = way[at(i + 2)], m = Math.hypot(q.x - p.x, q.z - p.z) || 1, x = Math.round(p.x - (q.z - p.z) / m * s * (h + 1.2)), z = Math.round(p.z + (q.x - p.x) / m * s * (h + 1.2)), l = kit.tops.get(key(x, z)), t = l?.top ?? (y === undefined ? undefined : y);
+    if (t === undefined || l?.wet !== undefined || !kit.g.empty(x, t + 1, z) || kit.isLane(x, t + 1, z) || kit.g.empty(x, t, z)) continue;
     lamp(kit, x, t, z);
   }
   return way;
@@ -128,9 +167,9 @@ function lamp(kit, x, y, z) {
 function level(kit, cx, cz, r, y, floor, bank = 4) {
   for (let z = Math.floor(cz - r - bank); z <= cz + r + bank; z++) for (let x = Math.floor(cx - r - bank); x <= cx + r + bank; x++) {
     const d = Math.hypot(x - cx, z - cz), l = kit.tops.get(key(x, z));
-    if (!l || d > r + bank || BUILT.test(kit.g.get(x, y + 2, z))) continue;
+    if (!l || l.wet !== undefined || d > r + bank || BUILT.test(kit.g.get(x, y + 2, z))) continue;
     const to = d <= r + 0.35 ? y : Math.round(clamp(l.top, y - (d - r), y + (d - r)));
-    for (let j = l.top + 1; j <= to; j++) kit.set(x, j, z, 'dirt');
+    for (let j = l.top; j <= to; j++) kit.set(x, j, z, j < to - 1 ? hash(x, z + j, 403) < 0.4 ? PART.moss : PART.rock : 'dirt');
     for (let j = to + 1; j <= Math.max(l.top, to + 5); j++) if (j <= l.top || d <= r) kit.g.set(x, j, z, 'air');
     if (to !== l.top) kit.set(x, to, z, GRASS);
     if (d <= r + 0.35 && floor) { const b = floor(x - cx, z - cz, d); if (b) kit.set(x, to, z, b); }
@@ -141,164 +180,6 @@ const topAt = (kit, x, z) => kit.tops.get(key(Math.round(x), Math.round(z)))?.to
 
 const place = (kit, name, use, x, z, r, y = topAt(kit, x, z)) => kit.places.push({ name, use, x: Math.round(x), y, z: Math.round(z), r });
 const bench = (kit, x, y, z, back, long = 3) => { for (let i = 0; i < long; i++) { const X = x + (back === 'n' || back === 's' ? i : 0), Z = z + (back === 'e' || back === 'w' ? i : 0); if (free(kit, X, y + 1, Z)) kit.set(X, y + 1, Z, `spruce_stairs[facing=${{ n: 'north', s: 'south', e: 'east', w: 'west' }[back]},half=bottom,shape=straight,waterlogged=false]`); } };
-
-/** The way round the whole island, and the way out on to its two horns. */
-function around(kit) {
-  trail(kit, [[0, 53], [-24, 51], [-44, 50], [-55, 53], [-64, 56.5], [-74, 53], [-82, 45], [-83, 32], [-77, 18], [-75, 4], [-76.5, -18], [-76, -34], [-75, -50], [-77, -66], [-80, -80], [-73, -91], [-58, -92], [-38, -90], [-16, -89], [0, -89], [24, -89], [46, -90], [60, -92], [74, -91], [81, -82], [78, -67], [75, -50], [75.5, -34], [76.5, -18], [75, 2],
-    [76, 18], [80, 31], [83, 42], [76, 51], [66, 56.5], [55, 53], [44, 50], [24, 51]], { loop: true, wide: 3.4 });
-  trail(kit, [[-83, 42], [-90, 52], [-92, 66], [-88, 78], [-80, 89], [-70, 97], [-59, 101]], { wide: 2.8 });
-  trail(kit, [[83, 40], [88, 52], [87, 66], [82, 77], [76, 85], [68, 92], [59, 96]], { wide: 2.8 });
-  trail(kit, [[-91, 68], [-95, 75], [-101, 78.5], [-107, 78.5]], { wide: 2.8, y1: BOAT.y, lamps: 0 });
-}
-
-/** The places along the way. */
-function places(kit) {
-  // before the gate: a half round of pale stone, a balustrade over the clouds, two basins
-  level(kit, 0, 52, 11, G, (a, b, d) => b < -5 ? undefined : d > 10 ? PART.trim() : Math.abs(a) < 2 ? 'create:polished_cut_calcite' : Math.round(d) === 6 ? 'create:polished_cut_asurine' : (a + b) & 1 ? 'create:polished_cut_andesite' : 'create:polished_cut_calcite', 3);
-  for (let x = -12; x <= 12; x++) {
-    let z = 70;
-    while (z > 50 && !kit.tops.has(key(x, z))) z--;
-    if (kit.g.empty(x, G, z)) { kit.fill(x, G - 2, z, x, G, z, PART.trim); }
-    kit.set(x, G, z, PART.trim);
-    kit.set(x, G + 1, z, x && x % 4 === 0 ? PART.pale : RAIL);
-    if (x && x % 4 === 0) kit.set(x, G + 2, z, x % 8 ? LANTERN(false) : LEAF.moon(x, G + 2, z) + KEEPS);
-  }
-  for (const s of [-1, 1]) {
-    const x = s * 8, z = 55;
-    kit.round(x, z, 2, (a, b, dx, dz, edge) => { kit.set(a, G, b, PART.pale); kit.set(a, G + 1, b, edge ? PART.pale : 'water[level=0]'); });
-    kit.set(x, G + 1, z, PART.pale); kit.set(x, G + 2, z, 'sea_lantern'); kit.set(x, G + 3, z, slab(LB));
-    for (const d of ALL) if (d !== 's') bed(kit, x + OUT[d][0] * 3, G, z + OUT[d][1] * 3 + (d === 'n' ? 0 : 0), 3);
-  }
-  place(kit, 'Forecourt', 'who comes by boat is greeted here; fairs, a stage under the rose window', 0, 52, 11, G);
-  // the western horn: a crescent that stands as the ring does
-  {
-    const x = -59, z = 101, y = Math.round(topAt(kit, x, z));
-    level(kit, x, z, 5, y, (a, b, d) => d > 4 ? PART.trim() : (a + b) & 1 ? 'create:polished_cut_asurine' : 'create:polished_cut_calcite');
-    for (let b = -4; b <= 4; b++) for (let a = -4; a <= 4; a++) {
-      const d = Math.hypot(a, b), e = Math.hypot(a - 1.7, b - 1.2);
-      if (d > 4.3 || e < 3.1) continue;
-      for (const c of [3, 4]) kit.set(x + a, y + 5 + b, z + c, PART.pale);
-    }
-    kit.set(x + 1, y + 6, z + 3, LAMP.pale); kit.set(x + 1, y + 7, z + 3, CHAIN); kit.set(x + 1, y + 8, z + 3, PART.pale);
-    bench(kit, x - 4, y, z - 1, 'w');
-    place(kit, 'Shrine of the crescent', 'the whole castle across the bay: the best view of all', x, z, 5, y);
-  }
-  // the eastern horn: arches that lead nowhere
-  {
-    const x = 59, z = 96, y = Math.round(topAt(kit, x, z));
-    level(kit, x, z, 5, y, (a, b, d) => hash(a + 9, b + 9, 403) < 0.35 ? 'moss_block' : PATH(a, y, b));
-    for (const [i, hole] of [[-4, 0], [0, 1], [4, 0]]) for (let j = 1; j <= 7; j++) for (let a = -3; a <= 3; a++) {
-      const r = Math.hypot(a, Math.max(0, j - 4));
-      if (r < 2.2 || r > 3.4 || hole && j > 5 && a > 0) continue;
-      if (free(kit, x + i, y + j, z + a)) kit.set(x + i, y + j, z + a, j > 5 && hash3(i, j, a, 404) < 0.3 ? LEAF.deep(x, j, z) + KEEPS : PART.pale(x + i, y + j, z + a));
-    }
-    bench(kit, x - 1, y, z + 4, 's');
-    place(kit, 'Broken arches', 'a quiet corner at the end of the eastern horn', x, z, 5, y);
-  }
-  // north: a ring of old stones, and the hill with its seat
-  {
-    const x = 12, z = -102, y = Math.round(topAt(kit, x, z));
-    level(kit, x, z, 8, y, (a, b, d) => d < 1.5 ? 'create:polished_cut_asurine' : Math.abs(d - 4) < 0.6 ? PART.pale(a, y, b) : undefined);
-    for (let i = 0; i < 9; i++) {
-      const t = i * Math.PI * 2 / 9 + 0.2, a = Math.round(x + Math.cos(t) * 7), b = Math.round(z + Math.sin(t) * 7), high = 3 + Math.floor(3.5 * hash(i, 5, 405));
-      if (i === 7) continue;
-      for (let j = 1; j <= high; j++) for (const k of [0, 1]) if (free(kit, a + k, y + j, b) && (k === 0 || j < high)) kit.set(a + k, y + j, b, j === high - 1 && k === 0 ? 'chiseled_stone_bricks' : 'biomeswevegone:mossy_stone');
-    }
-    kit.set(x, y, z, LAMP.pale);
-    place(kit, 'Ring of stones', 'older than the castle; rites, a portal, a storyteller', x, z, 7, y);
-    trail(kit, [[12, -90], [12, -95]], { wide: 2.4, lamps: 0 });
-    trail(kit, [[-10, -90], [-17, -93], [-25, -96], [-32, -101]], { wide: 2.4, lamps: 0 });
-    const hy = Math.round(topAt(kit, -32, -101));
-    level(kit, -34, -101, 3, hy, (a, b, d) => (a + b) & 1 ? 'mossy_stone_bricks' : 'create:polished_cut_andesite', 2);
-    bench(kit, -35, hy, -103, 'n');
-    lamp(kit, -37, hy, -101);
-    place(kit, 'Seat on the hill', 'the back of the castle, and the wild islands', -34, -101, 3, hy);
-  }
-  // east: a pool that runs over the edge
-  {
-    const x = 85, z = -28;
-    let y = 200;
-    for (let b = -6; b <= 6; b++) for (let a = -6; a <= 6; a++) if (Math.hypot(a, b) < 6) y = Math.min(y, kit.tops.get(key(x + a, z + b))?.top ?? 200);
-    level(kit, x, z, 6, y, undefined, 5);
-    for (const [k, l] of kit.tops) {
-      const [X, Z] = k.split(',').map(Number), d = Math.hypot(X - x, (Z - z) * 1.1) + (noise(X + 90, Z + 90, 3, 406) - 0.5) * 2, run = X > x && Math.abs(Z - z) < 2;
-      if (d > 4.5 && !run) { if (d < 5.6 && X < x + 5) kit.set(X, l.top, Z, hash(X, Z, 407) < 0.5 ? PART.pale : 'moss_block'); continue; }
-      for (let j = y + 1; j <= l.top; j++) kit.g.set(X, j, Z, 'air');
-      kit.set(X, y, Z, 'water[level=0]');
-      kit.set(X, y - 1, Z, d < 3 && hash(X, Z, 408) < 0.2 ? 'sea_lantern' : PART.rock);
-      if (d < 4 && hash(X, Z, 409) < 0.2) kit.set(X, y + 1, Z, hash(X, Z, 410) < 0.5 ? 'biomesoplenty:waterlily' : 'lily_pad');
-      l.top = y;
-      if (run && !kit.tops.has(key(X + 1, Z))) for (let j = y; j >= 34; j--) kit.set(X + 1, j, Z, 'water[level=8]');
-    }
-    bench(kit, x - 7, y, z - 1, 'w');
-    place(kit, 'Mirror pool', 'water lilies, and the moon twice', x - 6, z, 4, y);
-  }
-  // west: an orchard with hives
-  for (const [i, [x, z]] of [[-83, 2], [-88, -6], [-83, -12], [-89, -31], [-83, -36], [-88, -42]].entries()) {
-    const y = topAt(kit, x, z);
-    tree(kit, x, y + 1, z, { high: 5, wide: 2.6, log: 'stripped_dark_oak_log[axis=y]', leaf: i % 2 ? 'biomeswevegone:flowering_orchard_leaves' : 'biomeswevegone:orchard_leaves', seed: 40 + i });
-  }
-  for (const [x, z] of [[-82, -26], [-82, -28]]) { const y = topAt(kit, x, z); kit.set(x, y + 1, z, FENCE('spruce')); kit.set(x, y + 2, z, 'beehive[facing=east,honey_level=3]'); }
-  place(kit, 'Orchard', 'fruit, hives, a gardener', -85, -22, 6);
-}
-
-/** Rope bridges to three small islands, each with a reward. */
-function islets(kit) {
-  const rope = { deck: 'spruce_planks', rail: FENCE('spruce'), wide: 3.6, sag: 2 };
-  const on = (x, z) => kit.tops.has(key(x, z));
-  const spur = (pts, o) => trail(kit, pts, { wide: 2.8, lamps: 0, ...o });
-  // west: the lantern tree
-  spur([[-77, -24], [-84, -23], [-90, -23]], {});
-  let y = Math.round(topAt(kit, -90, -23));
-  kit.bridge({ ...rope, points: [[-90, -23], [-102, -21], [-116, -20]], y0: y + 1, y1: 105, skip: (x, z) => on(x, z) && x > -90 });
-  for (let i = 0; i < 26; i++) {
-    const x = -124 + Math.round(12 * (hash(i, 1, 411) - 0.5)), z = -20 + Math.round(12 * (hash(i, 2, 411) - 0.5));
-    let t = 122;
-    while (t > 107 && !/leaves/.test(kit.g.get(x, t, z))) t--;
-    while (t > 107 && /leaves/.test(kit.g.get(x, t, z))) t--;
-    if (t <= 108 || !kit.g.empty(x, t, z)) continue;
-    const long = 1 + Math.floor(hash(i, 3, 411) * 2);
-    if (t - long < 107) continue;
-    for (let j = 0; j < long; j++) kit.set(x, t - j, z, CHAIN);
-    kit.set(x, t - long, z, LANTERN(true));
-  }
-  bench(kit, -121, 104, -26, 'n');
-  place(kit, 'Lantern tree', 'a hundred lights in one crown; wishes hang here', -119, -20, 5, 104);
-  // east: the watch's ruin, and what it guarded
-  spur([[77, -8], [82, -7], [87, -6]], {});
-  y = Math.round(topAt(kit, 87, -6));
-  kit.bridge({ ...rope, points: [[87, -6], [103, 1], [118, 9]], y0: y + 1, y1: 95, skip: (x, z) => on(x, z) && x < 87 });
-  for (let x = 124; x <= 126; x++) for (let j = 95; j < 98; j++) kit.set(x, j, 9, 'air');
-  for (const [a, b] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]]) kit.set(128 + a, 95, 10 + b, a || b ? 'amethyst_cluster[facing=up,waterlogged=false]' : 'amethyst_block');
-  kit.set(128, 96, 10, 'amethyst_cluster[facing=up,waterlogged=false]');
-  for (const [a, b] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) kit.set(128 + a, 94, 10 + b, LAMP.pale);
-  place(kit, 'Ruin of the watch', 'a heart of amethyst in a broken tower', 121, 9, 4, 94);
-  // north: the hermit
-  spur([[26, -90], [31, -98], [35, -106]], {});
-  y = Math.round(topAt(kit, 35, -106));
-  kit.bridge({ ...rope, points: [[35, -106], [46, -122], [57, -142]], y0: y + 1, y1: 109, sag: 1, skip: (x, z) => on(x, z) && z > -106 });
-  hut(kit, 62, 108, -152);
-  place(kit, 'Hermit\'s island', 'a hut, a fire, and somebody who knows more than they say', 57, -145, 4, 108);
-}
-
-/** A small house of wood with a turf roof. */
-function hut(kit, x, y, z) {
-  for (let b = -3; b <= 3; b++) for (let a = -2; a <= 2; a++) {
-    kit.set(x + a, y, z + b, 'spruce_planks');
-    const side = Math.abs(a) === 2 || Math.abs(b) === 3, post = Math.abs(a) === 2 && Math.abs(b) === 3;
-    for (let j = 1; j <= 3; j++) kit.set(x + a, y + j, z + b, post ? 'dark_oak_log[axis=y]' : side ? j === 1 ? 'cobblestone' : 'spruce_planks' : 'air');
-    for (let j = 4; j <= 6 - Math.abs(a); j++) kit.set(x + a, y + j, z + b, side && Math.abs(b) === 3 ? 'spruce_planks' : 'air');
-  }
-  for (let b = -4; b <= 4; b++) for (let a = -3; a <= 3; a++) kit.set(x + a, y + 7 - Math.abs(a), z + b, a ? stairs('mossy_cobblestone', a < 0 ? 'e' : 'w') : 'moss_block');
-  for (const b of [0]) for (let j = 1; j <= 2; j++) kit.set(x - 2, y + j, z + b, 'air');
-  kit.keep(x - 3, y + 1, z, 2); kit.keep(x - 2, y + 1, z, 2); kit.keep(x - 1, y + 1, z, 2);
-  for (const b of [-2, 2]) { kit.set(x - 2, y + 2, z + b, 'betternether:quartz_glass_framed_yellow'); kit.set(x + 2, y + 2, z + b, 'betternether:quartz_glass_framed_yellow'); }
-  kit.set(x + 1, y + 1, z - 2, 'twilightforest:canopy_bookshelf'); kit.set(x + 1, y + 2, z - 2, 'twilightforest:canopy_bookshelf');
-  kit.set(x + 1, y + 1, z + 2, 'light_blue_wool'); kit.set(x + 1, y + 1, z + 1, 'blue_wool');
-  kit.set(x, y + 5, z, LANTERN(true));
-  kit.set(x - 5, y + 1, z + 4, 'campfire[facing=north,lit=true,signal_fire=false,waterlogged=false]');
-  bench(kit, x - 6, y, z + 6, 's', 2);
-}
 
 /** Paths, fountains and beds between the houses. */
 function courts(kit) {
@@ -383,8 +264,8 @@ function meadow(kit) {
 /** Under the rock: crystals that shine into the clouds, roots, and strands of light. */
 function below(kit) {
   const list = [...kit.tops.entries()];
-  for (let i = 0; i < 26; i++) {
-    const t = i * 2.4, far = 14 + 62 * hash(i, 3, 430), x = Math.round(Math.cos(t) * far), z = Math.round(-22 + Math.sin(t) * far), l = kit.tops.get(key(x, z));
+  for (let i = 0; i < 40; i++) {
+    const t = i * 2.4, far = 14 + 86 * hash(i, 3, 430), x = Math.round(Math.cos(t) * far), z = Math.round(-12 + Math.sin(t) * far * 0.9), l = kit.tops.get(key(x, z));
     if (!l) continue;
     for (const [a, b, long] of [[0, 0, 9], [2, 1, 6], [-2, 1, 5], [1, -2, 6], [-1, -2, 4], [3, -1, 3]]) {
       const o = kit.tops.get(key(x + a, z + b));
@@ -424,7 +305,9 @@ function clouds(kit) {
     if (k > 0 && !shaded(x, z, 14)) puff(x, z, bowl(x, z) + Math.min(1, k * 7) * lift * (0.4 + hash(i, j, seed + 2)), mix(r0, r1, clamp(k * 5) * (0.5 + 0.5 * hash(i, j, seed + 3))), 0.72);
   }
   // where the waters fall, the spray heaps up
-  for (const [x, z] of [[-48, 66], [43, 66], [0, 62]]) for (let n = 0; n < 7; n++) puff(x + (hash(x, n, 461) - 0.5) * 22, z + 6 + hash(x, n, 462) * 14, 26 + 4 * hash(x, n, 463), 6 + 5 * hash(x, n, 464), 0.7);
+  const spray = [];
+  for (const o of kit.over) if (!spray.some(([x, z]) => Math.hypot(x - o.x, z - o.z) < 12)) spray.push([o.x, o.z]);
+  for (const [x, z] of spray) for (let n = 0; n < 7; n++) puff(x + (hash(x, n, 461) - 0.5) * 22 + Math.sign(x) * (Math.abs(x) > 60 ? 9 : 0), z + Math.sign(z + 14) * 8 + (hash(x, n, 462) - 0.3) * 14, 26 + 4 * hash(x, n, 463), 6 + 5 * hash(x, n, 464), 0.7);
   for (let z = -H; z < H; z++) for (let x = -H; x < H; x++) {
     const i = (z + H) * WIDE + x + H;
     if (up[i] < 0) continue;
@@ -485,23 +368,9 @@ function grotto(kit) {
   }
 }
 
-/** One can step from the quay into the boat. */
-function gangway(kit) {
-  const { x, y, z } = BOAT;
-  for (const i of [2, 3, 4]) {
-    kit.set(x + i, y, z - 3, 'spruce_planks');
-    for (let j = 1; j < 4; j++) kit.set(x + i, y + j, z - 3, 'air');
-    kit.set(x + i, y, z - 2, slab('spruce_planks'));
-    kit.set(x + i, y + 1, z - 2, 'air');
-  }
-  place(kit, 'Quay', 'the airship: whoever steps in goes back to their desktop', x + 4, z - 5, 3, y);
-}
-
 function grounds(kit) {
-  around(kit);
-  places(kit);
-  islets(kit);
+  require('./around.js').around(kit);
   courts(kit);
 }
 
-module.exports = { grounds, grotto, meadow, below, clouds, gangway, trail, level, table, BACK };
+module.exports = { grounds, grotto, meadow, below, clouds, trail, level, lamp, topAt, place, bench, key, PATH, BUILT };

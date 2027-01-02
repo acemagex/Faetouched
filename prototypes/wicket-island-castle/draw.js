@@ -246,15 +246,24 @@ function work() {
         dx = dx / len || 1e-9;
         dy = dy / len || 1e-9;
         dz = dz / len || 1e-9;
-        const ox = view.x - LOW, oy = view.y - FLOOR, oz = view.z - LOW, stepX = dx > 0 ? 1 : -1, stepY = dy > 0 ? 1 : -1, stepZ = dz > 0 ? 1 : -1, ix = Math.abs(1 / dx), iy = Math.abs(1 / dy), iz = Math.abs(1 / dz);
+        let ox = view.x - LOW, oy = view.y - FLOOR, oz = view.z - LOW, mirror, leg = 0, left = 1;
+        c[0] = c[1] = c[2] = 0;
+        const o3 = (py * w + pxl);
+        if (hit) { hit[o3] = -1; far[o3 * 2] = Infinity; }
+        // a second leg, where still water throws the ray back
+        for (; leg < 2; leg++) {
+        if (leg) {
+          if (!mirror) break;
+          [ox, oy, oz] = mirror.at;
+          dy = -dy;
+          left = mirror.much;
+        }
+        const stepX = dx > 0 ? 1 : -1, stepY = dy > 0 ? 1 : -1, stepZ = dz > 0 ? 1 : -1, ix = Math.abs(1 / dx), iy = Math.abs(1 / dy), iz = Math.abs(1 / dz);
         // from outside: to where the land's box begins
         let t = 0, side = -1;
         const enter = (o, d, most) => d > 0 ? [-o / d, (most - o) / d] : [(most - o) / d, -o / d];
         const [ax, bx] = enter(ox, dx, WIDE), [ay, by] = enter(oy, dy, HIGH), [az, bz] = enter(oz, dz, WIDE), a0 = Math.max(ax, ay, az), b0 = Math.min(bx, by, bz);
-        let left = 1, wet = false, before = 0;
-        c[0] = c[1] = c[2] = 0;
-        const o3 = (py * w + pxl);
-        if (hit) { hit[o3] = -1; far[o3 * 2] = Infinity; }
+        let wet = leg > 0, before = 0;
         if (b0 > Math.max(0, a0)) {
           if (a0 > 0) {
             t = a0 + 1e-4;
@@ -324,7 +333,7 @@ function work() {
                 show(hx, hy, hz, p, NX[side], NY[side], NZ[side], 1, t, block[cell] >= 13 && shinesAt(n) ? 1 : 0);
                 break;
               }
-              if (hit && hit[o3] < 0) { hit[o3] = n; far[o3 * 2] = t; far[o3 * 2 + 1] = side; }
+              if (hit && !leg && hit[o3] < 0) { hit[o3] = n; far[o3 * 2] = t; far[o3 * 2 + 1] = side; }
               left = 0;
               break;
             }
@@ -337,10 +346,20 @@ function work() {
                 const tint = [0x39, 0x38, 0xC9];
                 if (!shader) add(px[o] * tint[0] / 255 * look(map, lamp[0], lamp[1], 0), px[o + 1] * tint[1] / 255 * look(map, lamp[0], lamp[1], 1), px[o + 2] * tint[2] / 255 * look(map, lamp[0], lamp[1], 2), px[o + 3] / 255, t2);
                 else {
-                  const s2 = skyAt(Math.abs(dy)).map((v) => Math.pow(v / 255, 2.2)), lm = (lamp[1] / 15) ** 3;
-                  add(s2[0] * 0.5 + 0.004 + 0.2 * lm, s2[1] * 0.5 + 0.008 + 0.1 * lm, s2[2] * 0.5 + 0.02 + 0.03 * lm, 0.7, t2);
+                  const lm = (lamp[1] / 15) ** 3;
+                  if (t2 > t + 1e-9 || side === 1) {
+                    // from above: a mirror, the more the flatter one looks, over deep blue
+                    const much = 0.12 + 0.88 * (1 - Math.abs(dy)) ** 4, ripple = 0.5 + px[o] / 255;
+                    mirror = { at: [ox + dx * t2, oy + dy * t2 + 0.002, oz + dz * t2], much: left * much };
+                    left *= 1 - much;
+                    add((0.004 + 0.05 * lm) * ripple, (0.014 + 0.05 * lm) * ripple, (0.05 + 0.05 * lm) * ripple, 0.72, t2);
+                  } else {
+                    // from the side: falling water, in white strands
+                    const X = ox + dx * t2, Y = oy + dy * t2, Z = oz + dz * t2, u = Math.floor((side > 3 ? Z : X) * 8), k = Math.sin(u * 12.9898) * 43758.5453, thread = k - Math.floor(k), q = Math.sin(u * 7.13 + Math.floor(Y * 1.5 + thread * 9) * 3.7) * 0.5 + 0.5, v = (0.25 + 0.75 * thread * q) * (0.35 + 0.65 * lamp[0] / 15);
+                    add(0.13 * v + 0.35 * lm * v, 0.19 * v + 0.2 * lm * v, 0.34 * v + 0.09 * lm * v, 0.5 + 0.35 * thread * q, t2);
+                  }
                 }
-                if (hit && hit[o3] < 0) { hit[o3] = n; far[o3 * 2] = t2; far[o3 * 2 + 1] = 1; }
+                if (hit && !leg && hit[o3] < 0) { hit[o3] = n; far[o3 * 2] = t2; far[o3 * 2 + 1] = 1; }
               }
             } else if (kind === PIECES) {
               // the nearest of its pieces that the ray meets; what one sees through goes on behind
@@ -371,7 +390,7 @@ function work() {
                 read(which, a * nums[q + 7] + b * nums[q + 8] + e * nums[q + 9], a * nums[q + 10] + b * nums[q + 11] + e * nums[q + 12]);
                 const s = back ? -1 : 1, al = glass[n] ? Math.max(0.12, texel[3] / 255) : 1;
                 show(ox + dx * best, oy + dy * best, oz + dz * best, which, nums[q] * s, nums[q + 1] * s, nums[q + 2] * s, al, best, block[cell] >= 9 && shinesAt(n) && texel[0] + texel[1] + texel[2] > 420 ? 1 : 0);
-                if (hit && hit[o3] < 0 && al > 0.5) { hit[o3] = n; far[o3 * 2] = best; far[o3 * 2 + 1] = nums[q + 14]; }
+                if (hit && !leg && hit[o3] < 0 && al > 0.5) { hit[o3] = n; far[o3 * 2] = best; far[o3 * 2 + 1] = nums[q + 14]; }
                 if (al >= 1 || left < 0.02) { left = al >= 1 ? 0 : left; break; }
                 from = best + 1e-4;
               }
@@ -398,6 +417,7 @@ function work() {
         if (left > 0.02) {
           const s = skyAt(dy);
           for (let i = 0; i < 3; i++) c[i] += left * (shader ? Math.pow(s[i] / 255, 2.2) : s[i]);
+        }
         }
         out[o3 * 3] = c[0];
         out[o3 * 3 + 1] = c[1];

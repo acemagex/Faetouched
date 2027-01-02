@@ -26,7 +26,7 @@ function main() {
   if (lost.length) throw new Error('nobody gets to: ' + lost.map((r) => r.name).join(', '));
   said(`${open.kit.rooms.length} rooms and ${open.kit.places.length} places outside, all reached`);
   // shut, as in the file
-  const { grid } = make({ gate: 'shut' }), { unknown, mods } = ids.check(grid);
+  const { grid } = make({ gate: 'shut', boat: false }), { unknown, mods } = ids.check(grid);
   if (unknown.length) throw new Error('no such block: ' + unknown.join(', '));
   said(`${grid.names.length} states of blocks from ${Object.keys(mods).join(', ')}`);
   const speed = flight.check(grid);
@@ -36,7 +36,7 @@ function main() {
   said('lit');
   const more = picture ? Object.fromEntries(PICTURE.map((f) => ['picture/' + f, fs.readFileSync(path.join(picture, f))])) : {};
   fs.mkdirSync(path.dirname(path.resolve(zip)), { recursive: true });
-  const n = require('../wicket-castle/anvil.js').write(grid, lit, zip, flight.PLAN, require('./shore.js').BOATS || [], land, more);
+  const n = require('../wicket-castle/anvil.js').write(grid, lit, zip, flight.PLAN, require('./shore.js').BOATS, land, more);
   said(`${zip}: ${(n / 1048576).toFixed(1)} MB${picture ? ', with its picture' : ''}`);
 }
 
