@@ -11,8 +11,8 @@ const { ASSETS } = require('./swatches.js');
 const { VIEWS, NIGHT } = require('./eye.js');
 const { writePng } = require('../../tools/png-rgba.js');
 
-/** The whole land, as it stands today. */
-function make({ sea = true } = {}) {
+/** The whole land, as it stands today; the gate stands 'open', as in the game, or 'shut', as in the file and in the picture. */
+function make({ sea = true, gate = 'open' } = {}) {
   const grid = new Grid(), kit = new Kit(grid);
   kit.tops = require('./land.js').island(kit);
   const c = require('./castle.js'), green = require('./green.js'), grounds = require('./grounds.js');
@@ -21,6 +21,7 @@ function make({ sea = true } = {}) {
   require('./rooms.js').rooms(kit);
   grounds.grounds(kit);
   green.crownTree(kit, c.WILD);
+  require('./wild.js').boughs(kit);
   green.trees(kit);
   green.ivy(kit);
   green.rim(kit);
@@ -32,6 +33,7 @@ function make({ sea = true } = {}) {
   grounds.below(kit);
   if (sea) grounds.clouds(kit);
   kit.soften();
+  require('./gate.js').gate(kit, gate);
   require('./rooms.js').join(kit);
   return { grid, kit };
 }

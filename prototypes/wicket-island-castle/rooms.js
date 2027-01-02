@@ -7,6 +7,9 @@ const { RAIL, OUT, BACK, ALL, at } = require('./kit.js');
 const { G, WALL, ROUND, TALL } = require('./castle.js');
 const { LEAF } = require('./green.js');
 const piece = require('./pieces.js');
+const { signOf, Space, gallery, organ } = require('./signs.js');
+const { galleries } = require('./galleries.js');
+const wild = require('./wild.js');
 
 const LB = 'createdeco:long_blue_bricks', GOLD = 'betternether:cincinnasite_block', CHAIN = 'chain[axis=y,waterlogged=false]';
 const KEEPS = '[distance=1,persistent=true,waterlogged=false]';
@@ -148,8 +151,8 @@ const LINING = {
   stone: { low: 'create:cut_asurine_bricks', wall: 'create:cut_andesite_bricks', post: 'createdeco:long_blue_bricks' },
 };
 /** Lines the walls, one block deep, and only where another block lies behind: the outside never changes. */
-function line(kit, r, cells, theme, high) {
-  const L = LINING[theme];
+function line(kit, r, cells, theme, high, own) {
+  const L = own?.line || LINING[theme];
   for (const c of cells.values()) for (const d of ALL) {
     const x = c.x + OUT[d][0], z = c.z + OUT[d][1], k = ((x + z) % 6 + 6) % 6;
     if (cells.has(x + ',' + z)) continue;
@@ -171,7 +174,7 @@ function medal(kind, dx, dz) {
 }
 
 /** Lays a floor: a pale edge, the room's own wood or stone, a round or a square in its middle. */
-function pave(kit, r, cells, theme, kind, n = 0) {
+function pave(kit, r, cells, theme, kind, n = 0, own) {
   const wood = WOODS[THEMES[theme].wood][0], A = r.r ?? r.a, B = r.r ?? r.b;
   for (const c of cells.values()) {
     const dx = c.x - r.x, dz = c.z - r.z, d = r.r ? Math.hypot(dx, dz) : Math.max(Math.abs(dx) - (A - Math.min(A, B)), Math.abs(dz) - (B - Math.min(A, B))), in1 = (r.r ?? Math.min(A, B)) - d;
@@ -180,6 +183,7 @@ function pave(kit, r, cells, theme, kind, n = 0) {
     else if (r.r && medal(n % 3, Math.round(dx), Math.round(dz))) b = medal(n % 3, Math.round(dx), Math.round(dz));
     else if (!r.r && /books|rest|art|stars/.test(theme) && Math.abs(dx) < A * 0.55 && Math.abs(dz) < B * 0.5) b = Math.abs(dx) > A * 0.55 - 1 || Math.abs(dz) > B * 0.5 - 1 ? 'yellow_wool' : 'blue_wool';
     else if (r.r > 10 && Math.abs(d - r.r * 0.55) < 0.6) b = 'create:polished_cut_asurine';
+    if (own?.floor && in1 >= 0.8) b = own.floor(Math.round(dx), Math.round(dz), Math.hypot(dx, dz), r.r ?? Math.min(A, B)) || b;
     kit.set(c.x, r.y, c.z, b);
   }
 }
@@ -201,14 +205,19 @@ function spireLights(kit, r) {
 }
 
 /** Beams under a flat ceiling, and what hangs from them. */
-function beams(kit, r, cells, theme) {
+function beams(kit, r, cells, theme, own) {
   const wood = WOODS[THEMES[theme].wood][1], levels = [...cells.values()].map((c) => c.h).sort((a, b) => a - b), h = levels[levels.length >> 1];
   if (!h || h < 5 || h > 20 || [...cells.values()].filter((c) => c.h === h).length < cells.size * 0.35) {
-    spireLights(kit, r);
+    if (own?.hang) own.hang(new Space(kit, r, cells));
+    else spireLights(kit, r);
     return h || 0;
   }
   const roomy = h > 5, flat = (c) => c.h === h, y = r.y + h - (roomy ? 1 : 0), top = { dark: 'dark_oak_planks', warm: 'dark_oak_planks', blue: 'biomeswevegone:ebony_planks', black: 'biomeswevegone:ebony_planks' }[THEMES[theme].wood];
-  if (roomy) for (const c of cells.values()) if (flat(c)) kit.set(c.x, r.y + h, c.z, top);
+  if (roomy) for (const c of cells.values()) if (flat(c)) kit.set(c.x, r.y + h, c.z, own?.top ? own.top(c.x - Math.round(r.x), c.z - Math.round(r.z)) : top);
+  if (own?.hang && own.beams === false) {
+    own.hang(new Space(kit, r, cells));
+    return h;
+  }
   const long = r.r ? 0 : r.a >= r.b;
   const put = (c, axis) => { if (flat(c)) kit.set(c.x, y, c.z, log(wood, axis)); };
   for (const c of cells.values()) {
@@ -223,6 +232,10 @@ function beams(kit, r, cells, theme) {
     if (!flat(c) || !/log/.test(kit.g.get(c.x, y, c.z))) continue;
     const d = ALL.find((s) => plain(kit, c.x + OUT[s][0], y - 1, c.z + OUT[s][1]));
     if (d && isAir(kit, c.x, y - 1, c.z)) kit.set(c.x, y - 1, c.z, `${WOODS[THEMES[theme].wood][2]}_stairs[facing=${FULL[d]},half=top,shape=straight,waterlogged=false]`);
+  }
+  if (own?.hang) {
+    own.hang(new Space(kit, r, cells));
+    return h;
   }
   const hang = (x, z, n) => {
     const c = cells.get(x + ',' + z);
@@ -242,14 +255,17 @@ function beams(kit, r, cells, theme) {
 
 /** One room, by its theme. */
 function furnish(kit, r, n, { floor = 'wood', props = 0.5, ceiling = true, stage = 'all' } = {}) {
-  const theme = themeOf(r), cells = floorOf(kit, r), list = slots(kit, r, cells), kinds = THEMES[theme].props;
+  const own = signOf(r), theme = themeOf(r), cells = floorOf(kit, r), all = slots(kit, r, cells), kinds = own?.things || THEMES[theme].props;
   const mid = [...cells.values()].map((c) => c.h).sort((a, b) => a - b)[cells.size >> 1] || 5;
   if (stage !== 'things') {
-    line(kit, r, cells, theme, mid > 14 ? 9 : mid > 5 ? mid - 1 : Math.max(4, mid));
-    if (floor) pave(kit, r, cells, theme, floor, n);
+    line(kit, r, cells, theme, mid > 14 ? 9 : mid > 5 ? mid - 1 : Math.max(4, mid), own);
+    if (floor) pave(kit, r, cells, theme, floor, n, own);
   }
   if (stage === 'floor') return;
-  if (ceiling) beams(kit, r, cells, theme);
+  if (ceiling) beams(kit, r, cells, theme, own);
+  if (own?.pictures) gallery(kit, r, all, whole(kit), own.pictures);
+  if (own?.organ) organ(kit, r, all, mid);
+  const list = all.filter((s) => !s.taken);
   let i = 0;
   while (i < list.length) {
     // a group of the same kind, then a gap with a light in its middle
@@ -261,6 +277,8 @@ function furnish(kit, r, n, { floor = 'wood', props = 0.5, ceiling = true, stage
     for (let k = 0; k < gap && i < list.length; k++, i++) if (k === gap >> 1 && isAir(kit, list[i].x, r.y + 3, list[i].z)) kit.set(list[i].x, r.y + 3, list[i].z, SCONCE(list[i].d));
   }
 }
+/** A wall with nothing in it, into which a picture can go. */
+const whole = (kit) => (x, y, z) => plain(kit, x, y, z) && !kit.isInner(x, y, z) && !kit.isRoof(x, y, z);
 /** A block that looks somewhere looks into the room. */
 const turned = (b, d) => /^(loom|stonecutter|grindstone|anvil)/.test(b) ? b.replace('facing=north', 'facing=' + FULL[/anvil/.test(b) ? { n: 'e', s: 'w', e: 's', w: 'n' }[d] : BACK[d]]) : b;
 
@@ -321,8 +339,8 @@ function hall(kit) {
     kit.set(0, y, z, CHANDELIER);
   }
   doorWall(kit);
-  // the porch: a flat vault with ribs
-  for (let z = 34; z <= 43; z++) for (let x = -8; x <= 8; x++) {
+  // the porch: a flat vault with ribs; its last two rows are left high, since the gate's leaves rest there
+  for (let z = 34; z <= 41; z++) for (let x = -8; x <= 8; x++) {
     const low = 111 - Math.round(4 * Math.pow(Math.abs(x) / 8.5, 2.4));
     for (let y = low + 1; y <= 111; y++) kit.set(x, y, z, z % 3 === 1 ? PART.trim : 'create:cut_asurine');
   }
@@ -512,6 +530,9 @@ function showpieces(kit) {
   piece.armillary(kit, -37, 214, -27, 2.4);
   // the long loft: a row of things under cloths
   for (let x = -28; x <= 28; x += 8) if (Math.abs(x - 10) > 4) for (const z of [-71, -63]) { kit.set(x, 119, z, 'spruce_planks'); kit.set(x + 1, 119, z, 'spruce_planks'); kit.set(x, 120, z, CANDLES(3)); }
+  // the eyes of the gate towers' stairs, and the brink of the garden in the ring
+  for (const s of [-1, 1]) piece.newel(kit, s * 16, 42, s < 0 ? 79 : 89, 131);
+  piece.brink(kit, [-10, -25, 24, -3], 160);
   // gardens in the air
   const t = room('Ring terrace');
   for (let i = 0; i < 24; i++) {
@@ -525,7 +546,6 @@ function showpieces(kit) {
   for (const [x, z] of [[-4, -11], [3, -11], [9, -11], [15, -11], [0, -17], [12, -17]]) if (piece.free(kit, x, 161, z) && !isAir(kit, x, 160, z)) piece.bed(kit, x, 160, z, 1, LEAF.moon);
   const crown = room('Crown garden');
   piece.meadow(kit, [crown.x - 7, crown.z - 7, crown.x + 7, crown.z + 7], crown.y, 0.75, 373);
-  for (const n of ['Lower nest', 'Middle nest', 'Upper nest']) { const r = room(n); kit.set(r.x, r.y + 1, r.z, 'flowering_azalea'); kit.set(r.x + 1, r.y + 1, r.z, 'fern'); kit.set(r.x, r.y + 1, r.z - 1, 'blue_orchid'); }
 }
 
 /** The plants have taken the great hall, and are on their way into the house of the well. */
@@ -560,9 +580,10 @@ function gardens(kit) {
   for (let y = 102; y < 172; y++) kit.round(shaft.x, shaft.z, 4.5, (x, z, dx, dz, edge) => {
     if (!edge || !isAir(kit, x, y, z) || !isAir(kit, x, y - 1, z) || !isAir(kit, x, y - 2, z)) return;
     const d = ALL.find((s) => plain(kit, x + OUT[s][0], y, z + OUT[s][1]));
-    if (d && noise(x * 3 + z * 2 + 200, y, 5, 340) > 0.62) kit.set(x, y, z, `vine[north=${d === 'n'},south=${d === 's'},east=${d === 'e'},west=${d === 'w'},up=false]`);
-    else if (d && hash3(x, y, z, 341) < 0.03) kit.set(x, y, z, SCONCE(d, 3));
+    if (d && noise(x * 3 + z * 2 + 200, y, 5, 340) > 0.5) kit.set(x, y, z, `vine[north=${d === 'n'},south=${d === 's'},east=${d === 'e'},west=${d === 'w'},up=false]`);
+    else if (d && hash3(x, y, z, 341) < 0.05) kit.set(x, y, z, SCONCE(d, 3));
   });
+  wild.shaft(kit, floorOf);
   const glass = kit.rooms.find((r) => r.name === 'Glass house'), beds = (x, z) => Math.abs(z + 48) > 3 && Math.abs(z + 48) < 7 && Math.abs(x - 32) > 2 && Math.abs(x - 32) < 11;
   for (const k of floorOf(kit, glass).values()) {
     if (!beds(k.x, k.z)) { kit.set(k.x, G, k.z, Math.abs(k.x - 32) < 3 && Math.abs(k.z + 48) < 3 ? 'bits_n_bobs:asurine_tiles' : PART.floor(k.x, G, k.z)); continue; }
@@ -571,7 +592,6 @@ function gardens(kit) {
     kit.set(k.x, G + 1, k.z, h < 0.2 ? LEAF.moon(k.x, G + 1, k.z) + KEEPS : h < 0.35 ? LEAF.violet(k.x, G + 1, k.z) + KEEPS : h < 0.5 ? 'fern' : h < 0.62 ? 'blue_orchid' : h < 0.75 ? 'allium' : h < 0.85 ? 'flowering_azalea' : 'moss_carpet');
   }
   for (const x of [24, 32, 40]) { kit.set(x, 115, -48, CHAIN); kit.set(x, 114, -48, CHANDELIER); }
-  for (const r of kit.rooms.filter((q) => /nest$/.test(q.name))) for (const k of floorOf(kit, r).values()) kit.set(k.x, r.y, k.z, 'moss_block');
 }
 
 /** Walls, fences and bars reach out to their neighbours, as the game would have them. */
@@ -613,6 +633,7 @@ function rooms(kit) {
     if (stage === 'floor') showpieces(kit);
   }
   furnish(kit, kit.rooms.find((r) => r.name === 'Rose gallery'), 5, { floor: 'stone', props: 0.3, ceiling: false });
+  galleries(kit, { floorOf, slots, whole: whole(kit) });
   overgrow(kit);
 }
 

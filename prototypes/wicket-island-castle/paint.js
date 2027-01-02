@@ -15,6 +15,7 @@ const { ASSETS } = require('./swatches.js');
 const { EYE, FOCAL, painted } = require('./eye.js');
 const { GATE } = require('./castle.js');
 const { OUT } = require('./kit.js');
+const { painted: gateAt } = require('./gate.js');
 const { writePng } = require('../../tools/png-rgba.js');
 
 const W = 880, H = 480; // wide enough for the widest screens, and high enough for the tallest; the level line is its middle
@@ -113,8 +114,7 @@ async function castleSheets(grid, kit, moonAt) {
     }
   }));
 
-  const px = Array.from({ length: W * H }), w = W * FINE, h = H * FINE, g0 = painted(-GATE.wide / 2 + 0.5, 101, GATE.z, W), g1 = painted(GATE.wide / 2 + 0.5, 101 + GATE.high, GATE.z, W), lift = (H - 360) / 2;
-  const inGate = (x, y) => x + 0.5 > g0.px && x + 0.5 < g1.px && y + 0.5 > g1.py + lift && y + 0.5 < g0.py + lift + 1;
+  const px = Array.from({ length: W * H }), w = W * FINE, h = H * FINE;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const votes = {}, seen = [];
     for (let j = 0; j < FINE; j++) for (let i = 0; i < FINE; i++) {
@@ -126,7 +126,7 @@ async function castleSheets(grid, kit, moonAt) {
       const bx = Math.floor(X - n[0] * 0.02), by = Math.floor(Y - n[1] * 0.02), bz = Math.floor(Z - n[2] * 0.02);
       const ball = (bx - moonAt.x) ** 2 + (by - moonAt.y) ** 2 + (bz - moonAt.z) ** 2 <= (moonAt.r + 1) ** 2;
       const win = ball ? undefined : windowOf.get(Grid.inside(bx, by, bz) ? Grid.at(bx, by, bz) : -1);
-      const c = ball ? 'ball' : win !== undefined ? 'window' : kinds[k];
+      const c = ball ? 'ball' : win !== undefined ? 'window' : gateAt(bx, by, bz) || kinds[k];
       votes[c] = (votes[c] || 0) + 1;
       seen.push({ c, X, Y, Z, n, win, t, bx, by, bz });
     }
@@ -136,8 +136,6 @@ async function castleSheets(grid, kit, moonAt) {
     if (votes.window >= 3) c = 'window';
     if (c === 'sky') continue;
     const mine = seen.filter((s) => s.c === c);
-    const in0 = mine[mine.length >> 1];
-    if (in0.Z < GATE.z - 4.5 && Math.abs(in0.X) < 16 && in0.Y < 130 && inGate(x, y)) c = 'gate';
     px[y * W + x] = { c, seen: mine, t: mine.reduce((s, m) => s + m.t, 0) / mine.length, win: mine[mine.length >> 1].win };
   }
 
@@ -250,13 +248,10 @@ function colours(px, list, moonAt) {
       when[i * 4] = Math.round(0.4 * 250);
       if (p.c !== 'water') continue;
     }
-    if (p.c === 'gate') {
-      // the hall behind the gate: dark until the very end
-      const ground = s.n[1] > 0 && s.Y < 102.5, runner = ground && Math.abs(s.X - 0.5) < 1.6, rib = !ground && Math.abs((((s.Z + 300) % 6) + 6) % 6 - 3) > 2.3;
-      const warm = s.Z < 1.5 && !ground ? GLOW[0] : runner ? GLOW[0] : ground ? GLOW[2] : s.n[1] < 0 ? GLOW[4] : rib ? GLOW[2] : Math.abs(s.X - 0.5) > 7 ? GLOW[4] : GLOW[3];
-      put(dark, i, hex('#0a1030'));
-      put(full, i, hex('#101940'));
-      put(gold, i, warm);
+    if (p.c === 'seal') {
+      put(dark, i, air(tone(RAMPS.pale, 0.3, x, y)));
+      put(full, i, air(tone(RAMPS.pale, 0.7, x, y)));
+      put(gold, i, GLOW[0]);
       when[i * 4] = 242;
       continue;
     }
@@ -275,7 +270,8 @@ function colours(px, list, moonAt) {
   }
   // the shine of each window on what is round it
   const add = new Float32Array(W * H), best = new Float32Array(W * H);
-  for (const w of list) {
+  const moon = painted(0.5, 105.5, GATE.z, W);
+  for (const w of [...list, { x: moon.px, y: moon.py + (H - 360) / 2, size: 26, when: 0.968 }]) {
     const R = Math.min(22, 4 + Math.sqrt(w.size) * 2.6), power = Math.min(0.85, 0.36 + w.size * 0.011);
     for (let y = Math.max(0, Math.floor(w.y - R)); y <= Math.min(H - 1, w.y + R); y++) for (let x = Math.max(0, Math.floor(w.x - R)); x <= Math.min(W - 1, w.x + R); x++) {
       const i = y * W + x, p = px[i];
@@ -379,7 +375,7 @@ function clouds({ base, spread, r0, r1, many, seed, top, deep, rise = 1, wide = 
 
 async function paint(to) {
   const { make } = require('./see.js'), { MOON } = require('./castle.js');
-  const { grid, kit } = make({ sea: false }), m = painted(MOON.x + 0.5, MOON.y + 0.5, MOON.z + 0.5, W), moonAt = { x: MOON.x + 0.5, y: MOON.y + 0.5, z: MOON.z + 0.5, r: MOON.r, px: m.px, py: m.py + (H - 360) / 2, size: (MOON.r + 0.5) * m.size };
+  const { grid, kit } = make({ sea: false, gate: 'shut' }), m = painted(MOON.x + 0.5, MOON.y + 0.5, MOON.z + 0.5, W), moonAt = { x: MOON.x + 0.5, y: MOON.y + 0.5, z: MOON.z + 0.5, r: MOON.r, px: m.px, py: m.py + (H - 360) / 2, size: (MOON.r + 0.5) * m.size };
   const px = await castleSheets(grid, kit, moonAt), list = wakes(kit, px), sheets = colours(px, list, moonAt), s = sky();
   const M = H / 2;
   const strips = [

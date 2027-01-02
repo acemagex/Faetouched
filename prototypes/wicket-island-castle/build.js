@@ -1,0 +1,43 @@
+// Builds the castle and writes it as the one file that Wicket unpacks: land, light, `castle.json` and, if it is there, the picture.
+//   node prototypes/wicket-island-castle/build.js --zip <file> [--picture <folder that paint.js wrote>]
+// Everything that could go wrong in the game stops it here: a block nobody knows, something in the eye's way, a room nobody reaches,
+// a gate without room to open.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const land = require('./grid.js');
+const { make } = require('./see.js');
+const { Models } = require('./models.js');
+const { Drawer } = require('./draw.js');
+const { Walker } = require('./walk.js');
+const { ASSETS } = require('./swatches.js');
+const ids = require('./ids.js');
+const flight = require('./flight.js');
+
+/** What the painter writes, and what of it the game needs. */
+const PICTURE = ['picture.json', 'sky.png', 'dark.png', 'full.png', 'gold.png', 'when.png', 'far.png', 'middle.png', 'near.png'];
+
+function main() {
+  const args = process.argv.slice(2), given = (n) => args.includes(n) ? args[args.indexOf(n) + 1] : undefined, zip = given('--zip'), picture = given('--picture');
+  if (!zip) throw new Error('where to? --zip <file>');
+  const clock = Date.now(), said = (t) => console.log(`${((Date.now() - clock) / 1000).toFixed(1)} s  ${t}`);
+  // open, as in the game: every room must be reached
+  const open = make(), w = new Walker(open.grid).walk(0.5, 101, 6.5), lost = [...open.kit.rooms.filter((r) => !w.measure(r).floor), ...open.kit.places.filter((p) => !w.around(p))];
+  if (lost.length) throw new Error('nobody gets to: ' + lost.map((r) => r.name).join(', '));
+  said(`${open.kit.rooms.length} rooms and ${open.kit.places.length} places outside, all reached`);
+  // shut, as in the file
+  const { grid } = make({ gate: 'shut' }), { unknown, mods } = ids.check(grid);
+  if (unknown.length) throw new Error('no such block: ' + unknown.join(', '));
+  said(`${grid.names.length} states of blocks from ${Object.keys(mods).join(', ')}`);
+  const speed = flight.check(grid);
+  said(`both ways are free; the fastest of the long one is ${speed.long.toFixed(0)} blocks a second, of the short one ${speed.short.toFixed(0)}`);
+  const models = new Models(ASSETS), d = new Drawer(grid, models, 1), lit = d.light();
+  d.close();
+  said('lit');
+  const more = picture ? Object.fromEntries(PICTURE.map((f) => ['picture/' + f, fs.readFileSync(path.join(picture, f))])) : {};
+  fs.mkdirSync(path.dirname(path.resolve(zip)), { recursive: true });
+  const n = require('../wicket-castle/anvil.js').write(grid, lit, zip, flight.PLAN, require('./shore.js').BOATS || [], land, more);
+  said(`${zip}: ${(n / 1048576).toFixed(1)} MB${picture ? ', with its picture' : ''}`);
+}
+
+main();

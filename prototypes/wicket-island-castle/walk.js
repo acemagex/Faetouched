@@ -95,18 +95,19 @@ class Walker {
     return floor;
   }
 
-  /** What a room offers: how many blocks of its floor one can stand on, and how high it is. */
+  /** What a room offers: how many blocks of its floor one can stand on, and how high it is over most of them. */
   measure(r) {
     const a = r.r ?? r.a, b = r.r ?? r.b;
-    let floor = 0, high = 0;
+    let floor = 0;
+    const highs = [];
     for (let z = Math.floor(r.z - b); z <= r.z + b; z++) for (let x = Math.floor(r.x - a); x <= r.x + a; x++) {
       if (r.r && Math.hypot(x - r.x, z - r.z) > r.r + 0.35 || !this.on(x, r.y, z)) continue;
       floor++;
       let h = 1;
       while (h < 60 && this.kind(x, r.y + h, z) !== undefined) h++;
-      high = Math.max(high, h - 1);
+      highs.push(h - 1);
     }
-    return { floor, high };
+    return { floor, high: highs.sort((p, q) => p - q)[highs.length >> 1] || 0 };
   }
 }
 

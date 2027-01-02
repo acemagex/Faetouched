@@ -2,7 +2,7 @@
 // a high seat, and the green that has taken the great hall. Every piece is built of whole blocks, so that nothing has to tick.
 'use strict';
 const { noise, noise3, hash, hash3 } = require('./grid.js');
-const { PART, stairs, slab, LAMP } = require('./palette.js');
+const { PART, stairs, slab, LAMP, GLASS } = require('./palette.js');
 const { RAIL, OUT, BACK, ALL } = require('./kit.js');
 const { LEAF } = require('./green.js');
 
@@ -128,4 +128,22 @@ function meadow(kit, [x0, z0, x1, z1], y, much, seed = 370, only = () => true) {
   }
 }
 
-module.exports = { armillary, crescent, table, shelves, throne, relief, bed, strand, indoorIvy, meadow, free, RAIL, CHANDELIER };
+/** A column of blue glass full of moonlight, in the eye of a winding stair: it fills the well, so that nobody falls into it. */
+function newel(kit, x, z, y0, y1) {
+  for (let y = y0; y <= y1; y++) for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) {
+    const d = Math.hypot(a, b), band = (y - y0) % 8 === 0;
+    if (d > 2.3 || !free(kit, x + a, y, z + b)) continue;
+    kit.set(x + a, y, z + b, d < 0.5 ? band ? PART.trim : (y - y0) % 4 === 2 ? LAMP.pale : CHAIN : band ? d > 1.2 ? GOLD : PART.trim : d > 1.2 && a * b ? PART.trim : d > 1.2 ? GLASS.blue : 'air');
+  }
+}
+
+/** A balustrade along every brink of a floor at the height y: wherever the next step would be a long fall. */
+function brink(kit, [x0, z0, x1, z1], y, deep = 8) {
+  const open = (x, z) => { for (let j = 2; j > -deep; j--) if (!kit.g.empty(x, y + j, z)) return false; return true; };
+  const rim = [];
+  for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) if (!kit.g.empty(x, y, z) && free(kit, x, y + 1, z) && kit.g.empty(x, y + 2, z) && ALL.some((d) => open(x + OUT[d][0], z + OUT[d][1]))) rim.push([x, z]);
+  for (const [x, z] of rim) kit.set(x, y + 1, z, RAIL);
+  return rim.length;
+}
+
+module.exports = { newel, brink, armillary, crescent, table, shelves, throne, relief, bed, strand, indoorIvy, meadow, free, RAIL, CHANDELIER };

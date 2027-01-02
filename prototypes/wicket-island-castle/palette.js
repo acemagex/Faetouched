@@ -16,11 +16,12 @@ const SHAPES = {
 };
 
 const TURNS = { n: 'north', s: 'south', e: 'east', w: 'west' };
+const family = (of) => { if (!SHAPES[of]) throw new Error(`no stairs, slab or wall known for ${of}`); return SHAPES[of]; };
 /** A stair of a family: `way` is the side its back is on (the high side), `top` turns it upside down. */
-const stairs = (of, way, top = false, shape = 'straight') => `${SHAPES[of]}_stairs[facing=${TURNS[way] || way},half=${top ? 'top' : 'bottom'},shape=${shape},waterlogged=false]`;
-const slab = (of, top = false) => `${SHAPES[of]}_slab[type=${top === 'double' ? 'double' : top ? 'top' : 'bottom'},waterlogged=false]`;
+const stairs = (of, way, top = false, shape = 'straight') => `${family(of)}_stairs[facing=${TURNS[way] || way},half=${top ? 'top' : 'bottom'},shape=${shape},waterlogged=false]`;
+const slab = (of, top = false) => `${family(of)}_slab[type=${top === 'double' ? 'double' : top ? 'top' : 'bottom'},waterlogged=false]`;
 /** A wall's post; `on` names the sides it runs on to. */
-const post = (of, on = '', up = true) => `${SHAPES[of]}_wall[up=${up},north=${on.includes('n') ? 'low' : 'none'},south=${on.includes('s') ? 'low' : 'none'},east=${on.includes('e') ? 'low' : 'none'},west=${on.includes('w') ? 'low' : 'none'},waterlogged=false]`;
+const post = (of, on = '', up = true) => `${family(of)}_wall[up=${up},north=${on.includes('n') ? 'low' : 'none'},south=${on.includes('s') ? 'low' : 'none'},east=${on.includes('e') ? 'low' : 'none'},west=${on.includes('w') ? 'low' : 'none'},waterlogged=false]`;
 
 /** One of a list, by weight. */
 const among = (list, h) => {

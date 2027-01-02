@@ -3,7 +3,7 @@
 'use strict';
 const fs = require('fs');
 const zlib = require('zlib');
-const { LOW, WIDE, FLOOR, HIGH, parse } = require('./grid.js');
+const LAND = require('./grid.js');
 
 const VERSION = 3955; // the game's number for 1.21.1
 const BIOME = 'minecraft:deep_frozen_ocean';
@@ -74,7 +74,7 @@ function pack(numbers, kinds) {
   return out;
 }
 
-function chunk(grid, lit, cx, cz) {
+function chunk(grid, lit, cx, cz, { LOW, WIDE, FLOOR, HIGH, parse }) {
   const sections = [], x0 = cx * 16 - LOW, z0 = cz * 16 - LOW;
   let any = false;
   for (let sy = 0; sy < HIGH / 16; sy++) {
@@ -94,7 +94,7 @@ function chunk(grid, lit, cx, cz) {
     if (empty && dark && bright) continue;
     any = true;
     const palette = [...kinds.keys()].map((n) => {
-      const { id, p } = parse(grid.names[n]), v = { Name: text('minecraft:' + id) };
+      const { id, name = 'minecraft:' + id, p } = parse(grid.names[n]), v = { Name: text(name) };
       if (Object.keys(p).length) v.Properties = tree(Object.fromEntries(Object.entries(p).map(([k, w]) => [k, text(w)])));
       return tree(v);
     });
@@ -124,7 +124,7 @@ function things(boats, cx, cz) {
 }
 
 /** Region files, 32 by 32 chunks each: a table of places, then the chunks in steps of 4 KB. */
-function regions(kind, of) {
+function regions(kind, of, { LOW, WIDE }) {
   const files = new Map(), from = LOW / 16, to = from + WIDE / 16;
   for (let cz = from; cz < to; cz++) {
     for (let cx = from; cx < to; cx++) {
@@ -192,9 +192,13 @@ function zip(files) {
 /** JSON for people to change: a list of plain values stays on one line. A list begins with a new line here, a bracket in a name does not. */
 const readable = (value) => JSON.stringify(value, null, 2).replace(/\[\n[^[\]{}]*\]/g, (list) => `[${JSON.parse(list).map((v) => JSON.stringify(v)).join(', ')}]`) + '\n';
 
-/** @param places what `castle.json` in the file says */
-function write(grid, lit, file, places, boats) {
-  const data = zip({ 'castle.json': Buffer.from(readable(places)), ...regions('region', (x, z) => chunk(grid, lit, x, z)), ...regions('entities', (x, z) => things(boats, x, z)) });
+/**
+ * @param places what `castle.json` in the file says
+ * @param land   how large the grid is, and how its blocks' names are read: another castle's `grid.js` may say it otherwise
+ * @param more   other files for the ZIP, by name
+ */
+function write(grid, lit, file, places, boats, land = LAND, more = {}) {
+  const data = zip({ 'castle.json': Buffer.from(readable(places)), ...regions('region', (x, z) => chunk(grid, lit, x, z, land), land), ...regions('entities', (x, z) => things(boats, x, z), land), ...more });
   fs.writeFileSync(file, data);
   return data.length;
 }
