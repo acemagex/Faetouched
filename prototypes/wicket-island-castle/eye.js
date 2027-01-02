@@ -1,0 +1,31 @@
+// The place from which the picture is painted and from which the flight begins, so that picture and castle are one.
+'use strict';
+
+const SCREEN = 360; // the picture's height in painted pixels, at 720, 1080 and 1440 alike
+const FOCAL = 270; // painted pixels to a block that is one block away
+const EYE = { x: 0.5, y: 128, z: 216, yaw: 180, pitch: 0 };
+/** How far the eye looks up, in the game's degrees (below 0 is up). A level look keeps every upright line upright. */
+EYE.pitch = 0;
+EYE.fov = 2 * Math.atan(SCREEN / 2 / FOCAL) * 180 / Math.PI;
+
+/** Where a place of the world is painted, on a picture of that width, and how many painted pixels a block is there. */
+function painted(x, y, z, wide = 640) {
+  const deep = EYE.z - z, size = FOCAL / deep;
+  return { px: wide / 2 + (x - EYE.x) * size, py: SCREEN / 2 - (y - EYE.y) * size, size };
+}
+
+/** Views for judging the whole: each a place, a look, and the light. */
+const NIGHT = { how: 'shader', sky: [[-1, [6, 9, 26]], [-0.05, [30, 38, 86]], [0.25, [14, 20, 54]], [1, [5, 7, 22]]], fog: { from: 130, to: 620, colour: [30, 40, 92], most: 0.75 }, moon: [-0.35, 0.62, 0.7], expose: 1.5 };
+const VIEWS = {
+  front: { ...EYE },
+  above: { x: -150, y: 300, z: 190, yaw: 218, pitch: 38, fov: 50 },
+  east: { x: 300, y: 160, z: 20, yaw: 97, pitch: 7, fov: 50 },
+  west: { x: -300, y: 170, z: 10, yaw: -96, pitch: 8, fov: 50 },
+  back: { x: 120, y: 190, z: -290, yaw: 24, pitch: 11, fov: 50 },
+  under: { x: 190, y: 34, z: 160, yaw: 128, pitch: -16, fov: 55 },
+  plan: { x: 0.5, y: 560, z: -19, yaw: 180, pitch: 89.9, fov: 30 },
+  gate: { x: 0.5, y: 103, z: 84, yaw: 180, pitch: -18, fov: 70 },
+  west_court: { x: -24, y: 106, z: 34, yaw: 165, pitch: -14, fov: 75 },
+};
+
+module.exports = { EYE, SCREEN, FOCAL, painted, VIEWS, NIGHT };
