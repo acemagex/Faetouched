@@ -23,7 +23,7 @@
 
 - `suite/stint/docs/index.md` (router, 4 KB): Canonical standalone technical documentation for Stint (0.32.0), the library for in-world physical crafting and gathering stints. [covers: suite/stint/gradle.properties, suite/stint/src/main/java/dev/acemagex/stint/api/**]
 
-- `suite/qualia/docs/index.md` (router, 4 KB): Canonical standalone technical documentation for Qualia (0.13.0), data-driven properties on items, fluids, gases, and entities. [covers: suite/qualia/gradle.properties, suite/qualia/src/main/java/dev/acemagex/qualia/api/**]
+- `suite/qualia/docs/index.md` (router, 4 KB): Canonical standalone technical documentation for Qualia (0.14.0), data-driven properties on items, fluids, gases, and entities. [covers: suite/qualia/gradle.properties, suite/qualia/src/main/java/dev/acemagex/qualia/api/**]
 
 - `suite/lode/docs/index.md` (router, 1 KB): Canonical standalone technical documentation for Lode (0.2.3), chunk-complete sealed ore veins and attuned dowsing rods. [covers: suite/lode/gradle.properties, suite/lode/src/main/java/dev/acemagex/lode/api/**]
 
@@ -55,7 +55,7 @@
 
 - `knowledge/technical/suite-bridges/suite-lode.md` (reference, 6 KB): Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art. [covers: suite/lode/gradle.properties, minecraft/kubejs/data/faetouched/lode/**, ...]
 
-- `knowledge/technical/suite-bridges/suite-qualia.md` (reference, 5 KB): Faetouched pack integration notes for Qualia (0.13.0), linking its canonical standalone docs under suite/qualia/docs/. [covers: suite/qualia/gradle.properties, suite/qualia/docs/index.md]
+- `knowledge/technical/suite-bridges/suite-qualia.md` (reference, 5 KB): Faetouched pack integration notes for Qualia (0.14.0), linking its canonical standalone docs under suite/qualia/docs/. [covers: suite/qualia/gradle.properties, suite/qualia/docs/index.md]
 
 - `knowledge/technical/suite-bridges/suite-stint.md` (reference, 5 KB): Faetouched pack integration notes for Stint (0.29.0): tin vein sequences, block protection checks, and Cantrip broken staff hook. [covers: suite/stint/gradle.properties, minecraft/kubejs/data/faetouched/stint/**]
 

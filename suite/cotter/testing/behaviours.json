@@ -92,12 +92,12 @@
     },
     {
       "name": "nothing-left-for-a-plain-block",
-      "says": "a plain block on a contraption has nothing, also where a block of its kind left something",
+      "says": "a plain block gets no value: one that rode along, also where a block of its kind left something, and one that stood where a good block found no room",
       "file": "cotter/src/main/java/dev/acemagex/cotter/contraption/Riding.java"
     },
     {
       "name": "rides-are-saved",
-      "says": "what rides along is saved with the contraption, also in a cart's item, and never sent to the clients",
+      "says": "what rides along is saved with the contraption, also in a cart's item, and left out of what the clients are sent of a contraption",
       "file": "cotter/src/main/java/dev/acemagex/cotter/contraption/Riding.java"
     }
   ]
