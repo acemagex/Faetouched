@@ -9,6 +9,7 @@ const SHINING = {
   'minecraft:ochre_froglight': 15, 'minecraft:pearlescent_froglight': 15, 'minecraft:verdant_froglight': 15, 'minecraft:shroomlight': 15, 'minecraft:glowstone': 15,
   'minecraft:sea_lantern': 15, 'minecraft:lantern': 15, 'minecraft:soul_lantern': 10, 'minecraft:end_rod': 14, 'minecraft:glow_lichen': 7, 'minecraft:crying_obsidian': 10,
   'minecraft:amethyst_cluster': 5, 'minecraft:large_amethyst_bud': 4, 'minecraft:torch': 14, 'minecraft:wall_torch': 14, 'minecraft:jack_o_lantern': 15,
+  'betterend:gold_chandelier': 15, 'betternether:cincinnasite_lantern': 15, 'betternether:cincinnasite_lantern_small': 15,
 };
 /** Blocks that shine only in some of their states: a function of their properties. */
 const SOMETIMES = {
@@ -16,6 +17,7 @@ const SOMETIMES = {
   'minecraft:light': (p) => Number(p.level), 'minecraft:redstone_lamp': (p) => p.lit === 'true' ? 15 : 0, 'minecraft:campfire': (p) => p.lit === 'false' ? 0 : 15,
   'minecraft:sea_pickle': (p) => p.waterlogged === 'true' ? 3 + 3 * Number(p.pickles || 1) : 0,
 };
+SOMETIMES['suppsquared:gold_candle_holder'] = (p) => p.lit === 'true' ? 6 + 2 * Number(p.candles) : 0;
 const candle = (p) => p.lit === 'true' ? 3 * Number(p.candles || 1) : 0;
 
 /** The six ways out of a block. A side's opposite is its number with the last bit turned. */

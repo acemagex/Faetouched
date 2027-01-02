@@ -67,7 +67,7 @@ class Drawer {
     for (let y = 0, i = 0; y < HIGH; y++) for (let z = 0; z < WIDE; z++) for (let x = 0; x < WIDE; x++, i++) if (cells[i]) busy[((y >> 3) * CW + (z >> 3)) * CW + (x >> 3)] = 1;
     this.close();
     const data = { cells, sky: this.lit.sky, block: this.lit.block, busy, ...this.baked };
-    this.workers = Array.from({ length: this.threads }, () => new Worker(__filename, { workerData: data }));
+    this.workers = Array.from({ length: this.threads }, () => new Worker(__filename, { workerData: data }).setMaxListeners(0));
     return this.lit;
   }
 

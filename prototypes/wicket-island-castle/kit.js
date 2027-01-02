@@ -11,6 +11,8 @@ const LEFT = { n: 'w', w: 's', s: 'e', e: 'n' }; // the side to the left of some
 const ALL = ['n', 'e', 's', 'w'];
 /** A balustrade; how its pieces join is worked out at the end (`join.js`). */
 const RAIL = post('create:cut_andesite_bricks');
+/** What may hang or lie in a way without standing in it. */
+const THIN = /^(minecraft:)?(air|light\[|.*carpet|vine|cave_vines)/;
 /** From a side's own measure to the world's. */
 const at = (dir, x, z, a, d) => dir === 's' ? [x + a, z - d] : dir === 'n' ? [x + a, z + d] : dir === 'e' ? [x - d, z + a] : [x + d, z + a];
 /** The sides along which `a` grows and falls, for a wall that looks to `dir`. */
@@ -23,12 +25,17 @@ class Kit {
     this.windows = [];
     /** The air of rooms and ways: nothing may grow into it. */
     this.inner = new Uint8Array(WIDE * WIDE * HIGH);
+    /** The ways: steps, doors and the heads of those who go there. Once `guard` is set, nothing solid is put into them any more. */
+    this.lane = new Uint8Array(WIDE * WIDE * HIGH);
+    this.guard = false;
     /** The rooms, as `rooms.js` names them. */
     this.rooms = [];
   }
 
   set(x, y, z, b) {
-    this.g.set(x, y, z, typeof b === 'function' ? b(x, y, z) : b);
+    const what = typeof b === 'function' ? b(x, y, z) : b;
+    if (this.guard && what && this.isLane(x, y, z) && !THIN.test(what)) return;
+    this.g.set(x, y, z, what);
     if (b === 'air' && Grid.inside(x, y, z)) this.inner[Grid.at(x, y, z)] = 1;
   }
 
@@ -45,6 +52,15 @@ class Kit {
     return Grid.inside(x, y, z) && this.inner[Grid.at(x, y, z)] === 1;
   }
 
+  /** Keeps `high` blocks from (x, y, z) upwards free for those who walk there. */
+  keep(x, y, z, high) {
+    for (let j = 0; j < high; j++) if (Grid.inside(x, y + j, z)) this.lane[Grid.at(x, y + j, z)] = 1;
+  }
+
+  isLane(x, y, z) {
+    return Grid.inside(x, y, z) && this.lane[Grid.at(x, y, z)] === 1;
+  }
+
   /** Only where nothing stands yet. */
   add(x, y, z, b) {
     if (this.g.empty(x, y, z)) this.set(x, y, z, b);
@@ -53,6 +69,10 @@ class Kit {
   roof(x, y, z, b = PART.roof) {
     this.set(x, y, z, b);
     if (Grid.inside(x, y, z)) this.roofs[Grid.at(x, y, z)] = 1;
+  }
+
+  isRoof(x, y, z) {
+    return Grid.inside(x, y, z) && this.roofs[Grid.at(x, y, z)] === 1;
   }
 
   /** Whether a place lies in a round of that radius; a third of a block more makes small rounds look round. */
@@ -233,8 +253,10 @@ class Kit {
       const h = Math.min(H, high - 1 - j + (wide > 5 ? Math.floor((high - 1 - j) / 2) : 0));
       for (let a = -H - 1; a <= H + 1; a++) {
         const [X, Z] = at(dir, x, z, a, d), r = Math.abs(a), rim = d === 0 || d === deep - 1;
-        if (r <= h) this.set(X, y + j, Z, 'air');
-        else if (r === h + 1 && r <= H) this.set(X, y + j, Z, stairs(of, a < 0 ? left : right, true));
+        if (r <= h) {
+          this.set(X, y + j, Z, 'air');
+          if (j < 3) for (const o of rim ? [0, d ? 1 : -1] : [0]) this.keep(...((p) => [p[0], y + j, p[1]])(at(dir, x, z, a, d + o)), 1);
+        } else if (r === h + 1 && r <= H) this.set(X, y + j, Z, stairs(of, a < 0 ? left : right, true));
         else if (r === H + 1 && rim && frame) this.set(X, y + j, Z, frame);
       }
     }
@@ -270,6 +292,7 @@ class Kit {
       this.set(x, low - 1, z, slab(of, true));
     }
     for (let j = low === level ? 0 : 1; j < free; j++) this.set(x, low + j, z, 'air');
+    this.keep(x, low, z, low === level ? 3 : 4);
   }
 
   /**
@@ -355,6 +378,7 @@ class Kit {
     }
     for (const [X, Z, d] of cells) {
       this.set(X, y, Z, floor);
+      this.keep(X, y + 1, Z, 3);
       for (let j = 1; j <= high; j++) if (!(j === high && wide > 2 && d > h - 0.9)) this.set(X, y + j, Z, 'air');
     }
   }
@@ -396,6 +420,9 @@ class Kit {
       const X = x + ox * i + rx * a, Z = z + oz * i + rz * a, y = y0 + 1 + i;
       this.set(X, y, Z, stairs(of, dir));
       for (let j = 1; j <= 4; j++) this.set(X, y + j, Z, 'air');
+      this.keep(X, y, Z, 4);
+      if (i === 0) for (let j = 1; j < 4; j++) this.keep(X - ox * j, y0 + 1, Z - oz * j, 3);
+      if (i === y1 - y0 - 1) for (let j = 1; j < 4; j++) this.keep(X + ox * j, y1 + 1, Z + oz * j, 3);
       for (let j = y - 1; fill && j > y0; j--) this.set(X, j, Z, of);
     }
   }

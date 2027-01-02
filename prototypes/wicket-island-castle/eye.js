@@ -25,6 +25,16 @@ const VIEWS = {
   under: { x: 190, y: 34, z: 160, yaw: 128, pitch: -16, fov: 55 },
   plan: { x: 0.5, y: 560, z: -19, yaw: 180, pitch: 89.9, fov: 30 },
   gate: { x: 0.5, y: 103, z: 84, yaw: 180, pitch: -18, fov: 70 },
+  hall: { x: 0.5, y: 103, z: 40, yaw: 180, pitch: -9, fov: 75 },
+  door: { x: 0.5, y: 102.62, z: 6, yaw: 180, pitch: 0, fov: 70 },
+  back_hall: { x: 0.5, y: 115, z: 1, yaw: 0, pitch: 4, fov: 75 },
+  well: { x: 11.5, y: 104, z: -8, yaw: 140, pitch: -2, fov: 85 },
+  table: { x: 12, y: 117, z: -10, yaw: 130, pitch: 2, fov: 85 },
+  library: { x: -38.5, y: 103, z: 21, yaw: 155, pitch: -12, fov: 85 },
+  tavern: { x: 9, y: 102.6, z: -62.5, yaw: 140, pitch: -2, fov: 85 },
+  tower: { x: -57, y: 110, z: 44, yaw: 130, pitch: 0, fov: 90 },
+  gallery: { x: -24, y: 110.6, z: 39.5, yaw: 90, pitch: 2, fov: 75 },
+  cradle: { x: 17, y: 163, z: -14, yaw: 90, pitch: -14, fov: 85 },
   west_court: { x: -24, y: 106, z: 34, yaw: 165, pitch: -14, fov: 75 },
 };
 

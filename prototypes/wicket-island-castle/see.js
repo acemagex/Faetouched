@@ -18,6 +18,7 @@ function make() {
   const c = require('./castle.js'), green = require('./green.js');
   c.castle(kit);
   require('./ways.js').ways(kit);
+  require('./rooms.js').rooms(kit);
   green.crownTree(kit, c.WILD);
   green.trees(kit);
   green.ivy(kit);
@@ -25,6 +26,7 @@ function make() {
   green.springs(kit);
   require('./shore.js').shore(kit);
   kit.soften();
+  require('./rooms.js').join(kit);
   return { grid, kit };
 }
 
