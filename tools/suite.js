@@ -161,8 +161,11 @@ const SUITE_MODS = [
   // Heddle 0.36.0 adds a second for Multiblocked2, under compat/mbd2/: a recipe condition that asks a Heddle rule. LDLib2
   // finds the class itself by its @LDLRegister annotation; it stands under Multiblocked2, as under Photon. That class loads
   // on both sides, so the client-only packages of both libraries are marked (optionalClient).
-  { id: 'heddle', name: 'Heddle', requires: [], optional: { kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], photon: ['com/lowdragmc/photon/', 'com/lowdragmc/lowdraglib2/'], geckolib: ['software/bernie/geckolib/'], curios: ['top/theillusivec4/curios/'], mbd2: ['com/lowdragmc/mbd2/', 'com/lowdragmc/lowdraglib2/'] }, compileAgainst: ['kubejs', 'rhino', 'photon', 'geckolib', 'ldlib2', 'curios', 'mbd2'],
-    optionalClient: ['com/lowdragmc/mbd2/client/', 'com/lowdragmc/lowdraglib2/client/', 'com/lowdragmc/lowdraglib2/gui/ui/rendering/', 'com/lowdragmc/lowdraglib2/gui/ui/window/', 'com/lowdragmc/lowdraglib2/gui/hud/'] },
+  // Heddle 0.37.0 adds two client hooks for faces with a light and a material of their own: Sodium, with Fabric's renderer interface
+  // that it carries and speaks, and Iris.
+  { id: 'heddle', name: 'Heddle', requires: [], optional: { kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], photon: ['com/lowdragmc/photon/', 'com/lowdragmc/lowdraglib2/'], geckolib: ['software/bernie/geckolib/'], curios: ['top/theillusivec4/curios/'], mbd2: ['com/lowdragmc/mbd2/', 'com/lowdragmc/lowdraglib2/'],
+    sodium: ['net/caffeinemc/mods/sodium/client/', 'net/fabricmc/fabric/api/renderer/v1/'], iris: ['net/irisshaders/iris/'] }, compileAgainst: ['kubejs', 'rhino', 'photon', 'geckolib', 'ldlib2', 'curios', 'mbd2', 'sodium', 'iris'],
+    optionalClient: ['net/caffeinemc/mods/sodium/client/', 'net/fabricmc/fabric/api/renderer/v1/', 'net/irisshaders/iris/', 'com/lowdragmc/mbd2/client/', 'com/lowdragmc/lowdraglib2/client/', 'com/lowdragmc/lowdraglib2/gui/ui/rendering/', 'com/lowdragmc/lowdraglib2/gui/ui/window/', 'com/lowdragmc/lowdraglib2/gui/hud/'] },
   // Qualia's KubeJS binding (B-097) names KubeJS and Rhino, the same way as Heddle's plugin; its Jade plugin (B-098)
   // names Jade's api, found by Jade through its @WailaPlugin annotation; its EMI plugin (B-108, Qualia 0.8.0) names
   // EMI's api, found by EMI through its @EmiEntrypoint annotation in the mods' scan data, under compat/emi/client/.
