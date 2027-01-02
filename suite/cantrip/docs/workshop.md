@@ -11,7 +11,7 @@ covers:
 
 # Cantrip Staff Workshop
 
-Blocks for the jobs of staff making, each worked by hand where it stands. Their parts are **Helve's** (`>= 0.7.0`): a part is looked at for its words and clicked for its act, and no screen opens. The pack's design is `knowledge/gameplay/diegetic-ui/staff-station.md`; this page says what the mod does.
+Blocks for the jobs of staff making, each worked by hand where it stands. Their parts are **Helve's** (`>= 0.7.0`): a part is clicked for its act, no screen opens, and its words show once the player has clicked the block or looks closer at it ([Helve 0.8.0](../../helve/docs/surfaces.md#what-the-player-is-shown)). The pack's design is `knowledge/gameplay/diegetic-ui/staff-station.md`; this page says what the mod does.
 
 ## Registering A Block
 

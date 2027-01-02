@@ -1,15 +1,15 @@
 ---
 title: "Nock Documentation"
-summary: "Standalone technical documentation for Nock (0.7.2): bows carved from a stave and made by the bend, and arrows put together and tapped true."
+summary: "Standalone technical documentation for Nock (0.7.3): bows carved from a stave and made by the bend, and arrows put together and tapped true."
 kind: router
 status: active
-updated: 2026-12-25
+updated: 2027-01-01
 covers:
   - suite/nock/gradle.properties
   - suite/nock/build.gradle
 ---
 
-# Nock (`0.7.2`)
+# Nock (`0.7.3`)
 
 Bow and arrow making by hand for NeoForge 1.21.1 (`nock`, `dev.acemagex.nock`, MIT). A stave is set up in the world and carved to a rough bow, which goes on a tillering stick. Its string is drawn down by hand, the limbs bend, and a part that stays flat is scraped with a knife until the whole bow bends alike. Then it is strung on the same stick, and how heavy and how even it is decides how it shoots. Worn out, it loses only its string and is strung again.
 

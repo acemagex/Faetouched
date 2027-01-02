@@ -25,7 +25,7 @@
       "key": "nock/tells-a-full-draw",
       "row": "nock-draws",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
-      "from": "            say(Word.FULL, 0);\n",
+      "from": "            say(puller, Word.FULL, 0);\n",
       "to": ""
     },
     {
@@ -49,7 +49,7 @@
       "key": "nock/creaks-first",
       "row": "nock-creaks",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
-      "from": "            if (creaked == 0) say(Word.CREAKS, 0);\n",
+      "from": "            if (creaked == 0) say(puller, Word.CREAKS, 0);\n",
       "to": ""
     },
     {
@@ -65,8 +65,8 @@
       "key": "nock/cracks-to-sticks",
       "row": "nock-cracks",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
-      "from": "    private void crack(final ServerLevel level) {\n        clear();",
-      "to": "    private void crack(final ServerLevel level) {\n        pull = null;"
+      "from": "    private void crack(final ServerLevel level) {\n        final ServerPlayer who = puller;\n        clear();",
+      "to": "    private void crack(final ServerLevel level) {\n        final ServerPlayer who = puller;\n        pull = null;"
     },
     {
       "name": "a bare hand scrapes",
@@ -121,8 +121,8 @@
       "key": "nock/one-draws-at-a-time",
       "row": "nock-two-bowyers",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
-      "from": "        if (busy()) {\n            say(Word.BUSY, 0);",
-      "to": "        if (false) {\n            say(Word.BUSY, 0);"
+      "from": "        if (busy()) {\n            say(player, Word.BUSY, 0);",
+      "to": "        if (false) {\n            say(player, Word.BUSY, 0);"
     },
     {
       "name": "the bow is lifted out of a hand that draws it",
@@ -737,7 +737,7 @@
       "key": "nock/finished-takes-only-a-string",
       "row": "nock-strings-again",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
-      "from": "taken(player) || wantsString()) return;",
+      "from": "taken(player) || wantsString(player)) return;",
       "to": "taken(player)) return;"
     },
     {
@@ -745,7 +745,7 @@
       "key": "nock/finished-takes-only-a-string",
       "row": "nock-strings-again",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
-      "from": "        if (wantsString()) return;\n",
+      "from": "        if (wantsString(player)) return;\n",
       "to": ""
     },
     {

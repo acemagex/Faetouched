@@ -123,11 +123,20 @@ class HandsAndLandTest {
 
     /** Another mod's surface that asks for nothing itself. */
     private SurfaceService.Surface surface(final Places takes) {
+        return surface(takes, false);
+    }
+
+    private SurfaceService.Surface surface(final Places takes, final boolean atOnce) {
         final SurfaceId id = new SurfaceId(ResourceLocation.parse("other:bench"), BlockPos.ZERO);
         SurfaceService.INSTANCE.put(land, id, Vec3.ZERO, List.of(Part.at("tool", Vec3.ZERO, 1, 1)), new SurfaceOwner() {
             @Override
             public Look look(final ServerPlayer p, final String part) {
                 return Look.NOTHING;
+            }
+
+            @Override
+            public boolean speaksAtOnce() {
+                return atOnce;
             }
 
             @Override
@@ -140,6 +149,12 @@ class HandsAndLandTest {
             }
         });
         return SurfaceService.INSTANCE.find(land, id);
+    }
+
+    @Test
+    void aClientIsToldWhichSurfacesSpeakAtALook() {
+        assertFalse(surface(Places.NONE).shown().speaks());
+        assertTrue(surface(Places.NONE, true).shown().speaks());
     }
 
     @Test
