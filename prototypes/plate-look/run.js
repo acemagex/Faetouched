@@ -1,9 +1,11 @@
-// Plays the knee plate on Anneal's anvil in a small hidden, muted client: rings, blows, a dent, turning, the finished knee. See README.md.
+// Plays the knee plate on Anneal's anvil in a small hidden, muted client: rings, blows, a dent, turning, the finished knee.
+// With --scene patterns the patterns at the anvil's foot instead. See README.md.
 //
 //   node run.js build         compile the test mod only (takes a build slot by itself)
 //   node run.js               compile, play the scene, say what held; the pictures lie in the run's folder
 //   --mods <folder>           the folder that holds suite/, where Heddle, Stint and Anneal are built (default: this checkout)
 //   --work <folder>           results and the small game folder (default local/temp/plate-look)
+//   --scene patterns          the patterns at the anvil's foot, in about two minutes
 //   --visible                 on the author's desktop. Without it nobody sees the client (tools/hidden-desktop.js)
 //
 // The client needs a turn of the whole computer:
@@ -28,6 +30,8 @@ const work = path.resolve(option('work') || path.join(tempRoot(), 'plate-look'))
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
 const NEEDS_GB = 7.5; // 3 of heap, about 1.5 beside it, 3 to spare
 const MINUTES = 8;
+const scene = option('scene') || 'plate';
+if (!['plate', 'patterns'].includes(scene)) env.fail('--scene is plate or patterns');
 const pack = path.join(env.main, 'minecraft');
 const slash = (p) => p.split(path.sep).join('/');
 
@@ -79,7 +83,7 @@ function build() {
   // the pack's own art and data: this client has no KubeJS, so the test mod carries them
   const kube = path.join(env.repo, 'minecraft/kubejs');
   for (const f of ['data/faetouched/anneal', 'assets/faetouched/lang/en_us.json', ...['models/heddle_prop', 'models/item', 'textures/block', 'textures/item'].flatMap((d) => fs.readdirSync(path.join(kube, 'assets/faetouched', d))
-    .filter((n) => n.startsWith('armour_')).map((n) => `assets/faetouched/${d}/${n}`))]) fs.cpSync(path.join(kube, f), path.join(out, f), { recursive: true });
+    .filter((n) => /^(armour_|pattern_|haft_(pickaxe|axe)_head\.)/.test(n)).map((n) => `assets/faetouched/${d}/${n}`))]) fs.cpSync(path.join(kube, f), path.join(out, f), { recursive: true });
   r = spawnSync(path.join(env.jdk, 'bin/jar.exe'), ['--create', '--file', jar, '-C', out, '.'], { encoding: 'utf8' });
   if (r.status !== 0) env.fail('jar failed\n' + r.stderr);
   console.log('built ' + jar);
@@ -121,7 +125,7 @@ function commandLine(game) {
   }
   cp.add(`${base}/com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar`);
   const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
-  return ['-Xms512m', '-Xmx3g', ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
+  return ['-Xms512m', '-Xmx3g', '-XX:+ExitOnOutOfMemoryError', `-Dplatelook.scene=${scene}`, ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
     '--username', 'PlateLook', '--version', '1.21.1', '--gameDir', game, '--assetsDir', path.join(env.prism, 'assets'), '--assetIndex', '17', '--uuid', '00000000000040008000000000000019',
     '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1600', '--height', '900'];
 }
