@@ -183,6 +183,11 @@ function selfTest() {
   t('hands: the name is lost at the end', (o) => { o('pouch')['the stone with its name again'] = 0; }, 1, judgeHands, goodHands);
   t('hands: a click in creative takes two', (o) => { o('creative')['left standing'] = 2; }, 1, judgeHands, goodHands);
   t('hands: a large hand builds', (o) => { o('large').more = 1; }, 1, judgeHands, goodHands);
+  t('lights: nothing wrong', () => {}, 0, judgeLights, goodLights);
+  t('lights: one stood elsewhere', (o) => { o('pair').off = 0.6; }, 1, judgeLights, goodLights);
+  t('lights: faces made over and over', (o) => { o('still').times = 3; }, 1, judgeLights, goodLights);
+  t('lights: a tiny torch shines as far as any', (o) => { o('torch', { tiny: true }).levels = [13, 11, 9, 8, 6, 4, 2, 0, 0]; }, 1, judgeLights, goodLights);
+  t('lights: half a pair', (o) => { o('pair').name = 'another'; }, 1, judgeLights, goodLights);
   t('carve: nothing wrong', () => {}, 0, judgeCarve, goodCarve);
   t('carve: stone for stone', (o) => { Object.assign(o('carved'), { 'cobblestone in the bag': 0, 'stone in the bag': 2 }); }, 1, judgeCarve, goodCarve);
   t('carve: glass goes without a word', (o) => { o('carved').glass = 'stays: false, words: '; }, 1, judgeCarve, goodCarve);
@@ -610,6 +615,25 @@ function judgeCarve(all) {
   return out;
 }
 
+const goodLights = () => [...Array.from({ length: 80 }, (_, i) => ({ part: 'pair', name: 'view ' + (i >> 1), tiny: i % 2 === 1, size: i % 2 ? SIZE : 0.5, off: 0.001 })), { part: 'torch', tiny: false, levels: [13, 11, 9, 8, 6, 4, 2, 0, 0] }, { part: 'torch', tiny: true, levels: [10, 5, 0, 0, 0, 0, 0, 0, 0] }, { part: 'still', ticks: 100, times: 0, micros: 0 }, { part: 'faces', times: 9 }, { part: 'over' }];
+
+/** Real blocks and tiny ones from the same place. How alike they are is for eyes, and for Pairs.java's numbers. */
+function judgeLights(all) {
+  const out = [], say = (ok, name, row) => out.push({ kind: ok ? 'PASS' : 'FAIL', name, row: JSON.stringify(row) || 'missing' });
+  const pairs = all.filter((o) => o.part === 'pair'), names = [...new Set(pairs.map((p) => p.name))];
+  const alone = names.filter((n) => pairs.filter((p) => p.name === n).length !== 2);
+  say(names.length === 40 && !alone.length, 'every view was seen twice, among real blocks and among tiny ones', [names.length, alone]);
+  const off = pairs.filter((p) => !(p.off < 0.1) || !near(p.size, p.tiny ? SIZE : SIZE * 16, 1e-4));
+  say(pairs.length && !off.length, 'each from the same place in the scene, by somebody half a block tall', off.slice(0, 5));
+  const torch = (tiny) => (all.find((o) => o.part === 'torch' && o.tiny === tiny) || {}).levels || [], large = torch(false), small = torch(true);
+  say(large[4] > 3 && small[0] > 8 && small.length === 9 && small.slice(3).every((l) => l <= 0), 'a torch in a tiny hand lights the ground close by alone, and in one sixteen times as large it shines as ever', [large, small]);
+  const still = all.find((o) => o.part === 'still');
+  say(still && still.ticks >= 90 && still.times === 0 && still.micros === 0, 'while nothing changes no face is made and no light looked for', still);
+  const broke = all.filter((o) => o.part === 'stopped').map((o) => `${o.what}: ${o.why}`);
+  say(all.at(-1).part === 'over' && !broke.length, 'the scene was played to its end', broke.length ? broke : all.at(-1));
+  return out;
+}
+
 const SET = ['a door', 'a second door', 'a torch on the wall', 'a torch on the ground', 'ladder 1', 'ladder 2', 'ladder 3', 'ladder 4', 'a lever', 'a lantern', 'a chest', 'a pot', 'a flower in it', 'a candle', 'a second candle', 'a soul torch'];
 const goodSmall = () => [{ part: 'small', ...Object.fromEntries(SET.map((k) => [k, true])), 'the candles are lit': true, 'doors left': 32766, flames: 20, 'the largest flame': 0.004, 'both doors open': true, 'the chest opens': true, 'the chest': true, diamonds: 5,
   'both doors shut': true, 'a door by its upper half': true, 'the other leaf stays': true, 'doors then': 32767, torches: 32766, 'the wall behind the torch': true, 'the torch falls with it': true, 'torches then': 32767 }, { part: 'over' }];
@@ -636,7 +660,7 @@ if (process.argv[2] === '--self-test') selfTest();
 
 const lines = fs.readFileSync(path.join(process.argv[2], 'results.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 const golem = process.argv.includes('--golem') || lines.some((l) => l.part === 'golem');
-const out = golem ? judgeGolem(lines) : lines.some((l) => l.part === 'carried' || l.part === 'bag') ? judgeCarry(lines) : lines.some((l) => l.part === 'built' || l.part === 'pouch') ? judgeHands(lines) : lines.some((l) => l.part === 'carved') ? judgeCarve(lines) : lines.some((l) => l.part === 'small') ? judgeSmall(lines) : lines.some((l) => l.part === 'numbers') ? judgeNumbers(lines) : lines.some((l) => l.part === 'ride') ? judgeLift(lines) : lines.some((l) => l.part === 'flight') ? judgeFlights(lines) : lines.some((l) => l.part === 'among') ? judgeAmong(lines) : lines.some((l) => l.part === 'held') ? judgeHeld(lines) : lines.some((l) => l.part === 'spell') ? judgeSpells(lines) : lines.some((l) => l.part === 'move') ? judgeMoves(lines) : lines.some((l) => l.part === 'house' || l.part === 'set down') ? judgeHouses(lines) : lines.some((l) => l.part === 'hills') && !lines.some((l) => l.part === 'view') ? judgeOutside(lines) : judge(lines);
+const out = golem ? judgeGolem(lines) : lines.some((l) => l.part === 'pair') ? judgeLights(lines) : lines.some((l) => l.part === 'carried' || l.part === 'bag') ? judgeCarry(lines) : lines.some((l) => l.part === 'built' || l.part === 'pouch') ? judgeHands(lines) : lines.some((l) => l.part === 'carved') ? judgeCarve(lines) : lines.some((l) => l.part === 'small') ? judgeSmall(lines) : lines.some((l) => l.part === 'numbers') ? judgeNumbers(lines) : lines.some((l) => l.part === 'ride') ? judgeLift(lines) : lines.some((l) => l.part === 'flight') ? judgeFlights(lines) : lines.some((l) => l.part === 'among') ? judgeAmong(lines) : lines.some((l) => l.part === 'held') ? judgeHeld(lines) : lines.some((l) => l.part === 'spell') ? judgeSpells(lines) : lines.some((l) => l.part === 'move') ? judgeMoves(lines) : lines.some((l) => l.part === 'house' || l.part === 'set down') ? judgeHouses(lines) : lines.some((l) => l.part === 'hills') && !lines.some((l) => l.part === 'view') ? judgeOutside(lines) : judge(lines);
 for (const x of out) console.log(`${x.kind}  ${x.name}  ${x.row.slice(0, 600)}`);
 const failed = out.filter((x) => x.kind === 'FAIL').length;
 console.log(failed ? `${failed} FAILED` : 'all passed');

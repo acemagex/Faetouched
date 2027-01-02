@@ -47,6 +47,22 @@ versionRange="[4.9,)"
 ordering="NONE"
 side="CLIENT"
 
+# Optional (0.39.0): Sodium draws a face with a light of its own, and Iris tells a shader pack which block it shows (Heddle's
+# hooks, tools/suite.js rule 4); without them such a face carries its darkness in its colour.
+[[dependencies.${mod_id}]]
+modId="sodium"
+type="optional"
+versionRange="[0.8,)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.${mod_id}]]
+modId="iris"
+type="optional"
+versionRange="[1.8.14-beta.1,)"
+ordering="NONE"
+side="CLIENT"
+
 # Optional (0.11.0): Curios's slots count among what an entity wears (HeddleApi.worn()), on both sides, only when
 # installed (Heddle's common hook, tools/suite.js rule 4); without it only armour is worn.
 [[dependencies.${mod_id}]]

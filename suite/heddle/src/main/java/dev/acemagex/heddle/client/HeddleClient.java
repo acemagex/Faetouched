@@ -132,7 +132,7 @@ public final class HeddleClient {
                 e -> e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> scenes.resourcesReloaded()));
         modBus.addListener(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional.class, e -> guard("prop models", () -> PropModels.register(e)));
         dev.acemagex.heddle.scene.SceneClientBridge.set(p -> guard("a scene message", () -> receive(p, scenes, effects)));
-        HeddleClientApi.install(new Services(cues, playerData, timed, scenes, effects, picker, outlines));
+        HeddleClientApi.install(new Services(cues, playerData, timed, scenes, effects, picker, outlines, hooks));
         // the test timed input's client half, for the author's check (suite/heddle/docs/testing.md, section 4)
         if (dev.acemagex.heddle.ServerConfig.testRun()) {
             timed.register(ResourceLocation.fromNamespaceAndPath("heddle", "test_beat"), new TestTimedClient(cues));
@@ -307,7 +307,12 @@ public final class HeddleClient {
     }
 
     private record Services(CueService cueService, PlayerDataListeners listeners, TimedClient timed, SceneService sceneService, EffectPlayer effectPlayer,
-                            Picker picker, OutlineService outlineService) implements HeddleClientApi.Services {
+                            Picker picker, OutlineService outlineService, Hooks hooks) implements HeddleClientApi.Services {
+        @Override
+        public net.minecraft.client.resources.model.BakedModel withOwnFaces(final net.minecraft.client.resources.model.BakedModel model) {
+            return hooks.withOwnFaces(model);
+        }
+
         @Override
         public dev.acemagex.heddle.api.client.BlockOutlines outlines() {
             return outlineService;

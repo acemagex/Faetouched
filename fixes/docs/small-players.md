@@ -1,12 +1,13 @@
 ---
 title: "Faetouched Fixes: Small Players"
-summary: "Shaders, swimming, wall jumps, wings, gliders and jetpacks for small players, and two building tools kept from them. All ask the game alone."
+summary: "Shaders, torches, swimming, wall jumps, wings, gliders and jetpacks for small players, and two building tools kept from them. All ask the game alone."
 kind: reference
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/iris/**
   - fixes/src/main/java/net/faetouched/fixes/mixin/iris/**
+  - fixes/src/main/java/net/faetouched/fixes/mixin/lambdynlights/**
   - fixes/src/main/java/net/faetouched/fixes/fix/amendments/**
   - fixes/src/main/java/net/faetouched/fixes/mixin/amendments/**
   - fixes/src/main/java/net/faetouched/fixes/fix/small/**
@@ -32,6 +33,18 @@ Some mods write down lengths that only fit a body of 1.8 blocks. The fixes read 
 - **Fix:** the number is given each frame, read back from the matrix the game has just made for the world (`near = m32 / (m22 - 1)`), so it is right whichever mod changed it. Within a hundred-thousandth of 0.05 it is exactly 0.05, as Iris says.
 - **The hand** has a matrix of its own and is left alone.
 - **Remove when:** Iris reads the distance itself.
+
+## A Torch in a Small Hand (client)
+
+Since 1.44.0.
+
+- **Targets:** `lambdynlights 4.8.12+1.21.1` and `iris 1.8.14-beta.1+mc1.21.1`.
+- **Problem:** the torch of a player who is a hand's breadth tall lit the large world as far as anybody's, nearly eight blocks around them.
+- **What is wanted** (the maintainer's choice, 2027-01-01): outside it lights only the ground close by, just as a real torch does for a big player.
+- **`lambdynlights_small_torch`:** the light keeps its strength and fades on a shorter way: whole down to half size, then shorter as the carrier gets smaller, but not under two blocks. The large world has one light for each block, and with less it would jump from block to block. On the short way it stays high near by and falls late: the ground at the feet gets the middle of four blocks, and dark neighbours would take half of it. It goes by the size of whoever carries it, so it holds for everybody in the picture.
+- **`iris_small_torch`:** a shader pack lights what is about the player by itself, from a number that Iris tells it. From half size down it gets less, 8 in place of 14 for a torch at 1/32. A pack takes nothing as nearer than some blocks, and to somebody tiny all is nearer.
+- **Within tiny blocks** the light is [Dwindle's](../../suite/dwindle/docs/tiny-light.md), which asks LambDynamicLights only how strong it is.
+- **Remove when:** the mods go by the body's size.
 
 ## `amendments_small_swimmers` (both sides)
 
@@ -92,7 +105,7 @@ They set blocks without asking NeoForge's events, so no other mod can refuse the
 
 ## Checked
 
-- **Unit tests:** `TooSmallTest` (the limit), `SmallPaceTest` (the shares; everybody else gets exactly the whole push; ten seconds with Icarus' wings keep their shape), `ThinFencesTest` (where a tiny body passes, and where not), `NearDistanceTest` (matrices as the game makes them, for views from 30 to 110 degrees) and `SmallSwimmerTest` (nothing changes at normal size; a small swimmer comes to rest with the head out of the water).
+- **Unit tests:** `TooSmallTest` (the limit), `SmallTorchTest` (how far a torch reaches; nothing changes at normal size), `SmallPaceTest` (the shares; everybody else gets exactly the whole push; ten seconds with Icarus' wings keep their shape), `ThinFencesTest` (where a tiny body passes, and where not), `NearDistanceTest` (matrices as the game makes them, for views from 30 to 110 degrees) and `SmallSwimmerTest` (nothing changes at normal size; a small swimmer comes to rest with the head out of the water).
 - **In a small hidden client** (2026-12-28 and -29, players of 1/16 and 1/32, Complementary Reimagined): at views of 70 and 110 the shaders are told the picture's own distance, and no wall, floor or ceiling is seen through. The player rests at a pool's surface with the eyes above the water, without bobbing, and climbs out over the rim.
 - **In the same client, with the movement mods** (2026-12-30, 1/32, with the real keys): with feathered wings, a rocket, the hang glider and the jetpack a tiny player makes a quarter of the full-size way, to within 1%. A key held through a jump leaves the second jump unspent, a leap off a wall is an eighth as high, and a tiny player walks under a fence and through a closed gate, where the server leaves them.
 - **Not judged there:** Aileron's smoke, its dash and its boost, whose patches were only seen to apply. The pack turns off the push of rockets in Aileron's settings; the trial turned it on.
