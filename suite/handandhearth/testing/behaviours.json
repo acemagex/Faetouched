@@ -336,6 +336,11 @@
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/board/BoardEntity.java"
     },
     {
+      "name": "a-station-keeps-its-pattern",
+      "says": "a pattern is not picked for another station while the one that goes by it keeps it",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/board/BoardEntity.java"
+    },
+    {
       "name": "a-board-falls-once",
       "says": "whatever takes a board away, its patterns fall once and no station goes by them any more",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/board/BoardBlock.java"

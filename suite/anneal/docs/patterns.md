@@ -40,11 +40,11 @@ A board within 3 blocks can hold the patterns instead ([Heddle's rules for it](.
 
 - **The last act counts.** A pattern laid by hand before comes back to the hand or the pack as one is picked; with no room nothing changes and the player is told. One laid by hand ends the pick.
 - **The copy is never an item.** Lifted, swapped or broken with the anvil it is just gone, and the pattern still hangs on its board.
-- **It counts only while that pattern hangs there.** Before a blow, and before anything else at its foot, the anvil asks the board. Taken down, or the board broken, the anvil has no pattern. A piece already begun goes on.
-- **While one smith strikes** nobody else picks for this anvil or takes its pattern off the board.
-- **An anvil set down elsewhere has forgotten it,** and so has one whose board was moved.
+- **It counts only while that pattern hangs there.** The anvil asks the board before a blow, before anything else at its foot, and as it loads. Taken down, or the board broken, the anvil has no pattern. A piece already begun goes on.
+- **While one smith strikes** nobody else picks for this anvil, takes its pattern off the board or picks that one for another anvil.
+- **An anvil set down elsewhere has forgotten it,** and so has one whose board was moved. Carried off and back to the same places, both go on as before.
 
-The anvil saves the board's place and peg, and its own place, beside the copy.
+The anvil saves the board's place and peg, and its own place, beside the copy. The copy is drawn without an enchantment's shine. An item that draws itself by code of its own, as a shield does, gets a wrong picture there: give a pattern a flat picture or a block's model.
 
 **How a pattern is kept:** the anvil saves the item and its side (`AnvilEntity`, `pattern`). The piece saves nothing new. While it has no good blow and its blank has several works, it is open (`Definitions.open`), and the work it names, the first of them by ID, only stands in. The anvil writes the chosen one with the blow (`AnvilEntity.decide`). That is why works of one blank must be alike in all that can happen to an open piece.
 

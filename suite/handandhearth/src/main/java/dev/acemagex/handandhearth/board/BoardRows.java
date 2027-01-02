@@ -87,7 +87,7 @@ public final class BoardRows {
 
         @Override
         public boolean mayTake(final ServerPlayer player, final PatternPeg peg) {
-            return !refuses;
+            return !refuses || !goesBy(peg);
         }
 
         @Override
@@ -228,6 +228,11 @@ public final class BoardRows {
         press(here, hand(s, ItemStack.EMPTY), 0);
         s.check(right.from != null && far.from == null, "the nearest left is not picked for");
         final Station close = station(s, s.at.east());
+        // somebody is at work at the one that has it
+        right.refuses = true;
+        press(here, hand(s, ItemStack.EMPTY), 0);
+        s.check(right.from != null && close.from == null && close.asked == 0, "picked for a nearer one it was taken from a station that keeps it");
+        right.refuses = false;
         press(here, hand(s, ItemStack.EMPTY), 0);
         s.check(close.from != null && right.from == null && here.serves(0).equals(Optional.of(close.getBlockPos())), "one pattern serves two stations");
         for (final Station gone : List.of(close, right, far)) s.level.setBlock(gone.getBlockPos(), Blocks.AIR.defaultBlockState(), 3);

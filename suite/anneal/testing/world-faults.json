@@ -1157,6 +1157,14 @@
       "to": "== null"
     },
     {
+      "name": "board: an anvil that comes back does not ask",
+      "key": "anneal/a-pick-is-looked-after",
+      "row": "anneal-board-saved",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java",
+      "from": "super.onLoad();\n        settle();",
+      "to": "super.onLoad();"
+    },
+    {
       "name": "board: it goes along with the anvil",
       "key": "anneal/a-pick-stays-in-its-place",
       "row": "anneal-board-saved",

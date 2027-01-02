@@ -29,10 +29,13 @@ public interface PatternStation {
      */
     boolean pick(ServerPlayer player, PatternPeg from, ItemStack pattern);
 
-    /** Whether this player may take the pattern at this peg down, while the station goes by it. It tells them why not. */
+    /**
+     * Whether this player may end the pick of the pattern at this peg: by taking it down, or by picking it for another station. It tells them
+     * why not. A yes where the station does not go by that one.
+     */
     boolean mayTake(ServerPlayer player, PatternPeg from);
 
-    /** Whether it goes by the pattern at this peg now. Asked every tick by the board that was picked from. */
+    /** Whether it goes by the pattern at this peg now, and that one still hangs there. Asked every tick by the board that was picked from. */
     boolean goesBy(PatternPeg from);
 
     /** What hung there is gone, or its board is. Nothing for a station that goes by another. */
