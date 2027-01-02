@@ -1,9 +1,11 @@
 package dev.acemagex.wicket.client.newworld;
 
 import com.mojang.logging.LogUtils;
+import dev.acemagex.wicket.client.Apart;
 import java.util.Queue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.Executor;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
@@ -21,7 +23,8 @@ import org.slf4j.Logger;
 
 /**
  * All of the game's data, read as for its own page for a new world, while the castle goes on. The game stands still for it; here
- * the reading runs behind, and what mods expect on the game's own thread is done there in small pieces, some for each picture.
+ * it is read on a thread of Wicket's ({@link Apart}). With that switched off the reading runs behind too, and what mods do with the
+ * data is done on the game's own thread in pieces, some for each picture. One piece may be long: all the recipes are one.
  *
  * <p>Many mods keep the data they read last once for the whole game. So no world may be open while this runs.
  */
@@ -36,13 +39,15 @@ final class Reading {
 
     private final Queue<Runnable> pieces = new ConcurrentLinkedQueue<>();
     private final CompletableFuture<WorldCreationContext> data;
+    private volatile boolean gone;
     private long longest;
 
     Reading(final Minecraft mc) {
-        data = CompletableFuture.supplyAsync(() -> read(mc), Util.backgroundExecutor()).thenCompose(f -> f);
+        data = Apart.isOn() ? Apart.read(() -> read(mc, r -> Apart.steps().execute(() -> { if (!gone) r.run(); })))
+            : CompletableFuture.supplyAsync(() -> read(mc, pieces::add), Util.backgroundExecutor()).thenCompose(f -> f);
     }
 
-    private CompletableFuture<WorldCreationContext> read(final Minecraft mc) {
+    private static CompletableFuture<WorldCreationContext> read(final Minecraft mc, final Executor steps) {
         final PackRepository packs = new PackRepository(new ServerPacksSource(mc.directoryValidator()));
         ResourcePackLoader.populatePackRepository(packs, PackType.SERVER_DATA, false);
         final var how = new WorldLoader.InitConfig(new WorldLoader.PackConfig(packs, WorldDataConfiguration.DEFAULT, false, true), Commands.CommandSelection.INTEGRATED, 2);
@@ -51,7 +56,7 @@ final class Reading {
             c.datapackDimensions()), (files, resources, layers, kept) -> {
                 files.close();
                 return new WorldCreationContext(kept.settings(), layers, resources, kept.packs());
-            }, Util.backgroundExecutor(), pieces::add);
+            }, Util.backgroundExecutor(), steps);
     }
 
     /** Before each picture. */
@@ -67,6 +72,11 @@ final class Reading {
             }
             longest = Math.max(longest, System.nanoTime() - at);
         }
+    }
+
+    /** Nobody waits for it any more: no step of it is begun from here on. */
+    void giveUp() {
+        gone = true;
     }
 
     boolean done() {

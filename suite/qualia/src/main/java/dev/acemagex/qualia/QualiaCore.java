@@ -35,6 +35,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import dev.acemagex.qualia.life.Life;
 import dev.acemagex.qualia.value.EntityValues;
 import net.neoforged.neoforge.common.MutableDataComponentHolder;
@@ -338,6 +339,21 @@ public final class QualiaCore implements QualiaApi.Services {
     @Override
     public void layPlaced(final ServerLevel level, final BlockPos pos, final CompoundTag lifted) {
         Qualia.placed().lay(level, pos, lifted);
+    }
+
+    @Override
+    public void liftPlacedOnto(final ServerLevel level, final BlockPos pos, final ItemStack onto) {
+        Qualia.placed().liftOnto(level, pos, onto);
+    }
+
+    @Override
+    public void layPlacedFrom(final ServerLevel level, final BlockPos pos, final ItemStack from) {
+        Qualia.placed().layFrom(level, pos, from);
+    }
+
+    @Override
+    public void gradeDrops(final BlockState broken, final ItemStack was, final List<ItemStack> drops) {
+        Qualia.placed().grade(broken, was, drops);
     }
 
     @Override

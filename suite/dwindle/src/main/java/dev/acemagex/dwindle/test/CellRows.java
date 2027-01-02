@@ -488,7 +488,7 @@ final class CellRows {
             final StringBuilder says = new StringBuilder((crowded ? "crowded: " : "a house: ") + c.count() + " kinds, " + c.bytes() + " bytes, packed " + packed(c.save()) + ", a shape of " + c.rooms() + " rooms");
             says.append("; shape us ").append(micros(20, () -> c.with(Map.of()).body()));
             says.append("; outline us ").append(micros(20, () -> c.with(Map.of()).outline()));
-            says.append("; light us ").append(micros(50, () -> Flood.day(c.dark())));
+            says.append("; light us ").append(micros(50, () -> Flood.of(Flood.Around.open(c.dark(), c.lamps()))));
             says.append("; one change us ").append(micros(50, () -> c.with(Map.of(0, c.state(0)))));
             final Vec3 lawn = Vec3.atLowerCornerOf(in).add(0.03, 1 / 16.0, 0.03);
             s.stands(s.level, lawn);

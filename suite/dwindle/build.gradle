@@ -1,14 +1,29 @@
-// Dwindle: requires Heddle and may name only its api package (tools/suite.js check enforces it on the built classes).
+// Dwindle: requires Heddle and may name only its api package, and Qualia's from compat/qualia, which is loaded only with Qualia
+// (tools/suite.js check enforces both on the built classes).
 // Shared settings are in suite/build.gradle; this file holds only what is Dwindle's own.
 
 // Plain Java tests (no game): run by every build. They get the mod's own classpath.
 configurations {
     testCompileClasspath.extendsFrom compileClasspath
     testRuntimeClasspath.extendsFrom runtimeClasspath
+    carriesJars { transitive = false }
+}
+
+// LambDynamicLights' classes lie in a jar of their own within its jar.
+def lightsJars = tasks.register('lightsJars', Sync) {
+    from({ configurations.carriesJars.collect { zipTree(it) } }) {
+        include 'META-INF/jars/lambdynamiclights-*-neoforge.jar'
+        eachFile { path = name }
+        includeEmptyDirs = false
+    }
+    into layout.buildDirectory.dir('lights-jars')
 }
 
 dependencies {
     implementation project(':heddle')
+    compileOnly project(':qualia')
+    carriesJars modDep('lambdynlightsJar', lambdynlights_modrinth_coord)
+    compileOnly files(lightsJars.map { fileTree(it.destinationDir) { include '*.jar' } })
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

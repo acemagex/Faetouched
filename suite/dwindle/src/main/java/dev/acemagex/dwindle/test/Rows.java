@@ -78,6 +78,7 @@ public final class Rows {
         HandRows.add(ROWS);
         CarveRows.add(ROWS);
         SmallRows.add(ROWS);
+        GradeRows.add(ROWS);
     }
 
     private Rows() {

@@ -1,6 +1,6 @@
 ---
 title: "Wicket Documentation"
-summary: "How Wicket (0.12.0) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is not tried."
+summary: "How Wicket (0.13.0) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is not tried."
 kind: router
 status: active
 updated: 2027-01-01
@@ -10,7 +10,7 @@ covers:
   - suite/wicket/src/**
 ---
 
-# Wicket (`0.12.0`)
+# Wicket (`0.13.0`)
 
 The game starts in a castle instead of the title menu: a small server in a process of its own, which the game starts, joins and ends. **It is off as shipped.** The castle stands on an island in a lake, [a file that is changed in the game](castle.md).
 
@@ -119,6 +119,7 @@ A player who joins a server gets that server's numbers for blocks and items. So 
 | `castle` | `false` | The switch |
 | `flight` | `LONG` | [The way in](castle.md#the-way-in): `LONG` at the game's start and short after a world, always `SHORT`, or `NONE` |
 | `keep` | `AUTOMATIC` | Whether it [sleeps or ends](#while-the-player-is-away) while the player is in a world |
+| `read_apart` | `true` | A world chosen in the castle is read on [a thread of Wicket's own](door.md#how-a-world-opens). `false`: as the game does it, with two standstills |
 | `heap_mb` | `2560` | The server's heap. It takes about 1200 MB more outside it |
 | `free_mb` | `4500` | Free memory it needs to start. On Windows also what the system can still promise |
 | `folders` | `config`, `defaultconfigs`, `kubejs`, `ldlib2`, `trees`, `local/*` | What it gets a copy of; with `/*` only the files right in a folder. A script that registers something only when a file is there needs that file here too, or the castle lacks the name |
