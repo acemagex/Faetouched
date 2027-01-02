@@ -159,7 +159,7 @@ In an empty room the lobby drew 696 pictures a second alone, 397 with the overwo
 | The lobby's server, with a heap of 2 GB | 3.2 GB |
 | Together | 12.0 GB |
 
-**On the author's computer (31 GB) it is workable with a heap of 6 GB, and tight with more.** Other programs held 13.5 GB during the trial, and 5.5 GB stayed free. Each further GB of heap can take one GB of that, so with the author's setting of 12 GB nothing would be left (reckoned, not run). Windows had promised 38.0 of its 41.0 GB at the highest point. This lasts only from the start of the game to the crossing; the lobby's process then ends.
+**With a heap of 8 GB, the pack's own setting, game, castle and world took 12.2 to 12.6 GB together at the most** (how far the free memory fell in five runs of the whole pack, 2027-01-01). On a computer with 32 GB and 13.5 GB in other programs about 5 GB stay free. With 17 GB in them Wicket opens the world the old way, with the loading screen: reckoned from these figures and the 1.5 GB that Wicket wants to stay free, not played. This lasts only from the start of the game to the crossing; the lobby's process then ends.
 
 So the real lobby should look at the free memory before it starts its process, and go to the ordinary title when it is short. The lobby's server can hardly shrink: idle, it uses 1.0 GB of its heap, and 1.2 GB more lie outside it.
 
@@ -168,7 +168,7 @@ So the real lobby should look at the free memory before it starts its process, a
 - Distant Horizons with the door, if it is switched on again.
 - A save lost while the player waits, and a crossing while riding.
 - The first world of a session beside the lobby, and a save with real quests, stages and trains in it.
-- The crossing with shaders, sound, a heap of 12 GB, more than a minute side by side.
+- The crossing with shaders, sound, more than a minute side by side.
 - A chosen world that is a multiplayer server; a crash of either side.
 
 ## The Doorway

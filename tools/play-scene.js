@@ -36,6 +36,7 @@ const { spawn, spawnSync } = require('child_process');
 const { tempRoot } = require('./temp.js');
 const slots = require('./headless-slots.js');
 const turn = require('./whole-run.js');
+const castle = require('./castle-switch.js');
 const setup = require('./dev-setup.js');
 const { VARIABLE: PRISM } = require('./prism-data.js');
 
@@ -398,12 +399,10 @@ async function build(jdk, until) {
   return stamps;
 }
 
-const CASTLE = 'minecraft/config/wicket-client.toml';
-/** No castle in place of the title, whatever the commit's own setting says. A scene that plays the castle is lent one, and its runner sets the switch for itself. */
-const castleOff = (text) => (/^[ \t]*castle[ \t]*=/m.test(text) ? text.replace(/^([ \t]*castle[ \t]*=).*$/m, '$1 false') : `castle = false\n${text}`);
+const CASTLE = `minecraft/${castle.FILE}`;
 /** What a player has answered once and the repository doesn't hold: no castle, and no welcome page of Immersive Portals before the title. */
 const ANSWERED = {
-  [CASTLE]: castleOff(''),
+  [CASTLE]: castle.set('', false),
   'minecraft/config/immersive_portals.json': JSON.stringify({ checkModInfoFromInternet: false, enableUpdateNotification: false, initialScreenShown: true }, null, 2) + '\n',
 };
 /** The game's settings. render: the render distance in chunks, which a row may set where memory is short. */
@@ -460,7 +459,7 @@ async function run(asked, { say, words }) {
       if (own.includes('minecraft/shaderpacks')) { if (fs.existsSync(packs)) fs.cpSync(packs, path.join(ROOT, 'minecraft/shaderpacks'), { recursive: true }); else fs.mkdirSync(path.join(ROOT, 'minecraft/shaderpacks')); }
       if (own.includes('minecraft/local')) fs.mkdirSync(path.join(ROOT, 'minecraft/local'));
       for (const [f, text] of Object.entries(ANSWERED)) if (own.includes(f)) fs.writeFileSync(path.join(ROOT, f), text);
-      for (const [f, text] of Object.entries(was)) fs.writeFileSync(path.join(ROOT, f), castleOff(text));
+      for (const [f, text] of Object.entries(was)) fs.writeFileSync(path.join(ROOT, f), castle.set(text, false)); // whatever the commit's own setting says. A castle's own scene is lent one, and its runner sets the switch
       fs.writeFileSync(path.join(ROOT, 'minecraft/options.txt'), options(scene.render));
       fs.writeFileSync(path.join(ROOT, 'instance.cfg'), ['[General]', `name=${MARK}`, `JavaPath=${path.join(jdk.home, 'bin/javaw.exe').split(path.sep).join('/')}`, `MaxMemAlloc=${memory || 4096}`, 'MinMemAlloc=512', `JvmArgs="${JAVA[java || 'usual'].join(' ')}"`, ''].join('\n'));
       Object.assign(stamps, await build(jdk, until));

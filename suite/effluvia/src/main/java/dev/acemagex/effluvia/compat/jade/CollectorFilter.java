@@ -5,6 +5,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.IServerDataProvider;
@@ -38,8 +40,9 @@ final class CollectorFilter implements IBlockComponentProvider, IServerDataProvi
     @Override
     public void appendTooltip(final ITooltip tooltip, final BlockAccessor accessor, final IPluginConfig config) {
         final ResourceLocation id = ResourceLocation.tryParse(accessor.getServerData().getString(KEY));
-        if (id != null && BuiltInRegistries.FLUID.containsKey(id)) {
-            tooltip.add(Component.translatable("effluvia.filter.lets_through", BuiltInRegistries.FLUID.get(id).getFluidType().getDescription()));
+        final Fluid fluid = id == null ? Fluids.EMPTY : BuiltInRegistries.FLUID.get(id);
+        if (fluid != Fluids.EMPTY) {
+            tooltip.add(Component.translatable("effluvia.filter.lets_through", fluid.getFluidType().getDescription()));
         }
     }
 }

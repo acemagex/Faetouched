@@ -29,8 +29,10 @@
 //   node run.js [pack] door stand  "Save and Quit" leaves the world standing behind the castle's door: back into it, or away until it fades, and what
 //                        the disk holds meanwhile (StandPart)
 //
-//   node run.js door page   without a castle: the page for a new world is left after World Preview has drawn its map, beside C2ME;
-//                        first with the Fixes' world_preview_put_away off, where that must fail (--fixes <jar> for Fixes that have it)
+//   node run.js [pack] door page   without a castle: the page for a new world with World Preview's map (PagePart), beside C2ME. Once as it
+//                        ships, once with the Fixes' world_preview_no_standstill off, and with few mods first with world_preview_put_away off:
+//                        there the picture must stand still, and here the page must not be left. The land must be the same (--fixes <jar>)
+//   node run.js [pack] door page left   of that only who leaves while the map's server is made, with one world from a finished map as the control
 //
 //   node run.js pack door start --press-accept   Wicket's own castle and nothing lent: the yes, its process, the hall, one world through the door
 //                        and back; then a second start, where the game is killed while the castle sleeps behind that world
@@ -83,7 +85,7 @@ const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-ti
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
 const beside = folder(argv, work, env.fail), isNeighbour = neighbour(beside);
 if ((beside || process.env.FAETOUCHED_CLIENT_TURN) && argv.includes('--press-accept')) env.fail('--press-accept starts a javaw.exe, which stops a neighbour: not with --beside or in a client\'s turn');
-const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), START = DOOR && argv.includes('start'), MAPS = DOOR && argv.includes('maps'), MENU = MAPS || DOOR && argv.includes('menu'), ONCE = DOOR && argv.includes('once'), STRAIGHT = ONCE && argv.includes('straight'), TOLD = argv.includes('--times-told'), PASSAGE = argv.includes('passage'), WORKS = argv.includes('works'), FLIGHT = PASSAGE || WORKS || argv.includes('flight'), WAIT = DOOR && argv.includes('wait'), BACK = DOOR && argv.includes('back'), STAND = DOOR && argv.includes('stand'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK && (PASSAGE || WORKS) ? 30 : PACK || DOOR ? 20 : 10;
+const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), LEFT = PAGE && argv.includes('left'), START = DOOR && argv.includes('start'), MAPS = DOOR && argv.includes('maps'), MENU = MAPS || DOOR && argv.includes('menu'), ONCE = DOOR && argv.includes('once'), STRAIGHT = ONCE && argv.includes('straight'), TOLD = argv.includes('--times-told'), PASSAGE = argv.includes('passage'), WORKS = argv.includes('works'), FLIGHT = PASSAGE || WORKS || argv.includes('flight'), WAIT = DOOR && argv.includes('wait'), BACK = DOOR && argv.includes('back'), STAND = DOOR && argv.includes('stand'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK && (PASSAGE || WORKS) ? 30 : PACK || DOOR ? 20 : 10;
 if (START && !(ACCEPT && PACK)) env.fail('"start" is played with "pack" and --press-accept only');
 if (argv.includes('straight') && !(STRAIGHT && PACK)) env.fail('"straight" is played with "pack door once": it opens a world that was brought along');
 if (MENU && (!PACK || START || PAGE || ACCEPT)) env.fail('"menu" is played with "pack door", and in a castle that is lent');
@@ -104,7 +106,7 @@ const megabytes = (name) => { const n = Number(argv[argv.indexOf(name) + 1]); re
 const GIVEN = megabytes('--heap'), CASTLE_MB = megabytes('--castle-heap') || 2560;
 const USUAL_MB = PACK ? (DOOR ? 8000 : FLIGHT ? 6000 : 5000) : DOOR || FLIGHT ? 3000 : 2000, HEAP_MB = GIVEN || USUAL_MB;
 // "pack door once" with 5120 MB and a castle of 1536 took 9.2 GB (2027-01-01), and asks for 10.6
-const NEEDS_GB = (PACK ? (ONCE ? 14.5 : DOOR ? 15 : 13) : DOOR || FLIGHT ? 8 : 6) + (HEAP_MB - USUAL_MB + CASTLE_MB - 2560) / 1000; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
+const NEEDS_GB = (PACK ? (PAGE ? 12 : ONCE ? 14.5 : DOOR ? 15 : 13) : DOOR || FLIGHT ? 8 : 6) + (HEAP_MB - USUAL_MB + CASTLE_MB - 2560) / 1000; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
 const slash = (p) => p.split(path.sep).join('/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // what Wicket's own start gives its server (start/Launch.java), save that the terms were settled for this one by whoever set it up
@@ -240,7 +242,7 @@ function prepare(test) {
     fs.cpSync(path.join(from, 'mods/.index'), path.join(game, 'mods/.index'), { recursive: true });
     fs.mkdirSync(path.join(game, 'local'), { recursive: true });
     for (const f of fs.readdirSync(path.join(from, 'local'))) if (f.endsWith('.json')) fs.copyFileSync(path.join(from, 'local', f), path.join(game, 'local', f));
-    if (DOOR) bringWorld();
+    if (DOOR && !PAGE) bringWorld();
     overlays.forEach(layOver);
     if (!/^soundCategory_master:0\.0\r?$/m.test(fs.readFileSync(path.join(game, 'options.txt'), 'utf8'))) env.fail('the copy is not muted');
   } else {
@@ -269,12 +271,14 @@ function shaders() {
   for (const j of ['sodium-neoforge-', 'iris-neoforge-'].map(packJar)) fs.copyFileSync(j, path.join(game, 'mods', path.basename(j)));
 }
 
+/** The one of the Fixes that a start goes without. */
+const GOES_WITHOUT = { 'page-unmended': 'world_preview_put_away', 'page-waits': 'world_preview_no_standstill', 'door-without': WITHOUT };
 const heapOf = (part) => (/own$/.test(part) ? env.heapMax : HEAP_MB);
 /** What Prism's launcher hands to Java. No account is read: an offline test name. */
 function commandLine(part) {
   const { v, base, jars } = classPath();
   const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
-  return [`-Xms${Math.min(512, HEAP_MB)}m`, `-Xmx${heapOf(part)}m`, ENDS_WITHOUT_MEMORY, ...(PACK ? env.jvmArgs : []), ...(part === 'page-unmended' ? ['-Dfaetouched.fixes.world_preview_put_away=false'] : []), ...(part === 'door-without' ? [`-Dfaetouched.fixes.${WITHOUT}=false`] : []), ...v.arguments.jvm.map(sub), '-cp', jars.join(';'), v.mainClass, ...v.arguments.game,
+  return [`-Xms${Math.min(512, HEAP_MB)}m`, `-Xmx${heapOf(part)}m`, ENDS_WITHOUT_MEMORY, ...(PACK ? env.jvmArgs : []), ...(GOES_WITHOUT[part] ? [`-Dfaetouched.fixes.${GOES_WITHOUT[part]}=false`] : []), ...v.arguments.jvm.map(sub), '-cp', jars.join(';'), v.mainClass, ...v.arguments.game,
     '--username', 'LobbyTest', '--version', '1.21.1', '--gameDir', game, '--assetsDir', path.join(env.prism, 'assets'), '--assetIndex', '17', '--uuid', '00000000000040008000000000000001',
     '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1280', '--height', '720'];
 }
@@ -574,7 +578,37 @@ function judge({ part, out }) {
     const log = path.join(out, 'latest.log');
     for (const x of saves.judgeLog(fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '')) { console.log(`${x.ok ? 'ok  ' : 'FAIL'} ${x.name}${x.ok ? '' : ': ' + x.more}`); if (!x.ok) more++; }
   }
+  if (['page', 'page-left', 'page-waits'].includes(part)) {
+    const log = path.join(out, 'latest.log'), text = fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '';
+    const wrong = text.split(/\r?\n/).filter((l) => /\/(ERROR|FATAL)\] \[world_preview\//.test(l) || /\/(WARN|ERROR)\] \[faetouched_fixes\/.*world_preview/.test(l));
+    console.log(`${text && !wrong.length ? 'ok  ' : 'FAIL'} neither World Preview nor its fixes complain in the log${wrong.length ? ': ' + wrong.slice(0, 4).join(' | ').slice(0, 900) : ''}`);
+    if (!text || wrong.length) more++;
+  }
   return ended && !bad.length && facts.length && !more ? 0 : 1;
+}
+
+/** The start with the mend against the one without it: what the maps and the worlds of the same seeds are. */
+function sameLand(played) {
+  const land = (part, of, seed, when) => {
+    const p = played.find((x) => x.part === part), file = p && path.join(p.out, 'wicketlook/results.jsonl');
+    const l = !file || !fs.existsSync(file) ? [] : fs.readFileSync(file, 'utf8').trim().split('\n').map((x) => JSON.parse(x)).filter((x) => x.kind === 'land' && x.of === of && x.seed === seed && (!when || x.when.startsWith(when)));
+    return l.length === 1 ? l[0].places : null; // none, or two where one was meant: nothing to hold against the other
+  };
+  const twelve = (a) => a && a.filter((x) => !/^seed /.test(x)).length === 12;
+  let bad = 0;
+  const say = (name, a, b, same = true) => {
+    const ok = twelve(a) && twelve(b) && (JSON.stringify(a) === JSON.stringify(b)) === same, differ = a && b ? a.map((x, i) => (x === b[i] ? null : `${x} / ${b[i]}`)).filter(Boolean) : [];
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok && same ? '' : `  (${!a || !b ? 'one of them is missing' : `${differ.length} differ, as ${differ[0]}`})`}`);
+    if (!ok) bad++;
+  };
+  console.log('\n== the same land with the mend and without it, at twelve places');
+  const world = land('page-waits', 'world', 'tulips');
+  say('the map of "tulips"', land('page-waits', 'map', 'tulips'), land('page', 'map', 'tulips'));
+  say('a world made after its map was drawn: biome, climate, height of the ground', world, land('page', 'world', 'tulips', 'after'));
+  say('a world made while the server of its map was made', world, land('page', 'world', 'tulips', 'while'));
+  say('the map of "roses", typed while the server for "tulips" was made', land('page-waits', 'map', 'roses'), land('page', 'map', 'roses'));
+  say('control: the two seeds are told apart', land('page', 'map', 'tulips'), land('page', 'map', 'roses'), false);
+  return bad;
 }
 
 (async () => {
@@ -594,10 +628,10 @@ function judge({ part, out }) {
   const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : PASSAGE ? '-passage' : WORKS ? '-works' : FLIGHT ? '-flight' : '')), played = [];
   fs.rmSync(all, { recursive: true, force: true });
   // the first start finds nothing in the computer's memory yet, so the two whose times are compared come after it
-  const parts = START ? ['start-own', 'asleep-own'] : MENU ? [MAPS ? 'maps' : 'menu'] : PAGE ? ['page-unmended', 'page'] : WAIT ? ['wait'] : BACK ? ['back'] : STAND ? ['stand'] : ONCE ? [STRAIGHT ? 'door-straight' : 'door-once'] : WORKS ? ['works', 'works-next'] : PASSAGE ? (PACK || argv.includes('plain') ? ['passage'] : ['passage', 'passage-shaders']) : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
+  const parts = START ? ['start-own', 'asleep-own'] : MENU ? [MAPS ? 'maps' : 'menu'] : LEFT ? ['page-left'] : PAGE ? [...(PACK ? [] : ['page-unmended']), 'page-waits', 'page'] : WAIT ? ['wait'] : BACK ? ['back'] : STAND ? ['stand'] : ONCE ? [STRAIGHT ? 'door-straight' : 'door-once'] : WORKS ? ['works', 'works-next'] : PASSAGE ? (PACK || argv.includes('plain') ? ['passage'] : ['passage', 'passage-shaders']) : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
   for (const part of parts) {
     played.push(await play(test, part, all));
     if (played.at(-1).why) break; // stopped from outside: the next would fare no better
   }
-  process.exit(played.map(judge).some(Boolean) || played.some((p) => p.why) || played.length < parts.length ? 1 : 0); // the meter runs for ever, and would keep this open with the whole computer held
+  process.exit(played.map(judge).concat(PAGE && !LEFT ? sameLand(played) : 0).some(Boolean) || played.some((p) => p.why) || played.length < parts.length ? 1 : 0); // the meter runs for ever, and would keep this open with the whole computer held
 })();

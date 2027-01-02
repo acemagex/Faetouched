@@ -35,6 +35,11 @@ async function parts(tmp) {
         for (const a of s.slice(1)) if (a.startsWith('prototypes/')) assert(fs.existsSync(path.join(ROOT, a)), a);
       }
       assert(r.render === undefined || (r.memory && Number.isInteger(r.render) && r.render >= 4 && r.render <= 16), `${r.name}: render`);
+      // a runner that asks for a turn asks only where the PC has a line, or the scene can't be played anywhere else (small-tiny, 2027-01-01)
+      for (const s of r.steps.filter((x) => x[0].startsWith('prototypes/'))) {
+        const text = fs.readFileSync(path.join(ROOT, s[0]), 'utf8');
+        assert(!/WHOLE_ENV|FAETOUCHED_WHOLE_TURN/.test(text) || text.includes("'.faetouched-headless'"), `${r.name}: asks for a turn without a look whether this PC has a line`);
+      }
       // a runner that lends a castle needs a server, and the row must say so
       const lends = r.steps.some((s) => /wicket-(title|doorway)|lobby-door/.test(s[0]));
       assert.strictEqual(!!r.castle, lends, `${r.name}: castle`);
@@ -56,6 +61,17 @@ async function parts(tmp) {
     assert(late('door, the way out: back within 5 s', '8435 ms') && late('waiting: unseen, the world goes on', '22 ticks of 40') && late('in the castle: the world goes on, and they live in it', '31 ticks of 60, and they 30'));
     assert(!late('waiting: unseen, the world goes on', '0 ticks of 40') && !late('in the castle: the world goes on, and they live in it', '31 ticks of 60, and they 0'), 'a world that stands still is no slow one');
     assert(!late('door: within a second', '-4 ms') && !late('door: it answers at once', 'NOTHING') && !late('door, the way out: back within 5 s', '8435 ms', true));
+  });
+  await test('the castle\'s switch: that line alone, and the line ends stay', () => {
+    const castle = require('./castle-switch.js'), text = '#Whether castle = true\r\ncastle = true\r\nheap_mb = 2560\r\n', off = text.replace('\ncastle = true', '\ncastle = false');
+    assert.deepStrictEqual([castle.set(text, false), castle.set(off, true), castle.set(off, false)], [off, text, off]);
+    assert.deepStrictEqual([castle.set('', false), castle.set('heap_mb = 1\n', true)], ['castle = false\n', 'castle = true\nheap_mb = 1\n']);
+    assert.deepStrictEqual([text, off, '', 'castle = true # yes'].map(castle.isOn), [true, false, false, true]);
+    const file = path.join(tmp, 'wicket-client.toml');
+    assert.strictEqual(castle.off(file), false);
+    assert(!fs.existsSync(file), 'a game without Wicket gets no file of it');
+    fs.writeFileSync(file, text);
+    assert.deepStrictEqual([castle.off(file), fs.readFileSync(file, 'utf8'), castle.off(file)], [true, off, false]);
   });
   await test('a request brings no command', () => {
     for (const bad of [[], [''], ['../x'], ['start;calc'], ['start calc'], ['Start'], ['start\n'], ['-start'], ['start-'], ['a'.repeat(41)], ['constructor'], ['toString'], ['--pack', 'p']]) refused(bad);
@@ -381,7 +397,7 @@ const PLANTED = [
   ['the memory is not passed on', '`MaxMemAlloc=${memory || 4096}`', '`MaxMemAlloc=4096`', 'a good run'],
   ['the launcher is not named', 'if (prism) process.env[PRISM] = prism;', '', 'a good run'],
   ['our jars are not laid over', 'for (const j of ours) { fs.copyFileSync(j.src', 'for (const j of []) { fs.copyFileSync(j.src', 'a good run'],
-  ['the commit\'s castle stays on', 'castleOff(text));', 'text);', 'no castle, whatever the commit says'],
+  ['the commit\'s castle stays on', 'castle.set(text, false));', 'text);', 'no castle, whatever the commit says'],
   ['the commit\'s setting is not put back', 'began: new Date(began).toISOString(), was, laid:', 'began: new Date(began).toISOString(), laid:', 'no castle, whatever the commit says'],
   ['names are not taken out', 'names: [os.userInfo().username, os.hostname(), process.env.COMPUTERNAME]', 'names: []', 'a good run'],
   ['a failed step is passed over', 'if (late || (code !== 0 && !job.goOn)) break;', 'if (late) break;', 'what fails and what never began'],

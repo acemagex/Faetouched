@@ -18,7 +18,7 @@ public final class Spot {
     /** What can stand in one tiny block: itself, or eight small pieces. */
     static final int PARTS = 9;
     /** How many there are. */
-    static final int ALL = TinyCells.SIZE * PARTS;
+    public static final int ALL = TinyCells.SIZE * PARTS;
 
     private Spot() {
     }
@@ -85,7 +85,7 @@ public final class Spot {
     }
 
     /** Where it comes to lie as the real block is turned about its middle. */
-    static int turned(final int spot, final Rotation by) {
+    public static int turned(final int spot, final Rotation by) {
         final BlockPos p = place(spot);
         final int last = (small(spot) ? 2 * TinyCells.SIDE : TinyCells.SIDE) - 1;
         return switch (by) {
