@@ -1,0 +1,111 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>heaven: at work</title>
+<!-- The sky that the game paints around the real castle (heaven.fsh of Wicket): compares it with the painted picture wherever that shows
+     its sky, pixel for pixel, and then looks into every other direction.
+     Serve it with film/serve.js and open http://localhost:4517/heaven -->
+<style>body { background: #222; color: #d8e0ff; font: 14px sans-serif } canvas { image-rendering: pixelated; width: 640px; margin: 2px } figure { display: inline-block; margin: 4px }</style>
+<pre id="said"></pre>
+<div id="views"></div>
+<script>
+const say = (t) => { document.getElementById('said').textContent += t + '\n'; };
+const text = async (f) => (await fetch(f)).text();
+async function pixels(name) {
+  // without the browser's own idea of colours and transparency
+  const b = await createImageBitmap(await (await fetch(`sheets/${name}.png`)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = new OffscreenCanvas(b.width, b.height), g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(b, 0, 0);
+  return g.getImageData(0, 0, b.width, b.height).data;
+}
+const wide = 640, high = 360;
+// the corners of what the eye sees, turned to where it looks: yaw as in the game (180 is north), pitch down
+function rays(yaw, pitch, field) {
+  const t = Math.tan(field * Math.PI / 360), s = t * wide / high, a = yaw * Math.PI / 180, p = pitch * Math.PI / 180, out = [];
+  for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    const v = [x * s, y * t, -1], w = [v[0], v[1] * Math.cos(p) + v[2] * Math.sin(p), -v[1] * Math.sin(p) + v[2] * Math.cos(p)], b = a - Math.PI;
+    out.push(w[0] * Math.cos(b) - w[2] * Math.sin(b), w[1], w[0] * Math.sin(b) + w[2] * Math.cos(b));
+  }
+  return out;
+}
+(async () => {
+  const about = await (await fetch('sheets/picture.json')).json(), W = about.wide, H = about.high, strips = about.strips.map((s) => s.file), px = {};
+  for (const n of ['sky', 'dark', ...strips]) px[n] = await pixels(n);
+  const canvas = new OffscreenCanvas(wide, high), gl = canvas.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false });
+  const make = (type, code) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, code.replace('#version 150', '#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;'));
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  };
+  const p = gl.createProgram();
+  // the page gives the corners of the window and the ray through each instead of a box and matrices
+  gl.attachShader(p, make(gl.VERTEX_SHADER, '#version 150\nin vec2 corner;\nin vec3 ray;\nout vec3 to;\nvoid main() { gl_Position = vec4(corner, 0.0, 1.0); to = ray; }'));
+  gl.attachShader(p, make(gl.FRAGMENT_SHADER, await text('heaven.fsh')));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  gl.useProgram(p);
+  ['sky', ...strips].forEach((n, i) => {
+    gl.activeTexture(gl.TEXTURE0 + i);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(px[n]));
+    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+    gl.uniform1i(gl.getUniformLocation(p, ['Sky', 'Far', 'Middle', 'Near'][i]), i);
+  });
+  const u = (n) => gl.getUniformLocation(p, n), ray = gl.createBuffer();
+  const feed = (name, size, data, buffer) => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.DYNAMIC_DRAW);
+    const a = gl.getAttribLocation(p, name);
+    gl.enableVertexAttribArray(a);
+    gl.vertexAttribPointer(a, size, gl.FLOAT, false, 0, 0);
+  };
+  feed('corner', 2, [-1, -1, 1, -1, -1, 1, 1, 1], gl.createBuffer());
+  gl.uniform1f(u('Focal'), about.focal);
+  gl.uniform3f(u('Dip'), about.dip.x, about.dip.wide, about.dip.deep);
+  gl.uniform3f(u('Speeds'), ...about.strips.map((s) => s.speed));
+  const look = (yaw, pitch, field, time, eye = [0, 0]) => {
+    feed('ray', 3, rays(yaw, pitch, field), ray);
+    gl.uniform1f(u('Seconds'), time);
+    gl.uniform2f(u('Eye'), ...eye);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  };
+  const front = 2 * Math.atan(high / 2 / about.focal) * 180 / Math.PI;
+
+  let off = 0, all = 0, lit = 0;
+  const listed = new Set(about.stars.flatMap(([x, y, size]) => (size === 2 ? [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] : [[0, 0]]).map(([a, b]) => (y + b) * W + x + a))), near = (x, y) => Math.hypot(x - about.moon.x, y - about.moon.y) < about.moon.r * 7;
+  for (const time of [0.3, 29.4, 133.1]) {
+    look(180, 0, front, time);
+    const mine = new Uint8Array(wide * high * 4);
+    gl.readPixels(0, 0, wide, high, gl.RGBA, gl.UNSIGNED_BYTE, mine);
+    let most = 0, first = '', stars = 0;
+    for (let y = 0; y < high; y++) for (let x = 0; x < wide; x++) {
+      const sx = x + (W - wide) / 2, sy = y + (H - high) / 2, o = (sy * W + sx) * 4;
+      // what the castle or the clouds before it cover isn't the sky's
+      if (px.dark[o + 3] || sy > H / 2 + 60) continue;
+      let c = px.sky.slice(o, o + 3);
+      for (const [i, s] of about.strips.slice(0, 2).entries()) {
+        const q = (sy * W + (sx + Math.floor(time * s.speed)) % W) * 4;
+        if (px[strips[i]][q + 3]) c = px[strips[i]].slice(q, q + 3);
+      }
+      const a = ((high - 1 - y) * wide + x) * 4, d = Math.max(...[0, 1, 2].map((n) => Math.abs(mine[a + n] - c[n])));
+      if (listed.has(sy * W + sx)) { stars++; if (d > 2) lit++; continue; }
+      if (near(sx, sy)) continue;
+      all++;
+      most = Math.max(most, d);
+      if (d > 2) { off++; first ||= `, first at ${sx}, ${sy}: ${[...mine.slice(a, a + 3)]} and ${[...c]}`; }
+    }
+    say(`second ${time}: at most ${most} of 255 apart${first}; ${stars} pixels of stars`);
+  }
+  document.title = `heaven: ${off / all < 0.0005 ? 'alike' : 'NOT ALIKE'}, ${off} of ${all} pixels more than 2 apart, ${lit} pixels of stars lit`;
+  say(document.title);
+  for (const [name, yaw, pitch, field] of [['north, as the picture', 180, 0, front], ['north-east', 225, 0, 70], ['east', 270, 0, 70], ['south-east', 315, 0, 70], ['south, behind the eye', 0, 0, 70], ['west', 90, 0, 70], ['north, upwards', 180, -45, 70], ['overhead', 180, -89, 70], ['south, upwards', 0, -45, 70], ['south, downwards', 0, 45, 70], ['north-east, from above', 218, 38, 50], ['north-west, from above', 142, 38, 50], ['straight down', 0, 89, 70], ['all at once', 180, 0, 150]]) {
+    look(yaw, pitch, field, 29.4, [0, 60]);
+    const f = document.createElement('figure'), c = document.createElement('canvas');
+    c.width = wide;
+    c.height = high;
+    c.getContext('2d').drawImage(canvas, 0, 0);
+    f.append(c, document.createElement('br'), name);
+    document.getElementById('views').append(f);
+  }
+})().catch((e) => { document.title = 'heaven: failed'; say('failed: ' + e.message); });
+</script>

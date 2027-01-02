@@ -1,0 +1,21 @@
+{
+  "vertex": "wicket:heaven",
+  "fragment": "wicket:heaven",
+  "attributes": ["Position"],
+  "samplers": [
+    { "name": "Sky" },
+    { "name": "Far" },
+    { "name": "Middle" },
+    { "name": "Near" }
+  ],
+  "uniforms": [
+    { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] },
+    { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] },
+    { "name": "Seconds", "type": "float", "count": 1, "values": [0] },
+    { "name": "Focal", "type": "float", "count": 1, "values": [270] },
+    { "name": "Moon", "type": "float", "count": 4, "values": [0, 1, 0, 0] },
+    { "name": "Dip", "type": "float", "count": 3, "values": [0, 1, 0] },
+    { "name": "Speeds", "type": "float", "count": 3, "values": [0, 0, 0] },
+    { "name": "Eye", "type": "float", "count": 2, "values": [0, 0] }
+  ]
+}

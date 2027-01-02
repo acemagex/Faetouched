@@ -1,0 +1,86 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>twin: at work</title>
+<!-- Runs the game's shader (picture.fsh of Wicket) beside the painter's player (play.js) and compares the two, pixel for pixel.
+     Serve it with film/serve.js and open http://localhost:4517/twin -->
+<style>body { background: #0b1030; color: #d8e0ff; font: 14px sans-serif } canvas { image-rendering: pixelated; width: 640px }</style>
+<pre id="said"></pre>
+<canvas id="c" width="640" height="360"></canvas>
+<script src="play.js"></script>
+<script>
+const say = (t) => { document.getElementById('said').textContent += t + '\n'; };
+const text = async (f) => (await fetch(f)).text();
+async function pixels(name) {
+  // without the browser's own idea of colours and transparency
+  const b = await createImageBitmap(await (await fetch(`sheets/${name}.png`)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = new OffscreenCanvas(b.width, b.height), g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(b, 0, 0);
+  return { w: b.width, h: b.height, px: g.getImageData(0, 0, b.width, b.height).data };
+}
+(async () => {
+  const about = await (await fetch('sheets/picture.json')).json(), names = ['sky', 'dark', 'full', 'gold', 'when', ...about.strips.map((s) => s.file)], sheets = {};
+  for (const n of names) sheets[n] = await pixels(n);
+  const gl = document.getElementById('c').getContext('webgl2', { preserveDrawingBuffer: true, antialias: false }), player = new Player(sheets, about), wide = 640, high = 360;
+  const make = (type, code) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, code.replace('#version 150', '#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;'));
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  };
+  const p = gl.createProgram();
+  gl.attachShader(p, make(gl.VERTEX_SHADER, await text('picture.vsh')));
+  gl.attachShader(p, make(gl.FRAGMENT_SHADER, await text('picture.fsh')));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  gl.useProgram(p);
+  // as client/Sheets.java packs them
+  const pack = (n, alpha) => { const px = new Uint8Array(sheets[n].px); if (alpha) for (let i = 0; i < px.length; i += 4) px[i + 3] = alpha(i); return px; }, when = sheets.when.px;
+  const at = { Sky: pack('sky'), Dark: pack('dark'), Full: pack('full', (i) => when[i + 1] > 191 ? 128 : when[i + 1] > 63 ? 192 : 255), Gold: pack('gold', (i) => when[i]), Far: pack(about.strips[0].file), Middle: pack(about.strips[1].file), Near: pack(about.strips[2].file) };
+  Object.entries(at).forEach(([name, px], n) => {
+    gl.activeTexture(gl.TEXTURE0 + n);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, about.wide, about.high, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+    gl.uniform1i(gl.getUniformLocation(p, name), n);
+  });
+  const one = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], u = (n) => gl.getUniformLocation(p, n);
+  gl.uniformMatrix4fv(u('ModelViewMat'), false, one);
+  gl.uniformMatrix4fv(u('ProjMat'), false, one);
+  gl.uniform3f(u('Moon'), about.moon.x, about.moon.y, about.moon.r);
+  gl.uniform3f(u('Dip'), about.dip.x, about.dip.wide, about.dip.deep);
+  gl.uniform3f(u('Speeds'), ...about.strips.map((s) => s.speed));
+  const l = (about.wide - wide) / 2, t = (about.high - high) / 2, feed = (name, size, data) => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(p, name);
+    gl.enableVertexAttribArray(a);
+    gl.vertexAttribPointer(a, size, gl.FLOAT, false, 0, 0);
+  };
+  // the page's rows go up, those of the sheets go down
+  feed('Position', 3, [-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0]);
+  feed('UV0', 2, [l, t + high, l + wide, t + high, l, t, l + wide, t]);
+  let worst = 0, off = 0, all = 0;
+  for (const [shown, time] of [[0, 0.3], [0.02, 3.1], [0.3, 11.7], [0.55, 29.4], [0.8, 61.3], [0.96, 90.8], [1, 133.1]]) {
+    gl.uniform1f(u('Shown'), shown);
+    gl.uniform1f(u('Seconds'), time);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    const mine = new Uint8Array(wide * high * 4), theirs = new Uint8ClampedArray(wide * high * 4);
+    gl.readPixels(0, 0, wide, high, gl.RGBA, gl.UNSIGNED_BYTE, mine);
+    player.frame(theirs, wide, high, shown, time, { bare: true });
+    let most = 0, many = 0, sum = 0, first = '';
+    for (let y = 0; y < high; y++) for (let x = 0; x < wide; x++) {
+      const a = ((high - 1 - y) * wide + x) * 4, b = (y * wide + x) * 4, d = Math.max(...[0, 1, 2].map((n) => Math.abs(mine[a + n] - theirs[b + n])));
+      sum += d;
+      most = Math.max(most, d);
+      if (d > 2) { many++; first ||= ` first at ${x}, ${y}: ${[...mine.slice(a, a + 3)]} and ${[...theirs.slice(b, b + 3)]}`; }
+    }
+    worst = Math.max(worst, most);
+    off += many;
+    all += wide * high;
+    say(`shown ${shown}, second ${time}: at most ${most} of 255 apart, ${(sum / wide / high).toFixed(3)} on average, ${many} pixels more than 2${first}`);
+  }
+  // a pixel on the edge of a ring or a wave may fall to either side
+  document.title = `twin: ${off / all < 0.0005 ? 'alike' : 'NOT ALIKE'}, ${off} of ${all} pixels more than 2 apart`;
+  say(document.title);
+})().catch((e) => { document.title = 'twin: failed'; say('failed: ' + e.message); });
+</script>

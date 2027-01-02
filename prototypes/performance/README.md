@@ -103,6 +103,7 @@ On a busy computer two separate runs differ by more than most causes do. What ca
 | `far-look.txt` | nothing timed: pictures of far land with and without shaders, the seam to the near land, a portal and the way back |
 | `far-trees.txt` | nothing timed: trees of four mods from one spot each, made far, near, and seen far |
 | `far-fly.txt` | a far-land mod in and out, in separate runs: a real glide over new land at 33 and 45 blocks a second, back over it, standing; `AHEAD` and `FAR` in its log say how far land reaches ahead |
+| (written by `prototypes/wicket-island-castle/plain.js`) | nothing timed: Wicket's second castle as an ordinary world (`void`), a picture of each room (`ready`, `fov`), other nights over it (`sky`) |
 | `far-fill.txt`, `far-settings.txt` | far land made while the player stands; then five settings of Distant Horizons in turn over it. Written by `make-far.js` |
 
 ```bash
