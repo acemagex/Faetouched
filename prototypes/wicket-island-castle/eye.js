@@ -17,7 +17,7 @@ function painted(x, y, z, wide = 640) {
 /** Views for judging the whole: each a place, a look, and the light. */
 const NIGHT = { how: 'shader', sky: [[-1, [6, 9, 26]], [-0.05, [30, 38, 86]], [0.25, [14, 20, 54]], [1, [5, 7, 22]]], fog: { from: 130, to: 620, colour: [30, 40, 92], most: 0.75 }, moon: [-0.35, 0.62, 0.7], expose: 1.5 };
 const VIEWS = {
-  front: { ...EYE },
+  front: { ...EYE }, moon: { x: 7.5, y: 186, z: 20, yaw: 180, pitch: -7, fov: 60 },
   above: { x: -150, y: 300, z: 190, yaw: 218, pitch: 38, fov: 50 },
   east: { x: 300, y: 160, z: 20, yaw: 97, pitch: 7, fov: 50 },
   west: { x: -300, y: 170, z: 10, yaw: -96, pitch: 8, fov: 50 },

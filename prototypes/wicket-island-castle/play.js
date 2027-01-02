@@ -1,8 +1,9 @@
 // Plays the picture: from the sheets of `paint.js`, how far loading is (0 to 1) and the time to one frame. It knows nothing of this
-// castle, only of sheets; the game's player is the same thing in Java. Works in Node and in a browser alike.
+// castle, only of sheets. The game's player is the same thing once more (`picture/Scene.java` and the shader `picture.fsh` in Wicket), and
+// `film/twin.js` compares the two. Works in Node and in a browser alike.
 //
-//   sky, stars that twinkle, two strips of clouds, the moon (dark at first, full at the end), the castle, a strip of clouds before it,
-//   and the small light that wakes the windows.
+//   sky, stars that twinkle, two strips of clouds, the moon (dark at first, full at the end), the castle with its windows, and a strip of
+//   clouds before it.
 'use strict';
 (function (root) {
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -23,32 +24,14 @@
     /** @param sheets { sky, dark, full, gold, when, and the strips' names }: each { px } with four numbers to a pixel; about: picture.json */
     constructor(sheets, about) {
       Object.assign(this, { sheets, about, W: about.wide, H: about.high });
-      this.glints = new Set(about.water.map(([x, y]) => y * this.W + x));
-      // the small light's way: from window to window, and round the ring before it goes home into the gate
-      const m = about.moon, way = about.windows.filter((w) => w.name !== 'rose').map((w) => ({ x: w.x, y: w.y, when: w.when }));
-      for (let i = 0; i <= 12; i++) {
-        const t = (75 + i * 24) * Math.PI / 180, R = m.r * 3.05;
-        way.push({ x: m.x + Math.cos(t) * R, y: m.y - Math.sin(t) * R, when: 0.84 + 0.11 * i / 12 });
-      }
-      const rose = about.windows.find((w) => w.name === 'rose');
-      if (rose) way.push({ x: rose.x, y: rose.y, when: 0.965 }, { x: rose.x, y: rose.y + 38, when: 1.0 });
-      this.way = way;
-    }
-
-    /** Where the small light is. It eases from one window to the next in a shallow bow. */
-    wisp(p, s) {
-      const { way } = this;
-      let i = 0;
-      while (i < way.length - 2 && way[i + 1].when <= p) i++;
-      const a = way[i], b = way[i + 1], k = smooth((p - a.when) / Math.max(1e-6, b.when - a.when)), bow = Math.min(9, Math.hypot(b.x - a.x, b.y - a.y) * 0.16) * Math.sin(k * Math.PI);
-      return { x: a.x + (b.x - a.x) * k + Math.sin(s * 2.1) * 0.9, y: a.y + (b.y - a.y) * k - bow + Math.cos(s * 2.7) * 0.9 };
     }
 
     /**
      * @param out a buffer of wide * high * 4; the picture's middle column lies in its middle, the level line `level` rows from its top
      * @param p how far loading is, s the time in seconds
+     * @param bare without the stars
      */
-    frame(out, wide, high, p, s, { level = high / 2 } = {}) {
+    frame(out, wide, high, p, s, { level = high / 2, bare = false } = {}) {
       const { sheets, about, W, H } = this, left = Math.floor((W - wide) / 2), up = Math.round(H / 2 - level), m = about.moon, grown = smooth(p / 0.95);
       const sky = sheets.sky.px, dark = sheets.dark.px, full = sheets.full.px, gold = sheets.gold.px, when = sheets.when.px;
       const strip = about.strips.map((c, n) => ({ px: sheets[c.file].px, shift: Math.floor(s * c.speed), front: n === about.strips.length - 1 }));
@@ -82,16 +65,20 @@
             b = dark[i + 2] + (full[i + 2] - dark[i + 2]) * grown;
             const w = when[i];
             if (w < 255) {
-              // it flares up as it wakes, and flickers a little from then on
-              const age = (p - w / 250) * 42, k = smooth(age) * (1 + 0.35 * Math.max(0, 1 - Math.abs(age - 1.2)));
+              // it warms up, a little more than it stays, and flickers from then on
+              const age = (p - w / 250) * 32, k = smooth(age) * (1 + 0.22 * Math.max(0, 1 - Math.abs(age - 1.2)));
               if (k > 0) {
-                const q = k * (0.95 + 0.05 * Math.sin(s * 3.1 + w * 1.7));
+                const q = k * (0.93 + 0.07 * Math.sin(s * 3.1 + w * 1.7));
                 r += (gold[i] - r) * q; g += (gold[i + 1] - g) * q; b += (gold[i + 2] - b) * q;
               }
             }
-            if (this.glints.has(Y * W + X)) {
+            if (when[i + 1] > 191) {
               const run = hash(X, Math.floor(Y / 2 - s * 11), 9);
               if (run < 0.3) { r += 60; g += 66; b += 50; } else if (run > 0.8) { r *= 0.78; g *= 0.82; b *= 0.9; }
+            } else if (when[i + 1] > 63) {
+              // a spark: berries under the island, lanterns beside the paths
+              const own = hash(X, Y, 11), breath = 0.68 + 0.32 * Math.sin(s * (0.8 + 1.4 * own) + own * 6.28);
+              r *= breath; g *= breath; b *= breath;
             }
           }
           for (const c of strip) {
@@ -107,32 +94,22 @@
           out[o] = clamp(r, 0, 255); out[o + 1] = clamp(g, 0, 255); out[o + 2] = clamp(b, 0, 255); out[o + 3] = 255;
         }
       }
+      if (bare) return out;
       const spot = (X, Y, c, k) => {
         const x = Math.round(X) - left, y = Math.round(Y) - up;
         if (x < 0 || y < 0 || x >= wide || y >= high) return;
         const o = (y * wide + x) * 4;
         for (let n = 0; n < 3; n++) out[o + n] = Math.min(255, out[o + n] + (c[n] - out[o + n]) * k);
       };
-      const covered = (X, Y) => dark[(Y * W + X) * 4 + 3] > 0 || Math.hypot(X - m.x, Y - m.y) < m.r + 1;
       for (const [x, y, size, phase, warm] of about.stars) {
-        if (covered(x, y)) continue;
         const k = 0.35 + 0.65 * Math.abs(Math.sin(s * (0.5 + phase) + phase * 40)), near = clamp(Math.hypot(x - m.x, y - m.y) / m.r / 4.5 - 0.35 * grown), c = warm ? [255, 226, 178] : [214, 228, 255];
         spot(x, y, c, k * near * (size ? 0.95 : 0.55));
-        if (size === 2) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!covered(x + a, y + b)) spot(x + a, y + b, c, k * near * 0.4);
-      }
-      if (p < 1) {
-        // the small light, with a tail of where it just was
-        for (let n = 14; n >= 0; n--) {
-          const q = this.wisp(clamp(p - n * 0.0012), s - n * 0.045), k = (1 - n / 15) ** 1.6;
-          spot(q.x, q.y, n < 3 ? [255, 252, 224] : [255, 214, 120], n ? k * 0.75 : 1);
-          if (n === 0) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) spot(q.x + a, q.y + b, [255, 232, 150], 0.8);
-          if (n === 0) for (const [a, b] of [[1, 1], [-1, 1], [1, -1], [-1, -1], [2, 0], [-2, 0], [0, 2], [0, -2]]) spot(q.x + a, q.y + b, [255, 196, 96], 0.35);
-        }
+        if (size === 2) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) spot(x + a, y + b, c, k * near * 0.4);
       }
       return out;
     }
   }
 
-  if (typeof module !== 'undefined') module.exports = { Player };
+  if (typeof module !== 'undefined') module.exports = { Player, SEAS };
   else root.Player = Player;
 })(typeof window === 'undefined' ? globalThis : window);

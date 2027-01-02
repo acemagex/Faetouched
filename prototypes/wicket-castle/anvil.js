@@ -74,8 +74,9 @@ function pack(numbers, kinds) {
   return out;
 }
 
-function chunk(grid, lit, cx, cz, { LOW, WIDE, FLOOR, HIGH, parse }) {
-  const sections = [], x0 = cx * 16 - LOW, z0 = cz * 16 - LOW;
+/** `HOLDS` says which blocks have a part of their own beside their looks (a bell, a barrel). The game makes it from a mere word that there is one. */
+function chunk(grid, lit, cx, cz, { LOW, WIDE, FLOOR, HIGH, parse, HOLDS }) {
+  const sections = [], held = [], x0 = cx * 16 - LOW, z0 = cz * 16 - LOW;
   let any = false;
   for (let sy = 0; sy < HIGH / 16; sy++) {
     const kinds = new Map(), numbers = new Uint16Array(4096), block = new Uint8Array(2048), sky = new Uint8Array(2048);
@@ -84,6 +85,7 @@ function chunk(grid, lit, cx, cz, { LOW, WIDE, FLOOR, HIGH, parse }) {
       const at = ((sy * 16 + (i >> 8)) * WIDE + z0 + (i >> 4 & 15)) * WIDE + x0 + (i & 15), n = grid.cells[at];
       if (!kinds.has(n)) kinds.set(n, kinds.size);
       numbers[i] = kinds.get(n);
+      if (HOLDS && n && HOLDS.test(grid.names[n])) held.push(tree({ id: text('DUMMY'), keepPacked: byte(1), x: int(cx * 16 + (i & 15)), y: int(FLOOR + sy * 16 + (i >> 8)), z: int(cz * 16 + (i >> 4 & 15)) }));
       block[i >> 1] |= lit.block[at] << (i & 1) * 4;
       sky[i >> 1] |= lit.sky[at] << (i & 1) * 4;
       if (lit.block[at]) dark = false;
@@ -107,7 +109,7 @@ function chunk(grid, lit, cx, cz, { LOW, WIDE, FLOOR, HIGH, parse }) {
   if (!any) return undefined;
   return nbt(tree({
     DataVersion: int(VERSION), xPos: int(cx), yPos: int(-4), zPos: int(cz), Status: text('minecraft:full'), LastUpdate: long(0), InhabitedTime: long(0),
-    isLightOn: byte(1), sections: list(sections), block_entities: list([]), Heightmaps: tree({}), structures: tree({ References: tree({}), starts: tree({}) }),
+    isLightOn: byte(1), sections: list(sections), block_entities: list(held), Heightmaps: tree({}), structures: tree({ References: tree({}), starts: tree({}) }),
   }));
 }
 

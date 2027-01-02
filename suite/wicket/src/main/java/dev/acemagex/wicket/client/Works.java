@@ -43,6 +43,7 @@ import net.minecraft.world.level.levelgen.flat.FlatLayerInfo;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelResource;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -58,7 +59,7 @@ import org.slf4j.Logger;
 final class Works {
 
     private static final Logger LOG = LogUtils.getLogger();
-    /** The world's folder among the player's worlds. */
+    /** The world's folder among the player's worlds. A castle with a name has one of its own. */
     private static final String FOLDER = "wickets_castle";
     /** The castle of which a world was just made, as long as nobody has stood in it yet. */
     private static volatile Plan made;
@@ -123,7 +124,8 @@ final class Works {
 
     private static void edit() {
         final Minecraft mc = Minecraft.getInstance();
-        final Path world = mc.getLevelSource().getLevelPath(FOLDER);
+        final String wanted = WicketConfig.WHICH.get(), folder = wanted.isEmpty() ? FOLDER : FOLDER + "_" + wanted;
+        final Path world = mc.getLevelSource().getLevelPath(folder);
         Plan castle = null;
         final boolean there = Stream.of(LevelResource.LEVEL_DATA_FILE, LevelResource.OLD_LEVEL_DATA_FILE).anyMatch(r -> Files.isRegularFile(world.resolve(r.getId())));
         try {
@@ -131,11 +133,11 @@ final class Works {
                 // a folder without these files is no world to the game: it neither opens nor lists it
                 final Path left = Building.aside(world);
                 if (left != null) LOG.warn("Wicket: {} holds no world that the game could open. It is kept as {}", world, left.getFileName());
-                castle = Building.put(mc.gameDirectory.toPath(), world);
+                castle = Building.putToBuild(mc.gameDirectory.toPath(), wanted, ModList.get()::isLoaded, world);
             }
         } catch (final IOException | IllegalArgumentException x) {
             LOG.error("Wicket: no world could be made of the castle", x);
-            say(Component.translatable("wicket.works.not_made").withStyle(ChatFormatting.RED));
+            say(Component.translatable("wicket.works.not_made", String.valueOf(x.getMessage())).withStyle(ChatFormatting.RED));
             return;
         }
         if (mc.level != null) {
@@ -144,14 +146,14 @@ final class Works {
             mc.disconnect(new GenericMessageScreen(Component.literal(I18n.get("menu.savingLevel"))));
         }
         if (there) {
-            mc.createWorldOpenFlows().openWorld(FOLDER, () -> mc.setScreen(new TitleScreen()));
+            mc.createWorldOpenFlows().openWorld(folder, () -> mc.setScreen(new TitleScreen()));
             return;
         }
         made = castle;
         final GameRules rules = new GameRules();
         Room.stands(rules, null);
-        final LevelSettings settings = new LevelSettings(Component.translatable("wicket.works.name").getString(), GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules, WorldDataConfiguration.DEFAULT);
-        mc.createWorldOpenFlows().createFreshLevel(FOLDER, settings, new WorldOptions(0, false, false), Works::nothing, new TitleScreen());
+        final LevelSettings settings = new LevelSettings(Component.translatable("wicket.works.name").getString() + (wanted.isEmpty() ? "" : " (" + wanted + ")"), GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules, WorldDataConfiguration.DEFAULT);
+        mc.createWorldOpenFlows().createFreshLevel(folder, settings, new WorldOptions(0, false, false), Works::nothing, new TitleScreen());
     }
 
     /** An empty world about the castle, as in the castle's own server. */
@@ -169,7 +171,7 @@ final class Works {
             say(Component.translatable("wicket.works.not_here").withStyle(ChatFormatting.RED));
             return 0;
         }
-        final Path file = mc.gameDirectory.toPath().resolve(Building.OWN);
+        final Path game = mc.gameDirectory.toPath();
         s.execute(() -> {
             Component answer;
             boolean done = false, leads = true;
@@ -178,10 +180,10 @@ final class Works {
                 Doorkeeper.mend(s.overworld());
                 s.saveEverything(true, true, true);
                 work = Files.createTempDirectory("wicket-castle");
-                final int chunks = Building.pack(s.getWorldPath(LevelResource.ROOT), file, work);
-                answer = Component.translatable("wicket.works.saved", chunks, Building.OWN);
+                final Building.Saved saved = Building.save(game, s.getWorldPath(LevelResource.ROOT), ModList.get()::isLoaded, work);
+                answer = Component.translatable("wicket.works.saved", saved.chunks(), saved.file());
                 done = true;
-                LOG.info("Wicket: the castle is saved, {} chunks, {} KB", chunks, Files.size(file) / 1024);
+                LOG.info("Wicket: the castle is saved in {}, {} chunks, {} KB", saved.file(), saved.chunks(), Files.size(game.resolve(saved.file())) / 1024);
                 leads = Walk.leadsToTheDoor(s.overworld(), Building.plan(s.getWorldPath(LevelResource.ROOT)).arrives());
             } catch (final IOException | RuntimeException x) {
                 LOG.error("Wicket: the castle could not be saved, and the last one is as it was", x);

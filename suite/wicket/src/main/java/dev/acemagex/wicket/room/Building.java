@@ -13,12 +13,15 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 import net.minecraft.nbt.CompoundTag;
@@ -33,18 +36,27 @@ import org.slf4j.Logger;
 
 /**
  * The castle as a file: its land as the game saves it, ready-made and ready-lit, and its {@link Plan}. Wicket brings one of its
- * own. One in {@code config/wicket} takes its place, which is how a player or a pack has a castle of their own.
+ * own. One in {@code config/wicket} takes its place, which is how a player has a castle of their own. A pack may bring others
+ * beside it, each under a name, and a setting says which one counts.
+ *
+ * <p>A castle may have a painted picture in its file, for the time in which it is made ({@code picture.Scene}).
  */
 public final class Building {
 
     /** In the settings of the game, and so among the copies that the castle's server gets. */
     public static final String OWN = "config/wicket/castle.zip";
+    /** Where castles lie that have a name. */
+    public static final String NAMED = "config/wicket/castles/";
     public static final String PLAN = "castle.json";
 
     private static final Logger LOG = LogUtils.getLogger();
     private static final String WICKETS = "/wicket/castle.zip";
     /** What a world keeps in its folder of the land, and nothing else: a file from somewhere else can't put anything elsewhere. */
     private static final Pattern LAND = Pattern.compile("(region|entities)/(r\\.(-?\\d{1,4})\\.(-?\\d{1,4})\\.mca|c\\.-?\\d{1,5}\\.-?\\d{1,5}\\.mcc)");
+    private static final Pattern PICTURE = Pattern.compile("picture/([a-z]{1,32}\\.(?:json|png))");
+    private static final Pattern NAME = Pattern.compile("[a-z0-9_-]{1,64}");
+    /** In a world made of a castle: the name of that castle. Without it the world is of the player's own one, or of Wicket's. */
+    private static final String CALLED = "castle_name.txt";
     private static final Set<String> AIR = Set.of("minecraft:air", "minecraft:cave_air", "minecraft:void_air");
     private static final String[] KINDS = {"region", "entities"};
     private static final int REGION = 32;
@@ -52,25 +64,111 @@ public final class Building {
     private Building() {
     }
 
-    /** Puts the castle into a world that isn't open yet. {@code folder} is the one that holds {@link #OWN}, if there is one. */
-    public static Plan put(final Path folder, final Path world) throws IOException {
-        final Path own = folder.resolve(OWN);
-        if (Files.isRegularFile(own)) {
-            try (InputStream in = Files.newInputStream(own)) {
-                final Plan p = unpack(in, world);
-                LOG.info("Wicket: the castle is the one in {}", OWN);
+    /** Whether a castle can be called so. The name becomes the name of a file. */
+    public static boolean isName(final String name) {
+        return NAME.matcher(name).matches();
+    }
+
+    /** Where the castle of this name lies, from the game's folder. The one without a name is the player's own. */
+    public static String file(final String name) {
+        if (name.isEmpty()) return OWN;
+        if (!isName(name)) throw new IllegalArgumentException("no castle can be called " + name);
+        return NAMED + name + ".zip";
+    }
+
+    /** The files that may stand there, the wanted one first. Wicket's own castle comes after all of them. */
+    private static List<String> order(final String wanted) {
+        if (wanted.isEmpty()) return List.of(wanted);
+        if (isName(wanted)) return List.of(wanted, "");
+        LOG.error("Wicket: no castle can be called {}", wanted);
+        return List.of("");
+    }
+
+    /**
+     * Puts a castle into a world that isn't open yet: the wanted one, or else the next best. Something must stand there.
+     *
+     * @param folder the one that holds {@code config/wicket}
+     * @param wanted the name of a castle, or nothing for the player's own
+     * @param mods   which mods are here
+     */
+    public static Plan put(final Path folder, final String wanted, final Predicate<String> mods, final Path world) throws IOException {
+        for (final String name : order(wanted)) {
+            final Path file = folder.resolve(file(name));
+            if (!Files.isRegularFile(file)) {
+                if (!name.isEmpty()) LOG.error("Wicket: there is no {}, so another castle stands in its place", file(name));
+                continue;
+            }
+            try {
+                final Plan p = take(file, name, mods, world);
+                LOG.info("Wicket: the castle is the one in {}", file(name));
                 return p;
             } catch (final IOException | IllegalArgumentException e) {
-                LOG.error("Wicket: {} is no castle, so Wicket's own stands in its place", OWN, e);
+                LOG.error("Wicket: {} can't be the castle, so another one stands in its place", file(name), e);
             }
         }
         return putWickets(world);
     }
 
+    /**
+     * The same for a world to build in, and here no other castle takes the place of one that can't stand: what is built there is
+     * saved over the file it is from, and that would be somebody's work lost.
+     */
+    public static Plan putToBuild(final Path folder, final String wanted, final Predicate<String> mods, final Path world) throws IOException {
+        final Path file = folder.resolve(file(wanted));
+        if (Files.exists(file)) return take(file, wanted, mods, world);
+        if (!wanted.isEmpty()) throw new IOException("there is no " + file(wanted));
+        return putWickets(world);
+    }
+
+    private static Plan take(final Path file, final String name, final Predicate<String> mods, final Path world) throws IOException {
+        try (InputStream in = Files.newInputStream(file)) {
+            return unpack(in, name, mods, world);
+        }
+    }
+
+    /** Nothing happens if all of them are here. */
+    private static void fits(final Plan plan, final Predicate<String> mods) throws IOException {
+        final List<String> missing = plan.mods().stream().filter(mods.negate()).toList();
+        if (!missing.isEmpty()) throw new IOException("it is built with blocks of mods that aren't here: " + String.join(", ", missing));
+    }
+
+    /**
+     * The painted picture of the castle that {@link #put} would take, by the names of its files; empty if that one has none. Only
+     * the head of its land is looked at, so this is quick.
+     */
+    public static Map<String, byte[]> picture(final Path folder, final String wanted, final Predicate<String> mods) {
+        for (final String name : order(wanted)) {
+            final Path file = folder.resolve(file(name));
+            if (!Files.isRegularFile(file)) continue;
+            try (ZipFile zip = new ZipFile(file.toFile())) {
+                final Map<String, byte[]> picture = new TreeMap<>();
+                final ZipEntry plan = zip.getEntry(PLAN);
+                if (plan == null || zip.stream().noneMatch(e -> isLand(e.getName()))) continue;
+                try (InputStream in = zip.getInputStream(plan)) {
+                    fits(Plan.read(new String(in.readAllBytes(), StandardCharsets.UTF_8)), mods);
+                }
+                for (final ZipEntry e : zip.stream().filter(e -> PICTURE.matcher(e.getName()).matches()).toList()) {
+                    try (InputStream in = zip.getInputStream(e)) {
+                        picture.put(e.getName().substring(e.getName().indexOf('/') + 1), in.readAllBytes());
+                    }
+                }
+                return picture;
+            } catch (final IOException | IllegalArgumentException e) {
+                // the castle's server meets the same, and its log says it in full
+                LOG.warn("Wicket: {} can't be the castle: {}", file(name), e.getMessage());
+            }
+        }
+        return Map.of();
+    }
+
+    private static boolean isLand(final String name) {
+        return name.startsWith(KINDS[0]) && LAND.matcher(name).matches();
+    }
+
     private static Plan putWickets(final Path world) throws IOException {
         try (InputStream in = Building.class.getResourceAsStream(WICKETS)) {
             if (in == null) throw new IOException("Wicket's jar holds no " + WICKETS);
-            return unpack(in, world);
+            return unpack(in, "", m -> true, world);
         }
     }
 
@@ -112,23 +210,26 @@ public final class Building {
     }
 
     /** All of it is read before the first piece is written: a broken file leaves the world as it was. */
-    static Plan unpack(final InputStream from, final Path world) throws IOException {
+    static Plan unpack(final InputStream from, final String name, final Predicate<String> mods, final Path world) throws IOException {
         final Map<String, byte[]> land = new TreeMap<>();
         Plan plan = null;
         byte[] words = null;
         final ZipInputStream in = new ZipInputStream(from);
         for (ZipEntry e = in.getNextEntry(); e != null; e = in.getNextEntry()) {
             if (e.getName().equals(PLAN)) plan = Plan.read(new String(words = in.readAllBytes(), StandardCharsets.UTF_8));
-            else if (LAND.matcher(e.getName()).matches()) land.put(e.getName(), in.readAllBytes());
+            else if (LAND.matcher(e.getName()).matches() || PICTURE.matcher(e.getName()).matches()) land.put(e.getName(), in.readAllBytes());
         }
         if (plan == null) throw new IOException("it has no " + PLAN);
-        if (land.keySet().stream().noneMatch(n -> n.startsWith(KINDS[0]))) throw new IOException("it has no land");
+        if (land.keySet().stream().noneMatch(Building::isLand)) throw new IOException("it has no land");
+        fits(plan, mods);
         for (final Map.Entry<String, byte[]> e : land.entrySet()) {
             final Path f = world.resolve(e.getKey());
             Files.createDirectories(f.getParent());
             Files.write(f, e.getValue());
         }
         Files.write(world.resolve(PLAN), words);
+        if (name.isEmpty()) Files.deleteIfExists(world.resolve(CALLED));
+        else Files.writeString(world.resolve(CALLED), name);
         return plan;
     }
 
@@ -137,13 +238,38 @@ public final class Building {
         return Plan.read(Files.readString(folder.resolve(PLAN)));
     }
 
+    /** The castle of which a world was made: its name, or nothing for the player's own or Wicket's. */
+    public static String name(final Path world) throws IOException {
+        final Path called = world.resolve(CALLED);
+        if (!Files.exists(called)) return "";
+        final String name = Files.readString(called).strip();
+        // a guess here would be a castle written over another one
+        if (!isName(name)) throw new IOException(CALLED + " in the world's folder names no castle");
+        return name;
+    }
+
+    /**
+     * Saves the castle that stands in a world into the file this world was made of, and into no other: whatever the settings say by
+     * now, and whichever castle stands in the other worlds. {@code world} has been saved; {@code work} is an empty folder.
+     */
+    public static Saved save(final Path folder, final Path world, final Predicate<String> mods, final Path work) throws IOException {
+        final String file = file(name(world));
+        // the game has put air where their blocks were
+        fits(plan(world), mods);
+        return new Saved(file, pack(world, folder.resolve(file), work));
+    }
+
+    /** @param file where, from the game's folder; {@code chunks} is how many stand in it */
+    public record Saved(String file, int chunks) {
+    }
+
     /**
      * Makes the file out of a world that has been saved. Only chunks in which something stands: whoever flies about in it leaves
      * many empty ones behind. {@code work} is an empty folder to work in.
      *
      * @return how many chunks stand in it
      */
-    public static int pack(final Path world, final Path file, final Path work) throws IOException {
+    static int pack(final Path world, final Path file, final Path work) throws IOException {
         // what stands there must be right before it takes the place of the last one
         plan(world);
         int chunks = 0;
@@ -167,6 +293,12 @@ public final class Building {
         final ByteArrayOutputStream all = new ByteArrayOutputStream();
         try (ZipOutputStream out = new ZipOutputStream(all)) {
             add(out, PLAN, world.resolve(PLAN));
+            final Path picture = world.resolve("picture");
+            if (Files.isDirectory(picture)) {
+                try (var files = Files.newDirectoryStream(picture)) {
+                    for (final Path f : files) if (PICTURE.matcher("picture/" + f.getFileName()).matches()) add(out, "picture/" + f.getFileName(), f);
+                }
+            }
             for (final String kind : KINDS) {
                 try (var files = Files.newDirectoryStream(work.resolve(kind))) {
                     for (final Path f : files) add(out, kind + "/" + f.getFileName(), f);

@@ -637,4 +637,19 @@ function rooms(kit) {
   overgrow(kit);
 }
 
-module.exports = { rooms, join, clamp, Grid, post, TALL, ROUND, OPEN };
+/** Rooms whose lamps leave half of their floor too dark to see a character by (`list.js` names them). */
+const DIM = /spire$|bell room$|^Moonwell balcony|^Hall of the Moonwell|^Crypt|^Rose gallery|^Healer|^Undercroft|^Round table|^Observatory|^Alchemist|^Clockwork|^Guest room|^Mill$|^Kitchen|^Glass house|^Cartographer/;
+
+/** Gives them the game's own light without a lamp, over people's heads. It can't be seen, only what it falls on. */
+function glow(kit) {
+  for (const r of kit.rooms) {
+    if (!DIM.test(r.name)) continue;
+    const a = r.r ?? r.a, b = r.r ?? r.b;
+    for (let z = Math.ceil(r.z - b + 1.5); z <= r.z + b - 1; z += 4) for (let x = Math.ceil(r.x - a + 1.5); x <= r.x + a - 1; x += 4) {
+      if (r.r && Math.hypot(x - r.x, z - r.z) > r.r - 0.5 || !kit.g.empty(x, r.y + 3, z) || !kit.g.empty(x, r.y + 2, z)) continue;
+      kit.g.set(x, r.y + 3, z, 'light[level=11,waterlogged=false]');
+    }
+  }
+}
+
+module.exports = { rooms, join, glow, clamp, Grid, post, TALL, ROUND, OPEN };

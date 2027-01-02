@@ -9,19 +9,56 @@ const { Drawer } = require('./draw.js');
 const { Letters, ASSETS } = require('./swatches.js');
 const { NIGHT } = require('./eye.js');
 const { Walker } = require('./walk.js');
+const { MOON } = require('./castle.js');
 const { writePng } = require('../../tools/png-rgba.js');
 
-/** Where one stands to see the most of a room: the eye, looking at its middle. */
+/** Things that don't stand in a picture's way. */
+const THIN = /air$|light\[|vine|chain|candle|lantern|chandelier|carpet|end_rod|grass|fern|flower|allium|torch|pane|rail/, CLEAR = /air$|light\[/;
+
+/** Places made for one thing to look at, and where it is: the moon, and what stands across from the way into each nest (`wild.js`). */
+const moon = () => [MOON.x + 0.5, MOON.y + 0.5, MOON.z + 0.5], ACROSS = (153 + 180) * Math.PI / 180;
+const nest = (r) => [r.x + 0.5 + Math.cos(ACROSS) * 2, r.y + 2.2, r.z + 0.5 + Math.sin(ACROSS) * 2];
+const AIMS = { 'Moon balcony': moon, 'Cradle of the moon': moon, 'Lower nest': nest, 'Middle nest': nest, 'Upper nest': nest };
+
+/** Where one stands to see it: as far from it as the room lets, with nothing between. */
+function aimed(w, r, [tx, ty, tz]) {
+  const a = r.r ?? r.a, b = r.r ?? r.b, y = r.y + 2.62;
+  let best = { score: -Infinity };
+  for (let z = Math.floor(r.z - b); z <= r.z + b; z++) for (let x = Math.floor(r.x - a); x <= r.x + a; x++) {
+    if (!w.on(x, r.y, z)) continue;
+    const d = [tx - x - 0.5, ty - y, tz - z - 0.5], far = Math.hypot(...d), most = Math.min(far - 1, 20);
+    let free = 0.5;
+    while (free < most && THIN.test(w.g.get(Math.floor(x + 0.5 + d[0] / far * free), Math.floor(y + d[1] / far * free), Math.floor(z + 0.5 + d[2] / far * free)) || 'air')) free += 0.25;
+    const score = free < most ? free - 100 : far;
+    if (score > best.score) best = { score, x: x + 0.5, z: z + 0.5, d };
+  }
+  if (!best.d) throw new Error(`nobody can stand in ${r.name}`);
+  const { x, z, d } = best;
+  return { x, y, z, yaw: Math.atan2(-d[0], d[2]) * 180 / Math.PI, pitch: -Math.atan2(d[1], Math.hypot(d[0], d[2])) * 180 / Math.PI, fov: 80 };
+}
+
+/**
+ * Where one stands to see the most of a room: the eye, looking at its middle. Of all places it is the one from which a fan of looks
+ * reaches farthest, and from which nothing stands close before the eye.
+ */
 function place(w, r) {
+  if (AIMS[r.name]) return aimed(w, r, AIMS[r.name](r));
   const a = r.r ?? r.a, b = r.r ?? r.b, seen = [];
   for (let z = Math.floor(r.z - b); z <= r.z + b; z++) for (let x = Math.floor(r.x - a); x <= r.x + a; x++) {
     if (!w.on(x, r.y, z) || r.r && Math.hypot(x - r.x, z - r.z) > r.r) continue;
     // through to the other side, as far as the room is free at the height of the eye
     const dx = r.x - x, dz = r.z - z, n = Math.hypot(dx, dz);
     if (n < 1) continue;
-    let far = 0;
-    for (; far < 2 * n + 2; far += 0.5) if (w.kind(Math.floor(x + 0.5 + dx / n * far), r.y + 2, Math.floor(z + 0.5 + dz / n * far)) === undefined) break;
-    seen.push([Math.min(far, 2 * n) + 0.1 * n, x, z]);
+    const ahead = Math.atan2(dz, dx), most = 2 * Math.max(a, b);
+    let sum = 0;
+    // the outermost looks, at the picture's sides, only say whether something stands close there
+    for (let i = -6; i <= 6; i++) for (const up of [-0.12, 0.16, 0.42]) {
+      const t = ahead + i * 0.16, c = Math.cos(t), s = Math.sin(t);
+      let far = 0.5;
+      for (; far < most; far += 0.5) if (!(far < 2.5 ? CLEAR : THIN).test(w.g.get(Math.floor(x + 0.5 + c * far), Math.floor(r.y + 2.62 + up * far), Math.floor(z + 0.5 + s * far)) || 'air')) break;
+      sum += (Math.abs(i) > 4 ? 0 : Math.min(far, most)) - (far < 2.5 ? 6 : far < 4 ? 2 : 0);
+    }
+    seen.push([sum, x, z]);
   }
   seen.sort((p, q) => q[0] - p[0]);
   const [, x, z] = seen[0] || [0, r.x, r.z];
@@ -49,5 +86,5 @@ async function main() {
   console.log(`${list.length} rooms on ${Math.ceil(list.length / each)} sheets`);
 }
 
-if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });
 module.exports = { place };
+if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });

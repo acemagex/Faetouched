@@ -34,10 +34,13 @@ function make({ sea = true, gate = 'open', boat = true } = {}) {
   grounds.meadow(kit);
   green.wetland(kit);
   grounds.below(kit);
-  if (sea) grounds.clouds(kit);
   kit.soften();
+  // the gate isn't hung yet, so all of the castle can be walked
+  const w = require('./ruin.js').stumps(kit);
+  if (sea) grounds.clouds(kit, w);
   require('./gate.js').gate(kit, gate);
   require('./rooms.js').join(kit);
+  if (sea) require('./rooms.js').glow(kit); // the painter has no use for it
   return { grid, kit };
 }
 
@@ -65,5 +68,5 @@ async function main() {
   console.log(`built ${t1 - t0} ms, lit ${t2 - t1} ms, drawn ${Date.now() - t2} ms; ${grid.names.length} kinds of blocks; ${names.join(', ')}`);
 }
 
-if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });
 module.exports = { make };
+if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });

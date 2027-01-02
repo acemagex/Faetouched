@@ -5,6 +5,9 @@
 
 const LOW = -208, WIDE = 416, FLOOR = -32, HIGH = 352; // x and z from -208 to 207 (26 chunks), y from -32 to 319
 
+/** Blocks of this castle that the game keeps more of than their looks. Whoever builds with another one names it here: the game's log says so if one is named that isn't. */
+const HOLDS = /^minecraft:(bell|barrel|chest|campfire|soul_campfire|beehive|bee_nest|lectern|decorated_pot|chiseled_bookshelf|enchanting_table|brewing_stand|jukebox|hopper|furnace|smoker|beacon|conduit|[a-z_]*(banner|_sign|_skull|_head))(\[|$)/;
+
 const full = (name) => {
   const cut = name.indexOf('['), id = cut < 0 ? name : name.slice(0, cut);
   return id.includes(':') ? name : 'minecraft:' + name;
@@ -104,4 +107,4 @@ function noise3(x, y, z, size, seed) {
   return noise(x, y, size, seed + c * 131) * (1 - w) + noise(x, y, size, seed + (c + 1) * 131) * w;
 }
 
-module.exports = { Grid, LOW, WIDE, FLOOR, HIGH, parse, hash, hash3, noise, noise3, smooth, clamp, mix };
+module.exports = { Grid, LOW, WIDE, FLOOR, HIGH, HOLDS, parse, hash, hash3, noise, noise3, smooth, clamp, mix };

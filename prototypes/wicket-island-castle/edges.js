@@ -23,10 +23,23 @@ function drop(w, x, z, h) {
   return Infinity;
 }
 
+/** Beyond the walls and their towers all is island, islet or bridge between them, and its rims are meant to be open. */
+const ground = (x, z) => Math.abs(x) > 73 || z > 50 || z < -88;
+
+/** Every step to the side that ends deep below: from where (x, h, z), which way, and how deep. */
+function* open(w) {
+  for (const [key, heights] of w.seen) {
+    const i = Math.floor(key / 4096) - 1000, j = key % 4096 - 1000;
+    if (!(i & 1) || !(j & 1)) continue;
+    for (const h of heights) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const half = drop(w, (i + a) / 2, (j + b) / 2, h), one = half === undefined ? undefined : drop(w, i / 2 + a, j / 2 + b, h);
+      if (one !== undefined && one >= DEEP) yield { x: i / 2, h, z: j / 2, a, b, deep: one };
+    }
+  }
+}
+
 function main() {
   const { grid, kit } = require('./see.js').make(), w = new Walker(grid).walk(0.5, 101, 6.5), by = new Map();
-  // beyond the walls and their towers all is island, islet or bridge between them, and its rims are meant to be open
-  const ground = (x, y, z) => Math.abs(x) > 73 || z > 50 || z < -88;
   const at = (x, y, z) => {
     let best;
     for (const r of kit.rooms) {
@@ -34,18 +47,12 @@ function main() {
       if (Math.abs(x - r.x) > a + 1.5 || Math.abs(z - r.z) > b + 1.5 || y < r.y || y > r.y + 7) continue;
       if (!best || y - r.y < y - best.y) best = r;
     }
-    return best ? best.name : ground(x, y, z) ? 'the island' : 'the way at y ' + 8 * Math.round(y / 8);
+    return best ? best.name : ground(x, z) ? 'the island' : 'the way at y ' + 8 * Math.round(y / 8);
   };
-  for (const [key, heights] of w.seen) {
-    const i = Math.floor(key / 4096) - 1000, j = key % 4096 - 1000;
-    if (!(i & 1) || !(j & 1)) continue;
-    for (const h of heights) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const half = drop(w, (i + a) / 2, (j + b) / 2, h), one = half === undefined ? undefined : drop(w, i / 2 + a, j / 2 + b, h);
-      if (one === undefined || one < DEEP) continue;
-      const n = at(i / 2, h, j / 2);
-      if (!by.has(n)) by.set(n, []);
-      by.get(n).push([Math.floor(i / 2) + a, Math.round(h), Math.floor(j / 2) + b, one]);
-    }
+  for (const { x, h, z, a, b, deep } of open(w)) {
+    const n = at(x, h, z);
+    if (!by.has(n)) by.set(n, []);
+    by.get(n).push([Math.floor(x) + a, Math.round(h), Math.floor(z) + b, deep]);
   }
   let bad = 0;
   for (const [n, l] of [...by].sort((p, q) => q[1].length - p[1].length)) {
@@ -56,5 +63,5 @@ function main() {
   process.exitCode = bad ? 1 : 0;
 }
 
+module.exports = { drop, open, ground, Grid };
 if (require.main === module) main();
-module.exports = { drop, Grid };

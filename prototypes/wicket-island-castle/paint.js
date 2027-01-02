@@ -19,6 +19,7 @@ const { painted: gateAt } = require('./gate.js');
 const { writePng } = require('../../tools/png-rgba.js');
 
 const W = 880, H = 480; // wide enough for the widest screens, and high enough for the tallest; the level line is its middle
+const WORDS = 0.885; // where the words begin, as a part of the height of the window: on the clouds, under the falls
 const FINE = 3; // looks to a pixel's side
 const hex = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
 const ramp = (...list) => list.map(hex);
@@ -166,9 +167,10 @@ async function castleSheets(grid, kit, moonAt) {
   return px;
 }
 
-/** In which order the windows wake: the small light's way through the castle. */
-const ORDER = ['far', 'southwest tower', 'front', 'gate towers', 'gable', 'southeast tower', 'chapel', 'side towers', 'hall', 'house of books', 'wild tower', 'turret', 'arms', 'round house', 'long house', 'northeast tower', 'northwest tower', 'tall tower', 'keep', 'rose'];
-
+/**
+ * When each window wakes. No route is to be seen in it: the next one is always where the smallest part of those around it is lit, and
+ * never beside those that woke just before. So at every moment lit and dark ones lie mixed over the whole castle.
+ */
 function wakes(kit, px) {
   // only those that can be seen count
   const seen = new Map();
@@ -181,20 +183,26 @@ function wakes(kit, px) {
     seen.set(p.win, s);
   });
   const list = [...seen].map(([n, s]) => ({ n, size: s.n, x: s.x / s.n, y: s.y / s.n, name: kit.windows[n].name }));
-  // left half of the front before the gate, right half after it
-  const rank = (w) => {
-    const i = ORDER.indexOf(w.name);
-    if (w.name === 'front') return w.x < W / 2 ? 2 : 4.5;
-    if (w.name === 'gate towers') return w.x < W / 2 ? 3 : 4;
-    return i < 0 ? 12 : i;
-  };
-  const along = { 'southwest tower': (w) => -w.y, front: (w) => w.x, 'gate towers': (w) => w.x < W / 2 ? -w.y : w.y, 'southeast tower': (w) => -w.y, 'tall tower': (w) => -w.y, keep: (w) => w.x - w.y * 0.5, 'wild tower': (w) => -w.y };
-  list.sort((a, b) => rank(a) - rank(b) || (along[a.name] || ((w) => w.x))(a) - (along[b.name] || ((w) => w.x))(b));
-  // the rose comes last of all, when the ring has closed
-  const rest = list.filter((w) => w.name !== 'rose');
-  rest.forEach((w, i) => { w.when = 0.03 + 0.8 * i / rest.length; });
-  for (const w of list) if (w.name === 'rose') w.when = 0.95;
+  const rest = list.filter((w) => w.name !== 'rose'), apart = (a, b, wide) => Math.exp(-((a.x - b.x) ** 2 + (a.y - b.y) ** 2) / (2 * wide * wide));
+  const all = rest.map((a) => rest.reduce((s, b) => s + apart(a, b, 34), 0)), lit = rest.map(() => 0), asleep = new Set(rest.keys()), woken = [];
+  while (asleep.size) {
+    const n = woken.length, just = woken.slice(-3), cost = (i) => lit[i] / all[i] + 0.1 * hash(i, n, 206) + just.reduce((s, w, k) => s + 0.2 * (k + 1) * apart(rest[i], w, 60), 0);
+    const next = [...asleep].map((i) => [cost(i), i]).sort((a, b) => a[0] - b[0])[0][1], w = rest[next];
+    asleep.delete(next);
+    // not in step: some follow each other quickly, and then one takes its time
+    w.when = 0.03 + 0.8 * (n + 0.5 + 0.8 * (hash(next, n, 207) - 0.5)) / rest.length;
+    rest.forEach((o, i) => { lit[i] += apart(o, w, 34); });
+    woken.push(w);
+  }
+  // the rose when the ring has closed; after it only the moon on the gate
+  for (const w of list) if (w.name === 'rose') w.when = 0.94;
   return list;
+}
+
+/** The stars that nothing covers. A large one at an edge becomes a smaller one, so that its rays don't lie on a wall. */
+function seen(stars, dark, moonAt) {
+  const covered = (x, y) => dark[(y * W + x) * 4 + 3] > 0 || Math.hypot(x - moonAt.px, y - moonAt.py) < moonAt.size + 1;
+  return stars.filter(([x, y]) => !covered(x, y)).map(([x, y, size, ...more]) => [x, y, size === 2 && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => y + b < 0 || covered(x + a, y + b)) ? 1 : size, ...more]);
 }
 
 function colours(px, list, moonAt) {
@@ -234,11 +242,13 @@ function colours(px, list, moonAt) {
       put(full, i, air(tone(RAMPS.roof, 0.5 + 0.25 * (hash(x, y, 203) < 0.25 ? 1 : 0), x, y)));
       const rose = w.name === 'rose', petal = rose ? roseColour(s, x, y) : undefined;
       put(gold, i, petal || GLOW[far < 0.55 ? 0 : far < 0.95 ? 1 : 2]);
-      when[i * 4] = Math.round(w.when * 250);
+      // the lamp behind it first, then its edges
+      when[i * 4] = Math.round(w.when * 250 + Math.min(1.4, far));
       continue;
     }
     if (p.c === 'lantern') {
       for (const b of [dark, full, gold]) put(b, i, GLOW[1]);
+      when[i * 4 + 1] = 128;
       continue;
     }
     if (cave(s)) {
@@ -253,7 +263,7 @@ function colours(px, list, moonAt) {
       put(dark, i, air(tone(RAMPS.pale, 0.3, x, y)));
       put(full, i, air(tone(RAMPS.pale, 0.7, x, y)));
       put(gold, i, GLOW[0]);
-      when[i * 4] = 242;
+      when[i * 4] = 240;
       continue;
     }
     if (p.c === 'lamp') {
@@ -262,7 +272,7 @@ function colours(px, list, moonAt) {
       put(dark, i, air(tone(RAMPS.pale, 0.35, x, y)));
       put(full, i, air(tone(RAMPS.pale, 0.62, x, y)));
       put(gold, i, GLOW[0]);
-      when[i * 4] = Math.round((0.84 + 0.11 * k) * 250);
+      when[i * 4] = Math.round((0.84 + 0.09 * k) * 250);
       continue;
     }
     put(dark, i, air(tone(r, shade(0.1), x, y)));
@@ -272,7 +282,7 @@ function colours(px, list, moonAt) {
   // the shine of each window on what is round it
   const add = new Float32Array(W * H), best = new Float32Array(W * H);
   const moon = painted(0.5, 105.5, GATE.z, W);
-  for (const w of [...list, { x: moon.px, y: moon.py + (H - 360) / 2, size: 26, when: 0.968 }]) {
+  for (const w of [...list, { x: moon.px, y: moon.py + (H - 360) / 2, size: 26, when: 0.96 }]) {
     const R = Math.min(22, 4 + Math.sqrt(w.size) * 2.6), power = Math.min(0.85, 0.36 + w.size * 0.011);
     for (let y = Math.max(0, Math.floor(w.y - R)); y <= Math.min(H - 1, w.y + R); y++) for (let x = Math.max(0, Math.floor(w.x - R)); x <= Math.min(W - 1, w.x + R); x++) {
       const i = y * W + x, p = px[i];
@@ -281,7 +291,8 @@ function colours(px, list, moonAt) {
       if (d >= 1 || own && Math.abs(own.t - p.t) > 26) continue;
       const v = power * (1 - d) ** 1.7;
       add[i] += v;
-      if (v > best[i]) { best[i] = v; when[i * 4] = Math.round(w.when * 250); }
+      // its shine spreads from it
+      if (v > best[i]) { best[i] = v; when[i * 4] = Math.round(w.when * 250 + 1 + 2.5 * d); }
     }
   }
   for (let i = 0; i < W * H; i++) {
@@ -386,17 +397,17 @@ async function paint(to) {
   ];
   fs.mkdirSync(to, { recursive: true });
   const save = (n, px2) => fs.writeFileSync(path.join(to, n + '.png'), writePng({ w: W, h: H, px: px2 }));
+  // beside the moment at which a pixel wakes: whether it is water and glitters (255), or a spark that breathes (128)
+  px.forEach((p, i) => { if (p?.c === 'water') sheets.when[i * 4 + 1] = 255; });
   for (const n of ['dark', 'full', 'gold', 'when']) save(n, sheets[n]);
   save('sky', s.b);
   for (const c of strips) save(c.file, c.b);
-  const water = [];
-  px.forEach((p, i) => { if (p?.c === 'water') water.push([i % W, Math.floor(i / W)]); });
   const about = {
-    wide: W, high: H, moon: { x: moonAt.px, y: moonAt.py, r: moonAt.size }, dip: { x: W / 2, wide: 350, deep: 52 }, strips: strips.map(({ file, speed }) => ({ file, speed })), stars: s.stars, water,
-    windows: list.map((w) => ({ x: Math.round(w.x * 10) / 10, y: Math.round(w.y * 10) / 10, when: Math.round(w.when * 1000) / 1000, size: w.size, name: w.name })),
+    wide: W, high: H, focal: FOCAL, pitch: EYE.pitch, words: WORDS, moon: { x: moonAt.px, y: moonAt.py, r: moonAt.size }, dip: { x: W / 2, wide: 350, deep: 52 }, strips: strips.map(({ file, speed }) => ({ file, speed })),
+    stars: seen(s.stars, sheets.dark, moonAt),
   };
   fs.writeFileSync(path.join(to, 'picture.json'), JSON.stringify(about));
-  console.log(`${list.length} windows seen, ${s.stars.length} stars, moon at ${m.px.toFixed(1)}, ${moonAt.py.toFixed(1)}, ${moonAt.size.toFixed(1)} wide`);
+  console.log(`${list.length} windows seen, ${about.stars.length} stars, moon at ${m.px.toFixed(1)}, ${moonAt.py.toFixed(1)}, ${moonAt.size.toFixed(1)} wide`);
 }
 
 if (require.main === module) {

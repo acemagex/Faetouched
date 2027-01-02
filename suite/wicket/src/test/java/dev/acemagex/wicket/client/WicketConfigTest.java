@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Locale;
 import net.neoforged.fml.config.IConfigSpec;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -43,11 +44,27 @@ class WicketConfigTest {
         assertTrue(WicketConfig.SPEC.isCorrect(read), "a default that its own check refuses:\n" + text);
         accept(read);
         assertFalse(WicketConfig.on(), "shipped off");
+        assertEquals("", WicketConfig.WHICH.get());
+        assertEquals(List.of("unium.leadOnServer=false"), WicketConfig.properties());
         assertEquals(WicketConfig.Flight.LONG, WicketConfig.FLIGHT.get());
         assertEquals(WicketConfig.Keep.AUTOMATIC, WicketConfig.KEEP.get());
         assertEquals(2560, WicketConfig.HEAP_MB.get());
         assertEquals(List.of("unium.leadOnServer=false"), WicketConfig.JAVA.get());
         assertTrue(WicketConfig.NEVER.get().contains("kubejs/config/web_server.json"));
+    }
+
+    @Test
+    void theCastlesServerHearsWhichOne() throws Exception {
+        final CommentedConfig c = CommentedConfig.of(LinkedHashMap::new, InMemoryCommentedFormat.defaultInstance());
+        WicketConfig.SPEC.correct(c);
+        c.set("which", "crescent");
+        assertTrue(WicketConfig.SPEC.isCorrect(c));
+        accept(c);
+        assertEquals(List.of("unium.leadOnServer=false", "wicket.castle.name=crescent"), WicketConfig.properties(), "after the player's, so that Java takes ours");
+        for (final String s : List.of("../castle", "Crescent", "a.zip")) {
+            c.set("which", s);
+            assertFalse(WicketConfig.SPEC.isCorrect(c), s);
+        }
     }
 
     @Test
@@ -59,7 +76,7 @@ class WicketConfigTest {
         final JsonObject words = JsonParser.parseString(text).getAsJsonObject();
         // the reader takes the last of two and says nothing, and two branches joined without a conflict once left four
         assertEquals(words.size(), text.lines().filter(l -> l.startsWith("  \"")).count(), "a word that stands twice");
-        for (final String s : List.of("wicket.button.to", "wicket.button.again", "wicket.button.again.tip", "wicket.waking.title", "wicket.waking.gate", "wicket.waking.escape", "wicket.menu.title", "wicket.menu.worlds", "wicket.works.name", "wicket.works.not_made", "wicket.works.not_here", "wicket.works.saved", "wicket.works.not_saved", "wicket.doorway.unread", "wicket.doorway.unread.why")) assertTrue(words.has(s), s);
+        for (final String s : List.of("wicket.button.to", "wicket.button.again", "wicket.button.again.tip", "wicket.waking.title", "wicket.waking.gate", "wicket.waking.escape", "wicket.menu.title", "wicket.menu.worlds", "wicket.works.name", "wicket.works.not_made", "wicket.lake.mist", "wicket.clouds.mist", "wicket.works.not_here", "wicket.works.saved", "wicket.works.not_saved", "wicket.doorway.unread", "wicket.doorway.unread.why")) assertTrue(words.has(s), s);
         for (final Progress.Step s : Progress.Step.values()) assertTrue(words.has("wicket.waking." + s.name().toLowerCase(Locale.ROOT)), s.name());
         for (final Word w : Word.values()) assertTrue(words.has(w.key()), w.name());
         for (final Castle.Why w : Castle.Why.values()) assertTrue(words.has("wicket.why." + w.name().toLowerCase(Locale.ROOT)), w.name());
@@ -71,5 +88,7 @@ class WicketConfigTest {
         final var make = Class.forName("net.neoforged.fml.config.LoadedConfig").getDeclaredConstructor(CommentedConfig.class, Path.class, ModConfig.class);
         make.setAccessible(true);
         WicketConfig.SPEC.acceptConfig((IConfigSpec.ILoadedConfig) make.newInstance(read, null, null));
+        // as at the start of a game: what counts only from then on is read anew
+        WicketConfig.SPEC.resetCaches(ModConfigSpec.RestartType.GAME);
     }
 }

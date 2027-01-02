@@ -3,7 +3,7 @@
 // is ever covered, and every floor still stands. Wild at its foot and on its right side, whole and pale up where the moon hangs.
 'use strict';
 const { Grid, WIDE, noise, noise3, hash, hash3, clamp } = require('./grid.js');
-const { PART, SHAPES } = require('./palette.js');
+const { PART, SHAPES, post } = require('./palette.js');
 const { OUT, ALL } = require('./kit.js');
 const { G, WALL, RING, WILD, TURRET } = require('./castle.js');
 const { tree } = require('./land.js');
@@ -37,6 +37,25 @@ const SPROUTS = [
 ];
 
 const at = (x, y, z) => Grid.at(x, y, z);
+
+/** Where a parapet is gone and the fall behind it is deep, a stump of it stays: on its own stones, or beside a way that is no wider. */
+function stumps(kit) {
+  let w;
+  const { Walker } = require('./walk.js'), { open, ground } = require('./edges.js'), { g } = kit;
+  // a stump may move the edge one block inwards
+  for (let n = 0; n < 3; n++) {
+    w = new Walker(g).walk(0.5, 101, 6.5);
+    const list = [...open(w)].filter((e) => !ground(e.x, e.z));
+    if (!list.length) break;
+    for (const { x, h, z, a, b } of list) {
+      const X = Math.floor(x), Y = Math.ceil(h - 0.01), Z = Math.floor(z), own = !kit.isLane(X, Y, Z) && g.empty(X, Y, Z), [u, v] = own ? [X, Z] : [X + a, Z + b];
+      if (!g.empty(u, Y, v)) continue;
+      if (g.empty(u, Y - 1, v)) kit.set(u, Y - 1, v, PART.moss);
+      g.set(u, Y, v, post(hash3(u, Y, v, 655) < 0.5 ? 'mossy_stone_bricks' : 'mossy_cobblestone'));
+    }
+  }
+  return w;
+}
 
 /** Opens the roofs. What lies under a hole and hangs from it stays where it is. */
 function breaks(kit) {
@@ -276,4 +295,4 @@ function grown(kit) {
   paving(kit);
 }
 
-module.exports = { fallen, grown, cellars, wildness, BREAKS, SPROUTS };
+module.exports = { fallen, grown, cellars, stumps, wildness, BREAKS, SPROUTS };

@@ -1,5 +1,8 @@
 package dev.acemagex.wicket.client;
 
+import dev.acemagex.wicket.room.Building;
+import dev.acemagex.wicket.start.Launch;
+import java.util.ArrayList;
 import java.util.List;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -15,6 +18,8 @@ final class WicketConfig {
     static final ModConfigSpec SPEC;
     /** The switch: off as shipped. Off, Wicket starts nothing, looks at nothing and shows nothing. */
     static final ModConfigSpec.BooleanValue CASTLE;
+    /** Which castle, by its name. Read once: the picture, the castle and its building world must be of the same one. */
+    static final ModConfigSpec.ConfigValue<String> WHICH;
     static final ModConfigSpec.EnumValue<Flight> FLIGHT;
     static final ModConfigSpec.EnumValue<Keep> KEEP;
     static final ModConfigSpec.IntValue HEAP_MB;
@@ -28,6 +33,8 @@ final class WicketConfig {
     static {
         final ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         CASTLE = b.comment("Whether the game begins in a castle instead of the title menu. The castle is a small server of its own on this computer, which rests or ends when you open a world.").define("castle", false);
+        WHICH = b.comment("Which castle it is: the name of a file in config/wicket/castles without its .zip. Empty: your own, config/wicket/castle.zip, or Wicket's if you have none. It counts from the next start of the game on.")
+                .gameRestart().define("which", "", o -> o instanceof String s && (s.isEmpty() || Building.isName(s)));
         FLIGHT = b.comment("How you come into the castle. LONG: over the lake and through the gate when the game starts, and from before the gate after a world. SHORT: always from before the gate. NONE: you stand in the hall at once.").defineEnum("flight", Flight.LONG);
         KEEP = b.comment("Whether the castle's server waits, asleep, while you are in a world, so that the way back is quick. AUTOMATIC: as long as the computer has memory to spare. Otherwise it ends, and starts anew when you come back.").defineEnum("keep", Keep.AUTOMATIC);
         HEAP_MB = b.comment("The memory the castle's server may use for its world and mods, in MB. It takes about 1200 more for itself.").defineInRange("heap_mb", 2560, 512, 16384);
@@ -47,6 +54,13 @@ final class WicketConfig {
 
     private static ModConfigSpec.ConfigValue<List<? extends String>> names(final ModConfigSpec.Builder b, final String key, final List<String> of) {
         return b.defineListAllowEmpty(key, of, () -> "", o -> o instanceof String);
+    }
+
+    /** What the castle's server starts with: the player's own properties, then ours. */
+    static List<String> properties() {
+        final List<String> all = new ArrayList<>(JAVA.get());
+        if (!WHICH.get().isEmpty()) all.add(Launch.NAME + "=" + WHICH.get());
+        return all;
     }
 
     static boolean on() {

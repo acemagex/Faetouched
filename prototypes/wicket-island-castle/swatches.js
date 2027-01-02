@@ -95,5 +95,5 @@ async function main() {
   console.log(`${file}: ${kept.length} blocks, ${w} by ${h}`);
 }
 
-if (require.main === module) main();
 module.exports = { Letters, ASSETS };
+if (require.main === module) main();

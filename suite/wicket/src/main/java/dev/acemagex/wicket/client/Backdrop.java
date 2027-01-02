@@ -11,28 +11,40 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.logging.LogUtils;
 import dev.acemagex.wicket.picture.Brush;
 import dev.acemagex.wicket.picture.Night;
 import dev.acemagex.wicket.picture.Painting;
 import dev.acemagex.wicket.picture.Rise;
+import dev.acemagex.wicket.room.Building;
+import java.io.IOException;
+import java.util.Map;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.util.FastColor;
+import net.neoforged.fml.ModList;
 import org.joml.Matrix4f;
+import org.slf4j.Logger;
 
 /**
  * The castle by night behind {@link WakingScreen} and {@link CastleMenu}. Its three sheets are painted at the first picture and
  * then kept: under one megabyte on the graphics card. A picture is about a dozen draws in the pixels of the screen, not of the
  * interface, so the castle keeps its size whatever the size of the letters.
+ *
+ * <p>A castle that brings a picture of its own ({@link Sheets}) is shown in that one. The mist, the menu's night and its windows stay
+ * those of {@link Night}.
  */
 final class Backdrop implements Brush {
 
+    private static final Logger LOG = LogUtils.getLogger();
     private static Backdrop only;
 
     private final Night night = new Night(this);
+    /** Null where the castle brings none. */
+    private final Sheets own = own();
     private final DynamicTexture castle = texture(Painting.castle(), Painting.WIDE, Painting.HIGH, false);
     private final DynamicTexture mist = texture(Painting.mist(), Painting.MIST_WIDE, Painting.MIST_HIGH, true);
     private final DynamicTexture glow = texture(Painting.glow(), Painting.GLOW, Painting.GLOW, true);
@@ -43,6 +55,21 @@ final class Backdrop implements Brush {
     private double seconds;
 
     private Backdrop() {
+    }
+
+    /** One that can't be shown is no reason to have no castle. */
+    private static Sheets own() {
+        final Map<String, byte[]> files = Building.picture(Minecraft.getInstance().gameDirectory.toPath(), WicketConfig.WHICH.get(), ModList.get()::isLoaded);
+        if (files.isEmpty()) return null;
+        try {
+            final long begun = Util.getNanos();
+            final Sheets s = new Sheets(files);
+            LOG.info("Wicket: the castle's own picture is there after {} ms", (Util.getNanos() - begun) / 1_000_000);
+            return s;
+        } catch (final IOException | RuntimeException x) {
+            LOG.error("Wicket: the castle's own picture can't be shown, so Wicket's is", x);
+            return null;
+        }
     }
 
     /** Painted when it is first asked for, on the thread that draws. */
@@ -64,14 +91,38 @@ final class Backdrop implements Brush {
     /** The whole picture: the castle as far as {@code progress} says, and no faster than the eye likes. */
     void waking(final GuiGraphics g, final Rise rise, final double progress) {
         final double shown = rise.step(progress, tick());
-        paint(g, () -> night.draw(wide(), high(), shown, seconds));
+        paint(g, () -> castle(shown));
+    }
+
+    private void castle(final double shown) {
+        if (own == null) {
+            night.draw(wide(), high(), shown, seconds);
+            return;
+        }
+        own.draw(at, wide(), high(), shown, seconds);
+        own.scene().draw(this, wide(), high(), shown, seconds);
+    }
+
+    /** How much an eye sees from top to bottom, in degrees, for which the real castle is as large as the one in the picture. */
+    double field(final double wide, final double high) {
+        return own == null ? Night.field(wide, high) : own.scene().field(wide, high);
+    }
+
+    /** How that eye looks, in the game's degrees. */
+    double pitch(final double wide, final double high) {
+        return own == null ? Night.pitch(wide, high) : own.scene().pitch();
+    }
+
+    /** Where the words begin, as a part of the height. */
+    double words() {
+        return own == null ? Night.WORDS : own.scene().words();
     }
 
     /** The night over a room of the castle, or over the castle from outside where no room is. {@code there} is how much of it, 0 to 1. */
     void veil(final GuiGraphics g, final boolean room, final double there) {
         tick();
         paint(g, () -> {
-            if (!room) night.draw(wide(), high(), 1, seconds);
+            if (!room) castle(1);
             night.veil(wide(), high(), seconds, room ? there : 1);
         });
     }

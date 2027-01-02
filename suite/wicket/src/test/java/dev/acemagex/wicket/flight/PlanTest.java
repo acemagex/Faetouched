@@ -36,7 +36,15 @@ class PlanTest {
         assertEquals(0, Plan.read(plan(13, WAY)).roam());
         final Plan p = Plan.read(plan(13, WAY).replace("\"reach\"", "\"roam\": 100, \"moon\": {\"at\": [1, 2, 3], \"radius\": 4, \"shines\": [[5, \"93A2EC\", 0.5]]}, \"reach\""));
         assertEquals(100, p.roam());
+        assertEquals(Double.NEGATIVE_INFINITY, p.deep(), "one falls to the end of the world");
+        assertEquals(12, Plan.read(plan(13, WAY).replace("\"reach\"", "\"deep\": 12, \"reach\"")).deep());
         assertEquals(new Plan.Moon(1, 2, 3, 4, List.of(new Plan.Shine(5, 0x93A2EC, 0.5))), p.moon());
+    }
+
+    @Test
+    void readsTheModsItIsBuiltWith() {
+        assertEquals(List.of(), Plan.read(plan(13, WAY)).mods());
+        assertEquals(List.of("create", "a_mod"), Plan.read(plan(13, WAY).replace("\"reach\"", "\"mods\": [\"create\", \"a_mod\"], \"reach\"")).mods());
     }
 
     @Test

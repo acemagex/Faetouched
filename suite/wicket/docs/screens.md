@@ -42,7 +42,7 @@ Some mods also wait for the first title to do a part of their own start, and Kub
 
 # Where to Change the Look
 
-No picture file is needed: `picture.Painting` paints everything once, when the first picture is drawn. It is a placeholder, and the final picture is the author's.
+No picture file is needed: `picture.Painting` paints everything once, when the first picture is drawn. It is a placeholder, and the final picture is the author's. A castle that brings [a picture of its own](castle-file.md#its-picture) is shown in that one, with the same mist, words and menu.
 
 | What | Where |
 |---|---|

@@ -17,6 +17,8 @@ const HILLS = [{ x: -40, z: -108, w: 42, l: 24, up: 11 }, { x: 88, z: -88, w: 30
 const CRAG = { x: 104, z: 37, w: 21, l: 19, up: 14 };
 /** The water before the gate. The spring comes to it out of the rock, and it leaves over the edge. */
 const LAKE = { x: -2, z: 70, w: 25, l: 12, y: 78 };
+/** Where the rowing boat lies, its bow to the south, and the water it needs before it until the game has ended (`Ferry.java`). */
+const BOAT = { x: 3.5, z: 71.5, free: 12 }, fairway = (x, z) => Math.abs(x + 0.5 - BOAT.x) < 2.6 && z > BOAT.z - 3 && z < BOAT.z + 18;
 /** Still water: middle, half width, half length, the height of its surface. */
 const POOLS = [
   { name: 'spring', x: -91, z: 22, w: 7, l: 6, y: 98 }, { name: 'mill', x: -92, z: 51, w: 9, l: 7, y: 93 }, { name: 'low', x: -54, z: 80, w: 9, l: 6, y: 85 },
@@ -287,4 +289,4 @@ function island(kit) {
   return tops;
 }
 
-module.exports = { GROUND, island, shape, tree, curve, beyond, shore, ISLETS, POOLS, STREAMS, LAKE, CRAG, FORE };
+module.exports = { GROUND, island, shape, tree, curve, beyond, shore, ISLETS, POOLS, STREAMS, LAKE, BOAT, fairway, CRAG, FORE };

@@ -4,6 +4,9 @@
 const fs = require('fs');
 const path = require('path');
 const { Walker } = require('./walk.js');
+const { Models } = require('./models.js');
+const { Drawer } = require('./draw.js');
+const { ASSETS } = require('./swatches.js');
 
 /** The parts of the castle, from the ground up, by what a room's name or place says. */
 const PARTS = [
@@ -17,7 +20,7 @@ const PARTS = [
 ];
 
 function main() {
-  const { grid, kit } = require('./see.js').make(), w = new Walker(grid).walk(0.5, 101, 6.5), rows = kit.rooms.map((r) => ({ ...r, ...w.measure(r) })), left = new Set(rows);
+  const { grid, kit } = require('./see.js').make(), w = new Walker(grid).walk(0.5, 101, 6.5), d = new Drawer(grid, new Models(ASSETS), 1), lit = d.light(), rows = kit.rooms.map((r) => ({ ...r, ...w.measure(r, lit) })), left = new Set(rows);
   const line = (r) => `| ${r.name} | ${Math.round(r.x)} ${r.y + 1} ${Math.round(r.z)} | ${r.floor} | ${r.high > 30 ? 'open' : r.high} | ${r.use} |`;
   const out = ['# The rooms of the castle', '', `${rows.length} rooms and ${kit.places.length} places outside, all joined: a walker that never jumps reaches each of them from the place of arrival. Written by \`list.js\`; don't change it by hand.`, '',
     '"Place" is where one stands in the middle, "floor" how many blocks of it are free to stand on, "height" how many blocks of air lie over most of it. "May become" is a proposal, nothing is fixed: the middle of every room is free for characters and showpieces.', ''];
@@ -29,6 +32,9 @@ function main() {
   }
   out.push('## Outside', '', '| Place | Where | Free blocks | May become |', '|---|---|---|---|', ...kit.places.map((p) => `| ${p.name} | ${Math.round(p.x)} ${p.y + 1} ${Math.round(p.z)} | ${w.around(p)} | ${p.use} |`), '');
   fs.writeFileSync(path.join(__dirname, 'ROOMS.md'), out.join('\n'));
+  d.close();
+  const dark = rows.filter((r) => r.light < 7).sort((a, b) => a.light - b.light);
+  if (dark.length) console.log(`dim, by the light over half of their floor: ${dark.map((r) => `${r.name} ${r.light.toFixed(0)}`).join(', ')}`);
   console.log(`${rows.length} rooms, ${kit.places.length} places outside; the smallest: ${rows.sort((a, b) => a.floor - b.floor).slice(0, 6).map((r) => `${r.name} ${r.floor}`).join(', ')}`);
 }
 

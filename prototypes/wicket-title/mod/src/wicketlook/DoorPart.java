@@ -585,7 +585,7 @@ final class DoorPart {
     }
     static boolean packInUse() { return (boolean) iris("isShaderPackInUse"); }
     /** What Iris' own key does. */
-    private static void shaders(boolean on) {
+    static void shaders(boolean on) {
         try { Class.forName(IRIS + "Config").getMethod("setShadersEnabledAndApply", boolean.class).invoke(iris("getConfig"), on); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
 

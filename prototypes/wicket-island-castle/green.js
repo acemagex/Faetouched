@@ -2,7 +2,7 @@
 'use strict';
 const { noise, noise3, hash, hash3, clamp, smooth, WIDE } = require('./grid.js');
 const { PART, among, wildness } = require('./palette.js');
-const { tree, beyond } = require('./land.js');
+const { tree, beyond, fairway } = require('./land.js');
 const { OUT, ALL } = require('./kit.js');
 
 const keeps = '[distance=1,persistent=true,waterlogged=false]';
@@ -92,7 +92,7 @@ function wetland(kit) {
   for (const [k, l] of kit.tops) {
     const [x, z] = k.split(',').map(Number), n = noise(x + 300, z + 300, 5, 521), h = hash(x, z, 522);
     if (l.wet !== undefined) {
-      if (l.drop || !kit.g.empty(x, l.wet + 1, z) || !/water/.test(kit.g.get(x, l.wet, z)) || kit.over.some((o) => Math.abs(o.x - x) < 5 && Math.abs(o.z - z) < 14)) continue;
+      if (l.drop || fairway(x, z) || !kit.g.empty(x, l.wet + 1, z) || !/water/.test(kit.g.get(x, l.wet, z)) || kit.over.some((o) => Math.abs(o.x - x) < 5 && Math.abs(o.z - z) < 14)) continue;
       const still = ALL.every((d) => { const o = kit.tops.get((x + 2 * OUT[d][0]) + ',' + (z + 2 * OUT[d][1])); return o && o.wet === l.wet; });
       if (still && n > 0.55 && h < 0.34) kit.g.set(x, l.wet + 1, z, h < 0.07 ? 'biomesoplenty:waterlily' : h < 0.24 ? 'lily_pad' : 'regions_unexplored:duckweed');
       else if (!still && n > 0.5 && h > 0.72 && l.wet - l.top <= 2) kit.g.set(x, l.wet + 1, z, 'lily_pad');

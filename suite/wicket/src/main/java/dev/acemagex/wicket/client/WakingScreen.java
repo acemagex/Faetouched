@@ -1,6 +1,5 @@
 package dev.acemagex.wicket.client;
 
-import dev.acemagex.wicket.picture.Night;
 import dev.acemagex.wicket.picture.Rise;
 import java.util.List;
 import java.util.function.DoubleSupplier;
@@ -77,7 +76,7 @@ final class WakingScreen extends Screen {
     private void words(final GuiGraphics g, final int wide, final int high, final boolean escape, final double there) {
         // not this screen's own: it may never have been open itself
         final Font words = Minecraft.getInstance().font;
-        final int top = (int) (high * Night.WORDS), below = top + heading(g, title, wide, top, faint(TITLE, there)) + 5;
+        final int top = (int) (high * Backdrop.get().words()), below = top + heading(g, title, wide, top, faint(TITLE, there)) + 5;
         final Component now = line.get();
         if (wide != wrapped || !now.equals(told)) {
             told = now;

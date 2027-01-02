@@ -121,19 +121,62 @@ const orrery = (o) => {
 /** One lantern as large as a hut, of paper and light. */
 const giant = (o) => { const j = 9; for (let k = o.top(0, 0); k > j + 3; k--) o.put(0, k, 0, CHAIN); for (let v = -3; v <= 3; v++) { const r = Math.abs(v) === 3 ? 1.2 : Math.abs(v) === 2 ? 2 : 2.6; for (let w = -3; w <= 3; w++) for (let u = -3; u <= 3; u++) { const d = Math.hypot(u, w); if (d <= r + 0.2) o.put(u, j + v, w, Math.abs(v) === 3 ? GOLD : d > r - 0.75 ? (Math.atan2(w, u) * 4 / Math.PI + 8) % 2 < 0.5 ? GOLD : v & 1 ? GLASS.gold : 'yellow_stained_glass' : LAMP.gold); } } for (const d of ALL) { o.put(OUT[d][0], j - 4, OUT[d][1], CHAIN); o.put(OUT[d][0], j - 5, OUT[d][1], LANTERN); } };
 /** Clouds in a room, and kites between them. */
-const kites = (o) => { for (const [dx, j, dz, r] of [[-3, 9, 2, 2], [2, 11, -3, 2.4], [4, 8, 3, 1.5], [-2, 13, -2, 2]]) o.ball(dx, j, dz, r, (u, v, w) => v < -1 ? undefined : Math.hypot(u, v * 1.5, w) < r ? 'twilightforest:fluffy_cloud' : 'twilightforest:wispy_cloud'); for (const [dx, j, dz, c, e] of [[0, 7, 4, 'red', 'yellow'], [-4, 6, -2, 'light_blue', 'white'], [3, 6, -1, 'magenta', 'orange']]) { for (const [a, b] of [[0, 1], [-1, 0], [0, 0], [1, 0], [0, -1]]) o.put(dx + a, j + b, dz, wool(a ? e : c)); o.put(dx, j - 2, dz, CHAIN); o.put(dx, j - 3, dz, CHAIN); } };
+const kites = (o) => { for (const [dx, j, dz, r] of [[-3, 9, 2, 2], [2, 11, -3, 2.4], [4, 8, 3, 1.5], [-2, 13, -2, 2]]) o.ball(dx, j, dz, r, (u, v, w) => v < -1 ? undefined : !u && !w && !v ? LAMP.pale : Math.hypot(u, v * 1.5, w) < r ? 'twilightforest:fluffy_cloud' : 'twilightforest:wispy_cloud'); for (const [dx, j, dz, c, e] of [[0, 7, 4, 'red', 'yellow'], [-4, 6, -2, 'light_blue', 'white'], [3, 6, -1, 'magenta', 'orange']]) { for (const [a, b] of [[0, 1], [-1, 0], [0, 0], [1, 0], [0, -1]]) o.put(dx + a, j + b, dz, wool(a ? e : c)); o.put(dx, j - 2, dz, CHAIN); o.put(dx, j - 3, dz, LANTERN); } };
 /** A crown of crystals, light from within. */
 const crystals = (o) => { const j = 9; for (let k = o.top(0, 0); k > j; k--) o.put(0, k, 0, CHAIN); o.ring(0, j, 0, 2.4, GOLD); for (let i = 0; i < 12; i++) { const t = i * Math.PI / 6, dx = Math.round(Math.cos(t) * 2.4), dz = Math.round(Math.sin(t) * 2.4), long = 2 + i % 3; for (let k = 1; k <= long; k++) o.put(dx, j - k, dz, k === long ? 'amethyst_cluster[facing=down,waterlogged=false]' : i % 2 ? 'amethyst_block' : LAMP.pale); } for (let k = 0; k < 5; k++) o.put(0, j - k, 0, k === 4 ? 'amethyst_cluster[facing=down,waterlogged=false]' : LAMP.pale); for (const d of ALL) for (let a = 1; a < 3; a++) o.put(OUT[d][0] * a, j, OUT[d][1] * a, GOLD); };
 /** A bell for the whole island. */
 const bell = (o) => { const top = o.top(0, 1), j = Math.max(4, top - 3); for (let k = top; k > j + 2; k--) o.put(0, k, 0, log('dark_oak_log', 'y')); o.put(0, j + 2, 0, GOLD); for (let w = -2; w <= 2; w++) for (let u = -2; u <= 2; u++) { const d = Math.hypot(u, w); if (d < 1.5) o.put(u, j + 1, w, 'create:brass_block'); if (d > 0.9 && d < 2.3) o.put(u, j, w, d < 1.5 ? undefined : slab(GOLD)); } o.put(0, j, 0, CHAIN); };
 /** Sticks to sit on, and nests. */
 const perches = (o) => { for (const [dz, j] of [[-3, 4], [0, 5], [3, 4]]) for (let dx = -5; dx <= 5; dx++) o.put(dx, Math.min(j, o.top(dx, dz)), dz, 'spruce_fence[east=true,west=true,north=false,south=false,waterlogged=false]'); for (const [dx, dz] of [[-3, -3], [2, -3], [0, 3], [4, 3]]) o.put(dx, 5, dz, 'hay_block[axis=y]'); o.hang(0, 1, 4, LANTERN); };
-/** A ring of iron and candles. */
-const crown = (r = 2.5, low = 4) => (o) => { const j = Math.min(Math.max(low, o.top(0, 1) - 4), o.top(0, 1)); o.ring(0, j, 0, r, slab('betternether:blue_obsidian_tile')); for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4; o.put(Math.round(Math.cos(t) * r), j + 1, Math.round(Math.sin(t) * r), CANDLES(4)); } for (const d of ALL) { const n = Math.round(r); for (let a = 1; a < n; a++) o.put(OUT[d][0] * a, j, OUT[d][1] * a, slab('betternether:blue_obsidian_tile')); } for (let k = o.top(0, 0); k > j; k--) o.put(0, k, 0, CHAIN); o.put(0, j, 0, GOLD); };
+/** A wheel of dark wood on four chains, gold where they hold it, with candles on it, round a chandelier. */
+const crown = (r = 2.5, low = 4) => (o) => {
+  const j = Math.min(Math.max(low, o.top(0, 1) - 3), o.top(0, 1)), n = Math.round(r);
+  for (const d of ALL) for (let k = o.top(OUT[d][0] * n, OUT[d][1] * n); k > j; k--) o.put(OUT[d][0] * n, k, OUT[d][1] * n, CHAIN);
+  o.ring(0, j, 0, r, (u, w) => slab(u && w ? 'dark_oak_planks' : GOLD));
+  for (let i = 0; i < 8; i++) { const t = (i + 0.5) * Math.PI / 4; o.put(Math.round(Math.cos(t) * r), j + 1, Math.round(Math.sin(t) * r), CANDLES(4)); }
+  o.hang(0, 0, j, CHANDELIER);
+};
+/** A compass rose as wide as the room, lying under the ceiling; its red point shows north. */
+const rose = (o) => {
+  const long = Math.min(6, Math.floor(o.R) - 1), j = Math.max(4, o.top(0, 1));
+  o.each((dx, dz, d) => {
+    const a = Math.abs(dx), b = Math.abs(dz), far = Math.max(a, b), side = Math.min(a, b);
+    const main = far <= long && side <= (long - far) * 0.34, slant = a + b <= long * 1.25 && Math.abs(a - b) <= 1 && d > 1.5;
+    if (d < 0.6) o.put(dx, j, dz, GOLD);
+    else if (main) o.put(dx, j, dz, dz < 0 && b > a ? 'red_concrete' : (dx > 0) === (dz > 0) || !dx || !dz ? PALE : BLUE);
+    else if (slant) o.put(dx, j, dz, a > b ? GOLD : NIGHT);
+    else if (Math.abs(d - long - 0.6) < 0.5) o.put(dx, j, dz, slab(GOLD, true));
+  });
+  for (const s of [-1, 1]) for (const t of [-1, 1]) o.hang(s * 4, t * 2, j - 1, LANTERN);
+};
+/** A piece of every stone, rough as it came out of the mountain, on chains at many heights. */
+const samples = (o) => STONES.forEach((s, i) => {
+  const t = i * 2.4, r = 1.1 + 0.34 * i, dx = Math.round(Math.cos(t) * r), dz = Math.round(Math.sin(t) * r), low = 4 + (i * 5) % 3;
+  if (o.top(dx, dz) <= low) return;
+  o.hang(dx, dz, low + 1, s);
+  o.put(dx, low, dz, i % 3 ? s : LANTERN);
+  for (const d of ALL) if (o.rnd(dx + OUT[d][0], dz + OUT[d][1], 530) < 0.45) o.put(dx + OUT[d][0], low + 1, dz + OUT[d][1], s);
+});
+/** Pictures in the stars, for the three who watch: a swan in the west, a crown in the east, a dipper in the north. */
+const SKIES = {
+  w: [[[-5, 1], [-2, 0], [1, 0], [4, -1]], [[-2, -4], [-2, 0], [-1, 4]]],
+  e: [[[-5, -1], [-3, 2], [-1, 3], [2, 3], [4, 1], [5, -2]], [[-1, 3], [0, -3]]],
+  n: [[[-5, -3], [-3, -2], [-1, -1], [1, 0], [1, 3], [4, 3], [4, 0], [1, 0]]],
+};
+const stars = (which) => (o) => {
+  for (const way of SKIES[which]) for (let i = 0; i < way.length; i++) {
+    const [x, z] = way[i], next = way[i + 1];
+    o.put(x, o.top(x, z), z, LAMP.pale);
+    if (!next) continue;
+    const n = Math.max(Math.abs(next[0] - x), Math.abs(next[1] - z));
+    for (let k = 1; k < n; k++) { const a = Math.round(x + (next[0] - x) * k / n), b = Math.round(z + (next[1] - z) * k / n); o.put(a, o.top(a, b), b, slab(GOLD, true)); }
+  }
+  o.each((dx, dz) => { if (o.rnd(dx, dz, 531) < 0.06) o.put(dx, o.top(dx, dz), dz, STAR); });
+};
 /** Long cloths from the beams, blue and gold in turn. */
 const cloths = (a = 'blue', b = 'yellow') => (o) => { for (const dx of [-4, -2, 2, 4]) for (const dz of [-3, 0, 3]) { const top = o.top(dx, dz); for (let k = 0; k < Math.min(3, top - 3); k++) o.put(dx, top - k, dz, wool(k === Math.min(3, top - 3) - 1 ? b : a)); } o.hang(0, 0, Math.min(4, o.top(0, 0)), CHANDELIER); };
 /** The world, as far as anyone has mapped it. */
-const globe = (o) => { const j = Math.max(5, Math.min(7, o.top(0, 1) - 3)); for (let k = o.top(0, 0); k > j + 2; k--) o.put(0, k, 0, CHAIN); o.ball(0, j, 0, 2.2, (u, v, w) => Math.abs(v) === 2 ? 'white_concrete' : noise(Math.atan2(w, u) * 2.2 + 30, v + 30, 1.3, 514) > 0.5 ? (hash3(u + 9, v + 9, w + 9, 515) < 0.3 ? 'lime_concrete' : 'green_concrete') : 'blue_concrete'); o.ring(0, j, 0, 3.4, slab(GOLD)); };
+const globe = (o) => { const j = Math.max(5, Math.min(7, o.top(0, 1) - 3)); for (let k = o.top(0, 0); k > j + 2; k--) o.put(0, k, 0, CHAIN); o.ball(0, j, 0, 2.2, (u, v, w) => Math.abs(v) === 2 ? 'white_concrete' : noise(Math.atan2(w, u) * 2.2 + 30, v + 30, 1.3, 514) > 0.5 ? (hash3(u + 9, v + 9, w + 9, 515) < 0.3 ? 'lime_concrete' : 'green_concrete') : 'blue_concrete'); o.ring(0, j, 0, 3.4, slab(GOLD)); for (const s of [-1, 1]) for (const t of [-1, 1]) o.hang(s * 3, t * 3, 4, LANTERN); };
 /** Bottles of light, each with its own brew. */
 const brews = lamps([LAMP.gold, LAMP.green, LAMP.pale, LAMP.blue, 'regions_unexplored:glowing_pink_bioshroom_block', 'regions_unexplored:glowing_green_bioshroom_block', 'purple_stained_glass', 'lime_stained_glass', 'orange_stained_glass'], 0.34, 4);
 /** Cogs that bite into each other, and a pendulum. */
@@ -153,7 +196,7 @@ const planters = (o) => { for (let i = -3; i <= 3; i++) for (const s of [-1, 1])
 /** Strings of onions and kettles over the hearth. */
 const larder = (o) => { for (let i = -8; i <= 8; i++) { const long = o.r.a >= o.r.b, dx = long ? i : i % 3, dz = long ? i % 3 : i; if (i & 1 || !o.inside(dx, dz)) continue; o.hang(dx, dz, Math.max(4, o.top(dx, dz) - 1), i % 4 ? 'waxed_copper_grate[waterlogged=false]' : 'farmersdelight:onion_crate'); } };
 /** A glass that looks at the sky, on three legs, near the window. */
-const spyglass = (dir) => (o) => { const [a, b] = OUT[dir], [u, v] = [b, a], at = 4; o.put(a * at, 1, b * at, PART.trim); o.put(a * at, 2, b * at, 'betternether:cincinnasite_carved'); for (let k = -1; k <= 1; k++) o.put(a * (at + k), 3, b * (at + k), GOLD); o.put(a * (at - 2), 3, b * (at - 2), slab(GOLD)); o.put(a * (at + 2), 3, b * (at + 2), pane('light_blue')); for (const s of [-1, 1]) o.put(a * at + u * s, 1, b * at + v * s, slab('create:cut_calcite_bricks')); crown(2.5, 4)(o); };
+const spyglass = (dir) => (o) => { const [a, b] = OUT[dir], [u, v] = [b, a], at = 4; o.put(a * at, 1, b * at, PART.trim); o.put(a * at, 2, b * at, 'betternether:cincinnasite_carved'); for (let k = -1; k <= 1; k++) o.put(a * (at + k), 3, b * (at + k), GOLD); o.put(a * (at - 2), 3, b * (at - 2), slab(GOLD)); o.put(a * (at + 2), 3, b * (at + 2), pane('light_blue')); for (const s of [-1, 1]) o.put(a * at + u * s, 1, b * at + v * s, slab('create:cut_calcite_bricks')); stars(dir)(o); };
 
 // ---- walls ----
 
@@ -220,9 +263,9 @@ const glazed = (c) => (dx, dz) => `${c}_glazed_terracotta[facing=${(dx & 1) ? (d
 const SIGNS = [
   [/^Gardener/, { hang: canopy(LEAF.violet), floor: meadow, line: { low: 'mossy_stone_bricks', wall: 'create:small_calcite_bricks', post: 'stripped_spruce_log[axis=y]' } }],
   [/^Weaver/, { hang: drapes('blue', 'light_blue', 'white', 'purple'), beams: false, things: [pile('loom[facing=north]'), pile(wool('blue'), wool('light_blue'), wool('white')), pile(wool('purple'), wool('magenta')), pile(wool('yellow'), wool('orange')), seat] }],
-  [/^Mapmaker/, { floor: world(7), hang: crown(3), things: [pile('cartography_table'), pile('biomeswevegone:ebony_bookshelf', 'biomeswevegone:ebony_bookshelf'), pile('dark_oak_planks', CANDLES(3)), seat] }],
+  [/^Mapmaker/, { floor: world(7), hang: rose, beams: false, things: [pile('cartography_table'), pile('biomeswevegone:ebony_bookshelf', 'biomeswevegone:ebony_bookshelf'), pile('dark_oak_planks', CANDLES(3)), seat] }],
   [/^Lantern maker/, { hang: lamps(), beams: false, top: () => 'biomeswevegone:ebony_planks', floor: checker('bits_n_bobs:deepslate_tiles', 'biomeswevegone:ebony_planks'), things: [pile('spruce_planks', LAMP.gold), pile('spruce_planks', LAMP.green), pile('spruce_planks', LAMP.pale), pile('dark_oak_planks', CANDLES(4)), seat] }],
-  [/^West watch/, { hang: spyglass('w') }], [/^East watch/, { hang: spyglass('e') }], [/^North watch/, { hang: spyglass('n') }],
+  ...[['West', 'w'], ['East', 'e'], ['North', 'n']].map(([name, d]) => [new RegExp(`^${name} watch`), { hang: spyglass(d), beams: false, top: () => NIGHT }]),
   [/^Healer/, { hang: herbs, beams: true, floor: (dx, dz, d, R) => d < R * 0.7 ? (dx === 0 || dz === 0) && d < 4 ? 'bits_n_bobs:veridium_tiles' : 'bits_n_bobs:calcite_tiles' : undefined, line: { low: 'bits_n_bobs:veridium_tiles', wall: 'create:small_calcite_bricks', post: 'create:cut_calcite_bricks' }, things: [pile(wool('white')), pile(PALE, 'potted_allium'), pile('water_cauldron[level=3]'), pile(wool('light_blue')), pile(PALE, 'potted_azure_bluet'), seat] }],
   [/^Painter/, { hang: prism, beams: false, floor: splash('create:polished_cut_diorite'), pictures: PICTURES, line: { low: 'white_concrete', wall: 'create:cut_calcite_bricks', post: 'stripped_spruce_log[axis=y]' }, things: RAINBOW.slice(0, 8).map((c, i) => pile(paint(c), paint(RAINBOW[(i + 4) % 10]))) }],
   [/^Beekeeper/, { hang: comb, beams: false, floor: hexes, line: { low: 'honeycomb_block', wall: 'create:cut_ochrum_bricks', post: 'stripped_spruce_log[axis=y]' }, things: [pile('honeycomb_block', 'honeycomb_block'), cask, pile('spruce_planks', CANDLES(4)), pile('hay_block[axis=y]'), seat] }],
@@ -231,7 +274,7 @@ const SIGNS = [
   [/^Brewer/, { hang: pipes, beams: false, floor: (dx, dz, d, R) => Math.abs(d - R * 0.55) < 0.6 ? 'waxed_cut_copper' : undefined, things: [cask, cask, pile('waxed_cut_copper', 'waxed_cut_copper', 'waxed_copper_grate[waterlogged=false]'), pile('hay_block[axis=y]'), pile('spruce_planks', CANDLES(3)), seat] }],
   [/^Toy maker/, { hang: balloons, beams: false, top: () => 'birch_planks', floor: (dx, dz, d, R) => d > R * 0.55 && d < R * 0.7 ? wool(['red', 'yellow', 'light_blue', 'lime'][(dx + dz + 80) % 4]) : undefined, things: [pile(wool('red'), wool('yellow'), wool('light_blue')), pile(wool('lime'), wool('orange')), pile('birch_planks', CANDLES(2)), pile(wool('white'), wool('magenta')), seat] }],
   [/^Dream room/, { hang: night, beams: false, top: () => NIGHT, floor: carpet('light_blue', 'white'), things: [pile(wool('blue')), pile(wool('light_blue'), 'white_carpet'), pile(wool('purple')), pile('dark_oak_planks', CANDLES(1)), pile(wool('white'))] }],
-  [/^Stone cutter/, { floor: mosaic(STONES), hang: crown(2.5), things: [...STONES.slice(0, 10).map((s, i) => pile(s, STONES[(i + 5) % 14], s)), pile('stonecutter[facing=north]')] }],
+  [/^Stone cutter/, { floor: mosaic(STONES), hang: samples, beams: false, things: [...STONES.slice(0, 10).map((s, i) => pile(s, STONES[(i + 5) % 14], s)), pile('stonecutter[facing=north]')] }],
   [/^Jeweller/, { hang: geode, beams: false, top: () => 'calcite', floor: (dx, dz, d, R) => Math.abs(d - R * 0.5) < 0.6 ? 'amethyst_block' : undefined, things: [pile('amethyst_block', 'amethyst_cluster[facing=up,waterlogged=false]'), pile(PALE, 'emerald_block'), pile(PALE, 'lapis_block'), pile(PALE, 'diamond_block'), pile('dark_oak_planks', CANDLES(3)), seat] }],
   [/^Enchanter/, { hang: books, beams: false, top: () => 'biomeswevegone:ebony_planks', floor: circle, line: { low: 'biomeswevegone:ebony_planks', wall: 'create:cut_asurine_bricks', post: 'dark_oak_log[axis=y]' }, things: [pile('biomeswevegone:ebony_bookshelf', 'biomeswevegone:ebony_bookshelf', 'biomeswevegone:ebony_bookshelf'), pile('lapis_block', CANDLES(4)), pile('twilightforest:canopy_bookshelf', 'twilightforest:canopy_bookshelf'), pile('crying_obsidian', 'amethyst_cluster[facing=up,waterlogged=false]'), seat] }],
   [/^Collector/, { hang: whale, beams: false, floor: checker('biomeswevegone:ebony_planks', 'bits_n_bobs:deepslate_tiles'), things: ['emerald_block', 'bone_block[axis=y]', 'dark_prismarine', 'sculk', 'amethyst_block', 'gold_block', 'crying_obsidian', 'honeycomb_block', 'blue_ice', 'mossy_cobblestone'].map((b) => pile(PART.trim(), b)) }],

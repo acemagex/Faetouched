@@ -31,6 +31,8 @@ final class Outside {
     private static final double DEEP = 18, GOES = 0.04;
     /** Thick a little before one is led back: the server hears of a step later than it is seen. */
     private static final double EARLY = 3;
+    /** The same for whoever falls, which is quicker: about a second of it. */
+    private static final double FALLS = 22, FALLS_EARLY = 8;
     /** The colour of the picture's horizon. */
     private static final int MIST = 0x3C3C76;
 
@@ -54,7 +56,9 @@ final class Outside {
     private static void tick() {
         final LocalPlayer p = Minecraft.getInstance().player;
         before = mist;
-        final double there = plan == null || plan.roam() == 0 || p == null || !Air.isHere() ? 0 : Math.clamp((plan.away(p.getX(), p.getZ()) - plan.roam() + EARLY) / DEEP + 1, 0, 1);
+        final boolean here = plan != null && p != null && Air.isHere();
+        final double far = !here || plan.roam() == 0 ? 0 : Math.clamp((plan.away(p.getX(), p.getZ()) - plan.roam() + EARLY) / DEEP + 1, 0, 1);
+        final double low = here ? Math.clamp((plan.deep() - p.getY() + FALLS_EARLY) / FALLS + 1, 0, 1) : 0, there = Math.max(far, low);
         mist = Math.max(there, mist - GOES);
     }
 

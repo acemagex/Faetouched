@@ -19,11 +19,13 @@ import net.minecraft.world.phys.Vec3;
  * @param reach how many chunks the land goes from the player to each side
  * @param arrives where the player's feet are when they come. They face the door
  * @param roam  how many blocks from the place of arrival one can go before the mist leads back, or 0 for as far as the land goes
+ * @param deep  how deep one can fall before the clouds lead back: a height. Without one it is where the world ends
  * @param moon  what shines beside its own blocks, or null
  * @param full  the way in at the game's start, from the eye of the painted picture
  * @param brief the way in after a world
+ * @param mods  the IDs of the mods whose blocks stand in it. Without one of them the game would put air in their place
  */
-public record Plan(int reach, Vec3 arrives, double roam, Moon moon, Gate gate, Way full, Way brief) {
+public record Plan(int reach, Vec3 arrives, double roam, double deep, Moon moon, Gate gate, Way full, Way brief, List<String> mods) {
 
     /** Beyond this the game shows a player no chunk, whatever a server says. */
     private static final int FARTHEST = 23;
@@ -61,13 +63,19 @@ public record Plan(int reach, Vec3 arrives, double roam, Moon moon, Gate gate, W
             final Set<String> of = new LinkedHashSet<>();
             for (final JsonElement e : g.getAsJsonArray("of")) of.add(e.getAsString());
             final Gate gate = new Gate((int) Math.min(a[0], b[0]), (int) Math.min(a[1], b[1]), (int) Math.min(a[2], b[2]), (int) Math.max(a[0], b[0]), (int) Math.max(a[1], b[1]), (int) Math.max(a[2], b[2]), of, rests(g, of));
-            return new Plan(reach, o.has("arrives") ? place(o.get("arrives")) : ONCE, o.has("roam") ? o.get("roam").getAsDouble() : 0, o.has("moon") ? moon(o.getAsJsonObject("moon")) : null, gate, way(o.getAsJsonObject("long"), reach), way(o.getAsJsonObject("short"), reach));
+            return new Plan(reach, o.has("arrives") ? place(o.get("arrives")) : ONCE, o.has("roam") ? o.get("roam").getAsDouble() : 0, o.has("deep") ? o.get("deep").getAsDouble() : Double.NEGATIVE_INFINITY, o.has("moon") ? moon(o.getAsJsonObject("moon")) : null, gate, way(o.getAsJsonObject("long"), reach), way(o.getAsJsonObject("short"), reach), mods(o));
         } catch (final IllegalArgumentException e) {
             throw e;
         } catch (final RuntimeException e) {
             // the reader's own errors: a word where a number should be, or something that isn't there
             throw new IllegalArgumentException("castle.json can't be read: " + e.getMessage(), e);
         }
+    }
+
+    private static List<String> mods(final JsonObject o) {
+        final List<String> mods = new ArrayList<>();
+        if (o.has("mods")) for (final JsonElement e : o.getAsJsonArray("mods")) mods.add(e.getAsString());
+        return List.copyOf(mods);
     }
 
     /** Each must be told back from what it has become: the game draws the gate shut again. */

@@ -16,6 +16,11 @@
 //   node run.js [pack] flight the way from the waking picture into the hall (FlightPart): with few mods once plain ("flight plain": that alone) and once with the
 //                        pack's shaders, or in the whole pack
 //
+//   node run.js pack named --castle <zip> [--name crescent]   another castle than Wicket's, under a name, with its picture (NamedPart): both ways in, a picture of
+//                        every place in the .tour.json beside the zip, its boat, its clouds, the way back from a world, and the castle built on and saved
+//
+//   node run.js pack named views --castle <zip>   of that only the way in and the pictures of the places, some of them once more without the shader pack
+//
 //   node run.js [pack] door once   the same as far as the first way back: one world through the door, and what other threads and EMI find at the step
 //
 //   node run.js pack door once straight   the same with no world opened as always before it: what the door costs in memory on a player's evening
@@ -90,9 +95,12 @@ const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-ti
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
 const beside = folder(argv, work, env.fail), isNeighbour = neighbour(beside);
 if ((beside || process.env.FAETOUCHED_CLIENT_TURN) && argv.includes('--press-accept')) env.fail('--press-accept starts a javaw.exe, which stops a neighbour: not with --beside or in a client\'s turn');
-const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), LEFT = PAGE && argv.includes('left'), START = DOOR && argv.includes('start'), MAPS = DOOR && argv.includes('maps'), MENU = MAPS || DOOR && argv.includes('menu'), ONCE = DOOR && argv.includes('once'), STRAIGHT = ONCE && argv.includes('straight'), TOLD = argv.includes('--times-told'), PASSAGE = argv.includes('passage'), WORKS = argv.includes('works'), FLIGHT = PASSAGE || WORKS || argv.includes('flight'), WAIT = DOOR && argv.includes('wait'), BACK = DOOR && argv.includes('back'), STAND = DOOR && argv.includes('stand'), HALL = DOOR && argv.includes('hall'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK && (PASSAGE || WORKS) ? 30 : PACK || DOOR ? 20 : 10;
+const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), LEFT = PAGE && argv.includes('left'), START = DOOR && argv.includes('start'), MAPS = DOOR && argv.includes('maps'), MENU = MAPS || DOOR && argv.includes('menu'), ONCE = DOOR && argv.includes('once'), STRAIGHT = ONCE && argv.includes('straight'), TOLD = argv.includes('--times-told'), PASSAGE = argv.includes('passage'), WORKS = argv.includes('works'), NAMED = argv.includes('named'), FLIGHT = PASSAGE || WORKS || NAMED || argv.includes('flight'), WAIT = DOOR && argv.includes('wait'), BACK = DOOR && argv.includes('back'), STAND = DOOR && argv.includes('stand'), HALL = DOOR && argv.includes('hall'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK && (PASSAGE || WORKS || NAMED) ? 30 : PACK || DOOR ? 20 : 10;
 if (START && !(ACCEPT && PACK)) env.fail('"start" is played with "pack" and --press-accept only');
 if (argv.includes('straight') && !(STRAIGHT && PACK)) env.fail('"straight" is played with "pack door once": it opens a world that was brought along');
+const CASTLE = argv.includes('--castle') ? path.resolve(argv[argv.indexOf('--castle') + 1] || '') : null, NAME = argv.includes('--name') ? argv[argv.indexOf('--name') + 1] || '' : 'crescent';
+const TOUR = CASTLE && CASTLE.replace(/\.zip$/, '.tour.json');
+if (NAMED !== !!CASTLE || NAMED && (!PACK || DOOR || !/^[a-z0-9_-]+$/.test(NAME) || !fs.existsSync(CASTLE) || !fs.existsSync(TOUR))) env.fail('"named" is played with "pack" and --castle <zip>, which has its .tour.json beside it');
 if (MENU && (!PACK || START || PAGE || ACCEPT)) env.fail('"menu" is played with "pack door", and in a castle that is lent');
 const WITHOUT = argv.includes('--without') ? argv[argv.indexOf('--without') + 1] || '' : null;
 if (WITHOUT !== null && (!/^[a-z0-9_]+$/.test(WITHOUT) || !PACK || !DOOR || START || PAGE || MENU)) env.fail('--without wants the name of a fix, and "pack door"');
@@ -267,7 +275,12 @@ function prepare(test) {
   fs.rmSync(path.join(game, 'wicket'), { recursive: true, force: true });
   // nor the castle they have built, unless it is wanted: the trial knows the one that Wicket ships
   if (!argv.includes('--own-castle')) fs.rmSync(path.join(game, 'config/wicket'), { recursive: true, force: true });
-  if (PACK) console.log(`the castle: ${fs.existsSync(path.join(game, 'config/wicket/castle.zip')) ? "the player's own" : "Wicket's"}`);
+  if (NAMED) {
+    fs.mkdirSync(path.join(game, 'config/wicket/castles'), { recursive: true });
+    fs.copyFileSync(CASTLE, path.join(game, 'config/wicket/castles', NAME + '.zip'));
+    fs.copyFileSync(TOUR, path.join(shared, 'tour.json'));
+    console.log(`the castle: ${NAME}, ${(fs.statSync(CASTLE).size / 2 ** 20).toFixed(1)} MB`);
+  } else if (PACK) console.log(`the castle: ${fs.existsSync(path.join(game, 'config/wicket/castle.zip')) ? "the player's own" : "Wicket's"}`);
   // the ones that are installed come along with the pack
   if (PACK) new Set([wicket, fixes, ...added]).forEach(swap);
   for (const j of [test, ...(PACK ? [] : [wicket]), ...both, ...clientOnly]) fs.copyFileSync(j, path.join(game, 'mods', path.basename(j)));
@@ -377,7 +390,7 @@ function lendServer(test, out, log) {
   const kind = PACK ? [...PACK_SERVER, '--mods', castleMods(test), '--overlay', machines()] : ['--bare', ...both.flatMap((j) => ['--extra-mod', j])];
   const castle = fs.readFileSync(path.join(shared, 'go.txt'), 'utf8').trim();
   // Java reads this variable last, so its heap wins over the tool's
-  const options = [...CASTLE_JAVA, ENDS_WITHOUT_MEMORY, `-Dwicket.castle=${slash(castle)}`].join(' ');
+  const options = [...CASTLE_JAVA, ENDS_WITHOUT_MEMORY, `-Dwicket.castle=${slash(castle)}`, ...(NAMED ? [`-Dwicket.castle.name=${NAME}`] : [])].join(' ');
   return spawn(process.execPath, [path.join(env.repo, 'tools/headless-test.js'), 'run', ...kind, ...JAVA, '--wait', PACK ? '3' : '1', '--extra-mod', wicket, '--extra-mod', test, '--commands', commands, '--timeout', String(MINUTES + 2)],
     { env: { ...process.env, WICKETLOOK_DIR: shared, _JAVA_OPTIONS: options }, stdio: ['ignore', log('castle.log'), log('castle-errors.log')] });
 }
@@ -393,7 +406,7 @@ const fact = (name, ok, detail) => fs.appendFileSync(path.join(game, 'wicketlook
 function castleSwitch(on, freeMb) {
   const file = path.join(game, 'config/wicket-client.toml');
   let text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
-  for (const [key, value] of [['castle', on], ['free_mb', freeMb]]) {
+  for (const [key, value] of [['castle', on], ['free_mb', freeMb], ['which', NAMED ? `"${NAME}"` : '""']]) {
     const line = new RegExp(`^${key} *=.*$`, 'm');
     text = line.test(text) ? text.replace(line, `${key} = ${value}`) : `${key} = ${value}\n${text}`;
   }
@@ -434,7 +447,7 @@ async function play(test, part, all) {
   const log = (n) => fs.openSync(path.join(out, n), 'w');
   const kids = [];
   process.on('exit', () => kids.forEach((k) => k.exitCode === null && k.kill()));
-  const java = spawn(path.join(env.jdk, 'bin/java.exe'), commandLine(part), { cwd: game, env: { ...process.env, JAVA_TOOL_OPTIONS: '-Xlog:gc,codecache:file=gc-%p.txt', WICKETLOOK_DIR: shared, WICKETLOOK_PACK: PACK ? 'yes' : 'no', WICKETLOOK_ACCEPT: ACCEPT ? 'yes' : 'no', WICKETLOOK_PART: part }, stdio: ['ignore', log('console.log'), log('stderr.log')] });
+  const java = spawn(path.join(env.jdk, 'bin/java.exe'), commandLine(part), { cwd: game, env: { ...process.env, JAVA_TOOL_OPTIONS: '-Xlog:gc,codecache:file=gc-%p.txt', WICKETLOOK_DIR: shared, WICKETLOOK_PACK: PACK ? 'yes' : 'no', WICKETLOOK_ACCEPT: ACCEPT ? 'yes' : 'no', WICKETLOOK_PART: part, ...(NAMED ? { WICKETLOOK_CASTLE: NAME, WICKETLOOK_VIEWS: argv.includes('views') ? 'yes' : 'no' } : {}) }, stdio: ['ignore', log('console.log'), log('stderr.log')] });
   kids.push(java);
   testGame = java.pid;
   let seen = '', killed = 0, server = null, serverEnded = false, metered = false, why = '', tight = 0;
@@ -654,10 +667,10 @@ function sameLand(played) {
   if (authorPlays() || otherClient()) { console.log('NOT STARTED, a game client is running'); process.exit(6); }
   prepare(test);
   if (argv[0] === 'check') { console.log(`checked: ${fs.readdirSync(path.join(game, 'mods')).filter((f) => f.endsWith('.jar')).length} jars stand in ${game}, and no game was started`); process.exit(0); }
-  const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : PASSAGE ? '-passage' : WORKS ? '-works' : FLIGHT ? '-flight' : '')), played = [];
+  const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : PASSAGE ? '-passage' : WORKS ? '-works' : NAMED ? '-named' : FLIGHT ? '-flight' : '')), played = [];
   fs.rmSync(all, { recursive: true, force: true });
   // the first start finds nothing in the computer's memory yet, so the two whose times are compared come after it
-  const parts = START ? ['start-own', 'asleep-own'] : MENU ? [MAPS ? 'maps' : 'menu'] : LEFT ? ['page-left'] : PAGE ? [...(PACK ? [] : ['page-unmended']), 'page-waits', 'page'] : WAIT ? ['wait'] : BACK ? ['back'] : STAND ? ['stand'] : HALL ? ['hall'] : ONCE ? [STRAIGHT ? 'door-straight' : 'door-once'] : WORKS ? ['works', 'works-next'] : PASSAGE ? (PACK || argv.includes('plain') ? ['passage'] : ['passage', 'passage-shaders']) : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK ? [] : ['door-next']), ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
+  const parts = START ? ['start-own', 'asleep-own'] : MENU ? [MAPS ? 'maps' : 'menu'] : LEFT ? ['page-left'] : PAGE ? [...(PACK ? [] : ['page-unmended']), 'page-waits', 'page'] : WAIT ? ['wait'] : BACK ? ['back'] : STAND ? ['stand'] : HALL ? ['hall'] : ONCE ? [STRAIGHT ? 'door-straight' : 'door-once'] : WORKS ? ['works', 'works-next'] : NAMED ? ['named'] : PASSAGE ? (PACK || argv.includes('plain') ? ['passage'] : ['passage', 'passage-shaders']) : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK ? [] : ['door-next']), ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
   for (const part of parts) {
     played.push(await play(test, part, all));
     if (played.at(-1).why) break; // stopped from outside: the next would fare no better

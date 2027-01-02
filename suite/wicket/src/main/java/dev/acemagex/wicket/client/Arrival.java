@@ -10,7 +10,6 @@ import dev.acemagex.wicket.client.flight.View;
 import dev.acemagex.wicket.client.flight.Words;
 import dev.acemagex.wicket.flight.Plan;
 import dev.acemagex.wicket.flight.Way;
-import dev.acemagex.wicket.picture.Night;
 import dev.acemagex.wicket.room.Building;
 import dev.acemagex.wicket.start.Folder;
 import java.io.IOException;
@@ -212,7 +211,7 @@ final class Arrival extends Screen {
         final LocalPlayer p = minecraft.player;
         final double wide = minecraft.getWindow().getWidth(), high = minecraft.getWindow().getHeight();
         final Way.Eye own = new Way.Eye(p.getX(), p.getEyeY(), p.getZ(), p.getYRot(), p.getXRot());
-        View.set(way.at(at, brief ? Double.NaN : Night.pitch(wide, high), own), Night.field(wide, high), brief ? 1 : way.passed(at));
+        View.set(way.at(at, brief ? Double.NaN : Backdrop.get().pitch(wide, high), own), Backdrop.get().field(wide, high), brief ? 1 : way.passed(at));
     }
 
     // ---------------------------------------------------------------- the picture

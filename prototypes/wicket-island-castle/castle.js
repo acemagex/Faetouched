@@ -6,9 +6,10 @@
 //     on the round house stands the ring: a crescent of pale stone, and in it hangs the moon
 //     the tall tower holds the crescent on the left and carries one side of the keep on top of it; the wild tower holds its lower horn
 'use strict';
-const { noise, hash, clamp } = require('./grid.js');
+const { noise, hash, hash3, clamp } = require('./grid.js');
 const { PART, stairs, slab, post, SHAPES, GLASS, LAMP, overgrown } = require('./palette.js');
 const { Kit, at } = require('./kit.js');
+const { SEAS } = require('./play.js');
 
 const G = 100;
 const WALL = { x: 62, front: 40, back: -76, outer: 43, walk: 116, gallery: 108 };
@@ -300,14 +301,21 @@ function ring(kit) {
   }
 }
 
-/** The moon of blocks in the ring; the game draws its light round it. */
-function moon(kit) {
-  const { x, y, z, r } = MOON;
-  for (let j = -r; j <= r; j++) for (let k = -r; k <= r; k++) for (let i = -r; i <= r; i++) {
+/** Of what the moon is, from its bright land to the middle of its seas. */
+const MOONSTONE = ['sea_lantern', 'sea_lantern', 'packed_ice'];
+/** The moon's seas as directions from its middle, and how wide each is: in front those of the painted moon, behind them others. */
+const DARK = SEAS.flatMap(([a, e, wide]) => { const s = Math.sqrt(1 - a * a - e * e); return [[a, -e, s, wide], [e, a, -s, wide * 1.1]]; });
+
+/** A moon of blocks; the game draws its light round it. `beside` is what the air next to it is made of. */
+function moon(kit, { x, y, z, r } = MOON, of = MOONSTONE, beside) {
+  for (let j = -r - 2; j <= r + 2; j++) for (let k = -r - 2; k <= r + 2; k++) for (let i = -r - 2; i <= r + 2; i++) {
     const d = Math.hypot(i, j, k);
+    if (beside && d > r + 0.3 && d < r + 1.5) kit.set(x + i, y + j, z + k, beside);
     if (d > r + 0.3 || d < r - 1.8) continue;
-    const sea = noise(i + 40 + k * 0.6, j + 40 + k * 0.4, 5, 73);
-    kit.set(x + i, y + j, z + k, sea > 0.66 ? 'sea_lantern' : 'pearlescent_froglight[axis=y]');
+    let sea = 0;
+    for (const [a, b, c, wide] of DARK) sea = Math.max(sea, 1 - Math.hypot(i / d - a, j / d - b, k / d - c) / wide);
+    const soft = sea * 2.2 + (hash3(x + i, y + j, z + k, 73) - 0.5) * 0.5;
+    kit.set(x + i, y + j, z + k, of[soft > 0.95 ? 2 : soft > 0.3 ? 1 : 0]);
   }
 }
 
@@ -487,4 +495,4 @@ function castle(kit) {
   turret(kit);
 }
 
-module.exports = { castle, G, WALL, GATE, HALL, ROUND, RING, MOON, TALL, WILD, KEEP, TURRET, ringAt, SHAPES };
+module.exports = { castle, moon, G, WALL, GATE, HALL, ROUND, RING, MOON, TALL, WILD, KEEP, TURRET, ringAt, SHAPES };

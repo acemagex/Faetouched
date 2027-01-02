@@ -6,7 +6,7 @@ const { noise, hash, hash3, clamp, smooth, mix, WIDE } = require('./grid.js');
 const { PART, stairs, slab, patches, LAMP } = require('./palette.js');
 const { RAIL, OUT, BACK, ALL } = require('./kit.js');
 const { LEAF } = require('./green.js');
-const { curve } = require('./land.js');
+const { curve, fairway } = require('./land.js');
 const { bed, strand, free, table } = require('./pieces.js');
 
 const G = 100, LB = 'createdeco:long_blue_bricks', GRASS = 'grass_block[snowy=false]', KEEPS = '[distance=1,persistent=true,waterlogged=false]';
@@ -133,7 +133,7 @@ function trail(kit, points, { wide = 3, loop = false, lamps = 11, y, y0, y1, of 
     } else {
       kit.step(x, z, level, deck, 4);
       c.deck = true;
-      if (l) { if (d > h - 0.9 && c.i % 20 < 4) for (let j = low - 2; j > l.top; j--) kit.g.set(x, j, z, 'dark_oak_log[axis=y]'); } else if (c.i % 20 < 4) kit.set(x, low - 2, z, 'dark_oak_log[axis=x]');
+      if (l) { if (d > h - 0.9 && c.i % 20 < 4 && !fairway(x, z)) for (let j = low - 2; j > l.top; j--) kit.g.set(x, j, z, 'dark_oak_log[axis=y]'); } else if (c.i % 20 < 4) kit.set(x, low - 2, z, 'dark_oak_log[axis=x]');
     }
   }
   // the rail stands outside the gallery's own width, on a plank of its own
@@ -281,8 +281,8 @@ function below(kit) {
   }
 }
 
-/** The sea of clouds, far below. */
-function clouds(kit) {
+/** The sea of clouds, far below. `w` has walked everywhere. */
+function clouds(kit, w) {
   const H = WIDE / 2, { g } = kit, soft = g.number('twilightforest:fluffy_cloud'), thin = g.number('twilightforest:wispy_cloud'), N = WIDE * WIDE, up = new Float32Array(N).fill(-99), down = new Float32Array(N).fill(99);
   const thick = (x, z) => {
     const n = 0.62 * noise(x + 900, z + 900, 52, 440) + 0.38 * noise(x + 900, z + 900, 21, 441), far = Math.hypot(x, z + 20) / H;
@@ -291,7 +291,10 @@ function clouds(kit) {
   // no cloud lies in the island's shadow: without the sky's light it would be black
   const shaded = (x, z, r) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => kit.tops.has(key(Math.round(x + a * r), Math.round(z + b * r))));
   const bowl = (x, z) => { const far = Math.hypot(x, Math.min(z, 60) * 1.05) / H; return 20 + 46 * smooth((far - 0.62) / 0.5) + 6 * noise(x + 900, z + 900, 70, 443); };
-  const puff = (cx, cz, y, r, flat) => {
+  // whoever jumps may land on those near a way, and is led back only from far below: they lie lower
+  const ways = w.squares();
+  const puff = (cx, cz, high, r, flat) => {
+    const y = ways.some(([x, z]) => Math.hypot(x - cx, z - cz) < r + 38) ? Math.min(high, 45 - r * flat) : high;
     for (let z = Math.max(-H, Math.floor(cz - r)); z <= Math.min(H - 1, cz + r); z++) for (let x = Math.max(-H, Math.floor(cx - r)); x <= Math.min(H - 1, cx + r); x++) {
       const d = ((x - cx) ** 2 + (z - cz) ** 2) / (r * r);
       if (d >= 1) continue;

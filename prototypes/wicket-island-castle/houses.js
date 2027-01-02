@@ -2,7 +2,7 @@
 // rotunda on the crag in the south-east, whose stair leads down into a cave of crystals behind the waterfall.
 'use strict';
 const { noise, noise3, hash, hash3 } = require('./grid.js');
-const { PART, slab, LAMP, patches } = require('./palette.js');
+const { PART, stairs, slab, LAMP, patches } = require('./palette.js');
 const { OUT, ALL } = require('./kit.js');
 const { LEAF } = require('./green.js');
 const { free, table, shelves } = require('./pieces.js');
@@ -60,29 +60,40 @@ function mill(kit) {
   for (const [x, z, b] of [[-79, 64, 'blue_wool'], [-79, 65, 'light_blue_wool'], [-72, 65, 'hay_block[axis=y]']]) if (free(kit, x, loft + 1, z)) kit.set(x, loft + 1, z, b);
   for (let z = 61; z <= 64; z++) for (let x = -78; x <= -76; x++) if (free(kit, x, loft + 1, z)) kit.set(x, loft + 1, z, 'blue_carpet');
   for (const x of [-77, -73]) { kit.set(x, eaves + 3, 62, CHAIN); kit.set(x, eaves + 2, 62, HUNG); kit.set(x, eaves + 4, 62, CHAIN); kit.set(x, eaves + 5, 62, 'dark_oak_planks'); }
-  wheel(kit, -75, 94, 68);
+  wheel(kit, WHEEL);
   place(kit, 'Old mill', 'a miller, a baker; whatever turns and grinds', -74, 62, 3, y);
   place(kit, 'Mill loft', 'a small home under the thatch', -75, 62, 3, loft);
 }
 
-/** The water wheel in its race, two blocks wide. One of its boards is gone. */
-function wheel(kit, cx, cy, z0) {
-  for (let x = cx - 7; x <= cx + 7; x++) for (let z = z0; z <= z0 + 1; z++) {
+const WHEEL = { x: -75, y: 94, z: 67, r: 5 };
+
+/** The water wheel in its race: two round rims with four spokes each, and eight boards between them, one of which is gone. */
+function wheel(kit, { x: cx, y: cy, z: z0, r }) {
+  for (let x = cx - 7; x <= cx + 7; x++) for (let z = z0; z <= z0 + 2; z++) {
     const l = kit.tops.get(key(x, z));
     for (let y = 90; y <= cy + 7; y++) kit.g.set(x, y, z, 'air');
     for (let y = 87; y <= 89; y++) kit.g.set(x, y, z, 'water[level=0]');
     if (l) Object.assign(l, { top: 86, wet: 89 });
   }
-  for (let z = z0; z <= z0 + 1; z++) for (let b = -6; b <= 6; b++) for (let a = -6; a <= 6; a++) {
-    const d = Math.hypot(a, b), spoke = !a || !b || Math.abs(a) === Math.abs(b), turn = Math.round(Math.atan2(b, a) * 4 / Math.PI);
-    if (d <= 1.1) kit.g.set(cx + a, cy + b, z, 'dark_oak_log[axis=z]');
-    else if (d > 3.5 && d < 4.55) kit.g.set(cx + a, cy + b, z, hash(a + 9, b + 9, 486) < 0.22 ? 'mossy_cobblestone' : 'spruce_planks');
-    else if (spoke && d < 3.6) kit.g.set(cx + a, cy + b, z, 'stripped_spruce_log[axis=' + (Math.abs(a) > Math.abs(b) ? 'x' : 'y') + ']');
-    else if (spoke && d < 5.9 && turn !== 1) kit.g.set(cx + a, cy + b, z, 'dark_oak_planks');
+  // every block as four quarters, and a stair or a slab where the rim cuts through it: so it is round
+  const inRim = (a, b, u, v) => Math.abs(Math.hypot(a + u / 4, b + v / 4) - r) < 0.56;
+  const wood = (of, tl, tr, bl, br) => {
+    const n = tl + tr + bl + br;
+    if (n === 4 || n === 2 && tl === bl || n === 2 && tl === br) return of;
+    if (n === 3) return stairs(of, tl && bl ? 'w' : 'e', tl && tr);
+    return n === 2 ? slab(of, !!tl) : undefined;
+  };
+  const put = (a, b, z, what) => { if (what) kit.g.set(cx + a, cy + b, z, cy + b <= 89 ? what.replace('waterlogged=false', 'waterlogged=true') : what); };
+  for (let b = -6; b <= 6; b++) for (let a = -6; a <= 6; a++) {
+    const d = Math.hypot(a, b), slant = Math.abs(a) === Math.abs(b), turn = Math.round(Math.atan2(b, a) * 4 / Math.PI);
+    if (d < 1.1) { for (let z = z0 - 1; z <= z0 + 3; z++) if (!d || z >= z0 && z <= z0 + 2) put(a, b, z, 'dark_oak_log[axis=z]'); continue; }
+    const rim = wood('spruce_planks', inRim(a, b, -1, 1), inRim(a, b, 1, 1), inRim(a, b, -1, -1), inRim(a, b, 1, -1));
+    const spoke = d < r - 0.4 && (!a || !b) ? 'stripped_spruce_log[axis=' + (b ? 'y' : 'x') + ']' : d < r - 0.4 && slant ? stairs('spruce_planks', a > 0 ? 'e' : 'w', b < 0) : undefined;
+    for (const z of [z0, z0 + 2]) put(a, b, z, rim || spoke);
+    if (d > r - 1.6 && d < r + 1.1 && (!a || !b || slant) && turn !== 1) put(a, b, z0 + 1, !b ? slab('dark_oak_planks', true) : 'dark_oak_planks');
   }
-  for (const z of [z0 - 1, z0 + 2]) kit.g.set(cx, cy, z, 'dark_oak_log[axis=z]');
   // what carries the axle on the water's side
-  for (let y = 86; y < cy; y++) kit.g.set(cx, y, z0 + 2, y > 89 ? FENCE('dark_oak') : 'dark_oak_log[axis=y]');
+  for (let y = 86; y < cy; y++) kit.g.set(cx, y, z0 + 3, y > 89 ? FENCE('dark_oak') : 'dark_oak_log[axis=y]');
 }
 
 function rotunda(kit) {
@@ -150,7 +161,7 @@ function cave(kit) {
 function green(kit) {
   const { x0, x1, z0, z1, y, eaves } = MILL;
   for (let j = y + 1; j <= eaves + 7; j++) for (let z = z0 - 2; z <= z1 + 1; z++) for (let x = x0 - 2; x <= x1 + 2; x++) {
-    if (!kit.g.empty(x, j, z) || kit.isInner(x, j, z) || kit.isLane(x, j, z) || z > z1 + 1) continue;
+    if (!kit.g.empty(x, j, z) || kit.isInner(x, j, z) || kit.isLane(x, j, z) || z > z1 + 1 || z >= WHEEL.z && Math.hypot(x - WHEEL.x, j - WHEEL.y) < WHEEL.r + 1.5) continue;
     const d = ALL.find((s) => !kit.g.empty(x - OUT[s][0], j, z - OUT[s][1]) && !/leaves|vine|water|glass|froglight|shroomlight/.test(kit.g.get(x - OUT[s][0], j, z - OUT[s][1])));
     if (d && noise3(x + 300, j * 0.6, z + 300, 4, 502) > 0.6) kit.set(x, j, z, LEAF.deep(x, j, z) + KEEPS);
   }

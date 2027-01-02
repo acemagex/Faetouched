@@ -20,6 +20,6 @@ public final class Wicket {
     public Wicket(final IEventBus modBus, final ModContainer container) {
         LOG.info("Wicket {} loaded", container.getModInfo().getVersion());
         final String castle = System.getProperty(Launch.CASTLE);
-        if (castle != null && FMLEnvironment.dist == Dist.DEDICATED_SERVER) Room.listen(modBus, java.nio.file.Path.of(castle));
+        if (castle != null && FMLEnvironment.dist == Dist.DEDICATED_SERVER) Room.listen(modBus, java.nio.file.Path.of(castle), System.getProperty(Launch.NAME, ""));
     }
 }

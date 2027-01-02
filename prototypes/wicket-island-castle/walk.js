@@ -57,6 +57,13 @@ class Walker {
     return (i + 1000) * 4096 + j + 1000;
   }
 
+  /** Where one can walk, roughly: the middles of the squares of eight by eight blocks that hold such a place. */
+  squares() {
+    const all = new Set();
+    for (const k of this.seen.keys()) all.add(Math.round((Math.floor(k / 4096) - 1000) / 16) + ',' + Math.round((k % 4096 - 1000) / 16));
+    return [...all].map((s) => s.split(',').map((v) => 8 * v));
+  }
+
   /** Goes everywhere from (x, y, z), in half blocks. */
   walk(x, y, z) {
     const i0 = Math.round(x * 2), j0 = Math.round(z * 2), h0 = this.stand(i0 / 2, j0 / 2, y);
@@ -96,18 +103,19 @@ class Walker {
   }
 
   /** What a room offers: how many blocks of its floor one can stand on, and how high it is over most of them. */
-  measure(r) {
+  measure(r, lit) {
     const a = r.r ?? r.a, b = r.r ?? r.b;
     let floor = 0;
-    const highs = [];
+    const highs = [], lights = [];
     for (let z = Math.floor(r.z - b); z <= r.z + b; z++) for (let x = Math.floor(r.x - a); x <= r.x + a; x++) {
       if (r.r && Math.hypot(x - r.x, z - r.z) > r.r + 0.35 || !this.on(x, r.y, z)) continue;
       floor++;
       let h = 1;
       while (h < 60 && this.kind(x, r.y + h, z) !== undefined) h++;
       highs.push(h - 1);
+      if (lit) { const i = Grid.at(x, r.y + 1, z); lights.push(Math.max(lit.block[i], lit.sky[i] * 0.3)); }
     }
-    return { floor, high: highs.sort((p, q) => p - q)[highs.length >> 1] || 0 };
+    return { floor, high: highs.sort((p, q) => p - q)[highs.length >> 1] || 0, light: lights.sort((p, q) => p - q)[lights.length >> 1] || 0 };
   }
 }
 
@@ -126,5 +134,5 @@ function main() {
   if (bad) process.exitCode = 1;
 }
 
-if (require.main === module) main();
 module.exports = { Walker, boxes };
+if (require.main === module) main();

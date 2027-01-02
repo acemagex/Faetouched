@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>...</title>
+<style>body{margin:0;background:#04081d;color:#9fb4e0;font:14px monospace}canvas{display:block;width:100%}</style>
+<canvas id="c" width="1600" height="675"></canvas><p id="say"></p>
+<script>
+// Goes to twelve moments of the finished film and lays them side by side, so that somebody has seen it before it is handed on.
+(async () => {
+  const v = document.createElement('video'), g = document.getElementById('c').getContext('2d'), once = (n) => new Promise((ok, no) => { v.addEventListener(n, ok, { once: true }); v.addEventListener('error', () => no(v.error), { once: true }); });
+  v.muted = true;
+  v.src = 'picture.mp4';
+  await once('loadeddata');
+  const seen = [];
+  for (let i = 0; i < 12; i++) {
+    v.currentTime = (i + 0.5) * v.duration / 12;
+    await once('seeked');
+    g.drawImage(v, i % 4 * 400, Math.floor(i / 4) * 225, 400, 225);
+    seen.push(v.currentTime.toFixed(1));
+  }
+  document.getElementById('say').textContent = `${v.videoWidth} x ${v.videoHeight}, ${v.duration.toFixed(1)} s; seconds ${seen.join(', ')}`;
+  document.title = 'watched';
+})().catch((e) => { document.title = 'failed'; document.getElementById('say').textContent = String(e && e.message || e); });
+</script>
