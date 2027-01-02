@@ -16,6 +16,12 @@ const tour = { views: [view('Great hall'), view('outside front')], skies: [{ nam
 const own = { clouds: 24, colour: '081048', light: 0.2, mist: '26438F' }, passes = ['plain', 'shaders'], look = { only: [], day: ['outside front'] }, names = shots(tour, passes, look).map((s) => s.shot);
 assert.deepStrictEqual(names.slice(0, 3), ['plain-outside-front', 'plain-sky-deep-outside-front', 'plain-great-hall'], 'the outside first: a run that is cut off has shown the most');
 
+{
+  // a room is shown once, with shaders, unless it is named; without a shader pack all of them are
+  const of = (p, twice) => shots(tour, p, { ...look, twice }).map((s) => s.shot).filter((s) => s.endsWith('great-hall')).join();
+  assert.deepStrictEqual([of(passes, []), of(passes, ['Great hall']), of(['plain'], [])], ['shaders-great-hall', 'plain-great-hall,shaders-great-hall', 'plain-great-hall']);
+}
+
 const lines = scene(tour, passes, own, look).split('\n');
 assert(lines.includes('cmd tp @s 1.00 102.00 -2.50 180.00 -3.00'), 'the eye stands 1.62 over the feet, and a whole number keeps its point');
 assert.strictEqual(lines.filter((l) => l.startsWith('sky ')).join(), 'sky 24 0A1868 0.35 26438F,sky 24 081048 0.2 26438F,sky 24 0A1868 0.35 26438F,sky 24 081048 0.2 26438F', 'the castle\'s own sky comes back after each trial');
@@ -52,6 +58,12 @@ assert(!fs.existsSync(path.join(good.run, 'debug.log')) && good.told.some((t) =>
 const sent = models.readPng(path.join(good.run, 'shots/plain-great-hall.png'));
 assert(sent.w === 720 && Math.abs(sent.px[2] - 90) < 4, 'small, and its colours are still those');
 assert.throws(() => readPng(path.join(good.run, 'shots/plain-great-hall.png')), 'a table of colours');
+
+// of two functions of one name the later one counts, and nobody says so: the rooms lost the linings of their walls that way
+for (const f of fs.readdirSync(__dirname).filter((n) => n.endsWith('.js'))) {
+  const names = [...fs.readFileSync(path.join(__dirname, f), 'utf8').matchAll(/^(?:async )?function\*? (\w+)/gm)].map((m) => m[1]);
+  assert.deepStrictEqual(names.filter((n, i) => names.indexOf(n) !== i), [], `${f} has two functions of one name`);
+}
 
 const FAULTS = [
   ['a block that is air there', (m) => m.log.splice(2, 1), /1 of 2 states.*create:cut_tuff/],

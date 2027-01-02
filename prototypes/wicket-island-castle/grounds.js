@@ -321,6 +321,33 @@ function clouds(kit, w) {
   }
 }
 
+/**
+ * Where water falls it is white behind, towards the rock: clear water can't be seen, least of all at night and with a shader pack. In
+ * streaks that run far down and change from block to block, as the painted falls have them. Of ice: in the warm light of lamps (`shine`)
+ * that is white, and white cloud is yellow.
+ */
+function foam(kit) {
+  const { g, tops } = kit, near = [[1, 0], [-1, 0], [0, 1], [0, -1]], white = (x, y, z) => noise(x + z + 900, (y + 900) / 6, 1.7, 470) > 0.47;
+  const run = (x, z, high, low, behind) => {
+    for (let y = high; y >= low; y--) for (const [a, b] of behind) {
+      const n = g.get(x + a, y, z + b);
+      if (white(x, y, z) && (g.empty(x + a, y, z + b) || /stone|dirt|moss|gravel|tuff|andesite|deepslate/.test(n) && !/brick|stairs|slab|wall/.test(n))) g.set(x + a, y, z + b, white(x + 40, y, z) ? 'blue_ice' : 'packed_ice');
+    }
+  };
+  for (const o of kit.over) run(o.x, o.z, o.y - 1, 24, near.filter(([a, b]) => tops.has(key(o.x + a, o.z + b))));
+  for (const [k, l] of tops) {
+    if (!(l.drop - l.wet > 2)) continue;
+    const [x, z] = k.split(',').map(Number);
+    run(x, z, l.drop - 1, l.wet + 1, near.filter(([a, b]) => tops.get(key(x + a, z + b))?.top >= l.drop - 3));
+  }
+}
+
+/** And light in the air before it, over the whole height but not at its upper edge, where the boat goes. */
+function shine(kit) {
+  const { cells } = kit.g, falls = kit.g.number('water[level=8]'), light = kit.g.number('light[level=12,waterlogged=false]'), N = WIDE * WIDE;
+  for (let i = N; i < cells.length - N; i++) if (cells[i] === falls && cells[i + N] === falls && Math.floor(i / N) % 3 === 0) for (const s of [1, -1, WIDE, -WIDE]) if (cells[i + s] === 0) cells[i + s] = light;
+}
+
 /** A giant mushroom with a round glowing cap; it grows only where there is room. */
 function shroom(kit, x, y, z, high, r, { stem = true } = {}) {
   if (stem) for (let j = 0; j < high; j++) if (free(kit, x, y + j, z)) kit.set(x, y + j, z, 'regions_unexplored:stripped_yellow_bioshroom_stem[axis=y]');
@@ -379,4 +406,4 @@ function grounds(kit) {
   courts(kit);
 }
 
-module.exports = { grounds, grotto, meadow, below, clouds, trail, level, lamp, topAt, place, bench, key, PATH, BUILT };
+module.exports = { grounds, grotto, meadow, below, clouds, foam, shine, trail, level, lamp, topAt, place, bench, key, PATH, BUILT };
