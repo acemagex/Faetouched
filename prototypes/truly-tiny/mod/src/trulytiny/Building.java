@@ -15,6 +15,7 @@ import java.util.function.BooleanSupplier;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.particle.TerrainParticle;
 import net.minecraft.core.BlockPos;
@@ -25,6 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -116,6 +118,7 @@ final class Building {
             mc.options.keyAttack.setDown(false);
             o.addProperty("ticks to the first", first[0]);
             o.addProperty("ticks to the second", n[0]);
+            if (!at(8, 0, 12).isAir()) o.addProperty("why it stands", stuck());
             o.addProperty("crumbs", crumbs[0]);
             o.addProperty("the largest crumb", largest[0]);
         });
@@ -139,7 +142,10 @@ final class Building {
                 n[0] = 0;
                 KeyMapping.click(mc.options.keyAttack.getKey());
             });
-            d.until(() -> at((int) to[3], 0, (int) to[4]).isAir() || ++n[0] > 20);
+            d.until(() -> at((int) to[3], 0, (int) to[4]).isAir() || ++n[0] > 100);
+            d.client(() -> {
+                if (!at((int) to[3], 0, (int) to[4]).isAir()) c.addProperty("why it stands", stuck());
+            });
             d.ticks(8);
         }
         d.client(() -> {
@@ -247,10 +253,19 @@ final class Building {
             KeyMapping.click(mc.options.keyAttack.getKey());
             mc.options.keyAttack.setDown(true);
         });
-        d.until(() -> at(4, 0, 12).isAir() || ++n[0] > 40);
-        d.client(() -> mc.options.keyAttack.setDown(false));
-        d.ticks(8);
-        d.client(() -> o.addProperty("the stone with its name again", mc.player.getInventory().items.stream().filter(s -> ItemStack.matches(s, old())).count()));
+        d.until(() -> at(4, 0, 12).isAir() || ++n[0] > 100);
+        d.client(() -> {
+            if (!at(4, 0, 12).isAir()) o.addProperty("why it stands", stuck());
+            mc.options.keyAttack.setDown(false);
+            n[0] = 0;
+        });
+        d.until(() -> again() > 0 || ++n[0] > 100);
+        d.client(() -> o.addProperty("the stone with its name again", again()));
+        d.ticks(5);
+    }
+
+    private long again() {
+        return mc.player.getInventory().items.stream().filter(s -> ItemStack.matches(s, old())).count();
     }
 
     private static ItemStack old() {
@@ -302,6 +317,7 @@ final class Building {
         d.client(() -> {
             Driver.shot("hands-bag" + end);
             mc.setScreen(null);
+            Moves.grabbed(); // an opened screen lets go of the mouse, and a hidden window never catches it again
             mc.options.guiScale().set(1);
             mc.resizeDisplay();
         });
@@ -337,7 +353,7 @@ final class Building {
     private void click(final JsonObject o, final String what, final BooleanSupplier did) {
         final int[] n = {0};
         d.client(() -> KeyMapping.click(mc.options.keyUse.getKey()));
-        d.until(() -> ++n[0] > 20 || did.getAsBoolean());
+        d.until(() -> ++n[0] > 60 || did.getAsBoolean());
         d.client(() -> o.addProperty(what, did.getAsBoolean()));
         d.ticks(5);
     }
@@ -365,6 +381,31 @@ final class Building {
         mc.player.setXRot(pitch);
         mc.player.yRotO = yaw;
         mc.player.xRotO = pitch;
+    }
+
+    /** For a tiny block that the hand could not take: what the eye is on, what the hand holds, and the last that was said about it. */
+    private String stuck() {
+        final String on;
+        if (mc.hitResult instanceof BlockHitResult hit) {
+            final Vec3 v = hit.getLocation().subtract(Vec3.atLowerCornerOf(IN)).scale(16);
+            on = String.format(java.util.Locale.ROOT, "%s at %.2f %.2f %.2f, %s", mc.level.getBlockState(hit.getBlockPos()).getBlock(), v.x, v.y, v.z, hit.getDirection());
+        } else {
+            on = "nothing";
+        }
+        final ItemStack hand = mc.player.getMainHandItem();
+        return "looks at " + on + "; holds " + hand.getCount() + " " + hand.getItem() + "; has the mouse: " + mc.mouseHandler.isMouseGrabbed()
+            + "; button down: " + mc.options.keyAttack.isDown() + "; screen: " + mc.screen + "; last said: " + said();
+    }
+
+    /** The line above the hotbar: there the server says why it refused. */
+    private String said() {
+        try {
+            final Field f = Gui.class.getDeclaredField("overlayMessageString");
+            f.setAccessible(true);
+            return f.get(mc.gui) instanceof Component c ? c.getString() : "nothing";
+        } catch (final ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     // ---- what is there ----------------------------------------------------------------------------------------------
