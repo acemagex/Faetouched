@@ -92,6 +92,7 @@ On a busy computer two separate runs differ by more than most causes do. What ca
 | `collectors.txt` | nothing within the run: one path for runs with different collectors, the last part beside a full computer |
 | `newland-liquid.txt` | nothing: one glide over new land on the seed given with `--set SEED=`, for `perfliquid` |
 | `instinct-show.txt` | nothing timed: a picture of each layer of Instinct's debug view with shaders, and what looking on takes of the server |
+| `sea-silk.txt` | nothing timed: a methane pocket under a built sea, its clam and strand, and the pocket cut open, with and without the shader pack |
 | `torch.txt` (written by `make-torch.js`) | an empty hand and a torch while walking, plain and with the shader pack: what a moving light costs |
 | `sheerie-lantern.txt` | nothing timed: a Sheerie's jar in the hand beside a torch, by night, and what must stay dark |
 | `unseen-prepare.txt`, `unseen.txt` | the same views and pictures on the hidden desktop and, with `--visible`, on the one in use; the first makes the world `unseen` once |
