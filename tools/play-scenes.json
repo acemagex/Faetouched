@@ -203,6 +203,18 @@
       "keep": ["{work}/wicket-title/run-door"]
     },
     {
+      "name": "small-wicket-others",
+      "plays": "Wicket: somebody joins the player's world and comes by their castle's door. It fades in, they step out, and it shrinks to a point.",
+      "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
+      "minutes": 18,
+      "gb": 5,
+      "shaders": true,
+      "steps": [
+        ["prototypes/wicket-doorway/run.js", "--part", "others-alone-shaded", "--work", "{work}/wicket-doorway"]
+      ],
+      "keep": ["{work}/wicket-doorway/run"]
+    },
+    {
       "name": "pack-door",
       "plays": "In the whole pack: one world opened through Wicket's door beside the castle, and the way back.",
       "passed": "The world was made, and every fact of the door holds.",
