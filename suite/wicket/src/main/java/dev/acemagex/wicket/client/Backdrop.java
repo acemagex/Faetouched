@@ -18,7 +18,6 @@ import dev.acemagex.wicket.picture.Painting;
 import dev.acemagex.wicket.picture.Rise;
 import dev.acemagex.wicket.room.Building;
 import java.io.IOException;
-import java.util.Map;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -43,6 +42,8 @@ final class Backdrop implements Brush {
     private static Backdrop only;
 
     private final Night night = new Night(this);
+    /** Of which castle, as that one describes itself. */
+    private String of = "";
     /** Null where the castle brings none. */
     private final Sheets own = own();
     private final DynamicTexture castle = texture(Painting.castle(), Painting.WIDE, Painting.HIGH, false);
@@ -51,19 +52,20 @@ final class Backdrop implements Brush {
     private final Matrix4f at = new Matrix4f();
     private Sheet sheet;
     private BufferBuilder batch;
-    private long before = Util.getNanos();
+    private long before = Util.getNanos(), grown = before;
     private double seconds;
 
     private Backdrop() {
     }
 
     /** One that can't be shown is no reason to have no castle. */
-    private static Sheets own() {
-        final Map<String, byte[]> files = Building.picture(Minecraft.getInstance().gameDirectory.toPath(), WicketConfig.WHICH.get(), ModList.get()::isLoaded);
-        if (files.isEmpty()) return null;
+    private Sheets own() {
+        final Building.Picture p = Building.picture(Minecraft.getInstance().gameDirectory.toPath(), WicketConfig.WHICH.get(), ModList.get()::isLoaded);
+        if (p.files().isEmpty()) return null;
         try {
             final long begun = Util.getNanos();
-            final Sheets s = new Sheets(files);
+            final Sheets s = new Sheets(p.files());
+            of = p.of();
             LOG.info("Wicket: the castle's own picture is there after {} ms", (Util.getNanos() - begun) / 1_000_000);
             return s;
         } catch (final IOException | RuntimeException x) {
@@ -78,6 +80,16 @@ final class Backdrop implements Brush {
         return only;
     }
 
+    /**
+     * Whether the picture can become this castle. The castle's server chooses for itself, by the mods it has and by the files as they
+     * are when it starts, so now and then it has another one.
+     *
+     * @param castle what that one says of itself ({@link Building#words})
+     */
+    boolean isOf(final String castle) {
+        return own == null || of.equals(castle);
+    }
+
     /** The soft round light, for whoever draws it into the world. */
     int glow() {
         return glow.getId();
@@ -88,9 +100,24 @@ final class Backdrop implements Brush {
         return seconds;
     }
 
+    /** The same for what is drawn while no picture is: it goes on with each look. */
+    double now() {
+        tick();
+        return seconds;
+    }
+
+    /** The castle's own, or null. */
+    Sheets sheets() {
+        return own;
+    }
+
     /** The whole picture: the castle as far as {@code progress} says, and no faster than the eye likes. */
     void waking(final GuiGraphics g, final Rise rise, final double progress) {
-        final double shown = rise.step(progress, tick());
+        tick();
+        // of its own: the sky of the castle under it may have asked for the time in the same picture
+        final double since = Math.clamp((before - grown) / 1e9, 0, 0.1);
+        grown = before;
+        final double shown = rise.step(progress, since);
         paint(g, () -> castle(shown));
     }
 
@@ -138,12 +165,10 @@ final class Backdrop implements Brush {
         paint(g, () -> night.window(x * scale(), y * scale(), Math.max(1, Math.floor(scale())), lit, seconds));
     }
 
-    private double tick() {
+    private void tick() {
         final long now = Util.getNanos();
-        final double since = Math.clamp((now - before) / 1e9, 0, 0.1);
+        seconds += Math.clamp((now - before) / 1e9, 0, 0.1);
         before = now;
-        seconds += since;
-        return since;
     }
 
     private static double wide() {

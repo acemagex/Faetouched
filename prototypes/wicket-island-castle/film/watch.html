@@ -6,7 +6,7 @@
 <script>
 // Goes to twelve moments of the finished film and lays them side by side, so that somebody has seen it before it is handed on.
 (async () => {
-  const v = document.createElement('video'), g = document.getElementById('c').getContext('2d'), once = (n) => new Promise((ok, no) => { v.addEventListener(n, ok, { once: true }); v.addEventListener('error', () => no(v.error), { once: true }); });
+  const v = document.createElement('video'), g = document.getElementById('c').getContext('2d', { willReadFrequently: true }), once = (n) => new Promise((ok, no) => { v.addEventListener(n, ok, { once: true }); v.addEventListener('error', () => no(v.error), { once: true }); });
   v.muted = true;
   v.src = 'picture.mp4';
   await once('loadeddata');
@@ -17,6 +17,9 @@
     g.drawImage(v, i % 4 * 400, Math.floor(i / 4) * 225, 400, 225);
     seen.push(v.currentTime.toFixed(1));
   }
+  // on the graphics card the first few were lost beside a starting game, so the canvas lies in ordinary memory, and is looked at
+  const empty = seen.filter((s, i) => !g.getImageData(i % 4 * 400 + 200, Math.floor(i / 4) * 225 + 20, 1, 1).data[3]);
+  if (empty.length) throw new Error(`nothing was drawn at seconds ${empty.join(', ')}: load the page again`);
   document.getElementById('say').textContent = `${v.videoWidth} x ${v.videoHeight}, ${v.duration.toFixed(1)} s; seconds ${seen.join(', ')}`;
   document.title = 'watched';
 })().catch((e) => { document.title = 'failed'; document.getElementById('say').textContent = String(e && e.message || e); });

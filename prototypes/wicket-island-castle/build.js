@@ -15,7 +15,14 @@ const ids = require('./ids.js');
 const flight = require('./flight.js');
 const shore = require('./shore.js');
 const { tour } = require('./tour.js');
-const { trial } = require('./trial.js');
+const { trial, lights, SKIES, UNDER } = require('./trial.js');
+
+/** Every state of a block that stands there, each with one place of it. */
+function states(grid) {
+  const seen = new Map();
+  for (let i = 0; i < grid.cells.length; i++) if (grid.cells[i] && !seen.has(grid.cells[i])) seen.set(grid.cells[i], i);
+  return [...seen].map(([n, i]) => [grid.names[n], i % land.WIDE + land.LOW, Math.floor(i / land.WIDE / land.WIDE) + land.FLOOR, Math.floor(i / land.WIDE) % land.WIDE + land.LOW]);
+}
 
 /** What the painter writes, and what of it the game needs. */
 const PICTURE = ['picture.json', 'sky.png', 'dark.png', 'full.png', 'gold.png', 'when.png', 'far.png', 'middle.png', 'near.png'];
@@ -34,7 +41,11 @@ function main() {
   said(`${look.views.length} places to look at, and one comes within ${look.far.toFixed(1)} blocks of the boat on foot`);
   // shut, as in the file
   const { grid, kit } = make({ gate: 'shut', boat: false });
-  if (args.includes('--trial')) trial(kit);
+  if (args.includes('--trial')) {
+    trial(kit);
+    lights(kit);
+    Object.assign(look, { skies: SKIES, under: UNDER });
+  }
   const { unknown, mods } = ids.check(grid);
   if (unknown.length) throw new Error('no such block: ' + unknown.join(', '));
   said(`${grid.names.length} states of blocks from ${Object.keys(mods).join(', ')}`);
@@ -43,11 +54,12 @@ function main() {
   said(`the boat has ${shore.check(grid)} blocks of free water before it`);
   const models = new Models(ASSETS), d = new Drawer(grid, models, 1), lit = d.light();
   d.close();
+  if (models.odd.size) throw new Error('the looks of these are missing, so their light would be wrong: ' + [...models.odd].slice(0, 9).join(', '));
   said('lit');
   const more = picture ? Object.fromEntries(PICTURE.map((f) => ['picture/' + f, fs.readFileSync(path.join(picture, f))])) : {};
   fs.mkdirSync(path.dirname(path.resolve(zip)), { recursive: true });
   const n = require('../wicket-castle/anvil.js').write(grid, lit, zip, { ...flight.PLAN, mods: Object.keys(mods).filter((m) => m !== 'minecraft').sort() }, shore.BOATS, land, more);
-  fs.writeFileSync(zip.replace(/\.zip$/, '') + '.tour.json', JSON.stringify(look));
+  fs.writeFileSync(zip.replace(/\.zip$/, '') + '.tour.json', JSON.stringify({ ...look, states: states(grid) }));
   said(`${zip}: ${(n / 1048576).toFixed(1)} MB${picture ? ', with its picture' : ''}`);
 }
 

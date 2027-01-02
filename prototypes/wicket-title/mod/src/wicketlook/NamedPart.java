@@ -4,7 +4,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.acemagex.wicket.client.flight.Air;
 import dev.acemagex.wicket.client.flight.View;
+import dev.acemagex.wicket.flight.Plan;
 import dev.acemagex.wicket.flight.Way;
 import dev.acemagex.wicket.room.Building;
 import java.io.IOException;
@@ -41,8 +43,8 @@ final class NamedPart extends FlightPart {
     /** Only the way in and the views. */
     private static final boolean VIEWS = "yes".equals(System.getenv("WICKETLOOK_VIEWS"));
     private static final BlockPos MARK = new BlockPos(0, 104, 8), FLOOR = new BlockPos(0, 100, 6), DOORWAY = new BlockPos(0, 104, 44);
-    /** How far loading must be for a picture of it. */
-    private static final double[] SHOWN = {0.02, 0.3, 0.6, 0.9};
+    /** How far loading must be for a picture of it. What a lent castle does goes unseen from 0.4 on, until it stands: the last is the full light right before the flight. */
+    private static final double[] SHOWN = {0.02, 0.3, 1};
 
     private final Scene s;
     private final JsonObject tour;
@@ -63,7 +65,7 @@ final class NamedPart extends FlightPart {
             final long now = System.nanoTime();
             if (last != 0) here.add((now - last) / 1e6);
             last = now;
-            if (shown < SHOWN.length && Scene.is("WakingScreen") && progress() >= SHOWN[shown]) Scene.shot("waking-" + SHOWN[shown++]);
+            if (shown < SHOWN.length && (Scene.is("WakingScreen") ? progress(MC.screen) : flies() && List.of("LAND", "LOOKS", "REST").contains(stage()) ? progress(get(MC.screen, "waking")) : -1) >= SHOWN[shown]) Scene.shot("waking-" + SHOWN[shown++]);
         });
     }
 
@@ -120,18 +122,34 @@ final class NamedPart extends FlightPart {
     /** From every place that the generator names, by the camera alone: the player stays where they are. */
     private void look() {
         for (final JsonElement e : tour.getAsJsonArray("views")) view(e.getAsJsonObject(), "view-");
+        skies("");
         s.act("the shader pack is switched off", () -> { Scene.fact("the views: with a shader pack", DoorPart.packInUse(), ""); DoorPart.shaders(false); });
         s.ticks(160);
         for (final JsonElement e : tour.getAsJsonArray("views")) if (tour.getAsJsonArray("plain").contains(e.getAsJsonObject().get("name"))) view(e.getAsJsonObject(), "plain-");
+        skies("plain-");
         s.act("free", () -> {
             Scene.fact("the plain views: without one", !DoorPart.packInUse(), "");
             DoorPart.shaders(true);
             View.free();
             slow.sort((a, b) -> Double.compare(Double.parseDouble(b.split(" ")[0]), Double.parseDouble(a.split(" ")[0])));
-            final int all = tour.getAsJsonArray("views").size() + tour.getAsJsonArray("plain").size();
+            final int all = tour.getAsJsonArray("views").size() + tour.getAsJsonArray("plain").size() + 2 * (tour.has("skies") ? tour.getAsJsonArray("skies").size() * tour.getAsJsonArray("under").size() : 0);
             Scene.fact("the views: each was seen", slow.size() == all, slow.size() + " of " + all + ", the slowest: " + String.join(", ", slow.subList(0, Math.min(12, slow.size()))) + "; the quickest " + slow.getLast());
         });
         s.ticks(80);
+    }
+
+    /** Other nights over the same castle, as its generator asks for them, to find the right one in a single run: `skies`, each seen from the views in `under`. */
+    private void skies(final String kind) {
+        if (!tour.has("skies")) return;
+        final Plan.Sky[] own = new Plan.Sky[1];
+        s.act("its own sky", () -> own[0] = Air.castle().sky());
+        for (final JsonElement e : tour.getAsJsonArray("skies")) {
+            final JsonObject o = e.getAsJsonObject();
+            s.act("the sky " + o.get("name").getAsString(), () -> Air.tryOut(new Plan.Sky(o.get("clouds").getAsDouble(), Integer.parseInt(o.get("colour").getAsString(), 16), o.get("light").getAsDouble(), Integer.parseInt(o.get("mist").getAsString(), 16))));
+            s.ticks(20);
+            for (final JsonElement v : tour.getAsJsonArray("views")) if (tour.getAsJsonArray("under").contains(v.getAsJsonObject().get("name"))) view(v.getAsJsonObject(), kind + "sky-" + o.get("name").getAsString() + "-");
+        }
+        s.act("its own again", () -> Air.tryOut(own[0]));
     }
 
     private void view(final JsonObject v, final String kind) {
@@ -256,11 +274,11 @@ final class NamedPart extends FlightPart {
         s.ticks(60);
     }
 
-    private static double progress() {
+    private static double progress(Object picture) {
         try {
-            final var m = MC.screen.getClass().getDeclaredMethod("shown");
+            final var m = picture.getClass().getDeclaredMethod("shown");
             m.setAccessible(true);
-            return ((Number) m.invoke(MC.screen)).doubleValue();
+            return ((Number) m.invoke(picture)).doubleValue();
         } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
 }

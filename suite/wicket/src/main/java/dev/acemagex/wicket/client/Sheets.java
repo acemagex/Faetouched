@@ -85,6 +85,16 @@ final class Sheets {
         return scene;
     }
 
+    /** One of them: Sky, Dark, Full, Gold, Far, Middle or Near. */
+    DynamicTexture sheet(final String name) {
+        return sheets.get(name);
+    }
+
+    void free() {
+        sheets.values().forEach(DynamicTexture::close);
+        shader.close();
+    }
+
     /** All of the window. {@code at} turns pixels of the screen into places of what is drawn into. */
     void draw(final Matrix4f at, final double wide, final double high, final double shown, final double time) {
         for (final Map.Entry<String, DynamicTexture> e : sheets.entrySet()) shader.setSampler(e.getKey(), e.getValue());

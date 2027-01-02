@@ -59,7 +59,8 @@ final class WicketConfig {
     /** What the castle's server starts with: the player's own properties, then ours. */
     static List<String> properties() {
         final List<String> all = new ArrayList<>(JAVA.get());
-        if (!WHICH.get().isEmpty()) all.add(Launch.NAME + "=" + WHICH.get());
+        // an empty one too: the player's own properties could hold another
+        all.add(Launch.NAME + "=" + WHICH.get());
         return all;
     }
 

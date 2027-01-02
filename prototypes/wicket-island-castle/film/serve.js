@@ -1,7 +1,8 @@
 // Makes the film of the picture: serves the page that draws and encodes it, and writes down the file the page hands back.
 //   node prototypes/wicket-island-castle/film/serve.js [--port 4517] [--from local/temp/picture] [--to local/temp/film/picture.mp4]
 // Open http://localhost:4517/ in a browser that can encode H.264 and wait until its title says "written".
-// http://localhost:4517/twin compares the game's shader with this player instead, and /watch shows twelve moments of the finished film.
+// http://localhost:4517/twin compares the game's shader with this player instead, /watch shows twelve moments of the finished film,
+// and /heaven is the sky that the game paints around the real castle.
 'use strict';
 const fs = require('fs');
 const http = require('http');
@@ -47,7 +48,7 @@ http.createServer((q, r) => {
   }
   if (url === '/film.json') return send(JSON.stringify(PLAN), TYPES['.json']);
   if (url === '/sheets/words.png') return send(words(), TYPES['.png']);
-  const file = url === '/' ? path.join(__dirname, 'index.html') : url === '/twin' || url === '/watch' ? path.join(__dirname, url.slice(1) + '.html') : url === '/play.js' ? path.join(__dirname, '../play.js') : /^\/picture\.[vf]sh$/.test(url) ? path.join(ROOT, 'suite/wicket/src/main/resources/assets/wicket/shaders/core', url.slice(1)) : url === '/picture.mp4' ? to : url.startsWith('/sheets/') ? path.join(from, path.basename(url)) : undefined;
+  const file = url === '/' ? path.join(__dirname, 'index.html') : /^\/(twin|watch|heaven)$/.test(url) ? path.join(__dirname, url.slice(1) + '.html') : url === '/play.js' ? path.join(__dirname, '../play.js') : /^\/(picture|heaven)\.[vf]sh$/.test(url) ? path.join(ROOT, 'suite/wicket/src/main/resources/assets/wicket/shaders/core', url.slice(1)) : url === '/picture.mp4' ? to : url.startsWith('/sheets/') ? path.join(from, path.basename(url)) : undefined;
   if (!file || !fs.existsSync(file)) { r.writeHead(404); r.end('nothing here'); return; }
   const body = fs.readFileSync(file), part = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range || '');
   // a browser can only go to a later moment of a film if it may ask for a part of the file

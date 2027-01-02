@@ -30,6 +30,9 @@ public final class Hooks implements IMixinConfigPlugin {
     private static final String OURS = "wicket$";
     private static final Set<String> MISSING = ConcurrentHashMap.newKeySet();
     private static volatile boolean on;
+    /** -Dwicket.sky=true: a world made of a castle has the castle's sky with the switch off too, for whoever looks at a castle without the lobby. */
+    private static final boolean SKY = Boolean.getBoolean("wicket.sky");
+    private static final Set<String> SKIES = Set.of("SkyMixin", "NightMixin");
 
     /** Whether two sessions may be open: all hooks looked at so far hold. */
     public static boolean hold() {
@@ -96,7 +99,7 @@ public final class Hooks implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(final String targetClassName, final String mixinClassName) {
-        return on;
+        return on || SKY && SKIES.contains(mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1));
     }
 
     @Override

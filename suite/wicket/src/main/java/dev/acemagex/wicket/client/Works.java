@@ -2,6 +2,7 @@ package dev.acemagex.wicket.client;
 
 import com.mojang.logging.LogUtils;
 import dev.acemagex.wicket.client.door.Beyond;
+import dev.acemagex.wicket.client.flight.Air;
 import dev.acemagex.wicket.flight.Plan;
 import dev.acemagex.wicket.room.Building;
 import dev.acemagex.wicket.room.Room;
@@ -49,6 +50,8 @@ import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import org.slf4j.Logger;
 
 /**
@@ -95,6 +98,25 @@ final class Works {
                 mc.tell(Works::edit);
             }
         });
+        // from the list of worlds it opens without asking anybody
+        NeoForge.EVENT_BUS.addListener(ServerAboutToStartEvent.class, e -> {
+            if (!isOne(e.getServer())) return;
+            try {
+                Building.opened(e.getServer().getWorldPath(LevelResource.ROOT), ModList.get()::isLoaded);
+            } catch (final IOException | IllegalArgumentException x) {
+                LOG.error("Wicket: nobody knows whether all of this castle's mods are here", x);
+            }
+            try {
+                final Path world = e.getServer().getWorldPath(LevelResource.ROOT);
+                final Plan castle = Building.plan(world);
+                Air.build(castle, Vault.ofTheBuilder(castle, world));
+            } catch (final IOException | IllegalArgumentException x) {
+                LOG.error("Wicket: the castle doesn't say what its sky is like", x);
+            }
+        });
+        NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, e -> {
+            if (isOne(e.getServer())) Air.builtOn();
+        });
         NeoForge.EVENT_BUS.addListener(LevelEvent.CreateSpawnPosition.class, e -> {
             final MinecraftServer s = e.getLevel().getServer();
             if (made != null && s != null && isOne(s)) Room.begins(e, made);
@@ -134,10 +156,10 @@ final class Works {
                 final Path left = Building.aside(world);
                 if (left != null) LOG.warn("Wicket: {} holds no world that the game could open. It is kept as {}", world, left.getFileName());
                 castle = Building.putToBuild(mc.gameDirectory.toPath(), wanted, ModList.get()::isLoaded, world);
-            }
+            } else if (Files.exists(world.resolve(Building.PLAN))) Building.opens(world, ModList.get()::isLoaded);
         } catch (final IOException | IllegalArgumentException x) {
-            LOG.error("Wicket: no world could be made of the castle", x);
-            say(Component.translatable("wicket.works.not_made", String.valueOf(x.getMessage())).withStyle(ChatFormatting.RED));
+            LOG.error("Wicket: the castle can't be built on", x);
+            say(Component.translatable(there ? "wicket.works.not_opened" : "wicket.works.not_made", String.valueOf(x.getMessage())).withStyle(ChatFormatting.RED));
             return;
         }
         if (mc.level != null) {
@@ -174,6 +196,7 @@ final class Works {
         final Path game = mc.gameDirectory.toPath();
         s.execute(() -> {
             Component answer;
+            String kept = "";
             boolean done = false, leads = true;
             Path work = null;
             try {
@@ -182,6 +205,7 @@ final class Works {
                 work = Files.createTempDirectory("wicket-castle");
                 final Building.Saved saved = Building.save(game, s.getWorldPath(LevelResource.ROOT), ModList.get()::isLoaded, work);
                 answer = Component.translatable("wicket.works.saved", saved.chunks(), saved.file());
+                kept = saved.kept();
                 done = true;
                 LOG.info("Wicket: the castle is saved in {}, {} chunks, {} KB", saved.file(), saved.chunks(), Files.size(game.resolve(saved.file())) / 1024);
                 leads = Walk.leadsToTheDoor(s.overworld(), Building.plan(s.getWorldPath(LevelResource.ROOT)).arrives());
@@ -192,10 +216,12 @@ final class Works {
                 if (work != null) Building.sweep(work);
             }
             final Component said = answer;
+            final String beside = kept;
             final boolean written = done, warns = !leads;
             mc.execute(() -> {
                 if (written) anew.run();
                 say(said);
+                if (!beside.isEmpty()) say(Component.translatable("wicket.works.kept", beside).withStyle(ChatFormatting.GOLD));
                 if (warns) say(Component.translatable("wicket.works.no_way").withStyle(ChatFormatting.GOLD));
             });
         });

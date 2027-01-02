@@ -640,6 +640,30 @@ function rooms(kit) {
 /** Rooms whose lamps leave half of their floor too dark to see a character by (`list.js` names them). */
 const DIM = /spire$|bell room$|^Moonwell balcony|^Hall of the Moonwell|^Crypt|^Rose gallery|^Healer|^Undercroft|^Round table|^Observatory|^Alchemist|^Clockwork|^Guest room|^Mill$|^Kitchen|^Glass house|^Cartographer/;
 
+/** The rooms in the roofs of the corner towers get a lining of light wood with dark posts, as high as a ladder reaches: seen from inside, tiles are black. */
+function line(kit) {
+  for (const r of kit.rooms) {
+    if (!/^(North|South)(east|west) spire$/.test(r.name)) continue;
+    const X = Math.round(r.x), Z = Math.round(r.z), far = r.r + 3, seen = new Set(), next = [[X, r.y + 2, Z]], put = [], key = (x, y, z) => x + ',' + y + ',' + z;
+    while (next.length) {
+      const [x, y, z] = next.pop();
+      if (seen.has(key(x, y, z)) || y <= r.y || y > r.y + 13 || Math.hypot(x - r.x, z - r.z) > far) continue;
+      seen.add(key(x, y, z));
+      if (/blue_obsidian|umbralith/.test(kit.g.get(x, y, z))) {
+        // what shows outside stays a roof
+        if (![[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].some(([a, b, c]) => kit.g.empty(x + a, y + b, z + c) && Math.hypot(x + a - r.x, z + c - r.z) > Math.hypot(x - r.x, z - r.z) + 0.01)) put.push([x, y, z]);
+        continue;
+      }
+      if (!isAir(kit, x, y, z) && /brick|stone|plank|slab|stairs|calcite|andesite|log|glass|froglight/.test(kit.g.get(x, y, z))) continue;
+      for (const [a, b, c] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) next.push([x + a, y + b, z + c]);
+    }
+    for (const [x, y, z] of put) {
+      const turn = Math.atan2(z - r.z, x - r.x) / (Math.PI / 4), post = Math.abs(turn - Math.round(turn)) * (Math.PI / 4) * Math.hypot(x - r.x, z - r.z) < 0.6;
+      kit.g.set(x, y, z, post ? 'dark_oak_log[axis=y]' : (y - r.y) % 5 === 0 ? 'dark_oak_planks' : 'birch_planks');
+    }
+  }
+}
+
 /** Gives them the game's own light without a lamp, over people's heads. It can't be seen, only what it falls on. */
 function glow(kit) {
   for (const r of kit.rooms) {
@@ -652,4 +676,4 @@ function glow(kit) {
   }
 }
 
-module.exports = { rooms, join, glow, clamp, Grid, post, TALL, ROUND, OPEN };
+module.exports = { rooms, join, line, glow, clamp, Grid, post, TALL, ROUND, OPEN };

@@ -389,6 +389,11 @@ function lendServer(test, out, log) {
   fs.writeFileSync(commands, JSON.stringify([{ cmd: 'list', waitFor: 'CASTLE OVER', timeoutMin: MINUTES + 1 }]));
   const kind = PACK ? [...PACK_SERVER, '--mods', castleMods(test), '--overlay', machines()] : ['--bare', ...both.flatMap((j) => ['--extra-mod', j])];
   const castle = fs.readFileSync(path.join(shared, 'go.txt'), 'utf8').trim();
+  // Wicket copies the game's settings into the castle before it starts one. Here nobody does, and Wicket's own would stand in
+  if (NAMED) {
+    fs.mkdirSync(path.join(castle, 'config/wicket/castles'), { recursive: true });
+    fs.copyFileSync(CASTLE, path.join(castle, 'config/wicket/castles', NAME + '.zip'));
+  }
   // Java reads this variable last, so its heap wins over the tool's
   const options = [...CASTLE_JAVA, ENDS_WITHOUT_MEMORY, `-Dwicket.castle=${slash(castle)}`, ...(NAMED ? [`-Dwicket.castle.name=${NAME}`] : [])].join(' ');
   return spawn(process.execPath, [path.join(env.repo, 'tools/headless-test.js'), 'run', ...kind, ...JAVA, '--wait', PACK ? '3' : '1', '--extra-mod', wicket, '--extra-mod', test, '--commands', commands, '--timeout', String(MINUTES + 2)],
@@ -450,7 +455,7 @@ async function play(test, part, all) {
   const java = spawn(path.join(env.jdk, 'bin/java.exe'), commandLine(part), { cwd: game, env: { ...process.env, JAVA_TOOL_OPTIONS: '-Xlog:gc,codecache:file=gc-%p.txt', WICKETLOOK_DIR: shared, WICKETLOOK_PACK: PACK ? 'yes' : 'no', WICKETLOOK_ACCEPT: ACCEPT ? 'yes' : 'no', WICKETLOOK_PART: part, ...(NAMED ? { WICKETLOOK_CASTLE: NAME, WICKETLOOK_VIEWS: argv.includes('views') ? 'yes' : 'no' } : {}) }, stdio: ['ignore', log('console.log'), log('stderr.log')] });
   kids.push(java);
   testGame = java.pid;
-  let seen = '', killed = 0, server = null, serverEnded = false, metered = false, why = '', tight = 0;
+  let seen = '', killed = 0, server = null, serverEnded = false, judged = false, metered = false, why = '', tight = 0;
   const stop = (text) => { if (!why) { why = text; java.kill(); } };
   const poll = setInterval(() => {
     if (!killed && fs.existsSync(path.join(shared, 'kill-game.txt'))) {
@@ -468,6 +473,11 @@ async function play(test, part, all) {
         // without a castle every fact behind it fails, and the computer is held for nothing
         if (!fs.existsSync(path.join(shared, 'stands.txt'))) stop(`no castle could be lent (exit ${code}), see castle.log and castle-errors.log`);
       });
+    }
+    if (NAMED && !judged && fs.existsSync(path.join(shared, 'stands.txt'))) {
+      judged = true;
+      // one of ours names the mods it is built with, and Wicket's own needs none
+      if (!(JSON.parse(fs.readFileSync(path.join(game, 'wicket/castle/castle.json'), 'utf8')).mods || []).length) stop('another castle stands than the one that was asked for: look for "another castle" in the console output that castle.log names');
     }
     if (!metered && fs.existsSync(path.join(shared, 'pid.txt'))) {
       metered = true;

@@ -40,6 +40,7 @@ function make({ sea = true, gate = 'open', boat = true } = {}) {
   if (sea) grounds.clouds(kit, w);
   require('./gate.js').gate(kit, gate);
   require('./rooms.js').join(kit);
+  require('./rooms.js').line(kit);
   if (sea) require('./rooms.js').glow(kit); // the painter has no use for it
   return { grid, kit };
 }

@@ -9,6 +9,7 @@ covers:
   - suite/wicket/src/main/java/dev/acemagex/wicket/client/flight/**
   - suite/wicket/src/main/java/dev/acemagex/wicket/client/Arrival.java
   - suite/wicket/src/main/java/dev/acemagex/wicket/client/Outside.java
+  - suite/wicket/src/main/java/dev/acemagex/wicket/client/Vault.java
   - suite/wicket/src/main/java/dev/acemagex/wicket/client/Ferry.java
   - suite/wicket/src/main/java/dev/acemagex/wicket/room/Land.java
   - suite/wicket/src/main/java/dev/acemagex/wicket/room/Walk.java
@@ -44,6 +45,12 @@ Long at the start of the game, short after a world (`flight` in the settings: `L
 
 **With a shader pack and without:** the picture is laid over the finished image, so it works on both. Without one the haze has the colour of the picture's horizon (`client.flight.Air`); a shader pack makes its own air. The light around the moon is the painted picture's, drawn on the finished image too, behind the towers (`client.Outside`).
 
+**A castle that says what its sky is like** (`sky` in [castle.json](castle-file.md#castlejson)) has the night of its picture all around, above and below it:
+
+- **Without a shader pack** one shader (`wicket:heaven`, `client.Vault`) paints the picture's own sheets in every direction. Toward the north they lie exactly where the picture has them, so the change from picture to castle shows no step. To the sides the strips of cloud close into a ring, overhead there are stars, and below lies a sea of clouds.
+- **With one** the pack paints its own sky and is told three things: how high its clouds lie, the night's colour, and the least light (`client.flight.Heaven`, `flight.mixin`).
+- **Whoever builds on that castle sees the same,** in the building world alone. For a look at a castle with the lobby switched off, `-Dwicket.sky=true` puts in the two hooks that this takes, and no other.
+
 **The land is drawn 25 chunks far while the player is in the castle,** whatever they chose, since that is how far it is from the picture's eye to the last hill. Land farther off, in a castle of somebody's own, isn't seen from there. A world, also one that is seen in the door, keeps the player's distance.
 
 | Class | What |
@@ -59,6 +66,7 @@ Long at the start of the game, short after a world (`flight` in the settings: `L
 | `client.flight.Leaves` | The gate while it moves |
 | `client.Outside` | The light around the moon, and the mist at the end of the land and under it |
 | `client.flight.Air` | How far and through which air the castle is seen |
+| `client.flight.Heaven`, `client.Vault` | The castle's own sky, and the painter of it |
 | `client.Works` | The two commands |
 | `client.Doorkeeper`, `room.Frame` | The door that stays whole while somebody builds |
 | `room.Land` | The blocks of a castle's file, read without a world |

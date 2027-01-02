@@ -9,7 +9,7 @@ const { Models, readPng } = require('./models.js');
 const { Drawer } = require('./draw.js');
 const { writePng } = require('../../tools/png-rgba.js');
 
-const ROOT = path.join(__dirname, '..', '..'), ASSETS = path.join(ROOT, 'local/temp/assets');
+const ROOT = path.join(__dirname, '..', '..'), ASSETS = process.env.CASTLE_ASSETS || path.join(ROOT, 'local/temp/assets');
 
 /** Writes with the game's own letters. */
 class Letters {

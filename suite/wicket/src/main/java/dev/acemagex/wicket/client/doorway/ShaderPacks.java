@@ -11,7 +11,7 @@ import org.slf4j.Logger;
  * Whether Iris draws the worlds with a shader pack at the moment. It then draws into pictures of its own and throws away what
  * another mod's shader draws before it has finished. It is asked by the names of its public API.
  */
-final class ShaderPacks {
+public final class ShaderPacks {
 
     private static final Logger LOG = LogUtils.getLogger();
     private static final String MOD = "iris", API = "net.irisshaders.iris.api.v0.IrisApi";
@@ -22,7 +22,7 @@ final class ShaderPacks {
     private ShaderPacks() {
     }
 
-    static ShaderPacks find() {
+    public static ShaderPacks find() {
         final ShaderPacks p = new ShaderPacks();
         if (!ModList.get().isLoaded(MOD)) return p;
         try {
@@ -39,7 +39,7 @@ final class ShaderPacks {
         return p;
     }
 
-    boolean inUse() {
+    public boolean inUse() {
         return ask(inUse);
     }
 

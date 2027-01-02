@@ -76,15 +76,26 @@ final class WakingScreen extends Screen {
     private void words(final GuiGraphics g, final int wide, final int high, final boolean escape, final double there) {
         // not this screen's own: it may never have been open itself
         final Font words = Minecraft.getInstance().font;
-        final int top = (int) (high * Backdrop.get().words()), below = top + heading(g, title, wide, top, faint(TITLE, there)) + 5;
         final Component now = line.get();
         if (wide != wrapped || !now.equals(told)) {
             told = now;
             wrapped = wide;
             rows = words.split(now, wide - 24);
         }
-        for (int i = 0; i < Math.min(2, rows.size()); i++) g.drawCenteredString(words, rows.get(i), wide / 2, below + 10 * i, faint(LINE, there));
-        if (escape) g.drawCenteredString(words, foot, wide / 2, high - 16, faint(FOOT, there));
+        final int lines = Math.min(2, rows.size()), tall = Math.round(9 * size(title, wide)) + 5;
+        // with large letters there is less room below a picture that holds the words low
+        final int top = Math.min((int) (high * Backdrop.get().words()), high - tall - 10 * lines - 3), below = top + tall;
+        heading(g, title, wide, top, faint(TITLE, there));
+        int widest = 0;
+        for (int i = 0; i < lines; i++) {
+            g.drawCenteredString(words, rows.get(i), wide / 2, below + 10 * i, faint(LINE, there));
+            widest = Math.max(widest, words.width(rows.get(i)));
+        }
+        if (!escape) return;
+        // under the words, or in the corner beside them, or in the one above
+        final int left = wide - words.width(foot) - 8;
+        if (below + 10 * lines <= high - 18) g.drawCenteredString(words, foot, wide / 2, high - 16, faint(FOOT, there));
+        else g.drawString(words, foot, left, (wide + widest) / 2 + 12 <= left ? high - 13 : 8, faint(FOOT, there));
     }
 
     private static int faint(final int colour, final double there) {
@@ -98,14 +109,19 @@ final class WakingScreen extends Screen {
 
     private static int heading(final GuiGraphics g, final Component words, final int wide, final int top, final int colour) {
         final Font font = Minecraft.getInstance().font;
-        final double letters = Minecraft.getInstance().getWindow().getGuiScale();
-        final float size = (float) (Math.max(letters + 1, Math.floor(letters * 1.5)) / letters), fits = font.width(words) * size < wide - 16 ? size : 1;
+        final float fits = size(words, wide);
         g.pose().pushPose();
         g.pose().translate(wide / 2, top, 0);
         g.pose().scale(fits, fits, 1);
         g.drawString(font, words, -font.width(words) / 2, 0, colour);
         g.pose().popPose();
         return Math.round(9 * fits);
+    }
+
+    private static float size(final Component words, final int wide) {
+        final double letters = Minecraft.getInstance().getWindow().getGuiScale();
+        final float size = (float) (Math.max(letters + 1, Math.floor(letters * 1.5)) / letters);
+        return Minecraft.getInstance().font.width(words) * size < wide - 16 ? size : 1;
     }
 
     @Override

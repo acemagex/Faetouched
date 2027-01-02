@@ -1,17 +1,16 @@
+// What a drawing can't judge, to be looked at in the game and never for keeps: `build.js --trial` puts it in.
 // Small moons beside the island, each of other blocks, to be judged in the game: no drawing says how bright a shader pack makes a block,
-// and under one that isn't made to glow a lit white stone turns orange. `build.js --trial` puts them in, for a look and never for keeps.
+// and under one that isn't made to glow a lit white stone turns orange. Other nights over the castle (`sky` in `flight.js`). And light in
+// front of one of the two falls over the edge, to see whether falling water needs it.
 'use strict';
 const { moon } = require('./castle.js');
 
 /** Name, blocks from the bright land to the middle of the seas, and what the air beside the ball is made of. */
 const SETS = [
-  ['froglight and sea lantern', ['pearlescent_froglight[axis=y]', 'pearlescent_froglight[axis=y]', 'sea_lantern']],
-  ['froglight, sea lantern, packed ice', ['pearlescent_froglight[axis=y]', 'sea_lantern', 'packed_ice']],
-  ['sea lantern, packed ice', ['sea_lantern', 'sea_lantern', 'packed_ice']],
-  ['sea lantern, packed ice, blue ice', ['sea_lantern', 'packed_ice', 'blue_ice']],
-  ['snow, packed ice, blue ice, lit', ['snow_block', 'packed_ice', 'blue_ice'], 'light[level=15,waterlogged=false]'],
-  ['quartz, calcite, light grey, lit a little', ['smooth_quartz', 'calcite', 'light_gray_concrete'], 'light[level=8,waterlogged=false]'],
-  ['quartz, calcite, light grey, unlit', ['smooth_quartz', 'calcite', 'light_gray_concrete']],
+  ...[15, 12, 9, 6].map((n) => [`snow, packed ice, blue ice, light ${n}`, ['snow_block', 'packed_ice', 'blue_ice'], `light[level=${n},waterlogged=false]`]),
+  ['packed ice, blue ice, light 15', ['packed_ice', 'packed_ice', 'blue_ice'], 'light[level=15,waterlogged=false]'],
+  ['snow alone, ice seas, no light', ['snow_block', 'packed_ice', 'blue_ice'], 'air'],
+  ['borealis ice, packed ice, light 15', ['biomeswevegone:packed_borealis_ice', 'packed_ice', 'blue_ice'], 'light[level=15,waterlogged=false]'],
 ];
 const AT = (i) => ({ x: 70 + i * 20, y: 170, z: 190, r: 7 });
 
@@ -25,4 +24,18 @@ function trial(kit) {
   return [...[100, 160].map((x, i) => ({ name: `trial moons ${i + 1}`, x, y: 170.5, z: 152, yaw: 0, pitch: 0, fov: 62 })), { name: 'trial moons far', x: 130, y: 170.5, z: -40, yaw: 0, pitch: 0, fov: 32 }];
 }
 
-module.exports = { trial, SETS };
+/** The night as a shader pack makes it out of these, and from where each is looked at. */
+const SKIES = [
+  { name: 'deep', clouds: 24, colour: '0A1868', light: 0.35, mist: '26438F' },
+  { name: 'pale', clouds: 24, colour: '142878', light: 0.5, mist: '26438F' },
+  { name: 'no-clouds', clouds: -300, colour: '0A1868', light: 0.35, mist: '26438F' },
+  { name: 'low-clouds', clouds: -20, colour: '081048', light: 0.5, mist: '1C3272' },
+];
+const UNDER = ['outside front', 'outside lake', 'outside moon', 'outside forecourt'];
+
+/** In the air before the western fall, where nobody comes. */
+function lights(kit) {
+  for (const o of kit.over) for (let y = o.y - 2; o.x < -10 && y > 30; y -= 4) for (const [a, b] of [[1, 0], [-1, 0], [0, 1]]) if (kit.g.empty(o.x + a, y, o.z + b)) kit.g.set(o.x + a, y, o.z + b, 'light[level=12,waterlogged=false]');
+}
+
+module.exports = { trial, lights, SETS, SKIES, UNDER };

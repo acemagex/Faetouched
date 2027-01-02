@@ -84,6 +84,11 @@ public final class Scene {
         return high;
     }
 
+    /** How many pixels the picture's plane lies before the eye. */
+    public double focal() {
+        return focal;
+    }
+
     public Moon moon() {
         return moon;
     }

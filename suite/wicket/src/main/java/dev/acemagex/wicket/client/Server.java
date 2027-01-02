@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.InetAddress;
 import java.net.ServerSocket;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -88,6 +89,8 @@ final class Server implements Castle.Maker {
                 p.destroyForcibly();
                 if (!p.waitFor(20, TimeUnit.SECONDS)) throw new IllegalStateException("the castle's first server is still there");
                 jars = right;
+                // with other mods it may choose another castle, and nothing of the first one may be left
+                cleanAgain();
                 p = launch(jars);
             }
             Numbers.give(castle, now);
@@ -95,6 +98,20 @@ final class Server implements Castle.Maker {
         } catch (final Throwable e) {
             p.destroyForcibly();
             throw e;
+        }
+    }
+
+    /** Windows may hold a file for a moment after the program that had it has ended. */
+    private void cleanAgain() throws IOException, InterruptedException {
+        for (int tries = 1; ; tries++) {
+            try {
+                Folder.clean(castle);
+                return;
+            } catch (final FileSystemException e) {
+                if (tries == 5) throw e;
+                LOG.info("Wicket: the first castle's world can't be taken away yet: {}", e.toString());
+                Thread.sleep(300);
+            }
         }
     }
 

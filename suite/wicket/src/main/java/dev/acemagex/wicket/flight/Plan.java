@@ -21,11 +21,12 @@ import net.minecraft.world.phys.Vec3;
  * @param roam  how many blocks from the place of arrival one can go before the mist leads back, or 0 for as far as the land goes
  * @param deep  how deep one can fall before the clouds lead back: a height. Without one it is where the world ends
  * @param moon  what shines beside its own blocks, or null
+ * @param sky   the night around it, or null for the game's own
  * @param full  the way in at the game's start, from the eye of the painted picture
  * @param brief the way in after a world
  * @param mods  the IDs of the mods whose blocks stand in it. Without one of them the game would put air in their place
  */
-public record Plan(int reach, Vec3 arrives, double roam, double deep, Moon moon, Gate gate, Way full, Way brief, List<String> mods) {
+public record Plan(int reach, Vec3 arrives, double roam, double deep, Moon moon, Sky sky, Gate gate, Way full, Way brief, List<String> mods) {
 
     /** Beyond this the game shows a player no chunk, whatever a server says. */
     private static final int FARTHEST = 23;
@@ -53,6 +54,18 @@ public record Plan(int reach, Vec3 arrives, double roam, double deep, Moon moon,
     public record Shine(double half, int colour, double strength) {
     }
 
+    /**
+     * The night over the castle. Without a shader pack the sky of the painted picture stands all around; with one the pack paints it, out
+     * of these numbers.
+     *
+     * @param clouds the height at which a shader pack's clouds lie. The game's own would hide the towers
+     * @param colour the colour of the night, as a shader pack takes it: RGB
+     * @param light  how bright it is where no light falls, 0 to 1. A shader pack takes it for what somebody sees who sees by night
+     * @param mist   the colour in which all far things and the mist end: RGB
+     */
+    public record Sky(double clouds, int colour, double light, int mist) {
+    }
+
     /** @throws IllegalArgumentException with what is wrong with it */
     public static Plan read(final String json) {
         try {
@@ -63,7 +76,7 @@ public record Plan(int reach, Vec3 arrives, double roam, double deep, Moon moon,
             final Set<String> of = new LinkedHashSet<>();
             for (final JsonElement e : g.getAsJsonArray("of")) of.add(e.getAsString());
             final Gate gate = new Gate((int) Math.min(a[0], b[0]), (int) Math.min(a[1], b[1]), (int) Math.min(a[2], b[2]), (int) Math.max(a[0], b[0]), (int) Math.max(a[1], b[1]), (int) Math.max(a[2], b[2]), of, rests(g, of));
-            return new Plan(reach, o.has("arrives") ? place(o.get("arrives")) : ONCE, o.has("roam") ? o.get("roam").getAsDouble() : 0, o.has("deep") ? o.get("deep").getAsDouble() : Double.NEGATIVE_INFINITY, o.has("moon") ? moon(o.getAsJsonObject("moon")) : null, gate, way(o.getAsJsonObject("long"), reach), way(o.getAsJsonObject("short"), reach), mods(o));
+            return new Plan(reach, o.has("arrives") ? place(o.get("arrives")) : ONCE, o.has("roam") ? o.get("roam").getAsDouble() : 0, o.has("deep") ? o.get("deep").getAsDouble() : Double.NEGATIVE_INFINITY, o.has("moon") ? moon(o.getAsJsonObject("moon")) : null, o.has("sky") ? sky(o.getAsJsonObject("sky")) : null, gate, way(o.getAsJsonObject("long"), reach), way(o.getAsJsonObject("short"), reach), mods(o));
         } catch (final IllegalArgumentException e) {
             throw e;
         } catch (final RuntimeException e) {
@@ -118,6 +131,12 @@ public record Plan(int reach, Vec3 arrives, double roam, double deep, Moon moon,
             shines.add(new Shine(s.get(0).getAsDouble(), Integer.parseInt(s.get(1).getAsString(), 16), s.get(2).getAsDouble()));
         }
         return new Moon(at[0], at[1], at[2], o.get("radius").getAsDouble(), shines);
+    }
+
+    private static Sky sky(final JsonObject o) {
+        final double light = o.get("light").getAsDouble();
+        if (!(light >= 0 && light <= 1)) throw new IllegalArgumentException("the sky's light must be 0 to 1");
+        return new Sky(o.get("clouds").getAsDouble(), Integer.parseInt(o.get("colour").getAsString(), 16), light, Integer.parseInt(o.get("mist").getAsString(), 16));
     }
 
     private static Vec3 place(final JsonElement e) {

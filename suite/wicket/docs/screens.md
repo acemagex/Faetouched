@@ -3,7 +3,7 @@ title: "Wicket: the Waking Screen and the Castle's Menu"
 summary: "The castle by night that lights up window by window, the menu in the castle, where the title's other buttons went, which mods stay out, what a picture costs."
 kind: spec
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - suite/wicket/src/main/java/dev/acemagex/wicket/picture/**
   - suite/wicket/src/main/java/dev/acemagex/wicket/client/WakingScreen.java
@@ -19,7 +19,7 @@ A castle by night on a lake, in drifting mist. Its 35 windows light up one after
 
 **What it shows of the progress** (`picture.Rise`). The castle says how far it is in jumps, stands still, and may begin anew. The picture never goes back and never jumps: it catches up in about a second. While nothing new is heard it creeps on, by a tenth at most, and never to the end. The mist, the water, the stars and the small light move by the clock alone. After a hitch everything goes on from where it stood.
 
-**Escape** leads to the game's ordinary title, and the line at the foot says so: at the start of the game, after leaving a world, and on the way in as long as it works (`paint(..., escape)`). A narrator reads it with the title.
+**Escape** leads to the game's ordinary title, and the line at the foot says so (in a corner where the picture leaves no room for it below the words): at the start of the game, after leaving a world, and on the way in as long as it works (`paint(..., escape)`). A narrator reads it with the title.
 
 **The last window** is lit when the progress is 1. The picture needs one to three seconds to get there, so [the way in](castle.md#the-way-in) waits for it. `WakingScreen.shown()` says how far the picture is. Then the words fade, and the picture melts into the real castle, which stands where the painted one does; the mist alone (`Night.haze`) stays a little longer.
 

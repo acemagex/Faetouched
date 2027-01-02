@@ -57,6 +57,7 @@ of it is in [their own words](../../knowledge/gameplay/lobby-castle.md).
 | `walk.js`, `edges.js`, `ids.js` | The proofs: every room is reached, no floor ends in the deep, every block exists (`--mods`: which mods it needs) |
 | `sheet.js`, `list.js` | Contact sheets of all rooms; writes `ROOMS.md` |
 | `flight.js`, `tour.js`, `build.js` | `castle.json` with the two ways in; what the hidden trial looks at; the one file that Wicket unpacks |
+| `plain.js`, `look.json`, `small.js` | The castle as an ordinary world, for [the scene `castle-look`](../../knowledge/guides/testing/scenes-on-another-pc.md) on any PC: no lobby, no server. `look.json` says what is looked at; `test-plain.js` tests its judge |
 | `eye.js`, `see.js` | The picture's eye and the views for judging; `node see.js front above` draws them |
 | `paint.js`, `play.js`, `stills.js`, `film/` | Paints the picture's sheets, plays them, single frames, and the film |
 

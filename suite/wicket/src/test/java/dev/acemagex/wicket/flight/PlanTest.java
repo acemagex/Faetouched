@@ -42,6 +42,14 @@ class PlanTest {
     }
 
     @Test
+    void readsTheSky() {
+        assertNull(Plan.read(plan(13, WAY)).sky(), "then it is the game's own");
+        final String s = plan(13, WAY).replace("\"reach\"", "\"sky\": {\"clouds\": 24, \"colour\": \"081048\", \"light\": 0.2, \"mist\": \"26438F\"}, \"reach\"");
+        assertEquals(new Plan.Sky(24, 0x081048, 0.2, 0x26438F), Plan.read(s).sky());
+        for (final String wrong : new String[] {s.replace("0.2", "1.5"), s.replace("0.2", "-1"), s.replace("081048", "blue"), s.replace("\"clouds\": 24, ", "")}) assertThrows(IllegalArgumentException.class, () -> Plan.read(wrong), wrong);
+    }
+
+    @Test
     void readsTheModsItIsBuiltWith() {
         assertEquals(List.of(), Plan.read(plan(13, WAY)).mods());
         assertEquals(List.of("create", "a_mod"), Plan.read(plan(13, WAY).replace("\"reach\"", "\"mods\": [\"create\", \"a_mod\"], \"reach\"")).mods());

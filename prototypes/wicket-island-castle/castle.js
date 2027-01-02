@@ -301,13 +301,13 @@ function ring(kit) {
   }
 }
 
-/** Of what the moon is, from its bright land to the middle of its seas. */
-const MOONSTONE = ['sea_lantern', 'sea_lantern', 'packed_ice'];
+/** Of what the moon is, from its bright land to the middle of its seas, and the air beside it. Lamps would burn out to a white grid with a shader pack; this stays smooth, and its seas are seen. */
+const MOONSTONE = ['snow_block', 'packed_ice', 'blue_ice'], MOONLIGHT = 'light[level=15,waterlogged=false]';
 /** The moon's seas as directions from its middle, and how wide each is: in front those of the painted moon, behind them others. */
 const DARK = SEAS.flatMap(([a, e, wide]) => { const s = Math.sqrt(1 - a * a - e * e); return [[a, -e, s, wide], [e, a, -s, wide * 1.1]]; });
 
 /** A moon of blocks; the game draws its light round it. `beside` is what the air next to it is made of. */
-function moon(kit, { x, y, z, r } = MOON, of = MOONSTONE, beside) {
+function moon(kit, { x, y, z, r } = MOON, of = MOONSTONE, beside = MOONLIGHT) {
   for (let j = -r - 2; j <= r + 2; j++) for (let k = -r - 2; k <= r + 2; k++) for (let i = -r - 2; i <= r + 2; i++) {
     const d = Math.hypot(i, j, k);
     if (beside && d > r + 0.3 && d < r + 1.5) kit.set(x + i, y + j, z + k, beside);

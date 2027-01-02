@@ -1,6 +1,6 @@
 // Unpacks the looks of blocks (states, models, pictures) out of the game's jar and the pack's mods into one folder outside git, so
 // that the drawer can show every block of the pack. The jars are only read.
-//   node prototypes/wicket-island-castle/unpack.js --mods <the mods folder> --game <minecraft-1.21.1-client.jar> [--to <folder>] [--only <part of a jar's name>]
+//   node prototypes/wicket-island-castle/unpack.js --mods <the mods folder> --game <minecraft-1.21.1-client.jar> [--to <folder>] [--only <part of a jar's name>] [--of <mod,mod,...>]
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -15,7 +15,7 @@ function main() {
   const mods = given('--mods'), game = given('--game'), to = given('--to', path.join(ROOT, 'local/temp/assets'));
   if (!mods || !game) throw new Error('say where the mods and the game\'s jar lie: --mods, --game');
   const known = new Set(fs.readFileSync(path.join(ROOT, 'reference/dumps/block.txt'), 'utf8').split(/\r?\n/).filter(Boolean).map((b) => b.split(':')[0]));
-  const jars = [game, ...fs.readdirSync(mods).filter((f) => f.endsWith('.jar') && f.includes(given('--only', ''))).sort().map((f) => path.join(mods, f))];
+  const of = given('--of') && new Set(given('--of').split(',')), jars = [game, ...fs.readdirSync(mods).filter((f) => f.endsWith('.jar') && f.includes(given('--only', ''))).sort().map((f) => path.join(mods, f))];
   let files = 0;
   for (const jar of jars) {
     const buf = fs.readFileSync(jar);
@@ -28,7 +28,7 @@ function main() {
         }
         const m = WANTED.exec(e.name);
         // a mod may dress the game's own blocks anew; the game's own look is kept
-        if (!m || !known.has(m[1]) && !/moonlight|create|common|bclib/.test(m[1]) || SKIP.test(m[2]) && m[1] !== 'minecraft' || m[1] === 'minecraft' && jar !== game) continue;
+        if (!m || of && !of.has(m[1]) && !/moonlight|common|bclib/.test(m[1]) || !known.has(m[1]) && !/moonlight|create|common|bclib/.test(m[1]) || SKIP.test(m[2]) && m[1] !== 'minecraft' || m[1] === 'minecraft' && jar !== game) continue;
         const file = path.join(to, m[1], m[2]);
         fs.mkdirSync(path.dirname(file), { recursive: true });
         fs.writeFileSync(file, readEntry(data, e));

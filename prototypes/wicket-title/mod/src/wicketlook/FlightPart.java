@@ -544,7 +544,7 @@ class FlightPart {
     // ---------------------------------------------------------------- looking
 
     static boolean flies() { return Scene.is("Arrival"); }
-    private static String stage() { return String.valueOf(get(MC.screen, "stage")); }
+    static String stage() { return String.valueOf(get(MC.screen, "stage")); }
     private static double second() { return (Double) get(MC.screen, "second"); }
 
     /** No screen, and the camera is where the player's eyes are and looks where they look. */
@@ -585,7 +585,7 @@ class FlightPart {
         } catch (ClassNotFoundException x) { throw new IllegalStateException(x); }
     }
 
-    private static Object get(Screen o, String name) {
+    static Object get(Screen o, String name) {
         try {
             Field f = o.getClass().getDeclaredField(name);
             f.setAccessible(true);

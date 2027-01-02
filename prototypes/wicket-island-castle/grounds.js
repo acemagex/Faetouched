@@ -319,7 +319,7 @@ function clouds(kit, w) {
   }
 }
 
-/** A giant mushroom with a glowing cap; it grows only where there is room. */
+/** A giant mushroom with a round glowing cap; it grows only where there is room. */
 function shroom(kit, x, y, z, high, r, { stem = true } = {}) {
   if (stem) for (let j = 0; j < high; j++) if (free(kit, x, y + j, z)) kit.set(x, y + j, z, 'regions_unexplored:stripped_yellow_bioshroom_stem[axis=y]');
   const top = y + high, cap = 'regions_unexplored:glowing_yellow_bioshroom_block';
@@ -327,8 +327,9 @@ function shroom(kit, x, y, z, high, r, { stem = true } = {}) {
     const d = Math.hypot(a, b);
     if (d > r + 0.3) continue;
     if (d > r - 0.8 && free(kit, x + a, top - 1, z + b)) kit.set(x + a, top - 1, z + b, cap);
-    if (free(kit, x + a, top, z + b)) kit.set(x + a, top, z + b, d < r - 0.8 ? LAMP.warm : cap);
+    if (free(kit, x + a, top, z + b)) kit.set(x + a, top, z + b, cap);
     if (d <= r - 0.7 && free(kit, x + a, top + 1, z + b)) kit.set(x + a, top + 1, z + b, cap);
+    if (r > 2 && d <= r - 1.7 && free(kit, x + a, top + 2, z + b)) kit.set(x + a, top + 2, z + b, cap);
   }
 }
 

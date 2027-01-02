@@ -114,14 +114,18 @@ final class Arrival extends Screen {
         final boolean brief = shown || WicketConfig.FLIGHT.get() == WicketConfig.Flight.SHORT;
         shown = true;
         final Plan plan;
+        final boolean alike;
         try {
-            plan = Building.plan(Folder.of(mc.gameDirectory.toPath()));
+            final String words = Building.words(Folder.of(mc.gameDirectory.toPath()));
+            plan = Plan.read(words);
+            alike = Backdrop.get().isOf(words);
         } catch (final IOException | IllegalArgumentException x) {
             LOG.error("Wicket: the castle doesn't say how one flies into it", x);
             return;
         }
+        if (!alike) LOG.warn("Wicket: the picture is of another castle than the one that stands, so nobody flies into it");
         Outside.begin(plan);
-        if (waking != null && WicketConfig.FLIGHT.get() != WicketConfig.Flight.NONE) mc.setScreen(new Arrival(waking, plan, brief));
+        if (alike && waking != null && WicketConfig.FLIGHT.get() != WicketConfig.Flight.NONE) mc.setScreen(new Arrival(waking, plan, brief));
         else Words.greet();
     }
 

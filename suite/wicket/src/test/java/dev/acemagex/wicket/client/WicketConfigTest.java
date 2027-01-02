@@ -45,7 +45,7 @@ class WicketConfigTest {
         accept(read);
         assertFalse(WicketConfig.on(), "shipped off");
         assertEquals("", WicketConfig.WHICH.get());
-        assertEquals(List.of("unium.leadOnServer=false"), WicketConfig.properties());
+        assertEquals(List.of("unium.leadOnServer=false", "wicket.castle.name="), WicketConfig.properties(), "an empty name is said too: the player's own properties could hold another");
         assertEquals(WicketConfig.Flight.LONG, WicketConfig.FLIGHT.get());
         assertEquals(WicketConfig.Keep.AUTOMATIC, WicketConfig.KEEP.get());
         assertEquals(2560, WicketConfig.HEAP_MB.get());
@@ -61,6 +61,12 @@ class WicketConfigTest {
         assertTrue(WicketConfig.SPEC.isCorrect(c));
         accept(c);
         assertEquals(List.of("unium.leadOnServer=false", "wicket.castle.name=crescent"), WicketConfig.properties(), "after the player's, so that Java takes ours");
+        // somebody changes it while the game runs: the picture was of the old one, so the castle stays the old one too
+        c.set("which", "another");
+        load(c);
+        assertEquals("crescent", WicketConfig.WHICH.get());
+        accept(c);
+        assertEquals("another", WicketConfig.WHICH.get(), "from the next start on");
         for (final String s : List.of("../castle", "Crescent", "a.zip")) {
             c.set("which", s);
             assertFalse(WicketConfig.SPEC.isCorrect(c), s);
@@ -76,7 +82,7 @@ class WicketConfigTest {
         final JsonObject words = JsonParser.parseString(text).getAsJsonObject();
         // the reader takes the last of two and says nothing, and two branches joined without a conflict once left four
         assertEquals(words.size(), text.lines().filter(l -> l.startsWith("  \"")).count(), "a word that stands twice");
-        for (final String s : List.of("wicket.button.to", "wicket.button.again", "wicket.button.again.tip", "wicket.waking.title", "wicket.waking.gate", "wicket.waking.escape", "wicket.menu.title", "wicket.menu.worlds", "wicket.works.name", "wicket.works.not_made", "wicket.lake.mist", "wicket.clouds.mist", "wicket.works.not_here", "wicket.works.saved", "wicket.works.not_saved", "wicket.doorway.unread", "wicket.doorway.unread.why")) assertTrue(words.has(s), s);
+        for (final String s : List.of("wicket.button.to", "wicket.button.again", "wicket.button.again.tip", "wicket.waking.title", "wicket.waking.gate", "wicket.waking.escape", "wicket.menu.title", "wicket.menu.worlds", "wicket.works.name", "wicket.works.not_made", "wicket.works.not_opened", "wicket.works.kept", "wicket.lake.mist", "wicket.clouds.mist", "wicket.works.not_here", "wicket.works.saved", "wicket.works.not_saved", "wicket.doorway.unread", "wicket.doorway.unread.why")) assertTrue(words.has(s), s);
         for (final Progress.Step s : Progress.Step.values()) assertTrue(words.has("wicket.waking." + s.name().toLowerCase(Locale.ROOT)), s.name());
         for (final Word w : Word.values()) assertTrue(words.has(w.key()), w.name());
         for (final Castle.Why w : Castle.Why.values()) assertTrue(words.has("wicket.why." + w.name().toLowerCase(Locale.ROOT)), w.name());
@@ -84,11 +90,15 @@ class WicketConfigTest {
     }
 
     /** FML's own record of a loaded file is package-private. */
-    private static void accept(final CommentedConfig read) throws Exception {
+    private static void load(final CommentedConfig read) throws Exception {
         final var make = Class.forName("net.neoforged.fml.config.LoadedConfig").getDeclaredConstructor(CommentedConfig.class, Path.class, ModConfig.class);
         make.setAccessible(true);
         WicketConfig.SPEC.acceptConfig((IConfigSpec.ILoadedConfig) make.newInstance(read, null, null));
-        // as at the start of a game: what counts only from then on is read anew
+    }
+
+    /** As at the start of a game: what counts only from then on is read anew. */
+    private static void accept(final CommentedConfig read) throws Exception {
+        load(read);
         WicketConfig.SPEC.resetCaches(ModConfigSpec.RestartType.GAME);
     }
 }
