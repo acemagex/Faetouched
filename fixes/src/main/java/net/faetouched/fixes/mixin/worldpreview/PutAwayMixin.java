@@ -4,6 +4,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import com.caeruleusTait.world.preview.client.gui.screens.PreviewContainer;
 import net.faetouched.fixes.fix.worldpreview.OneReading;
+import net.faetouched.fixes.fix.worldpreview.Preparation;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -24,6 +25,9 @@ public abstract class PutAwayMixin {
     @Inject(method = {"stop", "close"}, at = @At("HEAD"))
     private void faetouched_fixes$askForNoMore(CallbackInfo ci) {
         reloadRevision.incrementAndGet();
+        // A stand-in that is being made may not have taken yet what was read for it, and would read everything once more. The
+        // putting away waits for it in any case.
+        Preparation.waitForTheLast();
         // With no reading kept there is nothing to forget.
         OneReading.putAway();
     }
