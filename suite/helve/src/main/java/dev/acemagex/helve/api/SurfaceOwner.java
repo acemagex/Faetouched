@@ -18,6 +18,15 @@ public interface SurfaceOwner {
     Look look(ServerPlayer player, String part);
 
     /**
+     * Whether its words show to anybody who looks. By default they show only once the player has clicked the station or looked closer at it,
+     * so that nobody reads what they merely look past. Say yes for what the player has called up themself and nobody else sees, such as a
+     * board that hangs before them for as long as they use it. Asked once, as the surface is put. Since 0.8.0.
+     */
+    default boolean speaksAtOnce() {
+        return false;
+    }
+
+    /**
      * Everything there is to say of a part, for a player who looks closer at it: what {@link #look} has no room for. Asked again about four
      * times a second meanwhile. Since 0.7.0.
      */

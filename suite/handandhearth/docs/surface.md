@@ -3,7 +3,7 @@ title: "Hand and Hearth Surfaces: Places Worked One by One"
 summary: "The slotted surface: a block with places on its top, what a click on each does, what is read there, how pools are filled, sending on, and how to add one."
 kind: spec
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 covers:
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/surface/**
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/host/**
@@ -33,7 +33,7 @@ Each press of the key is one act: a held key lays or lifts once.
 
 ## What Is Read There
 
-Whoever looks at a place reads up to three lines: what lies there (what it became, if it is finished), its stage and how that stands, and what changes next and about when, or which pool it waits for where something fills that one ("Waits for Leaves"). The time is worked out by the core as if everything around the station stayed as it is, and told roughly: in tens of seconds, minutes or hours by the `game` clock, and by the time of day on the `day` clock, where a night's sleep takes no time.
+Whoever has clicked the station, or looks closer at it (M), reads up to three lines at the place they look at ([when a station speaks](../../heddle/docs/station-words.md)): what lies there (what it became, if it is finished), its stage and how that stands, and what changes next and about when, or which pool it waits for where something fills that one ("Waits for Leaves"). The time is worked out by the core as if everything around the station stayed as it is, and told roughly: in tens of seconds, minutes or hours by the `game` clock, and by the time of day on the `day` clock, where a night's sleep takes no time.
 
 With something in the hand that would fit a free place, that place shows it.
 

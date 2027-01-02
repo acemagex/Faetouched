@@ -1131,6 +1131,38 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/SmithsAnvilBlock.java",
       "from": "StationEntity.fall(level, pos, anvil.takePattern());",
       "to": "anvil.takePattern();"
+    },
+    {
+      "name": "board: the one that stood there is gone",
+      "key": "anneal/a-board-picks",
+      "row": "anneal-board-picks",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java",
+      "from": "if (!old.isEmpty()) Hands.give(player, old);",
+      "to": ""
+    },
+    {
+      "name": "board: a copy is an item",
+      "key": "anneal/a-copy-is-no-item",
+      "row": "anneal-board-copy",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java",
+      "from": "return from.isPresent() ? ItemStack.EMPTY : pattern;",
+      "to": "return pattern;"
+    },
+    {
+      "name": "board: nobody looks whether it still hangs there",
+      "key": "anneal/a-pick-hangs-there",
+      "row": "anneal-board-gone",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java",
+      "from": "== StillThere.GONE",
+      "to": "== null"
+    },
+    {
+      "name": "board: it goes along with the anvil",
+      "key": "anneal/a-pick-stays-in-its-place",
+      "row": "anneal-board-saved",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java",
+      "from": "foot.getLong(\"at\") != worldPosition.asLong()",
+      "to": "false"
     }
   ]
 }

@@ -54,7 +54,10 @@ class StationRenderer<T extends StationEntity> implements BlockEntityRenderer<T>
         pose.popPose();
     }
 
-    /** The pattern stands on the ground against the anvil's waist, its face to whoever laid it there. */
+    /** How solid the copy of a pattern is that hangs on a board. */
+    private static final float COPY = 0.5f;
+
+    /** The pattern stands on the ground against the anvil's waist, its face to whoever laid it there. One picked on a board is a pale copy. */
     private static void pattern(final AnvilEntity anvil, final PoseStack pose, final MultiBufferSource buffers, final int light) {
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
@@ -66,7 +69,8 @@ class StationRenderer<T extends StationEntity> implements BlockEntityRenderer<T>
         pose.scale(0.6f, 0.6f, 0.6f);
         // an item in a frame looks toward -z
         pose.mulPose(Axis.YP.rotationDegrees(180));
-        Minecraft.getInstance().getItemRenderer().renderStatic(anvil.pattern(), ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, pose, buffers, anvil.getLevel(), 0);
+        Minecraft.getInstance().getItemRenderer().renderStatic(anvil.pattern(), ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, pose,
+                anvil.picked().isPresent() ? Pale.through(buffers, COPY) : buffers, anvil.getLevel(), 0);
         pose.popPose();
     }
 }
