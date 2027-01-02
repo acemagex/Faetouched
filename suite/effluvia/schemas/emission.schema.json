@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Effluvia emission file",
+  "description": "A block that gives off gas at the game's random ticks, and may turn into another in time. File: data/<namespace>/effluvia/emission/<path>.json, read on every data load (suite/effluvia/docs/data-formats.md).",
+  "type": "object",
+  "required": [
+    "format",
+    "block",
+    "gas"
+  ],
+  "additionalProperties": false,
+  "dependentRequired": {
+    "turn_chance": [
+      "turns_into"
+    ]
+  },
+  "properties": {
+    "format": {
+      "const": 1
+    },
+    "block": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "description": "The block, made by EffluviaApi.giving. Only one file may name it."
+    },
+    "gas": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "description": "The gas given off."
+    },
+    "layers": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8,
+      "default": 1,
+      "description": "Layers given at a time. What finds no room is lost."
+    },
+    "chance": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "default": 1,
+      "description": "The chance at each random tick that it gives them."
+    },
+    "turns_into": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "description": "The block it turns into. The two may share properties, which are kept."
+    },
+    "turn_chance": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "default": 1,
+      "description": "The chance at each random tick that it turns."
+    }
+  }
+}

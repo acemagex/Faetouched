@@ -1,5 +1,8 @@
 {
   "behaviours": [
+    { "name": "giving", "says": "a block with an emission file gives gas to the cells against it, none through a wall, and turns into the block the file names", "file": "effluvia/src/main/java/dev/acemagex/effluvia/land/GivingBlock.java" },
+    { "name": "pocket", "says": "a pocket lies under the water with a whole wall round its gas, and is not made where something must stay or there is no water", "file": "effluvia/src/main/java/dev/acemagex/effluvia/land/PocketFeature.java" },
+    { "name": "seep", "says": "a seep bubbles only while a cloud is right below it and water right above", "file": "effluvia/src/main/java/dev/acemagex/effluvia/land/SeepBlock.java" },
     { "name": "cloud-open", "says": "a cloud can be replaced, has no shape, gives its light and is destroyed by a piston", "file": "effluvia/src/main/java/dev/acemagex/effluvia/cloud/CloudBlock.java" },
     { "name": "cloud-wakes", "says": "a placed cloud, and a cloud whose neighbour is placed or taken, wakes the engine", "file": "effluvia/src/main/java/dev/acemagex/effluvia/cloud/CloudBlock.java" },
     { "name": "cloud-random-tick", "says": "a random tick puts a cloud the engine lost track of back in its queue", "file": "effluvia/src/main/java/dev/acemagex/effluvia/cloud/CloudBlock.java" },

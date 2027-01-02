@@ -2,6 +2,9 @@
   "commands": "world.json",
   "jvmProps": ["effluvia.test=true"],
   "faults": [
+    {"name":"land: gas given through a wall","key":"effluvia/giving","row":"effluvia-giving","file":"effluvia/src/main/java/dev/acemagex/effluvia/land/GivingBlock.java","from":"left > 0 && (cell == CellAccess.AIR || cell >= 0 && CellAccess.gasOf(cell) == giving.gas())","to":"left > 0"},
+    {"name":"land: a pocket with no wall on its sides","key":"effluvia/pocket","row":"effluvia-pocket","file":"effluvia/src/main/java/dev/acemagex/effluvia/land/PocketFeature.java","from":"if (!hollow.contains(next)) {","to":"if (!hollow.contains(next) && side.getAxis() == Direction.Axis.Y) {"},
+    {"name":"land: a seep that bubbles over nothing","key":"effluvia/seep","row":"effluvia-pocket","file":"effluvia/src/main/java/dev/acemagex/effluvia/land/SeepBlock.java","from":"level.getBlockState(pos.below()).getBlock() instanceof CloudBlock && ","to":""},
     { "name": "a cloud nothing can be placed into", "key": "effluvia/cloud-open", "row": "effluvia-cloud",
       "file": "effluvia/src/main/java/dev/acemagex/effluvia/cloud/CloudBlock.java",
       "from": "                .replaceable()\n", "to": "" },
