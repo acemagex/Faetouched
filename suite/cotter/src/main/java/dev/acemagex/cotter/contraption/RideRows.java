@@ -26,6 +26,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -33,6 +34,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -61,6 +63,7 @@ public final class RideRows {
 
     public static void put(final Map<String, Consumer<Scene>> rows) {
         rows.put("ride-turned", with(RideRows::turned));
+        rows.put("ride-noroom", with(RideRows::noRoom));
         rows.put("ride-pushed", with(RideRows::pushed));
         rows.put("ride-saved", with(RideRows::saved));
         rows.put("ride-cart", with(RideRows::cart));
@@ -84,9 +87,12 @@ public final class RideRows {
         final BlockPos hub = s.base.above();
         s.later(3, () -> {
             bearing.assemble();
-            final ControlledContraptionEntity entity = riding(s);
+            final ControlledContraptionEntity entity = riding(s, 3);
             s.check(s.level.getBlockState(hub.east()).isAir() && s.level.getBlockState(hub.west()).isAir(), "the bearing did not take the wool up");
-            s.check(Keepers.current().lift(s.level, hub.east()) == null, "what was kept for the wool is still on the ground");
+            // were the value still kept there, plain wool of that kind would drop with it
+            s.set(hub.east(), "minecraft:white_wool");
+            drops(s, hub.east(), new ItemStack(Items.WHITE_WOOL), "plain wool, where the good wool was taken up");
+            s.level.setBlockAndUpdate(hub.east(), Blocks.AIR.defaultBlockState());
             // where the plain wool will land, wool of its kind stood, and went without a word
             for (final BlockPos p : List.of(hub.north(), hub.south())) {
                 place(s, s.even("red_wool", OTHER), p);
@@ -101,6 +107,26 @@ public final class RideRows {
         });
     }
 
+    /** An open gate comes round to where closed ones stand, and drops: those never moved, and get nothing of it. */
+    private static void noRoom(final Scene s) {
+        final BlockPos hub = s.base.above();
+        final MechanicalBearingBlockEntity bearing = (MechanicalBearingBlockEntity) s.set(s.base, "create:mechanical_bearing[facing=up]");
+        s.set(hub, "minecraft:slime_block");
+        place(s, s.even("oak_fence_gate", GOOD), hub.east());
+        s.level.setBlockAndUpdate(hub.east(), s.level.getBlockState(hub.east()).setValue(FenceGateBlock.OPEN, true));
+        s.later(3, () -> {
+            bearing.assemble();
+            final ControlledContraptionEntity entity = riding(s, 2);
+            for (final BlockPos p : List.of(hub.north(), hub.south())) s.set(p, "minecraft:oak_fence_gate");
+            entity.setAngle(90);
+            bearing.disassemble();
+            final List<ItemStack> dropped = s.level.getEntitiesOfClass(ItemEntity.class, new AABB(s.base).inflate(6)).stream().map(ItemEntity::getItem).toList();
+            s.check(dropped.size() == 1 && ItemStack.matches(dropped.getFirst(), new ItemStack(Items.OAK_FENCE_GATE)), "the gate that found no room dropped as " + told(dropped));
+            for (final BlockPos p : List.of(hub.north(), hub.south())) drops(s, p, new ItemStack(Items.OAK_FENCE_GATE), "a plain gate that never moved");
+            s.ok();
+        });
+    }
+
     /** A sticky piston pushes the wool out by one and draws it back: it starts once drawn in, and once stretched out. */
     private static void pushed(final Scene s) {
         final BlockPos near = s.base.east();
@@ -111,7 +137,6 @@ public final class RideRows {
         final CreativeMotorBlockEntity motor = s.motor(s.base.below(), "up");
         motor.generatedSpeed.setValue(-CreativeMotorBlockEntity.MAX_SPEED);
         s.until(A_MACHINES_TIME, () -> s.level.getBlockState(far).is(Blocks.WHITE_WOOL), "the piston never pushed the wool out", () -> {
-            s.check(Keepers.current().lift(s.level, near) == null, "what was kept for the wool is still where it was");
             motor.generatedSpeed.setValue(CreativeMotorBlockEntity.MAX_SPEED);
             s.until(A_MACHINES_TIME, () -> s.level.getBlockState(near).is(Blocks.WHITE_WOOL), "the piston never drew the wool back", () -> {
                 drops(s, near, s.even("white_wool", GOOD), "the wool that was pushed out and drawn back");
@@ -126,7 +151,7 @@ public final class RideRows {
         final BlockPos hub = s.base.above();
         s.later(3, () -> {
             bearing.assemble();
-            final ControlledContraptionEntity entity = riding(s);
+            final ControlledContraptionEntity entity = riding(s, 3);
             final CompoundTag sent = entity.getContraption().writeNBT(s.level.registryAccess(), true);
             s.check(!sent.contains("cotter:placed"), "the clients are sent " + sent.get("cotter:placed"));
             final CompoundTag file = new CompoundTag();
@@ -176,6 +201,7 @@ public final class RideRows {
         s.check(contraption.getBlocks().size() == cube.size(), contraption.getBlocks().size() + " blocks ride, not " + cube.size());
         final StructureTransform still = new StructureTransform(contraption.anchor, 0, 0, 0);
         final String plain = each(s, contraption, cube, slime, still, null);
+        for (final BlockPos p : cube) Riding.taken(contraption, s.level, p, BlockPos.ZERO, slime, false);
         s.check(Riding.unload(contraption).size() == 0, "something rides with plain slime");
         final BlockPos last = cube.getLast();
         s.level.removeBlock(last, false);
@@ -246,11 +272,11 @@ public final class RideRows {
         return bearing;
     }
 
-    private static ControlledContraptionEntity riding(final Scene s) {
+    private static ControlledContraptionEntity riding(final Scene s, final int want) {
         final List<ControlledContraptionEntity> all = s.level.getEntitiesOfClass(ControlledContraptionEntity.class, new AABB(s.base).inflate(8));
         s.check(all.size() == 1, all.size() + " contraptions are there, not one");
         final int blocks = all.getFirst().getContraption().getBlocks().size();
-        s.check(blocks == 3, blocks + " blocks ride, not 3");
+        s.check(blocks == want, blocks + " blocks ride, not " + want);
         return all.getFirst();
     }
 

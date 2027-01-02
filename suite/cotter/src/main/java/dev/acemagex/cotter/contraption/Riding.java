@@ -16,14 +16,14 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
- * The values of placed blocks go along with a contraption of Create's (docs/contraptions.md): taken up just before Create
+ * The values of placed blocks go along with a contraption of Create's (suite/cotter/docs/contraptions.md): taken up just before Create
  * takes the block, saved with the contraption, and laid down where the block stands again. The patches of
  * {@code Contraption} and {@code AbstractContraptionEntity} call in here.
  *
  * <p>Where it can't be told whether a value would be lost or come twice, it is lost: a block that drops as an item because
  * it finds no room drops plain.
  *
- * <p>On the server's thread alone; a client is told nothing.
+ * <p>On the server's thread alone. What Create tells the clients of a contraption leaves the values out.
  */
 public final class Riding {
 
@@ -40,7 +40,7 @@ public final class Riding {
      * Create is about to take this block out of the world.
      *
      * @param offset what the machine adds to the contraption's own place; only the mechanical piston does
-     * @param byItself whether the contraption removes the block in a way of its own, as it does with its ropes and poles
+     * @param byItself whether the contraption sees to this block itself: a piston and a cart assembler stay where they are
      */
     public static void taken(final Contraption contraption, final Level world, final BlockPos pos, final BlockPos offset, final BlockState block, final boolean byItself) {
         final Keeper keeper = Keepers.current();
@@ -79,7 +79,16 @@ public final class Riding {
         if (cargo == null || keeper == null || !(world instanceof ServerLevel level)) return;
         for (final StructureBlockInfo block : contraption.getBlocks().values()) {
             final BlockPos to = transform.apply(block.pos());
-            if (level.getBlockState(to).is(block.state().getBlock())) keeper.lay(level, to, cargo.get(block.pos()));
+            final BlockState there = level.getBlockState(to);
+            if (there.is(block.state().getBlock()) && !stoodThere(block.state(), there, level, to)) keeper.lay(level, to, cargo.get(block.pos()));
         }
+    }
+
+    /**
+     * Create drops a block that nothing bumps into where one stands that has a shape, as an open gate where a closed one
+     * is. That one never moved, and what it has is its own.
+     */
+    private static boolean stoodThere(final BlockState rode, final BlockState there, final ServerLevel level, final BlockPos at) {
+        return rode.getCollisionShape(level, at).isEmpty() && !there.getCollisionShape(level, at).isEmpty();
     }
 }
