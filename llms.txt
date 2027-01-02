@@ -327,7 +327,7 @@
 
 - [Cotter Documentation](suite/cotter/docs/index.md): Standalone technical documentation for Cotter (0.2.1): grades through Create's machines, and gas from open ends of its pipes.
 
-- [Dwindle Documentation](suite/dwindle/docs/index.md): Standalone technical documentation for Dwindle (0.7.0): a tiny player's body, flying and climbing, the way in and back, what they can't do, and tiny blocks.
+- [Dwindle Documentation](suite/dwindle/docs/index.md): Standalone technical documentation for Dwindle (0.8.0): a tiny player's body, flying and climbing, the way in and back, what they can't do, and tiny blocks.
 
 - [Effluvia Documentation](suite/effluvia/docs/index.md): Standalone technical documentation for Effluvia (0.1.0): cloud blocks, data files, the engine, the service that runs it and the saved gas table.
 
@@ -406,6 +406,8 @@
 - [Hidden Test Clients](knowledge/guides/testing/hidden-clients.md): How a test client runs on a Windows desktop that nobody sees, why it can't take the mouse, how to end it from outside, and what the proof showed.
 
 - [How Much Is Tested](knowledge/guides/testing/how-much-is-tested.md): Which tests a change needs to show that it works, which wait for a release, when a result still counts, and what a failing test gets.
+
+- [Scenes on Another PC](knowledge/guides/testing/scenes-on-another-pc.md): tools/play-scene.js plays one listed scene of the game in a fresh clone on another PC, judges it, and hands back texts and pictures.
 
 - [Test Pack Tiers](knowledge/guides/testing/test-packs.md): Tier rules for light, test, and full pack subsets, reference/testpack-tiers.json maintenance, testpack-list.ps1 flags, and open tier pins.
 

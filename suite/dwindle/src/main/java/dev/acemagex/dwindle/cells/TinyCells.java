@@ -152,6 +152,13 @@ public final class TinyCells {
         }
     }
 
+    /** How many blocks stand in it, whole and small. */
+    public int standing() {
+        final int[] out = {0};
+        forEach((spot, s) -> out[0]++);
+        return out[0];
+    }
+
     /** Every block that occurs, each once. */
     public List<BlockState> blocks() {
         return kinds.stream().flatMap(Cell::blocks).distinct().toList();
@@ -322,6 +329,7 @@ public final class TinyCells {
             }
             kinds.add(c);
         }
+        if (kinds.stream().filter(c -> !c.equals(Cell.AIR)).mapToInt(Cell::count).sum() > MOST) return NONE;
         final long[] raw = tag.getLongArray(CELLS);
         final int bits = bits(kinds.size());
         if (raw.length != (SIZE + 64 / bits - 1) / (64 / bits)) return NONE;

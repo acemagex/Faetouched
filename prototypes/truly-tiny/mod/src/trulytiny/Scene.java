@@ -88,6 +88,10 @@ public final class Scene {
             new Spells(d, this).script();
             return;
         }
+        if ("carry".equals(System.getProperty("trulytiny.only"))) {
+            new Carry(d, this).script();
+            return;
+        }
         final boolean rooms = "rooms".equals(System.getProperty("trulytiny.only"));
         if (rooms || "houses".equals(System.getProperty("trulytiny.only"))) {
             new Houses(d, this).script(rooms);

@@ -1,6 +1,6 @@
 ---
 title: "Dwindle Documentation"
-summary: "Standalone technical documentation for Dwindle (0.7.0): a tiny player's body, flying and climbing, the way in and back, what they can't do, and tiny blocks."
+summary: "Standalone technical documentation for Dwindle (0.8.0): a tiny player's body, flying and climbing, the way in and back, what they can't do, and tiny blocks."
 kind: router
 status: active
 updated: 2027-01-01
@@ -9,7 +9,7 @@ covers:
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/**
 ---
 
-# Dwindle (`0.7.0`)
+# Dwindle (`0.8.0`)
 
 The game can make a player a sixteenth as large and no smaller, and then leaves them walking 16 of their own widths in a step, seeing through every wall they touch, and stuck in the ceiling when they grow. Dwindle mends that, and [goes down to 1/32](body.md#how-small). It lets players shrink by a drink and grow back by a key, and refuses what they are too small for.
 
@@ -19,7 +19,7 @@ The game can make a player a sixteenth as large and no smaller, and then leaves 
 | [Climbing](climbing.md) | What a tiny player climbs, the block tag for it, how fast |
 | [Growing back](growing.md) | How room is found, what is saved, death and other worlds |
 | [Among the large](tiny.md) | The way in and back, what is refused while tiny and how one sees it, who doesn't notice, no harm to the large |
-| [Tiny blocks](tiny-blocks.md) | Real blocks full of tiny ones and small furniture: how they are kept, drawn and used, and the house to see them in |
+| [Tiny blocks](tiny-blocks.md) | Real blocks full of tiny ones and small furniture: how they are kept, drawn, used and carried, and the house to see them in |
 
 ## Commands
 
@@ -60,9 +60,9 @@ How small anybody is, whatever the cause, is the game's own `getScale()`. What a
 | `rules` | The numbers, the order of the search for room, and how light spreads among tiny blocks. Knows nothing of the game, so the unit tests hold it |
 | `body` | The attributes that follow the size (`Body`), shrinking and growing (`Sizes`), what is saved (`Small`), the file (`Settings`) |
 | `tiny` | [Among the large](tiny.md): the way in (`WayIn`) and back (`WayBack`), `Refused`, `Unnoticed`, `Harmless`, `Comforts`, `Crossed`, `Voice`; [what is climbed](climbing.md) (`Rough`) |
-| `cells` | [Tiny blocks](tiny-blocks.md): what a real block holds of them (`TinyCells`) and where (`Spot`), their shape, their use, and the house |
+| `cells` | [Tiny blocks](tiny-blocks.md): what a real block holds of them (`TinyCells`) and where (`Spot`), their shape, their use, the item (`TinyItem`, `Carried`), and the house |
 | `net` | The server's numbers, to each player as they join and at each change; the key, to the server |
 | `client` | The camera (`Eyes`), the key, how tiny blocks are drawn (`TinyModels`, `TinyLooks`, `Flame`), and the mixins: a player's own computer moves them, so pushes without an attribute are mended there |
 | `test` | The server rows, `/dwindle test row <name>` under Heddle's test switch |
 
-**Tests:** the unit tests run with the build; 39 server rows ([testing/world.json](../testing/world.json)) play shrinking, growing, gliding, climbing, dying, leaving, joining and each refusal with a stand-in player, the refusals beside the same thing done at full size, and living in the tiny house; three planted faults guard what is saved, what is refused and what lies in a tiny chest. What tiny blocks cost: `node tools/suite-rows.js dwindle --list times.json`. The mixins can only be looked at in a client.
+**Tests:** the unit tests run with the build; 42 server rows ([testing/world.json](../testing/world.json)) play shrinking, growing, gliding, climbing, dying, leaving, joining and each refusal with a stand-in player, the refusals beside the same thing done at full size, living in the tiny house and carrying it; six planted faults guard what is saved, what is refused, what lies in a tiny chest and what is carried. On a contraption of Create's: `node tools/suite-rows.js dwindle --with create --list with-create.json`. What tiny blocks cost: `node tools/suite-rows.js dwindle --list times.json`. The mixins can only be looked at in a client.

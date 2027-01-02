@@ -21,6 +21,7 @@ const { listJavaProcesses } = require(path.join(env.repo, 'tools/headless-test.j
 const isNeighbour = require(path.join(env.repo, 'tools/headless-slots.js')).neighbours(); // the other test client, when the line lets two run
 const { inSlot } = require(path.join(env.repo, 'tools/build-in-slot.js'));
 const hidden = require(path.join(env.repo, 'tools/hidden-desktop.js'));
+const castle = require(path.join(env.repo, 'tools/castle-switch.js'));
 const { tempRoot } = require(path.join(env.repo, 'tools/temp.js'));
 
 const argv = process.argv.slice(2);
@@ -106,7 +107,7 @@ function prepare(name, test) {
   for (const d of fs.readdirSync(game)) if (d !== 'mods') fs.rmSync(path.join(game, d), { recursive: true, force: true });
   fs.cpSync(path.join(work, 'pack/pristine'), game, { recursive: true });
   if (!/^soundCategory_master:0\.0\r?$/m.test(fs.readFileSync(path.join(game, 'options.txt'), 'utf8'))) env.fail('the copy is not muted');
-  if (!/^\s*castle\s*=\s*false\b/m.test(fs.readFileSync(path.join(game, 'config/wicket-client.toml'), 'utf8'))) env.fail('the castle is not switched off in the copy');
+  castle.off(path.join(game, castle.FILE));
   for (const f of fs.readdirSync(path.join(game, 'mods'))) if (/^faetouched_fixes-.*\.jar$/.test(f)) fs.rmSync(path.join(game, 'mods', f));
   for (const j of [fixes, test]) fs.copyFileSync(j, path.join(game, 'mods', path.basename(j)));
   return game;
