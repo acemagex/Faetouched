@@ -25,8 +25,56 @@
       "key": "dwindle/tiny-blocks-are-kept",
       "row": "dwindle-tiny-kept",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyBlockEntity.java",
-      "from": "            one.putInt(SPOT, c.spot);",
-      "to": "            one.putInt(SPOT, Spot.cell(c.spot));"
+      "from": "        one.putInt(SPOT, c.spot);",
+      "to": "        one.putInt(SPOT, Spot.cell(c.spot));"
+    },
+    {
+      "name": "a carried house turns and its chests don't",
+      "key": "dwindle/a-house-is-carried-whole",
+      "row": "dwindle-tiny-carried",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyBlockEntity.java",
+      "from": "            c.spot = Spot.turned(c.spot, by);",
+      "to": ""
+    },
+    {
+      "name": "a carried house that may not stand there falls as well",
+      "key": "dwindle/a-carried-house-is-there-once",
+      "row": "dwindle-tiny-once",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyBlock.java",
+      "from": "!level.restoringBlockSnapshots && ",
+      "to": ""
+    },
+    {
+      "name": "a carried house takes along whatever its chests hold",
+      "key": "dwindle/a-carried-house-stays-small",
+      "row": "dwindle-tiny-full",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyBlockEntity.java",
+      "from": "more.size() > Carried.MOST",
+      "to": "more.size() > 64 * Carried.MOST"
+    },
+    {
+      "name": "tiny hands leave a flower on nothing",
+      "key": "dwindle/tiny-hands-build",
+      "row": "dwindle-tiny-sets",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Hands.java",
+      "from": "                next.add(beside);",
+      "to": "                small.note(beside, s);"
+    },
+    {
+      "name": "tiny hands count a heap twice in a pouch that comes back",
+      "key": "dwindle/no-tiny-block-is-doubled-or-lost",
+      "row": "dwindle-tiny-circle",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Bag.java",
+      "from": "            Pouch.put(all.getItem(pouch), in.with(heap.kind(), heap.count()));\n            all.setItem(i, ItemStack.EMPTY);",
+      "to": "            Pouch.put(all.getItem(pouch), in.with(heap.kind(), heap.count()));"
+    },
+    {
+      "name": "tiny hands take a heap on the ground twice",
+      "key": "dwindle/what-comes-back-is-what-went-in",
+      "row": "dwindle-tiny-same",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Hands.java",
+      "from": "            stack.setCount(0);",
+      "to": "            stack.setCount(1);"
     }
   ]
 }

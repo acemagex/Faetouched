@@ -71,6 +71,8 @@ public final class AnnealClient {
             final ItemStack stack = e.getItemStack();
             final Definitions<Item> defs = AnnealData.client();
             defs.ofBlank(stack.getItem()).map(id -> defs.works().get(id)).filter(work -> defs.next(work).isPresent()).ifPresent(work -> e.getToolTip().add(PieceItem.goesOn(work)));
+            if (defs.forks(stack.getItem())) e.getToolTip().add(PieceItem.byPattern());
+            if (defs.isPattern(stack.getItem())) e.getToolTip().add(Component.translatable("anneal.pattern.use").withStyle(ChatFormatting.GRAY));
             final int purity = AnnealItems.purity(stack);
             final Optional<Double> best = AnnealItems.bestOfBlank(defs, stack).filter(b -> b < 1);
             // a blank of metal that no bloomery made says so too: its smith is to know before the work, not after it
