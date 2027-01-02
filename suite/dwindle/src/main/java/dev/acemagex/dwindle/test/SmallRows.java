@@ -176,6 +176,10 @@ final class SmallRows {
         counts(s, p, Items.OAK_DOOR, 0, WHOLE - 3);
         s.level.setBlock(in.above(), Blocks.STONE.defaultBlockState(), 2);
         s.check(!click(s, high) && at(s, in, 24, 31, 16).isAir(), "a door stands with its upper half in a real stone");
+        // nothing of a real torch is in the way of a door, and its block is taken all the same
+        s.level.setBlock(in.above(), Blocks.TORCH.defaultBlockState(), 2);
+        s.check(!click(s, high) && at(s, in, 24, 31, 16).isAir() && s.level.getBlockState(in.above()).is(Blocks.TORCH), "a door is set down with its upper half where a real torch stands");
+        counts(s, p, Items.OAK_DOOR, 0, WHOLE - 3);
         s.level.setBlock(in.above(), Blocks.AIR.defaultBlockState(), 2);
         s.check(click(s, high) && door(at(s, in, 24, 31, 16), DoubleBlockHalf.LOWER) && door(at(s, in.above(), 24, 0, 16), DoubleBlockHalf.UPPER), "over the edge a door is " + at(s, in, 24, 31, 16) + " and " + at(s, in.above(), 24, 0, 16));
         // a click opens both halves, from either
