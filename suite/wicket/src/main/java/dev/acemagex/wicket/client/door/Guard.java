@@ -57,11 +57,19 @@ public final class Guard {
     /**
      * True: the mod hears of it when the player is there. These are read on a network thread, while the game takes its own
      * messages, the recipes among them, from its list of tasks. A mod relies on that order.
+     *
+     * <p>What they may hear at once is told on the game's own thread, in its turn there. With two sessions open a network thread that asks
+     * the game for the player may find the other one's, or none while the castle is still being joined. NeoForge throws then, and that
+     * would cut the line.
      */
     public static boolean waits(final ClientCommonPacketListener l, final ClientboundCustomPayloadPacket p) {
         if (!(l instanceof ClientPacketListener) || Passes.inToMod(p.payload().type().id().getNamespace(), p.payload().type().id().getPath())) return false;
         final Session s = beside();
-        if (s == null) return false;
+        if (s == null) {
+            if (Sessions.of() == null || Minecraft.getInstance().isSameThread()) return false;
+            Minecraft.getInstance().execute(() -> NetworkRegistry.handleModdedPayload(l, p));
+            return true;
+        }
         if (!s.mute) s.in.addInTurn(Minecraft.getInstance(), () -> NetworkRegistry.handleModdedPayload(l, p), Runnable::run);
         return true;
     }

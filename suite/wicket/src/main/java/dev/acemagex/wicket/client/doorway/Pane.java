@@ -55,6 +55,11 @@ final class Pane {
         return packs.inUse();
     }
 
+    /** Whether a pack draws the land as its light sees it just now. */
+    boolean inShadow() {
+        return packs.inShadow();
+    }
+
     /** How far from the eye stones are drawn that lie over those of a pack, as a share of their distance: before them, and behind the opening. */
     float stones() {
         return packs.inUse() ? 1 - NEARER_IN_A_PACK / 2 : 1;

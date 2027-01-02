@@ -69,6 +69,8 @@ public final class Leaving {
     /** The moment between two ticks at which the last picture stood. */
     private static float at;
     private static long since;
+    /** That picture covers the game, and nobody has told it to go. */
+    private static boolean covers;
     /** When the castle had the player back, 0 before; and whether the picture was told to melt. */
     private static long back;
     private static boolean melts;
@@ -89,6 +91,7 @@ public final class Leaving {
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> {
             if (back != 0) look();
             else if (hall != 0) stand();
+            else if (covers && !begun && !isOn()) lost();
         });
     }
 
@@ -126,7 +129,7 @@ public final class Leaving {
         last = null;
         if (!out) {
             forget();
-            picture.drop();
+            uncover();
             return false;
         }
         Choosing.IT.leaves(folder);
@@ -158,6 +161,7 @@ public final class Leaving {
             // where that picture had the player, between two ticks: the door goes on showing the land from there
             at = mc.getTimer().getGameTimeDeltaPartialTick(true);
             from = Passage.From.of(mc.player.getPosition(at), mc.player.getViewYRot(at), mc.gameRenderer.getMainCamera());
+            covers = true;
             picture.keep();
             Sessions.LOG.info("Wicket: the player leaves the world through the door; its last picture took {} ms", (System.nanoTime() - since) / 1_000_000);
             return true;
@@ -165,7 +169,7 @@ public final class Leaving {
             // whatever it was, the game has to go on leaving
             Sessions.LOG.error("Wicket: the world's last picture could not be taken, so it is left as it always was", e);
             forget();
-            picture.drop();
+            uncover();
             return false;
         }
     }
@@ -201,7 +205,7 @@ public final class Leaving {
         begun = false;
         if (!Sessions.enterFrom(last)) {
             forget();
-            picture.drop();
+            uncover();
             return;
         }
         // the session has it now, and lets it go with the land
@@ -228,7 +232,23 @@ public final class Leaving {
     private static void seen() {
         if (back == 0 || melts) return;
         melts = true;
+        covers = false;
         picture.melt();
+    }
+
+    private static void uncover() {
+        covers = false;
+        picture.drop();
+    }
+
+    /**
+     * The world was closed before the castle had the player: its line broke, or its server ended. Nobody comes out of its door any more, so
+     * they see the castle being joined, and come into it as they do from the title.
+     */
+    private static void lost() {
+        Sessions.LOG.warn("Wicket: the world is closed before the castle has the player, so its last picture goes");
+        forget();
+        uncover();
     }
 
     private static void inTheHall() {
@@ -297,7 +317,7 @@ public final class Leaving {
         begun = false;
         over();
         forget();
-        if (picture != null) picture.drop();
+        if (picture != null) uncover();
         // at once: what comes next may be the end of the game
         if (isOn()) Beside.giveUpNow();
         Sessions.neverEntered();

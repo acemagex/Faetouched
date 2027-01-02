@@ -41,7 +41,7 @@ async function parts(tmp) {
         assert(!/WHOLE_ENV|FAETOUCHED_WHOLE_TURN/.test(text) || text.includes("'.faetouched-headless'"), `${r.name}: asks for a turn without a look whether this PC has a line`);
       }
       // a runner that lends a castle needs a server, and the row must say so
-      const lends = r.steps.some((s) => /wicket-(title|doorway)|lobby-door/.test(s[0]));
+      const lends = r.steps.some((s) => /wicket-(title|doorway)|lobby-door/.test(s[0]) && !s.includes('others-alone-shaded'));
       assert.strictEqual(!!r.castle, lends, `${r.name}: castle`);
       // no time is judged there, and the row says so
       if (r.castle) assert(r.steps.at(-1).includes('--times-told') && /How long/.test(r.not), `${r.name}: times`);

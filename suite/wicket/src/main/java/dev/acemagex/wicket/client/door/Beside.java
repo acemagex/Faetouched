@@ -131,8 +131,9 @@ public final class Beside {
     }
 
     /** There is a doorway to go through: worlds open beside the castle. */
-    public static void openFromNowOn() {
+    public static void openFromNowOn(final IEventBus modBus) {
         open = true;
+        Stands.listen(modBus);
     }
 
     /** How many chunks of its land are there. */

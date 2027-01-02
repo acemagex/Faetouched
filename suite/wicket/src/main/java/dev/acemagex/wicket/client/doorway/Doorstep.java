@@ -21,6 +21,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -34,6 +35,7 @@ import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import org.joml.Matrix4f;
 import org.slf4j.Logger;
 
 /**
@@ -43,6 +45,8 @@ import org.slf4j.Logger;
 public final class Doorstep {
 
     private static final Logger LOG = LogUtils.getLogger();
+    /** For the hook; null with the castle switched off. */
+    private static FreeDoors names;
 
     private final Beyond beyond;
     private final Orbs orbs;
@@ -91,6 +95,7 @@ public final class Doorstep {
             LOG.error("Wicket: no world can be seen through the doorway in this run", e);
         }
         d.free = new FreeDoors(beyond, d.sight, d.portals, d.pane);
+        names = d.free;
         modBus.addListener(RegisterShadersEvent.class, d::shaders);
         // another mod may say that World Preview's map is right: without that word there is none in the castle
         modBus.addListener(InterModProcessEvent.class, e -> e.getIMCStream("true_map"::equals).forEach(m -> Land.vouch(m.senderModId(), m.messageSupplier().get())));
@@ -106,6 +111,16 @@ public final class Doorstep {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RenderHighlightEvent.Block.class, d.orbs::outline);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, MovementInputUpdateEvent.class, Crossing::walk);
         return d.sight != null;
+    }
+
+    /** For the hook: whether a door that stands free may be painted over the plates behind the names in this land. */
+    public static boolean keepsPlates(final Level land) {
+        return names != null && names.keepsPlates(land);
+    }
+
+    /** For the hook: a name is about to be drawn there, so many of its own units wide. */
+    public static void plate(final Matrix4f at, final int wide) {
+        names.plates.keep(at, wide);
     }
 
     private void tick() {

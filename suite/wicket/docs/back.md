@@ -42,7 +42,7 @@ Two steps lead back, and neither loads anything. For both the castle and the wor
 
 **Whoever has walked and is within two blocks of the castle's door holds it open.** One who only stands where they were put doesn't, or the world might never close by itself.
 
-**Closed in order, and at once:** when another world is chosen, the game or the castle ends, or memory runs short.
+**Closed in order, and at once:** when another world is chosen, the game or the castle ends, memory runs short, or its line breaks. If that comes before the castle has the player, the world's last picture goes at once (`Leaving.lost`): they see the castle being joined, and come into it as from the title.
 
 **The world is left in the way before 0.10.0,** closed first and with only its land behind the door, if it is open to others (LAN), its player is dead, or what waited for them isn't told yet. With less than 1.5 GB free its land isn't kept either.
 
@@ -59,6 +59,7 @@ Two steps lead back, and neither loads anything. For both the castle and the wor
 - **What mods send to the castle while they know the world** isn't sent, and what the castle's server tells them waits until the world is closed (`Guard`).
 - **The castle can't change what the game has only once.** Joining a server puts its tags, settings, data maps and numbers of blocks in the place of the game's own, and a world that is open uses those. While one is, the castle's are left out (`Sessions.sparesTheWorld`). A mod that sends such things of its own while a player joins isn't covered; SpectreLib's are thrown away at the step back in.
 - **EMI begins its book again** if it was still filling it at "Save and Quit" and the player steps back in (`OtherMods.emiReadsAgain`). It reads for some seven seconds after one comes into a world, on a thread of its own, and until the castle is there the game has no land to ask. In the whole pack it then lacked 30,000 of 109,000 recipes, or broke off. In an ordinary start the next world has it read everything anew; here none comes.
+- **What a server tells a mod while two sessions are open** is heard on the game's own thread, in its session (`Guard.waits`). Just Enough Structures 1.4.1 asks for the player on the line's thread. On the way back the game has none for a moment, so NeoForge threw and the world's line was cut, and its last picture stood for 90 s.
 - **What the world still had to say** as the player leaves is heard in the world and not in the castle (`Sessions.finish`).
 
 ## What Was Tried
@@ -69,6 +70,7 @@ By `prototypes/wicket-title/run.js`, 2027-01-01, in the small game, and `door` i
 |---|---|
 | `door back` | Back and in again, gone two blocks away, hurt and killed from the castle, another world chosen, the menu |
 | `door stand` | Back in after "Save and Quit", with the castle closed and still open, faded, held open, another world chosen, the world opened to others, the game closed while the castle is being joined, and the save as a killed game leaves it |
+| `door cut` | The moment on the way back in which the game has no player: a message that asks for one, and in another world its line cut. Then a third world, as ever |
 | `door` | A world that was walked out of and stepped back into in both ways leaves the save, the settings and the chat of an ordinary opening |
 
 **In the whole pack:**
@@ -83,4 +85,3 @@ By `prototypes/wicket-title/run.js`, 2027-01-01, in the small game, and `door` i
 - Whether it is Just Enough Structures that has EMI begin again by itself, some 70 to 130 ms after a step back in. It fits: whoever leaves a world within two seconds finds 3,919 of 109,270 recipes missing, that mod took 0 ms in every such list and in no full one, and EMI read again once they were back in the world. It cost no slow picture.
 - **A world with settings of its own for a SpectreLib mod** (Comforts): a file in the world's `serverconfig` folder. After a step back in it goes on with the settings for all worlds until it is opened anew, since the castle's are thrown away with the world's (`OtherMods.forgetTheCastlesSettings`). The file stays as it is.
 - Going back to a castle from a server. The castle ends before a server is joined.
-- Other players who see the door.

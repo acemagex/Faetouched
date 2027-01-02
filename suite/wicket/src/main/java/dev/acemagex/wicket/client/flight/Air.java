@@ -182,8 +182,8 @@ public final class Air {
     }
 
     /** For the hook: a name is about to be drawn there, so many of its own units wide. */
-    public static void plate(final Matrix4f at, final int wide) {
-        Plates.keep(at, wide, (int) (Minecraft.getInstance().options.getBackgroundOpacity(0.25F) * 255) << 24);
+    public static void plate(final Level land, final Matrix4f at, final int wide) {
+        seen(land).heaven.plates.keep(at, wide);
     }
 
     /** For the hook: the colour of the night over the castle, or null. A shader pack makes its haze of it. */

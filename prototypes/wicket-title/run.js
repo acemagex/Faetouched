@@ -34,6 +34,9 @@
 //   node run.js [pack] door stand  "Save and Quit" leaves the world standing behind the castle's door: back into it, or away until it fades, and what
 //                        the disk holds meanwhile (StandPart)
 //
+//   node run.js door cut   the moment on the way back in which the game has no player: a message that asks for one comes then, and in another
+//                        world the line is cut (CutPart)
+//
 //   node run.js [pack] door page   without a castle: the page for a new world with World Preview's map (PagePart), beside C2ME. Once as it
 //                        ships, once with the Fixes' world_preview_no_standstill off, and with few mods first with world_preview_put_away off:
 //                        there the picture must stand still, and here the page must not be left. The land must be the same (--fixes <jar>)
@@ -99,7 +102,7 @@ const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-ti
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
 const beside = folder(argv, work, env.fail), isNeighbour = neighbour(beside);
 if ((beside || process.env.FAETOUCHED_CLIENT_TURN) && argv.includes('--press-accept')) env.fail('--press-accept starts a javaw.exe, which stops a neighbour: not with --beside or in a client\'s turn');
-const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), LEFT = PAGE && argv.includes('left'), START = DOOR && argv.includes('start'), MAPS = DOOR && argv.includes('maps'), MENU = MAPS || DOOR && argv.includes('menu'), ONCE = DOOR && argv.includes('once'), STRAIGHT = ONCE && argv.includes('straight'), TOLD = argv.includes('--times-told'), PASSAGE = argv.includes('passage'), WORKS = argv.includes('works'), NAMED = argv.includes('named'), FLIGHT = PASSAGE || WORKS || NAMED || argv.includes('flight'), WAIT = DOOR && argv.includes('wait'), BACK = DOOR && argv.includes('back'), STAND = DOOR && argv.includes('stand'), HALL = DOOR && argv.includes('hall'), READ = DOOR && argv.includes('read'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK && (PASSAGE || WORKS || NAMED) ? 30 : PACK || DOOR ? 20 : 10;
+const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), LEFT = PAGE && argv.includes('left'), START = DOOR && argv.includes('start'), MAPS = DOOR && argv.includes('maps'), MENU = MAPS || DOOR && argv.includes('menu'), ONCE = DOOR && argv.includes('once'), STRAIGHT = ONCE && argv.includes('straight'), TOLD = argv.includes('--times-told'), PASSAGE = argv.includes('passage'), WORKS = argv.includes('works'), NAMED = argv.includes('named'), FLIGHT = PASSAGE || WORKS || NAMED || argv.includes('flight'), WAIT = DOOR && argv.includes('wait'), BACK = DOOR && argv.includes('back'), STAND = DOOR && argv.includes('stand'), CUT = DOOR && argv.includes('cut') && !argv.includes('read'), HALL = DOOR && argv.includes('hall'), READ = DOOR && argv.includes('read'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK && (PASSAGE || WORKS || NAMED) ? 30 : PACK || DOOR ? 20 : 10;
 if (START && !(ACCEPT && PACK)) env.fail('"start" is played with "pack" and --press-accept only');
 if (argv.includes('straight') && !(STRAIGHT && PACK)) env.fail('"straight" is played with "pack door once": it opens a world that was brought along');
 const CASTLE = argv.includes('--castle') ? path.resolve(argv[argv.indexOf('--castle') + 1] || '') : null, NAME = argv.includes('--name') ? argv[argv.indexOf('--name') + 1] || '' : 'crescent';
@@ -126,7 +129,7 @@ const USUAL_MB = PACK ? (DOOR ? 8000 : FLIGHT ? 6000 : 5000) : DOOR || FLIGHT ? 
 // a castle is lent only while 7.5 GB are free (tools/headless-test.js), and the whole pack has taken 8.8 by then: with 15.0 at the start none was.
 // A smaller castle changes nothing about that: the tool keeps 3.5 GB for any of them
 // "pack door start" asked for 15 until 2027-01-01. The door once in the whole pack took 12.8 GB at most in two installs of that day, and with less than 1.2 GB free a run ends itself
-const NEEDS_GB = (PACK ? (PAGE ? 12 : ONCE ? 14.5 : START ? 14 : DOOR ? 16.5 : 13) : DOOR || FLIGHT ? 8 : 6) + (HEAP_MB - USUAL_MB + (PACK && DOOR && !START && !ONCE ? 0 : CASTLE_MB - 2560)) / 1000; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
+const NEEDS_GB = (PACK ? (PAGE ? 12 : ONCE ? 14.5 : START ? 14 : READ ? 17.4 : DOOR ? 16.5 : 13) : DOOR || FLIGHT ? 8 : 6) + (HEAP_MB - USUAL_MB + (PACK && DOOR && !START && !ONCE ? 0 : CASTLE_MB - 2560)) / 1000; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
 const slash = (p) => p.split(path.sep).join('/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // what Wicket's own start gives its server (start/Launch.java), save that the terms were settled for this one by whoever set it up
@@ -203,7 +206,7 @@ function packJar(start) {
 // Immersive Portals keeps worlds of its own beside the game's, so the door is tried with it. Without our fixes it stops the game beside this Sodium
 const fixes = DOOR || PACK ? fixesJar() : null;
 // the door both ways, with a mod that paints a map of each land
-const MAPPED = DOOR && !(PAGE || START || MENU || ONCE || WAIT || BACK || STAND || HALL);
+const MAPPED = DOOR && !(PAGE || START || MENU || ONCE || WAIT || BACK || STAND || CUT || HALL);
 const both = DOOR && !PACK ? [...['immersive_portals-', 'cloth-config-'].map(packJar), fixes] : [], clientOnly = both.length ? [packJar('sodium-neoforge-'), packJar('world_preview-'), ...(PAGE ? [packJar('c2me-neoforge-mc')] : []), ...(HALL ? ['modernfix-neoforge-', 'ferritecore-'].map(packJar) : []), ...(MAPPED ? [packJar('journeymap-neoforge-')] : [])] : [];
 
 /** The libraries of the game and its loader, from the installer and the metadata Prism downloaded. */
@@ -701,7 +704,7 @@ function sameLand(played) {
   const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : PASSAGE ? '-passage' : WORKS ? '-works' : NAMED ? '-named' : FLIGHT ? '-flight' : '')), played = [];
   fs.rmSync(all, { recursive: true, force: true });
   // the first start finds nothing in the computer's memory yet, so the two whose times are compared come after it
-  const parts = START ? ['start-own', 'asleep-own'] : MENU ? [MAPS ? 'maps' : 'menu'] : LEFT ? ['page-left'] : PAGE ? [...(PACK ? [] : ['page-unmended']), 'page-waits', 'page'] : WAIT ? ['wait'] : BACK ? ['back'] : STAND ? ['stand'] : HALL ? ['hall'] : READ ? (!PACK ? ['read'] : argv.includes('cut') ? ['read-cut'] : ['read', 'read-cut']) : ONCE ? [STRAIGHT ? 'door-straight' : 'door-once'] : WORKS ? ['works', 'works-next'] : NAMED ? ['named'] : PASSAGE ? (PACK || argv.includes('plain') ? ['passage'] : ['passage', 'passage-shaders']) : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK ? [] : ['door-next']), ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
+  const parts = START ? ['start-own', 'asleep-own'] : MENU ? [MAPS ? 'maps' : 'menu'] : LEFT ? ['page-left'] : PAGE ? [...(PACK ? [] : ['page-unmended']), 'page-waits', 'page'] : WAIT ? ['wait'] : BACK ? ['back'] : STAND ? ['stand'] : CUT ? ['cut'] : HALL ? ['hall'] : READ ? (!PACK ? ['read'] : argv.includes('cut') ? ['read-cut'] : ['read', 'read-cut']) : ONCE ? [STRAIGHT ? 'door-straight' : 'door-once'] : WORKS ? ['works', 'works-next'] : NAMED ? ['named'] : PASSAGE ? (PACK || argv.includes('plain') ? ['passage'] : ['passage', 'passage-shaders']) : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK ? [] : ['door-next']), ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
   for (const part of parts) {
     played.push(await play(test, part, all));
     if (played.at(-1).why) break; // stopped from outside: the next would fare no better

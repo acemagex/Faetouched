@@ -55,6 +55,12 @@ Results and pictures go to `~/faetouched-wicket-doorway/run`, or into the folder
 
 **The parts `stars` and `stars-shaded`** play [the door of stars](../../suite/wicket/docs/door-of-stars.md), without the pack's shaders and with them. The scene itself says how far a world is. The shut door must be blue and its stars must move. The gold must stand as high on the frame's left side as the world has come, run back down for another world and not vanish, and fill the whole opening before the middle tears. Planted faults: stars that stand still, and nothing laid on the stones. Then a real world is loaded, and no gold may be left over it. The pictures `53-*` and `58-*` show the door from the side, from close up and from afar.
 
+**The part `others-shaded`** (`others` without the pack's shaders) shows what players see of each other's doors, and here the scene says nothing by hand: every door goes the whole way, over a server and back. `Guest` is the other player, a real one on a connection that goes nowhere. First they join the player's own world, marked as open to others, and come by their door (films of both ends). Then the player walks to the castle's server as to any other, where a guest notes what they are told, and sees the guest's door over a real line.
+
+**`--part others-alone-shaded`** is the first half alone, in a world opened from the title. It starts no server, so [another PC](../../knowledge/guides/testing/scenes-on-another-pc.md) can play it: the row `small-wicket-others`.
+
+**`node run.js rows`** needs no client: three guests on a bare server, one of them without Wicket, and each step of a door in turn. The script's answer is "every row holds".
+
 **The part `left`** plays what the door does with a world that the player has come out of, and with one who waits and is carried along. The scene says both by hand. The land is seen in the open door, nobody steps through, it fades to the night without any gold, and its keeper is told once. One who is carried takes the door along evenly from picture to picture, and one who falls goes on falling as fast after the step.
 
 **A game that hangs** ends itself after 180 seconds without a tick, and writes down where it stood. Otherwise it would hold the computer until its time is up.

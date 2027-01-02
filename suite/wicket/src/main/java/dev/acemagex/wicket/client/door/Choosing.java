@@ -18,6 +18,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.DirectoryLock;
@@ -168,6 +169,7 @@ public final class Choosing implements Beyond {
         state = State.NOTHING;
         if (c instanceof Server s) {
             // ends the castle's session itself. Should the server refuse, the way back from there leads to the castle
+            Stands.goesTo(s.data());
             ConnectScreen.startConnecting(new TitleScreen(), Minecraft.getInstance(), ServerAddress.parseString(s.data().ip), s.data(), false, null);
         } else {
             Sessions.LOG.info("Wicket: the player goes into the world; {} MB were free at least while it was open beside the castle", least);
@@ -179,7 +181,8 @@ public final class Choosing implements Beyond {
 
     @Override
     public List<Standing> standing(final float part) {
-        return Stands.all(Minecraft.getInstance().level);
+        final ClientLevel level = Minecraft.getInstance().level;
+        return Theirs.with(Stands.all(level), level);
     }
 
     @Override
