@@ -82,7 +82,7 @@ The last two starts must agree, at twelve places: on the maps of two seeds, and 
 
 **What the land is called:** the first world of the session is the one made after the maps, as it may well be for a player. At the end the same trial makes one of the same seed without a map. In each world the game's lists of biomes and the like must have the order of the server's, and the biome under the player the same name and colours. The minimap is a closed mod, so what it says stands in the pictures alone, beside the game's own words (F3).
 
-**Wicket's own castle, in a few minutes:** `run.js pack door start --press-accept`, for what a lent server can't show. The yes, Wicket's own process, the hall, one world through the door and back, with the heap and `free_mb` as the player has them. A second start kills the game while the castle sleeps behind that world: nothing of it may be left.
+**Wicket's own castle, in a few minutes:** `run.js pack door start --press-accept`, for what a lent server can't show. The yes, Wicket's own process, the hall, one world through the door and back, with the heap and `free_mb` as the player has them. A second start kills the game while the castle sleeps behind that world: nothing of it may be left. With `--castle <zip>` [a castle with a name](../../suite/wicket/docs/castle-file.md#which-one-counts) stands in both starts, by the word of its own server, and the first one ends by its boat. `--own-castle` lays the player's own beside it, which must stay the same file.
 
 **The lent castle gets Java's settings as Wicket gives them** (`CASTLE_JAVA`, after `start/Launch.java`): change both together. With half the heap its server ran at a quarter of its speed in the whole pack, and the way back took 42 s, which said nothing about Wicket.
 
