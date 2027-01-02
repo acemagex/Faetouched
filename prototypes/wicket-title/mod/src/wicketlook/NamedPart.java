@@ -37,6 +37,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.GameShuttingDownEvent;
 
 /**
  * A castle with a name and perhaps a picture of its own, in the whole pack: the picture while it is made, both ways in, a look at each
@@ -127,6 +128,26 @@ final class NamedPart extends FlightPart {
         world();
         s.section++;
         builds();
+    }
+
+    /** Whether this run is of a castle with a name. */
+    static boolean isAsked() { return NAME != null; }
+
+    /** The same castle on a server of Wicket's own: a world through its door and back, and out of the game by its boat. */
+    void start(final DoorPart door) {
+        s.act("begin", this::clear);
+        door.start();
+        s.section++;
+        s.act("look", () -> {
+            Scene.fact("the castle's file is the one that was asked for", castle().mods().size() > 3, castle().mods());
+            Scene.fact("the picture was seen on the way", shown == SHOWN.length, shown + " pictures of it");
+            NeoForge.EVENT_BUS.addListener(GameShuttingDownEvent.class, e -> {
+                Scene.fact("the boat: the game ends with it, by itself", MC.player != null && MC.player.getVehicle() instanceof Boat, "");
+                Scene.line("end");
+            });
+        });
+        aboard();
+        s.until("the game ends", 20, () -> false);
     }
 
     /** From every place that the generator names, by the camera alone: the player stays where they are. */
@@ -286,8 +307,8 @@ final class NamedPart extends FlightPart {
         });
     }
 
-    /** Out of the gate on foot, through the air to the landing, into the boat and out of it, and over the edge. */
-    private void water() {
+    /** Out of the gate on foot, through the air to the landing, and into the boat. */
+    private void aboard() {
         s.act("turn round and walk", () -> { MC.player.setYRot(0); hold(87, true); });
         s.until("out of the gate", 20, () -> MC.player.getZ() > 50);
         s.act("look", () -> { hold(87, false); Scene.fact("the gate can be walked through", MC.player.getY() > 99, MC.player.position()); Scene.shot("outside"); at = 0; });
@@ -306,6 +327,11 @@ final class NamedPart extends FlightPart {
             MC.gameMode.interact(MC.player, boat().getFirst(), InteractionHand.MAIN_HAND);
         });
         s.until("in the boat", 3, () -> MC.player.getVehicle() instanceof Boat);
+    }
+
+    /** Into the boat and out of it, and over the edge. */
+    private void water() {
+        aboard();
         // the game ends after 100
         s.ticks(88);
         s.act("look", () -> {

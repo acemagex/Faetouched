@@ -2962,7 +2962,7 @@
       "summary": "Path-scoped traps in long trials that start the game by script, play through worlds and compare saves and pictures afterwards.",
       "kind": "reference",
       "status": "active",
-      "updated": "2027-01-01",
+      "updated": "2027-01-02",
       "depth": 1,
       "covers": [
         "prototypes/wicket-title/**",
