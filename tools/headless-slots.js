@@ -26,6 +26,8 @@
 //                              "clients": how many test clients may run at once, 1 or 2 (default 2; `slots --clients`).
 //                              "clientBuilds": true lets builds start beside test clients (`slots --client-builds on`),
 //                              "clientServers": true bare servers that test (`slots --client-servers on`).
+//                              "tightPairs": false keeps 4 GB free beside a pair of test clients even while nobody uses the
+//                              computer (`slots --tight-pairs off`); else it is 2 GB then.
 //
 // A lock counts while its tool (a node running headless-test.js) or its server (a NeoForge dedicated server) still
 // runs, told by command line, since Windows reuses pids; a command line that can't be read counts as running. A lock
@@ -59,7 +61,10 @@ const NONHEAP_GB = 1.5; // a server's memory beyond its heap (metaspace, threads
 const BARE_NONHEAP_GB = 0.75; // the same for a bare server, which loads a few small jars
 const KEEP_TOTAL_GB = 8; // the machine's memory kept out of every headless budget (Windows, the author's programs)
 const KEEP_FREE_GB = 4; // free memory left over after a new server takes its reserve
-const CLIENT_KEEP_FREE_GB = 2; // the same after a new test client: two whole packs at once left 3.2 on 2027-01-02, and both passed (whole-computer.md)
+const PAIR_KEEP_FREE_GB = 2; // the same after a second test client, while nobody uses the computer: two whole packs at once left 3.2 on 2027-01-02, and both passed (whole-computer.md)
+const UNUSED_MS = 10 * 60000; // without mouse or keyboard for so long, nobody uses it
+const PAIR_LEAST_GB = 1.5; // with less than this free for PAIR_SHORT_MS, the younger of two clients ends
+const PAIR_SHORT_MS = 10000;
 const MAX_PACK_SLOTS = 3;
 const BARE_SLOTS = ['bare', 'bare-2', 'bare-3'];
 const BUILD_SLOTS = ['build-1', 'build-2', 'build-3'];
@@ -102,7 +107,7 @@ const gb = (n) => `${Number(n).toFixed(1)} GB`;
 
 function readSettings(scratch) {
   const f = path.join(scratch, SETTINGS);
-  if (!fs.existsSync(f)) return { packSlots: MAX_PACK_SLOTS, otherGames: game.OFF, clients: MAX_CLIENTS, clientBuilds: false, clientServers: false, file: f, given: false };
+  if (!fs.existsSync(f)) return { packSlots: MAX_PACK_SLOTS, otherGames: game.OFF, clients: MAX_CLIENTS, clientBuilds: false, clientServers: false, tightPairs: true, file: f, given: false };
   let j;
   try {
     j = JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -115,13 +120,13 @@ function readSettings(scratch) {
   if (![game.OFF, game.GENTLE, game.STILL].includes(other)) throw new Error(`${f}: otherGames is off, gentle or still, not ${JSON.stringify(other)}`);
   const clients = j.clients === undefined ? MAX_CLIENTS : j.clients;
   if (!Number.isInteger(clients) || clients < 1 || clients > MAX_CLIENTS) throw new Error(`${f}: clients is 1 or ${MAX_CLIENTS}, not ${JSON.stringify(clients)}`);
-  return { packSlots: n, otherGames: other, games: j.games, notGames: j.notGames, order: j.order, clients, clientBuilds: j.clientBuilds === true, clientServers: j.clientServers === true, file: f, given: j.packSlots !== undefined };
+  return { packSlots: n, otherGames: other, games: j.games, notGames: j.notGames, order: j.order, clients, clientBuilds: j.clientBuilds === true, clientServers: j.clientServers === true, tightPairs: j.tightPairs !== false, file: f, given: j.packSlots !== undefined };
 }
 
 // Each of two test clients needs a slot of every kind for what its own command starts.
 const clientsAtOnce = (settings) => Math.min(settings.clients, settings.packSlots);
 
-// Changes what is given, { packSlots }, { otherGames }, { clients }, { clientBuilds } or { clientServers }, and keeps the rest.
+// Changes what is given, { packSlots }, { otherGames }, { clients }, { clientBuilds }, { clientServers } or { tightPairs }, and keeps the rest.
 function writeSettings(scratch, given) {
   const { packSlots, otherGames, clients } = given;
   if (clients !== undefined && (!Number.isInteger(clients) || clients < 1 || clients > MAX_CLIENTS)) throw new Error(`--clients is 1 or ${MAX_CLIENTS}`);
@@ -1008,6 +1013,47 @@ function spareOfClient(locks, names, processes) {
   return null;
 }
 
+// How long nobody has touched mouse or keyboard, in milliseconds, or null if Windows doesn't say. What a remote control program
+// passes on counts as touched; hidden clients, builds and scripts don't.
+function unusedMs() {
+  if (process.platform !== 'win32') return null;
+  const code = 'using System; using System.Runtime.InteropServices; public static class LastInput { struct Info { public uint Size; public uint Time; } '
+    + '[DllImport(~user32.dll~)] static extern bool GetLastInputInfo(ref Info i); '
+    + 'public static long Ms() { Info i = new Info(); i.Size = 8; return GetLastInputInfo(ref i) ? (long)unchecked((uint)Environment.TickCount - i.Time) : -1; } }';
+  const r = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', `Add-Type -TypeDefinition ('${code}'.Replace('~', [string][char]34)); [LastInput]::Ms()`], { encoding: 'utf8', windowsHide: true, timeout: 15000 });
+  const text = (r.stdout || '').trim();
+  return r.status === 0 && /^\d+$/.test(text) ? Number(text) : null;
+}
+function awayMs(deps) {
+  try {
+    const ms = (deps.unusedMs || unusedMs)();
+    return Number.isFinite(ms) ? ms : null;
+  } catch (e) {
+    return null;
+  }
+}
+const inUse = (away) => `${KEEP_FREE_GB} GB stay free ${away === null ? 'since Windows does not say whether the PC is in use' : 'while the PC is in use'}`;
+
+// For the holder of a client's turn: a question to ask every second, whether it has to end for want of memory. Only the younger of two
+// does, once less than PAIR_LEAST_GB has been free for PAIR_SHORT_MS: the two fitted when it started, and something else came.
+function memoryGuard(scratch, whole, deps = {}) {
+  const freemem = deps.freemem || (() => os.freemem() / 2 ** 30);
+  const now = deps.now || Date.now;
+  let since = null;
+  return () => {
+    const free = freemem();
+    const turns = free < PAIR_LEAST_GB ? clientTurns(locksNow(scratch)).filter((l) => l.whole === whole || (deps.alive || pidAlive)(l.toolPid)) : [];
+    const age = (l) => `${l.started} ${l.whole}`;
+    const me = turns.find((l) => l.whole === whole);
+    if (!me || turns.length < 2 || turns.some((l) => age(l) > age(me))) {
+      since = null;
+      return '';
+    }
+    if (since === null) since = now();
+    return now() - since >= PAIR_SHORT_MS ? `only ${gb(free)} free for ${PAIR_SHORT_MS / 1000} s beside another test client, and it is the younger one. That is no verdict on what it tested: start it again` : '';
+  };
+}
+
 // Gives a slot to a client's turn that goes on, if there is one. Under the mutex.
 function leaveToClient(scratch, slot, but, alive) {
   const heir = clientTurns(locksNow(scratch)).find((l) => l.whole !== but && alive(l.toolPid));
@@ -1209,9 +1255,10 @@ async function acquireAll(opts, want, deps = {}) {
   const queueUp = () => fs.writeFileSync(ticketFile, `${JSON.stringify({ id, toolPid: process.pid, what: want.what, ...(client ? { client } : {}), ...(want.pauses ? { pauses: true } : {}), ...(want.first ? { first: true } : {}), since: new Date(started).toISOString(), ...(waitMs > 0 ? { givesUp: giveUpAt(line, started + stood + waitMs).toISOString() } : {}) })}\n`, { flag: 'wx' });
   // A client that lacks memory which no run of ours holds steps out of the queue after SHORT_MS, or it would hold up everybody for
   // its whole wait. It keeps its ticket's time, so it comes back to where it stood.
-  const needs = client ? client.gb + CLIENT_KEEP_FREE_GB : 0;
+  const needs = client ? client.gb + KEEP_FREE_GB : 0;
   let lacksSince = null;
   let aside = false;
+  let inUseUntil = 0; // before then nobody can have been away for long enough, so Windows is not asked again
   const attempt = (procs, listedAt) => {
     const locks = liveLocks(scratch, procs, log, listedAt);
     const others = locks.filter((l) => l.whole !== id);
@@ -1233,7 +1280,7 @@ async function acquireAll(opts, want, deps = {}) {
         aside = true;
         fs.rmSync(ticketFile, { force: true });
       }
-      return stop(`memory: ${gb(most)} would be free with everything of ours ended: a ${gb(client.gb)} test client wants ${gb(needs)} (${CLIENT_KEEP_FREE_GB} GB left over)`);
+      return stop(`memory: ${gb(most)} would be free with everything of ours ended: a ${gb(client.gb)} test client wants ${gb(needs)} (${KEEP_FREE_GB} GB left over)`);
     };
     if (aside && needs > most) return lacks();
     if (aside) {
@@ -1269,7 +1316,19 @@ async function acquireAll(opts, want, deps = {}) {
     if (turns.length) {
       const why = noRoom({ client, turns, others, settings: mine, processes: procs });
       if (why) return stop(why);
-      const mem = memoryVerdict({ reserveGb: client.gb, locks: memoryHolders(others, procs), unmanaged: unmanagedServers(procs, locks), freeGb: freemem(), totalGb: totalmem(), keepFreeGb: CLIENT_KEEP_FREE_GB, what: 'test client' });
+      const room = { reserveGb: client.gb, locks: memoryHolders(others, procs), unmanaged: unmanagedServers(procs, locks), freeGb: freemem(), totalGb: totalmem(), what: 'test client' };
+      let mem = memoryVerdict(room);
+      if (!mem.ok && mine.tightPairs) { // asked only when the answer decides
+        const tight = memoryVerdict({ ...room, keepFreeGb: PAIR_KEEP_FREE_GB });
+        if (tight.ok) {
+          const away = now() < inUseUntil ? 0 : awayMs(deps);
+          if (away >= UNUSED_MS) mem = tight;
+          else {
+            if (now() >= inUseUntil) inUseUntil = now() + (away === null ? 60000 : UNUSED_MS - away);
+            mem.why += `: ${inUse(away)}`;
+          }
+        }
+      }
       if (!mem.ok) return stop(`memory: ${mem.why}`); // the other one ends within its minutes, so the ticket stays
       const spare = [slotNames('pack', mine), BARE_SLOTS, BUILD_SLOTS].map((kind) => spareOfClient(others, kind, procs));
       if (!spare.every(Boolean)) return stop(`the other test client uses too many slots just now (pid ${turns.map((t) => t.toolPid).join(', ')})`);
@@ -1344,7 +1403,9 @@ async function acquireAll(opts, want, deps = {}) {
     // Quiet as a run is: behind an older taker or in another's turn, while it holds nothing itself.
     const alive = deps.alive || pidAlive;
     const holdsNone = () => !names.some((n) => (readLock(lockFile(scratch, n)) || {}).whole === id);
-    const mayJoin = () => Boolean(client) && freemem() >= needs && clientTurns(locksNow(scratch)).length < clientsAtOnce(readSettings(scratch));
+    // Whatever can let a client in must show here too: else it is seen only at the next full look, minutes later.
+    const fits = () => freemem() >= needs || readSettings(scratch).tightPairs && freemem() >= client.gb + PAIR_KEEP_FREE_GB && now() >= inUseUntil;
+    const mayJoin = () => Boolean(client) && fits() && clientTurns(locksNow(scratch)).length < clientsAtOnce(readSettings(scratch));
     const plainly = () => (olderTicket(scratch, 'whole', ticket, alive) || turnStanding(scratch, alive, { but: id, beside: mayJoin() }) || aside && freemem() < needs) && holdsNone();
     let full = null;
     const listed = steadyList(processes, log, waitMs > 0);
@@ -1752,9 +1813,11 @@ function status(scratch, deps = {}) {
   const holders = memoryHolders(locks, procs);
   const next = memoryVerdict({ reserveGb: 6 + NONHEAP_GB, locks: holders, unmanaged, freeGb, totalGb });
   const sum = (of) => [...holders, ...unmanaged].reduce((n, l) => n + of(l), 0);
-  const room = Math.floor(10 * Math.min(freeGb - CLIENT_KEEP_FREE_GB - sum((l) => Math.max(0, (l.reserveGb || 0) - (l.heldGb || 0))), totalGb - KEEP_TOTAL_GB - sum((l) => l.reserveGb || 0))) / 10;
   const clientWaits = mustWait('client');
-  L.push(`a new test client ${other.gentle && !held ? 'waits for the game to close' : `${verdict(clientWaits, { ok: room > 0, why: `no memory to spare (${CLIENT_KEEP_FREE_GB} GB stay free)` })}${room > 0 && !clientWaits && !still ? `, with up to ${gb(room)}` : ''}`}`);
+  const away = clients.length && !clientWaits && !still && settings.tightPairs ? awayMs(deps) : 0;
+  const keep = away >= UNUSED_MS ? PAIR_KEEP_FREE_GB : KEEP_FREE_GB;
+  const room = Math.floor(10 * Math.min(freeGb - keep - sum((l) => Math.max(0, (l.reserveGb || 0) - (l.heldGb || 0))), totalGb - KEEP_TOTAL_GB - sum((l) => l.reserveGb || 0))) / 10;
+  L.push(`a new test client ${other.gentle && !held ? 'waits for the game to close' : `${verdict(clientWaits, { ok: room > 0, why: `no memory to spare (${clients.length && settings.tightPairs && keep === KEEP_FREE_GB ? inUse(away) : `${keep} GB stay free`})` })}${room > 0 && !clientWaits && !still ? `, with up to ${gb(room)}` : ''}`}`);
   L.push(`memory: ${gb(freeGb)} free of ${gb(totalGb)}; a new 6 GB pack run ${other.gentle && !held ? 'waits for the game to close' : verdict(mustWait('pack'), next)}`);
   const build = memoryVerdict({ reserveGb: BUILD_RESERVE_GB, locks: holders, unmanaged, freeGb, totalGb, keepFreeGb: BUILD_KEEP_FREE_GB, what: 'build' });
   L.push(`a new build ${verdict(mustWait('build'), build)}`);
@@ -1763,7 +1826,7 @@ function status(scratch, deps = {}) {
 
 module.exports = {
   LINE_ENV, NOT_AFTER_ENV, clockOf, ticketTime, ticketName, standsBehind, placed, keepPlace, pidAlive, olderTicket, cannotUse, seriesCrowded,
-  BARE_SLOTS, BUILD_SLOTS, BUILD_RESERVE_GB, BUILD_KEEP_FREE_GB, NONHEAP_GB, BARE_NONHEAP_GB, ALL_SLOTS, KEEP_TOTAL_GB, KEEP_FREE_GB, CLIENT_KEEP_FREE_GB, BROKEN_MS, RECHECK_MS, MAX_PACK_SLOTS, SLOT_MARKER, SLOT_PORTS, POLL_MS,
+  BARE_SLOTS, BUILD_SLOTS, BUILD_RESERVE_GB, BUILD_KEEP_FREE_GB, NONHEAP_GB, BARE_NONHEAP_GB, ALL_SLOTS, KEEP_TOTAL_GB, KEEP_FREE_GB, PAIR_KEEP_FREE_GB, UNUSED_MS, PAIR_LEAST_GB, PAIR_SHORT_MS, unusedMs, memoryGuard, BROKEN_MS, RECHECK_MS, MAX_PACK_SLOTS, SLOT_MARKER, SLOT_PORTS, POLL_MS,
   readSettings, writeSettings, slotNames, listProcesses, heldGb, runsAs, lockAlive, xmxGb, unmanagedServers, liveLocks, LIST_TRIES, PS_UTF8, WAIT_MIN, LONG_WAIT_MIN, GAVE_UP, SHORT_MS,
   asksToGiveWay, giveWay, awayFile,
   authorsGame, locksNow, gameLook, setGentle, SMALL_GB, describeLock, withMutex, takeOverMutex, queueEntries, memoryVerdict, acquireAll, clientsOutside, neighbours, clientTurns, WHOLE_ENV, CLIENT_ENV, SERIES_ENV, MAX_SERIES, BUILD_ENV, acquireSlot, acquireSlotSync, withBuildSlot, pastLimit, KEEP_MS, PIECE_MINUTES, IDLE_MS, tree, treeGb, prepareSlotFolder, slotServer, lockFile, status,

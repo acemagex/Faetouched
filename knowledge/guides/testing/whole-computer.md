@@ -42,12 +42,13 @@ Work that must run with nothing beside it (a timed run, a quiet gap) takes every
 | A Wicket trial with a lent castle | A Wicket trial that starts its own castle (`--press-accept`): that is a `javaw.exe`, like the author's game, and would end the neighbour |
 
 - **Order:** clients and whole turns stand in one line. A second client starts only when no turn, run or build that came before it waits, and never before one that was waiting when the last client ended. So clients that keep coming hold nobody up for long.
-- **Memory:** `--gb` is all that the command takes at its peak, a lent server included, not the heap ([the sizes](#how-much-to-ask-for)). It starts when that much and 2 GB more are free, less what the other client may still take: a pair needs both sizes and 2 GB. So a size asked for too high keeps a pair apart that would fit. If memory is missing that nothing of ours holds, it steps out of the line after 3 minutes and comes back to its place.
+- **Memory:** `--gb` is all that the command takes at its peak, a lent server included, not the heap ([the sizes](#how-much-to-ask-for)). It starts when that much and 4 GB more are free, less what the other client may still take. The second of a pair leaves only 2 GB while nobody has touched mouse or keyboard for 10 minutes (remote control counts as touching). A size asked for too high keeps a pair apart that would fit. If memory is missing that nothing of ours holds, it steps out of the line after 3 minutes and comes back to its place.
 - **Two folders:** the command's own `--work`, or `--folder`, says where the game plays. Two with the same one never run together.
+- **When memory gets short,** under 1.5 GB for 10 seconds, the younger of a pair is ended. That is no verdict on what it tested: start it again.
 - **It ends** as a whole turn does; the stop file is `<scratch>/slots/client-<pid>.stop`. The author's game and another heavy game stop both clients.
 - **Runners** let exactly this neighbour pass: `neighbours()` in `tools/headless-slots.js` knows it by its process. A runner from a branch without that is refused before it waits.
 
-**Switches:** `slots --clients 1` puts one client at a time back, `slots --clients 2` allows two (the default). `slots --client-builds on` lets builds start beside clients; it is off, [for a reason](#builds-beside-a-client).
+**Switches:** `slots --clients 1` puts one client at a time back, `slots --clients 2` allows two (the default). `slots --client-builds on` lets builds start beside clients; it is off, [for a reason](#builds-beside-a-client). `slots --client-servers on` does the same for bare server tests; it is off, since nobody has measured it. `slots --tight-pairs off` keeps 4 GB free beside every pair.
 
 **What `slots` shows:** `client by pid ...` in the rows, `waiting as a test client: ...`, and `a new test client may start now, with up to <n> GB`. `whole by pid ...` means a whole turn alone.
 
@@ -81,7 +82,7 @@ It works, with a smaller heap. Three steps of one turn (2027-01-02), all with th
 - **`--xmx 4608` and `--gb 7` are the usual sizes for a pack test that only passes or fails and whose scene is known to fit.** The start takes 15 to 20 s longer in a pair; the scene itself keeps its pace.
 - **8 GB stay** for whatever measures, for the last proof before an install, and for a scene that holds more: this one kept 3.5 GB after each clean-up, others up to 4.4. The log says so: `Pause ... 4541M->3520M` in `perf-gc.log`. A game without memory ends at once and fails, it doesn't hang.
 - **Two with 8 GB never fit:** they take 18 GB, and 14 to 17 were free with nothing running.
-- **Why 2 GB stay free, not 4:** at 3.2 GB free Windows moved about 0.4 GB of other programs to the disk, once, and nobody failed. Less than that is not tried. A pair from the line may come down to about 2.4.
+- **Why 2 GB are enough while nobody is there:** at 3.2 GB free Windows moved about 0.4 GB of other programs to the disk, once, and nobody failed. Less than that is not tried. A pair from the line may come down to about 2.4, which leaves no room for a browser: so 4 stay free while the PC is in use.
 - **What was free with nothing running changes from day to day.** Look at it before blaming a size.
 
 ### Builds Beside a Client
