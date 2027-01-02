@@ -1533,7 +1533,8 @@
       "depends_on": [
         "suite/stint/docs/architecture.md",
         "suite/anneal/docs/architecture.md",
-        "suite/anneal/docs/patterns.md"
+        "suite/anneal/docs/patterns.md",
+        "suite/handandhearth/docs/board.md"
       ],
       "relates_to": [
         "knowledge/gameplay/professions/grades-by-craft.md",
