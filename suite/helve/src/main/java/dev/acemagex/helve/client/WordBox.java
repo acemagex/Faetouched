@@ -46,6 +46,11 @@ record WordBox(int x, int y, int wide, int high) {
         return new WordBox(Math.max(EDGE, Math.min(x, screenWide - EDGE - widest)), Math.max(EDGE, Math.min(y - high / 2, screenHigh - EDGE - high)), widest, high);
     }
 
+    /** The same left of the crosshair and clear of it, for a part seen there. */
+    static WordBox left(final int screenWide, final int screenHigh, final int widest, final int rows, final int x, final int y) {
+        return at(screenWide, screenHigh, widest, rows, Math.min(x, screenWide / 2 - GAP - widest), y);
+    }
+
     static WordBox of(final int screenWide, final int screenHigh, final int widest, final int rows) {
         final int high = rows * ROW;
         final int y = Math.max(EDGE, Math.min(screenHigh / 2 - high / 2, screenHigh - EDGE - high));

@@ -84,6 +84,11 @@ final class TableInput {
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> in.look.off());
     }
 
+    /** Whether the player looks closer at a piece now. */
+    boolean closer() {
+        return look.on();
+    }
+
     Component closerKey() {
         return closer.getTranslatedKeyMessage();
     }

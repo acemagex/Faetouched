@@ -25,16 +25,16 @@ import net.minecraft.world.phys.Vec3;
 import org.lwjgl.glfw.GLFW;
 
 /** The pack's knee plate from the flat sheet to the finished piece, struck and turned with the game's own mouse handler. */
-final class Scene {
+class Scene {
 
     private static final int FLOOR = -60;
-    private static final BlockPos ANVIL = new BlockPos(0, FLOOR, 0), HEARTH = new BlockPos(3, FLOOR, 0);
-    private static final int USE = GLFW.GLFW_MOUSE_BUTTON_RIGHT, ATTACK = GLFW.GLFW_MOUSE_BUTTON_LEFT;
+    static final BlockPos ANVIL = new BlockPos(0, FLOOR, 0), HEARTH = new BlockPos(3, FLOOR, 0);
+    static final int USE = GLFW.GLFW_MOUSE_BUTTON_RIGHT, ATTACK = GLFW.GLFW_MOUSE_BUTTON_LEFT;
     private static final ResourceLocation KNEE = ResourceLocation.parse("faetouched:armour_knee");
     private static final int FIELD = 16;
 
-    private final Driver d;
-    private final Minecraft mc = Minecraft.getInstance();
+    final Driver d;
+    final Minecraft mc = Minecraft.getInstance();
     private float yaw;
 
     Scene(final Driver d) {
@@ -344,7 +344,7 @@ final class Scene {
         d.ticks(4);
     }
 
-    private static AnvilEntity anvil() {
+    static AnvilEntity anvil() {
         return (AnvilEntity) Driver.player().serverLevel().getBlockEntity(ANVIL);
     }
 
@@ -356,7 +356,7 @@ final class Scene {
         return a.held().get(AnnealItems.PIECE_STATE.get());
     }
 
-    private static Piece piece() {
+    static Piece piece() {
         return state(anvil()).piece();
     }
 
@@ -386,7 +386,7 @@ final class Scene {
         return p.plan().side(p.plan().sheet(s), s, p.plan().due(s).orElseThrow(), a.onPlate(p, mc.player.getEyePosition(), a.turn()));
     }
 
-    private static net.minecraft.world.item.Item item(final String id) {
+    static net.minecraft.world.item.Item item(final String id) {
         return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
     }
 
@@ -416,14 +416,14 @@ final class Scene {
         }
     }
 
-    private void hold(final String item) {
+    void hold(final String item) {
         d.server(() -> Driver.player().getInventory().clearContent());
         d.client(() -> mc.player.getInventory().selected = 0);
         d.command("give @s " + item);
         d.ticks(5);
     }
 
-    private void before(final double far) {
+    void before(final double far) {
         d.command("tp @s 0.5 -60 " + (0.5 + far) + " 180 30");
         d.ticks(6);
     }
@@ -438,7 +438,7 @@ final class Scene {
         d.command("setblock 0 -60 1 minecraft:air");
     }
 
-    private void aim(final Supplier<Vec3> at) {
+    void aim(final Supplier<Vec3> at) {
         d.client(() -> {
             final Vec3 way = at.get().subtract(mc.player.getEyePosition());
             final float y = (float) Math.toDegrees(Math.atan2(-way.x, way.z)), p = (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance()));
@@ -451,18 +451,18 @@ final class Scene {
         d.ticks(2);
     }
 
-    private void click(final int button) {
+    void click(final int button) {
         d.client(() -> Driver.button(button, true));
         d.ticks(2);
         d.client(() -> Driver.button(button, false));
         d.ticks(3);
     }
 
-    private void shoot(final String name) {
+    void shoot(final String name) {
         d.client(() -> Driver.shot(name));
     }
 
-    private void there(final String what, final BooleanSupplier holds) {
+    void there(final String what, final BooleanSupplier holds) {
         d.server(() -> Driver.check(what, holds.getAsBoolean()));
     }
 }

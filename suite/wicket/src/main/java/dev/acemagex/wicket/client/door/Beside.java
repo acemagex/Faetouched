@@ -19,6 +19,7 @@ import net.minecraft.client.multiplayer.ClientHandshakePacketListenerImpl;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.LevelLoadStatusManager;
+import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.player.LocalPlayer;
@@ -115,6 +116,7 @@ public final class Beside {
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> {
             if (Sessions.arriving != null) arrive(A_PICTURES_SHARE_NS);
             else Watch.picture();
+            buildAhead();
             Choosing.IT.rush();
         });
         modBus.addListener(RegisterClientReloadListenersEvent.class, e -> e.registerReloadListener((ResourceManagerReloadListener) Sessions::reloaded));
@@ -158,8 +160,16 @@ public final class Beside {
 
     private static final double MOST = 0.75;
 
+    private static ServerData castle;
+
+    /** Whether the game means the castle by this, and none of the player's servers. */
+    public static boolean isTheCastle(final ServerData d) {
+        return d != null && d == castle;
+    }
+
     /** The way into the castle begins. {@code connects} ends whatever the game is in first, and that is not what stands behind the door. */
-    public static void enter(final Runnable connects) {
+    public static void enter(final ServerData there, final Runnable connects) {
+        castle = there;
         Sessions.goesIn = true;
         try {
             connects.run();
@@ -376,6 +386,7 @@ public final class Beside {
             wanted = awaited();
             steady = 0;
             joined = grew = System.nanoTime();
+            s.groups = Groups.of(level, mc.player);
         }
         level.tickRateManager().tick();
         mc.gameMode.tick();
@@ -394,6 +405,15 @@ public final class Beside {
             stage(Stage.READY);
             s.vigil.open();
         }
+    }
+
+    /** What the step would otherwise wait for, a little before each picture of the hall. */
+    private static void buildAhead() {
+        final Session s = Sessions.back;
+        if (s == null || s.groups == null || stage != Stage.JOINED && stage != Stage.READY || s.groups.rest()) return;
+        Sessions.in(s, () -> {
+            if (!s.groups.goOn()) s.groups = null;
+        });
     }
 
     private static long joined, grew;
@@ -440,6 +460,8 @@ public final class Beside {
         final int waiting = world.in.size();
         final boolean first = Sessions.known != world;
         final Session castle = Sessions.front;
+        // whoever asks for them now has the rest built at once
+        world.groups = null;
         crossing = true;
         if (first) ClientHooks.firePlayerLogout(mc.gameMode, here);
         final long toldOut = System.nanoTime();

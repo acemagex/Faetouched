@@ -13,11 +13,16 @@ import java.util.UUID;
 /**
  * Which words stand beside a piece of work the player looks at (0.22.0): that a right-click starts it, or takes it up again,
  * and while they carve, that the chip can be changed. Each is gone once it is done. Before all of them comes the tool the
- * carving asks for, while the player holds something else (0.24.0). Rules only, asked by {@link BesideWork}.
+ * carving asks for, while the player holds something else (0.24.0). Who only looks past reads none of it, at their own work too:
+ * words show where one has just clicked, and the right-click also to who holds the tool that fits (0.33.0). Rules only, asked by
+ * {@link BesideWork}.
  */
 final class WorkWords {
 
     enum Say { NOTHING, START, GO_ON, SIZE, TOOL }
+
+    /** What the player holds, beside what the work asks for: nothing asked, a tool that will do, or something else. */
+    enum Hand { UNASKED, FITS, LACKS }
 
     /**
      * What a client knows of the work looked at.
@@ -63,9 +68,15 @@ final class WorkWords {
      *
      * @param lifting whether a right-click would lift the piece off, sneaking with an empty hand: then it does neither, while
      *                the wheel goes on changing the chip
-     * @param lacks whether the player holds something else than {@link #tool} asks for: then that is what they need to know first
+     * @param hand what the player holds, beside what {@link #tool} asks for: lacking it, that is what they need to know first
+     * @param accessed whether they have clicked the work and not looked away since
      */
-    static Say of(final Work w, final boolean sizeKnown, final boolean lifting, final boolean lacks) {
+    static Say of(final Work w, final boolean sizeKnown, final boolean lifting, final Hand hand, final boolean accessed) {
+        final Say say = of(w, sizeKnown, lifting, hand == Hand.LACKS);
+        return accessed || hand == Hand.FITS && (say == Say.START || say == Say.GO_ON) ? say : Say.NOTHING;
+    }
+
+    private static Say of(final Work w, final boolean sizeKnown, final boolean lifting, final boolean lacks) {
         final Say say = of(w, sizeKnown);
         if (lacks && w.mine() && w.carving()) return Say.TOOL;
         if (lifting && say != Say.SIZE) return Say.NOTHING;

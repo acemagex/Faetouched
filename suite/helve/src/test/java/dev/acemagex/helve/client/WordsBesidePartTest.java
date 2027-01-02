@@ -21,6 +21,16 @@ class WordsBesidePartTest {
     }
 
     @Test
+    void leftOfTheCrosshairTheyStayClearOfIt() {
+        for (final int[] s : new int[][] {{320, 240}, {426, 240}, {640, 360}, {1920, 1080}}) {
+            for (int wide = 10; wide <= WordBox.room(s[0]); wide += 10) for (int x = 0; x < s[0] / 2; x += 10) {
+                final WordBox b = WordBox.left(s[0], s[1], wide, 4, x, 100);
+                assertTrue(b.x() - 3 >= 0 && b.x() + wide + 3 <= s[0] / 2 - 8, s[0] + " wide, " + wide + " from " + x + ": " + b);
+            }
+        }
+    }
+
+    @Test
     void withRoomTheyStandWhereThePartIs() {
         final WordBox b = WordBox.at(640, 360, 100, 2, 350, 170);
         assertEquals(350, b.x());

@@ -30,6 +30,7 @@ import java.util.OptionalInt;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -126,6 +127,17 @@ final class ClientSurfaces {
 
     OptionalInt revision(final SurfaceId id, final String part) {
         return part(id, part).map(s -> OptionalInt.of(s.revision())).orElse(OptionalInt.empty());
+    }
+
+    /** Whether its words show at a look alone. */
+    boolean speaks(final SurfaceId id) {
+        final Shown s = known().surfaces.get(id);
+        return s != null && s.show.speaks();
+    }
+
+    /** Whether a surface stands in this block's place. */
+    boolean stands(final BlockPos at) {
+        return known().surfaces.keySet().stream().anyMatch(id -> id.pos().equals(at));
     }
 
     /** The part's box in the world. */
