@@ -5,7 +5,7 @@ A small hidden, muted client hammers the pack's knee plate on Anneal's anvil as 
 | File | What it is |
 |---|---|
 | `run.js` | Compiles the test mod, prepares a game folder of its own, plays, says what held. Its head says how to call it |
-| `mod/` | Both scenes. The test mod registers the pack's items for them itself, since KubeJS isn't there, and carries copies of their art and of the pack's Anneal files |
+| `mod/` | The three scenes. The test mod registers the pack's items for them itself, since KubeJS isn't there, and carries copies of their art and of the pack's Anneal files |
 
 **What it plays,** with Heddle, Stint, Anneal, Sodium, and Iris with the pack's shader:
 
@@ -18,6 +18,8 @@ A small hidden, muted client hammers the pack's knee plate on Anneal's anvil as 
 - What it costs: the frame time before 16 anvils, bare and with plates in turns, and the time one new bend takes to work out.
 
 **The second scene,** `--scene patterns`, plays [the patterns at the anvil's foot](../../suite/anneal/docs/patterns.md): none there, one laid, one swapped for another, the first good blow, both lifted by the gesture, and three of them side by side from three blocks away, by day, at night and with shaders. It measures nothing, so a `client` turn is enough.
+
+**The third scene,** `--scene board`, plays [the pattern board](../../suite/handandhearth/docs/board.md) on the wall beside the anvil: set up, hung, picked from with the hammer in hand, a pattern laid by hand in between, one taken down, all of it from three blocks away by day, at night and with shaders, and then one on its feet with six. A `client` turn is enough for it too.
 
 **Last run of the plate:** 2026-12-31, 17 checks, none failed. One plate with its rings costs 0.035 ms a frame (16 anvils: 0.42 ms bare, 0.97 ms with plates), and a blow's new sheet with its rings 0.38 ms, once. The scene only notes these figures: compare them with the ones here. From where a player stands a ring on the flat sheet is about 60% as high as wide, and nearly round on the near side of a bent one. On the far side it is a flat line until the plate is turned.
 
