@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -269,6 +271,32 @@ public final class QualiaApi {
         return services().line(Objects.requireNonNull(value, "value"));
     }
 
+    // ---- placed blocks (0.14.0)
+
+    /**
+     * For a mod that is about to take a placed block away and set it down elsewhere, as a contraption does: takes up what
+     * Qualia keeps for the block that stands there, and forgets it there, so it exists once. Call it before the block goes.
+     *
+     * @return what to hand to {@link #layPlaced}; it may be saved, and what it says is Qualia's own affair. Null if nothing
+     *         is kept for the block, or its chunk is not loaded
+     * @since 0.14.0
+     */
+    @Nullable
+    public static CompoundTag liftPlaced(final ServerLevel level, final BlockPos pos) {
+        return services().liftPlaced(Objects.requireNonNull(level, "level"), Objects.requireNonNull(pos, "pos"));
+    }
+
+    /**
+     * Keeps what was {@linkplain #liftPlaced taken up} for the block that stands there now; lost if that is another block,
+     * or if it can't be read. Call it after the block is set, once for each time something was taken up.
+     *
+     * @param lifted null for a block that had nothing: what an earlier block may have left at this place is then let go of
+     * @since 0.14.0
+     */
+    public static void layPlaced(final ServerLevel level, final BlockPos pos, @Nullable final CompoundTag lifted) {
+        services().layPlaced(Objects.requireNonNull(level, "level"), Objects.requireNonNull(pos, "pos"), lifted);
+    }
+
     // ---- effects (0.5.0)
 
     /**
@@ -387,6 +415,13 @@ public final class QualiaApi {
 
         /** Since 0.5.0. */
         boolean hasEffects(ResourceLocation quale);
+
+        /** Since 0.14.0. */
+        @Nullable
+        CompoundTag liftPlaced(ServerLevel level, BlockPos pos);
+
+        /** Since 0.14.0. */
+        void layPlaced(ServerLevel level, BlockPos pos, @Nullable CompoundTag lifted);
 
         /** Since 0.8.0. */
         Ingredient ingredient(List<String> items, List<JsonObject> require);

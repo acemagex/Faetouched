@@ -36,11 +36,14 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CandleBlock;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.AABB;
@@ -70,7 +73,7 @@ final class HandRows {
     static void add(final Map<String, Consumer<Scene>> rows) {
         rows.put("tiny-sets", HandRows::sets);
         rows.put("tiny-circle", HandRows::circle);
-        rows.put("tiny-sum", HandRows::sum);
+        rows.put("tiny-sum", s -> sum(s, new Item[] {Items.STONE, Items.DIRT, Items.OAK_SLAB, Items.OAK_FENCE, Items.POPPY}));
         rows.put("tiny-same", HandRows::same);
     }
 
@@ -181,13 +184,13 @@ final class HandRows {
         final List<ItemEntity> fell = CellRows.falls(() -> takes(s, in, 9, 0, 8));
         s.check(fell.size() == 1 && Heap.in(fell.getFirst().getItem()) != null && Heap.in(fell.getFirst().getItem()).count() == 1, "with a full bag there fell " + fell);
 
-        // small furniture stays, and nothing is set down over it
+        // what does nothing yet stays, such as the small workbench of the trial house, and nothing is set down over a small piece
         bag.clearContent();
         final TinyBlockEntity here = (TinyBlockEntity) s.level.getBlockEntity(in);
-        here.put(here.cells().with(Map.of(Spot.small(10, 0, 10), Blocks.LANTERN.defaultBlockState())));
-        s.check(Hands.take(p, in, Spot.small(10, 0, 10)).isPresent(), "a small lantern is taken up");
+        here.put(here.cells().with(Map.of(Spot.small(10, 0, 10), Blocks.CRAFTING_TABLE.defaultBlockState())));
+        s.check(Hands.take(p, in, Spot.small(10, 0, 10)).isPresent(), "a small workbench is taken up");
         hand(p, new ItemStack(Items.STONE));
-        s.check(!click(s, floor(in, 5, 5)) && count(p, Items.STONE) == 0, "a stone is set over a small lantern");
+        s.check(!click(s, floor(in, 5, 5)) && count(p, Items.STONE) == 0, "a stone is set over a small workbench");
         here.put(here.cells().with(Map.of(Spot.small(10, 0, 10), Blocks.AIR.defaultBlockState())));
 
         // what their computer asks for is looked at here
@@ -385,43 +388,72 @@ final class HandRows {
 
     // ---- whatever happens -------------------------------------------------------------------------------------------
 
-    private static final Item[] KINDS = {Items.STONE, Items.DIRT, Items.OAK_SLAB, Items.OAK_FENCE, Items.POPPY};
     private static final int EACH = 6;
     private static final int STEPS = 8000;
 
     /** Thousands of steps at random, by a hand that builds, clears away, sorts its bag, loses the pouch and dies: of every kind all is there after each. */
-    private static void sum(final Scene s) {
+    static void sum(final Scene s, final Item[] kinds) {
         s.level.getGameRules().getRule(GameRules.RULE_KEEPINVENTORY).set(false, s.server);
         s.smallAt(s.level, Vec3.atBottomCenterOf(s.at));
         s.later(2, () -> {
             final Inventory bag = s.who.player().getInventory();
             bag.clearContent();
-            for (int i = 0; i < KINDS.length; i++) bag.setItem(i, new ItemStack(KINDS[i], EACH));
-            bag.setItem(KINDS.length, new ItemStack(Pouch.ITEM.get()));
-            sum(s, 0, RandomSource.create(20270101), new Lying(s), new int[8]);
+            for (int i = 0; i < kinds.length; i++) bag.setItem(i, new ItemStack(kinds[i], EACH));
+            bag.setItem(kinds.length, new ItemStack(Pouch.ITEM.get()));
+            sum(s, kinds, 0, RandomSource.create(20270101), new Lying(s), new int[8]);
         });
     }
 
-    private static void sum(final Scene s, final int from, final RandomSource random, final Lying lying, final int[] did) {
+    private static void sum(final Scene s, final Item[] kinds, final int from, final RandomSource random, final Lying lying, final int[] did) {
         final List<BlockPos> ground = new ArrayList<>();
         for (final BlockPos b : BlockPos.betweenClosed(s.at.offset(2, 0, 2), s.at.offset(3, 1, 3))) ground.add(b.immutable());
         for (int i = from; i < from + AT_ONCE / 2; i++) {
             final ServerPlayer p = s.who.player();
             final String what = step(s, p, ground, random, lying, did);
             final Map<ResourceLocation, Long> all = all(s, s.who.player(), lying, ground);
-            for (final Item kind : KINDS) {
+            for (final Item kind : kinds) {
                 final long are = all.getOrDefault(Pile.kind(kind), 0L);
-                s.check(are == (long) EACH * TinyCells.SIZE, "step " + i + ", " + what + ": of " + kind + " there are " + are);
+                s.check(are == (long) EACH * Pile.whole(Pile.kind(kind)), "step " + i + ", " + what + ": of " + kind + " there are " + are);
+            }
+            // the last thing of all needs something that stands
+            if (i >= STEPS && ground.stream().anyMatch(in -> TinyBlock.in(s.level, in).standing() > 0)) {
+                ends(s, ground, lying, did);
+                return;
             }
         }
-        if (from < STEPS) {
-            s.later(1, () -> sum(s, from + AT_ONCE / 2, random, lying, did));
-            return;
-        }
+        s.later(1, () -> sum(s, kinds, from + AT_ONCE / 2, random, lying, did));
+    }
+
+    private static void ends(final Scene s, final List<BlockPos> ground, final Lying lying, final int[] did) {
+        full(s, ground, lying, did);
         lying.close();
-        LOG.info("[dwindle-test] tiny-sum {} set down, {} refused, {} taken up, {} clicks in the bag, {} times thrown away, {} picked up, {} deaths, {} heaps on the ground", did[0], did[1], did[2], did[3], did[4], did[5], did[6], did[7]);
+        LOG.info("[dwindle-test] {} {} set down, {} refused, {} taken up, {} clicks in the bag, {} times thrown away, {} picked up, {} deaths, {} heaps on the ground", s.row, did[0], did[1], did[2], did[3], did[4], did[5], did[6], did[7]);
         for (int i = 0; i < did.length; i++) s.check(did[i] > 0, "the row never did thing " + i);
         s.ok();
+    }
+
+    /** With no room at all in the bag, what is taken up lies on the ground. Chance alone doesn't bring that about in every row. */
+    private static void full(final Scene s, final List<BlockPos> ground, final Lying lying, final int[] did) {
+        final ServerPlayer p = s.who.player();
+        final Inventory bag = p.getInventory();
+        for (int i = 0; i < bag.items.size(); i++) {
+            if (!bag.items.get(i).isEmpty() && !bag.items.get(i).is(Items.STICK)) throwsAway(p, i);
+            bag.items.set(i, new ItemStack(Items.STICK));
+        }
+        for (final BlockPos in : ground) {
+            final List<Integer> there = new ArrayList<>();
+            TinyBlock.in(s.level, in).forEach((spot, state) -> there.add(spot));
+            if (there.isEmpty()) continue;
+            final Map<?, Long> before = all(s, p, lying, ground);
+            final int spot = there.getFirst();
+            s.check(Hands.take(p, in, spot).isEmpty() && TinyBlock.in(s.level, in).state(spot).isAir(), "with a full bag it stays where it is");
+            s.check(bag.items.stream().allMatch(i -> i.is(Items.STICK)), "a full bag still takes something in");
+            final Map<?, Long> now = all(s, p, lying, ground);
+            s.check(now.equals(before), "taken up with a full bag, " + before + " are " + now);
+            did[7]++;
+            return;
+        }
+        s.check(false, "in the end nothing stands that could be taken up");
     }
 
     private static String step(final Scene s, final ServerPlayer p, final List<BlockPos> ground, final RandomSource random, final Lying lying, final int[] did) {
@@ -498,12 +530,13 @@ final class HandRows {
         final int spot = there.get(random.nextInt(there.size()));
         final BlockPos c = Spot.place(spot);
         final Direction d = Direction.getRandom(random);
+        final int side = Spot.small(spot) ? 2 * TinyCells.SIDE : TinyCells.SIDE;
         // not out of the ground that is counted
-        final BlockPos to = in.offset(Math.floorDiv(c.getX() + d.getStepX(), TinyCells.SIDE), Math.floorDiv(c.getY() + d.getStepY(), TinyCells.SIDE), Math.floorDiv(c.getZ() + d.getStepZ(), TinyCells.SIDE));
+        final BlockPos to = in.offset(Math.floorDiv(c.getX() + d.getStepX(), side), Math.floorDiv(c.getY() + d.getStepY(), side), Math.floorDiv(c.getZ() + d.getStepZ(), side));
         if (!ground.contains(to)) return null;
         final AABB box = cells.state(spot).getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).bounds();
         final Vec3 half = new Vec3(d.getStepX() * box.getXsize() / 2, d.getStepY() * box.getYsize() / 2, d.getStepZ() * box.getZsize() / 2);
-        return new BlockHitResult(Vec3.atLowerCornerOf(in).add(Vec3.atLowerCornerOf(c).add(box.getCenter()).add(half).scale(ONE)), d, in, false);
+        return new BlockHitResult(Vec3.atLowerCornerOf(in).add(Vec3.atLowerCornerOf(c).add(box.getCenter()).add(half).scale(1.0 / side)), d, in, false);
     }
 
     // ---- what there is ----------------------------------------------------------------------------------------------
@@ -543,11 +576,23 @@ final class HandRows {
     /** All there is of each kind, in tiny ones: in the world, in the bag and in the hand of the open bag, and on the ground. */
     static Map<ResourceLocation, Long> all(final Scene s, final ServerPlayer p, @Nullable final Lying lying, final List<BlockPos> ground) {
         final Map<ResourceLocation, Long> out = new TreeMap<>();
-        for (final BlockPos in : ground) TinyBlock.in(s.level, in).forEach((spot, state) -> out.merge(Pile.kind(state.getBlock()), state.is(Blocks.OAK_SLAB) && state.getValue(SlabBlock.TYPE) == SlabType.DOUBLE ? 2L : 1L, Long::sum));
+        for (final BlockPos in : ground) TinyBlock.in(s.level, in).forEach((spot, state) -> adds(out, state));
         for (int i = 0; i < p.getInventory().getContainerSize(); i++) adds(out, p.getInventory().getItem(i));
         adds(out, p.inventoryMenu.getCarried());
         if (lying != null) for (final ItemEntity i : lying.all) if (!i.isRemoved()) adds(out, i.getItem());
         return out;
+    }
+
+    /** Counted here by itself: what the hands think it is worth is what is tried. */
+    private static void adds(final Map<ResourceLocation, Long> out, final BlockState s) {
+        if (s.getBlock() instanceof DoorBlock && s.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER) return;
+        if (s.is(Blocks.POTTED_POPPY)) {
+            out.merge(Pile.kind(Items.FLOWER_POT), 1L, Long::sum);
+            out.merge(Pile.kind(Items.POPPY), 1L, Long::sum);
+            return;
+        }
+        final long n = s.is(Blocks.OAK_SLAB) && s.getValue(SlabBlock.TYPE) == SlabType.DOUBLE ? 2 : s.is(Blocks.CANDLE) ? s.getValue(CandleBlock.CANDLES) : 1;
+        out.merge(Pile.kind(s.is(Blocks.WALL_TORCH) ? Blocks.TORCH : s.getBlock()), n, Long::sum);
     }
 
     private static void adds(final Map<ResourceLocation, Long> out, final ItemStack stack) {
@@ -555,7 +600,7 @@ final class HandRows {
         final Pouched pouch = Pouch.in(stack);
         if (heap != null) out.merge(heap.kind(), (long) heap.count(), Long::sum);
         else if (pouch != null) pouch.kinds().forEach(k -> out.merge(k.kind(), (long) k.count(), Long::sum));
-        else if (!stack.isEmpty()) out.merge(Pile.kind(stack.getItem()), (long) stack.getCount() * TinyCells.SIZE, Long::sum);
+        else if (!stack.isEmpty()) out.merge(Pile.kind(stack.getItem()), (long) stack.getCount() * Pile.whole(Pile.kind(stack.getItem())), Long::sum);
     }
 
     /** Tiny ones of a kind in the bag. */
