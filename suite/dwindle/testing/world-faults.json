@@ -5,6 +5,38 @@
   ],
   "faults": [
     {
+      "name": "small doors give one for each half",
+      "key": "dwindle/small-furniture-comes-back-once",
+      "row": "dwindle-small-takes",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/Kinds.java",
+      "from": "DoubleBlockHalf.UPPER) return 0;",
+      "to": "DoubleBlockHalf.UPPER) return 1;"
+    },
+    {
+      "name": "small chests lose what the bag has no room for",
+      "key": "dwindle/small-furniture-comes-back-once",
+      "row": "dwindle-small-takes",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Hands.java",
+      "from": "            if (!s.isEmpty()) falls(level, middle, s);",
+      "to": ""
+    },
+    {
+      "name": "small furniture hangs on without its wall",
+      "key": "dwindle/small-furniture-falls-with-its-hold",
+      "row": "dwindle-small-falls",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Hands.java",
+      "from": "        then.addAll(halves.touched());\n",
+      "to": ""
+    },
+    {
+      "name": "small doors forget the real block above",
+      "key": "dwindle/small-furniture-is-set-down",
+      "row": "dwindle-small-sets",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Hands.java",
+      "from": "        if (!blocks.stream().allMatch(b -> free(level, b))) return NO_AIR;",
+      "to": "        if (!free(level, small.real(one.at))) return NO_AIR;"
+    },
+    {
       "name": "carving gives a pixel of what would crumble",
       "key": "dwindle/a-pixel-is-worth-what-a-large-hand-gets",
       "row": "dwindle-carve-gives",

@@ -407,7 +407,7 @@ public final class WicketClient {
         LOG.info("Wicket: the player goes in, {} ms after the castle was begun", Util.getMillis() - begun);
         arrived = false;
         visiting = new ServerData(I18n.get("wicket.castle.name"), at, ServerData.Type.OTHER);
-        Beside.enter(() -> ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(at), visiting, false, null));
+        Beside.enter(visiting, () -> ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(at), visiting, false, null));
     }
 
     /** One of the game's own screens between the waking screen and the castle: Wicket's picture goes on over it. */

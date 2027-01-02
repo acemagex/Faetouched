@@ -3,7 +3,7 @@ title: "Nock Testing & Verification"
 summary: "Nock's JUnit tests, the server rows with the faults that prove they bite, and what only a client can show."
 kind: guide
 status: active
-updated: 2026-12-25
+updated: 2027-01-01
 covers:
   - suite/nock/src/test/java/**
   - suite/nock/testing/**
@@ -57,6 +57,7 @@ Each row in `testing/world.json` runs `/nock test row <name>`, which exists only
 | `guarded` | In adventure mode nothing is laid, drawn, strung, scraped or lifted |
 | `far-hands` | A client that names a stick out of reach or in another dimension gets nothing done |
 | `held-key`, `sneaks` | A key held down lifts or lays, never both; the off hand may hold anything |
+| `told-alone` | Of two players at one stick each is sent only the words that answer their own hand |
 | `missed` | A knife beside the bow leaves the stick standing; in creative it drops nothing |
 | `shoots` | Sixty arrows each from the game's bow and a plain, a heavy and a light longbow: their speed, their spread, and when a draw is full. Two worn ones make no plain one |
 | `strings` | Let go in time, the bow is a longbow with its shot and its name, and one string is used up; a rough one takes none |

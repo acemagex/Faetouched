@@ -7,6 +7,7 @@
     {"name":"inline-tag","says":"a tag named in a file's own predicate is known at a server's first start","file":"qualia/src/main/java/dev/acemagex/qualia/Qualia.java"},
     {"name":"placed","says":"a placed block gives its item's values back when it is broken, and no other block gets them","file":"qualia/src/main/java/dev/acemagex/qualia/placed/PlacedBlocks.java"},
     {"name":"placed-pushed","says":"a piston takes a placed block's values along","file":"qualia/src/main/java/dev/acemagex/qualia/placed/PlacedBlocks.java"},
+    {"name":"placed-carried","says":"what is kept for a placed block can be taken up by a mod and laid down once, for that block alone","file":"qualia/src/main/java/dev/acemagex/qualia/placed/PlacedBlocks.java"},
     {"name":"placed-saved","says":"placed blocks' values are saved with their chunk and come back with it","file":"qualia/src/main/java/dev/acemagex/qualia/placed/Kept.java"}
   ]
 }

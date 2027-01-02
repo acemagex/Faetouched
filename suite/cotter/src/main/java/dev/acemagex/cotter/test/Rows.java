@@ -2,6 +2,7 @@ package dev.acemagex.cotter.test;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.acemagex.cotter.Cotter;
+import dev.acemagex.cotter.contraption.RideRows;
 import dev.acemagex.cotter.grade.GradeRows;
 import dev.acemagex.cotter.pipe.PipeRows;
 import dev.acemagex.heddle.api.MadeEvent;
@@ -34,6 +35,7 @@ public final class Rows {
     public static void register(final IEventBus modBus) {
         PipeRows.put(ROWS);
         GradeRows.put(ROWS);
+        RideRows.put(ROWS);
         modBus.addListener(AddPackFindersEvent.class, e -> {
             if (e.getPackType() != PackType.SERVER_DATA) return;
             e.addPackFinders(Cotter.id("cotter_test"), PackType.SERVER_DATA, Component.literal("Cotter's test data"), PackSource.BUILT_IN, true, Pack.Position.TOP);

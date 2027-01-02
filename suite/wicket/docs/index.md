@@ -1,6 +1,6 @@
 ---
 title: "Wicket Documentation"
-summary: "How Wicket (0.10.1) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is not tried."
+summary: "How Wicket (0.12.0) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is not tried."
 kind: router
 status: active
 updated: 2027-01-01
@@ -10,7 +10,7 @@ covers:
   - suite/wicket/src/**
 ---
 
-# Wicket (`0.10.1`)
+# Wicket (`0.12.0`)
 
 The game starts in a castle instead of the title menu: a small server in a process of its own, which the game starts, joins and ends. **It is off as shipped.** The castle stands on an island in a lake, [a file that is changed in the game](castle.md).
 
@@ -98,7 +98,7 @@ Everything is in `wicket/castle` of the game's folder. The server is never told 
 |---|---|
 | `mods/` | Hard links to the player's jars, or copies where they lie on another disk or it knows no links. A linked jar is the same file, so a mod that rewrote a jar in place would change the player's too (nobody has looked for such a mod) |
 | `libraries/` | Links to the four files of the player's libraries that NeoForge asks for by name, and Minecraft's classes a second time under the server's name: Connector asks a server for those, and a player's game has them only as the client's. They are the same classes, and nothing is put among the player's libraries |
-| The folders in `folders` | Copies, made new from the player's at each start. What `never_copy` names is left out, such as files that hold a password. Some switches are off in these copies: Immersive Portals' warnings in the chat; WorldWeaver's `force_default_world_preset`, which would give the castle the pack's own land instead of an empty world; Streams Reflowing's four, since an empty world has no rivers to plan and the castle would ask the player's game to help with them |
+| The folders in `folders` | Copies, made new from the player's at each start. What `never_copy` names is left out, such as files that hold a password. Some switches are off in these copies: Immersive Portals' warnings in the chat; WorldWeaver's `force_default_world_preset`, which would give the castle the pack's own land instead of an empty world; Streams Reflowing's four, since an empty world has no rivers to plan and the castle would ask the player's game to help with them. In the castle's own folder JourneyMap's server allows no map of it (`Folder.noMap`): the player's game wrote one at each step into a world, and stood still for it. Now and then a few pictures of it are written all the same |
 | `world/` | Deleted before each start, and then filled from [the castle's file](castle.md). Links in it are removed and never followed |
 | `console.txt` | What the server said: the first place to look when there is no castle |
 
@@ -163,5 +163,5 @@ Four starts with the whole pack, 2026-12-30, on one computer:
 
 - **A sleeping castle whose memory Windows has really taken**, for another program. In the whole pack it held 0.03 GB asleep instead of 2.5, and nothing of it was left a second after the game was killed meanwhile (2026-12-31; [more numbers](castle.md#what-it-takes)).
 - Launchers other than Prism.
-- What is kept about a server that was joined, by the game (`servers.dat` is written anew, without the castle in it) and by other mods, such as a map of the room.
+- What is kept about a server that was joined, by the game (`servers.dat` is left alone: `ServerListMixin`) and by other mods, such as a map of the room.
 - The line to the castle being closed before a world opens. The game's own way in (`Minecraft.doWorldLoad`) closes none, since it expects nobody to be on a server; left open, it broke as the castle ended, and the game wrote a report of 93 KB into `debug` each time.

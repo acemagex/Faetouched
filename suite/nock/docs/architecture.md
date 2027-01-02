@@ -3,7 +3,7 @@ title: "Nock Architecture: Bend, Pull & Tillering Stick"
 summary: "How Nock works out a bow's bend and its limit, why a pull needs no messages, how a bow is strung and shoots, and which files the author replaces."
 kind: spec
 status: active
-updated: 2026-12-25
+updated: 2027-01-01
 covers:
   - suite/nock/src/main/java/dev/acemagex/nock/**
   - suite/nock/src/main/resources/**
@@ -119,7 +119,7 @@ A tillered bow lies on the stick. Holding the use key **with a bowstring** (`#no
 
 - `client/StickRenderer` draws the bow from `rules/BowMesh`. The faces are worked out anew only while something moves. The four parts of a limb alternate between two shades, so a place can be named.
 - `client/StickScenes` gives Heddle two held picks for the string (the post, and the whole bow) and eight clicked ones for the parts, within 8 blocks of the player and only when the bow changed. Far from any bow nothing is done.
-- **Words** stand beside the part or the string they are about. `client/StickWords` draws them on the screen, over the place seen there: in the world an outline runs across the letters and a shader pack draws them in patches. A word goes when its place leaves the screen to the side. `rules/WordPlace` keeps them on the screen and off the crosshair. Farther than 10 blocks off none is told. The server sends one as a block event, so everyone near sees it. A creak, a crack, a slip and a full draw have a sound with a subtitle too; the words that only explain why nothing happened have none.
+- **Words** stand beside the part or the string they are about. `client/StickWords` draws them on the screen, over the place seen there: in the world an outline runs across the letters and a shader pack draws them in patches. A word goes when its place leaves the screen to the side. `rules/WordPlace` keeps them on the screen and off the crosshair. Farther than 10 blocks off none is told. **Only the player whose hand it answers is sent one** (0.7.3, `StickEntity.say`), as a block event to them alone: others near see and hear the work and read nothing. A creak, a crack, a slip and a full draw have a sound with a subtitle too; the words that only explain why nothing happened have none.
 
 ## Commands
 
