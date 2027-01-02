@@ -2,13 +2,15 @@
 // A side of a building is named by the way it looks: 'n', 's', 'e' or 'w'. Along a side runs `a`, into the wall runs `d` (0 is the
 // wall's outer face, -1 stands out from it).
 'use strict';
-const { Grid, WIDE, FLOOR, LOW, HIGH, hash } = require('./grid.js');
+const { Grid, WIDE, FLOOR, LOW, HIGH, hash, clamp } = require('./grid.js');
 const { PART, SHAPES, stairs, slab, post, GLASS, LAMP } = require('./palette.js');
 
 const OUT = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] };
 const BACK = { n: 's', s: 'n', e: 'w', w: 'e' };
 const LEFT = { n: 'w', w: 's', s: 'e', e: 'n' }; // the side to the left of somebody who looks that way
 const ALL = ['n', 'e', 's', 'w'];
+/** A balustrade; how its pieces join is worked out at the end (`join.js`). */
+const RAIL = post('create:cut_andesite_bricks');
 /** From a side's own measure to the world's. */
 const at = (dir, x, z, a, d) => dir === 's' ? [x + a, z - d] : dir === 'n' ? [x + a, z + d] : dir === 'e' ? [x - d, z + a] : [x + d, z + a];
 /** The sides along which `a` grows and falls, for a wall that looks to `dir`. */
@@ -19,10 +21,15 @@ class Kit {
     this.g = grid;
     this.roofs = new Uint8Array(WIDE * WIDE * HIGH);
     this.windows = [];
+    /** The air of rooms and ways: nothing may grow into it. */
+    this.inner = new Uint8Array(WIDE * WIDE * HIGH);
+    /** The rooms, as `rooms.js` names them. */
+    this.rooms = [];
   }
 
   set(x, y, z, b) {
     this.g.set(x, y, z, typeof b === 'function' ? b(x, y, z) : b);
+    if (b === 'air' && Grid.inside(x, y, z)) this.inner[Grid.at(x, y, z)] = 1;
   }
 
   fill(x, y, z, u, v, w, b) {
@@ -30,7 +37,12 @@ class Kit {
   }
 
   clear(x, y, z, u, v, w) {
-    this.g.fill(x, y, z, u, v, w, 'air');
+    for (let j = Math.min(y, v); j <= Math.max(y, v); j++) for (let k = Math.min(z, w); k <= Math.max(z, w); k++) for (let i = Math.min(x, u); i <= Math.max(x, u); i++) this.set(i, j, k, 'air');
+  }
+
+  /** Whether a place is the air of a room or a way. */
+  isInner(x, y, z) {
+    return Grid.inside(x, y, z) && this.inner[Grid.at(x, y, z)] === 1;
   }
 
   /** Only where nothing stands yet. */
@@ -249,26 +261,148 @@ class Kit {
     }
   }
 
-  /** A winding stair in a round shaft of inner radius r (2 or 3), from the floor y0 up to the floor y1, round a post. `turn` is the quarter it starts at. */
-  winding(cx, cz, r, y0, y1, { of = 'create:cut_andesite_bricks', core = PART.dark, turn = 0, way = 1 } = {}) {
-    // the ring of places round the post, one step each
-    const ring = [];
-    const rim = r === 2 ? [[2, 0], [2, 1], [1, 2], [0, 2], [-1, 2], [-2, 1], [-2, 0], [-2, -1], [-1, -2], [0, -2], [1, -2], [2, -1]] : [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
-    for (const p of rim) ring.push(p);
-    const n = ring.length;
-    for (let y = y0; y <= y1 + 3; y++) this.set(cx, y, cz, core);
-    for (let i = 0; i < y1 - y0; i++) {
-      const k = (((turn * n / 4 | 0) + way * i) % n + n) % n, m = (k + way + n) % n, [dx, dz] = ring[k], [ex, ez] = ring[m];
-      const dir = Math.abs(ex - dx) >= Math.abs(ez - dz) ? ex > dx ? 'e' : 'w' : ez > dz ? 's' : 'n';
-      const y = y0 + 1 + i;
-      for (const s of r === 2 ? [1, 0.5] : [1]) {
-        const X = cx + Math.round(dx * s), Z = cz + Math.round(dz * s);
-        if (X === cx && Z === cz) continue;
-        this.set(X, y, Z, stairs(of, dir));
-        for (let j = 1; j <= 3; j++) if (!/stairs/.test(this.g.get(X, y + j, Z))) this.set(X, y + j, Z, 'air');
+  /** One step of a way that climbs: whoever stands on it stands at `level`, a whole or a half number. Above it three blocks are free. */
+  step(x, z, level, of = 'create:cut_andesite_bricks', free = 3) {
+    const low = Math.floor(level);
+    if (low === level) this.set(x, low - 1, z, of);
+    else {
+      this.set(x, low, z, slab(of));
+      this.set(x, low - 1, z, slab(of, true));
+    }
+    for (let j = low === level ? 0 : 1; j < free; j++) this.set(x, low + j, z, 'air');
+  }
+
+  /**
+   * Stairs along a round wall, in steps of half a block, so that one walks them without a jump. They fill the ring between the radii
+   * `rin` and `rout` round (x, z), from the angle `from` at the floor y0 to the angle `to` at the floor y1 (in degrees: 0 east, 90 south,
+   * 180 west, 270 north; beyond 360 it goes on round). `flat` are the degrees at both ends that stay level, before the doors.
+   */
+  flight({ x, z, rin, rout, from, to, y0, y1, flat = [25, 25], of = 'create:cut_andesite_bricks', free = 3, string = false }) {
+    const A = Math.abs(to - from), way = Math.sign(to - from), steps = [];
+    this.round(x, z, rout, (X, Z, dx, dz) => {
+      const d = Math.hypot(dx, dz);
+      if (d <= rin) return;
+      const t0 = Math.atan2(dz, dx) * 180 / Math.PI;
+      for (let k = -1; k <= A / 360 + 1; k++) {
+        const a = ((way * (t0 - from)) % 360 + 360) % 360 + 360 * k;
+        if (a < -4 || a > A + 4) continue;
+        const u = clamp((a - flat[0]) / (A - flat[0] - flat[1]));
+        steps.push([y0 + 1 + Math.round(u * (y1 - y0) * 2) / 2, X, Z]);
+      }
+    });
+    steps.sort((p, q) => p[0] - q[0]);
+    const before = new Map();
+    for (const [, X, Z] of steps) before.set(X + ',' + Z, !this.g.empty(X, y1, Z));
+    for (const [level, X, Z] of steps) this.step(X, Z, level, of, free);
+    // an inner string with a rail on it, where the middle of the shaft is open
+    if (string) this.round(x, z, rin, (X, Z, dx, dz) => {
+      if (Math.hypot(dx, dz) <= rin - 1) return;
+      const t0 = Math.atan2(dz, dx) * 180 / Math.PI;
+      for (let k = -1; k <= A / 360 + 1; k++) {
+        const a = ((way * (t0 - from)) % 360 + 360) % 360 + 360 * k;
+        if (a < flat[0] || a > A - flat[1]) continue;
+        const level = Math.floor(y0 + 1 + (a - flat[0]) / (A - flat[0] - flat[1]) * (y1 - y0));
+        this.set(X, level - 1, Z, of);
+        this.set(X, level, Z, RAIL);
+      }
+    });
+    // a rail round the hole in the upper floor
+    for (const [level, X, Z] of steps) {
+      if (level > y1 || !before.get(X + ',' + Z) || !this.g.empty(X, y1, Z)) continue;
+      for (const d of ALL) {
+        const a = X + OUT[d][0], b = Z + OUT[d][1];
+        if (before.has(a + ',' + b) || this.g.empty(a, y1, b) || !this.g.empty(a, y1 + 1, b)) continue;
+        this.set(a, y1 + 1, b, RAIL);
       }
     }
-    return ((turn * n / 4 | 0) + way * (y1 - y0)) % n;
+  }
+
+  /**
+   * A stair tower's stairs from stop to stop: each { y, at: the angle of its door, flat: how many degrees to each side are level }.
+   * Between two stops they go round as often as they need to stay gentle. `way` 1 turns from east over south to west.
+   */
+  spiral({ x, z, rin = 0.5, rout = 2, stops, way = 1, core, of, string }) {
+    const gap = 58 / rout, low = stops[0].y;
+    if (core) for (let y = low + 1; y <= stops[stops.length - 1].y + 3; y++) this.set(x, y, z, core);
+    this.round(x, z, rout, (X, Z, dx, dz) => { if (Math.hypot(dx, dz) > rin) this.set(X, low, Z, PART.floor); });
+    let at = stops[0].at;
+    for (let i = 1; i < stops.length; i++) {
+      const s = stops[i - 1], e = stops[i], flat = [s.flat ?? 30, e.flat ?? 30], need = flat[0] + flat[1] + 2 * (e.y - s.y) * gap;
+      let to = e.at;
+      while (way * (to - at) < need) to += 360 * way;
+      while (way * (to - at) >= need + 360) to -= 360 * way;
+      this.flight({ x, z, rin, rout, from: at, to, y0: s.y, y1: e.y, flat, of, string });
+      at = to;
+    }
+    // the last landing reaches a little farther than its door
+    const last = stops[stops.length - 1];
+    this.round(x, z, rout, (X, Z, dx, dz) => {
+      const a = ((way * (Math.atan2(dz, dx) * 180 / Math.PI - at)) % 360 + 360) % 360;
+      if (Math.hypot(dx, dz) <= rin || a >= 55) return;
+      this.set(X, last.y, Z, PART.floor);
+      for (let j = 1; j < 4; j++) this.set(X, last.y + j, Z, 'air');
+    });
+    if (core) this.set(x, stops[stops.length - 1].y + 1, z, core);
+  }
+
+  /** A way through whatever is there, from one place to another: a level floor and free air above it. */
+  way(x0, z0, x1, z1, y, { wide = 3, high = 4, floor = PART.floor, frame } = {}) {
+    const n = Math.hypot(x1 - x0, z1 - z0), h = wide / 2, cells = [];
+    for (let Z = Math.floor(Math.min(z0, z1) - h - 1); Z <= Math.max(z0, z1) + h + 1; Z++) for (let X = Math.floor(Math.min(x0, x1) - h - 1); X <= Math.max(x0, x1) + h + 1; X++) {
+      const t = n ? clamp(((X - x0) * (x1 - x0) + (Z - z0) * (z1 - z0)) / (n * n)) : 0, d = Math.hypot(X - x0 - t * (x1 - x0), Z - z0 - t * (z1 - z0));
+      if (d <= h) cells.push([X, Z, d]);
+      else if (frame && d <= h + 1) for (let j = 1; j <= high + 1; j++) if (!this.g.empty(X, y + j, Z)) this.set(X, y + j, Z, frame);
+    }
+    for (const [X, Z, d] of cells) {
+      this.set(X, y, Z, floor);
+      for (let j = 1; j <= high; j++) if (!(j === high && wide > 2 && d > h - 0.9)) this.set(X, y + j, Z, 'air');
+    }
+  }
+
+  /**
+   * A bridge or a path in the air along the curve through `points` ([x, z] each), from the level y0 to y1 (where one stands).
+   * `deck` is its stone or wood; `rail` stands on both edges.
+   */
+  bridge({ points, y0, y1, wide = 3, deck = 'create:cut_andesite_bricks', rail = RAIL, sag = 0, free = 4, skip = () => false }) {
+    const way = [], near = new Map(), h = wide / 2;
+    for (let s = 0; s < points.length - 1; s++) {
+      const p = points[Math.max(0, s - 1)], q = points[s], r = points[s + 1], w = points[Math.min(points.length - 1, s + 2)], n = Math.ceil(Math.hypot(r[0] - q[0], r[1] - q[1]) * 4);
+      for (let i = 0; i < n + (s === points.length - 2 ? 1 : 0); i++) {
+        const t = i / n, c = (k) => 0.5 * (2 * q[k] + (r[k] - p[k]) * t + (2 * p[k] - 5 * q[k] + 4 * r[k] - w[k]) * t * t + (3 * q[k] - p[k] - 3 * r[k] + w[k]) * t * t * t);
+        way.push([c(0), c(1)]);
+      }
+    }
+    let long = 0;
+    const far = way.map((p, i) => i ? long += Math.hypot(p[0] - way[i - 1][0], p[1] - way[i - 1][1]) : 0);
+    way.forEach(([a, b], i) => {
+      for (let Z = Math.floor(b - h - 1); Z <= b + h + 1; Z++) for (let X = Math.floor(a - h - 1); X <= a + h + 1; X++) {
+        const d = Math.hypot(X - a, Z - b), k = X + ',' + Z;
+        if (d <= h && (!near.has(k) || near.get(k)[0] > d)) near.set(k, [d, far[i] / long, X, Z]);
+      }
+    });
+    for (const [d, t, X, Z] of near.values()) {
+      if (skip(X, Z)) continue;
+      const level = Math.round((y0 + (y1 - y0) * t - sag * Math.sin(t * Math.PI)) * 2) / 2;
+      this.step(X, Z, level, deck, free);
+      if (rail && d > h - 1 && ALL.some((s) => !near.has((X + OUT[s][0]) + ',' + (Z + OUT[s][1])) && this.g.empty(X + OUT[s][0], Math.ceil(level), Z + OUT[s][1]) && this.g.empty(X + OUT[s][0], Math.ceil(level) - 1, Z + OUT[s][1]))) this.set(X, Math.ceil(level), Z, rail);
+    }
+    return near;
+  }
+
+  /** A straight flight: from (x, z) towards `dir`, `wide` blocks to its right, up from the floor y0 to y1; the ground under it is filled. */
+  stair({ x, z, dir, wide = 2, y0, y1, of = 'create:cut_andesite_bricks', fill = true }) {
+    const [ox, oz] = OUT[dir], [rx, rz] = OUT[BACK[LEFT[dir]]];
+    for (let i = 0; i < y1 - y0; i++) for (let a = 0; a < wide; a++) {
+      const X = x + ox * i + rx * a, Z = z + oz * i + rz * a, y = y0 + 1 + i;
+      this.set(X, y, Z, stairs(of, dir));
+      for (let j = 1; j <= 4; j++) this.set(X, y + j, Z, 'air');
+      for (let j = y - 1; fill && j > y0; j--) this.set(X, j, Z, of);
+    }
+  }
+
+  /** Names a room: what it may become, the middle of its floor, and how far it reaches (a radius, or half its length along x and z). */
+  room(name, use, x, y, z, size) {
+    this.rooms.push({ name, use, x, y, z, ...(typeof size === 'number' ? { r: size } : { a: size[0], b: size[1] }) });
   }
 
   /** A chain from one place to another straight below it. */
@@ -277,4 +411,4 @@ class Kit {
   }
 }
 
-module.exports = { Kit, at, along, OUT, BACK, LEFT, ALL, hash, FLOOR, LOW };
+module.exports = { Kit, RAIL, at, along, OUT, BACK, LEFT, ALL, hash, FLOOR, LOW };

@@ -17,6 +17,7 @@ function make() {
   kit.tops = require('./land.js').island(kit);
   const c = require('./castle.js'), green = require('./green.js');
   c.castle(kit);
+  require('./ways.js').ways(kit);
   green.crownTree(kit, c.WILD);
   green.trees(kit);
   green.ivy(kit);

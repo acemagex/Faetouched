@@ -95,7 +95,7 @@ function roundTower(kit, { x, z, r = 9, top = 138, spire = 30, floors = [108, 11
     const { dx, dz, high, spire: s } = turret, tx = x + dx, tz = z + dz;
     for (let y = 88; y <= 99; y++) kit.disc(tx, tz, 3.4, y, PART.foot);
     kit.tube(tx, tz, 3, 1, G, high, PART.wall);
-    kit.disc(tx, tz, 3, high - 5, PART.trim);
+    kit.tube(tx, tz, 3, 1, high - 5, high - 5, PART.trim, null);
     kit.corbels(tx, tz, 4, high - 4, LB);
     kit.tube(tx, tz, 4, 1, high - 3, high, PART.main, null);
     for (let y = 112; y < high - 6; y += 11) for (const dir of turret.looks) {
@@ -120,8 +120,9 @@ function gatehouse(kit) {
   const ridge = kit.gable(-W, 34, W, Z, 131, { axis: 'z', steep: 1.25, over: 1, wall: PART.main });
   // the gate stands back in three steps, each framed
   for (let i = 0; i < 4; i++) kit.arch({ x: 0, z: Z + 1 - i, y: G + 1, dir: 's', wide: GATE.wide + 2 * Math.max(0, 2 - i), high: GATE.high + Math.max(0, 2 - i), deep: 1, frame: i === 1 ? () => 'create:cut_asurine_bricks' : PART.pale, of: LB });
-  kit.arch({ x: 0, z: Z - 3, y: G + 1, dir: 's', wide: GATE.wide, high: GATE.high, deep: 11, frame: PART.trim });
-  kit.fill(-3, G, 34, 3, G, Z + 2, PART.floor);
+  kit.arch({ x: 0, z: Z - 3, y: G + 1, dir: 's', wide: GATE.wide, high: GATE.high, deep: 1, frame: PART.trim });
+  kit.clear(-8, G + 1, 34, 8, 111, Z - 4);
+  kit.fill(-8, G, 34, 8, G, Z + 2, (x, y, z) => z > Z - 4 && Math.abs(x) > 3 ? undefined : PART.floor(x, y, z));
   // a small gable over the gate, gilded
   for (let i = 0; i <= 8; i++) for (const s of [-1, 1]) {
     const x = s * (8 - i), y = 110 + Math.round(i * 0.8);
@@ -460,7 +461,7 @@ function castle(kit) {
   const { x: X, front, back, outer } = WALL;
   // the courts are level
   for (let z = back; z <= outer; z++) for (let x = -X; x <= X; x++) {
-    kit.clear(x, G + 1, z, x, 130, z);
+    kit.g.fill(x, G + 1, z, x, 130, z, 'air');
     kit.set(x, G, z, 'grass_block[snowy=false]');
     for (let y = 92; y < G; y++) if (kit.g.empty(x, y, z)) kit.set(x, y, z, PART.foot);
   }
@@ -477,7 +478,7 @@ function castle(kit) {
   roundTower(kit, { x: X, z: front, looks: ['s', 'e', 'w'], top: 132, floors: [108, 116, 124], spire: 27, turret: { dx: 9, dz: 4, high: 137, spire: 14, looks: ['s', 'e'] }, name: 'southeast tower' });
   roundTower(kit, { x: -X, z: back, looks: ['n', 'w', 's'], top: 148, floors: [108, 116, 124, 132, 140], spire: 30, turret: { dx: -9, dz: -4, high: 155, spire: 15, looks: ['n', 'w', 's'] }, name: 'northwest tower' });
   roundTower(kit, { x: X, z: back, looks: ['n', 'e', 's'], top: 140, floors: [108, 116, 124, 132], spire: 28, turret: { dx: 9, dz: -4, high: 147, spire: 14, looks: ['n', 'e', 's'] }, name: 'northeast tower' });
-  for (const s of [-1, 1]) roundTower(kit, { x: s * (X + 1), z: -18, r: 6, top: 130, floors: [108, 116, 124], spire: 18, looks: [s < 0 ? 'w' : 'e', 's'], wide: 1, name: 'side towers' });
+  for (const s of [-1, 1]) roundTower(kit, { x: s * (X + 1), z: -18, r: 8, top: 130, floors: [108, 116, 124], spire: 18, looks: [s < 0 ? 'w' : 'e', 's'], wide: 1, name: 'side towers' });
   tallTower(kit);
   wildTower(kit);
   ring(kit);

@@ -26,7 +26,7 @@ function ivy(kit) {
   const { g } = kit, glass = g.names.map((n) => /glass|froglight|shroomlight|lantern/.test(n)), stone = g.names.map((n) => /brick|stone|deepslate|andesite|calcite|cobble|chalk|dacite/.test(n) && !/stairs|slab|wall\[|sand/.test(n));
   const puts = [];
   for (let y = 101; y <= 182; y++) for (let z = -90; z <= 52; z++) for (let x = -84; x <= 84; x++) {
-    if (!g.empty(x, y, z)) continue;
+    if (!g.empty(x, y, z) || kit.inner[((y + 32) * WIDE + z + 208) * WIDE + x + 208]) continue;
     for (const d of ALL) {
       const [dx, dz] = OUT[d], k = g.cells[((y + 32) * WIDE + z - dz + 208) * WIDE + x - dx + 208];
       if (!stone[k]) continue;
@@ -104,7 +104,7 @@ function trees(kit) {
   for (const [x, z, high, wide, leaf] of [[-83, -20, 13, 6.5, 'violet'], [-80, -52, 15, 7, 'deep'], [84, -44, 14, 7, 'deep'], [80, -70, 11, 6, 'moon'], [-60, -98, 15, 7.5, 'deep'], [-20, -100, 12, 6, 'moon'], [22, -98, 14, 7, 'deep'], [56, -96, 12, 6, 'violet'],
     [-32, 54, 8, 4, 'deep'], [34, 54, 9, 4.5, 'violet'], [-96, 54, 9, 5, 'moon'], [-84, 88, 8, 4.5, 'deep'], [93, 50, 9, 5, 'violet'], [80, 82, 8, 4.5, 'deep']]) put(x, z, { high, wide, leaf: LEAF[leaf], seed: Math.abs(x * 3 + z), lean: 2, hang: 0.06 });
   // in the courts
-  for (const [x, z, high, wide, leaf] of [[-27, 8, 12, 5, 'deep'], [27, 24, 11, 5, 'moon'], [-44, -40, 17, 7, 'violet'], [44, -44, 15, 7, 'deep'], [26, -46, 9, 4, 'deep'], [-22, -50, 9, 4, 'moon']]) put(x, z, { high, wide, leaf: LEAF[leaf], seed: Math.abs(x * 5 + z), lean: 1.5, hang: 0.05 });
+  for (const [x, z, high, wide, leaf] of [[-27, 8, 12, 5, 'deep'], [27, 24, 11, 5, 'moon'], [-44, -40, 17, 7, 'violet'], [52, -36, 13, 6, 'deep'], [-22, -50, 9, 4, 'moon']]) put(x, z, { high, wide, leaf: LEAF[leaf], seed: Math.abs(x * 5 + z), lean: 1.5, hang: 0.05 });
 }
 
 /** On the fallen crown of the wild tower. */

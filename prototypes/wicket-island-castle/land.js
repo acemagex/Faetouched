@@ -90,7 +90,7 @@ function tree(kit, x, y, z, { high = 9, wide = 4, log = 'dark_oak_log[axis=y]', 
   for (const [bx, by, bz, r] of balls) {
     for (let j = -Math.ceil(r); j <= Math.ceil(r); j++) for (let k = -Math.ceil(r); k <= Math.ceil(r); k++) for (let i = -Math.ceil(r); i <= Math.ceil(r); i++) {
       const X = Math.round(bx + i), Y = Math.round(by + j), Z = Math.round(bz + k), d = Math.hypot(X - bx, (Y - by) * 1.35, Z - bz) / r + (hash3(X, Y, Z, seed + 7) - 0.5) * 0.3;
-      if (d < 1) kit.add(X, Y, Z, leaves(X, Y, Z));
+      if (d < 1 && !kit.isInner(X, Y, Z)) kit.add(X, Y, Z, leaves(X, Y, Z));
       if (d < 1 && hang && j < 0 && hash(X, Z, seed + 11) < hang) {
         const long = 1 + Math.floor(hash(X, Z, seed + 12) * 5);
         for (let l = 1; l <= long; l++) if (kit.g.empty(X, Y - l, Z)) kit.set(X, Y - l, Z, vine ? vine(l === long, X, Y - l, Z) : leaves(X, Y, Z));
