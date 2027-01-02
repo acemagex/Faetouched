@@ -25,7 +25,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * The smith's anvil: lay a piece on it, strike it with a hammer in the main hand (the attack key, one blow a press), use it to lift the
- * piece off. A pattern in the main hand is stood at its foot, and says what a blank becomes here.
+ * piece off. A pattern in the main hand is stood at its foot, and says what a blank becomes here; one picked on a board nearby shows there as a copy.
  */
 public final class SmithsAnvilBlock extends StationBlock {
 
@@ -60,7 +60,9 @@ public final class SmithsAnvilBlock extends StationBlock {
         if (!(station instanceof AnvilEntity anvil) || stack.isEmpty() || !AnnealData.server().isPattern(stack.getItem())) return false;
         final BlockPos pos = anvil.getBlockPos();
         if (anvil.stillHeld(player) || !may(player, pos, TouchKind.INSERT)) return true;
-        final ItemStack old = anvil.pattern();
+        anvil.settle();
+        final ItemStack old = anvil.own();
+        // the same one picked on a board gives way too: this one stands here itself
         if (!ItemStack.isSameItemSameComponents(old, stack)) {
             // the hand it leaves is room enough, unless there are more of them in it
             if (!old.isEmpty() && stack.getCount() > 1 && !Hands.room(player)) {
@@ -77,7 +79,7 @@ public final class SmithsAnvilBlock extends StationBlock {
     }
 
     /** The side of the anvil a player stands on. */
-    private static Direction side(final Player player, final BlockPos pos) {
+    static Direction side(final Player player, final BlockPos pos) {
         final Vec3 from = player.position().subtract(pos.getBottomCenter());
         return Direction.getNearest(from.x, 0, from.z);
     }

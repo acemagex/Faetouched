@@ -1,3 +1,4 @@
 [
-  { "id": "handandhearth-restart-after", "cmd": "handandhearth test row restart-after", "waitFor": "\\[handandhearth-test\\] restart-after ok", "failOn": "\\[handandhearth-test\\] restart-after FAIL", "timeoutMin": 2 }
+  { "id": "handandhearth-restart-after", "cmd": "handandhearth test row restart-after", "waitFor": "\\[handandhearth-test\\] restart-after ok", "failOn": "\\[handandhearth-test\\] restart-after FAIL", "timeoutMin": 2 },
+  { "id": "handandhearth-board-restart-after", "cmd": "handandhearth test row board-restart-after", "waitFor": "\\[handandhearth-test\\] board-restart-after ok", "failOn": "\\[handandhearth-test\\] board-restart-after FAIL", "timeoutMin": 2 }
 ]

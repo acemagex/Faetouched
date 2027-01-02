@@ -1,0 +1,3 @@
+[
+  { "id": "handandhearth-board-moved", "cmd": "handandhearth test row board-moved", "waitFor": "\\[handandhearth-test\\] board-moved ok", "failOn": "\\[handandhearth-test\\] board-moved FAIL", "timeoutMin": 2 }
+]

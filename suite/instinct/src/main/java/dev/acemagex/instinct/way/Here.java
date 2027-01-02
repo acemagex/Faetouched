@@ -1,5 +1,7 @@
 package dev.acemagex.instinct.way;
 
+import java.util.Arrays;
+
 /**
  * The place a {@link Looker} looks from, for the ways of going: where it is, what the land about it is like, and {@link #offer}. A place is
  * a point of the block grid where the body's box covers whole columns: a corner for a body two wide, a middle for one or three.
@@ -19,6 +21,8 @@ public final class Here {
     /** So much lower than the rest, in sixteenths, ground still counts as level. */
     private static final int LEVEL = 8;
     private static final double HAIR = 1e-6;
+    /** So many blocks under the surface it looks whether the water goes on beneath what cuts that short. A placeholder. */
+    static final int DIPS = 3;
 
     /** The place. y is in sixteenths of a block. */
     public int x;
@@ -45,7 +49,13 @@ public final class Here {
     private final int[] water;
     private final boolean[] harm;
     private final boolean[] odd;
+    private final boolean[] afloat;
+    private final boolean[] streams;
     private final Floors.Column col = new Floors.Column();
+    /** For one that swims: what each column about it is to its box as that goes from one height to another, and which those were. */
+    private final byte[] depth;
+    private int depthAt;
+    private int depthTo;
 
     /** For each way about: the highest ground on it, the ground at its end, the least room, how deep the water is, and how high it stands at the end; {@code shut} where it cannot be gone at all. */
     final int[] over = new int[8];
@@ -54,6 +64,9 @@ public final class Here {
     final int[] wet = new int[8];
     private final int[] lake = new int[8];
     final boolean[] shut = new boolean[8];
+    /** Whether that way it floats, all of the step or its end; and whether the water it floats on runs. */
+    final boolean[] swims = new boolean[8];
+    private final boolean[] runs = new boolean[8];
     /** Whether that way it is still in what harms: only where it stands in it already. */
     private final boolean[] hurts = new boolean[8];
     private boolean harmed;
@@ -61,6 +74,9 @@ public final class Here {
     private int sea;
     boolean soaked;
     boolean sunk;
+    /** Whether it floats here; and whether it is under water here, as one that swims: then no way leads on from it but that. */
+    boolean floats;
+    boolean dived;
     /** Whether it ever read farther down through water, or up in it, than about its box. */
     boolean fathomed;
     /** What a tight place adds to each step out of it, as a share. */
@@ -90,6 +106,10 @@ public final class Here {
         water = new int[all];
         harm = new boolean[all];
         odd = new boolean[all];
+        afloat = new boolean[all];
+        streams = new boolean[all];
+        depth = new byte[going.dips == null ? 0 : all];
+        col.draft = going.draft;
         own = columns(1, 1, cells, cells);
         for (int d = 0; d < 8; d++) {
             final int x0 = 1 + Math.min(0, DX[d]);
@@ -122,8 +142,13 @@ public final class Here {
         in = sweep.inside || left >= 0;
         beside = Math.abs(left) < STEP + going.step / 16.0;
         low = sweep.edge != null && sweep.edge.land() != null && !same(py - Math.max(going.step, going.drop), py + going.step);
-        final int deep = going.step + Math.max(going.step, going.drop);
+        final int deep = going.step + Math.max(going.step, going.drop) + going.draft;
         final Floors land = sweep.land;
+        depthAt = Floors.NONE;
+        floats = false;
+        dived = false;
+        final boolean swimmer = going.draft > 0;
+        boolean any = false;
         for (int k = 0, i = 0; k < span; k++) {
             for (int j = 0; j < span; j++, i++) {
                 sweep.looks++;
@@ -139,6 +164,11 @@ public final class Here {
                         return false;
                     }
                     if (col.bed - col.top > going.drop) col.top = Floors.NONE; // with more air under that water than it may fall
+                }
+                if (swimmer) {
+                    if (i == own[0] && col.water - py > going.draft) return dives();
+                    any |= afloat[i] = col.floats;
+                    streams[i] = col.floats && col.streams;
                 }
                 top[i] = col.top;
                 roof[i] = col.roof;
@@ -157,11 +187,54 @@ public final class Here {
         soaked = sea > y;
         sunk = sea - y > going.wade;
         for (int d = 0; d < 8; d++) step(d);
+        if (swimmer) floats(any);
         tight = 0;
         if (body.side > cells / 2.0) {
             for (int i = 0; i < roof.length && tight == 0; i++) if (roof[i] < py + going.low) tight = TIGHT;
         }
         return sweep.wants < 0;
+    }
+
+    /** Whether it floats here, and on which steps, if there is any water about that it floats on. */
+    private void floats(final boolean any) {
+        floats = any && highest(own) && soaked;
+        for (int d = 0; d < 8; d++) {
+            if (any && !shut[d]) swims(d);
+            else swims[d] = runs[d] = false;
+        }
+    }
+
+    /** Here it is under water, and cannot stand. */
+    private boolean dives() {
+        dived = true;
+        soaked = true;
+        sunk = true;
+        harmed = false;
+        tight = 0;
+        for (int d = 0; d < 8; d++) {
+            shut[d] = true;
+            swims[d] = runs[d] = hurts[d] = false;
+            wet[d] = 0;
+        }
+        return true;
+    }
+
+    /** Whether the highest of those columns is one that it floats in, and no ground as high. */
+    private boolean highest(final int[] columns) {
+        int high = Floors.NONE;
+        boolean is = false;
+        for (final int i : columns) {
+            is = top[i] > high ? afloat[i] : is && (top[i] < high || afloat[i]);
+            high = Math.max(high, top[i]);
+        }
+        return is;
+    }
+
+    /** Whether it floats on a step that way, and on what. */
+    private void swims(final int d) {
+        swims[d] = highest(through[d]) || highest(into[d]);
+        runs[d] = false;
+        if (swims[d]) for (final int i : into[d]) runs[d] |= streams[i];
     }
 
     /** One step that way: up onto the highest thing it comes over, on, and down onto what it stands on then. */
@@ -207,6 +280,7 @@ public final class Here {
     }
 
     void ask(final Way way) {
+        if ((floats || dived) && !way.wet()) return;
         asked = way;
         way.look(this);
     }
@@ -228,13 +302,86 @@ public final class Here {
     /** Whether water keeps it from a step: it is deeper than it wades, and it neither goes along the bottom nor is on its way out of such water. */
     boolean sinks(final int d) {
         if (wet[d] <= going.wade || sweep.adrift || going.dives) return false;
-        sweep.deeper = true;
+        sweep.deeper |= going.draft == 0;
         return true;
     }
 
-    /** How far it falls through the air on a step down that way: one that goes along the bottom no farther than to the water. */
+    /** How far it falls through the air on a step down that way: one that goes along the bottom, or floats there, no farther than to the water. */
     int falls(final int d) {
-        return over[d] - (going.fathoms > 0 ? Math.max(to[d], lake[d]) : to[d]);
+        return over[d] - (going.fathoms > 0 || swims[d] ? Math.max(to[d], lake[d]) : to[d]);
+    }
+
+    // ---- under water ----
+
+    /**
+     * Offers the places about it under water, if it is there or may go there from the surface. They lie at whole blocks, so that its box
+     * fits wherever there is room for it between floor and roof; the one over the highest of them is where it floats.
+     */
+    void dips() {
+        if (going.dips == null || !dived && (!floats || !looker.sunken() && !beneath())) return;
+        final double side = going.dipsFor / going.speed(going.low, false, Going.AFLOAT);
+        for (int d = 0; d < 8 && dived; d++) dips(x + DX[d], y, z + DZ[d], wets(through[d], y, 0), far(d) * side, false);
+        if (dived) {
+            int up = (y & -Floors.BLOCK) + Floors.BLOCK;
+            int is = wets(own, y, up - y);
+            if (is == Depths.SHUT) {
+                up = sweep.depths().surface(middle(x), middle(z), y);
+                if (sweep.depths().wants >= 0) sweep.wants = sweep.depths().wants;
+                is = up == Floors.NONE || up <= y || up - y >= Floors.BLOCK ? Depths.SHUT : wets(own, y, up - y);
+            }
+            dips(x, up, z, is, (up - y) / 16.0 / body.swim.up() * going.dipsFor, true);
+        }
+        final int down = under(y);
+        dips(x, down, z, wets(own, down, y - down), (y - down) / 16.0 / body.swim.down() * going.dipsFor, false);
+    }
+
+    /** The next whole block beneath a height. */
+    private static int under(final int height) {
+        return (height + Floors.BLOCK - 1 & -Floors.BLOCK) - Floors.BLOCK;
+    }
+
+    /** Offers one of them: no longer under water than it has breath for, but for the way up. */
+    private void dips(final int px, final int py, final int pz, final int is, final double ticks, final boolean up) {
+        if (is < Depths.OPEN || sweep.wants >= 0 || !up && looker.spent(from) + ticks > going.breath) return;
+        looker.offer(from, asked, px, py, pz, is == Depths.RUNS ? ticks * Going.STREAMS : ticks, 0);
+    }
+
+    /** What those columns are to its box as its feet go from a height to one so much higher: the worst of them, as {@link Depths#column} says it; 0 where a cube is missing. */
+    private int wets(final int[] columns, final int height, final int rise) {
+        if (height != depthAt || rise != depthTo) {
+            depthAt = height;
+            depthTo = rise;
+            Arrays.fill(depth, (byte) 0);
+        }
+        int is = Depths.OPEN;
+        for (final int i : columns) {
+            if (depth[i] == 0) {
+                sweep.looks++;
+                depth[i] = (byte) sweep.depths().column(x - back - 1 + i % span, z - back - 1 + i / span, height, rise);
+                if (depth[i] == 0) {
+                    sweep.wants = sweep.depths().wants;
+                    return 0;
+                }
+            }
+            if (depth[i] == Depths.SHUT) return Depths.SHUT;
+            is = Math.max(is, depth[i]);
+        }
+        return is;
+    }
+
+    /** Whether the surface is cut short here on some side, and the water goes on beneath what does that, no more than some blocks down. */
+    private boolean beneath() {
+        if (!cut()) return false;
+        for (int k = 0, height = y; k < DIPS; k++) {
+            final int down = under(height);
+            if (wets(own, down, height - down) < Depths.OPEN) return false;
+            for (int d = 0; d < 8; d++) {
+                if (cut(d) && wets(through[d], down, 0) >= Depths.OPEN) return true;
+                if (sweep.wants >= 0) return false;
+            }
+            height = down;
+        }
+        return false;
     }
 
     /** How high the water stands that it is in: over what was read about its box too, a cube at a time. */
@@ -261,7 +408,7 @@ public final class Here {
     void go(final int d, final double ticks) {
         gone |= 1 << d;
         if ((beside || low) && strays(d)) return;
-        final double counts = sunk || wet[d] > going.wade ? ticks * going.deep : ticks;
+        final double counts = sunk || wet[d] > going.wade || runs[d] ? ticks * going.deep : ticks;
         looker.offer(from, asked, x + DX[d], to[d], z + DZ[d], counts, counts * (tight + (hurts[d] ? HURTS : 0)));
     }
 
@@ -338,7 +485,7 @@ public final class Here {
     public int ground(final int px, final int pz, final int limit, final int down) {
         if (!sweep.over(px - back, pz - back, px - back + cells - 1, pz - back + cells - 1, limit, down, going.tall, null)) return NOWHERE;
         if (sweep.parts() && !sweep.under(middle(px), middle(pz), limit, down, going.tall)) return NOWHERE;
-        if (!sweep.stands() || limit - sweep.top > down || sweep.sinks() && !sunk) return NOWHERE;
+        if (!sweep.stands() || limit - sweep.top > down || sweep.sinks() && !sunk || sweep.floats && !asked.wet()) return NOWHERE;
         return sweep.top;
     }
 
