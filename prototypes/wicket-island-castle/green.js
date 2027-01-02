@@ -8,9 +8,8 @@ const { OUT, ALL } = require('./kit.js');
 const keeps = '[distance=1,persistent=true,waterlogged=false]';
 const LEAF = {
   deep: (x, y, z) => among([['dark_oak_leaves', 4], ['spruce_leaves', 2], ['biomesoplenty:willow_leaves', 3]], clamp(noise3(x, y, z, 4, 90) * 1.4 - 0.2, 0, 0.999)),
-  // by their own colour, for these stand in light, and that takes away what only the night made blue
-  moon: (x, y, z) => among([['biomeswevegone:blue_spruce_leaves', 3], ['biomesoplenty:magic_leaves', 2], ['biomeswevegone:blue_enchanted_leaves', 1]], clamp(noise3(x, y, z, 4, 91) * 1.4 - 0.2, 0, 0.999)),
-  violet: (x, y, z) => among([['biomeswevegone:indigo_jacaranda_leaves', 3], ['biomesoplenty:jacaranda_leaves', 1]], clamp(noise3(x, y, z, 4, 92) * 1.4 - 0.2, 0, 0.999)),
+  moon: (x, y, z) => among([['biomeswevegone:blue_enchanted_leaves', 5], ['biomesoplenty:magic_leaves', 2]], clamp(noise3(x, y, z, 4, 91) * 1.4 - 0.2, 0, 0.999)),
+  violet: (x, y, z) => among([['biomesoplenty:jacaranda_leaves', 4], ['biomeswevegone:indigo_jacaranda_leaves', 3]], clamp(noise3(x, y, z, 4, 92) * 1.4 - 0.2, 0, 0.999)),
 };
 
 /** Curtains of leaves that hang down a wall or a cliff from (x, y, z), standing out to `dir`. */
@@ -141,11 +140,10 @@ function crownTree(kit, { x, z, top }) {
 
 /**
  * Light in the air at the pale and the violet crowns, for the painted ones shine, and unlit leaves are nearly black under a shader pack.
- * Not in rooms: theirs is counted. Gives back how many.
+ * Not in rooms: theirs is counted. Gives back how many. It is warm, so more of it takes the blue from them: at 13 they are pale, at 8 dull.
  */
-const CROWN_LIGHT = 'light[level=8,waterlogged=false]';
 function shining(kit) {
-  const { g } = kit, N = WIDE * WIDE, leaf = new Set(g.names.flatMap((n, i) => /blue_(enchanted|spruce)_leaves|magic_leaves|jacaranda_leaves/.test(n) ? [i] : [])), light = g.number(CROWN_LIGHT), put = [];
+  const { g } = kit, N = WIDE * WIDE, leaf = new Set(g.names.flatMap((n, i) => /blue_(enchanted|spruce)_leaves|magic_leaves|jacaranda_leaves/.test(n) ? [i] : [])), light = g.number('light[level=11,waterlogged=false]'), put = [];
   for (let i = N; i < g.cells.length - N; i++) {
     if (!leaf.has(g.cells[i])) continue;
     const x = i % WIDE + LOW, z = Math.floor(i / WIDE) % WIDE + LOW, y = Math.floor(i / N) + FLOOR;
@@ -157,4 +155,4 @@ function shining(kit) {
   return put.length;
 }
 
-module.exports = { CROWN_LIGHT, shining, springs, rim, trees, wetland, face, crownTree, fall, LEAF, curtainOf, smooth, hash3, PART };
+module.exports = { shining, springs, rim, trees, wetland, face, crownTree, fall, LEAF, curtainOf, smooth, hash3, PART };

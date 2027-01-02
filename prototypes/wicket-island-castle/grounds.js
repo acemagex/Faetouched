@@ -1,8 +1,8 @@
 // The tools for what lies outside (paths that follow the land, cross water and hang over the deep; level places), the gardens in the
-// courts, the grotto, flowers, crystals under the rock, and the sea of clouds. Where the paths go and what they lead to is in
+// courts, the grotto, flowers, crystals under the rock, and the foam of the falls. Where the paths go and what they lead to is in
 // `around.js`. `walk.js` proves that all of it is reached on foot without a jump.
 'use strict';
-const { noise, hash, hash3, clamp, smooth, mix, WIDE } = require('./grid.js');
+const { noise, hash, hash3, clamp, smooth, WIDE } = require('./grid.js');
 const { PART, stairs, slab, patches, LAMP } = require('./palette.js');
 const { RAIL, OUT, BACK, ALL } = require('./kit.js');
 const { LEAF } = require('./green.js');
@@ -261,7 +261,7 @@ function meadow(kit) {
   }
 }
 
-/** Under the rock: crystals that shine into the clouds, roots, and strands of light. */
+/** Under the rock: crystals that shine into the deep, roots, and strands of light. */
 function below(kit) {
   const list = [...kit.tops.entries()];
   for (let i = 0; i < 40; i++) {
@@ -281,69 +281,20 @@ function below(kit) {
   }
 }
 
-const CLOUD_LIGHT = 'light[level=11,waterlogged=false]';
-
-/**
- * The sea of clouds, far below, and in `kit.clouds` how high it lies. `w` has walked everywhere. Of blue ice alone, for it is the colour that counts: a shader pack's night makes
- * white things brown, packed ice too, and behind these lie the blue clouds of the painted sky. Light on their heaps, for what is bright at their tops.
- */
-function clouds(kit, w) {
-  const H = WIDE / 2, { g } = kit, ice = g.number('blue_ice'), light = g.number(CLOUD_LIGHT), N = WIDE * WIDE, up = new Float32Array(N).fill(-99), down = new Float32Array(N).fill(99);
-  const thick = (x, z) => {
-    const n = 0.62 * noise(x + 900, z + 900, 52, 440) + 0.38 * noise(x + 900, z + 900, 21, 441), far = Math.hypot(x, z + 20) / H;
-    return n - 0.5 + 0.1 * smooth(far * 1.5 - 0.5) - 0.12 * smooth((z - 50) / 60) * (1 - smooth((Math.abs(x) - 70) / 50));
-  };
-  // no cloud lies in the island's shadow: without the sky's light it would be black
-  const shaded = (x, z, r) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => kit.tops.has(key(Math.round(x + a * r), Math.round(z + b * r))));
-  const bowl = (x, z) => { const far = Math.hypot(x, Math.min(z, 60) * 1.05) / H; return 20 + 14 * smooth((far - 0.45) / 0.5) + 6 * noise(x + 900, z + 900, 70, 443); };
-  // they end before the land does, in heaps that grow smaller and not all at one line: cut off they would show that they are blocks
-  const brim = (x, z) => H - 4 - 46 * noise(x + 900, z + 900, 61, 445) - 22 * noise(x + 900, z + 900, 19, 446) - (Math.abs(x) ** 3 + Math.abs(z) ** 3) ** (1 / 3);
-  // whoever jumps may land on those near a way, and is led back only from far below: they lie lower
-  const ways = w.squares();
-  const puff = (cx, cz, high, r, flat) => {
-    const y = ways.some(([x, z]) => Math.hypot(x - cx, z - cz) < r + 38) ? Math.min(high, 45 - r * flat) : high;
-    for (let z = Math.max(-H, Math.floor(cz - r)); z <= Math.min(H - 1, cz + r); z++) for (let x = Math.max(-H, Math.floor(cx - r)); x <= Math.min(H - 1, cx + r); x++) {
-      const d = ((x - cx) ** 2 + (z - cz) ** 2) / (r * r);
-      if (d >= 1) continue;
-      const h = Math.sqrt(1 - d) * r, i = (z + H) * WIDE + x + H;
-      up[i] = Math.max(up[i], y + h * flat);
-      down[i] = Math.min(down[i], y - h * 0.3);
-    }
-  };
-  for (const [step, r0, r1, seed, lift] of [[13, 7, 19, 444, 0], [7, 4, 8, 447, 7]]) for (let j = -H; j < H; j += step) for (let i = -H; i < H; i += step) {
-    const x = i + hash(i, j, seed) * step, z = j + hash(i, j, seed + 1) * step, k = thick(x, z), left = brim(x, z), r = Math.min(left * 0.6, mix(r0, r1, clamp(k * 5) * (0.5 + 0.5 * hash(i, j, seed + 3))));
-    if (k > 0 && r > 2.5 && !shaded(x, z, 14)) puff(x, z, bowl(x, z) + Math.min(1, k * 7) * lift * (0.4 + hash(i, j, seed + 2)), r, 0.72);
-  }
-  // where the waters fall, the spray heaps up
-  const spray = [];
-  for (const o of kit.over) if (!spray.some(([x, z]) => Math.hypot(x - o.x, z - o.z) < 12)) spray.push([o.x, o.z]);
-  for (const [x, z] of spray) for (let n = 0; n < 7; n++) puff(x + (hash(x, n, 461) - 0.5) * 22 + Math.sign(x) * (Math.abs(x) > 60 ? 9 : 0), z + Math.sign(z + 14) * 8 + (hash(x, n, 462) - 0.3) * 14, 26 + 4 * hash(x, n, 463), 6 + 5 * hash(x, n, 464), 0.7);
-  kit.clouds = new Map();
-  for (let z = -H; z < H; z++) for (let x = -H; x < H; x++) {
-    const i = (z + H) * WIDE + x + H;
-    if (up[i] < 0) continue;
-    const a = Math.round(down[i]), b = Math.round(up[i]);
-    for (let y = a; y <= b; y++) if (g.empty(x, y, z)) g.cells[(y + 32) * N + i] = ice;
-    kit.clouds.set(x + ',' + z, b);
-    const [u, v] = [Math.floor(x / 6), Math.floor(z / 6)];
-    if (x === u * 6 + Math.floor(hash(u, v, 465) * 6) && z === v * 6 + Math.floor(hash(u, v, 466) * 6) && g.empty(x, b + 1, z)) g.cells[(b + 33) * N + i] = light;
-  }
-}
-
 /**
  * Where water falls it is white behind, towards the rock: clear water can't be seen, least of all at night and with a shader pack. In
- * streaks that run far down and change from block to block, as the painted falls have them. Of ice: in the warm light of lamps (`shine`)
- * that is white, and white cloud is yellow.
+ * streaks that run far down and change from block to block, as the painted falls have them, and grow fewer where a fall frays out. Of ice: in
+ * the warm light of lamps (`shine`) that is white, and white cloud is yellow.
  */
 function foam(kit) {
-  const { g, tops } = kit, near = [[1, 0], [-1, 0], [0, 1], [0, -1]], white = (x, y, z) => noise(x + z + 900, (y + 900) / 6, 1.7, 470) > 0.47;
-  const run = (x, z, high, low, behind) => {
+  const { g, tops } = kit, near = [[1, 0], [-1, 0], [0, 1], [0, -1]], white = (x, y, z, least = 0.47) => noise(x + z + 900, (y + 900) / 6, 1.7, 470) > least;
+  const run = (x, z, high, low, behind, frays = 0) => {
     for (let y = high; y >= low; y--) for (const [a, b] of behind) {
       const n = g.get(x + a, y, z + b);
-      if (white(x, y, z) && (g.empty(x + a, y, z + b) || /stone|dirt|moss|gravel|tuff|andesite|deepslate/.test(n) && !/brick|stairs|slab|wall/.test(n))) g.set(x + a, y, z + b, white(x + 40, y, z) ? 'blue_ice' : 'packed_ice');
+      if (white(x, y, z, 0.47 + 0.4 * (1 - smooth((y - low) / (frays || 1)))) && (g.empty(x + a, y, z + b) || /stone|dirt|moss|gravel|tuff|andesite|deepslate/.test(n) && !/brick|stairs|slab|wall/.test(n))) g.set(x + a, y, z + b, white(x + 40, y, z) ? 'blue_ice' : 'packed_ice');
     }
   };
-  for (const o of kit.over) run(o.x, o.z, o.y - 1, 24, near.filter(([a, b]) => tops.has(key(o.x + a, o.z + b))));
+  for (const o of kit.over) run(o.x, o.z, o.y - 1, o.low + 3, near.filter(([a, b]) => tops.has(key(o.x + a, o.z + b))), 36);
   for (const [k, l] of tops) {
     if (!(l.drop - l.wet > 2)) continue;
     const [x, z] = k.split(',').map(Number);
@@ -415,4 +366,4 @@ function grounds(kit) {
   courts(kit);
 }
 
-module.exports = { CLOUD_LIGHT, grounds, grotto, meadow, below, clouds, foam, shine, trail, level, lamp, topAt, place, bench, key, PATH, BUILT };
+module.exports = { grounds, grotto, meadow, below, foam, shine, trail, level, lamp, topAt, place, bench, key, PATH, BUILT };

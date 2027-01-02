@@ -29,12 +29,13 @@ function aimed(w, r, [tx, ty, tz]) {
   const a = r.r ?? r.a, b = r.r ?? r.b, y = r.y + 2.62;
   let best = { score: -Infinity };
   for (let z = Math.floor(r.z - b); z <= r.z + b; z++) for (let x = Math.floor(r.x - a); x <= r.x + a; x++) {
-    if (!w.on(x, r.y, z)) continue;
+    if (!w.on(x, r.y, z) || r.r > 10 && Math.hypot(x - r.x, z - r.z) > r.r - 1) continue;
     const d = [tx - x - 0.5, ty - y, tz - z - 0.5], far = Math.hypot(...d), most = Math.min(far - 1, 20);
     let free = 0.5;
     while (free < most && THIN.test(w.g.get(Math.floor(x + 0.5 + d[0] / far * free), Math.floor(y + d[1] / far * free), Math.floor(z + 0.5 + d[2] / far * free)) || 'air')) free += 0.25;
     let beside = 0;
-    for (const i of [-3, -2, -1, 1, 2, 3]) {
+    // as wide as the picture: a trunk at its side takes a third of it
+    for (let i = -7; i <= 7; i++) {
       const t = Math.atan2(d[2], d[0]) + i * 0.13, near = Math.min(4, far - 1);
       let open = 0.5;
       while (open < near && THIN.test(w.g.get(Math.floor(x + 0.5 + Math.cos(t) * open), Math.floor(y), Math.floor(z + 0.5 + Math.sin(t) * open)) || 'air')) open += 0.25;

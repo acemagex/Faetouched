@@ -137,7 +137,7 @@ function make(work) {
   const place = { CASTLE_ASSETS: assets };
   node(place, 'unpack.js', '--mods', path.join(env.main, 'minecraft/mods'), '--game', path.join(env.libraries, 'com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar'), '--to', assets, '--of', mods.join(','));
   node(place, 'paint.js', '--to', picture);
-  node(place, 'build.js', '--zip', zip, '--picture', picture, ...(LOOK.trial ? ['--trial'] : []));
+  node(place, 'build.js', '--zip', zip, '--picture', picture);
   const world = path.join(work, 'worlds', WORLD), data = fs.readFileSync(zip);
   fs.rmSync(world, { recursive: true, force: true });
   for (const e of readEntries(data)) {
