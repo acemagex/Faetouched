@@ -1,0 +1,6 @@
+{
+  "format": 1,
+  "quale": "mypack:fineness",
+  "on": { "entities": ["minecraft:sheep"] },
+  "fleece": [{ "when": { "exactly": "fine" }, "colourise": { "lighter": 120 } }]
+}
