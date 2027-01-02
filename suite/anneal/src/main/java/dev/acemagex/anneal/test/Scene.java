@@ -2,6 +2,7 @@ package dev.acemagex.anneal.test;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
+import dev.acemagex.anneal.data.AnnealData;
 import dev.acemagex.anneal.piece.AnnealItems;
 import dev.acemagex.anneal.station.AnnealBlocks;
 import dev.acemagex.anneal.station.AnvilEntity;
@@ -161,8 +162,16 @@ final class Scene {
     }
 
     AnvilEntity anvil() {
-        if (!level.getBlockState(anvilPos()).is(AnnealBlocks.SMITHS_ANVIL)) level.setBlock(anvilPos(), AnnealBlocks.SMITHS_ANVIL.get().defaultBlockState(), 3);
-        return (AnvilEntity) level.getBlockEntity(anvilPos());
+        return anvil(anvilPos());
+    }
+
+    /** An anvil somewhere on the floor, with the blade's pattern at its foot when it is new, where a pack makes more than a blade of that blank. */
+    AnvilEntity anvil(final BlockPos pos) {
+        final boolean stands = level.getBlockState(pos).is(AnnealBlocks.SMITHS_ANVIL);
+        if (!stands) level.setBlock(pos, AnnealBlocks.SMITHS_ANVIL.get().defaultBlockState(), 3);
+        final AnvilEntity anvil = (AnvilEntity) level.getBlockEntity(pos);
+        if (!stands && AnnealData.server().forks(AnnealItems.BLADE_BLANK.get())) anvil.setPattern(new ItemStack(AnnealItems.BLADE_PATTERN.get()), Direction.SOUTH);
+        return anvil;
     }
 
     BlockPos troughPos() {

@@ -11,10 +11,15 @@ import dev.acemagex.anneal.rules.Fire;
 import dev.acemagex.anneal.rules.Metal;
 import dev.acemagex.anneal.rules.Smelt;
 import dev.acemagex.heddle.api.DataFormat;
+import java.util.ArrayDeque;
+import java.util.Comparator;
+import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -84,12 +89,41 @@ public record Definitions<I>(Map<ResourceLocation, Metal> metals, Map<ResourceLo
         return Optional.ofNullable(metals.get(work.metal()));
     }
 
-    /** The work an item is the blank of. */
-    public Optional<ResourceLocation> ofBlank(final I item) {
-        return works.entrySet().stream().filter(e -> e.getValue().blank().equals(item)).map(Map.Entry::getKey).findFirst();
+    /** Every work an item is the blank of, in ID order. */
+    public List<ResourceLocation> allOfBlank(final I item) {
+        return works.entrySet().stream().filter(e -> e.getValue().blank().equals(item)).map(Map.Entry::getKey).sorted(Comparator.naturalOrder()).toList();
     }
 
-    /** The work a piece of this one goes on with after its last blow, still hot; empty where it is finished then. */
+    /**
+     * The work an item is the blank of. Where there are several it is the first, and only stands in until a pattern has picked one: their
+     * metal and limits are the same, so the piece heats, burns and cracks alike.
+     */
+    public Optional<ResourceLocation> ofBlank(final I item) {
+        return allOfBlank(item).stream().findFirst();
+    }
+
+    /** Whether a blank can become several things, so that a pattern has to say which. */
+    public boolean forks(final I blank) {
+        return allOfBlank(blank).size() > 1;
+    }
+
+    /** The work of this blank that the pattern picks, if one does; the only one there is needs no pattern. */
+    public Optional<ResourceLocation> chosen(final I blank, final Optional<I> pattern) {
+        final List<ResourceLocation> all = allOfBlank(blank);
+        return all.size() < 2 ? all.stream().findFirst() : all.stream().filter(id -> pattern.isPresent() && works.get(id).pattern().equals(pattern)).findFirst();
+    }
+
+    /** Whether it is still open what a piece becomes: its blank has several works, and no good blow has shaped it yet. */
+    public boolean open(final WorkFile<I> work, final int blows) {
+        return blows == 0 && forks(work.blank());
+    }
+
+    /** Whether an item is the pattern of some work. */
+    public boolean isPattern(final I item) {
+        return works.values().stream().anyMatch(w -> w.pattern().filter(item::equals).isPresent());
+    }
+
+    /** The work a piece of this one goes on with after its last blow, still hot; empty where it is finished then. Of several, the first ({@link #ofBlank}). */
     public Optional<ResourceLocation> next(final WorkFile<I> work) {
         return work.shaping().quench().isPresent() ? Optional.empty() : ofBlank(work.result().item());
     }
@@ -121,7 +155,6 @@ public record Definitions<I>(Map<ResourceLocation, Metal> metals, Map<ResourceLo
         });
         final Map<ResourceLocation, WorkFile<I>> works = new TreeMap<>();
         final Map<ResourceLocation, F> finishes = new HashMap<>();
-        final Map<I, ResourceLocation> blanks = new HashMap<>();
         for (final Map.Entry<ResourceLocation, JsonElement> e : wanted(files.works(), "work", holds, refuse).entrySet()) {
             final ResourceLocation id = e.getKey();
             final DataResult<Optional<JsonElement>> ends = e.getValue().isJsonObject() && e.getValue().getAsJsonObject().has("finish")
@@ -131,7 +164,8 @@ public record Definitions<I>(Map<ResourceLocation, Metal> metals, Map<ResourceLo
                 if (w.shaping().quench().isPresent() && !metals.get(w.metal()).hardens()) {
                     return DataResult.error(() -> "quench: no band of the metal " + w.metal() + " has \"hardens\": true, so it could never be finished");
                 }
-                if (blanks.containsKey(w.blank())) return DataResult.error(() -> "blank: " + w.blank() + " is the blank of " + blanks.get(w.blank()) + " already");
+                final Optional<String> shares = works.entrySet().stream().filter(o -> o.getValue().blank().equals(w.blank())).flatMap(o -> shares(w, o.getKey(), o.getValue()).stream()).findFirst();
+                if (shares.isPresent()) return DataResult.error(shares::get);
                 final int stack = stacks.applyAsInt(w.result().item());
                 if (w.result().count() > stack) return DataResult.error(() -> "result: " + w.result().count() + " of " + w.result().item() + ", but a stack of it holds " + stack);
                 return DataResult.success(w);
@@ -143,9 +177,7 @@ public record Definitions<I>(Map<ResourceLocation, Metal> metals, Map<ResourceLo
                 refuse.accept("Anneal: work file " + id + " refused: " + why.get());
                 continue;
             }
-            final WorkFile<I> work = read.getOrThrow();
-            works.put(id, work);
-            blanks.put(work.blank(), id);
+            works.put(id, read.getOrThrow());
             end.getOrThrow().ifPresent(f -> finishes.put(id, f));
         }
         for (final ResourceLocation id : List.copyOf(works.keySet())) {
@@ -182,7 +214,20 @@ public record Definitions<I>(Map<ResourceLocation, Metal> metals, Map<ResourceLo
         return new Loaded<>(new Definitions<>(metals, works, fires, baths, bloomeries, charges, fuels), Map.copyOf(finishes), refused[0]);
     }
 
-    /** Why the piece a work becomes could not go on with its next one ({@link #next}); empty where it can, or where it is finished. */
+    /** Why a work cannot start from the same blank as another one that has loaded; empty where a pattern tells them apart and nothing else has to. */
+    private static <I> Optional<String> shares(final WorkFile<I> work, final ResourceLocation id, final WorkFile<I> other) {
+        final String blank = "blank: " + work.blank() + " is the blank of " + id + " already, and ";
+        if (work.pattern().isEmpty() || other.pattern().isEmpty()) return Optional.of(blank + "works share one only where each names its \"pattern\"");
+        if (work.pattern().equals(other.pattern())) return Optional.of("pattern: " + work.pattern().get() + " is the pattern of " + id + " already, which has the same blank");
+        if (work.plate().isPresent() || other.plate().isPresent()) return Optional.of(blank + "a plate shares its blank with no other work");
+        // until the pattern has picked one, the piece is heated and can be lost as any of them
+        if (!work.metal().equals(other.metal())) return Optional.of(blank + "that one is made of another metal");
+        if (!work.shaping().burn().equals(other.shaping().burn())) return Optional.of(blank + "that one has another \"burn\" limit or warning");
+        if (!work.shaping().crack().equals(other.shaping().crack())) return Optional.of(blank + "that one has another \"crack\" limit or warning");
+        return Optional.empty();
+    }
+
+    /** Why the piece a work becomes could not go on with its next one ({@link #next}), whichever a pattern picks; empty where it can, or where it is finished. */
     private static <I> Optional<String> goesOn(final ResourceLocation id, final Map<ResourceLocation, WorkFile<I>> works) {
         final Definitions<I> all = new Definitions<>(Map.of(), works, Map.of(), Map.of(), Map.of(), Map.of(), Map.of());
         final WorkFile<I> work = works.get(id);
@@ -191,10 +236,15 @@ public record Definitions<I>(Map<ResourceLocation, Metal> metals, Map<ResourceLo
         final String blank = work.result().item() + " is the blank of " + next.get();
         if (work.result().count() > 1) return Optional.of(blank + ", so one piece makes one, not " + work.result().count());
         if (!works.get(next.get()).metal().equals(work.metal())) return Optional.of(blank + ", which is made of another metal");
-        Optional<ResourceLocation> then = next;
-        for (int i = 0; i < works.size() && then.isPresent(); i++) {
-            if (then.get().equals(id)) return Optional.of(blank + ", and that leads back here, so it would never be finished");
-            then = all.next(works.get(then.get()));
+        final Set<ResourceLocation> seen = new HashSet<>();
+        final Deque<WorkFile<I>> open = new ArrayDeque<>(List.of(work));
+        while (!open.isEmpty()) {
+            final WorkFile<I> at = open.pop();
+            if (at.shaping().quench().isPresent()) continue;
+            for (final ResourceLocation then : all.allOfBlank(at.result().item())) {
+                if (then.equals(id)) return Optional.of(blank + ", and that leads back here, so it would never be finished");
+                if (seen.add(then)) open.push(works.get(then));
+            }
         }
         return Optional.empty();
     }

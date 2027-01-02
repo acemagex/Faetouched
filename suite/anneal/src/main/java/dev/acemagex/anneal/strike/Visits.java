@@ -5,6 +5,7 @@ import dev.acemagex.anneal.station.AnvilEntity;
 import dev.acemagex.anneal.station.StationBlock;
 import dev.acemagex.anneal.station.Visit;
 import dev.acemagex.heddle.api.TouchKind;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -42,6 +43,11 @@ public final class Visits {
         }
         if (lies.work().plate().isPresent() != blow.at().isPresent()) {
             if (blow.at().isEmpty()) StationBlock.say(player, Component.translatable("anneal.plate.aim"));
+            return;
+        }
+        final Optional<Component> undecided = anvil.undecided();
+        if (undecided.isPresent()) {
+            StationBlock.say(player, undecided.get());
             return;
         }
         // twice: a visit left waiting for its end (its smith was in creative as it ended) ends at the first touch
