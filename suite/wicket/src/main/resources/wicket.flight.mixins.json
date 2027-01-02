@@ -6,7 +6,9 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "CameraMixin",
-    "OptionsMixin"
+    "NightMixin",
+    "OptionsMixin",
+    "SkyMixin"
   ],
   "injectors": {
     "defaultRequire": 0

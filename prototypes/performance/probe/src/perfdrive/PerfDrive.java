@@ -11,6 +11,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
@@ -25,8 +27,14 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.FlatLevelSource;
+import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.flat.FlatLayerInfo;
+import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.api.distmarker.Dist;
@@ -34,6 +42,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL11C;
@@ -49,6 +58,7 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 
 /**
@@ -68,6 +78,8 @@ public class PerfDrive {
     private double glide, glideHeight;
     private long aheadLast;
     private boolean measuring;
+    /** Degrees from the picture's lower to its upper edge, 0: the player's own. */
+    private double fov;
 
     public PerfDrive() throws Exception {
         Path f = Path.of("probe.txt");
@@ -76,6 +88,9 @@ public class PerfDrive {
         endWithLauncher();
         NeoForge.EVENT_BUS.addListener(this::tick);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (RenderFrameEvent.Pre e) -> turn());
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (ViewportEvent.ComputeFov e) -> {
+            if (fov > 0 && e.usedConfiguredFov()) e.setFOV(fov);
+        });
     }
 
     /** A launcher that was ended from outside cannot close its game: on 2026-12-23 one stayed behind with 7.7 GB. */
@@ -380,6 +395,13 @@ public class PerfDrive {
                 LevelSettings s = new LevelSettings(rest, GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
                 mc.createWorldOpenFlows().createFreshLevel(rest, s, new WorldOptions(1, false, false), r -> r.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), mc.screen);
             }
+            case "void" -> { // void <folder>: an empty world about the land that lies in this folder already (--world), in which nothing happens by itself
+                GameRules r = new GameRules();
+                for (var k : List.of(GameRules.RULE_DAYLIGHT, GameRules.RULE_WEATHER_CYCLE, GameRules.RULE_DOMOBSPAWNING, GameRules.RULE_DOFIRETICK, GameRules.RULE_MOBGRIEFING)) r.getRule(k).set(false, null);
+                r.getRule(GameRules.RULE_RANDOMTICKING).set(0, null);
+                LevelSettings s = new LevelSettings(rest, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, r, WorldDataConfiguration.DEFAULT);
+                mc.createWorldOpenFlows().createFreshLevel(rest, s, new WorldOptions(0, false, false), PerfDrive::nothing, mc.screen);
+            }
             case "open" -> mc.createWorldOpenFlows().openWorld(rest, () -> LOG.error("STEP FAILED open cancelled"));
             case "waitworld" -> {
                 boolean in = mc.level != null && mc.player != null && server != null && !server.getPlayerList().getPlayers().isEmpty() && (mc.screen == null || tries > 1200);
@@ -491,10 +513,27 @@ public class PerfDrive {
                 boolean all = w.length < 2 || s.contains("/" + w[1] + " "), over = tries > 20 * Integer.parseInt(w[0]);
                 if (settled > 60 && tries > 120 && all || over) {
                     LOG.info("SETTLED after {} s, {}", tries / 20, s);
+                    whole = loaded(s);
                     if (over && w.length > 1) LOG.error("STEP FAILED settle: the land was not there after {} s, {}", w[0], s);
                     settled = 0;
                     settleText = "";
                 } else return false;
+            }
+            case "ready" -> { // ready <most seconds>: for a place near the last one. As much land is there as after the last settle, and none was drawn anew for a second
+                String s = mc.levelRenderer.getSectionStatistics() + Rec.CHUNKS.sum();
+                settled = s.equals(settleText) ? settled + 1 : 0;
+                settleText = s;
+                boolean all = loaded(s) >= whole;
+                if ((settled < 20 || tries < 40 || !all) && tries < 20 * Integer.parseInt(w[0])) return false;
+                LOG.info("READY after {} ticks, {} land, {}", tries, all ? "all" : "NOT ALL", s);
+                settled = 0;
+                settleText = "";
+            }
+            case "fov" -> fov = Double.parseDouble(rest); // fov <degrees>|0: whatever the player's setting is; 0 is that one again
+            case "sky" -> { // sky <height of its clouds> <colour> <least light> <colour of its mist>: another one over a castle of Wicket's that this world was made of
+                Class<?> k = Class.forName("dev.acemagex.wicket.flight.Plan$Sky");
+                Class.forName("dev.acemagex.wicket.client.flight.Air").getMethod("tryOut", k).invoke(null,
+                        k.getConstructor(double.class, int.class, double.class, int.class).newInstance(Double.parseDouble(w[0]), Integer.parseInt(w[1], 16), Double.parseDouble(w[2]), Integer.parseInt(w[3], 16)));
             }
             case "screen" -> {
                 switch (rest) {
@@ -613,8 +652,20 @@ public class PerfDrive {
         LOG.info("KEPT {}: {}in all {} MB", name, o, Long.parseLong(total[2]) >> 20);
     }
 
+    private static WorldDimensions nothing(RegistryAccess r) {
+        var none = r.registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.THE_VOID);
+        var flat = new FlatLevelGeneratorSettings(Optional.of(HolderSet.direct()), none, List.of()).withBiomeAndLayers(List.of(new FlatLayerInfo(1, Blocks.AIR)), Optional.of(HolderSet.direct()), none);
+        return WorldPresets.createNormalWorldDimensions(r).replaceOverworldGenerator(r, new FlatLevelSource(flat));
+    }
+
+    /** How many pieces of land the client holds, out of the game's own line "C: 812/12696 ...". */
+    private static int loaded(String statistics) {
+        var m = java.util.regex.Pattern.compile("C: \\d+/(\\d+)").matcher(statistics);
+        return m.find() ? Integer.parseInt(m.group(1)) : 0;
+    }
+
     private String settleText = "";
-    private int settled;
+    private int settled, whole;
     /** The server is still at a step that the next one needs done (goto, run). */
     private volatile boolean busy;
 

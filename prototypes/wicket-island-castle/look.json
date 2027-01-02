@@ -1,0 +1,6 @@
+{
+  "about": "What the scene castle-look shows (plain.js). trial: with the moons, skies and lit falls of trial.js. only: parts of the views' names, none for all. shaders: once more with the shader pack, if that PC has it.",
+  "trial": true,
+  "only": [],
+  "shaders": true
+}

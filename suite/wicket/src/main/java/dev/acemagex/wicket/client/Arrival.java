@@ -10,7 +10,6 @@ import dev.acemagex.wicket.client.flight.View;
 import dev.acemagex.wicket.client.flight.Words;
 import dev.acemagex.wicket.flight.Plan;
 import dev.acemagex.wicket.flight.Way;
-import dev.acemagex.wicket.picture.Night;
 import dev.acemagex.wicket.room.Building;
 import dev.acemagex.wicket.start.Folder;
 import java.io.IOException;
@@ -115,14 +114,18 @@ final class Arrival extends Screen {
         final boolean brief = shown || WicketConfig.FLIGHT.get() == WicketConfig.Flight.SHORT;
         shown = true;
         final Plan plan;
+        final boolean alike;
         try {
-            plan = Building.plan(Folder.of(mc.gameDirectory.toPath()));
+            final String words = Building.words(Folder.of(mc.gameDirectory.toPath()));
+            plan = Plan.read(words);
+            alike = Backdrop.get().isOf(words);
         } catch (final IOException | IllegalArgumentException x) {
             LOG.error("Wicket: the castle doesn't say how one flies into it", x);
             return;
         }
+        if (!alike) LOG.warn("Wicket: the picture is of another castle than the one that stands, so nobody flies into it");
         Outside.begin(plan);
-        if (waking != null && WicketConfig.FLIGHT.get() != WicketConfig.Flight.NONE) mc.setScreen(new Arrival(waking, plan, brief));
+        if (alike && waking != null && WicketConfig.FLIGHT.get() != WicketConfig.Flight.NONE) mc.setScreen(new Arrival(waking, plan, brief));
         else Words.greet();
     }
 
@@ -212,7 +215,7 @@ final class Arrival extends Screen {
         final LocalPlayer p = minecraft.player;
         final double wide = minecraft.getWindow().getWidth(), high = minecraft.getWindow().getHeight();
         final Way.Eye own = new Way.Eye(p.getX(), p.getEyeY(), p.getZ(), p.getYRot(), p.getXRot());
-        View.set(way.at(at, brief ? Double.NaN : Night.pitch(wide, high), own), Night.field(wide, high), brief ? 1 : way.passed(at));
+        View.set(way.at(at, brief ? Double.NaN : Backdrop.get().pitch(wide, high), own), Backdrop.get().field(wide, high), brief ? 1 : way.passed(at));
     }
 
     // ---------------------------------------------------------------- the picture

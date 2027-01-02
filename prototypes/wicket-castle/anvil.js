@@ -3,7 +3,7 @@
 'use strict';
 const fs = require('fs');
 const zlib = require('zlib');
-const { LOW, WIDE, FLOOR, HIGH, parse } = require('./grid.js');
+const LAND = require('./grid.js');
 
 const VERSION = 3955; // the game's number for 1.21.1
 const BIOME = 'minecraft:deep_frozen_ocean';
@@ -74,8 +74,9 @@ function pack(numbers, kinds) {
   return out;
 }
 
-function chunk(grid, lit, cx, cz) {
-  const sections = [], x0 = cx * 16 - LOW, z0 = cz * 16 - LOW;
+/** `HOLDS` says which blocks have a part of their own beside their looks (a bell, a barrel). The game makes it from a mere word that there is one. */
+function chunk(grid, lit, cx, cz, { LOW, WIDE, FLOOR, HIGH, parse, HOLDS }) {
+  const sections = [], held = [], x0 = cx * 16 - LOW, z0 = cz * 16 - LOW;
   let any = false;
   for (let sy = 0; sy < HIGH / 16; sy++) {
     const kinds = new Map(), numbers = new Uint16Array(4096), block = new Uint8Array(2048), sky = new Uint8Array(2048);
@@ -84,6 +85,7 @@ function chunk(grid, lit, cx, cz) {
       const at = ((sy * 16 + (i >> 8)) * WIDE + z0 + (i >> 4 & 15)) * WIDE + x0 + (i & 15), n = grid.cells[at];
       if (!kinds.has(n)) kinds.set(n, kinds.size);
       numbers[i] = kinds.get(n);
+      if (HOLDS && n && HOLDS.test(grid.names[n])) held.push(tree({ id: text('DUMMY'), keepPacked: byte(1), x: int(cx * 16 + (i & 15)), y: int(FLOOR + sy * 16 + (i >> 8)), z: int(cz * 16 + (i >> 4 & 15)) }));
       block[i >> 1] |= lit.block[at] << (i & 1) * 4;
       sky[i >> 1] |= lit.sky[at] << (i & 1) * 4;
       if (lit.block[at]) dark = false;
@@ -94,7 +96,7 @@ function chunk(grid, lit, cx, cz) {
     if (empty && dark && bright) continue;
     any = true;
     const palette = [...kinds.keys()].map((n) => {
-      const { id, p } = parse(grid.names[n]), v = { Name: text('minecraft:' + id) };
+      const { id, name = 'minecraft:' + id, p } = parse(grid.names[n]), v = { Name: text(name) };
       if (Object.keys(p).length) v.Properties = tree(Object.fromEntries(Object.entries(p).map(([k, w]) => [k, text(w)])));
       return tree(v);
     });
@@ -107,7 +109,7 @@ function chunk(grid, lit, cx, cz) {
   if (!any) return undefined;
   return nbt(tree({
     DataVersion: int(VERSION), xPos: int(cx), yPos: int(-4), zPos: int(cz), Status: text('minecraft:full'), LastUpdate: long(0), InhabitedTime: long(0),
-    isLightOn: byte(1), sections: list(sections), block_entities: list([]), Heightmaps: tree({}), structures: tree({ References: tree({}), starts: tree({}) }),
+    isLightOn: byte(1), sections: list(sections), block_entities: list(held), Heightmaps: tree({}), structures: tree({ References: tree({}), starts: tree({}) }),
   }));
 }
 
@@ -124,7 +126,7 @@ function things(boats, cx, cz) {
 }
 
 /** Region files, 32 by 32 chunks each: a table of places, then the chunks in steps of 4 KB. */
-function regions(kind, of) {
+function regions(kind, of, { LOW, WIDE }) {
   const files = new Map(), from = LOW / 16, to = from + WIDE / 16;
   for (let cz = from; cz < to; cz++) {
     for (let cx = from; cx < to; cx++) {
@@ -192,9 +194,13 @@ function zip(files) {
 /** JSON for people to change: a list of plain values stays on one line. A list begins with a new line here, a bracket in a name does not. */
 const readable = (value) => JSON.stringify(value, null, 2).replace(/\[\n[^[\]{}]*\]/g, (list) => `[${JSON.parse(list).map((v) => JSON.stringify(v)).join(', ')}]`) + '\n';
 
-/** @param places what `castle.json` in the file says */
-function write(grid, lit, file, places, boats) {
-  const data = zip({ 'castle.json': Buffer.from(readable(places)), ...regions('region', (x, z) => chunk(grid, lit, x, z)), ...regions('entities', (x, z) => things(boats, x, z)) });
+/**
+ * @param places what `castle.json` in the file says
+ * @param land   how large the grid is, and how its blocks' names are read: another castle's `grid.js` may say it otherwise
+ * @param more   other files for the ZIP, by name
+ */
+function write(grid, lit, file, places, boats, land = LAND, more = {}) {
+  const data = zip({ 'castle.json': Buffer.from(readable(places)), ...regions('region', (x, z) => chunk(grid, lit, x, z, land), land), ...regions('entities', (x, z) => things(boats, x, z), land), ...more });
   fs.writeFileSync(file, data);
   return data.length;
 }

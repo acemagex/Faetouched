@@ -20,6 +20,8 @@ public final class Launch {
 
     /** The system property that tells a server it is the castle's; it holds the castle's folder. */
     public static final String CASTLE = "wicket.castle";
+    /** The one that tells it which castle the game's settings ask for: a server loads no settings of the player's side. */
+    public static final String NAME = "wicket.castle.name";
     /** What NeoForge's boot loader wants on the module path, by the start of the jar's name (NeoForge 21.1's version.json). */
     private static final List<String> MODULES = List.of("bootstraplauncher-", "securejarhandler-", "asm-commons-", "asm-util-", "asm-analysis-", "asm-tree-", "asm-", "JarJarFileSystems-");
 
