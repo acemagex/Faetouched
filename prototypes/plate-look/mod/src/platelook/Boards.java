@@ -67,9 +67,9 @@ final class Boards extends Scene {
             click(USE);
         }
         there("three hang side by side", () -> board(HUNG).hangs(0).is(item(BLADE)) && board(HUNG).hangs(1).is(item(PICKAXE)) && board(HUNG).hangs(2).is(item(AXE)));
-        d.ticks(70);
-        aim(() -> new Vec3(1.5, -59.1, 0.2));
-        d.ticks(70);
+        away();
+        aim(peg(HUNG, 1));
+        d.ticks(10);
         shoot("b04-three-hang-and-nothing-is-said");
     }
 
@@ -119,8 +119,9 @@ final class Boards extends Scene {
     /** From three blocks away, with one picked. */
     private void seen(final String when) {
         stand(0.9, 3.4);
+        away();
         aim(() -> new Vec3(1.0, -59.5, 0.2));
-        d.ticks(70);
+        d.ticks(10);
         shoot("b08-three-blocks-away" + when);
     }
 
@@ -164,6 +165,12 @@ final class Boards extends Scene {
         d.ticks(12);
         aim(() -> new Vec3(0.5, -59.8, -8.5));
         shoot("b11-north-east-south-west");
+    }
+
+    /** At the bare wall for longer than words stand on, so that the board is silent again. */
+    private void away() {
+        aim(() -> new Vec3(1.5, -57.5, 0));
+        d.ticks(70);
     }
 
     private void stand(final double x, final double z) {
