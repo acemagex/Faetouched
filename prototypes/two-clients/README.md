@@ -25,6 +25,11 @@ Both runners refuse to start beside another client, and `performance/run.js` end
 | KubeJS' web server | It tries ten ports in a row, so the second game takes the next one. A small client has none |
 | Hidden desktop | Each has its own |
 
+## Memory
+
+- **`--least 1.5`** guards a pair: with less than that free for ten seconds, the second is ended with all it started, and the row says "DOESN'T FIT" with the number.
+- **`run.js watch <file.json> <minutes>`** starts nothing. It notes what the next two clients of the PC's line take, whoever plays them: how far the free memory falls, and what their programs of Java hold. Another program's share is in the first figure, the graphics driver's is missing in the second.
+
 ## Before you believe a comparison of heaps
 
 - **A background job may look at the free memory itself.** The smallest heap was the fastest, because a mod had paused its work there ([the loot index](../../knowledge/technical/mods/content-and-qol/justenoughstructures.md#the-loot-index-and-what-it-costs)). Compare the processor time of each thread before you suspect a setting of Java's, then change that one job alone and run again.
