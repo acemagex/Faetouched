@@ -3,7 +3,7 @@ title: "Grades Through Create's Machines"
 summary: "How Cotter carries grades through Create's fans, presses, basins, deployers, spouts and assemblies: what each tells, under which ID, and the patches."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2027-01-01
 covers:
   - suite/cotter/src/main/java/dev/acemagex/cotter/grade/**
   - suite/cotter/src/main/java/dev/acemagex/cotter/patch/**
@@ -78,7 +78,7 @@ The machine gives its plain result. Otherwise it would throw again whenever the 
 
 ## The patches
 
-Create has no event for any of this, so `dev.acemagex.cotter.patch` holds five mixins, one for each of its classes: `RecipeApplier`, `BasinRecipe`, `SequencedAssemblyRecipe`, `FillingBySpout` and `BeltDeployerCallbacks`. They work on the server alone. No other suite mod may patch another mod, and `node tools/suite.js check` holds Cotter to these rules (`tools/suite-patches.js`):
+Create has no event for any of this, so `dev.acemagex.cotter.patch` holds seven mixins, one for each of its classes: `RecipeApplier`, `BasinRecipe`, `SequencedAssemblyRecipe`, `FillingBySpout` and `BeltDeployerCallbacks` for grades, `Contraption` and `AbstractContraptionEntity` for [placed blocks](contraptions.md). They work on the server alone. No other suite mod may patch another mod, and `node tools/suite.js check` holds Cotter to these rules (`tools/suite-patches.js`):
 
 1. **Create alone.** A patch aims at one class of Create's, never at Minecraft, NeoForge or another mod, and names it as a class, not as a string.
 2. **It leaves room for others.** Only `@WrapOperation` and `@ModifyReturnValue`, which several mods can use at one place, and a wrap goes on to what it wraps.
@@ -86,7 +86,7 @@ Create has no event for any of this, so `dev.acemagex.cotter.patch` holds five m
 4. **It fits this Create.** Each selector names exactly one method in Create's own jar, and that method makes the call that is wrapped. `mods.toml` asks for exactly the version of that jar.
 5. **None goes missing in silence.** Every patch is required, and stands in `cotter.mixins.json`. `Cotter` loads each patched class at start, so one that doesn't fit stops the start and not a mixer an hour later.
 
-To follow Create to a new version, change the jar's coordinate in `suite/gradle.properties` and the version in `mods.toml`, run the check, and reread the five methods: the check sees that a call is still there, not that it still means the same.
+To follow Create to a new version, change the jar's coordinate in `suite/gradle.properties` and the version in `mods.toml`, run the check, and reread the patched methods: the check sees that a call is still there, not that it still means the same.
 
 ## Tests
 

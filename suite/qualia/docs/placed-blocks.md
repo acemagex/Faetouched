@@ -39,13 +39,14 @@ In the chunk: the attachment `qualia:placed`, a list of places and of the values
 | Stripped with an axe, waxed, weathered | Kept: the stripped log drops with them |
 | Turned into another block (wet concrete powder, kelp that grows on) | Lost |
 | Pushed or pulled by a piston, slime and honey too | Go along, also when the chunk is saved halfway |
+| Rides on a Create contraption | Go along, with [Cotter](../../cotter/docs/contraptions.md) installed; lost without it |
 | Burnt, or replaced by a command or a mod | Gone |
 | Placed by Create's deployer | Kept, as by a player |
 | A block whose own loot table copies its components | The drop has them already and is left alone |
 | The quale's file is missing | Stay, and count again once it is back |
 | The world opened without Qualia | Gone as soon as that chunk is saved |
 
-**Not kept:** a block that falls (sand, gravel, anvils), one that an enderman carries, one that rides on a Create contraption, and one set by a dispenser, Create's schematicannon or wand of symmetry, or a building mod that sets blocks by itself. Lily pads, frogspawn and bamboo planted in the ground lose them too: the game places them another way, or as another block.
+**Not kept:** a block that falls (sand, gravel, anvils), one that an enderman carries, and one set by a dispenser, Create's schematicannon or wand of symmetry, or a building mod that sets blocks by itself. Lily pads, frogspawn and bamboo planted in the ground lose them too: the game places them another way, or as another block.
 
 ## Blocks That Grade All They Drop
 
@@ -61,6 +62,17 @@ NeoForge's event for a placed block names who placed it, not the item. Qualia no
 ## Pistons
 
 A piston that draws back posts its event while its head still stands in the way, so it can't be asked what it will move. Qualia looks afterwards: from the piston's front it goes from one moving block to the next. One that has never ticked was set moving in this same tick, and one that another piston's turn has dealt with is left alone: pistons side by side all move in one tick.
+
+## For a Mod That Moves Blocks
+
+Two calls of `QualiaApi` (since 0.14.0), on the server's thread:
+
+1. **`liftPlaced(level, pos)`** just before the block goes. It hands out what is kept for it as a tag, and forgets it there. Null: nothing is kept, or the chunk isn't loaded.
+2. **`layPlaced(level, pos, tag)`** once the block stands at its new place. It is kept only if that block fits. With null it lets go of what an earlier block left there, so call it for plain blocks too.
+
+The tag may be saved for as long as the block is away. What it says is Qualia's own affair: today it is the saved form above, with one place in it. One from a newer Qualia is refused, with a line in the log.
+
+**Lay each tag down once.** Qualia can't tell a tag from its copy, and a second call would make two good blocks of one.
 
 ## What It Costs
 

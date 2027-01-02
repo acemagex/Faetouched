@@ -55,7 +55,7 @@ final class Building {
         d.server(() -> {
             final List<ItemStack> bag = Driver.player().getInventory().items;
             bag.clear();
-            final Item[] all = {Items.STONE, Items.OAK_FENCE, Items.SPRUCE_STAIRS, Items.DIRT, Items.POPPY, Items.OAK_DOOR};
+            final Item[] all = {Items.STONE, Items.OAK_FENCE, Items.SPRUCE_STAIRS, Items.DIRT, Items.POPPY, Items.FURNACE};
             for (int i = 0; i < all.length; i++) bag.set(i, new ItemStack(all[i], 16));
         });
         d.client(() -> mc.options.hideGui = false);
@@ -80,8 +80,8 @@ final class Building {
         });
         chooses(5);
         aim(4.5, 0, 12.5);
-        click(o, "a door", () -> !at(4, 0, 12).isAir());
-        d.client(() -> Driver.shot("hands-a-door-is-refused"));
+        click(o, "a furnace", () -> !at(4, 0, 12).isAir());
+        d.client(() -> Driver.shot("hands-a-furnace-is-refused"));
 
         d.section("taken up");
         d.client(Moves::grabbed);
