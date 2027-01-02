@@ -28,6 +28,8 @@ public final class Checker {
     private static final List<String> FLY = List.of("over", "up", "down", "gather", "search");
     /** What stands beside that: the rest is for one that walks. */
     private static final List<String> FLY_BESIDE = List.of("turn", "precision");
+    /** The numbers of one that swims; only the time it stays under may be 0. */
+    private static final List<String> SWIM = List.of("draft", "share", "up", "down", "under", "out");
     /** Places it may look at for a way at the least and the most. */
     private static final int MOST_LEAST = 100;
     /** Blocks from its home to every side that an area may have. */
@@ -226,18 +228,26 @@ public final class Checker {
                         fly(b0, e.getValue());
                         continue;
                     }
+                    if (e.getKey().equals("swim")) {
+                        swim(b0, e.getValue());
+                        continue;
+                    }
                     if (MOVES.containsKey(e.getKey())) {
                         move(b0, e.getKey(), e.getValue());
                         continue;
                     }
                     final boolean share = WAY_SHARE.contains(e.getKey());
                     final boolean none = share || List.of("drop", "jump", "wade", "dives").contains(e.getKey()); // what it may do not at all
-                    if (!WAY.contains(e.getKey())) err(b0, "way." + e.getKey() + " is not known" + near(e.getKey(), java.util.stream.Stream.concat(WAY.stream(), java.util.stream.Stream.concat(MOVES.keySet().stream(), java.util.stream.Stream.of("fly")).sorted()).toList()));
+                    if (!WAY.contains(e.getKey())) err(b0, "way." + e.getKey() + " is not known" + near(e.getKey(), java.util.stream.Stream.concat(WAY.stream(), java.util.stream.Stream.concat(MOVES.keySet().stream(), java.util.stream.Stream.of("fly", "swim")).sorted()).toList()));
                     else if (!(e.getValue() instanceof Double d) || d < 0 || d == 0 && !none || d > 1 && share) err(b0, "way." + e.getKey() + " must be a number " + (share ? "from 0 to 1" : e.getKey().equals("dives") ? "of times, 0 or more" : none ? "of blocks, 0 or more" : "above 0"));
                     else if (e.getKey().equals("search") && (d < MOST_LEAST || d > MOST_MOST)) err(b0, "way.search must be a number of places from " + MOST_LEAST + " to " + MOST_MOST + ": about two thousand cost a millisecond");
                     else tree.body.way.put(e.getKey(), d);
                 }
-                if (obj(bo.get("way")).containsKey("fly")) for (final String k : obj(bo.get("way")).keySet()) if (!k.equals("fly") && !FLY_BESIDE.contains(k) && (WAY.contains(k) || MOVES.containsKey(k))) err(b0, "way." + k + (k.equals("search") ? " is for one that walks: one that flies has way.fly.search" : " is for one that walks, and way.fly says that it flies"));
+                if (obj(bo.get("way")).containsKey("fly")) for (final String k : obj(bo.get("way")).keySet()) if (!k.equals("fly") && !FLY_BESIDE.contains(k) && (WAY.contains(k) || MOVES.containsKey(k) || k.equals("swim"))) err(b0, "way." + k + (k.equals("search") ? " is for one that walks: one that flies has way.fly.search" : " is for one that walks, and way.fly says that it flies"));
+                if (obj(bo.get("way")).containsKey("swim")) {
+                    if (obj(bo.get("way")).get("dives") instanceof Double d && d > 0) err(b0, "way.dives is for one that goes along the bottom, and way.swim says that it swims");
+                    if (obj(bo.get("way")).containsKey("wade")) err(b0, "way.wade is for one that does not swim: way.swim.draft says how deep this one wades");
+                }
                 if (tree.body.paces.values().stream().noneMatch(p -> p > 0)) err(b0, "way needs a pace above 0");
             }
         }
@@ -256,6 +266,23 @@ public final class Checker {
                 else if (!(e.getValue() instanceof Double d) || d < 0 || d == 0 && !none) err(b0, "way.fly." + k + " must be a number " + (none ? "of blocks, 0 or more" : "above 0"));
                 else if (k.equals("search") && (d < MOST_LEAST || d > MOST_MOST)) err(b0, "way.fly.search must be a number of places from " + MOST_LEAST + " to " + MOST_MOST);
                 else tree.body.fly.put(k, d);
+            }
+        }
+
+        /** That it swims on its way, and how. */
+        private void swim(final String b0, final Object value) {
+            tree.body.swim = new LinkedHashMap<>();
+            if (!(value instanceof Json.Obj o)) {
+                err(b0, "way.swim must be an object: {} for one that swims by the numbers that are there");
+                return;
+            }
+            for (final Map.Entry<String, Object> e : o.entrySet()) {
+                final String k = e.getKey();
+                final boolean none = k.equals("under");
+                final boolean share = k.equals("share");
+                if (!SWIM.contains(k)) err(b0, "way.swim." + k + " is not known" + near(k, SWIM));
+                else if (!(e.getValue() instanceof Double d) || d < 0 || d == 0 && !none || d > 1 && share) err(b0, "way.swim." + k + " must be a number " + (none ? "of ticks, 0 or more" : share ? "above 0, and no more than 1" : "above 0"));
+                else tree.body.swim.put(k, d);
             }
         }
 

@@ -61,6 +61,19 @@
             "search": { "type": "number", "minimum": 100, "maximum": 100000, "description": "Places in the air it looks at before it is content with the nearest that it came to. Left out, 4000." }
           }
         },
+        "swim": {
+          "type": "object",
+          "description": "It swims: at the surface where the water is deeper than it lies in it, under water to whoever is there and under what the surface ends at, out at a bank, and up to the surface wherever it was pushed in. {} is enough; every number left out is a placeholder. Left out, it keeps out of deep water. Not beside dives, wade or fly.",
+          "additionalProperties": false,
+          "properties": {
+            "draft": { "type": "number", "exclusiveMinimum": 0, "description": "How many blocks of it lie in the water as it floats; where that is less deep it wades. For one that breathes air never more than up to its eyes. Left out, 0.7 of its height upright." },
+            "share": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "How fast it swims, as a share of its pace; left out, 0.55." },
+            "up": { "type": "number", "exclusiveMinimum": 0, "description": "Blocks a tick that it rises in water; left out, 0.1." },
+            "down": { "type": "number", "exclusiveMinimum": 0, "description": "Blocks a tick that it sinks in water; left out, 0.1." },
+            "under": { "type": "number", "minimum": 0, "description": "Ticks of its way that it is under water at a stretch at the most; 0 for one that never goes under. Left out, half of what its air lasts, and without end for one that breathes water." },
+            "out": { "type": "number", "exclusiveMinimum": 0, "description": "How many blocks a bank may rise over the water for it to come out there; left out, what it strides or jumps up." }
+          }
+        },
         "leap": {
           "type": "object",
           "description": "It leaps on its way, where walking leads nowhere or a long way round and its state allows a leap. What a leap looks like, and whether it can be done there, whoever gave its kind its hands says; these say which ones are worth asking for.",

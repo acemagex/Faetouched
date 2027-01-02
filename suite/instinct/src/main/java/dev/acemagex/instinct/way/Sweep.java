@@ -49,6 +49,13 @@ final class Sweep {
     boolean harm;
     boolean end;
     boolean gone;
+    /** Whether it floats there and does not stand, as one that swims; and whether on water that runs. */
+    boolean floats;
+    private boolean streams;
+    /** Whether its body swims. */
+    private final boolean swimmer;
+    /** The water for one that swims; null until it is asked for. */
+    private Depths depths;
 
     // the four edges of the box: its least x and z, its greatest x and z
     /** Where each was as the line began, and how far it goes along its axis for each block of the line. */
@@ -62,11 +69,11 @@ final class Sweep {
     /** The borders there are in a block, along x and along z: a bit for each sixteenth on which something under the box begins or ends. */
     private final int[] borders = new int[2];
 
-    /** The last line: its number of looks, and for each the ground, the room over it, whether it is wet, and whether it is steep. */
+    /** The last line: its number of looks, and for each the ground, the room over it, how it goes there ({@link Going#DRY}), whether that counts for more, and whether it is steep. */
     private int n;
     private int[] ground = new int[256];
     private int[] room = new int[256];
-    private boolean[] wet = new boolean[256];
+    private byte[] how = new byte[256];
     private boolean[] deep = new boolean[256];
     private boolean[] steep = new boolean[256];
     /** Where the last line ended, and the least room along it. */
@@ -80,6 +87,8 @@ final class Sweep {
      */
     int reach = Integer.MAX_VALUE;
     double reaches;
+    /** The ground right after that; NONE where nothing was too much. */
+    int lifts;
     /** For whoever asks its land about places along its way. */
     final Surface.Hint hint = new Surface.Hint();
     /** Looks made in all, for whoever counts what this costs. */
@@ -90,6 +99,14 @@ final class Sweep {
         this.going = going;
         half = going.body.wide / 2;
         edge = going.edge;
+        col.draft = going.draft;
+        swimmer = going.draft > 0;
+    }
+
+    /** The water of this land for its body. */
+    Depths depths() {
+        if (depths == null) depths = new Depths(land, going);
+        return depths;
     }
 
     /**
@@ -118,6 +135,8 @@ final class Sweep {
         water = Floors.NONE;
         end = false;
         gone = false;
+        floats = false;
+        streams = false;
         borders[0] = 1;
         borders[1] = 1;
         int bad = Floors.NONE;
@@ -127,6 +146,10 @@ final class Sweep {
                 if (!land.column(cx, cz, limit, down, up, box, col)) {
                     wants = col.wants;
                     return false;
+                }
+                if (swimmer) {
+                    if (col.top >= top) floats = col.floats && (floats || col.top > top);
+                    streams |= col.floats && col.streams;
                 }
                 top = Math.max(top, col.top);
                 roof = Math.min(roof, col.roof);
@@ -178,13 +201,14 @@ final class Sweep {
         y = from;
         came = 0;
         reaches = Double.MAX_VALUE;
+        lifts = Floors.NONE;
         least = Floors.SKY;
         if (!(gap < 1e6)) return Double.NaN; // nowhere, or no number at all
         n = Math.max(1, (int) Math.ceil(gap * FINE - HAIR));
         if (ground.length <= n) {
             ground = new int[n + 256];
             room = new int[n + 256];
-            wet = new boolean[n + 256];
+            how = new byte[n + 256];
             deep = new boolean[n + 256];
             steep = new boolean[n + 256];
         }
@@ -192,7 +216,7 @@ final class Sweep {
         if (top == Floors.NONE || roof - top < going.low) return Double.NaN;
         ground[0] = top;
         room[0] = roof - top;
-        wet[0] = water > top;
+        how[0] = goes();
         y = top;
         if (gap < HAIR) {
             n = 0;
@@ -220,10 +244,13 @@ final class Sweep {
                 for (int e = 0; e < 4; e++) moves(e, at);
                 if (!comes()) return Double.NaN;
                 if (sinks() && !adrift && !going.dives) {
-                    deeper = true;
+                    deeper |= going.draft == 0;
                     return Double.NaN;
                 }
-                if (y > reach) reaches = Math.min(reaches, Math.max(at - SHY, (passed + at) / 2));
+                if (y > reach && !floats) {
+                    if (lifts == Floors.NONE) lifts = y;
+                    reaches = Math.min(reaches, Math.max(at - SHY, (passed + at) / 2));
+                }
                 passed = at;
                 if (!harm) flees = -1;
                 else if (at > flees) return Double.NaN;
@@ -232,8 +259,8 @@ final class Sweep {
             }
             ground[i] = y;
             room[i] = seen;
-            wet[i] = water > y;
-            deep[i] = sinks();
+            how[i] = goes();
+            deep[i] = sinks() || floats && streams;
             least = Math.min(least, seen);
             seen = roof - y;
             if (limbs && !holds(ax + ux * here, az + uz * here, y, ux, uz)) return Double.NaN;
@@ -255,8 +282,18 @@ final class Sweep {
         }
         markSteep(gap / n);
         double ticks = 0;
-        for (int i = 1; i <= n; i++) ticks += gap / n / going.speed(room[i], steep[i], wet[i]) * (deep[i] ? going.deep : 1);
+        for (int i = 1; i <= n; i++) ticks += gap / n / going.speed(room[i], steep[i], how[i]) * (deep[i] ? going.deep : 1);
         return ticks;
+    }
+
+    /** How it goes where it is now. */
+    private byte goes() {
+        return floats ? Going.AFLOAT : water > top ? Going.WET : Going.DRY;
+    }
+
+    /** How fast it goes where nothing is in its way: over land, or over water where it floated as the last line began and as it ended. */
+    double open() {
+        return n > 0 && how[1] == Going.AFLOAT && how[n] == Going.AFLOAT ? going.speed * going.body.swim.share() : going.speed;
     }
 
     /** Whether one that has been inside the edge of its land leaves it by going on from over one spot to a point: {@link Area#strays}. A stride may lift it over the edge. */
@@ -322,7 +359,7 @@ final class Sweep {
     /** The last line as legs: one, or several in a row where water or steep ground begins or ends, or the roof makes it slower. */
     void legs(final double ax, final double az, final double bx, final double bz, final List<Leg> out) {
         final double[] pace = new double[n + 1];
-        for (int i = 1; i <= n; i++) pace[i] = going.speed(room[i], steep[i], wet[i]);
+        for (int i = 1; i <= n; i++) pace[i] = going.speed(room[i], steep[i], how[i]);
         while (slows(pace)) { // until no fast stretch is too short
         }
         final double part = Math.hypot(bx - ax, bz - az) / n;
@@ -330,10 +367,10 @@ final class Sweep {
         int low = Floors.SKY;
         for (int i = 1; i <= n; i++) {
             low = Math.min(low, room[i]);
-            if (i < n && pace[i + 1] == pace[i] && wet[i + 1] == wet[i]) continue;
+            if (i < n && pace[i + 1] == pace[i] && how[i + 1] == how[i]) continue;
             final double s = (double) begins / n;
             final double t = (double) i / n;
-            out.add(new Leg(wet[i] ? going.wades : going.walks, ax + (bx - ax) * s, ground[begins] / 16.0, az + (bz - az) * s, ax + (bx - ax) * t, ground[i] / 16.0, az + (bz - az) * t, pace[i], part * (i - begins) / pace[i], low >= Floors.SKY / 2 ? 999 : low / 16.0, Arrays.copyOfRange(ground, begins, i + 1)));
+            out.add(new Leg(how[i] == Going.WET ? going.wades : how[i] == Going.AFLOAT ? going.swims : going.walks, ax + (bx - ax) * s, ground[begins] / 16.0, az + (bz - az) * s, ax + (bx - ax) * t, ground[i] / 16.0, az + (bz - az) * t, pace[i], part * (i - begins) / pace[i], low >= Floors.SKY / 2 ? 999 : low / 16.0, Arrays.copyOfRange(ground, begins, i + 1)));
             begins = i;
             low = Floors.SKY;
         }
@@ -344,14 +381,14 @@ final class Sweep {
         boolean any = false;
         for (int a = 1, b; a <= n; a = b + 1) {
             b = a;
-            while (b < n && pace[b + 1] == pace[a] && wet[b + 1] == wet[a]) b++;
+            while (b < n && pace[b + 1] == pace[a] && how[b + 1] == how[a]) b++;
             if (b - a + 1 >= SHORT) continue;
             final int before = a > 1 && pace[a - 1] < pace[a] ? a - 1 : 0;
             final int after = b < n && pace[b + 1] < pace[a] ? b + 1 : 0;
             if (before + after == 0) continue;
             final int as = pace[before] >= pace[after] ? before : after; // pace[0] is 0
             Arrays.fill(pace, a, b + 1, pace[as]);
-            Arrays.fill(wet, a, b + 1, wet[as]);
+            Arrays.fill(how, a, b + 1, how[as]);
             any = true;
         }
         return any;

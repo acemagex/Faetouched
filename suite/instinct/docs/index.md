@@ -3,7 +3,7 @@ title: Instinct
 summary: "Router for Instinct: a creature's behaviour as one checked file of states, with a reason in words for every change."
 kind: router
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - suite/instinct/src/**
   - suite/instinct/schemas/**
@@ -38,6 +38,7 @@ The suite's mod for how creatures behave (`instinct`, package `dev.acemagex.inst
 | [way-finding.md](way-finding.md) | reference | how a body finds and follows a way, what the game must hand over, what is not built |
 | [way-finding-walk.md](way-finding-walk.md) | reference | how a creature goes by it: on the best way so far, until it knows better; and what it can't do yet |
 | [way-finding-moves.md](way-finding-moves.md) | reference | how it leaps and climbs on that way, and what its body file and its script owe it |
+| [way-finding-water.md](way-finding-water.md) | reference | what it does with deep water: keeps out, goes along the bottom, or swims, and how long it stays under |
 | [way-finding-air.md](way-finding-air.md) | reference | how a creature flies: its height, pace and weight, and its way through free space |
 | [places-near-by.md](places-near-by.md) | reference | a creature that finds a place by a rule, or a chest or ruin, and leads somebody there; how it glows |
 | [not-built.md](not-built.md) | reference | what is decided for these creatures and not built, and what happens until then |
