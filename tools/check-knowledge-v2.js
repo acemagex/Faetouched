@@ -19,6 +19,7 @@ const BUDGETS_KB = {
   lexicon: { warn: 20, fail: 24 },
   generated: { warn: 100, fail: 250 },
 };
+const NEARLY_FULL = 300; // bytes: a page with less than this left takes no further lesson, so it is named before somebody is stuck on it
 const EVERY_SESSION_KB = 28; // the lesson files that CLAUDE.md loads into every session, together (the author, 2026-12-30)
 const MAX_FM_LINES = 24; // covers + depends_on + relates_to lists stay compact; blocks 40-75L citation walls
 const MAX_SUMMARY_CHARS = 165;
@@ -140,7 +141,7 @@ function everySessionLessons(root) {
 function validateV2({ root, targets, legacyForbidden = [] }) {
   const errors = [];
   const warnings = [];
-  const stats = { files: 0, dirs: 0, totalBytes: 0, coversMatched: 0, byKind: {} };
+  const stats = { files: 0, dirs: 0, totalBytes: 0, coversMatched: 0, byKind: {}, nearlyFull: [] };
   const { files, dirs } = collectScopeFiles(root, targets);
   const allRepoFiles = listRepoFiles(root);
   const repoSet = new Set(allRepoFiles);
@@ -206,6 +207,8 @@ function validateV2({ root, targets, legacyForbidden = [] }) {
     // Budget check
     const budget = BUDGETS_KB[fm.kind] || BUDGETS_KB.spec;
     stats.byKind[fm.kind] = (stats.byKind[fm.kind] || 0) + 1;
+    const left = budget.fail * 1024 - kb * 1024;
+    if (left >= 0 && left < NEARLY_FULL) stats.nearlyFull.push(`${rel} (${Math.round(left)})`);
     if (kb > budget.fail) {
       errors.push(`${rel}: ${kb.toFixed(1)} KB exceeds ${fm.kind} hard cap (${budget.fail} KB)`);
     } else if (kb > budget.warn) {
@@ -441,6 +444,8 @@ if (require.main === module) {
     for (const e of res.errors) console.error('    FAIL:', e);
     process.exit(1);
   }
+  // verify.js shows a passed check's NOTE lines too
+  if (res.stats.nearlyFull.length) console.log(`NOTE: nearly full, bytes left: ${res.stats.nearlyFull.join(', ')}`);
   console.log('check-knowledge-v2: PASS (0 errors, 0 grandfathered)');
 }
 

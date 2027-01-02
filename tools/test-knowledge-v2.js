@@ -54,6 +54,24 @@ function makeFixture() {
   return { dir, put, cleanup: () => fs.rmSync(dir, { recursive: true, force: true }) };
 }
 
+test('unit: a page with less than 300 bytes left is named, and nothing fails for it', () => {
+  const fx = makeFixture();
+  try {
+    const leaf = fs.readFileSync(path.join(fx.dir, 'knowledge/demo/leaf.md'), 'utf8'), cap = 16 * 1024;
+    const told = (bytes) => {
+      fx.put('knowledge/demo/leaf.md', leaf + '\n' + 'word word\n'.repeat(3000).slice(0, bytes - Buffer.byteLength(leaf) - 1));
+      const r = validateV2({ root: fx.dir, targets: ['knowledge/demo'] });
+      return [r.stats.nearlyFull, r.errors.some((e) => /hard cap/.test(e))];
+    };
+    assert.deepStrictEqual(told(cap - 300), [[], false]);
+    assert.deepStrictEqual(told(cap - 299), [['knowledge/demo/leaf.md (299)'], false]);
+    assert.deepStrictEqual(told(cap), [['knowledge/demo/leaf.md (0)'], false]);
+    assert.deepStrictEqual(told(cap + 1), [[], true]);
+  } finally {
+    fx.cleanup();
+  }
+});
+
 test('unit: the lessons that every session loads share one cap', () => {
   const fx = makeFixture();
   try {
@@ -159,6 +177,7 @@ test('integration: covers-drift pinpoints exact affected docs + transitive used_
   const dLeshy = detectDrift(map, ['minecraft/kubejs/server_scripts/faetouched_leshy_leap.js']);
   assert.deepEqual(dLeshy.direct.map((x) => x.doc), [
     'knowledge/lessons/kubejs.md',
+    'knowledge/lessons/scripts-in-game.md',
     'knowledge/world/creatures/leshy-design.md',
   ]);
 

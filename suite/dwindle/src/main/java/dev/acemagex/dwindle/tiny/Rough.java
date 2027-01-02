@@ -72,6 +72,7 @@ public final class Rough {
     }
 
     private static VoxelShape wall(final BlockState state, final BlockPos pos, final Player body, final CollisionContext context) {
+        if (state.getBlock() instanceof TinyBlock) return TinyBlock.rest(body.level(), pos, ROUGH);
         return state.is(ROUGH) ? state.getCollisionShape(body.level(), pos, context) : Shapes.empty();
     }
 

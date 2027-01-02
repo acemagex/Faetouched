@@ -84,4 +84,4 @@ Read from samples of the drawing thread in 14 joins of the whole pack (2027-01-0
 - The scripts are in [prototypes/performance](../../prototypes/performance/README.md): a hidden client flies the same path on a copy.
 - Compare states in turn within one flight. Two separate runs of the same thing differ by a factor of two.
 - Look at the hitches a minute, not at the mean frame rate: it hardly moves while the hitches go from 5 to 237.
-- [Lessons on measuring](../lessons/measuring.md) lists what Java's own figures don't say.
+- [Java's Clocks, Threads & Recorders](../lessons/java-timing.md) lists what Java's own figures don't say, [Measuring Smoothness](../lessons/measuring.md) how flights compare.

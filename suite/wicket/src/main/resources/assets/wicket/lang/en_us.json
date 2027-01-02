@@ -53,6 +53,8 @@
   "wicket.new.map": "The land of this seed",
   "wicket.doorway.no_worlds": "No world yet",
   "wicket.doorway.no_servers": "No server yet",
+  "wicket.doorway.unread": "The list of servers can't be read",
+  "wicket.doorway.unread.why": "So nothing was changed in it, and no server is lost. Please try again in a moment.",
   "wicket.doorway.in_use": "This world is in use",
   "wicket.doorway.last": "Last played",
   "wicket.doorway.online": "Players: %s",

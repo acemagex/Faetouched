@@ -53,6 +53,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 /** The rows about tiny hands: what they set down and take up, and that nothing of it is ever doubled or lost. Test only. */
@@ -61,7 +62,7 @@ final class HandRows {
     private static final Logger LOG = LogUtils.getLogger();
     private static final double ONE = 1.0 / TinyCells.SIDE;
     /** A tick of this row's own time does so many steps, or the server would stand still. */
-    private static final int AT_ONCE = 256;
+    static final int AT_ONCE = 256;
 
     private HandRows() {
     }
@@ -225,7 +226,7 @@ final class HandRows {
 
     // ---- the whole circle -------------------------------------------------------------------------------------------
 
-    private enum Way { HEAP, POUCH, POUCH_THROWN_AWAY }
+    enum Way { HEAP, POUCH, POUCH_THROWN_AWAY }
 
     /** One real stone is set down as all its tiny ones and taken up again, and is one real stone: after every step all of it is there. */
     private static void circle(final Scene s) {
@@ -281,7 +282,7 @@ final class HandRows {
         then.run();
     }
 
-    private static void throwsAway(final ServerPlayer p, final int slot) {
+    static void throwsAway(final ServerPlayer p, final int slot) {
         p.drop(p.getInventory().removeItemNoUpdate(slot), false, true);
     }
 
@@ -508,7 +509,7 @@ final class HandRows {
     // ---- what there is ----------------------------------------------------------------------------------------------
 
     /** What fell to the ground, and still lies there: so far from the spawn the game lists no entities. */
-    private static final class Lying implements AutoCloseable {
+    static final class Lying implements AutoCloseable {
         private final List<ItemEntity> all = new ArrayList<>();
         private final Consumer<EntityJoinLevelEvent> sees;
 
@@ -540,12 +541,12 @@ final class HandRows {
     }
 
     /** All there is of each kind, in tiny ones: in the world, in the bag and in the hand of the open bag, and on the ground. */
-    private static Map<ResourceLocation, Long> all(final Scene s, final ServerPlayer p, final Lying lying, final List<BlockPos> ground) {
+    static Map<ResourceLocation, Long> all(final Scene s, final ServerPlayer p, @Nullable final Lying lying, final List<BlockPos> ground) {
         final Map<ResourceLocation, Long> out = new TreeMap<>();
         for (final BlockPos in : ground) TinyBlock.in(s.level, in).forEach((spot, state) -> out.merge(Pile.kind(state.getBlock()), state.is(Blocks.OAK_SLAB) && state.getValue(SlabBlock.TYPE) == SlabType.DOUBLE ? 2L : 1L, Long::sum));
         for (int i = 0; i < p.getInventory().getContainerSize(); i++) adds(out, p.getInventory().getItem(i));
         adds(out, p.inventoryMenu.getCarried());
-        for (final ItemEntity i : lying.all) if (!i.isRemoved()) adds(out, i.getItem());
+        if (lying != null) for (final ItemEntity i : lying.all) if (!i.isRemoved()) adds(out, i.getItem());
         return out;
     }
 
@@ -558,7 +559,7 @@ final class HandRows {
     }
 
     /** Tiny ones of a kind in the bag. */
-    private static long count(final ServerPlayer p, final Item kind) {
+    static long count(final ServerPlayer p, final Item kind) {
         long out = 0;
         for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
             final Pile heap = Heap.in(p.getInventory().getItem(i));
@@ -577,7 +578,7 @@ final class HandRows {
     // ---- the hand ---------------------------------------------------------------------------------------------------
 
     /** In a free place of the hotbar, which the hand then holds. */
-    private static ItemStack hand(final ServerPlayer p, final ItemStack with) {
+    static ItemStack hand(final ServerPlayer p, final ItemStack with) {
         final Inventory bag = p.getInventory();
         bag.selected = bag.getFreeSlot();
         bag.setItem(bag.selected, with);
@@ -585,32 +586,32 @@ final class HandRows {
     }
 
     /** As the game does it when somebody clicks with what the hand holds. */
-    private static boolean click(final Scene s, final BlockHitResult at) {
+    static boolean click(final Scene s, final BlockHitResult at) {
         final ServerPlayer p = s.who.player();
         return p.gameMode.useItemOn(p, s.level, p.getMainHandItem(), InteractionHand.MAIN_HAND, at).consumesAction();
     }
 
-    private static void takes(final Scene s, final BlockPos in, final int x, final int y, final int z) {
+    static void takes(final Scene s, final BlockPos in, final int x, final int y, final int z) {
         s.check(Hands.take(s.who.player(), in, Spot.whole(x, y, z)).isEmpty() && at(s, in, x, y, z).isAir(), "it can't be taken up: " + at(s, in, x, y, z));
     }
 
-    private static BlockState at(final Scene s, final BlockPos in, final int x, final int y, final int z) {
+    static BlockState at(final Scene s, final BlockPos in, final int x, final int y, final int z) {
         return TinyBlock.in(s.level, in).state(Spot.whole(x, y, z));
     }
 
     /** The real ground below a real block, where this tiny one would stand. */
-    private static BlockHitResult floor(final BlockPos in, final int x, final int z) {
+    static BlockHitResult floor(final BlockPos in, final int x, final int z) {
         return new BlockHitResult(Vec3.atLowerCornerOf(in).add((x + 0.5) * ONE, 0, (z + 0.5) * ONE), Direction.UP, in.below(), false);
     }
 
     /** A side of a tiny block, so high up on it. */
-    private static BlockHitResult face(final BlockPos in, final int x, final int y, final int z, final Direction side, final double up) {
+    static BlockHitResult face(final BlockPos in, final int x, final int y, final int z, final Direction side, final double up) {
         final Vec3 on = new Vec3(x + 0.5 + side.getStepX() * 0.5, y + (side.getAxis() == Direction.Axis.Y ? 0.5 + side.getStepY() * 0.5 : up), z + 0.5 + side.getStepZ() * 0.5);
         return new BlockHitResult(Vec3.atLowerCornerOf(in).add(on.scale(ONE)), side, in, false);
     }
 
     /** Something else says no while this is done. */
-    private static void forbidden(final Class<? extends Event> kind, final Runnable what) {
+    static void forbidden(final Class<? extends Event> kind, final Runnable what) {
         final Consumer<Event> says = e -> {
             if (kind.isInstance(e)) ((ICancellableEvent) e).setCanceled(true);
         };

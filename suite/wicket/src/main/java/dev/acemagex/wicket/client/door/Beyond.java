@@ -136,7 +136,7 @@ public interface Beyond {
      */
     void lookInto(Runnable drawing);
 
-    /** The share of the window's width and height that the picture beyond is drawn at, 0.25 to 1: less where the computer is short of memory. */
+    /** The share of the window's width and height that the picture beyond is drawn at. */
     float fineness();
 
     /**

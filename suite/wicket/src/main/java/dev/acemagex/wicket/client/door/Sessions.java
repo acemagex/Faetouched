@@ -5,6 +5,7 @@ import dev.acemagex.wicket.door.Hooks;
 import dev.acemagex.wicket.door.Slots;
 import java.lang.reflect.Field;
 import java.util.List;
+import java.util.concurrent.ForkJoinWorkerThread;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.Gui;
@@ -548,6 +549,14 @@ public final class Sessions {
             final Session k = known, castle = castle();
             return k == null || castle == null || k.isCastle() || level(castle) != asked ? null : level(k);
         }
+    }
+
+    /**
+     * The same for the land itself: JourneyMap painted squares of the castle into the map of the world that it knew. Not for the game's own
+     * workers, who build the hall's picture and need what they ask for.
+     */
+    public static ClientLevel landInsteadOf(final ClientLevel asked) {
+        return back == null || mc.isSameThread() || Thread.currentThread() instanceof ForkJoinWorkerThread ? null : answersFor(asked);
     }
 
     public static boolean askedFromElsewhere() {

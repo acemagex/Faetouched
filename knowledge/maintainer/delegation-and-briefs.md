@@ -94,4 +94,4 @@ Document these limits inside research briefs so agents report blocked sources cl
 ## Sources
 
 - Archived v1 snapshots: [model-routing-v1.md](../archive/maintainer/model-routing-v1.md), [suite-plan-session-2026-12-08.md](../archive/maintainer/suite-plan-session-2026-12-08.md).
-- Portable suite & headless engineering lessons promoted to: [Suite & Testing Lessons](../lessons/suite-and-testing.md).
+- Portable suite & headless engineering lessons promoted to: [Suite Builds](../lessons/suite-and-testing.md) and the pages it names.
