@@ -1,0 +1,86 @@
+# Instinct's debug view of one that swims: over a pool, under rock that lies on it, and down to somebody on its bed. Nothing is timed.
+# A vindicator has the swimming test body (instinct.test). Where the player is, is where it goes: so the game is held still for a picture
+# from the side, through the glass wall of the pool, and the player is put back before it goes on.
+#   node run.js <label> scenes/instinct-show-water.txt --add <instinct jar> --jvm -Dinstinct.test=true --minutes 9 --quiet 0
+flat show_water
+waitworld
+opt maxFps 60
+cmd gamerule doDaylightCycle false
+cmd gamerule doWeatherCycle false
+cmd gamerule doMobSpawning false
+cmd time set 5000
+cmd weather clear
+cmd kill @e[type=!minecraft:player]
+settle 60
+sleep 5
+# land six high with a pool in it as deep, glass to the west; rock in the middle goes a block into the water
+cmd fill -6 -60 4 6 -55 34 minecraft:stone
+cmd fill -6 -60 10 6 -55 27 minecraft:water
+cmd fill -7 -60 4 -7 -53 34 minecraft:glass
+cmd fill 7 -60 4 7 -53 34 minecraft:stone
+cmd fill -6 -55 16 6 -53 20 minecraft:mossy_cobblestone
+cmd tp @s 0.50 -46.00 2.50 0 42
+fly on
+client summon minecraft:vindicator 0.5 -54 31.5 {Tags:["w"],PersistenceRequired:1b}
+sleep 3
+client instinct show search
+client instinct show pin @e[tag=w,limit=1]
+sleep 2
+# --- its way, over and under, as it sets out
+client instinct call @e[tag=w,limit=1]
+sleep 1.5
+cmd tick freeze
+sleep 1
+shot 01-way-from-above
+cmd tp @s -19.00 -53.00 18.50 -90 12
+fly on
+sleep 1.5
+shot 02-way-from-the-side
+cmd tp @s 0.50 -46.00 2.50 0 42
+fly on
+sleep 0.5
+cmd tick unfreeze
+# --- afloat
+sleep 2.5
+cmd tick freeze
+cmd tp @s -19.00 -53.00 18.50 -90 12
+fly on
+sleep 1.5
+shot 03-afloat
+cmd tp @s 0.50 -46.00 2.50 0 42
+fly on
+sleep 0.5
+cmd tick unfreeze
+# --- under the rock
+sleep 4.5
+cmd tick freeze
+cmd tp @s -19.00 -53.00 18.50 -90 12
+fly on
+sleep 1.5
+shot 04-under
+cmd tp @s 0.50 -46.00 2.50 0 42
+fly on
+sleep 0.5
+cmd tick unfreeze
+# --- out at the bank
+sleep 9
+shot 05-out
+client instinct show cost
+# --- down to somebody on the bed
+client instinct call @e[tag=w,limit=1] false
+cmd tp @s 0.50 -60.00 13.50 180 -20
+sleep 1
+client instinct call @e[tag=w,limit=1]
+sleep 1
+cmd tick freeze
+sleep 1
+shot 06-down-to-the-player
+cmd tp @s -19.00 -53.00 13.50 -90 12
+fly on
+sleep 1.5
+shot 07-down-from-the-side
+client instinct show off
+cmd tick unfreeze
+cmd kill @e[tag=w]
+sleep 1
+quit

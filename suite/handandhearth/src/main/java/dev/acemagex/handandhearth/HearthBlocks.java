@@ -1,5 +1,7 @@
 package dev.acemagex.handandhearth;
 
+import dev.acemagex.handandhearth.board.BoardBlock;
+import dev.acemagex.handandhearth.board.BoardEntity;
 import dev.acemagex.handandhearth.host.HostEntity;
 import dev.acemagex.handandhearth.host.SlotsHandler;
 import dev.acemagex.handandhearth.site.Layout;
@@ -39,7 +41,7 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** What every stack, surface, vessel and site keeps, whichever mod or script made its block, and six placeholders to try: a rack, a heap, a table, a pot, a wheel and a clam. */
+/** What every stack, surface, vessel and site keeps, whichever mod or script made its block, and six placeholders to try: a rack, a heap, a table, a pot, a wheel and a clam. And the pattern board, which is no station. */
 public final class HearthBlocks {
 
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(HandAndHearth.MOD_ID);
@@ -71,7 +73,12 @@ public final class HearthBlocks {
                     List.of(new Spot(0, 0.25, -0.0625, 0.375, 0.25, 0.375)), Map.of(), new Spot(0, 0.25, 0.25, 0.3, 0.0625, 0.125))),
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).strength(1.5F).sound(SoundType.CORAL_BLOCK).noLootTable());
 
+    /** Six patterns on pegs, for a station nearby to go by. */
+    public static final DeferredBlock<BoardBlock> PATTERN_BOARD = BLOCKS.registerBlock("pattern_board", BoardBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5F).sound(SoundType.WOOD).noOcclusion());
+
     static {
+        ITEMS.registerSimpleBlockItem(PATTERN_BOARD);
         ITEMS.registerSimpleBlockItem(TRIAL_WHEEL);
         ITEMS.registerSimpleBlockItem(TRIAL_VESSEL);
         ITEMS.registerSimpleBlockItem(TRIAL_RACK);
@@ -83,6 +90,8 @@ public final class HearthBlocks {
     public static final Supplier<BlockEntityType<SurfaceEntity>> SURFACE = ENTITIES.register("surface", () -> BlockEntityType.Builder.of(SurfaceEntity::new).build(null));
     public static final Supplier<BlockEntityType<SiteEntity>> SITE = ENTITIES.register("site", () -> BlockEntityType.Builder.of(SiteEntity::new).build(null));
     public static final Supplier<BlockEntityType<VesselEntity>> VESSEL = ENTITIES.register("vessel", () -> BlockEntityType.Builder.of(VesselEntity::new).build(null));
+
+    public static final Supplier<BlockEntityType<BoardEntity>> BOARD = ENTITIES.register("pattern_board", () -> BlockEntityType.Builder.of(BoardEntity::new, PATTERN_BOARD.get()).build(null));
 
     private HearthBlocks() {
     }
@@ -108,6 +117,7 @@ public final class HearthBlocks {
         });
         modBus.addListener(BuildCreativeModeTabContentsEvent.class, e -> {
             if (e.getTabKey() != CreativeModeTabs.FUNCTIONAL_BLOCKS) return;
+            e.accept(PATTERN_BOARD);
             e.accept(TRIAL_RACK);
             e.accept(TRIAL_TABLE);
             e.accept(TRIAL_VESSEL);

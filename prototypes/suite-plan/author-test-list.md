@@ -2,15 +2,15 @@
 
 What is waiting for you in the game, and nothing else. Say only what is wrong: "A2 ok" closes A2, and a line you say nothing about worked. **A2.3** is step 3 of A2. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.36.1, Dwindle 0.7.0, Qualia 0.13.0, Knack 0.4.4, Stint 0.32.0, Lode 0.2.3, Trellis 0.7.0, Instinct 0.40.0, Haft and Helm 0.7.0, Anneal 0.2.1, Cantrip 0.27.0, Helve 0.7.1, Hand and Hearth 0.9.0, Pollard 0.8.0, Nock 0.7.2, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Wicket 0.10.1, Faetouched Fixes 1.42.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.37.0, Dwindle 0.10.0, Qualia 0.13.1, Knack 0.4.4, Stint 0.33.0, Lode 0.2.3, Trellis 0.7.1, Instinct 0.40.0, Haft and Helm 0.7.0, Anneal 0.3.0, Cantrip 0.27.0, Helve 0.8.0, Hand and Hearth 0.9.0, Pollard 0.8.0, Nock 0.7.3, Effluvia 0.1.0, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Wicket 0.12.0, Faetouched Fixes 1.43.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
 ## Ready now
 
-Every test has a number, A for author test, and keeps it: a new one goes to the end and takes the next. Next free: **A46**.
+Every test has a number, A for author test, and keeps it: a new one goes to the end and takes the next. Next free: **A52**.
 
-**Play first:** A39 (the castle's door, both ways) and A38 (its last step), then A44 (the tiny house), A42 (the tracing table), A41 (good metal and wood), A2 (armour) and A3 (moon silk).
+**Play first:** A51 (the castle's next version) and A49 (carving), then A46 to A48 (the tiny house, tiny building, patterns), A42 (the tracing table), A41 (good metal and wood), A2 (armour) and A3 (moon silk).
 
 ### A2. Armour: the knee plate and the sheet of mail (Anneal 0.2.1, Stint 0.30.0)
 
@@ -425,24 +425,6 @@ Escape, "Save and Quit to Title", and stay in the hall.
 
 Known: leaving a server goes the old way.
 
-### A39. The castle's door, both ways (Wicket 0.10.1)
-
-Any world of your own. Stay in the hall at first.
-
-1. Look at the door before you choose: a night with stars. Choose a world: its stars turn into a golden whirl, and a bar over the door says how far the world is. At the end gold fills the door, and the whirl opens onto your land.
-2. Step through and turn round without walking on: your door stands behind you. Walk back through it: you are in the hall, and your world goes on behind the door. Go in again.
-3. Walk more than two blocks away from it: it shrinks to a point and is gone.
-4. Escape, "Save and Quit to Title". Back in the hall, step into the door while the land is still in it: you go on where you were, and nothing loads. It waits while you are within two blocks of it.
-
-Known: the game still freezes for up to a second shortly after the first step into a world. Right after you arrive in the hall, the wheel of servers can be empty for once; wait a few seconds before you add or delete a server at the wheel. Other players only see mist in your door, and a server can't be walked back out of yet.
-
-### A40. The castle to build on (Wicket 0.10.0)
-
-1. In any world run `/wicket castle edit`. You stand in your castle, in creative. Try to break its door: it holds. Everything else can be changed.
-2. Change something you'll see from the door, run `/wicket castle save`, and quit to the title. The next time the game starts, the castle has it.
-
-Known: to have the first castle back, delete `config/wicket/castle.zip`. Leave the door, and the spot where you arrive before it, free to walk.
-
 ### A41. Good metal and clear wood, side by side (Haft and Helm 0.7.0)
 
 Any world with commands, on flat, open ground. Run `/function faetouched:try/grades`. It turns you south and switches you to survival. Two tillering sticks stand there, each with a bow, and stone to the left. You get a poor and a fine sword, a poor and a fine pickaxe, a drawknife and a clear bow stave.
@@ -483,30 +465,6 @@ It sets you to survival, turns you south and gives you shears. The white sheep o
 
 Known: only the block itself gives its grade back. If breaking it drops something else, as ore does, the grade is lost. Stripped, waxed and weathered blocks keep theirs. Looking at a placed block doesn't show its grade yet. Sand, gravel and other falling blocks lose theirs, and so do blocks moved by a Create contraption.
 
-### A44. The tiny house with small furniture (Dwindle 0.7.0)
-
-Flat, open ground in a world with commands allowed. If a trial house still stands there, stand beside it and run `/dwindle house away`. Then:
-
-```
-/dwindle house
-```
-
-You are tiny and stand in the garden, before the door.
-
-1. Right-click the door: both leaves open at once. Walk in.
-2. Turn round. Right-click the lever on the wall beside the door: the lamp in the ceiling goes on and off.
-3. Right-click the candle on the table at the right-hand wall: it burns with a small flame, and another click puts it out.
-4. Right-click the chest at the back wall, right of the workbench: it opens.
-5. Walk to the ladder at the post on the left and hold forward only: it brings you up and onto the loft.
-
-**Choose:** you walk over fences, tables and chests without a jump, because Steppy raises the step. Does stepping over fences annoy you?
-- **a)** no, leave it (my pick)
-- **b)** yes. `/dwindle try step 0.03` shows it: fences stop you, and you still walk onto slabs and chests. `/dwindle try step back` undoes it
-
-When done, `/dwindle house away` clears the house and makes you big.
-
-Known: nobody can build with tiny blocks yet, and a large hand breaks the whole house at once.
-
 ### A45. The guide book (Faetouched Fixes 1.42.0)
 
 In any world, in creative, with an empty inventory. Run `/faetouched_factory kit` once.
@@ -517,6 +475,95 @@ In any world, in creative, with an empty inventory. Run `/faetouched_factory kit
 
 Known: the words, the look of the book and its cover are placeholders. A red "!" marks what you haven't read yet, and the book icon beside the factory is Patchouli's own index.
 
+### A46. The tiny house as an item (Dwindle 0.10.0)
+
+Flat, open ground in a world with commands allowed, in survival. Then:
+
+```
+/dwindle house
+```
+
+1. Right-click the chest at the back wall and put something in. Then press Home to grow back.
+2. Stand before the door and break the house with your hand. One item falls: look at it on the ground, in your hand and in the bag.
+3. Turn to another side and set it down. The door looks at you again.
+4. Type `/dwindle`, walk in and open the chest: your things lie in it.
+
+When done, grow back, and `/dwindle house away` clears the house.
+
+### A47. Building by tiny hands (Dwindle 0.10.0)
+
+Flat, open ground in a world with commands allowed, in survival. Paste:
+
+```
+/give @s stone 2
+/give @s oak_fence 2
+/give @s poppy 2
+/give @s dwindle:pouch
+/dwindle
+```
+
+1. Throw the pouch a few steps away first. Set a stone down at your feet: a tiny one stands there, and a heap with the other 4,095 lies in your bag.
+2. Set a fence beside it, and a poppy on the grass. The fence joins the stone.
+3. Hold the other button on the stone: after a quarter of a second it comes off and is counted to its heap.
+4. Pick the pouch up: the heaps go into it. Hold it, sneak and turn the mouse wheel: name and number of what it sets down stand over the hotbar.
+5. Press Home to grow back. Heaps and pouch stay as they are, and a large hand sets none of them down.
+
+Known: a real block with a grade or a name of its own can't be opened into tiny ones yet. It comes as you want it, and its tiny ones keep both.
+
+### A48. A pattern at the anvil (Anneal 0.3.0)
+
+Any world with commands, on flat, open ground. Run `/function faetouched:try/patterns`. It places a small forge with the blade's pattern at the anvil, switches you to survival and gives you a hammer, blanks and two more patterns.
+
+1. **Strike without one.** Sneak and right-click the anvil with an empty hand: the blade's pattern comes off. Lay an Iron Blank in the hearth, pull the bellows at its side until it is yellow, lay it on the anvil and strike. Nothing happens, and a line says to lay a pattern.
+2. **Lay one, then another.** Right-click the anvil with the Pickaxe Head Pattern, then with the Axe Head Pattern. The axe's stands there now, and the pickaxe's is back in your hand.
+3. **Strike.** If the blank has gone dull, heat it again first. The line says "Axe Head: 1 of 18", and the hot piece looks like an axe head.
+4. **Swap too late.** Lay the Pickaxe Head Pattern and strike again: it still says Axe Head.
+
+Known: the patterns' pictures, sounds and recipes are placeholders. The board for them comes next.
+
+### A49. Carving (Dwindle 0.10.0)
+
+In a world with commands allowed, in survival. Stand before a wall of stone and paste:
+
+```
+/give @s iron_pickaxe[enchantments={levels:{"minecraft:silk_touch":1}}]
+/give @s iron_pickaxe
+/give @s dwindle:pouch
+/dwindle
+```
+
+1. With the plain pickaxe hold the button on the stone: pixels come off one after the other, and the pouch fills with tiny cobblestone. Carve a small room or a stair.
+2. With the other pickaxe it is tiny stone. Set some of it back into a hole.
+3. Hold the button on glass, leaves or an ore with the plain pickaxe: nothing comes off, and a line says why.
+4. Press Home to grow back and look at the wall. Then break the carved block: it comes as one item, hole and all.
+
+**Choose:** is a quarter of a second for each pixel the right speed?
+- **a)** leave it so (my pick: as fast as tiny blocks are taken up)
+- **b)** faster with a better tool
+- **c)** faster for everybody
+
+Known: a block that has a grade or a name of its own gives plain tiny ones for now; keeping both comes with the next version. Sand and gravel don't fall once carved, until they are whole again.
+
+### A50. Thistles and fine sheep in new land
+
+Fly over land you have never been to, by day.
+
+1. Wild thistles stand here and there. They alone give the first seeds; grass gives none.
+2. Look at the sheep you pass: about one in twenty has thicker wool in a slightly fuller colour, whiter on a white sheep.
+
+Silence means you found a thistle and could tell a finer sheep.
+
+Known: the thistle's picture is a placeholder. Neither appears in land you have already visited.
+
+### A51. The castle's next version (Wicket 0.12.0, Faetouched Fixes 1.43.0)
+
+Any world of your own, entered through the castle's door.
+
+1. Walk back through the door into the hall, wait a few seconds, and go in again. Open the map: where squares of the castle were painted before, your land is back once you walk there, and no new ones appear.
+2. Quit to the hall and open the page for a new world. Turn the wheel while its map is being made: the picture goes on moving.
+
+Known: the game still freezes for up to a second shortly after the first step into a world, and stands still for a moment after you choose one. Other players only see mist in your door, and a server can't be walked back out of yet.
+
 ## Your own reminders
 
 None now. (Java 25's smaller object headers are on in your instance, and on 2026-12-22 you chose to keep them.)
@@ -525,10 +572,9 @@ None now. (Java 25's smaller object headers are on in your instance, and on 2026
 
 Each arrives as one test.
 
-- **A tiny house you can carry, then building and carving with tiny blocks.** (Dwindle)
-- **Thistles that grow wild, and a few wild sheep with a finer, thicker fleece.**
-- **Words at a station only while you use it.**
-- **A new world's page whose picture no longer stops while its map is made.** (Faetouched Fixes)
+- **Tiny blocks that keep the grade of their block, then small furniture to build with.** (Dwindle)
+- **A board beside the anvil to pick a pattern from.** (Anneal)
+- **Graded blocks that keep their grade when a Create machine moves them.** (Cotter)
 - **Sea silk, from clams over methane.**
 - **No freeze after the step through the door.**
 - **The workshop's two drawing faults, mended:** a gem on the cutting block that jumps as you move, and the glass drawn over the words. (Helve)

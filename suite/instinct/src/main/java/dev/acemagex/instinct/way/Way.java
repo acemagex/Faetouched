@@ -23,6 +23,11 @@ public abstract class Way {
         return 0;
     }
 
+    /** Whether it may begin where the body floats: most moves need ground. */
+    boolean wet() {
+        return false;
+    }
+
     /** Offers every place this way leads to from here ({@link Here#offer}). */
     protected abstract void look(Here here);
 

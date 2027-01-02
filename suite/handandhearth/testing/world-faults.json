@@ -1603,6 +1603,62 @@
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
       "from": "in(p) < d.bite()",
       "to": "false"
+    },
+    {
+      "name": "board: the whole stack is hung up",
+      "key": "handandhearth/a-board-takes-patterns",
+      "row": "handandhearth-board-hangs",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/board/BoardEntity.java",
+      "from": "player.getMainHandItem().split(1)",
+      "to": "player.getMainHandItem().split(64)"
+    },
+    {
+      "name": "board: it shows what was picked, not what the station says",
+      "key": "handandhearth/the-station-decides",
+      "row": "handandhearth-board-picks",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/board/BoardEntity.java",
+      "from": "if (s == null || !s.goesBy(peg(k))) serves(k, null);",
+      "to": "if (s == null) serves(k, null);"
+    },
+    {
+      "name": "board: a refused pick takes it from the station that has it",
+      "key": "handandhearth/a-station-keeps-its-pattern",
+      "row": "handandhearth-board-nearest",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/board/BoardEntity.java",
+      "from": "if (s == null || !s.pick(player, peg(peg), hung.get(peg))) return;",
+      "to": "if (s == null) return;\n        s.pick(player, peg(peg), hung.get(peg));"
+    },
+    {
+      "name": "board: one pattern serves two stations",
+      "key": "handandhearth/a-board-serves-the-nearest",
+      "row": "handandhearth-board-nearest",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/board/BoardEntity.java",
+      "from": "if (!other.equals(at)) o.gone(peg(peg));",
+      "to": ""
+    },
+    {
+      "name": "board: the station that loses it is not asked",
+      "key": "handandhearth/a-station-keeps-its-pattern",
+      "row": "handandhearth-board-nearest",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/board/BoardEntity.java",
+      "from": "but.ifPresent(others::remove);",
+      "to": "if (but.isPresent()) others.clear();"
+    },
+    {
+      "name": "board: its patterns go with it",
+      "key": "handandhearth/a-board-falls-once",
+      "row": "handandhearth-board-falls",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/board/BoardBlock.java",
+      "from": "Containers.dropContents(level, pos, here.empty());",
+      "to": "here.empty();"
+    },
+    {
+      "name": "board: nobody is asked",
+      "key": "handandhearth/a-board-is-guarded",
+      "row": "handandhearth-board-guards",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/board/BoardEntity.java",
+      "from": "return v.passed() ? Answer.YES",
+      "to": "return true ? Answer.YES"
     }
   ]
 }
