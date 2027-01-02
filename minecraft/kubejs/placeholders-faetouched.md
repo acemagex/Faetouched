@@ -6,12 +6,8 @@ Replacing a file is safe: the script leaves any file it did not write untouched,
 
 | Texture | Template | Palette |
 |---|---|---|
-| `textures/block/armour_sheet_metal.png` | armour_sheet_metal | armour_sheet |
-| `textures/block/armour_hit_ring.png` | armour_hit_ring | armour_mark |
-| `textures/block/armour_dent.png` | armour_dent | armour_dent |
-| `textures/block/armour_turn_arrow.png` | armour_turn_arrow | armour_mark |
-| `textures/block/armour_stake_ball.png` | armour_stake | armour_steel |
-| `textures/item/armour_knee_flat.png` | armour_disc | armour_sheet |
+| `textures/item/pattern_pickaxe_head.png` | haft_pickaxe_head | haft_wood |
+| `textures/item/pattern_axe_head.png` | haft_axe_head | haft_wood |
 | `textures/item/tin_ingot.png` | ingot | tin |
 | `textures/item/tin_nugget.png` | nugget | tin |
 | `textures/item/lead_ingot.png` | ingot | lead |
@@ -161,3 +157,9 @@ Replacing a file is safe: the script leaves any file it did not write untouched,
 | `textures/item/ward_token_endermen.png` | gem | ward_token_endermen |
 | `textures/item/haft_on/rivets.png` | haft_rivets | haft_iron |
 | `textures/item/haft_on/rust.png` | haft_rust | haft_copper |
+| `textures/block/armour_sheet_metal.png` | armour_sheet_metal | armour_sheet |
+| `textures/block/armour_hit_ring.png` | armour_hit_ring | armour_mark |
+| `textures/block/armour_dent.png` | armour_dent | armour_dent |
+| `textures/block/armour_turn_arrow.png` | armour_turn_arrow | armour_mark |
+| `textures/block/armour_stake_ball.png` | armour_stake | armour_steel |
+| `textures/item/armour_knee_flat.png` | armour_disc | armour_sheet |
