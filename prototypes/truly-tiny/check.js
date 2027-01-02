@@ -161,6 +161,13 @@ function selfTest() {
   m('steps as far apart as a full-size one\'s', 'footsteps', SIZE, { count: 1 });
   m('steps as loud', 'footsteps', SIZE, { loud: 0.15 });
   m('they slide along on still legs', 'footsteps', SIZE, { legs: 0.11 });
+  t('carry: nothing wrong', () => {}, 0, judgeCarry, goodCarry);
+  t('carry: it falls twice', (o) => { o('carried')['lie there'] = '1 dwindle:tiny_blocks, 1 dwindle:tiny_blocks'; }, 1, judgeCarry, goodCarry);
+  t('carry: it stays in the hand too', (o) => { o('carried')['left in the hand'] = 1; }, 1, judgeCarry, goodCarry);
+  t('carry: it stands as the compass had it', (o) => { o('carried')['front there'] = 'south'; }, 1, judgeCarry, goodCarry);
+  t('carry: the chest is empty', (o) => { o('carried')['in its chest'] = '[]'; }, 1, judgeCarry, goodCarry);
+  t('carry: a bag of them stops the picture', (o) => { o('bag').houses[1] = 12; }, 1, judgeCarry, goodCarry);
+  t('carry: it broke off', (o, all) => { all.splice(1, 0, { part: 'stopped', what: 'in the hand', why: 'x' }); }, 1, judgeCarry, goodCarry);
   t('held: nothing wrong', () => {}, 0, judgeHeld, goodHeld);
   t('held: a full-size spark in a tiny hand', (o) => { o('held', { what: 'LavaParticle', size: SIZE }).wide = 0.5; }, 1, judgeHeld, goodHeld);
   t('held: smoke of a spark at full size', (o) => { o('held', { what: 'SmokeParticle', size: SIZE }).wide = 0.29; }, 1, judgeHeld, goodHeld);
@@ -502,11 +509,30 @@ function judgeGolem(all) {
   return out;
 }
 
+const goodCarry = () => [{ part: 'carried', blocks: 900, front: 'south', 'ticks to break': 18, 'lie there': '1 dwindle:tiny_blocks', 'in the bag': 1, 'stand there': 1, 'blocks there': 900, 'front there': 'east', 'left in the hand': 0,
+  'in its chest': '[{Items:[{Slot:0b,count:5,id:"minecraft:diamond"},{Slot:1b,count:64,id:"minecraft:oak_planks"}],cell:33000}]' }, { part: 'bag', planks: [6000, 0.8, 1.5], houses: [3000, 1.6, 3] }, { part: 'over' }];
+
+/** The tiny house in a large hand. How it looks is for eyes. */
+function judgeCarry(all) {
+  const out = [], say = (ok, name, row) => out.push({ kind: ok ? 'PASS' : 'FAIL', name, row: JSON.stringify(row) || 'missing' });
+  const c = all.find((o) => o.part === 'carried') || {}, bag = all.find((o) => o.part === 'bag') || {};
+  say(c['lie there'] === '1 dwindle:tiny_blocks' && c['in the bag'] === 1, 'broken by hand, one item lies there and is taken up', c);
+  say(c['stand there'] === 1 && c['blocks there'] === c.blocks && c.blocks > 100 && c['left in the hand'] === 0, 'set down it stands there once, with as many blocks, and the hand is empty', c);
+  // looked at from the south when taken, and from the east when set down
+  say(c.front === 'south' && c['front there'] === 'east', 'its door looks at whoever sets it down', c);
+  say(/count:5,id:"minecraft:diamond"/.test(c['in its chest']) && /count:64,id:"minecraft:oak_planks"/.test(c['in its chest']), 'in its chest lies what lay there', c['in its chest']);
+  // a frame has 16.7 ms: a whole bag of houses may take a third of it
+  say(bag.houses && bag.planks && bag.houses[1] - bag.planks[1] < 5.5, 'a bag full of houses is drawn in time (frames, the middle one and the slowest of a hundred in ms)', bag);
+  const broke = all.filter((o) => o.part === 'stopped').map((o) => `${o.what}: ${o.why}`);
+  say(all.at(-1).part === 'over' && !broke.length, 'the scene was played to its end', broke.length ? broke : all.at(-1));
+  return out;
+}
+
 if (process.argv[2] === '--self-test') selfTest();
 
 const lines = fs.readFileSync(path.join(process.argv[2], 'results.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 const golem = process.argv.includes('--golem') || lines.some((l) => l.part === 'golem');
-const out = golem ? judgeGolem(lines) : lines.some((l) => l.part === 'numbers') ? judgeNumbers(lines) : lines.some((l) => l.part === 'ride') ? judgeLift(lines) : lines.some((l) => l.part === 'flight') ? judgeFlights(lines) : lines.some((l) => l.part === 'among') ? judgeAmong(lines) : lines.some((l) => l.part === 'held') ? judgeHeld(lines) : lines.some((l) => l.part === 'spell') ? judgeSpells(lines) : lines.some((l) => l.part === 'move') ? judgeMoves(lines) : lines.some((l) => l.part === 'house' || l.part === 'set down') ? judgeHouses(lines) : lines.some((l) => l.part === 'hills') && !lines.some((l) => l.part === 'view') ? judgeOutside(lines) : judge(lines);
+const out = golem ? judgeGolem(lines) : lines.some((l) => l.part === 'carried' || l.part === 'bag') ? judgeCarry(lines) : lines.some((l) => l.part === 'numbers') ? judgeNumbers(lines) : lines.some((l) => l.part === 'ride') ? judgeLift(lines) : lines.some((l) => l.part === 'flight') ? judgeFlights(lines) : lines.some((l) => l.part === 'among') ? judgeAmong(lines) : lines.some((l) => l.part === 'held') ? judgeHeld(lines) : lines.some((l) => l.part === 'spell') ? judgeSpells(lines) : lines.some((l) => l.part === 'move') ? judgeMoves(lines) : lines.some((l) => l.part === 'house' || l.part === 'set down') ? judgeHouses(lines) : lines.some((l) => l.part === 'hills') && !lines.some((l) => l.part === 'view') ? judgeOutside(lines) : judge(lines);
 for (const x of out) console.log(`${x.kind}  ${x.name}  ${x.row.slice(0, 600)}`);
 const failed = out.filter((x) => x.kind === 'FAIL').length;
 console.log(failed ? `${failed} FAILED` : 'all passed');

@@ -187,8 +187,23 @@
     },
     {
       "name": "large-hands-only-break-tiny-blocks",
-      "says": "a large hand moves no tiny door, but breaks the whole real block, and what lay in its chests falls out; a tiny hand breaks none",
+      "says": "a large hand moves no tiny door, but breaks the whole real block, which comes off as one item; a tiny hand breaks none",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyBlock.java"
+    },
+    {
+      "name": "a-house-is-carried-whole",
+      "says": "whoever takes a tiny house and sets it down looking another way sees it from the same side, with everything in its chests and the name it was given; a tiny player who was inside stays where they were, unhurt",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyBlockEntity.java"
+    },
+    {
+      "name": "a-carried-house-is-there-once",
+      "says": "blown up, forbidden to be set down, moved by other mods, set down where somebody stands or lying before a full bag, a tiny house is there once and with everything in it",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyBlock.java"
+    },
+    {
+      "name": "a-carried-house-stays-small",
+      "says": "a tiny house as an item takes along what its chests hold up to 20 KB, and what has no room falls beside it",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/Carried.java"
     },
     {
       "name": "tiny-blocks-are-kept",

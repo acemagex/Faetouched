@@ -325,17 +325,20 @@ Read how a Dynamic Trees tree leans, and fell it. Look at any part of the tree.
 
 ## Dwindle: truly small
 
-Become a sixteenth as large and big again, and change how a small body moves while you walk about. Every number changed is kept in config/dwindle-server.toml.
+Become truly small, a thirty-second as large, and big again, and change how a small body moves while you walk about. Every number changed is kept in config/dwindle-server.toml.
 
 | Command | What it does | Needs |
 |---|---|---|
-| `/dwindle [<players>]` | Makes you, or them, small: a thirty-second, unless the number `size` says otherwise. | op 2 |
-| `/dwindle grow [<players>]` | Big again. With no room where you are, you come out where there was some. | op 2 |
+| `/dwindle [<players>]` | Makes you, or them, small: a thirty-second, unless the number `tiny_size` says otherwise. | op 2 |
+| `/dwindle grow` | Big again, as the Home key does. With no room where you are, you come out where there was some. | anyone |
+| `/dwindle grow <players>` | Makes others big again. | op 2 |
 | `/dwindle size <players> <size>` | A size of their own, from 0.03 to 1. Example: `/dwindle size @s 0.125` | op 2 |
-| `/dwindle house` | Makes you small and sets a little house of tiny blocks down before you, with small furniture to use. Needs two blocks of open level ground. | op 2 |
+| `/dwindle house` | Makes you small and sets a little house of tiny blocks down before you, with small furniture to use. Needs two blocks of open level ground. A large hand that breaks the house carries it off as one item, with what lies in its chests. | op 2 |
 | `/dwindle house away` | Takes the tiny blocks near you away, and makes you big. | op 2 |
 | `/dwindle try` | Lists every number: as it is, as shipped, and what is allowed. | op 2 |
+| `/dwindle try <number>` | Shows one number. There are `tiny_size`, `walk`, `sprint`, `jump`, `gravity`, `glide`, `fly`, `climb`, `step`, `reach`, `reach_creatures`, `swim`, `hop`, `falls`, `bob`, `near`, `tempo`, `loud` and `pitch`. Example: `/dwindle try walk` | op 2 |
 | `/dwindle try <number> <value>\|back` | Changes a number for everybody at once, or sets it back as shipped. Example: `/dwindle try walk 0.18` | op 2 |
+| `/dwindle try step <value>\|back` | How high a tiny player walks up without a jump, against a normal player: from 0.02 to 1, shipped 0.0625. At 0.03 a tiny fence stops them. `/dwindle try step back` sets it back as shipped. Example: `/dwindle try step 0.03` | op 2 |
 | `/dwindle try stay_tiny_after_death true\|false\|back` | Whether who dies small wakes small. As shipped they wake big. | op 2 |
 | `/dwindle try all back` | Every number as shipped. | op 2 |
 | `/dwindle look [<player>]` | What the server holds of a body: its size, its box, every factor, the two places it can grow at, and what else changes its size. | op 2 |

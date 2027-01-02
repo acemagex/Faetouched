@@ -89,7 +89,7 @@ public final class Dwindle {
         game.addListener(PlayerEvent.PlayerRespawnEvent.class, e -> {
             if (e.getEntity() instanceof ServerPlayer player) sizes.stands(player);
         });
-        TinyBlockEntity.register(modBus);
+        TinyBlockEntity.register(modBus, game);
         WayIn.register(modBus, game);
         Unnoticed.register(game);
         Harmless.register(game);
