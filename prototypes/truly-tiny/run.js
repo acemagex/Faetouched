@@ -15,6 +15,7 @@
 //   --carry                 only the tiny house carried away by a large hand: on the ground, in the hand, in the bag, set down again (about two minutes)
 //   --hands                 only a tiny player who builds: sets down, takes up, heaps and the pouch, in the hand and in the bag (about two minutes)
 //   --carve                 only real blocks carved by a tiny hand: by the real button, refused with words, beside whole ones, as an item, and the light behind them (about three minutes)
+//   --lights                only the same small scenes built of real blocks and of tiny ones, each seen from the same place, without shaders and with (about ten minutes), then laid side by side
 //   --held                  only what a burning piece of Anneal gives off in the hand (about a minute); needs Anneal and Stint built
 //   --spells                only what leaves the hand as one casts (about a minute); needs Cantrip and Helve built, and takes their libraries from the pack
 //   --golem                 only Stint's golem at a fletching table (about a minute); needs Nock and Stint built
@@ -39,7 +40,7 @@ const { missing } = require('./needs.js');
 
 const argv = process.argv.slice(2);
 // a word it doesn't know once began the whole scene, outside the line and beside another session's client: `--help`, on 2027-01-01
-const WITH = ['--fixes', '--mods', '--work'], ALONE = ['--lift', '--among', '--moves', '--flight', '--numbers', '--outside', '--houses', '--rooms', '--carry', '--hands', '--carve', '--held', '--spells', '--golem', '--visible'];
+const WITH = ['--fixes', '--mods', '--work'], ALONE = ['--lift', '--among', '--moves', '--flight', '--numbers', '--outside', '--houses', '--rooms', '--carry', '--hands', '--carve', '--lights', '--held', '--spells', '--golem', '--visible'];
 const unknown = argv.filter((a, i) => !(i === 0 && a === 'build') && !ALONE.includes(a) && !WITH.includes(a) && !WITH.includes(argv[i - 1]));
 if (unknown.length) {
   console.log((unknown.some((a) => /^(--help|-h)$/.test(a)) ? '' : `unknown: ${unknown.join(' ')}\n`) + fs.readFileSync(__filename, 'utf8').split(/\r?\n/).filter((l) => /^\/\/ /.test(l)).map((l) => l.slice(3)).join('\n'));
@@ -53,7 +54,7 @@ const work = option('work') || path.join(os.homedir(), 'faetouched-truly-tiny');
 const pack = path.join(env.main, 'minecraft');
 if (work.startsWith(pack)) env.fail('the work folder may not be inside the game');
 const NEEDS_GB = 7.5; // 3 of heap, about 1.5 beside it, 3 to spare
-const MINUTES = 14; // the scene itself is about 8
+const MINUTES = argv.includes('--lights') ? 18 : 14; // the scene itself is about 8
 const slash = (p) => p.split(path.sep).join('/');
 
 function packJar(start) {
@@ -68,7 +69,7 @@ function built(mod) {
   if (!fs.existsSync(jar)) env.fail(`no ${jar}: run "node tools/suite.js gradle :${mod}:build"`);
   return jar;
 }
-const among = argv.includes('--among'), moves = argv.includes('--moves'), flight = argv.includes('--flight'), held = argv.includes('--held'), spells = argv.includes('--spells'), golem = argv.includes('--golem'), houses = argv.includes('--houses') || argv.includes('--rooms');
+const among = argv.includes('--among'), moves = argv.includes('--moves'), flight = argv.includes('--flight'), held = argv.includes('--held'), spells = argv.includes('--spells'), golem = argv.includes('--golem'), lights = argv.includes('--lights'), houses = argv.includes('--houses') || argv.includes('--rooms');
 const dwindle = built('dwindle'), heddle = built('heddle'), fixes = option('fixes') || packJar('faetouched_fixes-');
 // what draws, what else patches the same methods, and what a small body may not get along with
 const jars = [dwindle, heddle, fixes, ...['immersive_portals-', 'iris-neoforge-', 'cloth-config-', 'sodium-neoforge-', 'steppy-neoforge-', 'create-1.21.1-', 'amendments-', 'moonlight-'].map(packJar),
@@ -79,6 +80,8 @@ const jars = [dwindle, heddle, fixes, ...['immersive_portals-', 'iris-neoforge-'
   ...(held ? [built('anneal'), built('stint')] : []),
   // a door and a lantern that are not the game's
   ...(houses ? ['mcw-doors-', 'mcw-lights-'].map(packJar) : []),
+  // a torch in the hand lights what is about it
+  ...(lights ? ['lambdynamiclights-'].map(packJar) : []),
   ...(golem ? ['stint', 'nock'].map(built) : []),
   ...(spells ? [built('cantrip'), built('helve'), ...['ldlib2-neoforge-', 'photon-neoforge-'].map(packJar)] : [])];
 for (const j of jars) if (!fs.existsSync(j)) env.fail('no such jar: ' + j);
@@ -113,7 +116,7 @@ function prepare(test) {
   const game = path.join(work, 'runs', new Date().toISOString().slice(0, 19).replace(/[^0-9]/g, '-'));
   for (const d of ['mods', 'config', 'shaderpacks']) fs.mkdirSync(path.join(game, d), { recursive: true });
   for (const j of [...jars, test]) fs.copyFileSync(j, path.join(game, 'mods', path.basename(j)));
-  for (const c of ['sodium-options.json', 'iris.properties', 'amendments-common.toml', 'steppy.toml', 'walljump.json5', 'gravestone-server.toml', 'icarus.jsonc', 'aileron.json', 'hangglider-client.toml', 'hangglider-server.toml']) if (fs.existsSync(path.join(pack, 'config', c))) fs.copyFileSync(path.join(pack, 'config', c), path.join(game, 'config', c));
+  for (const c of ['sodium-options.json', 'iris.properties', 'amendments-common.toml', 'steppy.toml', 'walljump.json5', 'gravestone-server.toml', 'icarus.jsonc', 'aileron.json', 'hangglider-client.toml', 'hangglider-server.toml', 'lambdynlights.toml']) if (fs.existsSync(path.join(pack, 'config', c))) fs.copyFileSync(path.join(pack, 'config', c), path.join(game, 'config', c));
   for (const n of fs.readdirSync(path.join(pack, 'shaderpacks')).filter((x) => /^ComplementaryReimagined.*(zip|txt)$/.test(x))) fs.copyFileSync(path.join(pack, 'shaderpacks', n), path.join(game, 'shaderpacks', n));
   // the scene begins without shaders and turns them on itself
   const chosen = path.join(game, 'config/iris.properties');
@@ -160,7 +163,7 @@ function commandLine(game) {
   const base = slash(env.libraries), { v, cp } = libraries();
   cp.add(`${base}/com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar`);
   const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
-  return ['-Xms512m', '-Xmx3g', ...(argv.includes('--lift') ? ['-Dtrulytiny.only=lift'] : among ? ['-Dtrulytiny.only=among'] : moves ? ['-Dtrulytiny.only=moves'] : flight ? ['-Dtrulytiny.only=flight'] : argv.includes('--numbers') ? ['-Dtrulytiny.only=numbers'] : golem ? ['-Dtrulytiny.only=golem'] : held ? ['-Dtrulytiny.only=held'] : spells ? ['-Dtrulytiny.only=spells', '-Dcantrip.test=true'] : argv.includes('--outside') ? ['-Dtrulytiny.only=outside'] : argv.includes('--houses') ? ['-Dtrulytiny.only=houses'] : argv.includes('--rooms') ? ['-Dtrulytiny.only=rooms'] : argv.includes('--carry') ? ['-Dtrulytiny.only=carry'] : argv.includes('--hands') ? ['-Dtrulytiny.only=hands'] : argv.includes('--carve') ? ['-Dtrulytiny.only=carve'] : []), ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
+  return ['-Xms512m', '-Xmx3g', ...(argv.includes('--lift') ? ['-Dtrulytiny.only=lift'] : among ? ['-Dtrulytiny.only=among'] : moves ? ['-Dtrulytiny.only=moves'] : flight ? ['-Dtrulytiny.only=flight'] : argv.includes('--numbers') ? ['-Dtrulytiny.only=numbers'] : golem ? ['-Dtrulytiny.only=golem'] : held ? ['-Dtrulytiny.only=held'] : spells ? ['-Dtrulytiny.only=spells', '-Dcantrip.test=true'] : argv.includes('--outside') ? ['-Dtrulytiny.only=outside'] : argv.includes('--houses') ? ['-Dtrulytiny.only=houses'] : argv.includes('--rooms') ? ['-Dtrulytiny.only=rooms'] : argv.includes('--carry') ? ['-Dtrulytiny.only=carry'] : argv.includes('--hands') ? ['-Dtrulytiny.only=hands'] : argv.includes('--carve') ? ['-Dtrulytiny.only=carve'] : lights ? ['-Dtrulytiny.only=lights'] : []), ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
     '--username', 'TrulyTiny', '--version', '1.21.1', '--gameDir', game, '--assetsDir', path.join(env.prism, 'assets'), '--assetIndex', '17', '--uuid', '00000000000040008000000000000016',
     '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1280', '--height', '720'];
 }
@@ -206,6 +209,7 @@ async function play(test) {
   if (/crash report/.test(why)) for (const f of files(path.join(game, 'crash-reports'))) console.log(fs.readFileSync(f, 'utf8').split(/\r?\n/).filter((l) => /^Description|Failure message|Currently,/.test(l.trim())).slice(0, 20).join('\n'));
   if (!fs.existsSync(path.join(game, 'results.jsonl'))) return 1;
   const judged = spawnSync(process.execPath, [path.join(__dirname, 'check.js'), game, ...(golem ? ['--golem'] : [])], { stdio: 'inherit' }).status;
+  if (lights) spawnSync(path.join(env.jdk, 'bin/java.exe'), [path.join(__dirname, 'Pairs.java'), path.join(game, 'shots')], { stdio: 'inherit' });
   return code === 0 ? judged : 1;
 }
 
