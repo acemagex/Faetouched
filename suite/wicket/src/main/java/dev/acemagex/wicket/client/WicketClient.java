@@ -367,8 +367,12 @@ public final class WicketClient {
             arrived = inside() && mc.screen == null;
             if (arrived) {
                 castle.visited();
-                if (Leaving.isOn()) Leaving.arrived();
-                else Arrival.begin(waking);
+                if (Leaving.isOn()) {
+                    Arrival.back();
+                    Leaving.arrived();
+                } else {
+                    Arrival.begin(waking);
+                }
             }
         } else if (!inside() && !Beside.staysBehind()) {
             visiting = null;

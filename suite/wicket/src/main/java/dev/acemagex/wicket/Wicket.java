@@ -24,6 +24,6 @@ public final class Wicket {
         // a player's own game does it once their castle is switched on
         if (FMLEnvironment.dist != Dist.DEDICATED_SERVER) return;
         if (castle == null) Doors.listen(modBus);
-        else Room.listen(modBus, java.nio.file.Path.of(castle));
+        else Room.listen(modBus, java.nio.file.Path.of(castle), System.getProperty(Launch.NAME, ""));
     }
 }

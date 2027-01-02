@@ -1,0 +1,11 @@
+{
+  "about": "What the scene castle-look shows (plain.js). Of the views named in row several pictures follow each other, and those in theirs are seen once more under the shader pack's own sky. before: what is put before the open sky, seen from there. trial: with the skies and lit trees of trial.js. twice: the rooms that are also shown without shaders, all if it is missing. only: parts of the views' names, none for all. day: the views that are also shown by day, without shaders. shaders: once more with the shader pack, if that PC has it.",
+  "trial": true,
+  "only": ["outside front", "outside west", "outside east", "outside crag", "outside moon", "outside under", "outside below", "outside pool", "before the sky", "library", "wheel archive", "hall of the moonwell", "crown garden", "moon balcony"],
+  "day": ["outside front", "outside lake", "outside crag"],
+  "row": ["outside front", "outside under"],
+  "theirs": ["outside front", "outside under"],
+  "twice": ["Library", "Wheel archive", "Long loft", "Library gallery"],
+  "before": { "name": "outside before the sky", "x": 0.5, "y": 236.62, "z": 130.5, "yaw": 0, "pitch": 4, "fov": 67.38 },
+  "shaders": true
+}

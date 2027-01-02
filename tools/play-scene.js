@@ -18,7 +18,7 @@
 //      scripts are this commit's
 //   2. plays, with a made-up player's name and no account, and ends the game after the scene's minutes. All in all it takes
 //      less than an hour
-//   3. puts only .txt, .csv, .png and .bin into the results, at most 60 MB, without names and paths of the PC
+//   3. puts only .txt, .csv, .png and .bin into the results, at most 150 MB, without names and paths of the PC
 //   4. takes away what it laid into the clone, and ends what it started. A run that was cut off is cleared by the next one
 //
 // Its last line, and the exit code:   PASSED <scene>   0      FAILED <scene>: <why>   1      NOT RUN <scene>: <why>   3
@@ -46,7 +46,7 @@ const PLAY = path.join(ROOT, 'trials/play.txt'); // the scene's name, in the com
 const CODE = { PASSED: 0, FAILED: 1, 'NOT RUN': 3 };
 const JAVA = { usual: [], zgc: ['-XX:+UseZGC', '-XX:+ZGenerational'] }; // for Java 21; later ones know no other ZGC
 const MARK = 'play-scene, made by tools/play-scene.js'; // the instance's name: nobody's own instance is called that
-const LIMIT_MB = 60, TEXT_MB = 6; // all that is handed back, and one text
+const LIMIT_MB = 55, TEXT_MB = 6; // all that is handed back (the other side takes 60), and one text
 const SPARE_GB = 8; // on the disk, for two copies of the jars, the builds and a world
 const SCRATCH = path.join(os.homedir(), 'faetouched-headless'); // where the line of tests and its server live, if this PC has them
 const INNER = 'FAETOUCHED_PLAY_SCENE'; // set for its own second start, inside the turn: the folder of this run
@@ -152,13 +152,13 @@ function shortened(text, most = TEXT_MB * 2 ** 20) {
 /** Copies what may be handed back. from: [{ dir, as }]. Returns the names of what had to stay. */
 function gather(from, to, words, most = LIMIT_MB * 2 ** 20) {
   const all = from.filter(({ dir }) => fs.existsSync(dir)).flatMap(({ dir, as }) => [...files(dir)].map((file) => ({ file, name: words.clean(path.join(as, path.relative(dir, file)).split(path.sep).join('/')).replace(/[<>]/g, '') })));
-  const kind = (f) => ['.png', '.bin'].indexOf(path.extname(f.file).toLowerCase()); // the texts first, then the pictures as they fit, then the numbers
+  const kind = (f) => ['.bin', '.png'].indexOf(path.extname(f.file).toLowerCase()); // the texts first, then the numbers, then the pictures as they fit
   all.sort((a, b) => kind(a) - kind(b) || fs.statSync(a.file).size - fs.statSync(b.file).size);
   let size = 0;
   const stayed = [];
   for (const f of all) {
     let data = fs.readFileSync(f.file);
-    if (kind(f) === 0) { if (!isPng(data)) { stayed.push(`${f.name}: no picture`); continue; } }
+    if (kind(f) === 1) { if (!isPng(data)) { stayed.push(`${f.name}: no picture`); continue; } }
     else if (kind(f) < 0) {
       const text = words.clean(shortened(data.toString('utf8')));
       if (words.left(text)) { stayed.push(`${f.name}: it still named something of this PC`); continue; }

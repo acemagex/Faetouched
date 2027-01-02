@@ -127,7 +127,7 @@ async function parts(tmp) {
     assert.strictEqual(fs.readFileSync(path.join(to, 'r/a.txt'), 'utf8'), 'by <name>');
     assert.deepStrictEqual(stayed, ['r/run/shots/false.png: no picture']);
     const small = scene.gather([{ dir: from, as: 'r' }], path.join(tmp, 'small'), words, 1100);
-    assert(small.some((s) => /2\.png: over/.test(s) || /1\.png: over/.test(s)) && fs.existsSync(path.join(tmp, 'small/r/a.txt')), 'the texts go first');
+    assert(small.some((s) => /2\.png: over/.test(s) || /1\.png: over/.test(s)) && ['r/a.txt', 'r/run/frames.bin'].every((f) => fs.existsSync(path.join(tmp, 'small', f))), 'the texts and the numbers go first');
     const stubborn = { clean: (t) => t, left: () => true };
     assert(/still named/.test(scene.gather([{ dir: path.join(from, 'run/logs'), as: 'l' }], path.join(tmp, 'none'), stubborn)[0]) && !fs.existsSync(path.join(tmp, 'none')));
     assert(scene.shortened('a'.repeat(50) + 'b'.repeat(50), 20).startsWith('a'.repeat(10) + '\n') && scene.shortened('a'.repeat(50) + 'b'.repeat(50), 20).endsWith('\n' + 'b'.repeat(10)));

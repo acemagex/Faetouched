@@ -1,0 +1,90 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The castle wakes</title>
+<style>body{margin:0;background:#04081d;color:#9fb4e0;font:14px monospace}canvas{display:block;width:100%;image-rendering:pixelated}</style>
+<canvas id="c" width="1280" height="720"></canvas><p id="say">...</p>
+<script src="play.js"></script>
+<script>
+// Draws the film frame by frame (not in real time), encodes it with the browser's own encoder and hands the finished file to the server.
+const say = (t) => { document.getElementById('say').textContent = t; document.title = t; };
+const pixels = async (name) => {
+  const img = new Image();
+  img.src = 'sheets/' + name + '.png';
+  await img.decode();
+  const c = new OffscreenCanvas(img.width, img.height), g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(img, 0, 0);
+  return { w: img.width, h: img.height, px: g.getImageData(0, 0, img.width, img.height).data };
+};
+
+/** A film as an MP4 file: one track of H.264 pictures, all of the same length. */
+function mp4(chunks, avcC, w, h, fps) {
+  const u32 = (...v) => v.flatMap((n) => [n >>> 24 & 255, n >>> 16 & 255, n >>> 8 & 255, n & 255]), u16 = (...v) => v.flatMap((n) => [n >> 8 & 255, n & 255]), str = (s) => [...s].map((c) => c.charCodeAt(0));
+  const box = (name, ...parts) => { const body = parts.flat(); return [...u32(body.length + 8), ...str(name), ...body]; }, zero = (n) => Array(n).fill(0);
+  const scale = fps * 100, step = 100, long = chunks.length * step, matrix = u32(0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000);
+  const head = (at) => box('moov',
+    box('mvhd', u32(0, 0, 0, scale, long, 0x10000), u16(0x100, 0), zero(8), matrix, zero(24), u32(2)),
+    box('trak',
+      box('tkhd', u32(7, 0, 0, 1, 0, long), zero(8), u16(0, 0, 0, 0), matrix, u32(w << 16, h << 16)),
+      box('mdia',
+        box('mdhd', u32(0, 0, 0, scale, long), u16(0x55c4, 0)),
+        box('hdlr', u32(0, 0), str('vide'), zero(12), str('film'), [0]),
+        box('minf', box('vmhd', u32(1), zero(8)), box('dinf', box('dref', u32(0, 1), box('url ', u32(1)))),
+          box('stbl',
+            box('stsd', u32(0, 1), box('avc1', zero(6), u16(1), zero(16), u16(w, h), u32(0x480000, 0x480000, 0), u16(1), zero(32), u16(24, 0xffff), box('avcC', [...avcC]))),
+            box('stts', u32(0, 1, chunks.length, step)),
+            box('stss', u32(0, chunks.filter((c) => c.key).length, ...chunks.map((c, i) => c.key ? i + 1 : 0).filter(Boolean))),
+            box('stsc', u32(0, 1, 1, chunks.length, 1)),
+            box('stsz', u32(0, 0, chunks.length, ...chunks.map((c) => c.data.length))),
+            box('stco', u32(0, 1, at)))))));
+  const ftyp = box('ftyp', str('isom'), u32(512), str('isomiso2avc1mp41')), moov = head(ftyp.length + head(0).length + 8), size = chunks.reduce((s, c) => s + c.data.length, 0);
+  return new Blob([new Uint8Array(ftyp), new Uint8Array(moov), new Uint8Array([...u32(size + 8), ...str('mdat')]), ...chunks.map((c) => c.data)], { type: 'video/mp4' });
+}
+
+(async () => {
+  const about = await (await fetch('sheets/picture.json')).json(), plan = await (await fetch('film.json')).json(), sheets = {};
+  for (const n of ['sky', 'dark', 'full', 'gold', 'when', ...about.strips.map((s) => s.file)]) sheets[n] = await pixels(n);
+  const words = plan.words ? await pixels('words') : undefined, player = new Player(sheets, about), { wide, high, dot, fps, seconds } = plan, W = wide * dot, H = high * dot;
+  const small = new OffscreenCanvas(wide, high), sg = small.getContext('2d'), canvas = document.getElementById('c'), cg = canvas.getContext('2d');
+  canvas.width = W;
+  canvas.height = H;
+  cg.imageSmoothingEnabled = false;
+  const chunks = [];
+  let avcC, broken;
+  const encoder = new VideoEncoder({
+    output: (chunk, more) => {
+      if (more?.decoderConfig?.description) avcC = new Uint8Array(more.decoderConfig.description);
+      const data = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(data);
+      chunks.push({ key: chunk.type === 'key', data });
+    },
+    error: (e) => { broken = e; },
+  });
+  const config = { codec: 'avc1.640028', width: W, height: H, bitrate: plan.bits, framerate: fps, avc: { format: 'avc' }, latencyMode: 'quality' };
+  if (!(await VideoEncoder.isConfigSupported(config)).supported) { say('no encoder for ' + config.codec); return; }
+  encoder.configure(config);
+  const image = sg.createImageData(wide, high), all = Math.round(seconds * fps);
+  for (let n = 0; n < all && !broken; n++) {
+    const s = n / fps;
+    // how far loading is: by the film's own plan, eased between its points
+    let i = 0;
+    while (i < plan.way.length - 2 && plan.way[i + 1][0] <= s) i++;
+    const [a, p] = plan.way[i], [b, q] = plan.way[i + 1], k = Math.min(1, Math.max(0, (s - a) / (b - a)));
+    player.frame(image.data, wide, high, p + (q - p) * k, s + 3);
+    if (words) for (let j = 0; j < wide * high; j++) {
+      const v = words.px[j * 4 + 3] / 255;
+      if (v) for (let c = 0; c < 3; c++) image.data[j * 4 + c] += (words.px[j * 4 + c] - image.data[j * 4 + c]) * v;
+    }
+    sg.putImageData(image, 0, 0);
+    cg.drawImage(small, 0, 0, W, H);
+    const frame = new VideoFrame(canvas, { timestamp: Math.round(n * 1e6 / fps), duration: Math.round(1e6 / fps) });
+    encoder.encode(frame, { keyFrame: n % (fps * 2) === 0 });
+    frame.close();
+    if (n % 10 === 0) { say(`frame ${n} of ${all}`); await new Promise((r) => setTimeout(r)); }
+    while (encoder.encodeQueueSize > 8) await new Promise((r) => setTimeout(r, 5));
+  }
+  await encoder.flush();
+  if (broken) { say('failed: ' + broken.message); return; }
+  const r = await fetch('done', { method: 'POST', body: mp4(chunks, avcC, W, H, fps) });
+  say(await r.text());
+})().catch((e) => say('failed: ' + e.message));
+</script>

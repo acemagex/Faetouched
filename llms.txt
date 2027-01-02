@@ -51,7 +51,7 @@
 
 - [Gases — Testing & Open Items](knowledge/gameplay/gases/testing-and-open-items.md): Placing gas and building the test rig in game, the recordings of the script engine, remaining in-game checks, and open design questions.
 
-- [The Lobby World: the Castle and the Way In](knowledge/gameplay/lobby-castle.md): The author's words on the castle that the loading picture turns into, and what the first draft makes of them: lake, island, hall, gate and flight.
+- [The Lobby World: the Castle and the Way In](knowledge/gameplay/lobby-castle.md): The author's words on the two castles that a loading picture turns into, and what each draft makes of them: island, hall, rooms, gate and flight.
 
 - [The Lobby's Door: Out, Waiting, and Back](knowledge/gameplay/lobby-door.md): How the author's wishes for the castle's door are met: the way out through it, who waits behind it, what it shows while loading, and the door in the...
 

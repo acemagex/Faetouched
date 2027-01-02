@@ -30,6 +30,23 @@
       "judge": {"phases":["still","flynew","flymade"],"land":{"times":9,"sections":12696},"places":3}
     },
     {
+      "name": "castle-look",
+      "plays": "The castle of the crescent as an ordinary world of one player in the whole pack: a picture from every side by day, then by night from every side and of each room, without shaders and with them. What is looked at says prototypes/wicket-island-castle/look.json of the commit.",
+      "passed": "The castle was built and its world opened, every kind of its blocks stands there, all land was there at every view, every picture was taken, and the night over it is the painted one.",
+      "not": "How long or how smoothly anything goes, and what only the lobby has: the loading picture and the flight into the castle, its gate, its boat and its door. result.txt says under told what else looks otherwise there.",
+      "minutes": 47,
+      "memory": 6144,
+      "steps": [
+        ["prototypes/performance/build-probe.js", "--work", "{work}"],
+        ["prototypes/performance/run.js", "copy", "--work", "{work}"],
+        ["prototypes/wicket-island-castle/plain.js", "make", "--work", "{work}"],
+        ["prototypes/performance/run.js", "castle-look", "{work}/look/scene.txt", "--work", "{work}", "--world", "castle", "--jvm", "-Dwicket.sky=true", "--minutes", "38", "--quiet", "0"],
+        ["prototypes/wicket-island-castle/plain.js", "judge", "--work", "{work}"]
+      ],
+      "keep": ["{work}/runs"],
+      "judge": {"phases":["plain"]}
+    },
+    {
       "name": "small-trellis",
       "plays": "Trellis' rings of choices, in a client of that mod and the three it needs.",
       "passed": "Its own row says client-ring ok: every case is right.",

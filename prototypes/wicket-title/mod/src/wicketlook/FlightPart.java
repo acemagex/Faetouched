@@ -43,7 +43,7 @@ import net.neoforged.neoforge.event.GameShuttingDownEvent;
  * The way from the waking picture into the hall, played: untouched for the times, sampled at every picture for darkness and jumps,
  * and once more for pictures to look at. Then a key in the middle of it, the short way, and the castle built on and saved.
  */
-final class FlightPart {
+class FlightPart {
     private static final Minecraft MC = Minecraft.getInstance();
     private static final String WICKET = "dev.acemagex.wicket.client.", OWN_WORLD = "wickets_castle";
     /** In the middle of the gate, where its left leaf stands once it is open, and under the player's feet when they come. */
@@ -51,12 +51,12 @@ final class FlightPart {
     /** A place in the hall where nothing stands. */
     private static final BlockPos MARK = new BlockPos(0, 101, 8);
     /** Below this, of 255, a picture counts as black. A step to the next is a cut if it is so large, and so many times what the steps around it are. */
-    private static final double BLACK = 3, CUT = 5, TIMES = 3;
+    static final double BLACK = 3, CUT = 5, TIMES = 3;
     /** Seconds of the long way at which a picture is taken. Below 0 the painting is still there: whole, half, almost gone. */
-    private static final double[] LONG = {-1.8, -0.7, 0, 2.5, 4.8, 6.2, 7.2, 9};
-    private static final double[] SHORT = {0, 1, 1.9};
+    static final double[] LONG = {-1.8, -0.7, 0, 2.5, 4.8, 6.2, 7.2, 9};
+    static final double[] SHORT = {0, 1, 1.9};
 
-    private enum Watch { TIMES, SAMPLES, PICTURES, NOTHING }
+    enum Watch { TIMES, SAMPLES, PICTURES, NOTHING }
 
     private final Scene s;
     private final boolean builds;
@@ -65,23 +65,26 @@ final class FlightPart {
     private String kind = "long";
 
     // what the pictures of one flight told
-    private final List<String> stages = new ArrayList<>();
+    final List<String> stages = new ArrayList<>();
     private final List<Double> between = new ArrayList<>();
-    private double furthest;
-    private int missing, taken, after;
+    double furthest;
+    int missing, taken, after;
     private long last;
     /** When the picture began to go, when it was gone, and when the player had control. */
     private long melts, whole, theirs;
     private double[] sample, first;
     /** The last picture of the flight and the first ones after it. Written once all are there: writing halts the game, and what flashes would be over. */
     private final List<NativeImage> end = new ArrayList<>();
-    private double darkest;
+    double darkest;
     /** From each picture to the next: how far apart they are, and at what second. */
-    private final List<double[]> steps = new ArrayList<>();
+    final List<double[]> steps = new ArrayList<>();
     /** How bright it was before the boat, and in it. */
-    private double light, dark;
+    double light, dark;
     private int looks, gone;
     private boolean met;
+    /** Pieces of land in sight that aren't built yet or still fade in: when the picture began to go, when it was gone, and a second later. */
+    final List<String> unfinished = new ArrayList<>();
+    private static final double[] COUNTED = {-99, 0, 1};
 
     FlightPart(Scene s, boolean builds) {
         this.s = s;
@@ -99,6 +102,7 @@ final class FlightPart {
         s.act("look", () -> {
             Scene.fact("the way in: all of it, in its order", stages.equals(List.of("LAND", "LOOKS", "REST", "FLIGHT")) && furthest > 9.7, stages + ", up to second " + furthest);
             Scene.fact("the way in: the picture goes only once all of the land is there", missing == 0, missing + " chunks are missing");
+            whole("the way in");
             times("the way in");
         });
         hands();
@@ -244,12 +248,12 @@ final class FlightPart {
     }
 
     /** What the castle's file says of itself. */
-    private Plan castle() {
+    Plan castle() {
         try { return Building.plan(s.castleDir); } catch (IOException x) { throw new IllegalStateException(x); }
     }
 
     /** A new world beside the castle, through the door, and back again: what the castle costs meanwhile, and how soon it is in view. */
-    private void world() {
+    void world() {
         final long[] left = {0};
         s.act("a new world, beside the castle", () -> {
             Scene.keep("ALWAYS");
@@ -259,11 +263,15 @@ final class FlightPart {
             LevelSettings l = new LevelSettings("look", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
             MC.createWorldOpenFlows().createFreshLevel("look", l, new WorldOptions(7, false, false), WorldPresets::createNormalWorldDimensions, null);
         });
+        s.ticks(60);
+        s.act("look", () -> Scene.shot("door-on-its-way"));
         s.until("the door is open", 300, () -> { s.repairs(); return door().state().stage() == Beyond.Stage.READY; });
         s.ticks(100);
         s.act("look", () -> { memory("a world beside it"); Scene.shot("door"); MC.player.setYRot(180); hold(87, true); });
         s.until("through the door", 30, () -> !door().inCastle());
-        s.act("stand", () -> hold(87, false));
+        s.act("turn round", () -> { hold(87, false); MC.player.setYRot(MC.player.getYRot() + 180); });
+        s.ticks(8);
+        s.act("the castle from the world", () -> Scene.shot("door-from-the-world"));
         s.inTheWorld();
         // the castle falls asleep after two seconds
         s.ticks(300);
@@ -305,7 +313,7 @@ final class FlightPart {
     }
 
     /** What is in use after a cleaning, and what the land that is drawn takes on the graphics card, where Sodium says it. */
-    private static void memory(String when) {
+    static void memory(String when) {
         System.gc();
         Runtime r = Runtime.getRuntime();
         String drawn = "";
@@ -354,14 +362,14 @@ final class FlightPart {
 
     private static boolean isOpen() { return MC.level.getBlockState(GATE).isAir() && MC.level.getBlockState(LEAF).is(Blocks.YELLOW_STAINED_GLASS); }
 
-    private void again(String name, Watch how, String way, double[] at) {
+    void again(String name, Watch how, String way, double[] at) {
         s.act("fly again, " + name, () -> { clear(); watch = how; kind = way; moments = at; begin(way.equals("short")); });
         s.until("it flies, " + name, 5, FlightPart::flies);
         ends(name, 90);
         s.act("look", () -> Scene.fact(name + ": it ends in the player's own eyes", isTheirs(), eyes()));
     }
 
-    private void ends(String name, int seconds) {
+    void ends(String name, int seconds) {
         s.until("the end: " + name, seconds, () -> MC.screen == null);
         s.ticks(20);
     }
@@ -406,11 +414,12 @@ final class FlightPart {
 
     // ---------------------------------------------------------------- picture by picture
 
-    private void clear() {
+    void clear() {
         stages.clear();
         between.clear();
         furthest = -99;
         missing = -1;
+        unfinished.clear();
         taken = after = 0;
         last = melts = whole = theirs = 0;
         sample = first = null;
@@ -433,6 +442,10 @@ final class FlightPart {
             long now = System.nanoTime();
             if (last != 0) between.add((now - last) / 1e6);
             last = now;
+        }
+        if (unfinished.size() < COUNTED.length && second() >= COUNTED[unfinished.size()]) {
+            unfinished.add(unfinished());
+            last = System.nanoTime(); // the counting is no picture's time
         }
     }
 
@@ -509,7 +522,7 @@ final class FlightPart {
     }
 
     /** How far the spots of a picture lie from their mean, colour by colour. */
-    private static double flat(double[] a) {
+    static double flat(double[] a) {
         double[] middle = new double[3];
         for (int i = 0; i < a.length; i++) middle[i % 3] += a[i] * 3 / a.length;
         double sum = 0;
@@ -534,7 +547,7 @@ final class FlightPart {
         return java.util.Arrays.stream(sum).max().orElse(0);
     }
 
-    private void times(String what) {
+    void times(String what) {
         List<Double> t = between.stream().sorted().toList();
         Scene.line("control", "way", what, "fromTheMeltingMs", (theirs - melts) / 1_000_000, "fromThePicturesEndMs", (theirs - whole) / 1_000_000);
         if (t.isEmpty()) { Scene.fact(what + ": its times", false, "no picture was timed"); return; }
@@ -543,8 +556,8 @@ final class FlightPart {
 
     // ---------------------------------------------------------------- looking
 
-    private static boolean flies() { return Scene.is("Arrival"); }
-    private static String stage() { return String.valueOf(get(MC.screen, "stage")); }
+    static boolean flies() { return Scene.is("Arrival"); }
+    static String stage() { return String.valueOf(get(MC.screen, "stage")); }
     private static double second() { return (Double) get(MC.screen, "second"); }
 
     /** No screen, and the camera is where the player's eyes are and looks where they look. */
@@ -554,6 +567,48 @@ final class FlightPart {
     }
     static String eyes() { return "camera at " + MC.gameRenderer.getMainCamera().getPosition() + ", eyes at " + MC.player.getEyePosition() + ", screen " + MC.screen; }
 
+    /** Whether all of the land in sight stood there when the picture was gone. */
+    void whole(String way) {
+        Scene.fact(way + ": nothing fades in any more once the picture is gone", unfinished.size() == COUNTED.length && (unfinished.get(1).startsWith("0 ") || unfinished.get(1).equals(NO_SODIUM)), unfinished);
+    }
+
+    private static final String NO_SODIUM = "no Sodium";
+
+    /** By Sodium's own lists, and by the clock that Chunks Fade In keeps for each piece (`getFadeCoeff`, 1 at the end), if it is there. */
+    private static String unfinished() {
+        if (!net.neoforged.fml.ModList.get().isLoaded("sodium")) return NO_SODIUM;
+        try {
+            Object all = Class.forName("net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer").getMethod("instance").invoke(null);
+            Object manager = field(all, "renderSectionManager");
+            int frame = (int) field(manager, "frame"), seen = 0, unbuilt = 0, fading = 0, lowest = 999, highest = -999;
+            Method fade = null, visible = null, built = null, flags = null, y = null;
+            for (Object o : ((java.util.Map<?, ?>) field(manager, "sectionByPosition")).values()) {
+                if (visible == null) {
+                    visible = o.getClass().getMethod("getLastVisibleFrame");
+                    built = o.getClass().getMethod("isBuilt");
+                    flags = o.getClass().getMethod("getFlags");
+                    y = o.getClass().getMethod("getOriginY");
+                    for (Method m : o.getClass().getMethods()) if (m.getName().equals("getFadeCoeff")) fade = m;
+                }
+                if ((int) visible.invoke(o) < frame - 1) continue;
+                seen++;
+                boolean raw = !(boolean) built.invoke(o), fades = !raw && ((int) flags.invoke(o) & 1) != 0 && fade != null && (float) fade.invoke(o) < 1;
+                if (raw) unbuilt++;
+                if (fades) fading++;
+                if (!raw && !fades) continue;
+                lowest = Math.min(lowest, (int) y.invoke(o));
+                highest = Math.max(highest, (int) y.invoke(o));
+            }
+            return unbuilt + fading + " of " + seen + " in sight (" + unbuilt + " not built, " + fading + (fade == null ? " without that mod" : " fading") + (unbuilt + fading == 0 ? ")" : ", y " + lowest + " to " + highest + ")");
+        } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
+    }
+
+    private static Object field(Object of, String name) throws ReflectiveOperationException {
+        Field f = of.getClass().getDeclaredField(name);
+        f.setAccessible(true);
+        return f.get(of);
+    }
+
     private static int missing(int n) {
         int x = MC.player.chunkPosition().x, z = MC.player.chunkPosition().z, m = 0;
         for (int i = -n; i < n; i++) for (int k = -n; k < n; k++) if (!MC.level.getChunkSource().hasChunk(x + i, z + k)) m++;
@@ -561,7 +616,7 @@ final class FlightPart {
     }
 
     /** What stands over the place of the hotbar. */
-    private static String words() {
+    static String words() {
         try {
             Field f = net.minecraft.client.gui.Gui.class.getDeclaredField("overlayMessageString");
             f.setAccessible(true);
@@ -569,7 +624,7 @@ final class FlightPart {
         } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
 
-    private static void hold(int key, boolean down) { MC.keyboardHandler.keyPress(MC.getWindow().getWindow(), key, 0, down ? 1 : 0, 0); }
+    static void hold(int key, boolean down) { MC.keyboardHandler.keyPress(MC.getWindow().getWindow(), key, 0, down ? 1 : 0, 0); }
     static String round(double d) { return String.format(java.util.Locale.ROOT, "%.1f", d); }
 
     /** The same moment once more: the player stands in the hall, and the picture that they saw last lies over it. */
@@ -585,7 +640,7 @@ final class FlightPart {
         } catch (ClassNotFoundException x) { throw new IllegalStateException(x); }
     }
 
-    private static Object get(Screen o, String name) {
+    static Object get(Screen o, String name) {
         try {
             Field f = o.getClass().getDeclaredField(name);
             f.setAccessible(true);
@@ -593,7 +648,7 @@ final class FlightPart {
         } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
 
-    private static void call(String c, String name, Class<?>[] kinds, Object... with) {
+    static void call(String c, String name, Class<?>[] kinds, Object... with) {
         try {
             Method m = Class.forName(WICKET + c).getDeclaredMethod(name, kinds);
             m.setAccessible(true);
@@ -602,7 +657,7 @@ final class FlightPart {
     }
 
     /** In the test's own game folder. */
-    private static void delete(Path folder) throws IOException {
+    static void delete(Path folder) throws IOException {
         try (var all = Files.walk(folder)) {
             for (Path p : all.sorted(Comparator.reverseOrder()).toList()) Files.delete(p);
         }

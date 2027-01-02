@@ -73,4 +73,4 @@ function writePng({ w, h, px }) {
   ]);
 }
 
-module.exports = { readPng, writePng };
+module.exports = { readPng, writePng, chunk };
