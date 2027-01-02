@@ -6,6 +6,7 @@ import com.mojang.logging.LogUtils;
 import dev.acemagex.qualia.Qualia;
 import dev.acemagex.qualia.QualiaCore;
 import dev.acemagex.qualia.api.Carrier;
+import dev.acemagex.qualia.api.QualiaApi;
 import dev.acemagex.qualia.placed.Kept;
 import dev.acemagex.qualia.placed.PlacedLoot;
 import dev.acemagex.qualia.value.QualiaValues;
@@ -283,6 +284,49 @@ final class PlacedRows {
         final String is = purity(ahead) + " ahead, " + purity(beside) + " beside, left behind " + purity(aheadBefore) + " and " + purity(besideBefore);
         if (!is.equals("90 ahead, 40 beside, left behind - and -")) return is;
         return level.getBlockState(ahead).is(Blocks.WHITE_WOOL) && level.getBlockState(beside).is(Blocks.WHITE_WOOL) ? null : "the wool is still moving";
+    }
+
+    /** As a mod carries blocks that takes them away and sets them down again. */
+    void carried(final ServerLevel in, final BlockPos where, final BiConsumer<Integer, Supplier<String>> steps) {
+        begin(in, where);
+        final BlockPos there = at.east(2);
+        final CompoundTag[] held = new CompoundTag[1];
+        steps.accept(1, () -> {
+            place(pure(Items.WHITE_WOOL, 1, 90), at.below());
+            held[0] = QualiaApi.liftPlaced(level, at);
+            if (held[0] == null) return "nothing was taken up from pure wool";
+            if (!purity(at).equals("-")) return "what was taken up is still there: " + purity(at);
+            return QualiaApi.liftPlaced(level, at) == null ? null : "it could be taken up twice";
+        });
+        steps.accept(1, () -> {
+            level.removeBlock(at, false);
+            level.setBlockAndUpdate(there, Blocks.STONE.defaultBlockState());
+            QualiaApi.layPlaced(level, there, held[0]);
+            return Qualia.placed().held(level, there) == 0 ? null : "wool's values were kept for stone";
+        });
+        steps.accept(1, () -> {
+            level.setBlockAndUpdate(there, Blocks.WHITE_WOOL.defaultBlockState());
+            final CompoundTag newer = held[0].copy();
+            newer.putInt("format", Kept.FORMAT + 1);
+            QualiaApi.layPlaced(level, there, newer);
+            return Qualia.placed().held(level, there) == 0 ? null : "what a newer Qualia saved was read";
+        });
+        steps.accept(1, () -> {
+            QualiaApi.layPlaced(level, there, held[0]);
+            return falls("wool that was carried", () -> hand.gameMode.destroyBlock(there), "1 white_wool 90");
+        });
+        // The block went without a word, and a plain one is set down where it was.
+        steps.accept(1, () -> {
+            place(pure(Items.WHITE_WOOL, 1, 90), at.below());
+            level.setBlockAndUpdate(at, Blocks.STONE.defaultBlockState());
+            if (QualiaApi.liftPlaced(level, at) != null) return "stone gave what wool had left there";
+            place(pure(Items.WHITE_WOOL, 1, 40), there.below());
+            level.setBlockAndUpdate(there, Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(there, Blocks.WHITE_WOOL.defaultBlockState());
+            QualiaApi.layPlaced(level, there, null);
+            return falls("plain wool set down where pure wool had been", () -> hand.gameMode.destroyBlock(there), "1 white_wool -");
+        });
+        steps.accept(1, () -> Qualia.placed().held(level, at) == 0 ? null : "the chunk still holds " + Qualia.placed().held(level, at));
     }
 
     /** Through the save on the disk: the chunk is let go of, and comes back. */

@@ -1,7 +1,7 @@
 {
   "commands": "world.json",
   "jvmProps": ["heddle.test=true", "cotter.test=true", "effluvia.test=true"],
-  "with": { "world-effluvia.json": ["effluvia"] },
+  "with": { "world-effluvia.json": ["effluvia"], "world-qualia.json": ["qualia"] },
   "faults": [
     {
       "name": "Create asks and is told nothing",
@@ -292,6 +292,69 @@
       "file": "cotter/src/main/java/dev/acemagex/cotter/grade/RecipeIds.java",
       "from": "        final Optional<ResourceLocation> known = KNOWN.get(recipe);",
       "to": "        KNOWN.clear();\n        final Optional<ResourceLocation> known = KNOWN.get(recipe);"
+    },
+    {
+      "name": "a contraption leaves the values behind",
+      "key": "cotter/values-ride-along",
+      "row": "cotter-ride-turned",
+      "commands": "world-qualia.json",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/contraption/Riding.java",
+      "from": "if (kept != null && level.getBlockState(pos).is(block.getBlock()))",
+      "to": "if (false)"
+    },
+    {
+      "name": "the values are laid down where the blocks stood before",
+      "key": "cotter/values-ride-along",
+      "row": "cotter-ride-turned",
+      "commands": "world-qualia.json",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/contraption/Riding.java",
+      "from": "transform.apply(block.pos())",
+      "to": "block.pos().offset(contraption.anchor)"
+    },
+    {
+      "name": "a piston that starts stretched out counts from the wrong place",
+      "key": "cotter/values-ride-along",
+      "row": "cotter-ride-pushed",
+      "commands": "world-qualia.json",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/contraption/Riding.java",
+      "from": ".subtract(offset)",
+      "to": ""
+    },
+    {
+      "name": "a plain block gets what was left where it lands",
+      "key": "cotter/nothing-left-for-a-plain-block",
+      "row": "cotter-ride-turned",
+      "commands": "world-qualia.json",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/contraption/Riding.java",
+      "from": "if (level.getBlockState(to).is(block.state().getBlock())) keeper",
+      "to": "if (cargo.get(block.pos()) != null && level.getBlockState(to).is(block.state().getBlock())) keeper"
+    },
+    {
+      "name": "a contraption is saved without the values",
+      "key": "cotter/rides-are-saved",
+      "row": "cotter-ride-saved",
+      "commands": "world-qualia.json",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/contraption/Riding.java",
+      "from": "if (cargo != null) nbt.put(KEY, cargo.write());",
+      "to": ""
+    },
+    {
+      "name": "a saved contraption is read without the values",
+      "key": "cotter/rides-are-saved",
+      "row": "cotter-ride-saved",
+      "commands": "world-qualia.json",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/contraption/Riding.java",
+      "from": "else ABOARD.put(contraption, cargo);",
+      "to": ""
+    },
+    {
+      "name": "the clients are sent the values",
+      "key": "cotter/rides-are-saved",
+      "row": "cotter-ride-saved",
+      "commands": "world-qualia.json",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/contraption/Riding.java",
+      "from": "forClients ? null : ABOARD.get(contraption)",
+      "to": "ABOARD.get(contraption)"
     }
   ]
 }
