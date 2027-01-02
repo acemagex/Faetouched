@@ -403,6 +403,21 @@ public final class Fixes {
             "Shaders are told each frame how near to the eyes the picture begins (Iris says 0.05 blocks once, for ever), so "
                     + "their depths are right for a small player, for whom it begins nearer");
 
+    /** With a shader pack alone. What the large world's blocks get is the other one's. */
+    public static final Fix IRIS_SMALL_TORCH = new Fix(
+            "iris_small_torch",
+            Fix.Side.CLIENT,
+            Map.of("iris", List.of("1.8.14-beta.1+mc1.21.1")),
+            List.of("iris.HeldItemSupplierMixin"),
+            "Shaders are told of half the light in a small player's hand, since all that is about them counts as very near");
+
+    public static final Fix LAMBDYNLIGHTS_SMALL_TORCH = new Fix(
+            "lambdynlights_small_torch",
+            Fix.Side.CLIENT,
+            Map.of("lambdynlights", List.of("4.8.12+1.21.1")),
+            List.of("lambdynlights.SpatialLookupEntityEntryMixin"),
+            "A torch in a small hand lights the ground close by, as far as its carrier is large, but at least two blocks");
+
     /** Both sides: a swimmer's own computer moves them, and the server follows by the same rules. */
     public static final Fix AMENDMENTS_SMALL_SWIMMERS = new Fix(
             "amendments_small_swimmers",
@@ -694,7 +709,7 @@ public final class Fixes {
             WORLD_PREVIEW_QUIET_SERVER, WORLD_PREVIEW_OWN_LAND, WORLD_PREVIEW_RUNNING_WORLD, WORLD_PREVIEW_PORTALS_SERVER, WORLD_PREVIEW_ONE_READING,
             WORLD_PREVIEW_PUT_AWAY, WORLD_PREVIEW_NO_STANDSTILL, WORLD_PREVIEW_COOKED_TAGS, COPYCATS_IDLE_REFRESH, PATCHOULI_GUIDE_BOOK,
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, NEOFORGE_QUIET_TAB_EVENT, FLYWHEEL_HELPERS,
-            IRIS_NEAR_DISTANCE, AMENDMENTS_SMALL_SWIMMERS, NEOFORGE_EDGE_REACTIONS,
+            IRIS_NEAR_DISTANCE, IRIS_SMALL_TORCH, LAMBDYNLIGHTS_SMALL_TORCH, AMENDMENTS_SMALL_SWIMMERS, NEOFORGE_EDGE_REACTIONS,
             WALLJUMP_SMALL_PLAYERS, ICARUS_SMALL_PLAYERS, AILERON_SMALL_PLAYERS, AILERON_SMALL_SMOKE, HANGGLIDER_SMALL_PLAYERS, HANGGLIDER_SMALL_PICTURE,
             JETPACK_SMALL_PLAYERS, JETPACK_SMALL_EXHAUST, FENCE_GAPS_SMALL_PLAYERS, FLIGHT_SPEED_LIMIT,
             EFFORTLESS_BUILDING_SMALL_PLAYERS, BUILDING_EXPANDED_SMALL_PLAYERS, BUILDING_EXPANDED_UNLOADED_SETTINGS,

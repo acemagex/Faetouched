@@ -60,6 +60,8 @@ As `Fixes.java` declares them. A fix arms only when every mod it targets is load
 | `neoforge_edge_reactions` | both | Active | `neoforge 21.1.265`-`268` | [page](liquid-reactions.md) |
 | `flywheel_helpers` | client | Active | `flywheel 1.0.6` | [page](flywheel-helpers.md) |
 | `iris_near_distance` | client | Active | `iris 1.8.14-beta.1` | [page](small-players.md) |
+| `iris_small_torch` | client | Active | `iris 1.8.14-beta.1` | [page](small-players.md) |
+| `lambdynlights_small_torch` | client | Active | `lambdynlights 4.8.12` | [page](small-players.md) |
 | `amendments_small_swimmers` | both | Active | `amendments 1.21-2.3.7` | [page](small-players.md) |
 | `walljump_small_players` | client | Active | `walljump 1.21.1-1.3.8-neoforge` | [page](small-players.md) |
 | `icarus_small_players` | client | Active | `icarus 4.8.1` | [page](small-players.md) |
