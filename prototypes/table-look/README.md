@@ -5,7 +5,7 @@ A small hidden, muted client traces the pack's staff at Stint's tracing table wi
 | File | What it is |
 |---|---|
 | `run.js` | Compiles the test mod, prepares a game folder of its own, plays, says what held. Its head says how to call it |
-| `mod/` | The scene and its driver |
+| `mod/` | The two scenes and their driver |
 
 **What it plays,** with Heddle, Helve, Cantrip, Stint, KubeJS, Sodium, and Iris with the pack's shader, and of the pack's own files only those of the staff:
 
@@ -16,4 +16,6 @@ A small hidden, muted client traces the pack's staff at Stint's tracing table wi
 
 Where the line and the arrows lie is worked out in the scene, not asked of Stint, so that a mistake there can't hide.
 
-**Needs:** `node tools/suite.js gradle :heddle:jar :helve:jar :cantrip:jar :stint:jar` first. It takes a turn of the whole computer and stops when the author opens a game. The pictures land in `local/temp/table-look/runs/<time>/shots/`, never in git. A check that fails is named in the last lines; what a picture shows is for eyes.
+**With `--scene words`** it plays [when a station speaks](../../suite/heddle/docs/station-words.md) instead: a staff stand and a stave at a glance, after a click, closer, and 30 and 75 ticks after looking away; the stave with an empty hand, a stick and the carving tool; and a word each at Nock's stick and arrow, to the one who works there.
+
+**Needs:** `node tools/suite.js gradle :heddle:jar :helve:jar :cantrip:jar :stint:jar :nock:jar` first. It takes a turn of the whole computer and stops when the author opens a game. The pictures land in `local/temp/table-look/runs/<time>/shots/`, never in git. A check that fails is named in the last lines; what a picture shows is for eyes.

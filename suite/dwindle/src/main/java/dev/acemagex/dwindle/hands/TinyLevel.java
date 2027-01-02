@@ -4,11 +4,13 @@ import dev.acemagex.dwindle.cells.Spot;
 import dev.acemagex.dwindle.cells.TinyBlock;
 import dev.acemagex.dwindle.cells.TinyBlockEntity;
 import dev.acemagex.dwindle.cells.TinyCells;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -21,8 +23,11 @@ import net.minecraft.world.TickRateManager;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.alchemy.PotionBrewing;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
@@ -45,6 +50,9 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.storage.WritableLevelData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.ticks.BlackholeTickAccess;
 import net.minecraft.world.ticks.LevelTickAccess;
@@ -56,10 +64,15 @@ import org.jetbrains.annotations.Nullable;
  * over its edges too. Blocks are asked in it how they stand and whom they join, in their own code. Nothing happens in it: what is set here
  * is only noted, for {@link Hands} to carry over. It says that it is a client's, as the game has every block answer there too, without doing
  * anything. Server thread only.
+ *
+ * <p>There are two of each: in the other one a block is a small piece, half as large. What is noted in one is seen in the other.
  */
-final class TinyLevel extends Level {
+final class TinyLevel extends Level implements TinyBlock.Halves {
 
-    private static final int SIDE = TinyCells.SIDE;
+    /** One place of the small pieces, among the eight of a tiny block. */
+    private static final double HALF = 0.5;
+    /** So little of a body reaches over by rounding alone. */
+    private static final double SKIN = 1e-4;
     /** Far more than anybody asks for: it has no top and no bottom. */
     private static final int HIGH = 4096;
 
@@ -68,22 +81,48 @@ final class TinyLevel extends Level {
     private static TinyLevel last;
 
     private final ServerLevel real;
+    /** Places to an edge of a real block. */
+    private final int side;
+    /** The same world by small pieces; that one has none. */
+    @Nullable
+    private final TinyLevel halves;
     private BlockPos base = BlockPos.ZERO;
-    private final Map<BlockPos, BlockState> changed = new HashMap<>();
+    /** By the real block and the {@link Spot} in it. */
+    private final Map<BlockPos, Map<Integer, BlockState>> changed;
     private final Asked ticks = new Asked();
+    /** Where an item is asked what it would set down, and what it said. */
+    @Nullable
+    private BlockPos asked;
+    @Nullable
+    private BlockState offered;
 
-    private TinyLevel(final ServerLevel real) {
+    private TinyLevel(final ServerLevel real, final boolean small, final Map<BlockPos, Map<Integer, BlockState>> changed) {
         super((WritableLevelData) real.getLevelData(), real.dimension(), real.registryAccess(), real.dimensionTypeRegistration(), real.getProfilerSupplier(), true, false, 0, 0);
         this.real = real;
+        this.changed = changed;
+        this.side = small ? 2 * TinyCells.SIDE : TinyCells.SIDE;
+        this.halves = small ? null : new TinyLevel(real, true, changed);
     }
 
     /** Counted from this real block on, with nothing changed yet. */
     static TinyLevel from(final ServerLevel real, final BlockPos base) {
-        if (last == null || last.real != real) last = new TinyLevel(real);
-        last.base = base.immutable();
+        if (last == null || last.real != real) last = new TinyLevel(real, false, new HashMap<>());
         last.changed.clear();
-        last.ticks.asked = false;
+        for (final TinyLevel l : List.of(last, last.halves)) {
+            l.base = base.immutable();
+            l.ticks.asked = false;
+        }
         return last;
+    }
+
+    /** The same world, with the same notes, in which a block is a small piece. */
+    TinyLevel halves() {
+        return halves == null ? this : halves;
+    }
+
+    /** Whether it is that one. */
+    boolean small() {
+        return halves == null;
     }
 
     /** A server that stopped isn't held on to. */
@@ -95,52 +134,125 @@ final class TinyLevel extends Level {
 
     /** The real block that a tiny one lies in. */
     BlockPos real(final BlockPos tiny) {
-        return base.offset(Math.floorDiv(tiny.getX(), SIDE), Math.floorDiv(tiny.getY(), SIDE), Math.floorDiv(tiny.getZ(), SIDE));
+        return base.offset(Math.floorDiv(tiny.getX(), side), Math.floorDiv(tiny.getY(), side), Math.floorDiv(tiny.getZ(), side));
     }
 
-    static int spot(final BlockPos tiny) {
-        return Spot.whole(Math.floorMod(tiny.getX(), SIDE), Math.floorMod(tiny.getY(), SIDE), Math.floorMod(tiny.getZ(), SIDE));
+    int spot(final BlockPos tiny) {
+        final int x = Math.floorMod(tiny.getX(), side), y = Math.floorMod(tiny.getY(), side), z = Math.floorMod(tiny.getZ(), side);
+        return small() ? Spot.small(x, y, z) : Spot.whole(x, y, z);
+    }
+
+    /** And back: where a {@link Spot} of this size lies here. */
+    BlockPos place(final BlockPos in, final int spot) {
+        return Spot.place(spot).offset(in.subtract(base).multiply(side));
     }
 
     /** From a place in the real world. */
     Vec3 tiny(final Vec3 place) {
-        return place.subtract(Vec3.atLowerCornerOf(base)).scale(SIDE);
+        return place.subtract(Vec3.atLowerCornerOf(base)).scale(side);
     }
 
     /** And back. */
     AABB real(final AABB tiny) {
-        final double one = 1.0 / SIDE;
+        final double one = 1.0 / side;
         return new AABB(tiny.minX * one, tiny.minY * one, tiny.minZ * one, tiny.maxX * one, tiny.maxY * one, tiny.maxZ * one).move(base);
     }
 
-    /** Whether tiny blocks stand there, or may. */
-    boolean holds(final BlockPos tiny) {
-        return real.isLoaded(real(tiny)) && real.getBlockState(real(tiny)).is(TinyBlockEntity.BLOCK.get());
+    /** What somebody set down there, of the size that a block has here; else air. What is left of a real block is none: it never changes by what goes on beside it. */
+    BlockState piece(final BlockPos tiny) {
+        final BlockPos at = real(tiny);
+        if (!real.isLoaded(at) || !real.getBlockState(at).is(TinyBlockEntity.BLOCK.get())) return Blocks.AIR.defaultBlockState();
+        final TinyCells cells = TinyBlock.in(real, at);
+        return cells.rest(spot(tiny)) ? Blocks.AIR.defaultBlockState() : stands(at, cells, spot(tiny));
+    }
+
+    private BlockState stands(final BlockPos at, final TinyCells cells, final int spot) {
+        final BlockState now = changed.getOrDefault(at, Map.of()).get(spot);
+        return now != null ? now : cells.state(spot);
     }
 
     /** All that was noted, by the real block it lies in and its {@link Spot} there. */
     Map<BlockPos, Map<Integer, BlockState>> changes() {
-        final Map<BlockPos, Map<Integer, BlockState>> out = new HashMap<>();
-        changed.forEach((p, s) -> out.computeIfAbsent(real(p), k -> new HashMap<>()).put(spot(p), s));
+        return changed;
+    }
+
+    /** Where small pieces may notice what was noted of whole tiny blocks: all eight places in each. */
+    List<BlockPos> touched() {
+        final List<BlockPos> out = new ArrayList<>();
+        changed.forEach((in, what) -> what.keySet().forEach(spot -> {
+            if (Spot.small(spot)) return;
+            final BlockPos from = Spot.place(spot).multiply(2).offset(in.subtract(base).multiply(side));
+            BlockPos.betweenClosed(from, from.offset(1, 1, 1)).forEach(p -> out.add(p.immutable()));
+        }));
         return out;
     }
 
     /** A real block is there as itself when it fills its place, so that a tiny flower finds earth; of any other, what fills a tiny block is like stone. */
     @Override
     public BlockState getBlockState(final BlockPos tiny) {
-        final BlockState now = changed.get(tiny);
-        if (now != null) return now;
         final BlockPos at = real(tiny);
         if (!real.isLoaded(at)) return Blocks.AIR.defaultBlockState();
         final BlockState s = real.getBlockState(at);
-        if (s.isAir()) return s;
-        if (s.is(TinyBlockEntity.BLOCK.get())) return TinyBlock.in(real, at).state(spot(tiny));
+        if (s.isAir() || s.is(TinyBlockEntity.BLOCK.get())) {
+            final TinyCells cells = TinyBlock.in(real, at);
+            final BlockState one = stands(at, cells, spot(tiny));
+            return small() && one.isAir() ? half(stands(at, cells, Spot.cell(spot(tiny))), tiny) : one;
+        }
         if (s.isCollisionShapeFullBlock(real, at)) return s;
         final AABB one = real(new AABB(tiny)).move(-at.getX(), -at.getY(), -at.getZ()).deflate(1e-4);
         for (final AABB box : s.getCollisionShape(real, at).toAabbs()) {
             if (box.contains(one.minX, one.minY, one.minZ) && box.contains(one.maxX, one.maxY, one.maxZ)) return Blocks.STONE.defaultBlockState();
         }
         return Blocks.AIR.defaultBlockState();
+    }
+
+    /**
+     * A whole tiny block, as it is met in one of its eight places: itself where it fills all, like stone where it fills this one, and where it
+     * only reaches into it the block of tiny ones, whose body here is {@link #part}.
+     */
+    private static BlockState half(final BlockState whole, final BlockPos tiny) {
+        if (whole.isAir()) return whole;
+        final AABB place = place(tiny);
+        final AABB in = place.deflate(SKIN);
+        if (TinyCells.outline(whole).toAabbs().stream().noneMatch(in::intersects)) return Blocks.AIR.defaultBlockState();
+        if (whole.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)) return whole;
+        return Shapes.joinIsNotEmpty(Shapes.create(place), body(whole), BooleanOp.ONLY_FIRST) ? TinyBlockEntity.BLOCK.get().defaultBlockState() : Blocks.STONE.defaultBlockState();
+    }
+
+    /** In its tiny block. */
+    private static AABB place(final BlockPos tiny) {
+        return new AABB(0, 0, 0, HALF, HALF, HALF).move(HALF * (tiny.getX() & 1), HALF * (tiny.getY() & 1), HALF * (tiny.getZ() & 1));
+    }
+
+    private static VoxelShape body(final BlockState whole) {
+        return whole.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+    }
+
+    /** What of a whole tiny block lies in this place, as large as the place is here. */
+    @Override
+    public VoxelShape part(final BlockPos tiny) {
+        return part(tiny, TinyLevel::body);
+    }
+
+    @Override
+    public VoxelShape holds(final BlockPos tiny) {
+        return part(tiny, s -> s.getBlockSupportShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
+    }
+
+    private VoxelShape part(final BlockPos tiny, final Function<BlockState, VoxelShape> of) {
+        final BlockPos at = real(tiny);
+        if (!small() || !real.isLoaded(at)) return Shapes.empty();
+        final AABB place = place(tiny);
+        final double twice = 1 / HALF;
+        return of.apply(stands(at, TinyBlock.in(real, at), Spot.cell(spot(tiny)))).toAabbs().stream().filter(place.deflate(SKIN)::intersects).map(place::intersect)
+                .map(b -> Shapes.create((b.minX - place.minX) * twice, (b.minY - place.minY) * twice, (b.minZ - place.minZ) * twice, (b.maxX - place.minX) * twice, (b.maxY - place.minY) * twice, (b.maxZ - place.minZ) * twice))
+                .reduce(Shapes.empty(), Shapes::or);
+    }
+
+    /** Whether a small piece has no place there any more: the tiny block that it stood beside has grown into it. */
+    boolean filled(final BlockPos tiny) {
+        final BlockPos at = real(tiny);
+        return small() && !half(stands(at, TinyBlock.in(real, at), Spot.cell(spot(tiny))), tiny).isAir();
     }
 
     @Override
@@ -154,16 +266,42 @@ final class TinyLevel extends Level {
         return null;
     }
 
+    /** Nothing is set here. What an item wanted to set where it was asked to is remembered. */
     @Override
     public boolean setBlock(final BlockPos tiny, final BlockState state, final int flags, final int depth) {
+        if (tiny.equals(asked)) offered = state;
         return false;
     }
 
+    /** What an item would set down here, by its own code: a torch knows floor and wall, and a door looks for its hinge. Null when nothing would stand. */
+    @Nullable
+    BlockState offers(final BlockItem item, final BlockPlaceContext to) {
+        asked = to.getClickedPos();
+        offered = null;
+        try {
+            item.place(to);
+        } finally {
+            asked = null;
+        }
+        return offered;
+    }
+
     void note(final BlockPos tiny, final BlockState state) {
-        changed.put(tiny.immutable(), state);
+        changed.computeIfAbsent(real(tiny), k -> new HashMap<>()).put(spot(tiny), state);
     }
 
     // ---- the rest of a world, from the real one or not at all -------------------------------------------------------
+
+    /** There are no wires: a lever beside a door doesn't hold it open. */
+    @Override
+    public int getSignal(final BlockPos tiny, final Direction from) {
+        return 0;
+    }
+
+    @Override
+    public int getDirectSignal(final BlockPos tiny, final Direction from) {
+        return 0;
+    }
 
     @Override
     public boolean isLoaded(final BlockPos tiny) {

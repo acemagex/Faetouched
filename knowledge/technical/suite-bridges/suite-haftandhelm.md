@@ -21,7 +21,7 @@ relates_to:
 
 Haft and Helm (`haftandhelm`) gives tools and armour parts that wear one by one, faults that show, and mending by hand. How it works is in [suite/haftandhelm/docs/index.md](../../../suite/haftandhelm/docs/index.md); this page holds only what the pack adds. The design is [Haft and Helm](../../gameplay/suite-roadmap/haft-and-helm.md).
 
-Everything here is a placeholder: names, numbers, sounds, looks, and which piece goes where. No recipe makes these items and no other tool or armour changes. `/haftandhelm kit` gives the tools and what mends them, `/haftandhelm kit pieces` what they are put together from, `/haftandhelm kit armour` the garments, with all that goes into them and mends them, `/haftandhelm kit cloth` a doublet with a fine dyed lining and other linings to change it for, `/haftandhelm kit graded` a sword and a pickaxe each of a poor, a middling and two fine pieces of metal.
+Everything here is a placeholder: names, numbers, sounds, looks, and which piece goes where. No recipe makes these items (the two iron heads come off the anvil), and no other tool or armour changes. `/haftandhelm kit` gives the tools and what mends them, `/haftandhelm kit pieces` what they are put together from, `/haftandhelm kit armour` the garments, with all that goes into them and mends them, `/haftandhelm kit cloth` a doublet with a fine dyed lining and other linings to change it for, `/haftandhelm kit graded` a sword and a pickaxe each of a poor, a middling and two fine pieces of metal.
 
 ## The Items
 
@@ -42,8 +42,8 @@ Laid on the mending bench in any order they become the tool, and flint or shears
 
 | Tool | Needs | Can have |
 |---|---|---|
-| Pickaxe | `haft_pickaxe_head` or `haft_soft_pickaxe_head`; a handle; a wedge or glue | a wrap |
-| Axe | `haft_axe_head`; a handle; a wedge or glue | a wrap |
+| Pickaxe | `haft_pickaxe_head`, which [Anneal's anvil](../../gameplay/professions/smithing-by-colour.md#what-it-becomes-a-pattern) makes too, or `haft_soft_pickaxe_head`; a handle; a wedge or glue | a wrap |
+| Axe | `haft_axe_head`, from the anvil too; a handle; a wedge or glue | a wrap |
 | Sword | `haft_sword_blade`, or a blade from [Anneal](../../../suite/anneal/docs/index.md)'s anvil (the item tag `faetouched:smith_blades`); `haft_sword_hilt` | a wrap |
 
 | Piece | Brings | Out with |
@@ -65,7 +65,7 @@ What the grades are to do is settled in [Grades by Craft](../../gameplay/profess
 | `temper_none_blade`, `_straw_`, `_bronze_`, `_blue_` | `anneal:temper` | how hard a sword hits, and how long its edge lasts |
 | `temper_none_head`, `_straw_`, `_bronze_`, `_blue_` | `anneal:temper` | how fast a tool digs, and how long its edge lasts |
 
-Purple has no file, since it changes nothing. `anneal:purity` has none either: it works on the smith. The curve stands in four files, so change all four together. The test-world test `HH1` holds the numbers against the page's.
+Purple has no file, since it changes nothing. `anneal:purity` has none either: it works on the smith. The curve stands in four files, so change all four together. The test-world test `HH1` holds the numbers against the page's. `HH2` asks what each pattern at the anvil makes.
 
 ### Another metal for a head
 

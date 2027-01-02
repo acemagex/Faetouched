@@ -107,7 +107,7 @@
     },
     {
       "name": "too-small-to-place",
-      "says": "a tiny player places nothing real and no small furniture and empties no bucket, and can still pull levers and eat",
+      "says": "a tiny player places nothing real and nothing that holds something or needs its own code, and empties no bucket, and can still pull levers and eat",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Refused.java"
     },
     {
@@ -218,6 +218,36 @@
     {
       "name": "what-comes-back-is-what-went-in",
       "says": "a tiny block comes back as the kind that was set down; a bucket of powder snow and a block with a name or a grade aren't opened; a heap on the ground is taken once, by whom it lies near enough, and a full bag in creative swallows neither heap nor pouch",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Hands.java"
+    },
+    {
+      "name": "a-pixel-is-worth-what-a-large-hand-gets",
+      "says": "a tiny hand carves a plain full block pixel by pixel and gets what its tool gives a large hand of a whole one; what would crumble or takes a better tool stays whole, with a word once while the button is held; a large hand gets what is left by the same rule, hole and all",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/Yield.java"
+    },
+    {
+      "name": "a-carved-block-stays-what-it-was",
+      "says": "what hangs on a carved block stays while its place is there; light keeps out of its whole sides; it is as hard as before; with the last pixel back it is the real block again, lying as it lay",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyBlockEntity.java"
+    },
+    {
+      "name": "no-pixel-is-doubled-or-lost",
+      "says": "one real block set down, carved away by a tiny hand to the last pixel and set down again is one real block, without a pouch, with one, and with one thrown away on the way; after every pixel, and while a large hand carries it about, all of it is there",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Hands.java"
+    },
+    {
+      "name": "small-furniture-is-set-down",
+      "says": "a tiny hand sets doors, chests, ladders, levers, torches, lanterns, candles and pots down at half the size of a tiny block, where a real one would stand, in a carved hole and over the edge of a real block too; a door goes into both blocks or none; a flower goes into a pot and one candle more beside another",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/TinyLevel.java"
+    },
+    {
+      "name": "small-furniture-comes-back-once",
+      "says": "one real piece makes 32,768 small ones and they make it again; a door taken by either half is one door, a pot gives its flower back, and what lay in a chest comes along or lies on the ground; through thousands of steps at random all of it is there",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Hands.java"
+    },
+    {
+      "name": "small-furniture-falls-with-its-hold",
+      "says": "a small torch, ladder, lever, lantern or door comes into the bag of whoever takes away what it held to, in the next real block too, and so does what a stair grows over",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Hands.java"
     },
     {

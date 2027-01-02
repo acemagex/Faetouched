@@ -55,7 +55,7 @@ final class Building {
         d.server(() -> {
             final List<ItemStack> bag = Driver.player().getInventory().items;
             bag.clear();
-            final Item[] all = {Items.STONE, Items.OAK_FENCE, Items.SPRUCE_STAIRS, Items.DIRT, Items.POPPY, Items.OAK_DOOR};
+            final Item[] all = {Items.STONE, Items.OAK_FENCE, Items.SPRUCE_STAIRS, Items.DIRT, Items.POPPY, Items.FURNACE};
             for (int i = 0; i < all.length; i++) bag.set(i, new ItemStack(all[i], 16));
         });
         d.client(() -> mc.options.hideGui = false);
@@ -80,8 +80,8 @@ final class Building {
         });
         chooses(5);
         aim(4.5, 0, 12.5);
-        click(o, "a door", () -> !at(4, 0, 12).isAir());
-        d.client(() -> Driver.shot("hands-a-door-is-refused"));
+        click(o, "a furnace", () -> !at(4, 0, 12).isAir());
+        d.client(() -> Driver.shot("hands-a-furnace-is-refused"));
 
         d.section("taken up");
         d.client(Moves::grabbed);
@@ -274,7 +274,7 @@ final class Building {
         d.ticks(5);
     }
 
-    private void mouse(final double x, final double y) {
+    void mouse(final double x, final double y) {
         try {
             for (final Object[] to : new Object[][] {{"xpos", x}, {"ypos", y}}) {
                 final Field f = MouseHandler.class.getDeclaredField((String) to[0]);
@@ -295,7 +295,7 @@ final class Building {
         click(o, what, () -> !at(x, 0, z).isAir());
     }
 
-    private void chooses(final int slot) {
+    void chooses(final int slot) {
         d.client(() -> mc.player.getInventory().selected = slot);
         d.ticks(3);
     }
@@ -310,8 +310,12 @@ final class Building {
 
     /** Turns to a place in the real block that is built in, counted in tiny blocks. */
     private void aim(final double x, final double y, final double z) {
+        aim(IN, x, y, z);
+    }
+
+    void aim(final BlockPos in, final double x, final double y, final double z) {
         d.client(() -> {
-            final Vec3 to = Vec3.atLowerCornerOf(IN).add(x / 16, y / 16, z / 16).subtract(mc.player.getEyePosition());
+            final Vec3 to = Vec3.atLowerCornerOf(in).add(x / 16, y / 16, z / 16).subtract(mc.player.getEyePosition());
             turn((float) Math.toDegrees(Math.atan2(-to.x, to.z)), (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())));
         });
         d.ticks(4);
@@ -336,7 +340,7 @@ final class Building {
     }
 
     /** Tiny ones of a kind, on heaps and in pouches. */
-    private int tiny(final Item kind) {
+    int tiny(final Item kind) {
         int out = 0;
         for (final ItemStack s : mc.player.getInventory().items) {
             final Pile p = Heap.in(s);
@@ -344,6 +348,12 @@ final class Building {
             if (Pouch.in(s) != null) out += Pouch.in(s).count(Pile.kind(kind));
         }
         return out;
+    }
+
+    /** Whether tiny ones of a kind lie in this slot. */
+    boolean holds(final int slot, final Item kind) {
+        final Pile p = Heap.in(mc.player.getInventory().getItem(slot));
+        return p != null && p.kind().equals(Pile.kind(kind));
     }
 
     private int slot(final Item of) {

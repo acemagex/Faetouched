@@ -54,7 +54,7 @@ final class WordsDraw {
     void screen(final GuiGraphics g, final DeltaTracker delta) {
         final Minecraft mc = Minecraft.getInstance();
         drawn = true;
-        if (looking.surface() == null && !fan.isOpen() || mc.options.hideGui || mc.screen != null) return;
+        if (mc.options.hideGui || mc.screen != null) return;
         final int x = g.guiWidth() / 2;
         final int y = g.guiHeight() / 2;
         final float partial = delta.getGameTimeDeltaPartialTick(false);
@@ -70,12 +70,15 @@ final class WordsDraw {
             write(g, mc.font, rows, WordBox.beside(g.guiWidth(), g.guiHeight(), widest(mc.font, rows), rows.size(), from, fan.left()));
             return;
         }
-        if (looking.words().isEmpty()) return;
+        final Optional<Looking.Said> said = looking.said();
+        if (said.isEmpty()) return;
+        final boolean at = looking.at(said.get().of(), said.get().part());
         if (ClientConfig.WORDS.get() == ClientConfig.Place.PART) {
-            besidePart(g, mc.font);
+            besidePart(g, mc.font, said.get(), at);
             return;
         }
-        final List<FormattedCharSequence> rows = rows(mc.font, looking.words(), WordBox.room(g.guiWidth()));
+        if (!at) return;   // at the crosshair they would seem to be about what is there now
+        final List<FormattedCharSequence> rows = rows(mc.font, said.get().words(), WordBox.room(g.guiWidth()));
         write(g, mc.font, rows, WordBox.of(g.guiWidth(), g.guiHeight(), widest(mc.font, rows), rows.size()));
     }
 
@@ -97,24 +100,34 @@ final class WordsDraw {
         return Optional.of(new Vector2i(Math.round((v.x / v.w + 1) / 2 * g.guiWidth()), Math.round((1 - v.y / v.w) / 2 * g.guiHeight())));
     }
 
-    /** Beside the part, where it is seen. Drawn on the screen and not in the world, so nothing there covers them: no ghost, no glass, and no shader pack's order of things. */
-    private void besidePart(final GuiGraphics g, final Font font) {
-        final Optional<AABB> box = surfaces.box(looking.surface(), looking.part());
+    /**
+     * Beside the part, where it is seen. Drawn on the screen and not in the world, so nothing there covers them: no ghost, no glass, and no shader pack's order of things.
+     *
+     * @param looked whether the player looks at the part; else its words stand on for a moment, and go with it off the screen
+     */
+    private void besidePart(final GuiGraphics g, final Font font, final Looking.Said said, final boolean looked) {
+        final Optional<AABB> box = surfaces.box(said.of(), said.part());
         if (box.isEmpty() || view == null) return;
         final Vec3 middle = box.get().getCenter();
         // A tall part's words hang at the player's eye rather than at its middle.
         final double y = box.get().getYsize() < 0.5 ? middle.y : Mth.clamp(view.eye().y - 0.1, box.get().minY, box.get().maxY);
         final double half = Math.max(box.get().getXsize(), box.get().getZsize()) / 2 + 0.06;
         seen(g, new Vec3(middle.x, y, middle.z).add(view.right().scale(half))).ifPresent(at -> {
+            if (!looked && (at.x < 0 || at.x > g.guiWidth() || at.y < 0 || at.y > g.guiHeight())) return;
+            if (!looked && at.x < g.guiWidth() / 2) {
+                final List<FormattedCharSequence> rows = rows(font, said.words(), WordBox.room(g.guiWidth()));
+                write(g, font, rows, WordBox.left(g.guiWidth(), g.guiHeight(), widest(font, rows), rows.size(), at.x + 4, at.y));
+                return;
+            }
             final int x = Math.max(at.x + 4, g.guiWidth() / 2 + 8);   // never on the crosshair
-            final List<FormattedCharSequence> rows = rows(font, looking.words(), WordBox.roomAt(g.guiWidth(), x));
+            final List<FormattedCharSequence> rows = rows(font, said.words(), WordBox.roomAt(g.guiWidth(), x));
             write(g, font, rows, WordBox.at(g.guiWidth(), g.guiHeight(), widest(font, rows), rows.size(), x, at.y));
         });
     }
 
     /** Marks the place an arrow points at, and remembers how this frame was seen. */
     void world(final RenderLevelStageEvent e) {
-        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || looking.surface() == null) return;
+        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || looking.surface() == null && looking.said().isEmpty()) return;
         final Minecraft mc = Minecraft.getInstance();
         final Vec3 eye = e.getCamera().getPosition();
         // A portal is a view of its own, drawn in the same frame from elsewhere: the player's own is the one from their eye.

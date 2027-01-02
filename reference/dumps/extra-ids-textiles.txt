@@ -149,3 +149,5 @@ minecraft:deep_ocean
 terralith:deep_warm_ocean
 # A test of a placed feature for the fluid at a spot, used by Clima Rivers' features in the same export (placed_features/climaterivers.json)
 minecraft:matching_fluids
+# How a mob came into the world, kept in its saved data: NeoForge 21.1, net/minecraft/world/entity/Mob.java (addAdditionalSaveData)
+neoforge:spawn_type  # held by nothing: a key in a mob's saved data

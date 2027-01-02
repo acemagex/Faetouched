@@ -29,6 +29,7 @@ tasks.named('jar') { dependsOn patched }
 
 dependencies {
     implementation project(':heddle')
+    compileOnly project(':qualia')
     createShell modDep('createJar', create_modrinth_coord)
     compileOnly modDep('createJar', create_modrinth_coord)
     compileOnly fileTree(createInside) { include '*.jar'; builtBy unpackCreate }

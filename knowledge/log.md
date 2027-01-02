@@ -4,6 +4,18 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2027-01-01
 
+- **These are in the game now, put in together:** each passed its own tests, the set four kinds of tests on a server, and the whole pack went through the door of the author's own castle and back.
+  - **The castle's map stays out of your worlds (Wicket 0.12.0):** after a walk back through the door, JourneyMap painted squares of the castle into the world's map.
+  - **A broken tiny house is an item with all that stands in it (Dwindle 0.8.0), tiny hands build with real blocks (0.9.0) and carve them pixel by pixel (0.10.0).** One real block is 4,096 tiny ones, and back; what is left over lies in heaps, or in a pouch for whoever has one.
+  - **The smith forges after a pattern at the anvil (Anneal 0.3.0):** a blade, a pickaxe head or an axe head from the same blank.
+  - **One wild sheep in twenty has finer wool, thicker and in a fuller colour (Qualia 0.13.1);** whiter on a white one. Bare patches and the paler look for fine wool are gone at the author's word.
+  - **Stations show their words only once accessed, by a click or M, and for 3 seconds after looking away.** "Right-click to start" needs the right tool in hand, and Nock's words go only to the one working (Heddle 0.37.0, Helve 0.8.0, Stint 0.33.0, Nock 0.7.3, Trellis 0.7.1).
+  - **The page for a new world no longer stands still while its map is made (Faetouched Fixes 1.43.0).**
+  - **Blocks can give off gas (Effluvia 0.1.0),** which the methane under the sea will use.
+- **The author's answers of the evening:** the castle's door, the tiny house and building on the castle work as they want them. A real block with a grade or a name can be opened into tiny ones too: "the 'bits' retain the qualia", and a block wholly rebuilt from identical ones is a normal full block again.
+- **Entity Studio was tried in a copy of the pack:** its bodies show, with shaders and through portals, once two small mends of ours are in. One hound is built with it next, in the copy only.
+- **Photon stays at 2.2.14:** with 2.2.15, effects under shaders are gone as soon as a portal is in view.
+
 - **A guide book is in the game (Faetouched Fixes 1.42.0, the author's choice):** one book for all crafts, factories first, made from the same lines as the pages in the recipe viewer ([how](gameplay/factories.md)).
 - **A tiny house with small furniture (Dwindle 0.7.0, the author's choice):** tiny blocks are sixteenths, and a door, a lever, a lamp, a chest, a ladder and a candle fit a tiny hand. `/dwindle house` sets one up to walk through.
 - **A golem works at a pace of its own (Stint 0.32.0, Nock 0.7.2; the author: "only steps, at a fixed rate which matches the task"):** nothing of its teacher's pauses is played any more.

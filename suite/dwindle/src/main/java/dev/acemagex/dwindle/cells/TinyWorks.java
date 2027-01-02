@@ -1,9 +1,13 @@
 package dev.acemagex.dwindle.cells;
 
+import dev.acemagex.dwindle.hands.Hands;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -22,6 +26,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * What tiny blocks do when a tiny hand uses them: a short list, each written here, since no block's own code runs in a cube of cells.
@@ -40,6 +45,21 @@ final class TinyWorks {
                 || s.getBlock() instanceof CandleBlock;
     }
 
+    /** One tiny block or small piece in the world. What is beside it may stand in the next real block. */
+    private record Place(TinyBlockEntity here, int spot) {
+
+        BlockState state() {
+            return here.cells().state(spot);
+        }
+
+        @Nullable
+        Place beside(final Direction to) {
+            final int in = Spot.beside(spot, to);
+            if (in != Spot.NONE) return new Place(here, in);
+            return here.getLevel() != null && here.getLevel().getBlockEntity(here.getBlockPos().relative(to)) instanceof TinyBlockEntity next ? new Place(next, Spot.over(spot, to)) : null;
+        }
+    }
+
     /**
      * @param spot what the hand is on, a whole tiny block or a small piece ({@link Spot})
      */
@@ -51,41 +71,48 @@ final class TinyWorks {
             player.openMenu(new SimpleMenuProvider((id, bag, who) -> ChestMenu.threeRows(id, bag, chest), Component.translatable("container.chest")));
             return;
         }
-        final Map<Integer, BlockState> next = new HashMap<>();
+        final Map<BlockPos, Map<Integer, BlockState>> all = new HashMap<>();
+        final Map<Integer, BlockState> next = all.computeIfAbsent(here.getBlockPos(), k -> new HashMap<>());
+        final BlockState now;
+        final SoundEvent sound;
+        float pitch = 1;
         if (s.getBlock() instanceof LeverBlock) {
-            final BlockState now = s.cycle(LeverBlock.POWERED);
-            next.put(spot, now);
+            now = s.cycle(LeverBlock.POWERED);
             // no wires yet: a lever has every lamp that stands in the same real block
             for (final int lamp : cells.where(l -> l.getBlock() instanceof RedstoneLampBlock)) next.put(lamp, cells.state(lamp).setValue(RedstoneLampBlock.LIT, now.getValue(LeverBlock.POWERED)));
-            sounds(here, spot, SoundEvents.LEVER_CLICK, now.getValue(LeverBlock.POWERED) ? 0.6f : 0.5f);
+            sound = SoundEvents.LEVER_CLICK;
+            pitch = now.getValue(LeverBlock.POWERED) ? 0.6f : 0.5f;
         } else if (s.getBlock() instanceof CandleBlock) {
-            final BlockState now = s.cycle(CandleBlock.LIT);
-            next.put(spot, now);
-            sounds(here, spot, now.getValue(CandleBlock.LIT) ? SoundEvents.FLINTANDSTEEL_USE : SoundEvents.CANDLE_EXTINGUISH, 1);
+            now = s.cycle(CandleBlock.LIT);
+            sound = now.getValue(CandleBlock.LIT) ? SoundEvents.FLINTANDSTEEL_USE : SoundEvents.CANDLE_EXTINGUISH;
         } else {
-            final BlockState now = s.cycle(BlockStateProperties.OPEN);
-            next.put(spot, now);
-            if (s.getBlock() instanceof DoorBlock) {
-                leaf(cells, spot, now, next);
-                // the other leaf of a double door goes along
-                final Direction across = s.getValue(DoorBlock.FACING);
-                final int second = Spot.beside(spot, s.getValue(DoorBlock.HINGE) == DoorHingeSide.LEFT ? across.getClockWise() : across.getCounterClockWise());
-                final BlockState beside = cells.state(second);
-                if (beside.is(s.getBlock()) && beside.getValue(DoorBlock.FACING) == across && beside.getValue(DoorBlock.HALF) == s.getValue(DoorBlock.HALF) && beside.getValue(DoorBlock.HINGE) != s.getValue(DoorBlock.HINGE)) {
-                    leaf(cells, second, beside.setValue(DoorBlock.OPEN, now.getValue(DoorBlock.OPEN)), next);
-                }
-            }
-            sounds(here, spot, turns(now), 1);
+            now = s.cycle(BlockStateProperties.OPEN);
+            sound = turns(now);
+            if (s.getBlock() instanceof DoorBlock) door(new Place(here, spot), now.getValue(DoorBlock.OPEN), all);
         }
-        here.put(cells.with(next));
+        next.put(spot, now);
+        if (player instanceof ServerPlayer who && Hands.changes(who, here.getBlockPos(), all)) sounds(here, spot, sound, pitch);
     }
 
-    /** A leaf of a door as it is now, upper and lower half. */
-    private static void leaf(final TinyCells cells, final int spot, final BlockState now, final Map<Integer, BlockState> next) {
-        next.put(spot, now);
-        final int other = Spot.beside(spot, now.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER ? Direction.UP : Direction.DOWN);
-        final BlockState half = cells.state(other);
-        if (half.is(now.getBlock())) next.put(other, half.setValue(DoorBlock.OPEN, now.getValue(DoorBlock.OPEN)));
+    /** Both halves of a door, and the other leaf of a double one. */
+    private static void door(final Place at, final boolean open, final Map<BlockPos, Map<Integer, BlockState>> all) {
+        final BlockState s = at.state();
+        leaf(at, open, all);
+        final Direction across = s.getValue(DoorBlock.FACING);
+        final Place second = at.beside(s.getValue(DoorBlock.HINGE) == DoorHingeSide.LEFT ? across.getClockWise() : across.getCounterClockWise());
+        final BlockState beside = second == null ? null : second.state();
+        if (beside != null && beside.is(s.getBlock()) && beside.getValue(DoorBlock.FACING) == across && beside.getValue(DoorBlock.HALF) == s.getValue(DoorBlock.HALF) && beside.getValue(DoorBlock.HINGE) != s.getValue(DoorBlock.HINGE)) {
+            leaf(second, open, all);
+        }
+    }
+
+    /** A leaf of a door, upper and lower half. */
+    private static void leaf(final Place at, final boolean open, final Map<BlockPos, Map<Integer, BlockState>> all) {
+        final BlockState s = at.state();
+        final Place other = at.beside(s.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER ? Direction.UP : Direction.DOWN);
+        for (final Place half : other != null && other.state().is(s.getBlock()) ? List.of(at, other) : List.of(at)) {
+            all.computeIfAbsent(half.here.getBlockPos(), k -> new HashMap<>()).put(half.spot, half.state().setValue(DoorBlock.OPEN, open));
+        }
     }
 
     private static SoundEvent turns(final BlockState now) {

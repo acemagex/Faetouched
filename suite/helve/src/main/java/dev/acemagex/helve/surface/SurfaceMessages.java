@@ -43,15 +43,16 @@ public final class SurfaceMessages {
         static final StreamCodec<RegistryFriendlyByteBuf, Seen> CODEC = StreamCodec.composite(Part.STREAM_CODEC, Seen::part, ByteBufCodecs.VAR_INT, Seen::revision, Seen::new);
     }
 
-    /** A surface as it is now, whole. */
-    public record Show(ResourceKey<Level> level, SurfaceId id, Vec3 origin, List<Seen> parts) implements CustomPacketPayload {
+    /** A surface as it is now, whole. {@code speaks}: whether its words show at a look alone. */
+    public record Show(ResourceKey<Level> level, SurfaceId id, Vec3 origin, boolean speaks, List<Seen> parts) implements CustomPacketPayload {
         public static final Type<Show> TYPE = SurfaceMessages.type("show");
         static final StreamCodec<RegistryFriendlyByteBuf, Show> CODEC = StreamCodec.of((b, m) -> {
             LEVEL.encode(b, m.level());
             SurfaceId.STREAM_CODEC.encode(b, m.id());
             b.writeVec3(m.origin());
+            b.writeBoolean(m.speaks());
             Seen.CODEC.apply(ByteBufCodecs.list(Surfaces.MAX_PARTS)).encode(b, m.parts());
-        }, b -> new Show(LEVEL.decode(b), SurfaceId.STREAM_CODEC.decode(b), b.readVec3(), Seen.CODEC.apply(ByteBufCodecs.list(Surfaces.MAX_PARTS)).decode(b)));
+        }, b -> new Show(LEVEL.decode(b), SurfaceId.STREAM_CODEC.decode(b), b.readVec3(), b.readBoolean(), Seen.CODEC.apply(ByteBufCodecs.list(Surfaces.MAX_PARTS)).decode(b)));
 
         @Override
         public Type<Show> type() {
@@ -231,7 +232,7 @@ public final class SurfaceMessages {
     public static volatile Consumer<Flew> onFlew = m -> { };
 
     public static void register(final RegisterPayloadHandlersEvent e) {
-        final PayloadRegistrar r = e.registrar("3");
+        final PayloadRegistrar r = e.registrar("4");
         final SurfaceService s = SurfaceService.INSTANCE;
         r.playToServer(AskLook.TYPE, AskLook.CODEC, (m, c) -> {
             if (c.player() instanceof ServerPlayer p) s.asked(p, m);

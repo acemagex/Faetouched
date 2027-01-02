@@ -4,6 +4,7 @@ import dev.acemagex.heddle.api.PickButton;
 import dev.acemagex.heddle.api.PickPhase;
 import dev.acemagex.heddle.api.TargetId;
 import dev.acemagex.heddle.api.TargetIdentity;
+import dev.acemagex.heddle.api.client.Accessed;
 import dev.acemagex.heddle.api.client.ClientPick;
 import dev.acemagex.heddle.api.client.HeddleClientApi;
 import dev.acemagex.helve.Helve;
@@ -15,9 +16,13 @@ import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** What the player looks at, what they were told of it, and the press they hold. */
@@ -58,6 +63,14 @@ final class Looking {
     private int pageTicks;
     private Optional<SurfaceMessages.Pages> page = Optional.empty();   // stays while the player goes from one part to the next, until that one's comes
     private boolean again;                    // something was clicked, so all that was told may be out of date
+
+    /** The stations in use, by their place: all surfaces that stand in one are one station. Only there do words show. */
+    private final Accessed<GlobalPos> accessed = new Accessed<>();
+    private Optional<Said> last = Optional.empty();   // what was last said at one of them: it stands until the player has looked away long enough
+
+    /** What is said of a part. */
+    record Said(SurfaceId of, String part, List<Component> words) {
+    }
 
     /** @param elsewhere whether the player is busy with something that hangs before all surfaces */
     Looking(final ClientSurfaces surfaces, final BooleanSupplier elsewhere) {
@@ -114,7 +127,7 @@ final class Looking {
     void aims(final SurfaceMessages.Aims m) {
         if (!at(m.id(), m.part()) || m.turn() != turn) return;
         waiting = 0;
-        look = m.look();
+        heard(m.look());
         aim = m.aim();
         aimed = true;
         if (stepped) chosen = choice();
@@ -190,8 +203,35 @@ final class Looking {
         PacketDistributor.sendToServer(new SurfaceMessages.AskPage(pageOf, pagePart));
     }
 
-    List<Component> words() {
-        return look.words();
+    /** Whether the words of the part that is looked at show: not at a station the player only looks past. */
+    private boolean speaks() {
+        return surface != null && (surfaces.speaks(surface) || accessed.at(at(surface.pos())));
+    }
+
+    /**
+     * What stands beside a part now: what is said of the one looked at, or else what was last said at a station in use, until the player has
+     * looked away from it for {@link Accessed#LINGER} ticks. A page has all of it and more, so beside one only the first.
+     */
+    Optional<Said> said() {
+        if (speaks() && !look.words().isEmpty()) return Optional.of(new Said(surface, part, look.words()));
+        return last.filter(s -> !closer && !s.words().isEmpty() && accessed.at(at(s.of().pos())) && surfaces.part(s.of(), s.part()).isPresent());
+    }
+
+    /** Only while there is a level. */
+    private static GlobalPos at(final BlockPos pos) {
+        return GlobalPos.of(Minecraft.getInstance().level.dimension(), pos);
+    }
+
+    /** The station under the crosshair: that of the part looked at, or the block a surface stands in, beside its parts. */
+    private Optional<GlobalPos> station() {
+        if (surface != null) return Optional.of(at(surface.pos()));
+        return Minecraft.getInstance().hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && surfaces.stands(hit.getBlockPos())
+                ? Optional.of(at(hit.getBlockPos())) : Optional.empty();
+    }
+
+    /** The player clicked what is under the crosshair, and no part took the click. */
+    void clickedBeside() {
+        if (Minecraft.getInstance().level != null) station().ifPresent(accessed::touch);
     }
 
     ItemStack ghost() {
@@ -218,11 +258,18 @@ final class Looking {
             holdTicks = 0;
             again = false;
             noPage();
+            accessed.clear();
+            last = Optional.empty();
             return;
         }
         final var hover = HeddleClientApi.picks().hovered().filter(h -> h.scene().equals(Helve.SCENE) && !elsewhere.getAsBoolean());
         if (hover.isPresent()) turnTo(id(hover.get().target()), hover.get().volume());
         else turnTo(null, "");
+        if (closer) {
+            if (surface != null) accessed.touch(at(surface.pos()));
+            if (pageOf != null) accessed.touch(at(pageOf.pos()));   // also while the crosshair is on its page
+        }
+        accessed.tick(station());
         if (pressing && (!mc.options.keyUse.isDown() || mc.screen != null)) letGo();
         if (holdTicks > 0 && held < holdTicks) held++;
         keepStep();
@@ -267,7 +314,12 @@ final class Looking {
     }
 
     void told(final SurfaceMessages.Looks m) {
-        if (at(m.id(), m.part())) look = m.look();
+        if (at(m.id(), m.part())) heard(m.look());
+    }
+
+    private void heard(final Look now) {
+        look = now;
+        if (speaks()) last = Optional.of(new Said(surface, part, now.words()));
     }
 
     void holding(final SurfaceMessages.Holding m) {
@@ -279,6 +331,7 @@ final class Looking {
         final SurfaceId id = id(pick.target());
         if (pick.phase() != PickPhase.CLICK || id == null) return;
         turnTo(id, pick.volume());
+        if (Minecraft.getInstance().level != null) accessed.touch(at(id.pos()));
         final LocalPlayer p = Minecraft.getInstance().player;
         final var seen = surfaces.revision(id, pick.volume());
         if (p == null || seen.isEmpty()) return;
