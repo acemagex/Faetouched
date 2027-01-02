@@ -12,12 +12,16 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.locks.LockSupport;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
 import net.minecraft.client.multiplayer.ServerStatusPinger;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.storage.LevelStorageException;
 import net.minecraft.world.level.storage.LevelStorageSource;
@@ -32,6 +36,8 @@ final class Lists {
     private static final long LARGEST = 1 << 20;
     /** A server is asked again who is there after this many milliseconds, and only while somebody looks. */
     private static final long STALE = 30_000;
+    /** A list of servers that couldn't be read is read again after this many milliseconds. */
+    private static final long AGAIN = 250;
 
     private record Read(LevelSummary of, byte[] png) {
     }
@@ -42,6 +48,10 @@ final class Lists {
     private final InTurn readings = new InTurn();
     private ServerStatusPinger pinger = new ServerStatusPinger();
     private long asked;
+    /** The servers as they were read last, kept over forget(). */
+    private List<ServerData> known = List.of();
+    /** When their file is read again, or 0 if it could be read. */
+    private long again;
 
     List<Hung> worlds() {
         return worlds;
@@ -64,11 +74,20 @@ final class Lists {
     }
 
     void readServers() {
-        final ServerList l = new ServerList(Minecraft.getInstance());
-        l.load();
+        final ServerList l = whole();
+        if (l == null) {
+            if (again == 0) LOG.warn("Wicket: the list of servers can't be read just now, so the wheel keeps the {} it knows", known.size());
+            again = Util.getMillis() + AGAIN;
+            if (!servers.isEmpty()) return;
+        } else {
+            again = 0;
+            final List<ServerData> read = new ArrayList<>();
+            for (int i = 0; i < l.size(); i++) read.add(l.get(i));
+            known = read;
+        }
         final List<Hung> now = new ArrayList<>();
-        for (int i = 0; i < l.size(); i++) {
-            final Hung.Server s = new Hung.Server(l.get(i));
+        for (final ServerData d : known) {
+            final Hung.Server s = new Hung.Server(d);
             // what it said stays until it says something else
             for (final Hung h : servers) if (h instanceof Hung.Server old && old.is(s.choice())) s.said = old.said;
             now.add(s);
@@ -76,6 +95,38 @@ final class Lists {
         servers.forEach(h -> h.picture.close());
         servers = now;
         asked = 0;
+    }
+
+    /**
+     * The game's own list, or null while its file can't be read. The game says nothing of that and goes on with an empty list, and
+     * whoever saves such a one loses every server on it. Each time the game writes the file it is away for a moment, and the old one
+     * lies beside it then.
+     */
+    private static ServerList whole() {
+        final Minecraft mc = Minecraft.getInstance();
+        final Path game = mc.gameDirectory.toPath();
+        try {
+            final CompoundTag file = NbtIo.read(game.resolve("servers.dat"));
+            if (file == null && Files.exists(game.resolve("servers.dat_old"))) return null;
+            final ServerList l = new ServerList(mc);
+            l.load();
+            // it may have gone between the two readings
+            if (file != null) for (final Tag t : file.getList("servers", Tag.TAG_COMPOUND)) if (l.get(((CompoundTag) t).getString("ip")) == null) return null;
+            return l;
+        } catch (final IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** The same for a change that the player has just made: it can wait for a moment. */
+    private static ServerList wholeSoon() {
+        for (int i = 0; i < 10; i++) {
+            final ServerList l = whole();
+            if (l != null) return l;
+            LockSupport.parkNanos(20_000_000);
+        }
+        LOG.error("Wicket: the list of servers can't be read, so nothing is changed in it. The game's own copy is servers.dat_old");
+        return null;
     }
 
     private static byte[] picture(final LevelSummary s) {
@@ -91,6 +142,7 @@ final class Lists {
     void tick() {
         pinger.tick();
         for (final Hung h : servers) ((Hung.Server) h).look();
+        if (again != 0 && Util.getMillis() >= again) readServers();
         if (reading == null || !reading.isDone()) return;
         final CompletableFuture<List<Read>> r = reading;
         reading = null;
@@ -141,26 +193,28 @@ final class Lists {
         s.said = d;
     }
 
-    /** Writes down a new server as the game's own list does. */
-    static void add(final ServerData d) {
-        final ServerList l = new ServerList(Minecraft.getInstance());
-        l.load();
+    /** Writes down a new server as the game's own list does. False, and nothing is changed, if the others can't be read. */
+    static boolean add(final ServerData d) {
+        final ServerList l = wholeSoon();
+        if (l == null) return false;
         final ServerData hidden = l.unhide(d.ip);
         if (hidden != null) hidden.copyNameIconFrom(d);
         else l.add(d, false);
         l.save();
+        return true;
     }
 
-    /** Takes a server out of the game's own list. */
-    static void remove(final Hung.Server s) {
-        final ServerList l = new ServerList(Minecraft.getInstance());
-        l.load();
+    /** Takes a server out of the game's own list. False, and nothing is changed, if the others can't be read. */
+    static boolean remove(final Hung.Server s) {
+        final ServerList l = wholeSoon();
+        if (l == null) return false;
         for (int i = 0; i < l.size(); i++) {
             if (!s.is(new Beyond.Server(l.get(i)))) continue;
             l.remove(l.get(i));
             l.save();
-            return;
+            break;
         }
+        return true;
     }
 
     void forget() {
@@ -169,6 +223,7 @@ final class Lists {
         worlds = List.of();
         servers = List.of();
         reading = null;
+        again = 0;
         asked = 0;
         pinger.removeAll();
         pinger = new ServerStatusPinger();

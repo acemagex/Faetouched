@@ -3,7 +3,7 @@ title: "Trellis Gardening Gameplay Rules"
 summary: "Plot staking, 2-layer board, edge rules, 6 gardening tool modes, charges/mana, pollination, crossbreeding, pests/weeds, and party unlocks."
 kind: spec
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - suite/trellis/src/main/java/dev/acemagex/trellis/core/rules/**
 depends_on:
@@ -11,7 +11,7 @@ depends_on:
 ---
 # Trellis Gameplay Rules & Mechanics
 
-Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.7.0`) runs a real-time gardening stint on a staked plot of real blocks. Players plant four distinct seed species, manage shared tool charges and mana, crossbreed magical hybrids, defend them against pests and weeds, and unlock bred species upon winning.
+Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.7.1`) runs a real-time gardening stint on a staked plot of real blocks. Players plant four distinct seed species, manage shared tool charges and mana, crossbreed magical hybrids, defend them against pests and weeds, and unlock bred species upon winning.
 
 ## Staking, Board Layers & Edge Rules
 

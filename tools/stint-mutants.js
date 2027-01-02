@@ -724,7 +724,7 @@ const MUTANTS = [
   { name: '0.22.0 words: a row too long to fit', file: JAVA + 'client/WordPlace.java',
     from: 'screenWide / 2 - CLEAR - EDGE', to: 'screenWide / 2', expect: 'WordPlaceTest' },
   { name: '0.22.0 words: a corner behind the eye is on the screen', file: JAVA + 'client/WordPlace.java',
-    from: 'if (at.isEmpty()) return crosshair;', to: 'if (at.isEmpty()) continue;', expect: 'WordPlaceTest' },
+    from: 'if (at.isEmpty()) return Optional.empty();', to: 'if (at.isEmpty()) continue;', expect: 'WordPlaceTest' },
   { name: '0.22.0 words: at the work\'s middle, however tall it is', file: JAVA + 'client/WordPlace.java',
     from: 'Mth.clamp(view.eye().y - 0.1, work.minY + 0.1, work.maxY - 0.1)', to: 'middle.y', expect: 'WordPlaceTest' },
   { name: '0.23.0 others: a hammer strikes only Stint\'s own props', file: JAVA + 'data/Readers.java',

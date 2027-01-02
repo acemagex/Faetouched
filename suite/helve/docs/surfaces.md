@@ -3,7 +3,7 @@ title: "Helve Surfaces: Parts and Presses"
 summary: "How a mod puts parts in the world, when a click is out of date, how presses and holds run on the server, and what is checked first."
 kind: spec
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - suite/helve/src/main/java/dev/acemagex/helve/api/**
   - suite/helve/src/main/java/dev/acemagex/helve/surface/**
@@ -92,7 +92,8 @@ An owner whose record is elsewhere (in a player's save, say) can put its surface
 
 - **Outline:** the part under the crosshair gets Heddle's outline. Only the right button is taken: the left one still reaches the world, except on an [arrow](sending.md).
 - **Ghost:** a pale copy of the held thing, at the part's own pose.
-- **Words:** beside the part, wherever it is seen, or beside the crosshair. The player chooses in Helve's settings (`words` in `helve-client.toml`); beside the part is the default. Either way they are drawn over everything in the world, so no ghost or glass covers them. A line too long for the screen wraps, so write each as one line and don't break it yourself.
+- **Words, once the station is accessed** (0.8.0): from the player's click on it, or from [looking closer](looking-closer.md) at it, until they have looked away for 3 seconds ([Heddle's rule](../../heddle/docs/station-words.md)). Whoever only looks past reads nothing. All surfaces that stand in one block are one station, and a click on that block beside its parts counts too. `speaksAtOnce()` lets a surface speak at a look: for what the player has called up themself and nobody else sees, such as Trellis' sockets. Your `look` is asked either way, since the ghost comes from it.
+- **Where they stand:** beside the part, wherever it is seen, or beside the crosshair. The player chooses in Helve's settings (`words` in `helve-client.toml`); beside the part is the default. Either way they are drawn over everything in the world, so no ghost or glass covers them. A line too long for the screen wraps, so write each as one line and don't break it yourself.
 - **Hold bar:** under the crosshair while a hold counts. It only shows the time; the server does the counting.
 
 Letting go of the button, looking away or opening a screen ends the press.

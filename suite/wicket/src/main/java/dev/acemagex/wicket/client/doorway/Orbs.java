@@ -358,8 +358,7 @@ final class Orbs implements Menu.Say {
             warned(() -> {
                 final ServerData d = new ServerData(I18n.get("selectServer.defaultName"), "", ServerData.Type.OTHER);
                 mc.setScreen(new EditServerScreen(null, yes -> {
-                    if (yes) Lists.add(d);
-                    mc.setScreen(null);
+                    done(mc, !yes || Lists.add(d));
                 }, d));
             });
         }
@@ -382,11 +381,15 @@ final class Orbs implements Menu.Say {
             }
             case Hung.Server s -> ask("selectServer", s.name(), () -> {
                 if (chosen(s)) beyond.cancel();
-                Lists.remove(s);
-                mc.setScreen(null);
+                done(mc, Lists.remove(s));
             });
         }
         return true;
+    }
+
+    /** Back to the wheel, or to a word about why the list of servers is as it was. */
+    private static void done(final Minecraft mc, final boolean could) {
+        mc.setScreen(could ? null : new AlertScreen(() -> mc.setScreen(null), Component.translatable("wicket.doorway.unread"), Component.translatable("wicket.doorway.unread.why")));
     }
 
     private static void ask(final String list, final Component name, final Runnable yes) {
