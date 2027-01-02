@@ -45,6 +45,18 @@ class WordPlaceTest {
     }
 
     @Test
+    void besideWorkLookedAwayFromTheyKeepToItsSide() {
+        final int widest = WordPlace.room(WIDE);
+        final Vec3 eye = new Vec3(0.5, 1.6, 3);
+        final WordPlace left = WordPlace.passed(north(eye), new AABB(-2, 0, 0, -1, 2, 1), WIDE, HIGH, widest, 2).orElseThrow();
+        assertTrue(left.x() >= WordPlace.EDGE && left.x() + widest <= WIDE / 2 - WordPlace.CLEAR, "left of the crosshair: " + left);
+        final WordPlace right = WordPlace.passed(north(eye), new AABB(1, 0, 0, 2, 2, 1), WIDE, HIGH, widest, 2).orElseThrow();
+        assertTrue(right.x() >= WIDE / 2 + WordPlace.CLEAR && right.x() + widest <= WIDE - WordPlace.EDGE, "right of it: " + right);
+        assertTrue(WordPlace.passed(north(eye), new AABB(-9, 0, 0, -8, 2, 1), WIDE, HIGH, widest, 2).isEmpty(), "off the screen");
+        assertTrue(WordPlace.passed(north(eye), new AABB(0, 0, 4, 1, 2, 5), WIDE, HIGH, widest, 2).isEmpty(), "behind the player");
+    }
+
+    @Test
     void neverOffTheScreenNorOverTheCrosshair() {
         for (int wide = 320; wide <= 1280; wide += 40) {
             final int room = WordPlace.room(wide);

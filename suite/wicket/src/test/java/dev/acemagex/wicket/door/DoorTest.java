@@ -265,7 +265,7 @@ class DoorTest {
         assertEquals(Hooks.class.getName(), json.get("plugin").getAsString());
         final String in = "/" + json.get("package").getAsString().replace('.', '/') + "/";
         final var names = json.getAsJsonArray("client");
-        assertEquals(18, names.size());
+        assertEquals(20, names.size());
         for (final JsonElement e : names) assertTrue(DoorTest.class.getResource(in + e.getAsString() + ".class") != null, e.getAsString());
     }
 }

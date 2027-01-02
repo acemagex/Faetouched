@@ -75,6 +75,7 @@ public final class Rows {
         MakingRows.addTo(ROWS);
         ROWS.put("string-full", Rows::stringFull);
         StringRows.addTo(ROWS);
+        ROWS.put("told-alone", Rows::toldAlone);
     }
 
     private Rows() {
@@ -296,6 +297,23 @@ public final class Rows {
             s.check(s.bow().strokes() == 2 && s.bow().notch() == 1, "the second goes on with it: " + Describe.stick(s.stick()));
             s.press(b);
             s.check(s.stick().pull().isPresent(), "and draws");
+            s.ok("");
+        });
+    }
+
+    /** Each reads only what answers their own hand: who draws, of the full draw, and who tries meanwhile, that somebody is at it. */
+    private static void toldAlone(final Scene s) {
+        final FakePlayer a = s.bowyer("nock-works");
+        final FakePlayer b = s.bowyer("nock-watches");
+        final List<Word> toA = s.told(a);
+        final List<Word> toB = s.told(b);
+        s.withEven();
+        s.press(a);
+        s.until(to(F.notches()) + 10, () -> !toA.isEmpty(), "a word to the one who draws", () -> {
+            s.check(toA.equals(List.of(Word.FULL)) && toB.isEmpty(), "the full draw is told to the one who draws alone: " + toA + ", " + toB);
+            s.scrape(b, 2);
+            s.check(toA.equals(List.of(Word.FULL)) && toB.equals(List.of(Word.BUSY)), "and that it is taken, to the one who tried: " + toA + ", " + toB);
+            s.letGo(a);
             s.ok("");
         });
     }

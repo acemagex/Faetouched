@@ -118,7 +118,10 @@ public final class StintClient {
             LinkClient.INSTANCE.tick();
             TableClient.INSTANCE.tick();
             TableInput.INSTANCE.tick();
+            beside.tick();
         });
+        // 0.33.0: a click brings up the words; told of cancelled ones too, since Heddle cancels those a pick volume takes
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, true, net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered.class, beside::clicked);
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.LevelEvent.Unload.class, e -> {
             if (!e.getLevel().isClientSide()) return;
             LinkClient.INSTANCE.unloaded(e.getLevel());

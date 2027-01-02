@@ -126,14 +126,16 @@ final class TinyLooks {
         pose.scale(size, size, size);
     }
 
-    /** Round the tiny block that a tiny player aims at, and round all of them for a large one. */
+    /** Round the tiny block that a tiny player aims at, or the pixel that they would carve off; and round all tiny blocks for a large one. */
     private static void lines(final RenderHighlightEvent.Block e) {
         final Minecraft mc = Minecraft.getInstance();
         final BlockPos pos = e.getTarget().getBlockPos();
-        if (mc.level == null || mc.player == null || !mc.level.getBlockState(pos).is(TinyBlockEntity.BLOCK.get())) return;
+        if (mc.level == null || mc.player == null || !TinyHands.takes(mc.level, pos)) return;
+        final boolean real = !mc.level.getBlockState(pos).is(TinyBlockEntity.BLOCK.get());
+        if (real && !SmallBodies.tiny(mc.player)) return;
         e.setCanceled(true);
         final TinyCells cells = TinyBlock.in(mc.level, pos);
-        if (cells == TinyCells.NONE) return;
+        if (cells == TinyCells.NONE && !real) return;
         final Vec3 from = e.getCamera().getPosition();
         final PoseStack pose = e.getPoseStack();
         pose.pushPose();
@@ -142,7 +144,7 @@ final class TinyLooks {
         if (SmallBodies.tiny(mc.player)) {
             final int spot = TinyBlock.at(cells, e.getTarget());
             onto(pose, spot);
-            shape = TinyCells.outline(cells.state(spot));
+            shape = real ? Shapes.block() : TinyCells.outline(cells.state(spot));
         } else {
             shape = Shapes.create(cells.outline().bounds());
         }

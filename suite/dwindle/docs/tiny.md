@@ -28,11 +28,11 @@ Who shrinks, and who joins while tiny, is told both in the chat. The draught is 
 
 ## Refused While Tiny
 
-Tiny blocks are [theirs to set down and take up](tiny-hands.md). The rest is refused, each with words over the hotbar that name the key to grow back, and a dull knock; at most one sign in a second and a half.
+Tiny blocks are [theirs to set down and take up](tiny-hands.md), and plain full blocks [theirs to carve](tiny-carving.md). The rest is refused, each with words over the hotbar that name the key to grow back, and a dull knock; at most one sign in a second and a half.
 
 | Refused | What one sees | How |
 |---|---|---|
-| Breaking real blocks | In survival no cracks appear, and the sign comes after a third of a second of holding the button. In creative the click does nothing | The digging speed is 0; in creative the click is cancelled |
+| Breaking real blocks, but for [carving](tiny-carving.md) | In survival no cracks appear, and the sign comes after a third of a second of holding the button. In creative the click does nothing | The digging speed is 0; in creative the click is cancelled |
 | Breaking boats, minecarts, paintings, item frames, armor stands, end crystals | The blow does nothing | `AttackEntityEvent` |
 | Stripping, tilling, making paths | The tool does nothing | `BlockToolModificationEvent` |
 | Placing blocks that [can't stand there tiny](tiny-hands.md#what-can-be-set-down), lily pads, buckets, boats, armor stands, paintings, fire | Nothing is placed or used up | The item's own use on a block, after the block had its turn. What is laid from afar: `RightClickItem` |

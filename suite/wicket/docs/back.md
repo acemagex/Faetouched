@@ -74,12 +74,12 @@ By `prototypes/wicket-title/run.js`, 2027-01-01, in the small game, and `door` i
 **In the whole pack:**
 
 - After "Save and Quit" the player is back in the hall in 2.8 to 4.2 s (three times; at most 5 are allowed).
-- No picture takes longer than 100 ms in the seconds after a step back in, though EMI reads again. After the first step into a world two do, 0.5 to 0.9 s each: JEI starts then (about 0.35 s), and EMI has the game build its item groups (0.5 to 0.9 s). The second time these are ready, and take 9 to 41 ms.
+- No picture takes longer than 100 ms in the seconds after a step back in, though EMI reads again. After the first step some do, the longest 0.25 to 0.55 s: JEI starts then, and the [item groups](sessions.md#the-item-groups-at-the-step) are built. The second time these are ready.
 
 ## Not Tried Yet
 
 - How long it takes to let the castle go in the whole pack, now that it can fall into play.
-- Whether JEI's start and EMI's item groups could come before the first step, while the door is still loading.
+- Whether JEI's start could come before the first step. For the item groups it gained nothing.
 - Why EMI once began again by itself, 67 ms after a walk back and in again. Wicket hadn't asked for it, and it cost no slow picture.
 - **A world with settings of its own for a SpectreLib mod** (Comforts): a file in the world's `serverconfig` folder. After a step back in it goes on with the settings for all worlds until it is opened anew, since the castle's are thrown away with the world's (`OtherMods.forgetTheCastlesSettings`). The file stays as it is.
 - Going back to a castle from a server. The castle ends before a server is joined.

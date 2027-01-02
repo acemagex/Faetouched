@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
+import net.minecraft.world.level.Level;
 
 /**
  * Whether this player holds what a carving asks for (0.24.0), worked out here from the rules the server sent, which it asks
@@ -34,8 +35,18 @@ final class ToolInHand {
     Optional<Component> lacks(final List<String> sent) {
         final Minecraft mc = Minecraft.getInstance();
         if (sent.isEmpty() || mc.player == null || mc.level == null) return Optional.empty();
-        return read.computeIfAbsent(sent, s -> HandRule.read(s, HeddleApi.rules(mc.level.registryAccess())))
-                .lacks(RuleContext.of(mc.level).actor(mc.player).item(mc.player.getMainHandItem()).build());
+        return rule(sent, mc.level).lacks(RuleContext.of(mc.level).actor(mc.player).item(mc.player.getMainHandItem()).build());
+    }
+
+    private HandRule rule(final List<String> sent, final Level level) {
+        return read.computeIfAbsent(sent, s -> HandRule.read(s, HeddleApi.rules(level.registryAccess())));
+    }
+
+    /** What the player holds, beside what is asked (0.33.0). A rule this client cannot read asks nothing. */
+    WorkWords.Hand hand(final List<String> sent) {
+        final Level level = Minecraft.getInstance().level;
+        if (sent.isEmpty() || level == null || rule(sent, level).parts().isEmpty()) return WorkWords.Hand.UNASKED;
+        return lacks(sent).isPresent() ? WorkWords.Hand.LACKS : WorkWords.Hand.FITS;
     }
 
     /** A tick begins, in which the game tells the server of the slot chosen by now. */

@@ -36,8 +36,6 @@ public final class Choosing implements Beyond {
      * if there is less later on, the two are not kept open any longer: the castle ends, and the world opens with its loading screen.
      */
     private static final long LEAST_MB = 1500;
-    /** Below this the picture in the doorway is drawn at half its size. */
-    private static final long SHORT_MB = 2500;
     /** The game may take a moment between two of its steps, with nothing on the screen. */
     private static final int SILENT_TICKS = 20;
 
@@ -122,8 +120,9 @@ public final class Choosing implements Beyond {
 
     @Override
     public float fineness() {
-        // the land they have just left follows its own last picture, and would turn blurred before their eyes
-        return free < SHORT_MB && !Leaving.isOn() ? 0.5F : 1;
+        // less is slower with shaders, most likely since Iris makes its own pictures anew when the size changes, twice in each of the game's.
+        // In the whole pack 40 and 62 a second became 14 and 16 at 0.85, and 17 at 0.7
+        return 1;
     }
 
     @Override
