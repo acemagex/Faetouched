@@ -14,6 +14,16 @@ abstract class Looker {
     /** Blocks over the ground from a place to where it is going. */
     abstract double off(int px, int pz);
 
+    /** Whether where it is going lies under water, so that one that swims is to go down there. */
+    boolean sunken() {
+        return false;
+    }
+
+    /** How long it has been under water as it comes to a place, as that counts. */
+    double spent(final int at) {
+        return 0;
+    }
+
     /** The map ends there, or the land that is loaded does. */
     abstract void ends(boolean notLoaded);
 }

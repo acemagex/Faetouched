@@ -124,7 +124,7 @@ final class TinyHands {
                     @Override
                     public void renderByItem(final ItemStack stack, final ItemDisplayContext where, final PoseStack pose, final MultiBufferSource buffers, final int light, final int overlay) {
                         final Pile pile = Heap.in(stack);
-                        final ItemStack one = pile == null ? ItemStack.EMPTY : Pile.item(pile.kind()).map(ItemStack::new).orElse(ItemStack.EMPTY);
+                        final ItemStack one = pile == null ? ItemStack.EMPTY : pile.kind().item().map(ItemStack::new).orElse(ItemStack.EMPTY);
                         if (one.isEmpty()) return;
                         for (int i = 0; i < Math.min(LIE.length, pile.count()); i++) {
                             pose.pushPose();

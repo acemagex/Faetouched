@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.BlockItem;
@@ -51,6 +52,14 @@ public final class Yield {
             return one == s.getBlock().asItem() ? s : ((BlockItem) one).getBlock().defaultBlockState();
         }
         return null;
+    }
+
+    /** The same with what it carries: itself keeps that, and another one gets what the drop table would give it of it. */
+    public static Piece of(final Piece was, final BlockState gives, final HolderLookup.Provider registries) {
+        if (was.own().plain() || gives.getBlock().asItem() == was.state().getBlock().asItem()) return was.now(gives);
+        final ItemStack drop = new ItemStack(gives.getBlock());
+        was.kind().real(registries).ifPresent(one -> Keeper.now().gives(was.state(), one, drop));
+        return new Piece(gives, Own.of(drop, registries).orElse(Own.PLAIN));
     }
 
     /** What one answer comes to. Beside the block itself a table may pay more, and nothing of that is given. */

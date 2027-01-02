@@ -29,8 +29,8 @@ public final class Air {
     private double dz;
     private int blockX;
     private int blockZ;
-    /** Whether only ground and walls count: for one that is to get out of water, or of what harms it. */
-    private boolean walls;
+    /** The last kind of thing that counts: only ground and walls for one that is to get out of water, or of what harms it; no water for one that swims. */
+    private int counts;
     private double under;
     private double over;
     private final Floors.Takes hits = this::hits;
@@ -54,6 +54,11 @@ public final class Air {
         return new int[] {map.cubeX(wants), map.cubeY(wants), map.cubeZ(wants)};
     }
 
+    /** The same cube by its number on the map. */
+    int missing() {
+        return wants;
+    }
+
     /** Whether the box has room at a point. */
     public Is room(final double x, final double y, final double z) {
         return line(x, y, z, x, y, z, false);
@@ -66,13 +71,22 @@ public final class Air {
      * @param walls whether water and what harms may lie in it
      */
     public Is line(final double x0, final double y0, final double z0, final double x1, final double y1, final double z1, final boolean walls) {
+        return line(x0, y0, z0, x1, y1, z1, walls ? Floors.SOLID : Floors.FALLS);
+    }
+
+    /** The same for a box that may be in water. */
+    Is dry(final double x0, final double y0, final double z0, final double x1, final double y1, final double z1) {
+        return line(x0, y0, z0, x1, y1, z1, Floors.HARM);
+    }
+
+    private Is line(final double x0, final double y0, final double z0, final double x1, final double y1, final double z1, final int most) {
         x = x0;
         y = y0 - spare;
         z = z0;
         dx = x1 - x0;
         dy = y1 - y0;
         dz = z1 - z0;
-        this.walls = walls;
+        counts = most;
         final double r = half - HAIR;
         // in pieces of a block at the most, so that a slanting line asks only for the columns beside it
         final int pieces = Math.max(1, (int) Math.ceil(Math.max(Math.abs(dx), Math.max(Math.abs(dy), Math.abs(dz)))));
@@ -147,7 +161,7 @@ public final class Air {
 
     /** Whether the box comes into a thing on its line: that is, whether its point comes into the thing grown by the box. */
     private boolean hits(final int kind, final int low, final int top, final int x0, final int z0, final int x1, final int z1) {
-        if (walls && kind != Floors.SOLID) return false;
+        if (kind > counts) return false;
         double from = 0;
         double to = 1;
         final double r = half - HAIR;

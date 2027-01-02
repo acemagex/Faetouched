@@ -4,6 +4,8 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.SlotAccess;
@@ -13,6 +15,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import org.jetbrains.annotations.Nullable;
@@ -63,9 +66,16 @@ public final class Pouch extends Item {
         // from the chosen one on, as the wheel goes
         for (int i = 0; i < Math.min(NAMED, in.kinds().size()); i++) {
             final Pile p = in.kinds().get((in.chosen() + i) % in.kinds().size());
-            lines.add(Component.translatable("dwindle.pouch.kind", p.name(), p.count()).withStyle(i == 0 ? ChatFormatting.WHITE : ChatFormatting.GRAY));
+            lines.add(says(p, context.level()).withStyle(i == 0 ? ChatFormatting.WHITE : ChatFormatting.GRAY));
         }
         if (in.kinds().size() > NAMED) lines.add(Component.translatable("container.shulkerBox.more", in.kinds().size() - NAMED).withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
+    }
+
+    /** "Tiny Stone: 12", and for one that is no plain one what sets it apart: two kinds of the same name may lie in it. */
+    static MutableComponent says(final Pile of, @Nullable final Level level) {
+        final List<Component> own = of.kind().lines(level);
+        final Component name = own.isEmpty() ? of.kind().name() : Component.translatable("dwindle.pouch.own", of.kind().name(), ComponentUtils.formatList(own, Component.literal(", ")));
+        return Component.translatable("dwindle.pouch.kind", name, of.count());
     }
 
     /** In the bag: a heap laid on it goes in, and the right button takes the chosen kind out into an empty hand. */

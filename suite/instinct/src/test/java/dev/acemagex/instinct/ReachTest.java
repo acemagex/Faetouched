@@ -242,6 +242,7 @@ class ReachTest {
             Body.walker("wider", 0.9).pace("run", 0.2, 1.95), Body.walker("higher", 0.6).pace("run", 0.2, 2.5), Body.walker("steps less", 0.6).pace("run", 0.2, 1.95).step(0.6),
             Body.walker("wades more", 0.6).pace("run", 0.2, 1.95).wade(1.8), Body.walker("falls deeper", 0.6).pace("run", 0.2, 1.95).drop(9), Body.walker("climbs", 0.6).pace("run", 0.2, 1.95).way(new Ways.Climb(3, 50)),
             Body.walker("goes along the bottom", 0.6).pace("run", 0.2, 1.95).dives(4), Body.walker("has a foot", 0.6).pace("run", 0.2, 1.95).limb(1, 0, 1, 1, 1),
+            Body.walker("swims", 0.6).pace("run", 0.2, 1.95).swim(new Body.Swim(1.25, 0.5, 0.1, 0.1, 150, 1)),
         };
         for (final Body.Maker m : others) assertFalse(toldAfterAMan(m.done(), ask), m.done().name);
         assertFalse(toldAfterAMan(MAN, ask.in(new Area(8.5, GROUND, 24.5, 30, 99, Double.NaN))), "one that keeps to an area");
@@ -260,6 +261,19 @@ class ReachTest {
         high.look(Body.walker("jumps", 0.6).pace("run", 0.2, 1.95).jump(1.25).done(), ask);
         high.look(Body.walker("jumps, and goes along the bottom", 0.6).pace("run", 0.2, 1.95).jump(1.25).dives(4).done(), ask);
         assertFalse(high.told, "one that goes along the bottom, by one that jumps as high and keeps out of the water");
+        final Body.Swim same = new Body.Swim(1.25, 0.5, 0.1, 0.1, 150, 1.25);
+        for (final Body.Swim other : new Body.Swim[] {new Body.Swim(0.9, 0.5, 0.1, 0.1, 150, 1.25), new Body.Swim(1.25, 0.5, 0.1, 0.1, 0, 1.25), new Body.Swim(1.25, 0.5, 0.1, 0.1, 150, 0.4), new Body.Swim(1.25, 0.7, 0.1, 0.1, 150, 1.25), new Body.Swim(1.25, 0.5, 0.2, 0.1, 150, 1.25), new Body.Swim(1.25, 0.5, 0.1, 0.2, 150, 1.25), same, null}) {
+            final Kept swims = new Kept(RIVER); // all with the same jump, and as deep as they wade where they do not swim
+            swims.look(Body.walker("swims", 0.6).pace("run", 0.2, 1.95).jump(1.25).swim(same).done(), ask);
+            final Body.Maker m = Body.walker("swims otherwise", 0.6).pace("run", 0.2, 1.95).jump(1.25).wade(1.25);
+            swims.look(other == null ? m.done() : m.swim(other).done(), ask);
+            assertEquals(other == same, swims.told, "one that swims as " + other + ", by one that swims");
+        }
+        for (final double under : new double[] {150, Double.MAX_VALUE}) { // how fast it goes says how far its breath takes it, and nothing of one that breathes there
+            final Kept swims = new Kept(RIVER);
+            for (final double pace : new double[] {0.2, 0.3}) swims.look(Body.walker("swims", 0.6).pace("run", pace, 1.95).swim(new Body.Swim(1.25, 0.5, 0.1, 0.1, under, 1.25)).done(), ask);
+            assertEquals(under > 150, swims.told, "a faster one, by one with breath for " + under);
+        }
     }
 
     /** A pool deeper than the first one's map: that one finds no bed in it. The next, whose map goes down to that, is not told so. */

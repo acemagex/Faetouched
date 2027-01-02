@@ -22,13 +22,14 @@ A tiny player builds with [tiny blocks](tiny-blocks.md) as a large one does with
 
 **A number in the bag never changes because somebody shrinks or grows.** Real blocks and tiny ones are two amounts. Three things change them, each by true size: setting down, taking up, and as many tiny ones of a kind as make a real one becoming it.
 
-**One real block makes 4,096 tiny ones of its own kind,** whatever its shape: a tiny slab is half of a tiny block, as a real slab is half of a real one. What takes two gives two back, such as a double slab. **Small furniture makes 32,768,** since it stands at half the size: eight doors fill the room of one tiny block.
+**One real block makes 4,096 tiny ones of its own kind,** [grade and name](tiny-grades.md) included, whatever its shape: a tiny slab is half of a tiny block, as a real slab is half of a real one. What takes two gives two back, such as a double slab. **Small furniture makes 32,768,** since it stands at half the size: eight doors fill the room of one tiny block.
 
 | What happens | What comes of it |
 |---|---|
 | One is set down from a stack of 64 real ones | 63 real ones, and 4,095 tiny ones left over. Those are used first from then on, with the real ones in the hand too |
 | One is taken up, or falls since what held it is gone | It goes to its kind. With no room it lies on the ground, on one heap with its like |
 | 4,096 of a kind are together, in heaps and pouches, or 32,768 of small furniture | They become a real block as soon as the bag has room, at either size |
+| 4,096 of a plain full block stand together and fill a real one | They [are that block](tiny-grades.md#a-real-block-again) |
 | What is left of a real block would have no room | Nothing is set down, and words say so |
 | Creative | Costs nothing and gives nothing |
 
@@ -59,7 +60,7 @@ Every block that has an item, is whole by itself, and neither holds nor does any
 - what holds something (any block entity) but a chest, and what gives redstone power but a lever
 - what stands in several blocks at once, such as tall flowers and another mod's doors of three
 - powder snow, whose bucket would be gone
-- a real block with something of its own, such as a name or a grade of [Qualia](../../qualia/docs/placed-blocks.md): a heap knows its kind alone, so it would come back plain. What is tiny already is used beside it
+- a real block with more than 1 KB of its own. With less, such as a name or a grade, its tiny ones [carry it](tiny-grades.md)
 - what would stand there and not do its work: the block tag `dwindle:not_tiny_yet`, with workbenches, TNT, rails and pistons. A pack may add to it
 
 **It stands as a real one would.** Each block's own code says which way it faces, what it joins and whether it holds, in a small world of its own (`TinyLevel`) where a tiny block counts as a block. Over the edge of its real block it finds the next tiny ones, and real blocks as they are: a tiny fence joins a real wall, and a tiny flower grows on real earth. What needs its neighbour falls with it, into the bag of whoever took that: flowers and carpets, and cactus and vines at once too, which fall a tick later in the game. Nothing else happens in that world: sand doesn't fall, water doesn't flow, nothing grows, and nothing becomes another block, such as powder beside water.

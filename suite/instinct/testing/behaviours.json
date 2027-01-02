@@ -809,6 +809,31 @@
       "name": "guard-ward",
       "says": "a ward keeps a creature from being put down only where its file says that it heeds wards, and is asked about the very place of its home",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Judging.java"
+    },
+    {
+      "name": "way-swims",
+      "says": "one whose body says so swims over deep water with its head out of it, gets out at a bank, comes up from the bed it was put on, floats where nobody calls it, and gets out too where the game's own way-finding has it go",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Walks.java"
+    },
+    {
+      "name": "way-dips",
+      "says": "it goes under what lies on the water, with its lungs full before that, comes up behind it, and dives to somebody on the bed",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Afloat.java"
+    },
+    {
+      "name": "way-air",
+      "says": "on its way under water it comes up when its air runs low, stays up until it has all of it, and dives again",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Afloat.java"
+    },
+    {
+      "name": "way-roofed",
+      "says": "under a roof it goes back to where it can come up before its air is gone, on its way to somebody and while nothing has it go",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Afloat.java"
+    },
+    {
+      "name": "way-falls",
+      "says": "water that falls carries it nowhere: it stands in that, and goes through it, on the ground",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Cubes.java"
     }
   ]
 }

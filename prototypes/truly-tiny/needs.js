@@ -24,7 +24,7 @@ function missing(jars) {
   const has = new Set(['minecraft', 'neoforge', 'java']), needs = [];
   const open = (buf, label) => {
     for (const e of readEntries(buf)) {
-      if (/^META-INF\/jarjar\/.*\.jar$/.test(e.name)) open(readEntry(buf, e), label);
+      if (/^META-INF\/(jarjar|jars)\/.*\.jar$/.test(e.name)) open(readEntry(buf, e), label);
       if (e.name !== 'META-INF/neoforge.mods.toml') continue;
       const said = read(readEntry(buf, e).toString('utf8'));
       said.mods.forEach((id) => has.add(id));

@@ -217,7 +217,7 @@
     },
     {
       "name": "what-comes-back-is-what-went-in",
-      "says": "a tiny block comes back as the kind that was set down; a bucket of powder snow and a block with a name or a grade aren't opened; a heap on the ground is taken once, by whom it lies near enough, and a full bag in creative swallows neither heap nor pouch",
+      "says": "a tiny block comes back as the kind that was set down; a bucket of powder snow isn't opened; a heap on the ground is taken once, by whom it lies near enough, and a full bag in creative swallows neither heap nor pouch",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Hands.java"
     },
     {
@@ -249,6 +249,21 @@
       "name": "small-furniture-falls-with-its-hold",
       "says": "a small torch, ladder, lever, lantern or door comes into the bag of whoever takes away what it held to, in the next real block too, and so does what a stair grows over",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Hands.java"
+    },
+    {
+      "name": "tiny-blocks-carry-what-they-had",
+      "says": "a block with a name or a grade is opened, and its tiny ones carry that in the bag, in the pouch, where they stand and in what they make again; they never become one number with others; two in one place are alike; what has more than 1 KB of its own stays whole, and one real block holds no more than 8 KB of what differs",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Bag.java"
+    },
+    {
+      "name": "whole-again-by-what-is-alike",
+      "says": "4,096 tiny blocks of one kind that carry the same are the real block again, whoever sets the last one down, and after the land was unloaded too; one that is different keeps them tiny",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyCells.java"
+    },
+    {
+      "name": "a-grade-goes-over-to-the-pixels",
+      "says": "with Qualia a real block's grade goes over to its pixels, whole and once, and back when they are that block again; where it is forbidden it stays; cobblestone of a fine stone is plain; through thousands of steps at random there are as many fine, poor and plain ones as before",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Carving.java"
     },
     {
       "name": "tiny-blocks-are-kept",

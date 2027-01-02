@@ -319,6 +319,36 @@
       "name": "stage-by-hand",
       "says": "in a stage that is for hands alone no machine and nothing that clicks for one takes anything out; a player does",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java"
+    },
+    {
+      "name": "a-board-takes-patterns",
+      "says": "one pattern goes to a free peg, only what a station near it goes by, and comes off by the gesture alone",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/board/BoardEntity.java"
+    },
+    {
+      "name": "the-station-decides",
+      "says": "a board shows as picked what its station says, never what was only clicked",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/board/BoardEntity.java"
+    },
+    {
+      "name": "a-board-serves-the-nearest",
+      "says": "a pick goes to the nearest station within reach, of two equally near to the left one, and to no second",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/board/BoardEntity.java"
+    },
+    {
+      "name": "a-station-keeps-its-pattern",
+      "says": "a pattern is not picked for another station while the one that goes by it keeps it, and a refused pick leaves it there",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/board/BoardEntity.java"
+    },
+    {
+      "name": "a-board-falls-once",
+      "says": "whatever takes a board away, its patterns fall once and no station goes by them any more",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/board/BoardBlock.java"
+    },
+    {
+      "name": "a-board-is-guarded",
+      "says": "behind a touch guard nothing is hung up, taken down or picked",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/board/BoardEntity.java"
     }
   ]
 }

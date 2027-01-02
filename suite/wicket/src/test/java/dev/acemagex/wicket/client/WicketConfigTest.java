@@ -35,6 +35,7 @@ class WicketConfigTest {
     @Test
     void aFirstStartWritesAFileThatReadsBackCorrectWithTheCastleOff() throws Exception {
         assertFalse(WicketConfig.on(), "before the file is read");
+        assertFalse(Apart.isOn(), "before the file is read");
         // as FML's ConfigTracker does it: an empty config is corrected, which asks every setting's check about null
         final CommentedConfig made = CommentedConfig.of(LinkedHashMap::new, InMemoryCommentedFormat.defaultInstance());
         WicketConfig.SPEC.correct(made);
@@ -45,6 +46,7 @@ class WicketConfigTest {
         assertFalse(WicketConfig.on(), "shipped off");
         assertEquals(WicketConfig.Flight.LONG, WicketConfig.FLIGHT.get());
         assertEquals(WicketConfig.Keep.AUTOMATIC, WicketConfig.KEEP.get());
+        assertTrue(WicketConfig.READ_APART.get(), "a chosen world is read beside the game");
         assertEquals(2560, WicketConfig.HEAP_MB.get());
         assertEquals(List.of("unium.leadOnServer=false"), WicketConfig.JAVA.get());
         assertTrue(WicketConfig.NEVER.get().contains("kubejs/config/web_server.json"));

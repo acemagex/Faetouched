@@ -46,6 +46,11 @@ public final class Trip {
     public int harmed;
     /** The greatest distance it fell. */
     public double fell;
+    /** Ticks in which one that swims had its eyes under water, the most of them in a row, and those in which it was to float where there is no water. */
+    public int dived;
+    public int longest;
+    public int dry;
+    private int since;
 
     public Trip(final Lands.Drawn land, final Body body, final double x, final double y, final double z, final double yaw) {
         this.land = land;
@@ -82,7 +87,61 @@ public final class Trip {
 
     /** One tick as the follower wants it. */
     public void tick(final Follower f) {
-        tick(f.yaw(), f.course(), f.pace(), f.pose().high(), f.jumps());
+        tick(f.yaw(), f.course(), f.pace(), f.pose().high(), f.jumps(), f.rise(), f.lifts());
+    }
+
+    /**
+     * @param rise  blocks it goes up in water, less than 0 for down, or not a number for one that the game alone moves up and down
+     * @param lifts whether that takes it out of the water
+     */
+    public void tick(final double looks, final double course, final double pace, final double box, final boolean jumps, final double rise, final boolean lifts) {
+        if (Double.isNaN(rise)) {
+            tick(looks, course, pace, box, jumps);
+            since = 0;
+            return;
+        }
+        if (!lifts && !wet(y + HAIR) && !(rise < 0 && wet(y - 0.5))) dry++; // it may come down into the water
+        swims(looks, course, pace, box, rise);
+    }
+
+    /** Whether its feet are in water. */
+    public boolean wet() {
+        return wet(y + HAIR);
+    }
+
+    /** One tick in water, or out of that: up or down by so much first, as the game moves it, and then on. Only one that stands steps up. */
+    private void swims(final double looks, final double course, final double pace, final double box, final double rise) {
+        turned += Math.abs(Math.IEEEremainder(looks - yaw, 360));
+        yaw = looks;
+        high = box;
+        ticks++;
+        if (hits(x, y, z)) inside++;
+        if (rise < 0) y = Math.max(Math.min(y, top(x, y, z)), y + rise);
+        for (double up = rise; up > 0; up -= 1 / 64.0) {
+            if (hits(x, y + up, z)) continue;
+            y += up;
+            break;
+        }
+        falls = y == top(x, y, z) ? 0 : HAIR;
+        final double way = Math.toRadians(course);
+        final double x0 = x;
+        final double z0 = z;
+        final boolean along = goes(-Math.sin(way) * pace, 0);
+        final boolean across = goes(0, Math.cos(way) * pace);
+        if (!along || !across) bumps++;
+        gone += Math.hypot(x - x0, z - z0);
+        if (harm()) harmed++;
+        since = wet(y + high * EYES) ? since + 1 : 0;
+        if (since > 0) dived++;
+        longest = Math.max(longest, since);
+    }
+
+    /** Where its eyes are, as a share of its height. */
+    private static final double EYES = 0.85;
+
+    private boolean wet(final double at) {
+        final int is = land.at(floor(x), floor(at), floor(z));
+        return Lands.water(is) && (is != Floors.FALLS || body.swim == null);
     }
 
     /** One tick: it looks there, goes so many blocks along a course, and its box is so high. */
@@ -97,7 +156,7 @@ public final class Trip {
         high = box;
         ticks++;
         if (hits(x, y, z)) inside++;
-        final boolean wet = land.at(floor(x), floor(y + HAIR), floor(z)) == Floors.WATER;
+        final boolean wet = wet(y + HAIR);
         if (jumps && (wet || falls == 0 && top(x, y, z) == y)) falls = -(wet ? RISES : JUMPS) / 0.98 - 0.08;
         final boolean rises = falls < 0;
         if (rises) falls(); // the game moves it up before it goes on
@@ -186,7 +245,7 @@ public final class Trip {
     /** The part of a block that is in the way of a box in the middle of px, pz, or null for none. */
     private int[] stops(final int bx, final int by, final int bz, final double px, final double pz) {
         final int what = land.at(bx, by, bz);
-        if (what == Lands.AIR || what == Floors.WATER) return null;
+        if (what == Lands.AIR || Lands.water(what)) return null;
         final int[] p = Lands.part(what);
         return bx + p[0] / 16.0 < px + half - HAIR && bx + p[3] / 16.0 > px - half + HAIR && bz + p[2] / 16.0 < pz + half - HAIR && bz + p[5] / 16.0 > pz - half + HAIR ? p : null;
     }
@@ -225,13 +284,13 @@ public final class Trip {
         return top(x, y, z) == y && !harm();
     }
 
-    /** Whether it stands on something that harms, or in water deeper than half its height. */
+    /** Whether it stands on something that harms, or in water deeper than half its height if it does not swim. */
     private boolean harm() {
         boolean on = false;
         for (int bz = floor(z - half + HAIR); bz <= floor(z + half - HAIR); bz++) {
             for (int bx = floor(x - half + HAIR); bx <= floor(x + half - HAIR); bx++) {
                 if (land.at(bx, floor(y + HAIR) - 1, bz) == Floors.HARM) on = true;
-                if (land.at(bx, floor(y + body.paces.get(0).high() * 0.55), bz) == Floors.WATER) return true;
+                if (body.swim == null && Lands.water(land.at(bx, floor(y + body.paces.get(0).high() * 0.55), bz))) return true;
             }
         }
         return on;

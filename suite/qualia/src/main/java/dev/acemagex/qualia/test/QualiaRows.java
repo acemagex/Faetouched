@@ -94,6 +94,8 @@ public final class QualiaRows {
                 .then(Commands.literal("inline-tag").executes(c -> start(c.getSource(), "inline-tag", this::inlineTag)))
                 .then(Commands.literal("placed").executes(c -> start(c.getSource(), "placed", () -> placed.broken(level, high(), this::step))))
                 .then(Commands.literal("placed-pushed").executes(c -> start(c.getSource(), "placed-pushed", () -> placed.pushed(level, high(), this::step))))
+                .then(Commands.literal("placed-carried").executes(c -> start(c.getSource(), "placed-carried", () -> placed.carried(level, high(), this::step))))
+                .then(Commands.literal("placed-kept").executes(c -> start(c.getSource(), "placed-kept", () -> placed.kept(level, high(), this::step))))
                 .then(Commands.literal("placed-saved").executes(c -> start(c.getSource(), "placed-saved", () -> placed.saved(level, high(), this::step))))
                 .then(Commands.literal("placed-cost").executes(c -> start(c.getSource(), "placed-cost", () -> placed.cost(level, high(), this::step)))))));
     }

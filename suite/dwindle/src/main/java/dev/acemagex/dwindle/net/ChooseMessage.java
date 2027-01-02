@@ -16,8 +16,14 @@ public record ChooseMessage(boolean next) implements CustomPacketPayload {
 
     private static final StreamCodec<RegistryFriendlyByteBuf, ChooseMessage> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, ChooseMessage::next, ChooseMessage::new);
 
+    /**
+     * Another number whenever an item of ours is sent in another form, as heaps and pouches are since 0.12.0: a client of another version is
+     * then told so when it joins, and not thrown out by what lies in the bag.
+     */
+    private static final String FORM = "2";
+
     public static void register(final RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToServer(TYPE, CODEC, (m, context) -> {
+        event.registrar(FORM).playToServer(TYPE, CODEC, (m, context) -> {
             if (context.player() instanceof ServerPlayer player) Hands.chooses(player, m.next() ? 1 : -1);
         });
     }

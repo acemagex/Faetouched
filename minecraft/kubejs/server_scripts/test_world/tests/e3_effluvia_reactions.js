@@ -49,7 +49,8 @@ var E3_REACTIONS = {
 var E3_NETHER = { evaporation: ['condensate', 'steam'], thaw_ultrawarm: ['rime', 'steam'] }
 var E3_EVERY = 2       // ticks between two looks
 var E3_CEILING = 600   // ticks until what has not happened has failed
-var E3_RARE = { sublimation: 4000, thunder_flash: 4000 } // a chance of 2% at each check
+// A chance of 2% at each check; and wheat on dry soil grows at one random tick in 13, of which the gas gives about one in 46 ticks.
+var E3_RARE = { sublimation: 4000, thunder_flash: 4000, fertilizing: 4000 }
 var E3_BUILD = 200     // ticks a chamber may take to be built: the chunks beside the plot must tick first
 
 TEST_WORLD_TESTS['E3'] = {

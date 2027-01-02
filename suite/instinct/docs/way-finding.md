@@ -3,7 +3,7 @@ title: "Instinct: Way-finding"
 summary: "How a body finds and follows a way over a map of floors, without the game: the map, the body, the search, the follower, what the game must hand over, the figures."
 kind: reference
 status: active
-updated: 2026-12-29
+updated: 2027-01-01
 covers:
   - suite/instinct/src/main/java/dev/acemagex/instinct/way/**
   - suite/instinct/src/main/java/dev/acemagex/instinct/tool/WayTrial.java
@@ -24,7 +24,7 @@ The package `way` finds a way for a body of any size over land it is handed, and
 |---|---|
 | `Floors` | the map: for each column of blocks the things in it, so every height a body can stand on and the room above. In cubes of 16, heights in sixteenths of a block. `Cube.AIR` is an empty one, `Cube.GONE` land that is not loaded: the edge of the world |
 | `Body`, `Limb` | what a body says of itself: width, paces each with the height of its box, turn, stride, steep ground, limbs, ways |
-| `Way`, `Ways` | the ways of going: walk, wade, drop, jump, let itself down, climb, leap. A new kind is one more `Way`, whose `look(Here)` offers places and their ticks |
+| `Way`, `Ways` | the ways of going: walk, wade, [swim, go under water](way-finding-water.md), drop, jump, let itself down, climb, leap. A new kind is one more `Way`, whose `look(Here)` offers places and their ticks |
 | `Search` | looks for a way, a little at a time |
 | `Route`, `Leg` | what it found: straight legs, each with its way, pace, ticks, room and the ground along it; or why there is none |
 | `Follower` | takes the body along a route, a tick at a time |
@@ -93,11 +93,10 @@ All of it is there: `world.Finder` begins a search for a creature and takes it o
 
 ## Not built
 
-Checked against the code on 2026-12-26; what creatures lack beside their ways has [its own list](not-built.md). All but the last three are in [the design](../../../knowledge/archive/proposals/state-tree.md), [the author's notes](../../../reference/research/2026-12-17-state-tree-survey/12-author-notes.md) on it, or [the survey of movement](../../../reference/research/2026-12-24-creature-movement.md) (coming back from a drop, water, aiming ahead).
+Checked against the code on 2026-12-26; what creatures lack beside their ways has [its own list](not-built.md). All but the last three are in [the design](../../../knowledge/archive/proposals/state-tree.md), [the author's notes](../../../reference/research/2026-12-17-state-tree-survey/12-author-notes.md) on it, or [the survey of movement](../../../reference/research/2026-12-24-creature-movement.md) (coming back from a drop, aiming ahead).
 
 - **Felling trees at a sprint, and pushing through leaves** (note 10): both are walls to it, and it goes round.
 - **Coming back from a drop:** it goes down as far as its body may, and does not ask whether a way leads up again. Only on the best way so far does it stop before one.
-- **Swimming:** one that was pushed into deep water [walks out along the bottom](way-finding-walk.md#what-it-cannot-do-yet), and one that `dives` walks there of its own accord.
 - **A map kept for a guardian's area or a dungeon, and a judgement of a place** before a guardian is put there (notes 1, 2 and 8). The cubes that all creatures share are kept only while somebody uses them.
 - **Searches on another processor core** (notes 2 and 8): all are done on the server's thread. The package is ready for it, as no search reads the world.
 - **Footing (note 9), room for arms and a slower pace on steep ground for the game's creatures:** the package has them, but no body file can name limbs for its `way`.

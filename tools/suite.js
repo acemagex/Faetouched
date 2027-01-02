@@ -161,8 +161,11 @@ const SUITE_MODS = [
   // Heddle 0.36.0 adds a second for Multiblocked2, under compat/mbd2/: a recipe condition that asks a Heddle rule. LDLib2
   // finds the class itself by its @LDLRegister annotation; it stands under Multiblocked2, as under Photon. That class loads
   // on both sides, so the client-only packages of both libraries are marked (optionalClient).
-  { id: 'heddle', name: 'Heddle', requires: [], optional: { kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], photon: ['com/lowdragmc/photon/', 'com/lowdragmc/lowdraglib2/'], geckolib: ['software/bernie/geckolib/'], curios: ['top/theillusivec4/curios/'], mbd2: ['com/lowdragmc/mbd2/', 'com/lowdragmc/lowdraglib2/'] }, compileAgainst: ['kubejs', 'rhino', 'photon', 'geckolib', 'ldlib2', 'curios', 'mbd2'],
-    optionalClient: ['com/lowdragmc/mbd2/client/', 'com/lowdragmc/lowdraglib2/client/', 'com/lowdragmc/lowdraglib2/gui/ui/rendering/', 'com/lowdragmc/lowdraglib2/gui/ui/window/', 'com/lowdragmc/lowdraglib2/gui/hud/'] },
+  // Heddle 0.39.0 adds two client hooks for faces with a light and a material of their own: Sodium, with Fabric's renderer interface
+  // that it carries and speaks, and Iris.
+  { id: 'heddle', name: 'Heddle', requires: [], optional: { kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], photon: ['com/lowdragmc/photon/', 'com/lowdragmc/lowdraglib2/'], geckolib: ['software/bernie/geckolib/'], curios: ['top/theillusivec4/curios/'], mbd2: ['com/lowdragmc/mbd2/', 'com/lowdragmc/lowdraglib2/'],
+    sodium: ['net/caffeinemc/mods/sodium/client/', 'net/fabricmc/fabric/api/renderer/v1/'], iris: ['net/irisshaders/iris/'] }, compileAgainst: ['kubejs', 'rhino', 'photon', 'geckolib', 'ldlib2', 'curios', 'mbd2', 'sodium', 'iris'],
+    optionalClient: ['net/caffeinemc/mods/sodium/client/', 'net/fabricmc/fabric/api/renderer/v1/', 'net/irisshaders/iris/', 'com/lowdragmc/mbd2/client/', 'com/lowdragmc/lowdraglib2/client/', 'com/lowdragmc/lowdraglib2/gui/ui/rendering/', 'com/lowdragmc/lowdraglib2/gui/ui/window/', 'com/lowdragmc/lowdraglib2/gui/hud/'] },
   // Qualia's KubeJS binding (B-097) names KubeJS and Rhino, the same way as Heddle's plugin; its Jade plugin (B-098)
   // names Jade's api, found by Jade through its @WailaPlugin annotation; its EMI plugin (B-108, Qualia 0.8.0) names
   // EMI's api, found by EMI through its @EmiEntrypoint annotation in the mods' scan data, under compat/emi/client/.
@@ -214,11 +217,11 @@ const SUITE_MODS = [
       clientPrefixes: ['com/dtteam/dynamictrees/client/', 'com/dtteam/dynamictrees/model/', 'com/dtteam/dynamictrees/entity/render/'] } } },
   // Nock (CR-19a, 0.1.0: the tillering stick; 0.4.0, its EMI plugin under compat/emi/client/).
   { id: 'nock', name: 'Nock', requires: ['heddle', 'stint'], optional: { emi: ['dev/emi/emi/'] }, compileAgainst: ['emi'] },
-  // Cotter (CC-1, 0.1.0: gas from open pipe ends; CC-3, 0.2.0: grades through machines): requires Heddle, and Create, which it stands
+  // Cotter (CC-1, 0.1.0: gas from open pipe ends; CC-3, 0.2.0: grades through machines; 0.3.0: placed blocks on contraptions): requires Heddle, and Create, which it stands
   // beside and, alone of all, may patch on the server too (patches: tools/suite-patches.js holds it to what that allows). catnip is the library
   // nested in Create's jar that Create's own signatures name. The client prefixes are the packages of both that hold nothing but
   // client code (read in 6.0.10's jar); the client classes that sit among common ones they can't name.
-  { id: 'cotter', name: 'Cotter', requires: ['heddle'], optional: {}, compileAgainst: ['create'], patches: { mod: 'create' },
+  { id: 'cotter', name: 'Cotter', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'] }, compileAgainst: ['create'], patches: { mod: 'create' },
     requiresOutside: { create: { prefixes: ['com/simibubi/create/', 'net/createmod/catnip/'],
       clientPrefixes: [
         ...['foundation/render', 'foundation/item/render', 'foundation/model', 'foundation/blockEntity/renderer', 'foundation/gui/widget', 'foundation/ponder', 'infrastructure/ponder',
@@ -235,7 +238,8 @@ const SUITE_MODS = [
       // taffy and yoga: the layout libraries nested in LDLib2's jar that LDLib2's own signatures name
       ldlib2: { prefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/', 'org/appliedenergistics/yoga/'], clientPrefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/', 'org/appliedenergistics/yoga/'] } } },
   // Dwindle: a player's body follows its size, and grows back only where there is room.
-  { id: 'dwindle', name: 'Dwindle', requires: ['heddle'], optional: {}, compileAgainst: [] },
+  // Dwindle 0.13.0 asks LambDynamicLights how strongly a creature shines, for the light in a tiny room: a client hook.
+  { id: 'dwindle', name: 'Dwindle', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'], lambdynlights: ['dev/lambdaurora/lambdynlights/'] }, compileAgainst: ['lambdynlights'], optionalClient: ['dev/lambdaurora/lambdynlights/'] },
   // Wicket: standalone, a castle beside the title menu, on a server of its own that the game starts. Its jar holds a second,
   // small one with that server's start class (suite/wicket/build.gradle).
   { id: 'wicket', name: 'Wicket', standalone: true, requires: [], optional: {}, jna: ['dev/acemagex/wicket/room/Rest'], compileAgainst: [] },

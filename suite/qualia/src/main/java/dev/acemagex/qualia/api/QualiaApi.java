@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -19,6 +21,7 @@ import net.minecraft.util.Unit;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -269,6 +272,70 @@ public final class QualiaApi {
         return services().line(Objects.requireNonNull(value, "value"));
     }
 
+    // ---- placed blocks (0.14.0)
+
+    /**
+     * For a mod that is about to take a placed block away and set it down elsewhere, as a contraption does: takes up what
+     * Qualia keeps for the block that stands there, and forgets it there, so it exists once. Call it before the block goes.
+     *
+     * @return what to hand to {@link #layPlaced}; it may be saved, and what it says is Qualia's own affair. Null if nothing
+     *         is kept for the block, or its chunk is not loaded
+     * @since 0.14.0
+     */
+    @Nullable
+    public static CompoundTag liftPlaced(final ServerLevel level, final BlockPos pos) {
+        return services().liftPlaced(Objects.requireNonNull(level, "level"), Objects.requireNonNull(pos, "pos"));
+    }
+
+    /**
+     * Keeps what was {@linkplain #liftPlaced taken up} for the block that stands there now; lost if that is another block,
+     * or if it can't be read. Call it after the block is set, once for each time something was taken up.
+     *
+     * @param lifted null for a block that had nothing: what an earlier block may have left at this place is then let go of
+     * @since 0.14.0
+     */
+    public static void layPlaced(final ServerLevel level, final BlockPos pos, @Nullable final CompoundTag lifted) {
+        services().layPlaced(Objects.requireNonNull(level, "level"), Objects.requireNonNull(pos, "pos"), lifted);
+    }
+
+    // ---- a block that is an item for a while (0.15.0)
+
+    /**
+     * For a mod that takes a placed block apart and keeps it as its item: puts what Qualia keeps for the block that stands there onto that
+     * item, and forgets it there, so it exists once. Call it before the block goes. Nothing happens if nothing is kept, or the chunk is
+     * not loaded.
+     *
+     * @param onto one plain item of that block; for a block that was several, such as a double slab, it gets what the first of them had
+     * @since 0.15.0
+     */
+    public static void liftPlacedOnto(final ServerLevel level, final BlockPos pos, final ItemStack onto) {
+        services().liftPlacedOnto(Objects.requireNonNull(level, "level"), Objects.requireNonNull(pos, "pos"), Objects.requireNonNull(onto, "onto"));
+    }
+
+    /**
+     * Keeps this item's values for the block that stands there now, as if it had been placed there by hand. What was kept there before is
+     * let go of, for a plain item too, and for one that doesn't place that block. Call it after the block is set, and use the item up: its
+     * values stay on it.
+     *
+     * @since 0.15.0
+     */
+    public static void layPlacedFrom(final ServerLevel level, final BlockPos pos, final ItemStack from) {
+        services().layPlacedFrom(Objects.requireNonNull(level, "level"), Objects.requireNonNull(pos, "pos"), Objects.requireNonNull(from, "from"));
+    }
+
+    /**
+     * Gives a block's drops what they would get if it were broken in the world: its own item what it was placed from, and the rest nothing,
+     * or the same too with the block tag {@code qualia:grades_all_drops}. A drop that has values already keeps them.
+     *
+     * @param broken the block that is gone
+     * @param was    the item it was
+     * @param drops  plain items; one of several that gets what the others don't is split off and added, so the list must be one that grows
+     * @since 0.15.0
+     */
+    public static void gradeDrops(final BlockState broken, final ItemStack was, final List<ItemStack> drops) {
+        services().gradeDrops(Objects.requireNonNull(broken, "broken"), Objects.requireNonNull(was, "was"), Objects.requireNonNull(drops, "drops"));
+    }
+
     // ---- effects (0.5.0)
 
     /**
@@ -387,6 +454,22 @@ public final class QualiaApi {
 
         /** Since 0.5.0. */
         boolean hasEffects(ResourceLocation quale);
+
+        /** Since 0.14.0. */
+        @Nullable
+        CompoundTag liftPlaced(ServerLevel level, BlockPos pos);
+
+        /** Since 0.14.0. */
+        void layPlaced(ServerLevel level, BlockPos pos, @Nullable CompoundTag lifted);
+
+        /** Since 0.15.0. */
+        void liftPlacedOnto(ServerLevel level, BlockPos pos, ItemStack onto);
+
+        /** Since 0.15.0. */
+        void layPlacedFrom(ServerLevel level, BlockPos pos, ItemStack from);
+
+        /** Since 0.15.0. */
+        void gradeDrops(BlockState broken, ItemStack was, List<ItemStack> drops);
 
         /** Since 0.8.0. */
         Ingredient ingredient(List<String> items, List<JsonObject> require);

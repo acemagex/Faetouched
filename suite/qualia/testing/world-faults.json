@@ -81,7 +81,7 @@
       "key": "qualia/placed",
       "row": "placed",
       "file": "qualia/src/main/java/dev/acemagex/qualia/placed/PlacedBlocks.java",
-      "from": "giveBack(loot, state.getBlock().asItem(), entry.each());",
+      "from": "giveBack(loot, state.getBlock().asItem(), each);",
       "to": ""
     },
     {
@@ -89,7 +89,7 @@
       "key": "qualia/placed",
       "row": "placed",
       "file": "qualia/src/main/java/dev/acemagex/qualia/placed/PlacedBlocks.java",
-      "from": "write(chunk, pos, null);",
+      "from": "if (own || !fits(entry, standing(chunk, pos))) write(chunk, pos, null);",
       "to": ""
     },
     {
@@ -123,6 +123,38 @@
       "file": "qualia/src/main/java/dev/acemagex/qualia/placed/PlacedBlocks.java",
       "from": "left(level, from, moving.getMovedState().getBlock())",
       "to": "null"
+    },
+    {
+      "name": "placed: what is taken up stays there too",
+      "key": "qualia/placed-carried",
+      "row": "placed-carried",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/placed/PlacedBlocks.java",
+      "from": "        write(chunk, pos, null);\n        return own ? entry : null;",
+      "to": "        return own ? entry : null;"
+    },
+    {
+      "name": "placed: what was carried is laid down for any block",
+      "key": "qualia/placed-carried",
+      "row": "placed-carried",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/placed/PlacedBlocks.java",
+      "from": "entry != null && fits(entry, standing(chunk, pos)) ? entry : null);",
+      "to": "entry);"
+    },
+    {
+      "name": "placed: an item's values are kept for any block",
+      "key": "qualia/placed-kept",
+      "row": "placed-kept",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/placed/PlacedBlocks.java",
+      "from": "        keep(level, pos, places(from, level.getBlockState(pos).getBlock()) ? from.get(values.get()) : null);",
+      "to": "        keep(level, pos, from.get(values.get()));"
+    },
+    {
+      "name": "placed: a block that was an item for a while drops plain ones",
+      "key": "qualia/placed-kept",
+      "row": "placed-kept",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/placed/PlacedBlocks.java",
+      "from": "        if (one != null) grade(drops, broken, List.of(one));",
+      "to": "        if (one != null && broken.isAir()) grade(drops, broken, List.of(one));"
     },
     {
       "name": "placed: the list is not saved",
