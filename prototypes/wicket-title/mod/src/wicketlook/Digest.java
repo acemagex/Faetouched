@@ -4,6 +4,7 @@ import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
@@ -14,29 +15,38 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import javax.management.JMException;
 import javax.management.ObjectName;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.client.GuiMessage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.RegistryDataLoader;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.storage.loot.LootDataType;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.config.ModConfigs;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.registries.DataPackRegistriesHooks;
 
 /** What a running world holds, and what it left on the disk, as sorted lines, to lay an opening beside the castle against a normal one. */
 final class Digest {
@@ -54,7 +64,17 @@ final class Digest {
             s.registryAccess().registries().forEach(e -> { tags(e.value(), o); for (var k : e.value().keySet()) o.add("key " + e.key().location() + " " + k); });
             s.reloadableRegistries().get().registries().forEach(e -> { for (var k : e.value().keySet()) o.add("reloadable " + e.key().location() + " " + k); });
             RegistryOps<JsonElement> ops = s.registryAccess().createSerializationContext(JsonOps.INSTANCE);
-            for (RecipeHolder<?> h : s.getRecipeManager().getRecipes()) o.add("recipe " + h.id() + " " + h.value().getClass().getName() + " " + hash(ops, h));
+            // which of two recipes for the same things wins goes by their order
+            Map<Object, StringBuilder> order = new LinkedHashMap<>();
+            for (RecipeHolder<?> h : s.getRecipeManager().getRecipes()) {
+                o.add("recipe " + h.id() + " " + h.value().getClass().getName() + " " + hash(ops, h));
+                order.computeIfAbsent(BuiltInRegistries.RECIPE_TYPE.getKey(h.value().getType()), k -> new StringBuilder()).append(h.id()).append(' ');
+            }
+            order.forEach((k, v) -> o.add("order " + k + " " + Integer.toHexString(v.toString().hashCode())));
+            for (AdvancementHolder a : s.getAdvancements().getAllAdvancements()) holds("advancement " + a.id(), Advancement.CODEC, ops, a.value(), o);
+            DataPackRegistriesHooks.getDataPackRegistriesWithDimensions().forEach(r -> dataPacks(s.registryAccess(), r, o));
+            LootDataType.values().forEach(t -> loot(s.reloadableRegistries().get(), t, o));
+            for (ResourceLocation f : s.getFunctions().getFunctionNames()) o.add("function " + f);
             for (ModConfig c : ModConfigs.getConfigSet(ModConfig.Type.SERVER)) {
                 o.add("config " + c.getFileName() + " loaded " + (c.getLoadedConfig() != null));
                 if (c.getSpec() instanceof ModConfigSpec m) values(c.getFileName(), m.getValues(), o);
@@ -75,6 +95,19 @@ final class Digest {
                 o.add("config spectrelib " + c.getClass().getMethod("getFileName").invoke(c) + " = " + (data == null ? "none" : ((UnmodifiableConfig) data).valueMap()));
             }
         } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+    }
+
+    private static <T> void dataPacks(RegistryAccess from, RegistryDataLoader.RegistryData<T> d, List<String> o) { registry(from, d.key(), d.elementCodec(), o); }
+    private static <T> void loot(RegistryAccess from, LootDataType<T> t, List<String> o) { registry(from, t.registryKey(), t.codec(), o); }
+    private static <T> void registry(RegistryAccess from, ResourceKey<? extends Registry<T>> key, Codec<T> codec, List<String> o) {
+        RegistryOps<JsonElement> ops = from.createSerializationContext(JsonOps.INSTANCE);
+        from.<T>registry(key).ifPresent(r -> r.entrySet().forEach(e -> holds("holds " + key.location() + " " + e.getKey().location(), codec, ops, e.getValue(), o)));
+    }
+    /** What it would read as in a data pack. One that can't be told is named, so that saves.js says how many were not compared. */
+    private static <T> void holds(String what, Codec<T> codec, RegistryOps<JsonElement> ops, T it, List<String> o) {
+        String told = null;
+        try { told = codec.encodeStart(ops, it).result().map(JsonElement::toString).orElse(null); } catch (RuntimeException | StackOverflowError e) { /* named below */ }
+        o.add(told == null ? "untold " + what : what + " " + Integer.toHexString(told.hashCode()));
     }
 
     private static String hash(RegistryOps<JsonElement> ops, RecipeHolder<?> h) {

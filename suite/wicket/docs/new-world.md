@@ -27,7 +27,7 @@ Plus on the wheel of worlds has the wheel shrink into its middle, and the menu f
 
 | Class | What it does |
 |---|---|
-| `client.newworld.Reading` | Reads the game's data for a new world in the background, in small steps, so the castle goes on |
+| `client.newworld.Reading` | Reads the game's data for a new world on [Wicket's own thread](door.md#how-a-world-opens), so the castle goes on |
 | `client.newworld.Making` | Closes, reads, keeps the page, makes the world, or shows the page |
 | `client.newworld.Typing` | A line that takes the keys: while somebody types, no key walks or opens anything |
 | `client.newworld.Land` | World Preview's map, drawn into a picture for the room |

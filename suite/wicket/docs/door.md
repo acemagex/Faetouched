@@ -26,6 +26,13 @@ The game keeps every value of "the" session in one field each, and the two [take
 
 **The castle stays in view while the world is read** (`Reading`). The game's own way of opening it runs unchanged, with all that other mods do in it. Only its two pages without a question, "reading world data" and "preparing resources", are left out, and pictures and ticks go on where the game would stand still until the data is there. Every real question still comes. A world that is given up meanwhile is read to its end and then closed, since the game can't be told to stop in between. With too little memory for a world beside the castle, the pages show as ever.
 
+**It is read on a thread of Wicket's own** (`Apart`). The game does two parts of it on the thread that draws: finding the packs and the world's registries, and after that the steps in which each mod takes up its data. Those steps follow each other without a pause, so the castle stood still twice, for about a second each time in the whole pack.
+
+- **One thread, for every world of a game:** the steps rely on their order, and KubeJS keeps something for every thread it ran on.
+- **A mod that needs the drawing thread gets it,** since pictures go on and take up what is waiting for them.
+- **Only for a world chosen in the castle** and for the data of a new one. Every other opening is the game's own.
+- **`read_apart = false`** brings the game's own way back, if a mod can't bear it.
+
 1. **Wicket takes over at the last step** of the game's own way, `Minecraft.doWorldLoad`. Every question has been asked by then: BCLib's repair, a backup, experimental settings.
 2. Its server starts in the game, and the game joins it unseen. The world ticks and its land is drawn in the background (`Beside`).
 3. It is `READY` when most of the land in view is there, nothing new has come for half a second and all of it is drawn. A world that is stuck is taken as it is: once no new land has come for a minute, or after five minutes in all.

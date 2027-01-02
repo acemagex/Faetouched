@@ -38,6 +38,8 @@
 //   node run.js pack door menu   the menu for a new world in the wheel's place (MenuPart): World Preview's map, the game's own page behind its
 //                        three dots, and a world made in it, held against the map and gone through
 //
+//   node run.js door read   a chosen world's data read on Wicket's own thread and in the game's own way, entry by entry beside ordinary openings (ReadPart, saves.js),
+//                           and cut off in every way there is; "pack door read" too: there the castle stood still for it
 //   node run.js door hall   four worlds gone through, by turns with the item groups built while the door loads and without (HallPart), with ModernFix:
 //                        the pictures of the hall, those at the step, and every group held against one built anew. "pack" too: that is where it counts
 //
@@ -81,7 +83,7 @@ const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-ti
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
 const beside = folder(argv, work, env.fail), isNeighbour = neighbour(beside);
 if ((beside || process.env.FAETOUCHED_CLIENT_TURN) && argv.includes('--press-accept')) env.fail('--press-accept starts a javaw.exe, which stops a neighbour: not with --beside or in a client\'s turn');
-const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), START = DOOR && argv.includes('start'), MAPS = DOOR && argv.includes('maps'), MENU = MAPS || DOOR && argv.includes('menu'), ONCE = DOOR && argv.includes('once'), PASSAGE = argv.includes('passage'), WORKS = argv.includes('works'), FLIGHT = PASSAGE || WORKS || argv.includes('flight'), WAIT = DOOR && argv.includes('wait'), BACK = DOOR && argv.includes('back'), STAND = DOOR && argv.includes('stand'), HALL = DOOR && argv.includes('hall'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK && (PASSAGE || WORKS) ? 30 : PACK || DOOR ? 20 : 10;
+const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), START = DOOR && argv.includes('start'), MAPS = DOOR && argv.includes('maps'), MENU = MAPS || DOOR && argv.includes('menu'), ONCE = DOOR && argv.includes('once'), PASSAGE = argv.includes('passage'), WORKS = argv.includes('works'), FLIGHT = PASSAGE || WORKS || argv.includes('flight'), WAIT = DOOR && argv.includes('wait'), BACK = DOOR && argv.includes('back'), STAND = DOOR && argv.includes('stand'), HALL = DOOR && argv.includes('hall'), READ = DOOR && argv.includes('read'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK && (PASSAGE || WORKS) ? 30 : PACK || DOOR ? 20 : 10;
 if (START && !(ACCEPT && PACK)) env.fail('"start" is played with "pack" and --press-accept only');
 if (MENU && (!PACK || START || PAGE || ACCEPT)) env.fail('"menu" is played with "pack door", and in a castle that is lent');
 const WITHOUT = argv.includes('--without') ? argv[argv.indexOf('--without') + 1] || '' : null;
@@ -490,7 +492,7 @@ async function play(test, part, all) {
   for (const f of ['logs/latest.log', 'crash-reports', 'wicketlook', 'wicket/castle/console.txt', 'wicket/castle/start.args', 'wicket/castle/logs', 'wicket/castle/crash-reports', ...(fs.existsSync(path.join(game, 'wicket/castle')) ? fs.readdirSync(path.join(game, 'wicket/castle')) : []).filter((f) => /^gc-\d+\.txt$/.test(f)).map((f) => 'wicket/castle/' + f)]) if (fs.existsSync(path.join(game, f))) fs.cpSync(path.join(game, f), path.join(out, path.basename(f)), { recursive: true });
   console.log(`${part}: exit ${code} after ${Math.round((Date.now() - begun) / 1000)} s, ${free.toFixed(1)} GB was free, ${least.toFixed(1)} at the lowest${why ? ', STOPPED: ' + why : ''}`);
   if (/author/.test(why)) process.exit(6);
-  if (PACK && DOOR && !MENU && !PAGE) maps(begun);
+  if (PACK && DOOR && !MENU && !PAGE && !READ) maps(begun);
   return { part, out, why };
 }
 
@@ -537,6 +539,7 @@ function judge({ part, out }) {
     if (l.kind === 'hall') console.log(`the hall, ${l.save}, ${l.ahead ? 'WITH' : 'without'} the building: usual picture ${l.usual} ms, one in twenty over ${l.slow20}, longest ${l.longest}; ${l.over33} over 33 and ${l.over50} over 50 of ${l.pictures} in ${l.seconds} s; the slowest ${l.slowest.join(', ')}${l.built ? `; ${l.built} of them held a building, and it pushed ${l.pushedOver33} over 33 ms and ${l.pushedOver50} over 50, in ms: ${l.slowestBuilt.join(', ')}` : ''}`);
     if (l.kind === 'sharpness') console.log(`the open door drawn at ${l.share}${l.again ? ', again' : ''}: ${l.rate} pictures a second, usual picture ${l.usual} ms, window ${l.window}, ${l.shaders ? 'with' : 'without'} shaders`);
     if (l.kind === 'unsteady') console.log(`item groups that come out otherwise each time they are built, ${l.save}: ${l.groups.join('; ') || 'none'}`);
+    if (l.kind === 'read') console.log(`read, ${l.save}, ${l.apart ? "on Wicket's thread" : "in the game's own way"}: ${l.ms} ms and ${l.pictures} pictures until its server began; the longest ${l.longest} ms, all over 50 together ${l.held}; the slowest ${l.slowest.join(', ')}`);
     if (l.kind === 'groups') console.log(`the item groups, ${l.save}: built anew in ${l.ms} ms; the slowest ${l.slowest.join(', ')}`);
     if (l.kind === 'group failed') console.log(`the item group ${l.name} could not be built anew: ${l.why}`);
     if (l.kind === 'in') console.log(`time: ${l.when}, the player was in the castle ${s(l.ms)} after the game was started`);
@@ -586,6 +589,7 @@ function judge({ part, out }) {
     }
   }
   if (part === 'door') more += saves.report(path.join(out, 'wicketlook'), PACK);
+  if (part === 'read') more += saves.reportRead(path.join(out, 'wicketlook'));
   if (['door-own', 'back', 'stand'].includes(part)) {
     const log = path.join(out, 'latest.log');
     for (const x of saves.judgeLog(fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '')) { console.log(`${x.ok ? 'ok  ' : 'FAIL'} ${x.name}${x.ok ? '' : ': ' + x.more}`); if (!x.ok) more++; }
@@ -610,7 +614,7 @@ function judge({ part, out }) {
   const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : PASSAGE ? '-passage' : WORKS ? '-works' : FLIGHT ? '-flight' : '')), played = [];
   fs.rmSync(all, { recursive: true, force: true });
   // the first start finds nothing in the computer's memory yet, so the two whose times are compared come after it
-  const parts = START ? ['start-own', 'asleep-own'] : MENU ? [MAPS ? 'maps' : 'menu'] : PAGE ? ['page-unmended', 'page'] : WAIT ? ['wait'] : BACK ? ['back'] : STAND ? ['stand'] : HALL ? ['hall'] : ONCE ? ['door-once'] : WORKS ? ['works', 'works-next'] : PASSAGE ? (PACK || argv.includes('plain') ? ['passage'] : ['passage', 'passage-shaders']) : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK ? [] : ['door-next']), ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
+  const parts = START ? ['start-own', 'asleep-own'] : MENU ? [MAPS ? 'maps' : 'menu'] : PAGE ? ['page-unmended', 'page'] : WAIT ? ['wait'] : BACK ? ['back'] : STAND ? ['stand'] : HALL ? ['hall'] : READ ? ['read'] : ONCE ? ['door-once'] : WORKS ? ['works', 'works-next'] : PASSAGE ? (PACK || argv.includes('plain') ? ['passage'] : ['passage', 'passage-shaders']) : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK ? [] : ['door-next']), ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
   for (const part of parts) {
     played.push(await play(test, part, all));
     if (played.at(-1).why) break; // stopped from outside: the next would fare no better
