@@ -89,7 +89,7 @@
 
 ## Lessons Routers
 
-- `knowledge/lessons/index.md` (router, 4 KB): Categorized engineering, pack, and workflow traps that could repeat — split into always-loaded core rules, path-scoped domain rules, and archive.
+- `knowledge/lessons/index.md` (router, 5 KB): Categorized engineering, pack, and workflow traps that could repeat — split into always-loaded core rules, path-scoped domain rules, and archive.
 
 - `knowledge/lessons/archive/index.md` (router, 1 KB): Retired lessons kept verbatim with their retirement reason so any rule can be restored; never auto-loaded into sessions.
 
