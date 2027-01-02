@@ -80,7 +80,7 @@ By `prototypes/wicket-title/run.js`, 2027-01-01, in the small game, and `door` i
 
 - How long it takes to let the castle go in the whole pack, now that it can fall into play.
 - Whether JEI's start could come before the first step. For the item groups it gained nothing.
-- Why EMI once began again by itself, 67 ms after a walk back and in again. Wicket hadn't asked for it, and it cost no slow picture.
+- Whether it is Just Enough Structures that has EMI begin again by itself, some 70 to 130 ms after a step back in. It fits: whoever leaves a world within two seconds finds 3,919 of 109,270 recipes missing, that mod took 0 ms in every such list and in no full one, and EMI read again once they were back in the world. It cost no slow picture.
 - **A world with settings of its own for a SpectreLib mod** (Comforts): a file in the world's `serverconfig` folder. After a step back in it goes on with the settings for all worlds until it is opened anew, since the castle's are thrown away with the world's (`OtherMods.forgetTheCastlesSettings`). The file stays as it is.
 - Going back to a castle from a server. The castle ends before a server is joined.
 - Other players who see the door.

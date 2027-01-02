@@ -1,4 +1,5 @@
 {
+  "block.handandhearth.pattern_board": "Pattern Board",
   "block.handandhearth.trial_clam": "Trial Clam",
   "block.handandhearth.trial_heap": "Trial Heap",
   "block.handandhearth.trial_rack": "Trial Rack",
@@ -6,6 +7,8 @@
   "block.handandhearth.trial_vessel": "Trial Vessel",
   "block.handandhearth.trial_wheel": "Trial Wheel",
   "config.jade.plugin_handandhearth.stores": "Pools and levels of a station",
+  "handandhearth.board.no_station": "No station within %s blocks goes by it",
+  "handandhearth.board.picked": "Picked for the %s",
   "handandhearth.command.list": "%s station(s), %s process(es), %s file(s) refused",
   "handandhearth.command.list.none": "nothing",
   "handandhearth.command.list.station": "%s, by the %s clock: %s",

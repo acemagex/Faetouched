@@ -1,6 +1,6 @@
 ---
 title: "Heddle Documentation"
-summary: "Canonical standalone technical documentation for Heddle (0.39.0), the shared library beneath the systems suite."
+summary: "Technical documentation of Heddle (0.39.0), the shared library beneath the systems suite."
 kind: router
 status: active
 updated: 2027-01-01
@@ -11,7 +11,7 @@ covers:
 
 # Heddle (`0.39.0`)
 
-Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version `"13"`, MIT). Supplies rule registries, cross-mod hooks, world actions, activities, scenes, carving, and client services with zero pack content.
+Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version `"13"`, MIT). Rule registries, cross-mod hooks, world actions, activities, scenes, carving and client services, no pack content.
 
 ## Architecture & Core Hooks
 
@@ -46,15 +46,15 @@ Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version
 | [stack-parts.md](stack-parts.md) | spec | `StackParts`: the named stacks an assembled stack is made of, read only |
 | [activities.md](activities.md) | spec | Player activity arbitration, priority bands, lifecycle rules, and player clock |
 | [claims.md](claims.md) | spec | Band-ordered `InputClaims` resolving button ownership across mods |
-| [body-size.md](body-size.md) | spec | `BodySize`: a length, a pace or a push for a small body; `SmallBodies`: between tiny and large |
+| [body-size.md](body-size.md) | spec | `BodySize`: a length, pace or push for a small body; `SmallBodies`: between tiny and large |
 | [player-data.md](player-data.md) | spec | Persistent per-player data slots and private client sync |
 | [targets.md](targets.md) | spec | Pluggable target kinds (`block`, `block_blob`, `zone`, `entity`), anchors, and `target_number` |
-| [timed-input.md](timed-input.md) | spec | Beat-based timed input sessions, real-time judging, and server bounds |
-| [timing-readout.md](timing-readout.md) | guide | Client timing diagnostics, CSV readout, and `/heddle calibrate` |
-| [scenes-props-and-drawings.md](scenes-props-and-drawings.md) | spec | Scenes, frames, posed props (GeckoLib hook), a tint over them, decals/ribbons/darken-grain, text |
+| [timed-input.md](timed-input.md) | spec | Beat-based timed input, judged in real time, server bounds |
+| [timing-readout.md](timing-readout.md) | guide | Client timing, CSV readout, `/heddle calibrate` |
+| [scenes-props-and-drawings.md](scenes-props-and-drawings.md) | spec | Scenes, frames, posed props (GeckoLib hook), a tint, decals/ribbons/darken-grain, text |
 | [scenes-cell-bodies.md](scenes-cell-bodies.md) | spec | `Drawing.Body`: a `CellGrid` workpiece drawn solid, its guide and a client's own chips |
-| [scenes-weaves.md](scenes-weaves.md) | spec | `Drawing.Weave`: small models in rows (mail rings) drawn as one, changed row by row |
-| [scenes-in-front.md](scenes-in-front.md) | spec | A scene in front of the world, in full light: a menu that nothing covers |
+| [scenes-weaves.md](scenes-weaves.md) | spec | `Drawing.Weave`: rows of small models (rings of mail) drawn as one, changed by the row |
+| [scenes-in-front.md](scenes-in-front.md) | spec | A scene in front of the world, in full light: a menu nothing covers |
 | [scenes-sheets.md](scenes-sheets.md) | spec | `Sheet`: something that bends, its form, the crosshair on it and its drawing |
 | [scenes-picking-and-effects.md](scenes-picking-and-effects.md) | spec | Pick volumes (`Boxes`, `Cells`, `Faces`, `Surface`) and effect slot/runs (Photon hook) |
 | [own-faces.md](own-faces.md) | spec | `OwnFace`: a face with its own light and material, with or without shaders |
@@ -62,6 +62,7 @@ Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version
 | [spell-files.md](spell-files.md) | spec | A spell's visuals made in Photon (`.spellfx`): moments, colours, the plain mark without it |
 | [client-cues-and-hud.md](client-cues-and-hud.md) | spec | Block-face cues, shared HUD row, `heddle-client.toml`, `/heddle cue` |
 | [client-outlines.md](client-outlines.md) | spec | Block outlines, face-set outlines (`NEAR`/`FACING`/`ALL`), and see-through pass order |
+| [patterns.md](patterns.md) | spec | A board of one mod picks the pattern for a station of another |
 | [station-words.md](station-words.md) | spec | `Accessed`: when a station shows its words |
 
 ## Scripting, Schemas, Commands & Testing
@@ -73,4 +74,4 @@ Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version
 | [commands.md](commands.md) | reference | Server and client `/heddle` command reference |
 | [schemas.md](schemas.md) | reference | Embedded JSON Schemas (`META-INF/heddle/schemas/`) and doc markers |
 | [typings.md](typings.md) | reference | Embedded KubeJS TypeScript typings (`META-INF/heddle/typings/heddle.d.ts`) |
-| [testing.md](testing.md) | guide | JUnit tests, suite mutants, bare server, world faults, the pack's test world, what only a real game shows |
+| [testing.md](testing.md) | guide | Unit tests, mutants, bare server, world faults, test world, what only a game shows |

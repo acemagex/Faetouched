@@ -78,6 +78,30 @@
       "keep": ["{work}/truly-tiny/runs"]
     },
     {
+      "name": "small-tiny-hands",
+      "plays": "A tiny player who builds: sets tiny blocks down, takes them up, heaps and the pouch in the hand and in the bag, and a stone with a name opened and made whole again.",
+      "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
+      "minutes": 10,
+      "gb": 6,
+      "shaders": true,
+      "steps": [
+        ["prototypes/truly-tiny/run.js", "--hands", "--work", "{work}/truly-tiny"]
+      ],
+      "keep": ["{work}/truly-tiny/runs"]
+    },
+    {
+      "name": "small-tiny-light",
+      "plays": "Light on tiny blocks: the same twenty views of small scenes, once of real blocks and once of tiny ones, without the shader pack and with it, laid side by side.",
+      "passed": "The runner says so itself: every view was seen twice from the same place, a torch in a tiny hand lights the ground close by alone and lights it plainly, a standing house costs nothing, and the scene was played to its end.",
+      "minutes": 22,
+      "gb": 6,
+      "shaders": true,
+      "steps": [
+        ["prototypes/truly-tiny/run.js", "--lights", "--work", "{work}/truly-tiny"]
+      ],
+      "keep": ["{work}/truly-tiny/runs"]
+    },
+    {
       "name": "small-plate",
       "plays": "The knee plate on Anneal's anvil: rings, blows, a dent, turning, the finished knee.",
       "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",

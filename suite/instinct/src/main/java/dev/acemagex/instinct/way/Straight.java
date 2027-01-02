@@ -51,7 +51,7 @@ final class Straight {
                 if (Math.abs(y[i + 1] - y[back]) >= rise) for (int k = i; k >= back && !slow[k]; k--) slow[k] = true;
             }
         }
-        for (int i = 0; i < ways.length; i++) until[i + 1] = until[i] + (ways[i].foot ? Math.max(took[i], far(i) / g.speed(Floors.SKY, slow[i], ways[i] == g.wades)) : took[i]);
+        for (int i = 0; i < ways.length; i++) until[i + 1] = until[i] + (ways[i].foot ? Math.max(took[i], far(i) / g.speed(Floors.SKY, slow[i], g.how(ways[i]))) : took[i]);
         begin(0);
     }
 
@@ -67,12 +67,21 @@ final class Straight {
         from = at;
         chosen = false;
         tries = at;
-        while (tries < ways.length && ways[tries].foot && (tries == at || Math.hypot(x[tries + 1] - x[at], z[tries + 1] - z[at]) <= LONGEST)) tries++;
+        final boolean dips = dips(at);
+        while (tries < ways.length && (dips ? dips(tries) && (tries == at || Ways.Under.sunken(y[tries])) : ways[tries].foot) && (tries == at || Math.hypot(x[tries + 1] - x[at], z[tries + 1] - z[at]) <= LONGEST)) tries++;
+    }
+
+    private boolean dips(final int i) {
+        return i < ways.length && ways[i] instanceof Ways.Under;
     }
 
     /** Tries one more line. */
     void next() {
         if (done()) return;
+        if (dips(from)) {
+            dips();
+            return;
+        }
         if (!ways[from].foot) {
             crossing();
             return;
@@ -83,6 +92,20 @@ final class Straight {
         }
         final double t = sweep.go(x[from], z[from], y[from], x[tries], z[tries], true);
         if (sweep.wants < 0) judge(!Double.isNaN(t) && sweep.y == y[tries] && t <= until[tries] - until[from] + SLOWER);
+    }
+
+    /** The same under water, where it goes straight through that, up or down as well. */
+    private void dips() {
+        final Depths water = sweep.depths();
+        if (!chosen && tries > from + 1) {
+            sweep.looks += tries - from;
+            final boolean can = water.line(x[from], y[from] / 16.0, z[from], x[tries], y[tries] / 16.0, z[tries]);
+            if (water.wants >= 0) sweep.wants = water.wants;
+            else judge(can && water.counts(Math.hypot(x[tries] - x[from], z[tries] - z[from]), (y[tries] - y[from]) / 16.0) <= until[tries] - until[from] + SLOWER);
+            return;
+        }
+        legs.add(water.leg(x[from], y[from] / 16.0, z[from], x[tries], y[tries] / 16.0, z[tries]));
+        begin(tries);
     }
 
     /** The line tried last could not be looked at: as if it led nowhere. */

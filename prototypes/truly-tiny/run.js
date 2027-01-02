@@ -210,8 +210,15 @@ async function play(test) {
   if (/crash report/.test(why)) for (const f of files(path.join(game, 'crash-reports'))) console.log(fs.readFileSync(f, 'utf8').split(/\r?\n/).filter((l) => /^Description|Failure message|Currently,/.test(l.trim())).slice(0, 20).join('\n'));
   if (!fs.existsSync(path.join(game, 'results.jsonl'))) return 1;
   const judged = spawnSync(process.execPath, [path.join(__dirname, 'check.js'), game, ...(golem ? ['--golem'] : [])], { stdio: 'inherit' }).status;
-  if (lights) spawnSync(path.join(env.jdk, 'bin/java.exe'), [path.join(__dirname, 'Pairs.java'), path.join(game, 'shots')], { stdio: 'inherit' });
-  return code === 0 ? judged : 1;
+  return code === 0 ? judged || (lights ? pairs(game) : 0) : 1;
+}
+
+/** The single pictures go into a folder of their own and their sheets into "shots", which is all that leaves another PC: 15 MB in place of 80. */
+function pairs(game) {
+  const shots = path.join(game, 'shots'), into = path.join(game, 'pairs');
+  fs.mkdirSync(into);
+  for (const f of fs.readdirSync(shots)) if (/-(real|tiny)\.png$/.test(f)) fs.renameSync(path.join(shots, f), path.join(into, f));
+  return spawnSync(path.join(env.jdk, 'bin/java.exe'), [path.join(__dirname, 'Pairs.java'), into], { stdio: 'inherit' }).status === 0 ? 0 : 1;
 }
 
 (async () => {

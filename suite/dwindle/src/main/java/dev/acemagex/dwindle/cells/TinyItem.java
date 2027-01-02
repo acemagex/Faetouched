@@ -123,6 +123,8 @@ public final class TinyItem extends BlockItem {
         super.appendHoverText(stack, context, lines, flag);
         final Carried all = in(stack).orElse(null);
         if (all == null) return;
+        final Piece remains = all.cells().remains();
+        if (remains != null) lines.addAll(remains.kind().lines(context.level()));
         final int tiny = all.cells().standing() - all.cells().left();
         if (tiny > 0) lines.add(Component.translatable("dwindle.carried.blocks", tiny).withStyle(ChatFormatting.GRAY));
         final List<ItemStack> lies = context.registries() == null ? List.of() : all.lies(context.registries());

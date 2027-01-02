@@ -3,6 +3,7 @@ package trulytiny;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import dev.acemagex.dwindle.cells.House;
+import dev.acemagex.dwindle.cells.Piece;
 import dev.acemagex.dwindle.cells.Spot;
 import dev.acemagex.dwindle.cells.TinyBlockEntity;
 import dev.acemagex.dwindle.cells.TinyCells;
@@ -283,7 +284,7 @@ final class Lights {
                 return;
             }
             final BlockState stone = Blocks.STONE.defaultBlockState();
-            final TinyCells uncut = TinyCells.uncut(stone);
+            final TinyCells uncut = TinyCells.uncut(Piece.of(stone));
             Scene.level().setBlock(at, stone, 2);
             TinyBlockEntity.begins(Scene.level(), at, uncut).put(uncut.with(cells));
         });

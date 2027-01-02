@@ -179,6 +179,8 @@ function selfTest() {
   t('hands: a heap stays beside the pouch', (o) => { o('pouch')['heaps beside it'] = 1; }, 1, judgeHands, goodHands);
   t('hands: the wheel turns the hotbar', (o) => { o('pouch')['the hotbar stays'] = false; }, 1, judgeHands, goodHands);
   t('hands: the wheel chooses nothing', (o) => { o('pouch')['chosen then'] = o('pouch')['chosen first']; }, 1, judgeHands, goodHands);
+  t('hands: the name is not sent', (o) => { o('pouch')['its tiny ones'] = '0 Old Stone'; }, 1, judgeHands, goodHands);
+  t('hands: the name is lost at the end', (o) => { o('pouch')['the stone with its name again'] = 0; }, 1, judgeHands, goodHands);
   t('hands: a click in creative takes two', (o) => { o('creative')['left standing'] = 2; }, 1, judgeHands, goodHands);
   t('hands: a large hand builds', (o) => { o('large').more = 1; }, 1, judgeHands, goodHands);
   t('lights: nothing wrong', () => {}, 0, judgeLights, goodLights);
@@ -563,7 +565,8 @@ function judgeCarry(all) {
 }
 
 const goodHands = () => [{ part: 'built', 'a stone': true, 'a fence beside it': true, stairs: true, earth: true, 'a stone against a stone': true, 'a flower on the real grass': true, 'the fence joins': true, 'left of the stone': '15 and 4094', 'a furnace': false,
-  'ticks to the first': 7, 'ticks to the second': 12, crumbs: 40, 'the largest crumb': 0.0018, 'stones then': '16 and 0', 'the fence lets go': true }, { part: 'pouch', 'heaps beside it': 0, 'chosen first': 'minecraft:oak_fence', 'chosen then': 'minecraft:spruce_stairs', 'the hotbar stays': true, 'earth out of it': true },
+  'ticks to the first': 7, 'ticks to the second': 12, crumbs: 40, 'the largest crumb': 0.0018, 'stones then': '16 and 0', 'the fence lets go': true }, { part: 'pouch', 'heaps beside it': 0, 'chosen first': 'minecraft:oak_fence', 'chosen then': 'minecraft:spruce_stairs', 'the hotbar stays': true, 'earth out of it': true,
+  'a stone with a name': true, 'its tiny ones': '4095 Old Stone', 'plain ones beside them': 0, 'the stone with its name again': 1 },
 { part: 'creative', 'left standing': 3 }, { part: 'large', more: 0, 'looks at tiny blocks': true }, { part: 'over' }];
 
 /** A tiny player builds with the real buttons. How heaps and the pouch look is for eyes. */
@@ -581,6 +584,7 @@ function judgeHands(all) {
   say(b.crumbs > 0 && b['the largest crumb'] < 0.005, 'the crumbs of a tiny blow are tiny', [b.crumbs, b['the largest crumb']]);
   say(p['heaps beside it'] === 0 && p['earth out of it'] === true, 'the pouch takes the heaps in and sets down what it holds', p);
   say(p['chosen first'] && p['chosen then'] && p['chosen first'] !== p['chosen then'] && p['the hotbar stays'] === true, 'the wheel chooses another kind, and the hotbar stays', p);
+  say(p['a stone with a name'] === true && p['its tiny ones'] === '4095 Old Stone' && p['plain ones beside them'] === 0 && p['the stone with its name again'] === 1, 'a stone with a name is opened, its tiny ones have the name, and it is whole again with it', p);
   // stone, fence, stairs, earth and flower stood there
   say(c['left standing'] === 3, 'in creative a click takes one', c);
   say(g.more === 0 && g['looks at tiny blocks'] === true, 'a large hand sets none down', g);

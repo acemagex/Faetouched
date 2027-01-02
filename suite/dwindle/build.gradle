@@ -1,4 +1,5 @@
-// Dwindle: requires Heddle and may name only its api package (tools/suite.js check enforces it on the built classes).
+// Dwindle: requires Heddle and may name only its api package, and Qualia's from compat/qualia, which is loaded only with Qualia
+// (tools/suite.js check enforces both on the built classes).
 // Shared settings are in suite/build.gradle; this file holds only what is Dwindle's own.
 
 // Plain Java tests (no game): run by every build. They get the mod's own classpath.
@@ -20,6 +21,7 @@ def lightsJars = tasks.register('lightsJars', Sync) {
 
 dependencies {
     implementation project(':heddle')
+    compileOnly project(':qualia')
     carriesJars modDep('lambdynlightsJar', lambdynlights_modrinth_coord)
     compileOnly files(lightsJars.map { fileTree(it.destinationDir) { include '*.jar' } })
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'

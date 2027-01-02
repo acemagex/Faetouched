@@ -53,5 +53,8 @@
   { "id": "dwindle-small-sets", "watches": ["dwindle/small-furniture-is-set-down"], "cmd": "dwindle test row small-sets", "waitFor": "\\[dwindle-test\\] small-sets ok", "failOn": "\\[dwindle-test\\] small-sets FAIL", "timeoutMin": 2 },
   { "id": "dwindle-small-takes", "watches": ["dwindle/small-furniture-comes-back-once"], "cmd": "dwindle test row small-takes", "waitFor": "\\[dwindle-test\\] small-takes ok", "failOn": "\\[dwindle-test\\] small-takes FAIL", "timeoutMin": 2 },
   { "id": "dwindle-small-falls", "watches": ["dwindle/small-furniture-falls-with-its-hold"], "cmd": "dwindle test row small-falls", "waitFor": "\\[dwindle-test\\] small-falls ok", "failOn": "\\[dwindle-test\\] small-falls FAIL", "timeoutMin": 2 },
-  { "id": "dwindle-small-sum", "watches": ["dwindle/small-furniture-comes-back-once"], "cmd": "dwindle test row small-sum", "waitFor": "\\[dwindle-test\\] small-sum ok", "failOn": "\\[dwindle-test\\] small-sum FAIL", "timeoutMin": 5 }
+  { "id": "dwindle-small-sum", "watches": ["dwindle/small-furniture-comes-back-once"], "cmd": "dwindle test row small-sum", "waitFor": "\\[dwindle-test\\] small-sum ok", "failOn": "\\[dwindle-test\\] small-sum FAIL", "timeoutMin": 5 },
+  { "id": "dwindle-own-opens", "watches": ["dwindle/tiny-blocks-carry-what-they-had"], "cmd": "dwindle test row own-opens", "waitFor": "\\[dwindle-test\\] own-opens ok", "failOn": "\\[dwindle-test\\] own-opens FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-own-whole", "watches": ["dwindle/whole-again-by-what-is-alike"], "cmd": "dwindle test row own-whole", "waitFor": "\\[dwindle-test\\] own-whole ok", "failOn": "\\[dwindle-test\\] own-whole FAIL", "timeoutMin": 5 },
+  { "id": "dwindle-own-sum", "watches": ["dwindle/tiny-blocks-carry-what-they-had"], "cmd": "dwindle test row own-sum", "waitFor": "\\[dwindle-test\\] own-sum ok", "failOn": "\\[dwindle-test\\] own-sum FAIL", "timeoutMin": 5 }
 ]

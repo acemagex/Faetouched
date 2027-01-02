@@ -19,6 +19,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
+import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.gui.components.tabs.TabNavigationBar;
@@ -34,6 +35,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.SignableCommand;
 import net.minecraft.network.protocol.game.ServerboundSwingPacket;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.DirectoryLock;
 import net.minecraft.world.Difficulty;
@@ -644,6 +646,7 @@ final class DoorPart {
             begins();
             s.clear();
             Scene.fact(save + ": there is a way", door.noWay() == null, door.noWay());
+            if (!dev.acemagex.wicket.door.Hooks.hold()) { s.over("no hook of Wicket's is missing, so its door isn't shut for the whole run", dev.acemagex.wicket.door.Hooks.missing()); return; }
             Scene.line("chosen", "save", save);
             // a click on the wheel has done it already. If not, that is a failed fact of its own, and the trial goes on
             if (door.state().stage() == Beyond.Stage.NOTHING || !onTheWheel(save)) door.choose(new Beyond.Save(save));
@@ -695,7 +698,7 @@ final class DoorPart {
         playedIn(save);
         if (plant) {
             s.act("planted: a setting", () -> Digest.plant = true);
-            tables("planted-setting");
+            tables("planted-setting", MC::getSingleplayerServer);
             s.act("and back", () -> Digest.plant = false);
         }
         leave(save, false);
@@ -717,7 +720,7 @@ final class DoorPart {
             Digest.chat(save);
         });
         s.act("look at what the land is called", () -> alike(save, MC.level, MC.player.blockPosition()));
-        tables(save);
+        tables(save, MC::getSingleplayerServer);
         halves.world(save);
     }
 
@@ -809,9 +812,9 @@ final class DoorPart {
 
     private static boolean both(Set<String> names) { return names.contains("gamemode") && names.contains("wicketlook"); }
 
-    private void tables(String label) {
+    void tables(String label, Supplier<? extends MinecraftServer> of) {
         boolean[] done = {false};
-        s.act("write down the running world", () -> { done[0] = false; MC.getSingleplayerServer().execute(() -> { Digest.tables(MC.getSingleplayerServer(), label); done[0] = true; }); });
+        s.act("write down the running world", () -> { done[0] = false; MinecraftServer it = of.get(); it.execute(() -> { Digest.tables(it, label); done[0] = true; }); });
         s.until("written", 120, () -> done[0]);
     }
 
@@ -932,7 +935,7 @@ final class DoorPart {
     }
     @SuppressWarnings("unchecked")
     private static Collection<String> caught() { return (Collection<String>) field("Guard", null, "CAUGHT"); }
-    private static boolean locked(String save) { try { return DirectoryLock.isLocked(MC.getLevelSource().getLevelPath(save)); } catch (IOException x) { throw new IllegalStateException(x); } }
+    static boolean locked(String save) { try { return DirectoryLock.isLocked(MC.getLevelSource().getLevelPath(save)); } catch (IOException x) { throw new IllegalStateException(x); } }
     private static boolean hooks() { try { return (Boolean) Class.forName("dev.acemagex.wicket.door.Hooks").getMethod("hold").invoke(null); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); } }
     static boolean there(String c) { try { Class.forName(c, false, DoorPart.class.getClassLoader()); return true; } catch (ClassNotFoundException x) { return false; } }
 

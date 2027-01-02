@@ -239,7 +239,7 @@ const SUITE_MODS = [
       ldlib2: { prefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/', 'org/appliedenergistics/yoga/'], clientPrefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/', 'org/appliedenergistics/yoga/'] } } },
   // Dwindle: a player's body follows its size, and grows back only where there is room.
   // Dwindle 0.13.0 asks LambDynamicLights how strongly a creature shines, for the light in a tiny room: a client hook.
-  { id: 'dwindle', name: 'Dwindle', requires: ['heddle'], optional: { lambdynlights: ['dev/lambdaurora/lambdynlights/'] }, compileAgainst: ['lambdynlights'], optionalClient: ['dev/lambdaurora/lambdynlights/'] },
+  { id: 'dwindle', name: 'Dwindle', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'], lambdynlights: ['dev/lambdaurora/lambdynlights/'] }, compileAgainst: ['lambdynlights'], optionalClient: ['dev/lambdaurora/lambdynlights/'] },
   // Wicket: standalone, a castle beside the title menu, on a server of its own that the game starts. Its jar holds a second,
   // small one with that server's start class (suite/wicket/build.gradle).
   { id: 'wicket', name: 'Wicket', standalone: true, requires: [], optional: {}, jna: ['dev/acemagex/wicket/room/Rest'], compileAgainst: [] },

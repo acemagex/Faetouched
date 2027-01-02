@@ -122,13 +122,19 @@ public final class TinyBlockEntity extends BlockEntity implements Clearable {
         return here;
     }
 
-    /** With nothing missing any more it is the real block again. */
+    /** With one kind alone in it, and no place left, it is that real block, and has what each of them carried. */
     public void heals() {
-        if (level == null || cells.left() < TinyCells.SIZE) return;
-        final TinyCells all = cells;
-        final BlockState real = Block.updateFromNeighbourShapes(all.rest(), level, worldPosition);
+        final Piece all = level instanceof ServerLevel ? cells.all() : null;
+        final ItemStack one = all == null ? ItemStack.EMPTY : all.kind().real(level.registryAccess()).orElse(ItemStack.EMPTY);
+        if (one.isEmpty()) return;
+        final TinyCells was = cells;
+        final BlockState real = Block.updateFromNeighbourShapes(all.state(), level, worldPosition);
         clearContent();
-        if (!level.setBlock(worldPosition, real.isAir() ? all.rest() : real, Block.UPDATE_ALL)) put(all);
+        if (!level.setBlock(worldPosition, real.isAir() ? all.state() : real, Block.UPDATE_ALL)) {
+            put(was);
+            return;
+        }
+        Keeper.now().lays((ServerLevel) level, worldPosition, one);
     }
 
     /** Softer and higher than the large one's, from where it stands. */
@@ -229,9 +235,15 @@ public final class TinyBlockEntity extends BlockEntity implements Clearable {
     void gone() {
         if (level == null || level.isClientSide) return;
         // of what is left of a real block one gets what the same tool gives of the whole one
-        if (cells.rest() != null) cells = cells.became(taker.gets ? Yield.of((ServerLevel) level, worldPosition, cells.rest(), taker.tool, taker.who) : null);
-        if (cells.left() == TinyCells.SIZE) {
-            Block.popResource(level, worldPosition, new ItemStack(cells.rest().getBlock()));
+        final Piece rest = cells.remains();
+        if (rest != null) {
+            final BlockState gives = taker.gets ? Yield.of((ServerLevel) level, worldPosition, rest.state(), taker.tool, taker.who) : null;
+            cells = cells.became(gives == null ? null : Yield.of(rest, gives, level.registryAccess()));
+        }
+        final Piece all = cells.all();
+        final ItemStack whole = all == null ? ItemStack.EMPTY : all.kind().real(level.registryAccess()).orElse(ItemStack.EMPTY);
+        if (!whole.isEmpty()) {
+            Block.popResource(level, worldPosition, whole);
         } else if (cells.standing() > 0 && level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS)) {
             Block.popResource(level, worldPosition, takeUp(level.registryAccess()));
         }
@@ -361,7 +373,7 @@ public final class TinyBlockEntity extends BlockEntity implements Clearable {
     @Override
     public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
         final CompoundTag tag = new CompoundTag();
-        tag.put(CELLS, cells.save());
+        tag.put(CELLS, cells.looks());
         final IntArrayList open = new IntArrayList();
         for (final Chest c : chests.values()) if (c.hands > 0) open.add(c.spot);
         tag.putIntArray(OPEN, open.toIntArray());
@@ -388,7 +400,7 @@ public final class TinyBlockEntity extends BlockEntity implements Clearable {
         for (final int c : cells.chests()) if (open.contains(c) != up.contains(c)) moved.put(c, level.getGameTime());
         up.clear();
         up.addAll(open);
-        final CompoundTag was = cells.save();
+        final CompoundTag was = cells.looks();
         if (was.equals(tag.getCompound(CELLS))) return;
         cells = TinyCells.load(tag.getCompound(CELLS), registries);
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 0);

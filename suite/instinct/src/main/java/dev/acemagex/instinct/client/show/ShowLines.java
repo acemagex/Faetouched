@@ -63,6 +63,8 @@ final class ShowLines {
     private static final int TURN = 0xFFFFAA33;
     /** The ways of going of one that finds its own way, beside walking; any other is a leap. */
     private static final int WADES = 0xFF4477FF;
+    private static final int SWIMS = 0xFF33FFCC;
+    private static final int UNDER = 0xFF8866FF;
     private static final int DROPS = 0xFFFF9933;
     private static final int CLIMBS = 0xFFFFE066;
     /** Where it makes for while it does not know yet whether a way leads there. */
@@ -252,6 +254,8 @@ final class ShowLines {
         return switch (word) {
             case "walk" -> WAY;
             case "wade" -> WADES;
+            case "swim" -> SWIMS;
+            case "under" -> UNDER;
             case "drop", "down" -> DROPS;
             case "climb" -> CLIMBS;
             default -> LEAP;

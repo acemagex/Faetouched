@@ -16,14 +16,19 @@ import javax.imageio.ImageIO;
 /**
  * Lays the pictures of run.js --lights side by side, and says how bright each half of a pair is.
  *
- * <pre>java Pairs.java (shots folder) [(shots folder of an earlier run)]</pre>
+ * <pre>java Pairs.java (folder of pairs) [(that of an earlier run)]</pre>
+ *
+ * The sheets go into the folder "shots" beside it.
  *
  * Each row: real blocks, tiny ones (and the tiny ones of the earlier run). Of every pair: how bright both are on average, 0 to 255, and how
  * far apart the patches of a grid of 16 by 9 are on average. Single pixels say nothing, since a shader moves them from picture to picture.
+ * "feet" is how bright the lowest ninth of the tiny picture is beside the real one. By torchlight outside it must be two thirds, or this fails.
  */
 public final class Pairs {
 
     private static final int W = 640, H = 360, HEAD = 26, ROWS = 7, ACROSS = 16, DOWN = 9;
+
+    private static final double PLAIN = 2 / 3.0;
 
     private record Row(String name, List<BufferedImage> pictures, String says) { }
 
@@ -34,14 +39,21 @@ public final class Pairs {
         try (Stream<Path> all = Files.list(shots)) {
             names = all.map(p -> p.getFileName().toString()).filter(n -> n.endsWith("-real.png")).map(n -> n.substring(0, n.length() - 9)).sorted().toList();
         }
-        System.out.printf("%-34s %6s %6s %7s%s%n", "picture", "real", "tiny", "apart", before == null ? "" : "   tiny before, apart before");
+        System.out.printf("%-34s %6s %6s %7s %6s%s%n", "picture", "real", "tiny", "apart", "feet", before == null ? "" : "   tiny before, apart before");
+        final Path sheets = Files.createDirectories(shots.resolveSibling("shots"));
+        int looked = 0, dark = 0;
         for (final boolean shaders : new boolean[] {false, true}) {
             final List<Row> rows = new ArrayList<>();
             for (final String n : names) {
                 if (n.endsWith("-shaders") != shaders) continue;
                 final List<BufferedImage> p = new ArrayList<>(List.of(read(shots, n + "-real"), read(shots, n + "-tiny")));
                 final double[] real = patches(p.get(0)), tiny = patches(p.get(1));
-                String says = String.format(Locale.ROOT, "%6.0f %6.0f %7.1f", mean(real), mean(tiny), apart(real, tiny));
+                final double feet = feet(tiny) / feet(real);
+                if (n.startsWith("ground-night-torch")) {
+                    looked++;
+                    if (!(feet >= PLAIN)) dark++;
+                }
+                String says = String.format(Locale.ROOT, "%6.0f %6.0f %7.1f %6.2f", mean(real), mean(tiny), apart(real, tiny), feet);
                 if (before != null && Files.exists(before.resolve(n + "-tiny.png"))) {
                     p.add(read(before, n + "-tiny"));
                     final double[] was = patches(p.get(2));
@@ -50,8 +62,11 @@ public final class Pairs {
                 System.out.printf("%-34s %s%n", n, says);
                 rows.add(new Row(n, p, says));
             }
-            for (int i = 0; i * ROWS < rows.size(); i++) sheet(rows.subList(i * ROWS, Math.min(rows.size(), (i + 1) * ROWS)), shots.resolveSibling("pairs" + (shaders ? "-shaders-" : "-plain-") + (i + 1) + ".png"));
+            for (int i = 0; i * ROWS < rows.size(); i++) sheet(rows.subList(i * ROWS, Math.min(rows.size(), (i + 1) * ROWS)), sheets.resolve("pairs" + (shaders ? "-shaders-" : "-plain-") + (i + 1) + ".png"));
         }
+        final boolean good = looked == 2 && dark == 0;
+        System.out.println((good ? "PASS" : "FAIL") + "  by torchlight the ground at a tiny one's feet is at least two thirds as bright as a large one's  [" + looked + " looked at, " + dark + " too dark]");
+        if (!good) System.exit(1);
     }
 
     private static BufferedImage read(final Path in, final String name) throws IOException {
@@ -100,6 +115,12 @@ public final class Pairs {
         double s = 0;
         for (final double v : of) s += v;
         return s / of.length;
+    }
+
+    private static double feet(final double[] of) {
+        double s = 0;
+        for (int x = 0; x < ACROSS; x++) s += of[(DOWN - 1) * ACROSS + x];
+        return s / ACROSS;
     }
 
     private static double apart(final double[] a, final double[] b) {

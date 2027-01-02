@@ -43,7 +43,7 @@ covers:
 
 | Saved | What it holds |
 |---|---|
-| `tiny.states` | The kinds, as the game writes block states, each with a list `small` of its small pieces, which say their place in `part` (1 to 8) |
+| `tiny.states` | The kinds, as the game writes block states, each with a list `small` of its small pieces, which say their place in `part` (1 to 8). In `own` lies what one [carries](tiny-grades.md), which no player's computer is sent |
 | `tiny.cells` | The bits |
 | `chests` | The items of each chest, and its spot in `cell` |
 
@@ -75,7 +75,7 @@ Whoever breaks the real block gets **all of it as one item**, chests and all, in
 
 **It stays small.** The item holds what the block saves, packed (`Carried`, in `dwindle:tiny_blocks`). With more than 20 KB it takes no chest more: those fall out beside it. So even 90 of them, a large chest's and a bag's, fit into the 2 MB of one message. It goes into no shulker box and no bundle. Into a chest of another tiny house it goes, by the same 20 KB.
 
-**Copied in creative** (the middle mouse button, with Ctrl too) it comes without what lies in the chests, which only the server knows.
+**Copied in creative** (the middle mouse button, with Ctrl too) it comes without what lies in the chests, and without grades and names: only the server knows of those.
 
 ## How They Are Drawn
 

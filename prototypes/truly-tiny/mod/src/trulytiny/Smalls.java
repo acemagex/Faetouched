@@ -204,7 +204,7 @@ final class Smalls {
             // the heaps come from the bag into the hand: the real ones go where they lay
             for (int i = 0; i < all.length; i++) {
                 for (int j = 9; j < 36; j++) {
-                    if (Heap.in(bag.getItem(j)) == null || !Heap.in(bag.getItem(j)).kind().equals(dev.acemagex.dwindle.hands.Pile.kind(all[i]))) continue;
+                    if (Heap.in(bag.getItem(j)) == null || !Heap.in(bag.getItem(j)).kind().equals(dev.acemagex.dwindle.cells.Kind.of(all[i]))) continue;
                     final ItemStack was = bag.getItem(i);
                     bag.setItem(i, bag.getItem(j));
                     bag.setItem(j, was);

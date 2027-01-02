@@ -1,8 +1,12 @@
 package dev.acemagex.wicket.client.door;
 
+import dev.acemagex.wicket.client.Apart;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 import net.minecraft.CrashReport;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
@@ -13,6 +17,9 @@ import net.minecraft.world.level.storage.LevelStorageSource;
  * A chosen world's data is read while the castle goes on. The game's own way stays as it is, with all that other mods do in it:
  * only its two pages of words are left out, and where it would stand still until the data is there, pictures and ticks go on
  * within the wait. The game does the same with its picture of a world's land.
+ *
+ * <p>What the game would do on its own thread meanwhile, finding the data and then each mod's step with it, goes to a thread of
+ * Wicket's ({@link Apart}): those steps follow each other without a pause, so the pictures between them would be none.
  */
 public final class Reading {
 
@@ -50,11 +57,22 @@ public final class Reading {
         return true;
     }
 
+    private static boolean mayGoOn() {
+        return quiet && !waits && Choosing.IT.isAsked();
+    }
+
+    /** The game begins to read, with {@code game} for the steps that it does itself. */
+    public static <R> CompletableFuture<R> read(final Executor game, final Function<Executor, CompletableFuture<R>> reading) {
+        if (mayGoOn() && Apart.isOn()) return Apart.read(() -> reading.apply(Apart.steps()));
+        Apart.settle(Minecraft.getInstance());
+        return reading.apply(game);
+    }
+
     /** True: the wait is over, and the castle went on in it. False: the game waits as it always did. */
     public static boolean goesOn(final Minecraft mc, final BooleanSupplier done) {
         // one that was given up may have failed to be read, and this is another
         unwanted = false;
-        if (!quiet || waits || !Choosing.IT.isAsked()) return false;
+        if (!mayGoOn()) return false;
         waits = true;
         try {
             final Method picture = Minecraft.class.getDeclaredMethod("runTick", boolean.class);

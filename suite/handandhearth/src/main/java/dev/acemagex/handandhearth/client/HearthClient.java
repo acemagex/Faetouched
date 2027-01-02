@@ -2,6 +2,7 @@ package dev.acemagex.handandhearth.client;
 
 import dev.acemagex.handandhearth.HandAndHearth;
 import dev.acemagex.handandhearth.HearthBlocks;
+import dev.acemagex.handandhearth.board.Served;
 import dev.acemagex.handandhearth.host.Pieces;
 import dev.acemagex.handandhearth.vessel.VesselBlock;
 import dev.acemagex.handandhearth.vessel.VesselEntity;
@@ -16,16 +17,20 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
-/** Hand and Hearth's client half: a half-worked piece says so, since any item may be one, and what is in a vessel has its colour. */
+/** Hand and Hearth's client half: a half-worked piece says so, since any item may be one, what is in a vessel has its colour, and the station a board serves is outlined. */
 @Mod(value = HandAndHearth.MOD_ID, dist = Dist.CLIENT)
 public final class HearthClient {
 
     public HearthClient(final IEventBus modBus) {
+        final ServedOutline served = new ServedOutline();
+        Served.shown = served::show;
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> served.tick());
         modBus.addListener(RegisterColorHandlersEvent.Block.class, e -> e.register(HearthClient::tint, HearthBlocks.all(VesselBlock.class)));
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, e -> {
             if (e.getItemStack().has(Pieces.WORK.get())) e.getToolTip().add(Component.translatable("handandhearth.piece.half_worked").withStyle(ChatFormatting.GRAY));
