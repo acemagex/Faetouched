@@ -68,6 +68,8 @@ Read from samples of the drawing thread in 14 joins of the whole pack (2027-01-0
 - Java's memory clearing, for the long hitches: 4 of 3,371 pauses took over 50 ms. For the small stutter it is the main cause, see above.
 - Immersive Portals, on entering the Nether on a quiet computer (one pair of runs).
 
+**Left as it is:** each world that is opened and closed in one session of the game leaves about 190 MB in memory. The author's decision of 2027-01-01 is to mend no more of it, since closing the game clears it ([what was found](../../fixes/docs/closed-worlds.md#what-a-held-server-still-weighs)).
+
 ## Rules for Mods and Scripts of This Pack
 
 - **The drawing thread and the server thread take no lock that a helper thread also takes.** Hand things over through queues without locks (`ConcurrentLinkedQueue`, not `LinkedBlockingQueue`).

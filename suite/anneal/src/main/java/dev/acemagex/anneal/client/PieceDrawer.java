@@ -6,6 +6,7 @@ import com.mojang.math.Axis;
 import dev.acemagex.anneal.data.AnnealData;
 import dev.acemagex.anneal.data.Plate;
 import dev.acemagex.anneal.piece.AnnealItems;
+import dev.acemagex.anneal.piece.PieceItem;
 import dev.acemagex.anneal.piece.PieceState;
 import dev.acemagex.anneal.piece.Reading;
 import dev.acemagex.anneal.rules.Metal;
@@ -27,7 +28,7 @@ import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
 /**
- * Draws a piece as the item its work names ({@code look}), tinted by its heat and lit by its glow: wherever the game draws
+ * Draws a piece as the item its work names ({@code look}), or as its blank while that is open ({@link PieceItem#shown}), tinted by its heat and lit by its glow: wherever the game draws
  * the stack, and lying on a station. The colour is worked out as it is drawn, so nothing is sent while a piece cools.
  */
 final class PieceDrawer extends BlockEntityWithoutLevelRenderer {
@@ -57,7 +58,7 @@ final class PieceDrawer extends BlockEntityWithoutLevelRenderer {
     void draw(final Reading r, final ItemDisplayContext context, final PoseStack pose, final MultiBufferSource buffers, final int light) {
         final Metal metal = r.metal();
         final double degrees = r.now().degrees();
-        final ItemStack shown = new ItemStack(r.work().look());
+        final ItemStack shown = new ItemStack(PieceItem.shown(AnnealData.client(), r.work(), r.now().blows()));
         final boolean left = context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
         if (r.work().plate().isPresent()) {
             sheet(r, shown, context, left, pose, buffers, light);

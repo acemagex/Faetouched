@@ -31,6 +31,8 @@ public final class AnnealSounds {
     public static final Supplier<SoundEvent> LAID = sound("laid");
     /** Fuel was laid into a fire, or taken out. */
     public static final Supplier<SoundEvent> FUEL = sound("fuel");
+    /** A pattern was stood at an anvil, or taken away. */
+    public static final Supplier<SoundEvent> PATTERN = sound("pattern");
     /** The last blow it needed. */
     public static final Supplier<SoundEvent> FINISHED = sound("finished");
 
