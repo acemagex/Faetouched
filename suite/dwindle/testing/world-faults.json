@@ -98,7 +98,7 @@
       "row": "dwindle-carve-rest",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyBlockEntity.java",
       "from": "        clearContent();\n        if (!level.setBlock(",
-      "to": "        if (!level.setBlock("
+      "to": "        if (cells.remains() == null) clearContent();\n        if (!level.setBlock("
     },
     {
       "name": "carving forgets what the block was when the world is left",
