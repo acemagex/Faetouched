@@ -32,9 +32,9 @@
       "name": "small doors forget the real block above",
       "key": "dwindle/small-furniture-is-set-down",
       "row": "dwindle-small-sets",
-      "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyWorks.java",
-      "from": "            if (in != Spot.NONE) return new Place(here, in);",
-      "to": "            if (in != Spot.NONE || to == Direction.DOWN) return new Place(here, Math.max(in, 0));"
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Hands.java",
+      "from": "        if (!blocks.stream().allMatch(b -> free(level, b))) return NO_AIR;",
+      "to": "        if (!free(level, small.real(one.at))) return NO_AIR;"
     },
     {
       "name": "carving gives a pixel of what would crumble",
