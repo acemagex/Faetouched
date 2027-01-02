@@ -171,14 +171,18 @@ function errorKind(entry) {
 }
 
 const entriesOf = (text) => text.split(/\r?\n(?=\[\d\d\w{3}\d{4} )/);
-/** What EMI held in each world of a start, in their order, when it was left. Nothing for one that was left before EMI was done. */
+/**
+ * What EMI held in each world of a start, in their order, when it was left. Nothing for one that was left before EMI was done.
+ * In the part "back" they are in most worlds for two seconds (`brief`). Just Enough Structures has no rows yet then, and has EMI read again once they are there.
+ */
 function emiHeld(text) {
   const held = [];
-  let kind = '', recipes = '', items = '';
+  let kind = '', recipes = '', items = '', brief = false;
   for (const e of entriesOf(text)) {
     const head = e.split(/\r?\n/)[0], step = (/STEP \d+ (.*)$/.exec(head) || [])[1] || '';
-    if (/^leave /.test(step) && kind) { held.push({ world: step.slice(6), crossed: kind === 'crossed', holds: recipes && items ? `${recipes} recipes and ${items} things` : '' }); kind = ''; }
-    else if (/^open /.test(step) || step === 'go through') { kind = step === 'go through' ? 'crossed' : 'ordinary'; recipes = items = ''; }
+    if (/^leave /.test(step) && kind) { held.push({ world: step.slice(6), crossed: kind === 'crossed', brief, holds: recipes && items ? `${recipes} recipes and ${items} things` : '' }); kind = ''; }
+    else if (/^open |^go through$|^through the door: /.test(step)) { kind = step.startsWith('open ') ? 'ordinary' : 'crossed'; brief = step.startsWith('through the door: '); recipes = items = ''; }
+    else if (/\[EMI\] Starting EMI reload/.test(head)) recipes = items = '';
     recipes = (/\[EMI\] Baked (\d+) recipes in/.exec(head) || [])[1] || recipes;
     items = (/, (\d+) total stacks$/.exec(head) || [])[1] || items;
   }
@@ -208,7 +212,7 @@ function judgeLog(text) {
     { ok: !!text && !said.length, name: 'the log holds no complaint about the two worlds', more: said.slice(0, 6).map((l) => l.slice(0, 220)).join(' | ') },
     // a start that opens no world as always has nothing to lay it against
     ...(compared ? [{ ok: !strange.length, name: 'beside the castle and after it no kind of error that ordinary openings lack', more: strange.slice(0, 8).map(([k, n]) => `${n} times ${k}`).join(' || ') }] : []),
-    ...(first ? [{ ok: held.some((h) => h.crossed) && held.every((h) => h.holds === first.holds || (!h.holds && !h.crossed)), name: "EMI holds as much in every world as in the game's first", more: held.map((h) => `${h.world}: ${h.holds || 'nothing'}`).join('; ') }] : []),
+    ...(first ? [{ ok: held.some((h) => h.crossed) && held.every((h) => h.holds === first.holds || (!h.holds && (!h.crossed || h.brief))), name: "EMI holds as much in every world as in the game's first", more: held.map((h) => `${h.world}: ${h.holds || 'nothing'}`).join('; ') }] : []),
   ];
 }
 
