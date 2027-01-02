@@ -107,6 +107,11 @@ public final class TinyCells {
         return spot < 0 || spot >= Spot.ALL ? Blocks.AIR.defaultBlockState() : kind(Spot.cell(spot)).at(Spot.part(spot));
     }
 
+    /** Whether small pieces stand in a tiny block. */
+    public boolean furnished(final int cell) {
+        return !kind(cell).small().isEmpty();
+    }
+
     private Cell kind(final int cell) {
         return kinds.get(cells.get(cell));
     }
@@ -150,6 +155,13 @@ public final class TinyCells {
             if (!c.whole().isAir()) what.at(i, c.whole());
             for (int p = 1; p <= c.small().size(); p++) if (!c.at(p).isAir()) what.at(i + SIZE * p, c.at(p));
         }
+    }
+
+    /** How many blocks stand in it, whole and small. */
+    public int standing() {
+        final int[] out = {0};
+        forEach((spot, s) -> out[0]++);
+        return out[0];
     }
 
     /** Every block that occurs, each once. */
@@ -322,6 +334,7 @@ public final class TinyCells {
             }
             kinds.add(c);
         }
+        if (kinds.stream().filter(c -> !c.equals(Cell.AIR)).mapToInt(Cell::count).sum() > MOST) return NONE;
         final long[] raw = tag.getLongArray(CELLS);
         final int bits = bits(kinds.size());
         if (raw.length != (SIZE + 64 / bits - 1) / (64 / bits)) return NONE;

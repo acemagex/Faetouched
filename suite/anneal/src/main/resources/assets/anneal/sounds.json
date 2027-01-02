@@ -1,4 +1,13 @@
 {
+  "pattern": {
+    "subtitle": "anneal.subtitle.pattern",
+    "sounds": [
+      {
+        "name": "minecraft:block.wood.place",
+        "type": "event"
+      }
+    ]
+  },
   "sheet_hit": {
     "subtitle": "anneal.subtitle.sheet_hit",
     "sounds": [

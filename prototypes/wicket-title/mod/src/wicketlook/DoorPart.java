@@ -177,6 +177,19 @@ final class DoorPart {
         if (there(ASTAGES)) s.act("look at the stopwatch", () -> Scene.fact("control: AStages' stopwatch ran all the while", stopwatch().isRunning(), stopwatch()));
     }
 
+    /**
+     * One world through the door and back, and none opened as always before it: each of those leaves 120 to 200 MB behind, which a player's
+     * evening hasn't. So nothing here is held against an ordinary opening. For what the door costs in memory.
+     */
+    void straight() {
+        s.first();
+        copies();
+        s.lend();
+        s.in("before the door");
+        halves.castleAtFirst();
+        through("door", true);
+    }
+
     /** Wicket's own castle from the yes on, and one world through its door and back, as on a player's first evening. Nothing is lent. */
     void start() {
         s.first();
@@ -896,6 +909,10 @@ final class DoorPart {
         s.ticks(60);
         s.act("remember", () -> level = MC.player.experienceLevel);
         leave("source", false);
+        copies();
+    }
+
+    private void copies() {
         s.act("copies", () -> { for (String n : copies) copy(Path.of("saves/source"), Path.of("saves", n)); });
     }
 

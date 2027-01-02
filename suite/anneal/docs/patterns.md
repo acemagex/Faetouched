@@ -1,0 +1,60 @@
+---
+title: "Anneal: Patterns"
+summary: "Several things from one blank (0.3.0): a pattern at the anvil's foot picks which, until the first good blow; the pattern key and its rules, art and sound files."
+kind: spec
+status: active
+updated: 2027-01-01
+covers:
+  - suite/anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java
+  - suite/anneal/src/main/java/dev/acemagex/anneal/station/SmithsAnvilBlock.java
+  - suite/anneal/src/main/java/dev/acemagex/anneal/test/PatternRows.java
+---
+
+# Patterns (0.3.0)
+
+Several works may start from one blank. Then a **pattern** says which: an item that stands on the ground at the smith's anvil, leaning against it, for everyone to see. Any item can be one; a work names its own with the key [`pattern`](#the-pattern-key). A pattern is never used up.
+
+**What stands at the anvil's foot is what counts, and only one can stand there.** Where a blank has one work, nobody is asked for a pattern.
+
+## At the Anvil
+
+| The smith | Then |
+|---|---|
+| Uses the anvil with a pattern in the main hand | It stands at the foot, on the side they stand on, and its name is said. One that stood there comes back to the hand or the pack; with no room, nothing changes and they are told |
+| Sneaks and uses it with an empty main hand | They lift the piece. With no piece there, the pattern |
+| Strikes with no pattern there, or one of another metal | Nothing: no blow, no crack, no visit. A line says to lay one |
+| Strikes with the right one there | The blow lands. Each good one says what the piece becomes and how far it is |
+| Breaks the anvil | The pattern falls, as the piece does |
+
+- **A lump that is hammered clean first** asks for the pattern before its very first blow, since its smith is to go on while it is hot. Its own blows are the same under any.
+- **The first good blow decides.** Until then another pattern can be laid, also between the lump's last blow and the next one. From then on the piece is what it is, on any anvil, in a chest and after a restart, and takes its own work's look and name. Before it, it has its blank's.
+- **While one smith strikes,** the [visit](architecture.md#a-visit-to-the-anvil) keeps everyone else from swapping the pattern or taking it. Before the first blow, whoever laid the last one has it.
+- A machine that clicks as a player does lays none and takes none.
+
+**How it is kept:** the anvil saves the item and its side (`AnvilEntity`, `pattern`). The piece saves nothing new. While it has no good blow and its blank has several works, it is open (`Definitions.open`), and the work it names, the first of them by ID, only stands in. The anvil writes the picked one with the blow (`AnvilEntity.decide`). That is why works of one blank must be alike in all that can happen to an open piece.
+
+## The `pattern` Key
+
+<!-- schema: none: only the keys that differ, not a whole file -->
+```json
+{ "blank": "mypack:bar", "pattern": "mypack:knife_pattern", "look": "mypack:knife_blade", "result": { "item": "mypack:knife_blade" } }
+```
+
+These are the keys that differ from work to work; the rest are those of [every work](data-formats.md#a-work). Works that share a `blank`:
+
+- each name a `pattern`, and no two the same one;
+- have the same `metal`, and the same `limit` and `warn` in `burn` and in `crack`;
+- have no [`plate`](plates.md).
+
+A file that breaks one of these is refused, and the log says which. `blows`, `chill`, `forging`, `quench`, `finish` and what is left of a lost piece may differ. A `pattern` on the only work of its blank does nothing until a second work comes.
+
+The shipped blade's is `anneal:blade_pattern`. Its blank, `anneal:blade_blank`, is called "Iron Blank", because a pack adds more works to it.
+
+## Art and Sound Files
+
+Under `suite/anneal/src/main/resources/assets/anneal/`.
+
+| File | Stands in now |
+|---|---|
+| `models/item/blade_pattern.json` | The wooden sword's picture. At the anvil the same model is drawn, a little over half a block high; its outline has to be told from others three blocks away |
+| `sounds/pattern.ogg` | The game's `minecraft:block.wood.place`: heard as one is laid or taken. Name the file in `sounds.json` in its place |

@@ -16,7 +16,7 @@ Tries [Wicket](../../suite/wicket/docs/index.md) in a hidden, muted test client:
 
 **The trial sets Wicket's switch itself, both ways.** The pack's own `wicket-client.toml` holds whatever its player chose. Any other test client that copies the pack's config and waits for the title must write `castle = false` there, or it waits in front of the terms or the castle.
 
-Results and pictures go to `~/faetouched-wicket-title/`, or the folder given with `--work`. `--heap <MB>` gives the game another heap than the trial's own, `--castle-heap <MB>` the lent castle. Whichever of the two runs out of memory ends at once, and the trial says so in one line and fails. `--beside <folder>` lets one other test client run at the same time ([two clients at once](../two-clients/README.md)); not with `--press-accept`.
+Results and pictures go to `~/faetouched-wicket-title/`, or the folder given with `--work`. `--heap <MB>` gives the game another heap than the trial's own, `--castle-heap <MB>` the lent castle. `run.js pack door --world <folder>` takes a copy of that world in place of the one that was played last. Whichever of the two runs out of memory ends at once, and the trial says so in one line and fails. `--beside <folder>` lets one other test client run at the same time ([two clients at once](../two-clients/README.md)); not with `--press-accept`.
 
 ## The terms
 
@@ -98,7 +98,7 @@ The doorway's picture must be at least a third as bright as the world is after t
 
 And after each world that was closed the trial writes down how many worlds the game still holds (`kept-*.txt`).
 
-**A thread of another mod** is played by `Glance`: it reads `Minecraft.level` and `.player` without a pause while the castle is closed behind the player, and while a world is closed that was given up. It must find the player's own each time ([why](../../suite/wicket/docs/sessions.md#what-another-mods-thread-finds)). **Control:** while a world waits it finds both. `run.js door once` ends after the first way back. Wicket 0.8.1 fails it. In the whole pack EMI is such a thread, and its log may not say "no ID available".
+**A thread of another mod** is played by `Glance`: it reads `Minecraft.level` and `.player` without a pause while the castle is closed behind the player, and while a world is closed that was given up. It must find the player's own each time ([why](../../suite/wicket/docs/sessions.md#what-another-mods-thread-finds)). **Control:** while a world waits it finds both. `run.js door once` ends after the first way back. `run.js pack door once straight` goes there with no world opened as always before it: each of those leaves 120 to 200 MB in the game, so only this one shows what an evening with the door takes. It holds nothing against an ordinary opening. Wicket 0.8.1 fails it. In the whole pack EMI is such a thread, and its log may not say "no ID available".
 
 ## The way in
 
