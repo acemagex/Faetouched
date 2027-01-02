@@ -89,7 +89,7 @@
       "key": "qualia/placed",
       "row": "placed",
       "file": "qualia/src/main/java/dev/acemagex/qualia/placed/PlacedBlocks.java",
-      "from": "write(chunk, pos, null);",
+      "from": "if (own || !fits(entry, standing(chunk, pos))) write(chunk, pos, null);",
       "to": ""
     },
     {
@@ -123,6 +123,22 @@
       "file": "qualia/src/main/java/dev/acemagex/qualia/placed/PlacedBlocks.java",
       "from": "left(level, from, moving.getMovedState().getBlock())",
       "to": "null"
+    },
+    {
+      "name": "placed: what is taken up stays there too",
+      "key": "qualia/placed-carried",
+      "row": "placed-carried",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/placed/PlacedBlocks.java",
+      "from": "        write(chunk, pos, null);\n        if (!own) return null;",
+      "to": "        if (!own) return null;"
+    },
+    {
+      "name": "placed: what was carried is laid down for any block",
+      "key": "qualia/placed-carried",
+      "row": "placed-carried",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/placed/PlacedBlocks.java",
+      "from": "entry != null && fits(entry, standing(chunk, pos)) ? entry : null);",
+      "to": "entry);"
     },
     {
       "name": "placed: the list is not saved",
