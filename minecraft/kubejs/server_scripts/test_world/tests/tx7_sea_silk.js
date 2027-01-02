@@ -179,17 +179,23 @@ TEST_WORLD_TESTS['TX7'] = {
       })
 
       check('rots', 'it gives methane, and is spent in the end', function (ok) {
-        var at = shaft(0, 0), pos = at.clam.below(3), was = [], most = 0 // in the glass under the cell of the gas
-        t.setblock(X + 1, Y, Z + 1, 'faetouched:rotting_wrack')
-        for (var i = 0; i < 4000 && was.length < 2; i++) {
-          var before = String(t.level.getBlock(pos).id)
-          ticks(t.level, pos, 1)
-          var now = String(t.level.getBlock(pos).id)
-          most = Math.max(most, at.left())
-          if (now != before) { was.push(now.split(':')[1] + ' ' + String(Effluvia.gasAt(t.level, pos.above()))); at.gas(0) }
-        }
-        ok(was.join(', ') == 'wasting_wrack ' + GAS + ', spent_wrack ' + GAS, 'it became ' + was.join(', '))
-        ok(most > 0 && most <= 8, 'the cell over it held ' + most + ' layers at most')
+        var at = shaft(0, 0), pos = at.clam.below(3) // in the glass under the cell of the gas
+        ;[['rotting_wrack', 'wasting_wrack', 60], ['wasting_wrack', 'spent_wrack', 25]].forEach(function (c) {
+          // 200 ticks, each on a whole one: it gives at half of them, or a quarter, so never less than this
+          var gave = 0, most = 0, tries = 0
+          for (var i = 0; i < 200; i++) {
+            t.setblock(X + 1, Y, Z + 1, 'faetouched:' + c[0])
+            ticks(t.level, pos, 1)
+            if (String(Effluvia.gasAt(t.level, pos.above())) == GAS) gave++
+            most = Math.max(most, at.left())
+            at.gas(0)
+          }
+          ok(gave >= c[2] && gave < 200 && most == 1, c[0] + ' gave gas at ' + gave + ' of 200 ticks, ' + most + ' layers at most')
+          t.setblock(X + 1, Y, Z + 1, 'faetouched:' + c[0])
+          while (String(t.level.getBlock(pos).id) == 'faetouched:' + c[0] && tries++ < 3000) ticks(t.level, pos, 1)
+          ok(String(t.level.getBlock(pos).id) == 'faetouched:' + c[1], c[0] + ' became ' + String(t.level.getBlock(pos).id))
+          at.gas(0)
+        })
         ticks(t.level, pos, 50)
         ok(at.left() == 0, 'spent wrack gave ' + at.left() + ' layers')
       })
