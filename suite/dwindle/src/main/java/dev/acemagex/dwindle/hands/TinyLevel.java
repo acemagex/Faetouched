@@ -118,6 +118,11 @@ final class TinyLevel extends Level {
         return real.isLoaded(real(tiny)) && real.getBlockState(real(tiny)).is(TinyBlockEntity.BLOCK.get());
     }
 
+    /** Whether it is a part of a real block that was carved. */
+    boolean rest(final BlockPos tiny) {
+        return TinyBlock.in(real, real(tiny)).rest(spot(tiny));
+    }
+
     /** All that was noted, by the real block it lies in and its {@link Spot} there. */
     Map<BlockPos, Map<Integer, BlockState>> changes() {
         final Map<BlockPos, Map<Integer, BlockState>> out = new HashMap<>();
