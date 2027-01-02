@@ -6,6 +6,7 @@
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
 const { LOW, WIDE, FLOOR, HIGH, parse } = require('./grid.js');
 const { shines } = require('./light.js');
+const { TINTS } = require('./models.js');
 
 const NONE = 0, SOLID = 1, PIECES = 2, WATER = 3;
 const SIZE = 22; // numbers to a piece
@@ -60,9 +61,9 @@ class Drawer {
   }
 
   /** The light of the land, and where nothing stands at all. To be called again whenever the grid has changed. */
-  light(lit) {
+  light(lit, mist) {
     this.bake();
-    this.lit = lit || require('./light.js').light(this.grid, this.solid);
+    this.lit = lit || require('./light.js').light(this.grid, this.solid, mist);
     const busy = shared(Uint8Array, CW * CW * CH), { cells } = this.grid;
     for (let y = 0, i = 0; y < HIGH; y++) for (let z = 0; z < WIDE; z++) for (let x = 0; x < WIDE; x++, i++) if (cells[i]) busy[((y >> 3) * CW + (z >> 3)) * CW + (x >> 3)] = 1;
     this.close();
@@ -344,7 +345,7 @@ function work() {
                 wet = true;
                 const pic = water * 3, w2 = sizes[pic + 1], i = Math.floor(((ox + dx * t2) % 1) * w2), j = Math.floor(((oz + dz * t2) % 1) * w2), o = sizes[pic] + (j * w2 + i) * 4;
                 soft(ox + dx * t2, oy + dy * t2 + 0.3, oz + dz * t2, 0, 1, 0);
-                const tint = [0x39, 0x38, 0xC9];
+                const tint = TINTS.water;
                 if (!shader) add(px[o] * tint[0] / 255 * look(map, lamp[0], lamp[1], 0), px[o + 1] * tint[1] / 255 * look(map, lamp[0], lamp[1], 1), px[o + 2] * tint[2] / 255 * look(map, lamp[0], lamp[1], 2), px[o + 3] / 255, t2);
                 else {
                   const lm = (lamp[1] / 15) ** 3;

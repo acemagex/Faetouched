@@ -39,7 +39,8 @@ function aimed(w, r, [tx, ty, tz]) {
 
 /**
  * Where one stands to see the most of a room: the eye, looking at its middle. Of all places it is the one from which a fan of looks
- * reaches farthest, and from which nothing stands close before the eye.
+ * reaches farthest, and from which nothing stands close before the eye. In the smallest it looks where there is most to see: in their
+ * middle may stand a tree.
  */
 function place(w, r) {
   if (AIMS[r.name]) return aimed(w, r, AIMS[r.name](r));
@@ -49,7 +50,8 @@ function place(w, r) {
     // through to the other side, as far as the room is free at the height of the eye
     const dx = r.x - x, dz = r.z - z, n = Math.hypot(dx, dz);
     if (n < 1) continue;
-    const ahead = Math.atan2(dz, dx), most = 2 * Math.max(a, b);
+    const most = 2 * Math.max(a, b);
+    for (const ahead of most > 6 ? [Math.atan2(dz, dx)] : Array.from({ length: 16 }, (_, k) => k * Math.PI / 8)) {
     let sum = 0;
     // the outermost looks, at the picture's sides, only say whether something stands close there
     for (let i = -6; i <= 6; i++) for (const up of [-0.12, 0.16, 0.42]) {
@@ -58,11 +60,12 @@ function place(w, r) {
       for (; far < most; far += 0.5) if (!(far < 2.5 ? CLEAR : THIN).test(w.g.get(Math.floor(x + 0.5 + c * far), Math.floor(r.y + 2.62 + up * far), Math.floor(z + 0.5 + s * far)) || 'air')) break;
       sum += (Math.abs(i) > 4 ? 0 : Math.min(far, most)) - (far < 2.5 ? 6 : far < 4 ? 2 : 0);
     }
-    seen.push([sum, x, z]);
+    seen.push([sum, x, z, ahead]);
+    }
   }
   seen.sort((p, q) => q[0] - p[0]);
-  const [, x, z] = seen[0] || [0, r.x, r.z];
-  return { x: x + 0.5, y: r.y + 2.62, z: z + 0.5, yaw: Math.atan2(-(r.x - x), r.z - z) * 180 / Math.PI, pitch: -3, fov: 80 };
+  const [, x, z, ahead] = seen[0] || [0, r.x, r.z, 0];
+  return { x: x + 0.5, y: r.y + 2.62, z: z + 0.5, yaw: Math.atan2(-Math.cos(ahead), Math.sin(ahead)) * 180 / Math.PI, pitch: -3, fov: 80 };
 }
 
 async function main() {

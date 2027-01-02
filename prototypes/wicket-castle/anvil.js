@@ -6,7 +6,7 @@ const zlib = require('zlib');
 const LAND = require('./grid.js');
 
 const VERSION = 3955; // the game's number for 1.21.1
-const BIOME = 'minecraft:deep_frozen_ocean';
+const BIOME = 'minecraft:deep_frozen_ocean'; // a castle with a land of its own may name another there
 
 // ---- the game's tree of values (NBT)
 
@@ -75,7 +75,7 @@ function pack(numbers, kinds) {
 }
 
 /** `HOLDS` says which blocks have a part of their own beside their looks (a bell, a barrel). The game makes it from a mere word that there is one. */
-function chunk(grid, lit, cx, cz, { LOW, WIDE, FLOOR, HIGH, parse, HOLDS }) {
+function chunk(grid, lit, cx, cz, { LOW, WIDE, FLOOR, HIGH, parse, HOLDS, biome = BIOME }) {
   const sections = [], held = [], x0 = cx * 16 - LOW, z0 = cz * 16 - LOW;
   let any = false;
   for (let sy = 0; sy < HIGH / 16; sy++) {
@@ -102,7 +102,7 @@ function chunk(grid, lit, cx, cz, { LOW, WIDE, FLOOR, HIGH, parse, HOLDS }) {
     });
     const states = { palette: list(palette) };
     if (kinds.size > 1) states.data = longs(pack(numbers, kinds.size));
-    const s = { Y: byte(sy + FLOOR / 16), block_states: tree(states), biomes: tree({ palette: list([text(BIOME)]) }), SkyLight: bytes(sky) };
+    const s = { Y: byte(sy + FLOOR / 16), block_states: tree(states), biomes: tree({ palette: list([text(biome)]) }), SkyLight: bytes(sky) };
     if (!dark) s.BlockLight = bytes(block);
     sections.push(tree(s));
   }

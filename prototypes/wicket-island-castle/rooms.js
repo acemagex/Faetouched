@@ -1,7 +1,7 @@
 // What the rooms look like from inside: floors, vaults, beams, window bays, lamps, and a little furniture along the walls. The
 // middle of every room stays free: that is where characters and showpieces go later.
 'use strict';
-const { Grid, parse, hash, hash3, noise, clamp } = require('./grid.js');
+const { Grid, WIDE, parse, hash, hash3, noise, clamp } = require('./grid.js');
 const { PART, stairs, slab, post, GLASS, LAMP } = require('./palette.js');
 const { RAIL, OUT, BACK, ALL, at } = require('./kit.js');
 const { G, WALL, ROUND, TALL } = require('./castle.js');
@@ -595,6 +595,7 @@ function gardens(kit) {
 }
 
 /** Walls, fences and bars reach out to their neighbours, as the game would have them. */
+const WHOLE = (n) => !/air$|slab|stairs|_wall\[|fence|glass_pane|bars|water|vine|lantern|candle|chain|chandelier|carpet|rod|light\[|leaves|cluster|potted|torch|campfire|cauldron|door|petals|fern|orchid|allium|azalea$|grass$/.test(n);
 function join(kit) {
   const { g } = kit, wall = [], fence = [];
   g.names.forEach((n, i) => {
@@ -602,7 +603,7 @@ function join(kit) {
     wall[i] = /_wall$/.test(id) && p.up !== undefined;
     fence[i] = /_fence$|_bars$|_pane$/.test(id) && p.north !== undefined;
   });
-  const whole = g.names.map((n) => !/air$|slab|stairs|_wall\[|fence|glass_pane|bars|water|vine|lantern|candle|chain|chandelier|carpet|rod|light\[|leaves|cluster|potted|torch|campfire|cauldron|door|petals|fern|orchid|allium|azalea$|grass$/.test(n));
+  const whole = g.names.map((n) => WHOLE(n));
   const set = [];
   for (let i = 0; i < g.cells.length; i++) {
     const k = g.cells[i];
@@ -638,8 +639,6 @@ function rooms(kit) {
 }
 
 /** Rooms whose lamps leave half of their floor too dark to see a character by (`list.js` names them). */
-const DIM = /spire$|bell room$|^Moonwell balcony|^Hall of the Moonwell|^Crypt|^Rose gallery|^Healer|^Undercroft|^Round table|^Observatory|^Alchemist|^Clockwork|^Guest room|^Mill$|^Kitchen|^Glass house|^Cartographer/;
-
 /** The rooms in the roofs of the corner towers get a lining of light wood with dark posts, as high as a ladder reaches: seen from inside, tiles are black. */
 function line(kit) {
   for (const r of kit.rooms) {
@@ -664,16 +663,62 @@ function line(kit) {
   }
 }
 
-/** Gives them the game's own light without a lamp, over people's heads. It can't be seen, only what it falls on. */
+/** These lie under the open sky, and belong to the night. */
+const OPEN_AIR = /^(Cradle of the moon|Walk on the walls|Moon balcony|Ring terrace|Green shaft|Crown garden)$/;
+/** How much light a room has at least where people stand, and on its walls: under 9 dark wood can't be told from the night with shaders. */
+const BY = { floor: 11, wall: 9 };
+
+/**
+ * Fills the dark between the lamps with the game's own light that has no lamp: it can't be seen, only what it falls on. It hangs over
+ * people's heads, one at a time where a room is darkest, until there is enough everywhere.
+ */
 function glow(kit) {
+  const { g } = kit, { light, nature } = require('./light.js'), lamp = (level) => g.number(`light[level=${level},waterlogged=false]`), LEVELS = [12, 14].map((l) => [l, lamp(l)]);
+  const solid = g.names.map((n) => WHOLE(n) && !/glass/.test(n)), takes = g.names.map((n, i) => nature(n, solid[i]).takes), { block } = light(g, solid), layer = WIDE * WIDE, steps = [-layer, layer, -WIDE, WIDE, -1, 1];
+  const shed = (i, level) => {
+    block[i] = Math.max(block[i], level);
+    for (const next = [i]; next.length;) {
+      const j = next.shift(), v = block[j];
+      for (const s of steps) {
+        const k = j + s, left = v - Math.max(1, takes[g.cells[k]]);
+        if (takes[g.cells[k]] < 15 && left > block[k]) { block[k] = left; next.push(k); }
+      }
+    }
+  };
+  let all = 0;
   for (const r of kit.rooms) {
-    if (!DIM.test(r.name)) continue;
-    const a = r.r ?? r.a, b = r.r ?? r.b;
-    for (let z = Math.ceil(r.z - b + 1.5); z <= r.z + b - 1; z += 4) for (let x = Math.ceil(r.x - a + 1.5); x <= r.x + a - 1; x += 4) {
-      if (r.r && Math.hypot(x - r.x, z - r.z) > r.r - 0.5 || !kit.g.empty(x, r.y + 3, z) || !kit.g.empty(x, r.y + 2, z)) continue;
-      kit.g.set(x, r.y + 3, z, 'light[level=11,waterlogged=false]');
+    if (OPEN_AIR.test(r.name)) continue;
+    const a = r.r ?? r.a, b = r.r ?? r.b, want = [];
+    for (let z = Math.ceil(r.z - b); z <= r.z + b; z++) for (let x = Math.ceil(r.x - a); x <= r.x + a; x++) {
+      if (r.r && Math.hypot(x - r.x, z - r.z) > r.r + 0.35 || g.empty(x, r.y, z) || !g.empty(x, r.y + 2, z)) continue;
+      want.push([x, r.y + 2, z, BY.floor]);
+      for (let j = 3; j < 8 && g.empty(x, r.y + j, z); j++) if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([p, q]) => !g.empty(x + p, r.y + j, z + q))) want.push([x, r.y + j, z, BY.wall]);
+    }
+    const lack = (c) => c[3] - block[Grid.at(c[0], c[1], c[2])];
+    for (let n = 0; n < 60 && want.length; n++) {
+      let worst = 0;
+      for (let i = 1; i < want.length; i++) if (lack(want[i]) > lack(want[worst])) worst = i;
+      const c = want[worst];
+      if (lack(c) <= 0) break;
+      // as far from the walls as it can hang and still reach the place
+      let best, most = -1;
+      for (let y = Math.max(r.y + 3, c[1] - 1); y <= Math.max(r.y + 4, c[1] + 1); y++) for (let z = c[2] - 2; z <= c[2] + 2; z++) for (let x = c[0] - 2; x <= c[0] + 2; x++) {
+        if (!g.empty(x, y, z) || Math.abs(x - c[0]) + Math.abs(z - c[2]) > 3) continue;
+        let free = 0;
+        for (const [p, q] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let k = 1; k < 4 && g.empty(x + p * k, y, z + q * k); k++) free++;
+        if (free > most) { most = free; best = [x, y, z]; }
+      }
+      const before = lack(c);
+      if (best) {
+        const [level, number] = LEVELS[before > 3 ? 1 : 0], i = Grid.at(...best);
+        g.cells[i] = number;
+        shed(i, level);
+        all++;
+      }
+      if (!best || lack(c) >= before) want.splice(worst, 1);
     }
   }
+  return all;
 }
 
 module.exports = { rooms, join, line, glow, clamp, Grid, post, TALL, ROUND, OPEN };

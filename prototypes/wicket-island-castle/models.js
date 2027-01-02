@@ -92,8 +92,10 @@ function natural(side, [a, b, c], [d, e, f]) {
 /** Where on the picture a corner lies if the picture simply goes on from block to block. */
 const straight = (side, [x, y, z]) => [[x, 1 - z], [x, z], [1 - x, 1 - y], [x, 1 - y], [z, 1 - y], [1 - z, 1 - y]][side].map((v) => Math.min(16, Math.max(0, v * 16)));
 
-// colours the game gives by the biome. The castle's biome is its own choice: these are the ones of `BIOME` in `anvil.js`
-const TINTS = { grass: [0x6A, 0xA8, 0x8C], leaves: [0x4F, 0x9A, 0x78], water: [0x39, 0x38, 0xC9] };
+// colours the game gives by the biome. The castle's biome is its own choice: these are the ones of `BIOME`:
+// clear water, and the cool green of snowy land on grass and leaves. It has no sounds and no music of its own
+const BIOME = 'biomesoplenty:hot_springs';
+const TINTS = { grass: [0x80, 0xB4, 0x97], leaves: [0x60, 0xA1, 0x7B], water: [0x43, 0xD5, 0xEE] };
 function tintOf(id) {
   if (/cherry|azalea|enchanted|spirit|skyris|sakura|wisteria|magnolia|maple|jacaranda|aspen|red_|orange_|yellow_|golden|silver|lucernia|tenanea|helix|pythadendron|dragon_tree|magic|empyreal|flowering_oak|snowblossom|origin|aurora|crystal|moss_|torchberry/.test(id)) return [255, 255, 255];
   if (id === 'spruce_leaves') return [0x61, 0x99, 0x61];
@@ -288,4 +290,4 @@ class Models {
   }
 }
 
-module.exports = { Models, readPng, SIDE, NORMAL, SHADE, TINTS, sub, dot, cross, unit, scale };
+module.exports = { Models, readPng, SIDE, NORMAL, SHADE, BIOME, TINTS, sub, dot, cross, unit, scale };
