@@ -329,7 +329,7 @@
 
 - [Dwindle Documentation](suite/dwindle/docs/index.md): Standalone technical documentation for Dwindle (0.7.0): a tiny player's body, flying and climbing, the way in and back, what they can't do, and tiny blocks.
 
-- [Effluvia Documentation](suite/effluvia/docs/index.md): Standalone technical documentation for Effluvia (0.0.2): cloud blocks, data files, the engine, the service that runs it and the saved gas table.
+- [Effluvia Documentation](suite/effluvia/docs/index.md): Standalone technical documentation for Effluvia (0.1.0): cloud blocks, data files, the engine, the service that runs it and the saved gas table.
 
 - [Gobo Documentation](suite/gobo/docs/index.md): Standalone technical documentation for Gobo (0.1.0): the spell editor, which extends Photon's own and saves what Heddle plays.
 
