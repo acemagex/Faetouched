@@ -530,10 +530,10 @@ public class PerfDrive {
                 settleText = "";
             }
             case "fov" -> fov = Double.parseDouble(rest); // fov <degrees>|0: whatever the player's setting is; 0 is that one again
-            case "sky" -> { // sky <height of its clouds> <colour> <least light> <colour of its mist>: another one over a castle of Wicket's that this world was made of
+            case "sky" -> { // sky none|<height of its clouds> <colour> <least light> <colour of its mist>: the game's own, or another one, over a castle of Wicket's that this world was made of
                 Class<?> k = Class.forName("dev.acemagex.wicket.flight.Plan$Sky");
-                Class.forName("dev.acemagex.wicket.client.flight.Air").getMethod("tryOut", k).invoke(null,
-                        k.getConstructor(double.class, int.class, double.class, int.class).newInstance(Double.parseDouble(w[0]), Integer.parseInt(w[1], 16), Double.parseDouble(w[2]), Integer.parseInt(w[3], 16)));
+                Class.forName("dev.acemagex.wicket.client.flight.Air").getMethod("tryOut", k).invoke(null, rest.equals("none") ? null
+                        : k.getConstructor(double.class, int.class, double.class, int.class).newInstance(Double.parseDouble(w[0]), Integer.parseInt(w[1], 16), Double.parseDouble(w[2]), Integer.parseInt(w[3], 16)));
             }
             case "screen" -> {
                 switch (rest) {

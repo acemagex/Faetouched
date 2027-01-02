@@ -16,7 +16,9 @@ const { small } = require('./small.js');
 const NAME = 'castle-look', WORLD = 'castle', HERE = __dirname, ROOT = path.join(HERE, '../..');
 /** In chunks: as far as Wicket lets its guests see the castle (`Air.RANGE`). */
 const RANGE = 25;
-/** How wide the pictures are that are sent: the whole set must stay under 60 MB. */
+/** And in its rooms, whose windows look no farther than the garden: with all of the land a PC with 16 GB has hardly any memory left. */
+const NEAR = 14;
+/** How wide the pictures are that are sent: the whole set is some 50 MB. */
 const WIDE = { outside: 1280, sky: 960, room: 960, 'room plain': 720 };
 
 const LOOK = JSON.parse(fs.readFileSync(path.join(HERE, 'look.json'), 'utf8'));
@@ -26,6 +28,7 @@ const OTHERWISE = [
   'the castle is an ordinary world here: no lobby, no castle\'s server, no flight into it, no loading picture, no door to a world, nobody to lead back who falls',
   'the camera is a spectator\'s: no hand, no crosshair, and nothing is judged of how it feels to walk there',
   'sky, moon, light and haze are Wicket\'s own all the same (-Dwicket.sky=true), and the time stands at midnight under a full moon as in the lobby',
+  'the pictures by day show the building under the game\'s own sky: in the lobby it is never day',
   'the gate is shut, as in the castle\'s file: in the lobby it opens before whoever comes in, and stays open',
   'no time was taken: how smooth it is must be measured elsewhere',
 ];
@@ -33,11 +36,16 @@ const OTHERWISE = [
 const slug = (name) => name.replace(/[^A-Za-z0-9]+/g, '-').toLowerCase();
 const wanted = (v) => !LOOK.only.length || LOOK.only.some((o) => v.name.toLowerCase().includes(o.toLowerCase()));
 
-/** Every picture in its order: [{ shot, view, sky, pass }]. */
+const isOutside = (v) => /^(outside|trial) /.test(v.name);
+
+/** Every picture in its order: [{ shot, view, sky, pass }]. By day stand only those that LOOK.day names, under the game's own sky. */
 function shots(tour, passes) {
   const out = [];
-  const isOutside = (v) => /^(outside|trial) /.test(v.name);
   for (const pass of passes) {
+    if (pass === 'day') {
+      for (const v of tour.views.filter((x) => LOOK.day.includes(x.name) && wanted(x))) out.push({ shot: `day-${slug(v.name)}`, view: v, sky: 'none', pass });
+      continue;
+    }
     const plain = (v) => out.push({ shot: `${pass}-${slug(v.name)}`, view: v, sky: null, pass });
     tour.views.filter((v) => wanted(v) && isOutside(v)).forEach(plain);
     for (const s of tour.skies || []) for (const v of tour.views.filter((x) => tour.under.includes(x.name) && wanted(x))) out.push({ shot: `${pass}-sky-${s.name}-${slug(v.name)}`, view: v, sky: s, pass });
@@ -50,16 +58,22 @@ function shots(tour, passes) {
 function scene(tour, passes, own) {
   const lines = ['# Written by prototypes/wicket-island-castle/plain.js. No times are taken.', 'window active', 'opt hideGui on', 'opt maxFps 60', `opt renderDistance ${RANGE}`, 'opt simulationDistance 5', `void ${WORLD}`, 'waitworld',
     'run rules.txt', 'shaders off', 'settle 240', 'run blocks.txt', 'sleep 2'];
-  let pass = null, sky = null;
+  let pass = null, sky = null, range = RANGE;
   for (const s of shots(tour, passes)) {
     if (s.pass !== pass) {
-      if (s.pass === 'shaders') lines.push('shaders on', 'sleep 6', 'settle 120');
-      lines.push(`phase ${s.pass}`);
-      pass = s.pass;
+      lines.push(`cmd time set ${s.pass === 'day' ? 6000 : 18000}`);
+      if (s.pass === 'shaders') lines.push('shaders on', 'sleep 6');
     }
+    const far = isOutside(s.view) ? RANGE : NEAR;
+    if (far !== range) lines.push(`opt renderDistance ${far}`);
+    // the next places are held against how much land was there when this one stood still
+    if (far !== range || s.pass !== pass) lines.push('settle 120');
+    range = far;
+    if (s.pass !== pass) lines.push(`phase ${s.pass}`);
+    pass = s.pass;
     if (s.sky !== sky) {
       const to = s.sky || own;
-      lines.push(`sky ${to.clouds} ${to.colour} ${to.light} ${to.mist}`);
+      lines.push(to === 'none' ? 'sky none' : `sky ${to.clouds} ${to.colour} ${to.light} ${to.mist}`);
       sky = s.sky;
     }
     const v = s.view;
@@ -103,13 +117,13 @@ function make(work) {
     fs.mkdirSync(path.dirname(path.join(world, e.name)), { recursive: true });
     fs.writeFileSync(path.join(world, e.name), readEntry(data, e));
   }
-  const tour = JSON.parse(fs.readFileSync(path.join(at, 'castle.tour.json'), 'utf8')), passes = LOOK.shaders && shaderPack(env.main) ? ['plain', 'shaders'] : ['plain'];
+  const tour = JSON.parse(fs.readFileSync(path.join(at, 'castle.tour.json'), 'utf8')), passes = [...(LOOK.day.length ? ['day'] : []), 'plain', ...(LOOK.shaders && shaderPack(env.main) ? ['shaders'] : [])];
   fs.writeFileSync(path.join(at, 'scene.txt'), scene(tour, passes, require('./flight.js').PLAN.sky));
   fs.writeFileSync(path.join(at, 'rules.txt'), RULES);
   fs.writeFileSync(path.join(at, 'blocks.txt'), asks(tour.states));
   fs.writeFileSync(path.join(at, 'asked.json'), JSON.stringify({ states: tour.states.map((s) => s[0]), passes, shots: shots(tour, passes).map((s) => s.shot) }));
   console.log(`${tour.states.length} states of blocks and ${shots(tour, passes).length} pictures, ${passes.join(' and ')}`);
-  if (LOOK.shaders && passes.length < 2) console.log('TOLD this PC has no shader pack, so the pictures with one are missing');
+  if (LOOK.shaders && !passes.includes('shaders')) console.log('TOLD this PC has no shader pack, so the pictures with one are missing');
 }
 
 /** How bright a picture is, 0 to 255, and how blue its upper edge. */
@@ -124,6 +138,8 @@ function light({ w, h, px }) {
   return { mean: all / n, blue: blue / m };
 }
 
+const some = (names) => names.slice(0, 12).join(', ') + (names.length > 12 ? ` and ${names.length - 12} more` : '');
+
 /** @returns what doesn't hold, and what is worth knowing */
 function judge(work) {
   const run = path.join(work, 'runs', NAME), wrong = [], told = [...OTHERWISE], asked = JSON.parse(fs.readFileSync(path.join(work, 'look/asked.json'), 'utf8'));
@@ -131,30 +147,31 @@ function judge(work) {
   if (!has('IN WORLD')) wrong.push('the world was never opened');
   const right = new Set(log.map((l) => /RIGHT (\d+)\s*$/.exec(l)).filter(Boolean).map((m) => Number(m[1]))), not = asked.states.filter((s, i) => !right.has(i));
   if (not.length) wrong.push(`${not.length} of ${asked.states.length} states of blocks are not there, the first: ${not.slice(0, 5).join(', ')}`);
-  const part = log.filter((l) => l.includes('READY after') && l.includes('NOT ALL land')).length, seen = log.filter((l) => l.includes('READY after')).length;
-  if (part || seen !== asked.shots.length) wrong.push(`all land was there at ${seen - part} of ${asked.shots.length} places`);
+  // the driver goes from place to place in the order that was asked for, and a place where land was missing is photographed all the same
+  const ready = log.filter((l) => l.includes('READY after')), bare = asked.shots.filter((s, i) => !ready[i] || ready[i].includes('NOT ALL land'));
+  if (bare.length) wrong.push(`all land was there at ${asked.shots.length - bare.length} of ${asked.shots.length} places, not at ${some(bare)}`);
   const spoilt = log.filter((l) => /Recoverable errors when loading section|Failed to read chunk/.test(l));
   if (spoilt.length) wrong.push(`the game could not read the castle's file as it is: ${spoilt[0].slice(0, 200)}`);
   const sky = log.find((l) => /Wicket: (the castle's sky can't|the picture of this castle can't|the castle doesn't say|a hook found no place)/.test(l));
   if (sky) wrong.push(`the castle has not its own sky: ${sky.slice(sky.indexOf('Wicket:'), 200 + sky.indexOf('Wicket:'))}`);
   if (asked.passes.includes('shaders') && !has('SHADERS in use: true')) wrong.push('the shader pack was not in use in its pictures');
 
-  const dir = path.join(run, 'shots'), dark = [];
-  let taken = 0, bytes = 0;
+  const dir = path.join(run, 'shots'), dark = [], none = [];
+  let bytes = 0;
   for (const s of asked.shots) {
     const file = path.join(dir, s + '.png');
-    if (!fs.existsSync(file)) continue;
-    taken++;
-    const p = readPng(file), l = light(p), outside = /^(plain|shaders)-(outside|trial)/.test(s);
+    if (!fs.existsSync(file)) { none.push(s); continue; }
+    const p = readPng(file), l = light(p), outside = /^(day|plain|shaders)-(outside|trial)/.test(s);
     if (s === 'plain-outside-front' && l.blue < 25) wrong.push(`the sky over the front is not the painted one: its blue is ${l.blue.toFixed(0)} of 255`);
     if (!outside && !s.includes('-sky-')) dark.push([l.mean, s]);
     const data = small(p, outside ? WIDE.outside : s.includes('-sky-') ? WIDE.sky : s.startsWith('plain') ? WIDE['room plain'] : WIDE.room);
     fs.writeFileSync(file, data);
     bytes += data.length;
   }
-  if (taken !== asked.shots.length) wrong.push(`${taken} of ${asked.shots.length} pictures were taken`);
+  const taken = asked.shots.length - none.length;
+  if (none.length) wrong.push(`${taken} of ${asked.shots.length} pictures were taken, not ${some(none)}`);
   told.push(`${taken} pictures, ${(bytes / 2 ** 20).toFixed(1)} MB`);
-  for (const pass of asked.passes) told.push(`the darkest rooms, ${pass}: ${dark.filter(([, s]) => s.startsWith(pass)).sort((a, b) => a[0] - b[0]).slice(0, 12).map(([v, s]) => `${s.slice(pass.length + 1)} ${v.toFixed(1)}`).join(', ')}`);
+  for (const pass of asked.passes.filter((p) => p !== 'day')) told.push(`the darkest rooms, ${pass}: ${dark.filter(([, s]) => s.startsWith(pass)).sort((a, b) => a[0] - b[0]).slice(0, 12).map(([v, s]) => `${s.slice(pass.length + 1)} ${v.toFixed(1)}`).join(', ')}`);
   // nothing here is timed, and the pictures need the room
   for (const f of ['debug.log', 'frames.bin', 'ticks.bin', 'perf-gc.log', 'programs.csv', 'machine.csv']) fs.rmSync(path.join(run, f), { force: true });
   return { wrong, told };

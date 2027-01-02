@@ -1,6 +1,7 @@
 {
-  "about": "What the scene castle-look shows (plain.js). trial: with the moons, skies and lit falls of trial.js. only: parts of the views' names, none for all. shaders: once more with the shader pack, if that PC has it.",
+  "about": "What the scene castle-look shows (plain.js). trial: with the moons, skies and lit falls of trial.js. only: parts of the views' names, none for all. day: the views that are also shown by day, without shaders. shaders: once more with the shader pack, if that PC has it.",
   "trial": true,
   "only": [],
+  "day": ["outside front", "outside back", "outside east", "outside west", "outside under", "outside below", "outside gate", "outside lake", "outside mill", "outside crag", "outside north", "outside west_court"],
   "shaders": true
 }
