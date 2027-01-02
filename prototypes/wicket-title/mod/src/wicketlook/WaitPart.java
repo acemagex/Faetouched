@@ -518,7 +518,7 @@ final class WaitPart {
     }
 
     private static Object picture() { return DoorPart.field("Leaving", null, "picture"); }
-    private static boolean here() { return (Boolean) get(picture(), "here"); }
+    static boolean here() { return (Boolean) get(picture(), "here"); }
 
     private static double[] spots() {
         double[] d = new double[32 * 16];

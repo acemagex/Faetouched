@@ -9,6 +9,7 @@ import java.nio.file.StandardCopyOption;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
@@ -22,7 +23,8 @@ import org.slf4j.LoggerFactory;
 public final class WicketLook {
     static final Logger LOG = LoggerFactory.getLogger("WICKETLOOK");
 
-    public WicketLook(Dist dist) {
+    public WicketLook(IEventBus mod, Dist dist) {
+        Asked.register(mod);
         if (System.getenv("WICKETLOOK_DIR") == null) return;
         if (dist == Dist.CLIENT) { Scene.listen(); return; }
         // the castle that Wicket started by itself is left as it is

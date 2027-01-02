@@ -57,7 +57,7 @@ Where somebody came out of their castle, its door stands free in the world for a
 Whoever joins a server by their castle's door, also a friend's world that is open to others, has their door where they arrive. **Everybody near who has Wicket sees it come with them,** and shrink to a point once they are two blocks away. For all but its owner it is air, and on a server it leads back for nobody: the castle ends before a server is joined.
 
 - **Wicket must be on the server and in the game of whoever looks.** Without it on the server one joins as ever, and only the owner sees their own door. A player without it is told nothing and misses nothing but the sight. No block is placed.
-- **Names stay readable before the mist.** The game leaves no distance behind for the dark plate of a name, so the mist covers it: it is laid on again, no farther than the opening reaches (`client.flight.Plates`).
+- **Names stay readable before the mist.** The game leaves no distance behind for the dark plate of a name, so the mist covers it: it is laid on again, no farther than the opening reaches, and twice as dark as the game has it, as [before the castle's sky](castle.md) (`client.flight.Plates`).
 - **A player whose castle is switched off sees nobody's door:** with the switch off Wicket does nothing but read it. They have none themselves either, and guests in a world of theirs don't see each other's.
 - **A world of one's own that is opened to others** lets its player's door go at that moment, so its guests never see that one.
 
