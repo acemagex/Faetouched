@@ -89,6 +89,8 @@ The dust of a sprint and of a landing is the game's own: bits of the block below
 
 Two of the game's begin at a fixed distance, which is cut too: a sprint's a tenth of a block above the ground, and crumbs before the mouth. What a small speck leaves behind as it flies, such as the smoke of a spark, is as small, however far it has gone. A speck that belongs to a block or a creature and is born that close to them, such as a torch's flame, is small for once.
 
+The crumbs of a blow fly off the block, not off the body. Where a tiny player holds the button, each comes from the tiny block that is hit, in its own picture, or from a piece as large of a real one (`Specks.struck`, `ParticleEngine.addBlockHitEffects`).
+
 ## What Stays as It Is
 
 Dwindle has no number for these, so a small player has them as at full size: health, the harm they take (falls aside) and how fast they strike. What they do to anybody larger, and that they break nothing while tiny, is [a rule of its own](tiny.md). The hand is drawn as large as ever. A length or a push that another mod adds in blocks stays as it is, unless that mod asks [`BodySize`](../../heddle/docs/body-size.md) or goes by the gravity and the jump strength that are left.

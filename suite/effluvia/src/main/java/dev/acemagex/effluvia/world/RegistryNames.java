@@ -2,6 +2,7 @@ package dev.acemagex.effluvia.world;
 
 import dev.acemagex.effluvia.cloud.CloudBlock;
 import dev.acemagex.effluvia.data.GameNames;
+import dev.acemagex.effluvia.land.GivingBlock;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -38,6 +39,11 @@ record RegistryNames(RegistryAccess registries) implements GameNames {
             return cloud.look().rising() ? Cloud.RISING : Cloud.SINKING;
         }
         return b.getStateDefinition().getProperties().contains(CloudBlock.LAYERS) ? Cloud.FOREIGN : Cloud.NONE;
+    }
+
+    @Override
+    public boolean gives(final String block) {
+        return block(block) instanceof GivingBlock;
     }
 
     @Override

@@ -1,0 +1,54 @@
+{
+  "type": "effluvia:pocket",
+  "config": {
+    "gas": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "effluvia:test_rising",
+        "Properties": {
+          "layers": "8"
+        }
+      }
+    },
+    "filled": 0.5,
+    "radius": 3,
+    "height": 3,
+    "wall": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:clay"
+      }
+    },
+    "floor": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:mud"
+      }
+    },
+    "spread": 0.5,
+    "litter": {
+      "state": {
+        "type": "minecraft:simple_state_provider",
+        "state": {
+          "Name": "effluvia:test_rotting"
+        }
+      },
+      "count": 3
+    },
+    "seep": {
+      "state": {
+        "type": "minecraft:simple_state_provider",
+        "state": {
+          "Name": "effluvia:test_seep"
+        }
+      },
+      "count": 2
+    },
+    "host": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:sea_lantern"
+      }
+    }
+  }
+}

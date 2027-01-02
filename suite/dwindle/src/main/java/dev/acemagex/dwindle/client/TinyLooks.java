@@ -6,10 +6,13 @@ import dev.acemagex.dwindle.cells.Spot;
 import dev.acemagex.dwindle.cells.TinyBlock;
 import dev.acemagex.dwindle.cells.TinyBlockEntity;
 import dev.acemagex.dwindle.cells.TinyCells;
+import dev.acemagex.dwindle.cells.TinyItem;
 import dev.acemagex.heddle.api.SmallBodies;
 import java.util.List;
+import java.util.function.IntToDoubleFunction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.ParticleEngine;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -18,6 +21,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -30,9 +35,10 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientBlockExtensions;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
-/** What of tiny blocks is no part of the terrain: their chests, whose lids move, the lines round the one aimed at, and crumbs. */
+/** What of tiny blocks is no part of the terrain: their chests, whose lids move, all of them as an item, the lines round the one aimed at, and crumbs. */
 final class TinyLooks {
 
     private static final int CRUMBS = 24;
@@ -42,7 +48,10 @@ final class TinyLooks {
 
     static void register(final IEventBus modBus, final IEventBus game) {
         modBus.addListener(EntityRenderersEvent.RegisterRenderers.class, e -> e.registerBlockEntityRenderer(TinyBlockEntity.TYPE.get(), c -> new Chests()));
-        modBus.addListener(RegisterClientExtensionsEvent.class, e -> e.registerBlock(new Crumbs(), TinyBlockEntity.BLOCK.get()));
+        modBus.addListener(RegisterClientExtensionsEvent.class, e -> {
+            e.registerBlock(new Crumbs(), TinyBlockEntity.BLOCK.get());
+            e.registerItem(new InHand(), TinyItem.ITEM.get());
+        });
         game.addListener(RenderHighlightEvent.Block.class, TinyLooks::lines);
     }
 
@@ -65,7 +74,10 @@ final class TinyLooks {
 
         @Override
         public void render(final TinyBlockEntity here, final float partial, final PoseStack pose, final MultiBufferSource buffers, final int light, final int overlay) {
-            final TinyCells cells = here.cells();
+            draw(here.cells(), spot -> here.lid(spot, partial), pose, buffers, light, overlay);
+        }
+
+        void draw(final TinyCells cells, final IntToDoubleFunction open, final PoseStack pose, final MultiBufferSource buffers, final int light, final int overlay) {
             final int[] chests = cells.chests();
             for (int n = 0; n < chests.length; n++) {
                 pose.pushPose();
@@ -73,7 +85,7 @@ final class TinyLooks {
                 pose.translate(0.5f, 0, 0.5f);
                 pose.mulPose(Axis.YP.rotationDegrees(-cells.state(chests[n]).getValue(HorizontalDirectionalBlock.FACING).toYRot()));
                 pose.translate(-0.5f, 0, -0.5f);
-                lid.open = here.lid(chests[n], partial);
+                lid.open = (float) open.applyAsDouble(chests[n]);
                 Minecraft.getInstance().getBlockEntityRenderDispatcher().renderItem(lid, pose, buffers, TinyModels.chestLight(cells, n, light), overlay);
                 pose.popPose();
             }
@@ -83,6 +95,26 @@ final class TinyLooks {
         @Override
         public int getViewDistance() {
             return 24;
+        }
+    }
+
+    /** The item is the house itself, as small as an item is: no picture could tell one from another. */
+    private static final class InHand implements IClientItemExtensions {
+        private BlockEntityWithoutLevelRenderer draws;
+
+        @Override
+        public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+            if (draws == null) {
+                final Minecraft mc = Minecraft.getInstance();
+                final Chests chests = new Chests();
+                draws = new BlockEntityWithoutLevelRenderer(mc.getBlockEntityRenderDispatcher(), mc.getEntityModels()) {
+                    @Override
+                    public void renderByItem(final ItemStack stack, final ItemDisplayContext where, final PoseStack pose, final MultiBufferSource buffers, final int light, final int overlay) {
+                        TinyItem.in(stack).ifPresent(all -> chests.draw(TinyModels.draw(all, where, pose.last(), buffers, light, overlay), spot -> 0, pose, buffers, light, overlay));
+                    }
+                };
+            }
+            return draws;
         }
     }
 

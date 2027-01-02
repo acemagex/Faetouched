@@ -7,6 +7,7 @@ updated: 2027-01-01
 covers:
   - tools/hidden-desktop.js
   - tools/hidden-desktop.cs
+  - tools/castle-switch.js
   - tools/test-hidden-desktop.js
 relates_to:
   - knowledge/guides/testing/how-much-is-tested.md
@@ -29,7 +30,11 @@ Every test client runs on a Windows desktop of its own (the author, 2026-12-30).
 | A mod's own client through Gradle | `node tools/suite.js gradle :<mod>:run<Name>` |
 | Anything else that starts a client | `node tools/hidden-desktop.js -- <command>` |
 
+On another PC all of these are played by [one recipe with a list of scenes](scenes-on-another-pc.md): a new runner that should run there needs a row in it.
+
 The first three hide by themselves. `--visible` keeps a runner's window on the desktop in use: only while nobody is at the PC. A new runner needs two lines, shown at the top of `tools/hidden-desktop.js`; `node tools/verify.js` refuses one in `prototypes/` without them. Its check for another client asks `neighbours()` of `tools/headless-slots.js` too, as `prototypes/mail-look/run.js` does. A command with no `--work` and no runner, such as Gradle's, says with `--folder` where its game plays.
+
+**Without the castle** (the author, 2027-01-01): every copy of the pack starts with [Wicket's castle](../../../suite/wicket/docs/index.md) off, whatever the author's own setting says. It would take about 3 GB more and stand before the scene. `performance/run.js copy` sees to it, and `failed-join pack` and the [recipe for another PC](scenes-on-another-pc.md) use the same function, `tools/castle-switch.js`: a new runner that copies the pack's settings calls it too. **With the castle** only two kinds of run are played: those about the castle itself, and one before the final version of anything that could touch it, to see that nothing was missed: `node prototypes/wicket-title/run.js pack door once`. `performance/run.js` can't play it: it ends when a `javaw.exe` starts, as Wicket's own castle does, and its copy has no yes to Minecraft's terms.
 
 **Never beside a game:** while the author's Minecraft or [another heavy game](while-the-author-plays.md#another-heavy-game) is open, the starter runs nothing, says `GAVE UP: never ran, a game is open`, and ends with exit code 75. If Minecraft opens later, the turn ends the client after 2 minutes. Another game does that only once the author has chosen `gentle` or `still` there.
 
@@ -37,7 +42,7 @@ The first three hide by themselves. `--visible` keeps a runner's window on the d
 
 **A game that runs out of memory goes on half alive:** its scene never ends, and no crash report tells the runner. One held the whole computer 11 minutes for nothing (2027-01-01). Start a test client and its server with `-XX:+ExitOnOutOfMemoryError`, and let the runner look for "Terminating due to java.lang.OutOfMemoryError" in what they wrote, as [Wicket's trial](../../../prototypes/wicket-title/README.md) does. What a player starts never gets that switch.
 
-**A crash within seconds that names `FMLConfig.getBoolConfigValue` and `DisplayWindow.initRender` is NeoForge's own:** it reads `config/fml.toml` twice at the start, and its early window may ask for a value while the second reading has only begun. It can hit any client. Of the fleeces' client it hit the first start of all three turns, and never the one right after, so probably when little of the game is in memory yet; no other run whose folder was still there had it. Start again once in the same turn, as [the fleece runner](../../../prototypes/fleece-look/run.js) does. Without the early window there is nothing to trip: `earlyWindowControl = false` in the copy's own `config/fml.toml` (read in NeoForge's source, not tried). (2027-01-01)
+**A crash within seconds that names `FMLConfig.getBoolConfigValue` and `DisplayWindow.initRender` is NeoForge's own:** it reads `config/fml.toml` twice at the start, and its early window may ask for a value while the second reading has only begun. It can hit any client. Of the fleeces' client it hit the first start of all three turns, and never the one right after, so probably when little of the game is in memory yet; no other run whose folder was still there had it. Start again once in the same turn, as [the fleece runner](../../../prototypes/fleece-look/run.js) does. Without the early window there is nothing to trip: `earlyWindowControl = false` in the copy's own `config/fml.toml`. The fleeces' runner sets it, and its next first start went through (one try so far). (2027-01-01)
 
 **A scene's `cmd` is silent:** neither its answer nor `Test passed` reaches the chat or the log, so a command that did nothing looks like one that worked. Ask with `execute if ... run say <text>` and look for the text in the log.
 

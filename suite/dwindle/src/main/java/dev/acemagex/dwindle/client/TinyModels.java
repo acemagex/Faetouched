@@ -2,10 +2,16 @@ package dev.acemagex.dwindle.client;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.acemagex.dwindle.cells.Carried;
 import dev.acemagex.dwindle.cells.Spot;
 import dev.acemagex.dwindle.cells.TinyBlockEntity;
 import dev.acemagex.dwindle.cells.TinyCells;
+import dev.acemagex.dwindle.cells.TinyItem;
 import dev.acemagex.dwindle.rules.Flood;
+import dev.acemagex.dwindle.rules.Sight;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -14,6 +20,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -23,12 +30,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.ChunkRenderTypeSet;
+import net.neoforged.neoforge.client.RenderTypeHelper;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
@@ -38,6 +47,9 @@ import net.neoforged.neoforge.client.model.data.ModelProperty;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.TriState;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix3f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
  * Draws tiny blocks as a part of the terrain (docs/tiny-blocks.md): every one with its own model, made small. Their faces are made once
@@ -54,10 +66,15 @@ public final class TinyModels {
     private static final float CORNER = 0.2f;
     private static final float[] SHOWN = new float[Flood.MOST + 1];
 
+    /** Two directions whose unit vectors make more than this are the same: within half a degree. */
+    private static final float SAME = 0.99996f;
+
     private static final int KEPT_SECONDS = 30;
     /** So often those that nobody asked for are let go, in ticks. */
     private static final int TIDIES = 100;
     private static volatile Cache<TinyCells, Faces> made = kept();
+    /** Those of items, which are nowhere and have the colour of no biome. By what the item holds: whoever opens a chest gets each item anew. */
+    private static volatile Cache<Carried, Shown> carried = shown();
 
     /** How much light of lamps and of day comes to each chest, found with the faces. */
     private static final Cache<TinyCells, int[]> CHESTS = CacheBuilder.newBuilder().weakKeys().build();
@@ -85,12 +102,15 @@ public final class TinyModels {
             // other pictures, other faces: a section still being built with the old ones keeps them to itself
             final Cache<TinyCells, Faces> now = kept();
             made = now;
+            carried = shown();
             for (final BlockState s : TinyBlockEntity.BLOCK.get().getStateDefinition().getPossibleStates()) {
                 e.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(s), (at, plain) -> new Model(plain, now));
             }
         });
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> {
-            if (++ticks % TIDIES == 0) made.cleanUp();
+            if (++ticks % TIDIES != 0) return;
+            made.cleanUp();
+            carried.cleanUp();
         });
     }
 
@@ -98,9 +118,30 @@ public final class TinyModels {
         return CacheBuilder.newBuilder().weakKeys().softValues().expireAfterAccess(KEPT_SECONDS, TimeUnit.SECONDS).build();
     }
 
+    private static Cache<Carried, Shown> shown() {
+        return CacheBuilder.newBuilder().softValues().expireAfterAccess(KEPT_SECONDS, TimeUnit.SECONDS).build();
+    }
+
     /** For tests: how often faces were made, how many, how long it took in all, in microseconds, and of how many blocks they are kept. */
     public static long[] tally() {
         return new long[] {TIMES.get(), FACES.get(), NANOS.get() / 1000, made.size()};
+    }
+
+    /**
+     * Draws them as an item shows them, with the light they have within. In the bag a house always stands at the same angle, so there only
+     * what is seen of it is drawn. Gives back what stands there, for its chests.
+     */
+    static TinyCells draw(final Carried all, final ItemDisplayContext where, final PoseStack.Pose at, final MultiBufferSource buffers, final int light, final int overlay) {
+        Shown shown = carried.getIfPresent(all);
+        if (shown == null) {
+            shown = Shown.of(all.cells(), new Maker(all.cells(), null, null, null).make());
+            carried.put(all, shown);
+        }
+        (shown.asInTheBag(where, at) ? shown.seen : shown.all).forEach((type, faces) -> {
+            final VertexConsumer to = buffers.getBuffer(RenderTypeHelper.getEntityRenderType(type, true));
+            for (final BakedQuad q : faces) to.putBulkData(at, q, 1, 1, 1, 1, light, overlay, true);
+        });
+        return shown.cells;
     }
 
     /** The light on a chest, which is no part of the terrain: the real block's, less what is lost on the way in, or the lamps' within. */
@@ -129,6 +170,52 @@ public final class TinyModels {
     }
 
     private record Faces(Map<RenderType, Layer> layers, ChunkRenderTypeSet types, TextureAtlasSprite icon) { }
+
+    /**
+     * What an item draws.
+     *
+     * @param seen  those of its faces that are seen in the bag
+     * @param front the way from there to whoever looks, as the item's model file turns it
+     */
+    private record Shown(TinyCells cells, Map<RenderType, List<BakedQuad>> all, Map<RenderType, List<BakedQuad>> seen, Vector3f front) {
+
+        static Shown of(final TinyCells cells, final Faces faces) {
+            final Vector3f turn = Minecraft.getInstance().getItemRenderer().getItemModelShaper().getItemModel(TinyItem.ITEM.get()).getTransforms().gui.rotation;
+            final Vector3f front = new Quaternionf().rotationXYZ(turn.x * Mth.DEG_TO_RAD, turn.y * Mth.DEG_TO_RAD, turn.z * Mth.DEG_TO_RAD).invert().transform(new Vector3f(0, 0, 1));
+            final Map<RenderType, List<BakedQuad>> all = new HashMap<>();
+            faces.layers.forEach((type, layer) -> all.put(type, layer.on.stream().flatMap(List::stream).toList()));
+            return new Shown(cells, all, seen(all, front), front);
+        }
+
+        private static Map<RenderType, List<BakedQuad>> seen(final Map<RenderType, List<BakedQuad>> all, final Vector3f front) {
+            final List<RenderType> types = List.copyOf(all.keySet());
+            final int many = all.values().stream().mapToInt(List::size).sum();
+            final float[] corners = new float[many * Sight.FACE];
+            final boolean[] covers = new boolean[many];
+            int n = 0;
+            for (final RenderType type : types) {
+                for (final BakedQuad q : all.get(type)) {
+                    for (int i = 0; i < Sight.FACE; i++) corners[n * Sight.FACE + i] = Float.intBitsToFloat(q.getVertices()[i / 3 * IQuadTransformer.STRIDE + IQuadTransformer.POSITION + i % 3]);
+                    covers[n++] = type == RenderType.solid();
+                }
+            }
+            final boolean[] seen = Sight.seen(corners, covers, front.x, front.y, front.z);
+            final Map<RenderType, List<BakedQuad>> out = new HashMap<>();
+            n = 0;
+            for (final RenderType type : types) {
+                final List<BakedQuad> some = new ArrayList<>();
+                for (final BakedQuad q : all.get(type)) if (seen[n++]) some.add(q);
+                out.put(type, some);
+            }
+            return out;
+        }
+
+        /** Other mods draw things in the world as in the bag, on a drawer say: there one may look at it from any side. */
+        boolean asInTheBag(final ItemDisplayContext where, final PoseStack.Pose at) {
+            if (where != ItemDisplayContext.GUI || RenderSystem.getProjectionMatrix().m33() != 1) return false; // 0 where far things are smaller
+            return at.pose().get3x3(new Matrix3f()).invert().transform(new Vector3f(0, 0, 1)).normalize().dot(front) > SAME;
+        }
+    }
 
     private static final class Model extends BakedModelWrapper<BakedModel> {
         private final Cache<TinyCells, Faces> made;
@@ -210,16 +297,20 @@ public final class TinyModels {
     /** Makes the faces of one block of tiny ones, light and all. */
     private static final class Maker {
         private final TinyCells cells;
+        /** Where they stand, for the colour of the grass: nowhere, for an item. */
+        @Nullable
         private final BlockAndTintGetter level;
+        @Nullable
         private final BlockPos pos;
         private final byte[] dark;
         private final byte[] day;
         private final byte[] lamps;
         private final Map<RenderType, Layer> layers = new HashMap<>();
+        @Nullable
         private TextureAtlasSprite icon;
         private int faces;
 
-        Maker(final TinyCells cells, final BlockAndTintGetter level, final BlockPos pos, final TextureAtlasSprite icon) {
+        Maker(final TinyCells cells, @Nullable final BlockAndTintGetter level, @Nullable final BlockPos pos, @Nullable final TextureAtlasSprite icon) {
             this.cells = cells;
             this.level = level;
             this.pos = pos;

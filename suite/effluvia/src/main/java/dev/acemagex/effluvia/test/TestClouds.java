@@ -5,6 +5,8 @@ import dev.acemagex.effluvia.cloud.CloudBlock;
 import dev.acemagex.effluvia.gear.BlankFilterItem;
 import dev.acemagex.effluvia.gear.CollectorBlock;
 import dev.acemagex.effluvia.gear.ImprintedFilterItem;
+import dev.acemagex.effluvia.land.GivingBlock;
+import dev.acemagex.effluvia.land.SeepBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -38,6 +40,10 @@ public final class TestClouds {
             throw new IllegalStateException("effluvia:test_throwing throws on purpose");
         }
     });
+
+    static final DeferredBlock<GivingBlock> GIVING = BLOCKS.register("test_giving", () -> new GivingBlock(BlockBehaviour.Properties.of()));
+    static final DeferredBlock<GivingBlock> ROTTING = BLOCKS.register("test_rotting", () -> new GivingBlock(BlockBehaviour.Properties.of()));
+    static final DeferredBlock<SeepBlock> SEEP = BLOCKS.register("test_seep", () -> new SeepBlock(BlockBehaviour.Properties.of()));
 
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems("effluvia");
     static final DeferredBlock<CollectorBlock> COLLECTOR = BLOCKS.register("test_collector", () -> new CollectorBlock(BlockBehaviour.Properties.of().strength(3)));

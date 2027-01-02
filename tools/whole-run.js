@@ -40,12 +40,15 @@ const inTurn = (env = process.env) => !!env[WHOLE_ENV] && !env[CLIENT_ENV];
 /**
  * Runs `node <script> <args>` in a turn and returns the exit code to end with: the script's own once it has printed a
  * line `verdict` matches, 3 when the turn never came (nothing ran), 4 when the run began and gave no verdict.
+ * `stderr`: where the line's own words go, which name other work (a file's number), in place of this program's.
+ * `client`: { gb, folder } takes a test client's turn instead, which a second one may share (headless-test.js client).
  * `pauses`: the script calls whileGame() between its pieces, so the turn waits for the author's game instead of ending.
  */
-function runInTurn({ script, args = [], what, minutes, wait, scratch = SCRATCH, verdict, pauses = false }) {
-  const child = spawn(process.execPath, [path.join(__dirname, 'headless-test.js'), 'whole', '--scratch', scratch, '--what', what,
-    '--minutes', String(Math.min(MAX_MINUTES, minutes)), '--wait', String(wait), ...(pauses ? ['--pauses'] : []), '--', process.execPath, script, ...args],
-  { stdio: ['ignore', 'pipe', 'inherit'], env: { ...process.env, [STARTER_ENV]: String(process.pid) } });
+function runInTurn({ script, args = [], what, minutes, wait, scratch = SCRATCH, verdict, pauses = false, client = null, stderr = 'inherit' }) {
+  const kind = client ? 'client' : 'whole';
+  const child = spawn(process.execPath, [path.join(__dirname, 'headless-test.js'), kind, '--scratch', scratch, '--what', what,
+    '--minutes', String(Math.min(MAX_MINUTES, minutes)), '--wait', String(wait), ...(pauses ? ['--pauses'] : []), ...(client ? ['--gb', String(client.gb), '--folder', client.folder] : []), '--', process.execPath, script, ...args],
+  { stdio: ['ignore', 'pipe', stderr], env: { ...process.env, [STARTER_ENV]: String(process.pid) } });
   let text = '';
   child.stdout.setEncoding('utf8');
   child.stdout.on('data', (d) => {
@@ -55,7 +58,7 @@ function runInTurn({ script, args = [], what, minutes, wait, scratch = SCRATCH, 
   // Asked to stop: the turn's own stop file ends it cleanly, waiting or running.
   const stop = () => {
     try {
-      fs.writeFileSync(path.join(scratch, 'slots', `whole-${child.pid}.stop`), '');
+      fs.writeFileSync(path.join(scratch, 'slots', `${kind}-${child.pid}.stop`), '');
     } catch (e) {
       child.kill();
     }
@@ -67,7 +70,7 @@ function runInTurn({ script, args = [], what, minutes, wait, scratch = SCRATCH, 
     child.on('error', (e) => (failed = e));
     child.on('close', (code) => {
       for (const s of signals) process.removeListener(s, stop);
-      if (!/^WHOLE COMPUTER HELD /m.test(text)) {
+      if (!/^(?:WHOLE COMPUTER|CLIENT TURN) HELD /m.test(text)) {
         console.log(`NOTHING RAN: ${what}: the turn never came${failed ? ` (${failed.message})` : code === GAVE_UP ? ' (GAVE UP: the line above says after how long)' : ' (the reason is above)'}`);
         resolve(NOTHING_RAN);
       } else if (code === null || !verdict.test(text)) {

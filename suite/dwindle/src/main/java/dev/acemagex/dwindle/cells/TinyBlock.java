@@ -2,11 +2,15 @@ package dev.acemagex.dwindle.cells;
 
 import dev.acemagex.heddle.api.SmallBodies;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -20,10 +24,12 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * One real block full of tiny ones (docs/tiny-blocks.md). What stands in it is the block entity's; this asks there for its shape, its
@@ -89,9 +95,13 @@ public final class TinyBlock extends Block implements EntityBlock {
         return in(level, pos).outline();
     }
 
+    /**
+     * A whole block where its block entity isn't there to ask: a contraption of Create's that comes apart asks so before it sets the block
+     * down, and throws away what has no body if something stands in the way.
+     */
     @Override
     protected VoxelShape getCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
-        return in(level, pos).body();
+        return level.getBlockEntity(pos) instanceof TinyBlockEntity t ? t.cells().body() : Shapes.block();
     }
 
     @Override
@@ -152,9 +162,52 @@ public final class TinyBlock extends Block implements EntityBlock {
         TinyFlame.burn(level, pos, in(level, pos));
     }
 
+    // ---- carried ----------------------------------------------------------------------------------------------------
+
+    /** Nothing but what the item holds: one that holds nothing, or nothing that can be read, stays an item. */
+    @Override
+    public BlockState getStateForPlacement(final BlockPlaceContext to) {
+        return TinyItem.in(to.getItemInHand()).filter(c -> c.cells().standing() > 0).map(c -> defaultBlockState().setValue(LIGHT, gives(c.cells()))).orElse(null);
+    }
+
+    /** An empty one, such as a command or another mod's undoing leaves, looks like air: then it mustn't be in anybody's way either. */
+    @Override
+    protected boolean canBeReplaced(final BlockState state, final BlockPlaceContext by) {
+        return by.getLevel().getBlockEntity(by.getClickedPos()) instanceof TinyBlockEntity here && here.nothing();
+    }
+
+    /** It was packed as somebody saw it who looked north: now whoever sets it down sees it so. */
+    @Override
+    public void setPlacedBy(final Level level, final BlockPos pos, final BlockState state, @Nullable final LivingEntity by, final ItemStack from) {
+        super.setPlacedBy(level, pos, state, by, from);
+        if (by != null && level.getBlockEntity(pos) instanceof TinyBlockEntity here) here.turn(House.turn(by.getDirection()));
+    }
+
+    @Override
+    public BlockState playerWillDestroy(final Level level, final BlockPos pos, final BlockState state, final Player player) {
+        if (level.getBlockEntity(pos) instanceof TinyBlockEntity here) here.seen(player.getDirection());
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    /**
+     * The one place where what stands in it leaves it, whoever takes the block away: as loot it could come twice, or not at all. What moves
+     * the block takes its block entity off first, and then nothing falls.
+     */
     @Override
     protected void onRemove(final BlockState state, final Level level, final BlockPos pos, final BlockState next, final boolean moved) {
-        if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof TinyBlockEntity here) here.spill();
+        // a placing that somebody refuses is taken back so, and the stack in the hand still holds it all
+        if (!state.is(next.getBlock()) && !level.restoringBlockSnapshots && level.getBlockEntity(pos) instanceof TinyBlockEntity here) here.gone();
         super.onRemove(state, level, pos, next, moved);
+    }
+
+    /** For a look at it, and for who copies it in creative: without what lies in the chests, which only the server knows. */
+    @Override
+    public ItemStack getCloneItemStack(final BlockState state, final HitResult target, final LevelReader level, final BlockPos pos, @Nullable final Player player) {
+        return level.getBlockEntity(pos) instanceof TinyBlockEntity here ? here.copy(player == null ? Direction.NORTH : player.getDirection()) : ItemStack.EMPTY;
+    }
+
+    @Override
+    public ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state) {
+        return getCloneItemStack(state, null, level, pos, null);
     }
 }

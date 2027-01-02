@@ -7,6 +7,7 @@ import dev.acemagex.dwindle.cells.Spot;
 import dev.acemagex.dwindle.cells.TinyBlock;
 import dev.acemagex.dwindle.cells.TinyBlockEntity;
 import dev.acemagex.dwindle.cells.TinyCells;
+import dev.acemagex.dwindle.cells.TinyItem;
 import dev.acemagex.dwindle.rules.Flood;
 import dev.acemagex.dwindle.tiny.Rough;
 import java.io.ByteArrayOutputStream;
@@ -70,7 +71,7 @@ final class CellRows {
 
     private static final Logger LOG = LogUtils.getLogger();
     /** A tiny block, in the world. */
-    private static final double ONE = 1.0 / TinyCells.SIDE;
+    static final double ONE = 1.0 / TinyCells.SIDE;
 
     private CellRows() {
     }
@@ -85,7 +86,7 @@ final class CellRows {
      * These rows are done in the tick they begin in, while the game still makes the land round their plots. A server that is stopped then
      * never ends: it waits in a loop for a chunk that only the same thread could finish.
      */
-    private static void ends(final Scene s) {
+    static void ends(final Scene s) {
         s.later(60, s::ok);
     }
 
@@ -120,14 +121,14 @@ final class CellRows {
         final List<ItemEntity> fell = falls(() -> {
             s.check(p.gameMode.destroyBlock(in), "a large hand can't break them");
         });
-        s.check(fell.size() == 1 && fell.getFirst().getItem().is(Items.DIAMOND) && new AABB(in).contains(fell.getFirst().position()), "of what lay in the tiny chest there fell out " + fell);
+        s.check(fell.size() == 1 && fell.getFirst().getItem().is(TinyItem.ITEM) && new AABB(in).contains(fell.getFirst().position()), "of the house there fell " + fell);
         s.check(s.types("execute as @ run dwindle house away") == 1, "the garden isn't taken away");
         for (final BlockPos b : BlockPos.betweenClosed(s.at.offset(-2, 0, -2), s.at.offset(2, 1, 2))) s.check(s.level.getBlockState(b).isAir(), "something is left at " + b.toShortString());
         ends(s);
     }
 
     /** Sets the house down, and gives back where it stands. */
-    private static BlockPos sets(final Scene s) {
+    static BlockPos sets(final Scene s) {
         final BlockPos in = s.at.relative(s.who.player().getDirection());
         s.check(s.types("execute as @ run dwindle house") == 1, "the command sets no house down");
         s.check(s.level.getBlockState(in).is(TinyBlockEntity.BLOCK.get()), "the house doesn't stand before them");
@@ -224,7 +225,7 @@ final class CellRows {
     }
 
     /** What is put in stays there, whatever else changes in the house. Gives back which chest it was. */
-    private static int chest(final Scene s, final BlockPos in) {
+    static int chest(final Scene s, final BlockPos in) {
         final ServerPlayer p = s.who.player();
         final TinyCells c = TinyBlock.in(s.level, in);
         final int chest = c.where(b -> b.getBlock() instanceof ChestBlock)[0];
@@ -239,7 +240,7 @@ final class CellRows {
         return chest;
     }
 
-    private static void finds(final Scene s, final BlockPos in, final int chest) {
+    static void finds(final Scene s, final BlockPos in, final int chest) {
         final ServerPlayer p = s.who.player();
         clicks(s, in, chest);
         s.check(p.containerMenu instanceof ChestMenu m && m.getContainer().getItem(3).is(Items.DIAMOND), "the chest is empty when it is opened again");
@@ -258,7 +259,7 @@ final class CellRows {
     }
 
     /** The middle of the underside of what stands at a spot, in the world. */
-    private static Vec3 foot(final BlockPos in, final int spot) {
+    static Vec3 foot(final BlockPos in, final int spot) {
         return world(in, spot, new Vec3(0.5, 0, 0.5));
     }
 
@@ -281,7 +282,7 @@ final class CellRows {
         return hit;
     }
 
-    private static void clicks(final Scene s, final BlockPos in, final int spot) {
+    static void clicks(final Scene s, final BlockPos in, final int spot) {
         final ServerPlayer p = s.who.player();
         final BlockHitResult hit = aims(s, in, spot);
         final BlockState on = TinyBlock.in(s.level, in).state(spot);
@@ -354,9 +355,12 @@ final class CellRows {
         s.check(read.cells().state(20).is(Blocks.CHEST), "a house of 1/16 from before is read as " + all(read.cells()));
         // another change in it: only what lies in a chest that is gone falls out
         s.check(falls(() -> read.put(read.cells().with(Map.of(7, Blocks.STONE.defaultBlockState())))).isEmpty(), "its chest is empty after a change");
-        gives(s, "1/16");
+        final List<ItemEntity> fell = falls(() -> s.level.destroyBlock(s.at.offset(3, 0, 0), false));
+        s.check(fell.size() == 1 && TinyItem.in(fell.getFirst().getItem()).map(c -> c.lies(all)).filter(l -> l.size() == 1 && l.getFirst().is(Items.EMERALD)).isPresent(), "of a house of 1/16 from before there fell " + fell);
         s.check(old(s, all, fine, 32_000).cells() == TinyCells.NONE, "a house of 1/32 is read");
-        gives(s, "1/32");
+        // nothing is left of it that could be carried
+        final List<ItemEntity> lay = falls(() -> s.level.destroyBlock(s.at.offset(3, 0, 0), false));
+        s.check(lay.size() == 1 && lay.getFirst().getItem().is(Items.EMERALD), "of what lay in an old chest of 1/32 there fell out " + lay);
     }
 
     /** A block of tiny ones as it was saved before 0.7.0, with an emerald in the chest of this number. */
@@ -374,13 +378,8 @@ final class CellRows {
         return out;
     }
 
-    private static void gives(final Scene s, final String size) {
-        final List<ItemEntity> fell = falls(() -> s.level.destroyBlock(s.at.offset(3, 0, 0), false));
-        s.check(fell.size() == 1 && fell.getFirst().getItem().is(Items.EMERALD), "of what lay in an old chest of " + size + " there fell out " + fell);
-    }
-
     /** What falls into the world while something is done: so far from the spawn the game lists no entities. */
-    private static List<ItemEntity> falls(final Runnable what) {
+    static List<ItemEntity> falls(final Runnable what) {
         final List<ItemEntity> fell = new ArrayList<>();
         final Consumer<EntityJoinLevelEvent> sees = e -> {
             if (e.getEntity() instanceof ItemEntity i) fell.add(i);
@@ -463,7 +462,7 @@ final class CellRows {
         s.level.removeBlock(to, false);
     }
 
-    private static boolean same(final TinyCells a, final TinyCells b) {
+    static boolean same(final TinyCells a, final TinyCells b) {
         return all(a).equals(all(b));
     }
 

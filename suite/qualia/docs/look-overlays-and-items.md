@@ -30,21 +30,39 @@ A sheep's wool is a second, fatter model around its body. Tints don't reach it, 
 ```json
 { "format": 1, "quale": "mypack:fineness", "on": { "entities": ["minecraft:sheep"] },
   "fleece": [
-    { "when": { "exactly": "poor" }, "texture": "mypack:textures/entity/sheep/fleece_poor.png" },
-    { "when": { "exactly": "fine" }, "texture": "mypack:textures/entity/sheep/fleece_fine.png" } ] }
+    { "when": { "exactly": "poor" }, "colourise": { "paler": 8 } },
+    { "when": { "exactly": "fine" }, "colourise": { "paler": -6 }, "thicker": 1 } ] }
 ```
 
 | Key | Meaning |
 |---|---|
 | `when` | Optional |
-| `texture` | The full path of a texture laid out like the game's `sheep_fur.png` (64 by 32, or a multiple). One that doesn't exist leaves its entry out, with a warning in the log; the rest of the file stays |
+| `colourise` | Optional (since 0.13.1; `colorize` is read too): shifts the one colour that the game multiplies the wool by, so the fleece changes as a whole ([below](#the-wools-colour)) |
+| `texture` | Optional: the full path of a texture laid out like the game's `sheep_fur.png` (64 by 32, or a multiple). One that doesn't exist leaves its entry out, with a warning in the log; the rest of the file stays |
+| `thicker` | Optional (since 0.13.1): how many pixels further than the game's the wool stands out, above 0 and at most 2. Each part grows about its own middle. The wool around the head grows by 0.7 at most, so the face stays free, and that of the legs by 0.4. What the sheep can be hit by stays |
 
+- **An entry has at least one** of `colourise`, `texture` and `thicker`.
 - **The first entry that holds wins,** across files too. With none, the sheep has the game's own wool.
-- **The dye stays:** the game multiplies the texture by the wool's colour, also for a sheep named `jeb_`. So draw in light greys: nothing gets brighter than the dye.
+- **The dye stays:** the game multiplies the texture by the wool's colour, also for a sheep named `jeb_`. So draw a texture in light greys: nothing gets brighter than that colour. A texture's own light and dark make the wool look patchy on a white sheep and hardly show on a black one; for a grade, `colourise` is the better means.
 - **Holes have hard edges:** a pixel under a tenth opaque is left out, and the body shows through.
-- **A shorn sheep** has no wool to draw. The outline of an invisible glowing sheep follows the texture too.
+- **A shorn sheep** has no wool to draw, and no colour either. The outline of an invisible glowing sheep follows the texture and the thickness.
 - **It reaches** every mob whose renderer uses the game's wool layer (`SheepFurLayer`), if the file names it: Twilight Forest's `twilightforest:bighorn_sheep` has that layer too (read in its source, not tried). On others the entry does nothing.
-- **It costs** one short lookup for each woolly sheep drawn (62 to 85 ns), and no extra model. Fifty sheep in view with a third of each grade took 0.016 ms a frame more than fifty without any (one run on a desktop, 2027-01-01, `prototypes/fleece-look`).
+- **It costs** three short lookups for each woolly sheep drawn. The one for the colour takes longest, 236 ns with its sum. Nothing more is drawn: a thicker wool takes the place of the game's, and its model is made once. With the one lookup of 0.13.0, fifty sheep in view with a third of each grade took 0.016 ms a frame more than fifty without any (one run on a desktop, 2027-01-01, `prototypes/fleece-look`).
+
+### The wool's colour
+
+`colourise` holds one or more of four numbers, each from -100 to 100. 0, or none, changes nothing. For a grade `paler` alone does.
+
+| Key | Meaning |
+|---|---|
+| `paler` | Towards a dull, light grey, as worn wool of every dye fades; white turns cream. Below 0: away from it, so that the dye grows deeper and fuller, and white cleaner. Done before the others |
+| `lighter` | Hundredths of the way from black to white. Below 0: darker |
+| `richer` | By how many hundredths the colour grows more colourful. -100 is grey. White, grey and black wool have next to no colour to change |
+| `warmer` | Towards yellow and orange, as old wool turns. Below 0: towards blue. The darker the wool, the less it does, so black stays black |
+
+- **It starts from the sheep's own colour:** its dye, or what the rainbow of a sheep named `jeb_` shows at this moment.
+- **The same number looks like the same step on every dye.** The sums are done in a colour space made for that (OKLab). Yellow is the exception below 0: its wool is nearly as full already as a screen can show, so `paler` deepens it about half as much. A colour that a screen cannot show so full is less full, never of another hue. White wool has room for 7 more `lighter`; past that it is pure white.
+- **`lighter` is no grade:** better wool would be paler on every dye but white, and a worn white sheep grey.
 
 ## Glow
 
