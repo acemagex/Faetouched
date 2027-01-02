@@ -1,7 +1,5 @@
 package dev.acemagex.cotter.grade;
 
-import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.content.fluids.spout.FillingBySpout;
@@ -10,7 +8,6 @@ import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.simibubi.create.content.kinetics.deployer.BeltDeployerCallbacks;
 import com.simibubi.create.content.kinetics.deployer.DeployerBlockEntity;
 import com.simibubi.create.content.kinetics.fan.processing.AllFanProcessingTypes;
-import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinRecipe;
@@ -27,11 +24,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
-import net.minecraft.commands.arguments.blocks.BlockStateParser;
-import net.minecraft.commands.arguments.item.ItemParser;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
@@ -110,11 +103,11 @@ public final class GradeRows {
     private static void furnace(final Scene s) {
         final String process = "machine/minecraft/cooked_beef_from_smoking";
         grade(process, 41);
-        set(s, s.base, "minecraft:campfire[lit=true]");
-        set(s, s.base.west(), "create:encased_fan[facing=east]");
-        final DepotBlockEntity depot = (DepotBlockEntity) set(s, s.base.east().below(), "create:depot");
+        s.set(s.base, "minecraft:campfire[lit=true]");
+        s.set(s.base.west(), "create:encased_fan[facing=east]");
+        final DepotBlockEntity depot = (DepotBlockEntity) s.set(s.base.east().below(), "create:depot");
         depot.setHeldItem(of(Items.BEEF, 2, 40));
-        motor(s, s.base.west(2), "east");
+        s.motor(s.base.west(2), "east");
         s.until(A_MACHINES_TIME, () -> !depot.getHeldItem().is(Items.BEEF), "the fan never smoked the beef", () -> {
             heard(s, process, List.of(of(Items.BEEF, 2, 40)), List.of());
             gives(s, List.of(depot.getHeldItem()), List.of(of(Items.COOKED_BEEF, 2, 41)), "the answer lies on the depot");
@@ -134,9 +127,9 @@ public final class GradeRows {
     /** A real deployer over a depot, then what it only wears or keeps, and then a washing, which has nothing to do with it. */
     private static void deployer(final Scene s) {
         grade("test/placed", 41);
-        final DepotBlockEntity depot = (DepotBlockEntity) set(s, s.base.below(2), "create:depot");
-        final DeployerBlockEntity deployer = (DeployerBlockEntity) set(s, s.base, "create:deployer[facing=down,axis_along_first=true]");
-        motor(s, s.base.east(), "west");
+        final DepotBlockEntity depot = (DepotBlockEntity) s.set(s.base.below(2), "create:depot");
+        final DeployerBlockEntity deployer = (DeployerBlockEntity) s.set(s.base, "create:deployer[facing=down,axis_along_first=true]");
+        s.motor(s.base.east(), "west");
         s.later(3, () -> {
             deployer.getPlayer().setItemInHand(InteractionHand.MAIN_HAND, of(Items.FEATHER, 2, 7));
             depot.setHeldItem(of(Items.STICK, 1, 40));
@@ -173,9 +166,9 @@ public final class GradeRows {
     /** Two rounds of a real deployer and a spout. Between them the item is written and read as the world does it. */
     private static void assembly(final Scene s) {
         grade("test/assembled", 41);
-        final DepotBlockEntity depot = (DepotBlockEntity) set(s, s.base.below(2), "create:depot");
-        final DeployerBlockEntity deployer = (DeployerBlockEntity) set(s, s.base, "create:deployer[facing=down,axis_along_first=true]");
-        motor(s, s.base.east(), "west");
+        final DepotBlockEntity depot = (DepotBlockEntity) s.set(s.base.below(2), "create:depot");
+        final DeployerBlockEntity deployer = (DeployerBlockEntity) s.set(s.base, "create:deployer[facing=down,axis_along_first=true]");
+        s.motor(s.base.east(), "west");
         s.later(3, () -> {
             deployer.getPlayer().setItemInHand(InteractionHand.MAIN_HAND, of(Items.STRING, 2, 7));
             depot.setHeldItem(of(Items.LEATHER, 1, 40));
@@ -322,23 +315,13 @@ public final class GradeRows {
             return;
         }
         for (final int[] grade : new int[][] {{80, 60}, {40, 40}}) {
-            gives(s, AllFanProcessingTypes.SPLASHING.process(even(s, "rabbit_hide", grade[0]).copyWithCount(3), s.level), List.of(even(s, "leather", grade[1]).copyWithCount(3)), "washed at " + grade[0]);
+            gives(s, AllFanProcessingTypes.SPLASHING.process(s.even("rabbit_hide", grade[0]).copyWithCount(3), s.level), List.of(s.even("leather", grade[1]).copyWithCount(3)), "washed at " + grade[0]);
         }
         final BasinBlockEntity basin = newBasin(s);
-        fill(s, basin.getInputInventory(), even(s, "rabbit_hide", 80), even(s, "rabbit_hide", 40));
+        fill(s, basin.getInputInventory(), s.even("rabbit_hide", 80), s.even("rabbit_hide", 40));
         s.check(BasinRecipe.apply(basin, recipe(s, "test/graded_mix").value()), "the recipe does not run");
-        gives(s, all(basin.getOutputInventory()), List.of(even(s, "leather", 40)), "mixed of 80 and 40");
+        gives(s, all(basin.getOutputInventory()), List.of(s.even("leather", 40)), "mixed of 80 and 40");
         s.ok();
-    }
-
-    /** As a command would write it: no class here names Qualia. */
-    private static ItemStack even(final Scene s, final String item, final int percent) {
-        try {
-            final var read = new ItemParser(s.level.registryAccess()).parse(new StringReader("minecraft:" + item + "[qualia:values={format:1,values:{\"cotter_test:evenness\":" + percent + "}}]"));
-            return new ItemStack(read.item(), 1, read.components());
-        } catch (final CommandSyntaxException ex) {
-            throw new IllegalStateException("Qualia writes its values in another way", ex);
-        }
     }
 
     // ---- what they share --------------------------------------------------------------------------------------------------
@@ -403,20 +386,6 @@ public final class GradeRows {
     /** Another one each time: nothing is kept for it. */
     private static BasinBlockEntity newBasin(final Scene s) {
         s.level.removeBlock(s.base, false);
-        return (BasinBlockEntity) set(s, s.base, "create:basin[facing=down]");
-    }
-
-    private static void motor(final Scene s, final BlockPos at, final String facing) {
-        ((CreativeMotorBlockEntity) set(s, at, "create:creative_motor[facing=" + facing + "]")).generatedSpeed.setValue(CreativeMotorBlockEntity.MAX_SPEED);
-    }
-
-    /** Sets a block by what a command would call it, and gives back what stands in it. */
-    private static Object set(final Scene s, final BlockPos at, final String block) {
-        try {
-            s.level.setBlockAndUpdate(at, BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), block, false).blockState());
-        } catch (final CommandSyntaxException ex) {
-            throw new IllegalStateException("no block " + block, ex);
-        }
-        return s.level.getBlockEntity(at);
+        return (BasinBlockEntity) s.set(s.base, "create:basin[facing=down]");
     }
 }

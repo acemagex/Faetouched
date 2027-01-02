@@ -33,6 +33,14 @@ versionRange="[0.20,)"
 ordering="AFTER"
 side="BOTH"
 
+# Optional: blocks that ride on contraptions keep Qualia's values only with Qualia.
+[[dependencies.${mod_id}]]
+modId="qualia"
+type="optional"
+versionRange="[0.14,)"
+ordering="AFTER"
+side="BOTH"
+
 # Exactly this Create: the mod's rules about its pipes and machines were read in this version's source (docs/index.md).
 [[dependencies.${mod_id}]]
 modId="create"
