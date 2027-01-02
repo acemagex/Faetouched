@@ -155,18 +155,18 @@ public final class LookPlan {
     }
 
     /**
-     * The texture of the first fleece entry that holds across the files, or null when none does: asked while a sheep's wool
+     * The first fleece entry that holds across the files, or null when none does: asked while a sheep's wool
      * is drawn, so nothing else is worked out and no list is made.
      */
     @Nullable
-    public static ResourceLocation fleece(final List<LookFile> files, final Function<ResourceLocation, Optional<Quale>> qualia, @Nullable final QualiaValues values) {
+    public static LookFile.Fleece fleece(final List<LookFile> files, final Function<ResourceLocation, Optional<Quale>> qualia, @Nullable final QualiaValues values) {
         for (final LookFile f : files) {
             if (f.fleeces().isEmpty()) continue;
             final Optional<Quale> q = qualia.apply(f.quale());
             if (q.isEmpty()) continue;
             final boolean stored = Values.isStored(values, q.get());
             final int value = Values.read(values, q.get());
-            for (final LookFile.Fleece w : f.fleeces()) if (EffectPlan.applies(w.when(), stored, value)) return w.texture();
+            for (final LookFile.Fleece w : f.fleeces()) if (EffectPlan.applies(w.when(), stored, value)) return w;
         }
         return null;
     }
