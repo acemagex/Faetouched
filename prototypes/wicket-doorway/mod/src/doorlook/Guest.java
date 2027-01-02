@@ -1,9 +1,10 @@
 package doorlook;
 
 import com.mojang.authlib.GameProfile;
-import dev.acemagex.wicket.others.CameByDoor;
 import dev.acemagex.wicket.others.DoorSeen;
+import dev.acemagex.wicket.others.Doors;
 import io.netty.channel.embedded.EmbeddedChannel;
+import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -14,7 +15,6 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
-import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -64,8 +64,14 @@ final class Guest {
         player.setYBodyRot(yaw);
     }
 
-    /** As their game would say it, through everything that a real message goes through once it has been read. */
-    void comesByDoor() { player.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(new CameByDoor())); }
+    /** As if their game had said so when it was asked. They never were: that is done before there is a player, and only a real line has it. */
+    void comesByDoor() {
+        try {
+            Method came = Doors.class.getDeclaredMethod("came", ServerPlayer.class);
+            came.setAccessible(true);
+            came.invoke(null, player);
+        } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
+    }
 
     /** What they were told of doors since last asked. */
     List<DoorSeen> heard() {

@@ -46,7 +46,7 @@ const PLAY = path.join(ROOT, 'trials/play.txt'); // the scene's name, in the com
 const CODE = { PASSED: 0, FAILED: 1, 'NOT RUN': 3 };
 const JAVA = { usual: [], zgc: ['-XX:+UseZGC', '-XX:+ZGenerational'] }; // for Java 21; later ones know no other ZGC
 const MARK = 'play-scene, made by tools/play-scene.js'; // the instance's name: nobody's own instance is called that
-const LIMIT_MB = 55, TEXT_MB = 6; // all that is handed back (the other side takes 60), and one text
+const LIMIT_MB = 200, TEXT_MB = 6; // all that is handed back (the other side takes 500), and one text
 const SPARE_GB = 8; // on the disk, for two copies of the jars, the builds and a world
 const SCRATCH = path.join(os.homedir(), 'faetouched-headless'); // where the line of tests and its server live, if this PC has them
 const INNER = 'FAETOUCHED_PLAY_SCENE'; // set for its own second start, inside the turn: the folder of this run

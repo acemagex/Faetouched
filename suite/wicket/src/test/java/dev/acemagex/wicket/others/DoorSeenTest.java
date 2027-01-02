@@ -26,9 +26,12 @@ class DoorSeenTest {
     }
 
     @Test
-    void whoComesByADoorSaysNothingElse() {
+    void whoIsAskedSaysYesOrNoAndNothingElse() {
         final RegistryFriendlyByteBuf b = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE);
-        CameByDoor.CODEC.encode(b, new CameByDoor());
-        assertEquals(0, b.readableBytes());
+        for (final boolean yes : new boolean[] {true, false}) {
+            CameByDoor.CODEC.encode(b, new CameByDoor(yes));
+            assertEquals(1, b.readableBytes());
+            assertEquals(new CameByDoor(yes), CameByDoor.CODEC.decode(b));
+        }
     }
 }

@@ -92,6 +92,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -160,6 +161,8 @@ public final class Scene {
     private final List<Long> frames = new ArrayList<>();
     /** Pages that were on the screen in a picture since a new world was asked for, once somebody watches for them. */
     private boolean watched;
+    /** Nothing of the game's own lies over the picture. */
+    private static boolean bare;
     private final Set<String> pages = new HashSet<>();
     private int wanted;
     private Film film;
@@ -201,6 +204,7 @@ public final class Scene {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, CalculatePlayerTurnEvent.class, e -> { if (stiff && MC.options.keyUse.isDown()) e.setMouseSensitivity(-(double) 0.2F / 0.6F); });
         // one that somebody called off doesn't come here
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, RenderHighlightEvent.Block.class, e -> s.outlines++);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RenderGuiEvent.Pre.class, e -> { if (bare) e.setCanceled(true); });
     }
 
     private Scene() {
@@ -1837,6 +1841,14 @@ public final class Scene {
         ticks(20);
     }
 
+    private static int black(String name) {
+        try (NativeImage i = read(name)) {
+            int n = 0;
+            for (int x = 0; x < i.getWidth(); x++) for (int y = 0; y < i.getHeight(); y++) if ((i.getPixelRGBA(x, y) & 0xF8F8F8) == 0) n++;
+            return n;
+        } catch (IOException x) { throw new IllegalStateException(x); }
+    }
+
     /** How many points have the colour of the mist. At night nothing else has it. */
     private static int mist(String name) {
         try (NativeImage i = read(name)) {
@@ -2012,9 +2024,13 @@ public final class Scene {
                 port.setInt(MC.getSingleplayerServer(), 1);
             } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
         });
-        for (String c : new String[] {"fill ~-9 ~ ~-9 ~9 ~5 ~9 air", "kill @e[type=!player]"}) at(c);
+        // what is killed would leave its meat and wool there, and whoever joins would be seen on their way from where a world begins
+        for (String c : new String[] {"fill ~-9 ~ ~-9 ~9 ~5 ~9 air", "gamerule doMobLoot false", "gamerule doMobSpawning false", "gamerule spawnRadius 0", "setworldspawn ~ ~ ~", "kill @e[type=!player]"}) at(c);
         command("time set 3000");
-        beside(3.4, 7.5, 156);
+        // no hand, no bar and no chat in the picture, and names are still drawn
+        command("gamemode spectator");
+        act("nothing before the picture", () -> bare = true);
+        beside(3.4, 7.5, 208);
         ticks(100);
         act("as Wicket says", () -> doors = null);
         act("before", () -> fact("before anybody comes no door stands there", door.standing(1).isEmpty(), door.standing(1)));
@@ -2034,6 +2050,32 @@ public final class Scene {
             fact("somebody comes by their door: it stands where they are, and it isn't the player's", d != null && !d.own() && !d.goes() && d.sill().distanceTo(came) < 0.01 && Math.abs(net.minecraft.util.Mth.wrapDegrees(d.yaw() - cameYaw)) < 0.1, l);
         });
         shot("62-stands");
+        // the plate behind their name, made black for two pictures: with it, and with one that can't be seen
+        double[] wasDark = {0};
+        boolean[] wasChat = {false};
+        act("a black plate", () -> {
+            wasDark[0] = MC.options.textBackgroundOpacity().get();
+            wasChat[0] = MC.options.backgroundForChatOnly().get();
+            MC.options.backgroundForChatOnly().set(false);
+            MC.options.textBackgroundOpacity().set(1.0);
+        });
+        ticks(4);
+        shot("62-plate-black");
+        act("no plate", () -> MC.options.textBackgroundOpacity().set(0.0));
+        ticks(4);
+        shot("62-plate-none");
+        act("plates as they were", () -> {
+            MC.options.textBackgroundOpacity().set(wasDark[0]);
+            MC.options.backgroundForChatOnly().set(wasChat[0]);
+            int with = black("62-plate-black"), without = black("62-plate-none");
+            fact("the plate behind their name lies before the mist", with - without > 250, with + " black points with it, " + without + " without");
+        });
+        // a name without light, before the mist as it is at night
+        command("time set 18000");
+        ticks(60);
+        shot("62-at-night");
+        command("time set 3000");
+        ticks(60);
         film("63-steps-out", 120, 4, n -> {
             double on = Math.min(4, n * 0.05);
             guest[0].player.server.execute(() -> guest[0].stands(theirs().point(0, 0, on), cameYaw));
@@ -2044,6 +2086,8 @@ public final class Scene {
         act("gone", () -> fact("and nothing is left of it", door.standing(1).isEmpty(), door.standing(1)));
         shot("64-gone");
         act("they leave", () -> guest[0].player.server.execute(guest[0]::leave));
+        command("gamemode creative");
+        act("as it was", () -> bare = false);
         ticks(10);
     }
 
