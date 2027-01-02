@@ -8,7 +8,7 @@ paths:
 
 # Lessons: Trials That Play the Game
 
-Loaded on demand when working on matching paths (mirrored to `.claude/rules/` and `.agents/rules/` by `tools/agents-rules.js`). Hidden clients and pictures are in [Client Drawing](client-drawing.md), scripted clients in [Test Clients & Installs](test-clients.md). Remove a lesson only with the author's approval.
+Loaded on demand when working on matching paths (mirrored to `.claude/rules/` and `.agents/rules/` by `tools/agents-rules.js`). A hidden client's pictures are in [Client Scenes](client-scenes.md), scripted clients in [Test Clients](test-clients.md). Remove a lesson only with the author's approval.
 
 - **A wait is timed until the player can act, and nothing of the trial's own may run in it:** the way back into Wicket's castle was reported as 4.8 s and took 7 s in the author's game. The clock had stopped when the castle was loaded, before the flight into it, and a look at the save and a count of the memory ran meanwhile. Take the time in a listener on each picture, and lay it beside what the mod's own log says. (2026-12-31)
 - **A long trial that passed may have passed by luck: read the memory log (`gc-*.txt`) of its last minute.** Wicket's whole-pack trial opens 13 worlds in one start. One run got through on full collections alone, and the next ran out of its 6 GB and looked like a fault of the new jars. And hold the time of day in a copied world: at sunset a magenta sheep is pink, and two pictures 25 s apart differ. (2026-12-31)

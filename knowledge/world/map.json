@@ -2381,7 +2381,7 @@
         "knowledge/guides/testing/test-packs.md",
         "knowledge/guides/testing/where-jobs-run.md",
         "knowledge/guides/testing/while-the-author-plays.md",
-        "knowledge/lessons/suite-and-testing.md"
+        "knowledge/lessons/headless-runs.md"
       ]
     },
     "knowledge/guides/testing/hidden-clients.md": {
@@ -2423,7 +2423,7 @@
       "relates_to": [
         "knowledge/guides/testing/where-jobs-run.md",
         "knowledge/guides/testing/dev-loop-and-author-checks.md",
-        "knowledge/lessons/rows-faults-and-clients.md"
+        "knowledge/lessons/planted-faults.md"
       ]
     },
     "knowledge/guides/testing/index.md": {
@@ -2600,19 +2600,40 @@
     },
     "knowledge/lessons/client-drawing.md": {
       "id": "knowledge/lessons/client-drawing.md",
-      "title": "Lessons: Client Drawing & Hidden-Client Trials",
-      "summary": "Path-scoped traps in drawing blocks under Sodium and Iris, and in trials that drive a hidden client and take pictures.",
+      "title": "Lessons: Client Drawing",
+      "summary": "Path-scoped traps in what a mod draws and handles on the client: light under Sodium, shader packs and Iris, screens, keys and sounds.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [
         "suite/**/client/**"
       ],
       "depends_on": [],
       "relates_to": [
+        "knowledge/lessons/index.md"
+      ]
+    },
+    "knowledge/lessons/client-scenes.md": {
+      "id": "knowledge/lessons/client-scenes.md",
+      "title": "Lessons: Client Scenes & Their Pictures",
+      "summary": "Path-scoped traps in scenes that a hidden client plays: steps that fail unseen, pictures that prove nothing, land and trees that aren't there.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2027-01-01",
+      "depth": 1,
+      "covers": [
+        "suite/**/client/**",
+        "suite/*/testing/**",
+        "suite/*/src/test/**",
+        "suite/*/src/main/java/**/test/**",
+        "tools/*-mutants.js",
+        "prototypes/performance/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
         "knowledge/lessons/index.md",
-        "knowledge/lessons/suite-and-testing.md"
+        "knowledge/guides/testing/hidden-clients.md"
       ]
     },
     "knowledge/lessons/gases-prototype.md": {
@@ -2632,18 +2653,99 @@
         "knowledge/lessons/kubejs.md"
       ]
     },
+    "knowledge/lessons/headless-runs.md": {
+      "id": "knowledge/lessons/headless-runs.md",
+      "title": "Lessons: Headless Runs & GitHub",
+      "summary": "Path-scoped traps with server runs, the PC's line of turns, test-world runs and runs on GitHub: what an exit code says, and why a run waits or dies.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2027-01-01",
+      "depth": 1,
+      "covers": [
+        "suite/**",
+        "fixes/**",
+        "tools/headless-test.js",
+        "tools/suite.js",
+        "tools/jobs.js",
+        "tools/*-mutants.js",
+        "prototypes/performance/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/guides/testing/headless-server.md"
+      ]
+    },
     "knowledge/lessons/index.md": {
       "id": "knowledge/lessons/index.md",
       "title": "Lessons",
       "summary": "Categorized engineering, pack, and workflow traps that could repeat — split into always-loaded core rules, path-scoped domain rules, and archive.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [],
       "depends_on": [],
       "relates_to": [
         "knowledge/maintainer/knowledge-tools.md"
+      ]
+    },
+    "knowledge/lessons/installs.md": {
+      "id": "knowledge/lessons/installs.md",
+      "title": "Lessons: Installs, Mods Folders & Server Copies",
+      "summary": "Path-scoped traps with installing our jars from a worktree, rehearsing that, copied mods folders and servers made from a player's files.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2027-01-01",
+      "depth": 1,
+      "covers": [
+        "suite/*/testing/**",
+        "suite/*/src/test/**",
+        "suite/*/src/main/java/**/test/**",
+        "tools/*-mutants.js",
+        "prototypes/performance/**",
+        "tools/suite.js",
+        "tools/fixes.js",
+        "tools/headless-test.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md"
+      ]
+    },
+    "knowledge/lessons/java-timing.md": {
+      "id": "knowledge/lessons/java-timing.md",
+      "title": "Lessons: Java's Clocks, Threads & Recorders",
+      "summary": "Path-scoped lessons on what Java's own times, pauses, thread states and recorders mean, and on tests with real threads.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2027-01-01",
+      "depth": 1,
+      "covers": [
+        "prototypes/performance/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md"
+      ]
+    },
+    "knowledge/lessons/jobs-and-processes.md": {
+      "id": "knowledge/lessons/jobs-and-processes.md",
+      "title": "Lessons: Jobs, Processes & the Line",
+      "summary": "Path-scoped traps for Node tools that start, end or wait for other programs: children on Windows, slots and turns, jobs on GitHub, shared state.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2027-01-01",
+      "depth": 1,
+      "covers": [
+        "tools/**/*.js",
+        "tools/**/*.mjs",
+        "prototypes/**/*.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/guides/testing/waiting-in-line.md"
       ]
     },
     "knowledge/lessons/knowledge.md": {
@@ -2668,10 +2770,10 @@
     "knowledge/lessons/kubejs.md": {
       "id": "knowledge/lessons/kubejs.md",
       "title": "Lessons: KubeJS 7 & Rhino",
-      "summary": "Path-scoped KubeJS 7, Rhino method resolution, classfilter, EventExit, and script-reload traps.",
+      "summary": "Path-scoped traps in the script language: what Rhino can't do, calls it finds ambiguous, and names KubeJS renames, hides or refuses.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-27",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [
         "minecraft/kubejs/**",
@@ -2687,18 +2789,17 @@
     "knowledge/lessons/measuring.md": {
       "id": "knowledge/lessons/measuring.md",
       "title": "Lessons: Measuring Smoothness",
-      "summary": "Path-scoped lessons for timing the game and reading its threads: what Java's own figures mean, how runs compare, and how a tester fools itself.",
+      "summary": "Path-scoped lessons for timing the game: how flights and runs compare, what a figure stands for, and how a tester fools itself.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [
         "prototypes/performance/**"
       ],
       "depends_on": [],
       "relates_to": [
-        "knowledge/lessons/index.md",
-        "knowledge/lessons/suite-and-testing.md"
+        "knowledge/lessons/index.md"
       ]
     },
     "knowledge/lessons/merging.md": {
@@ -2707,7 +2808,7 @@
       "summary": "Path-scoped traps when merging: the merge train, stacked pull requests, version numbers and joined Java conflicts.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [
         "tools/merge-train.js",
@@ -2775,10 +2876,10 @@
     "knowledge/lessons/node-tools.md": {
       "id": "knowledge/lessons/node-tools.md",
       "title": "Lessons: Node Tools & Scripts",
-      "summary": "Path-scoped Node.js vm context, manifest locking, process guards, TZ env, and schema/typings script traps.",
+      "summary": "Path-scoped traps in writing Node tools: comparing and parsing, files others write too, graph checks, loading a tool as a module, Git Bash.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [
         "tools/**/*.js",
@@ -2802,6 +2903,27 @@
       "depends_on": [],
       "relates_to": [
         "knowledge/lessons/index.md"
+      ]
+    },
+    "knowledge/lessons/planted-faults.md": {
+      "id": "knowledge/lessons/planted-faults.md",
+      "title": "Lessons: Planted Faults",
+      "summary": "Path-scoped traps in planting faults (mutants) against a suite mod's tests: faults that no test can catch, and runs that judge the wrong thing.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2027-01-01",
+      "depth": 1,
+      "covers": [
+        "suite/*/testing/**",
+        "suite/*/src/test/**",
+        "suite/*/src/main/java/**/test/**",
+        "tools/*-mutants.js",
+        "tools/suite.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/guides/testing/how-much-is-tested.md"
       ]
     },
     "knowledge/lessons/play-trials.md": {
@@ -2836,10 +2958,28 @@
         "knowledge/lessons/index.md"
       ]
     },
-    "knowledge/lessons/rows-faults-and-clients.md": {
-      "id": "knowledge/lessons/rows-faults-and-clients.md",
-      "title": "Lessons: Server Rows & Shipped Data",
-      "summary": "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults and shipped data files.",
+    "knowledge/lessons/scripts-in-game.md": {
+      "id": "knowledge/lessons/scripts-in-game.md",
+      "title": "Lessons: Scripts in the Game",
+      "summary": "Path-scoped traps for KubeJS scripts in the running game: loading and reloads, events, chunks, blocks, creatures, tags, loot and assets.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2027-01-01",
+      "depth": 1,
+      "covers": [
+        "minecraft/kubejs/**",
+        "prototypes/**/kubejs/**",
+        "suite/*/src/**/compat/kubejs/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md"
+      ]
+    },
+    "knowledge/lessons/server-rows.md": {
+      "id": "knowledge/lessons/server-rows.md",
+      "title": "Lessons: Writing Server Rows",
+      "summary": "Path-scoped traps in writing a suite mod's server rows and unit tests: what a row proves, what it only seems to prove, and its limits.",
       "kind": "reference",
       "status": "active",
       "updated": "2027-01-01",
@@ -2853,28 +2993,7 @@
       "depends_on": [],
       "relates_to": [
         "knowledge/lessons/index.md",
-        "knowledge/lessons/suite-and-testing.md",
-        "knowledge/guides/testing/headless-server.md",
-        "knowledge/guides/testing/how-much-is-tested.md"
-      ]
-    },
-    "knowledge/lessons/server-rows.md": {
-      "id": "knowledge/lessons/server-rows.md",
-      "title": "Lessons: Writing Server Rows & Planted Faults",
-      "summary": "Traps in writing a suite mod's own server rows, their stand-in players and the faults planted against them.",
-      "kind": "reference",
-      "status": "active",
-      "updated": "2026-12-30",
-      "depth": 1,
-      "covers": [
-        "suite/*/testing/**",
-        "suite/*/src/main/java/**/test/**",
-        "suite/*/src/test/java/**"
-      ],
-      "depends_on": [],
-      "relates_to": [
-        "knowledge/lessons/index.md",
-        "knowledge/lessons/suite-and-testing.md"
+        "knowledge/guides/testing/headless-server.md"
       ]
     },
     "knowledge/lessons/shells-and-git.md": {
@@ -2892,13 +3011,53 @@
         "knowledge/guides/git-and-prs.md"
       ]
     },
-    "knowledge/lessons/suite-and-testing.md": {
-      "id": "knowledge/lessons/suite-and-testing.md",
-      "title": "Lessons: Suite Builds & Headless Testing",
-      "summary": "Path-scoped engineering traps for suite/ and fixes/ Java builds, JOML math bugs, mutant checks, and headless server runs.",
+    "knowledge/lessons/shipped-data.md": {
+      "id": "knowledge/lessons/shipped-data.md",
+      "title": "Lessons: Shipped Data, Saves & Test Switches",
+      "summary": "Path-scoped traps with the data files a suite mod ships or reads, what it writes into a save, and the switches that turn its tests on.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
+      "depth": 1,
+      "covers": [
+        "suite/*/testing/**",
+        "suite/*/src/test/**",
+        "suite/*/src/main/java/**/test/**",
+        "tools/*-mutants.js",
+        "suite/*/src/main/resources/**",
+        "tools/id-check.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md"
+      ]
+    },
+    "knowledge/lessons/stand-ins-and-chunks.md": {
+      "id": "knowledge/lessons/stand-ins-and-chunks.md",
+      "title": "Lessons: Stand-Ins, Creatures & Chunks in Rows",
+      "summary": "Path-scoped traps with stand-in players, test creatures, far chunks and the clock of the game in a suite mod's server rows.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2027-01-01",
+      "depth": 1,
+      "covers": [
+        "suite/*/testing/**",
+        "suite/*/src/test/**",
+        "suite/*/src/main/java/**/test/**",
+        "tools/*-mutants.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md"
+      ]
+    },
+    "knowledge/lessons/suite-and-testing.md": {
+      "id": "knowledge/lessons/suite-and-testing.md",
+      "title": "Lessons: Suite Builds & Unit Tests",
+      "summary": "Path-scoped engineering traps for suite/ and fixes/ Java builds, JOML math bugs, jar stamps and unit tests. Names the pages for runs, rows and faults.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [
         "suite/**",
@@ -2914,11 +3073,11 @@
     },
     "knowledge/lessons/test-clients.md": {
       "id": "knowledge/lessons/test-clients.md",
-      "title": "Lessons: Test Clients & Installs",
-      "summary": "Path-scoped traps with scripted test clients, runs on GitHub, copied mods folders and installs from a worktree.",
+      "title": "Lessons: Test Clients",
+      "summary": "Path-scoped traps with scripted test clients: clicks and aim, the hidden window and its focus, keys, and the runner that starts and ends them.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [
         "suite/*/testing/**",
@@ -2930,8 +3089,7 @@
       "depends_on": [],
       "relates_to": [
         "knowledge/lessons/index.md",
-        "knowledge/lessons/rows-faults-and-clients.md",
-        "knowledge/lessons/client-drawing.md"
+        "knowledge/guides/testing/hidden-clients.md"
       ]
     },
     "knowledge/lessons/visualizer.md": {
@@ -4384,7 +4542,7 @@
     "knowledge/technical/suite-bridges/suite-qualia.md": {
       "id": "knowledge/technical/suite-bridges/suite-qualia.md",
       "title": "Qualia (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Qualia (0.13.0), linking its canonical standalone docs under suite/qualia/docs/.",
+      "summary": "Faetouched pack integration notes for Qualia (0.13.1), linking its canonical standalone docs under suite/qualia/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2027-01-01",
@@ -6355,7 +6513,7 @@
     "suite/qualia/docs/index.md": {
       "id": "suite/qualia/docs/index.md",
       "title": "Qualia Documentation",
-      "summary": "Canonical standalone technical documentation for Qualia (0.13.0), data-driven properties on items, fluids, gases, and entities.",
+      "summary": "Canonical standalone technical documentation for Qualia (0.13.1), data-driven properties on items, fluids, gases, and entities.",
       "kind": "router",
       "status": "active",
       "updated": "2027-01-01",
