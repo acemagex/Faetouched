@@ -7,6 +7,7 @@
 //   --stint-before <jar>                         a Stint that still forgets a player at a crossing, to show that fault (a third client)
 //   --scenes stint                               only the crossing beside a stint, with the fix on
 //   --scenes photon                              Photon's effects beside portals, with immersive_portals_photon on and off (check-photon.js)
+//   --add <jar>                                  this jar in place of the pack's own of the same mod, e.g. a newer Photon (may repeat)
 //   --work <folder>                              results and the small game folder (default ~/faetouched-portal-crossing)
 //   --visible                                    on the author's desktop. Without it nobody sees the clients (tools/hidden-desktop.js)
 //
@@ -40,7 +41,10 @@ function built(folder, name) {
   const version = /^mod_version=(.+)$/m.exec(fs.readFileSync(path.join(env.repo, folder, 'gradle.properties'), 'utf8'))[1].trim();
   return path.join(env.repo, folder, 'build/libs', `${name}-${version}.jar`);
 }
+const added = argv.flatMap((a, i) => (a === '--add' ? [path.resolve(argv[i + 1] || env.fail('--add wants a jar'))] : []));
 function packJar(start) {
+  const own = added.filter((f) => path.basename(f).startsWith(start));
+  if (own.length === 1) return own[0];
   const hit = fs.readdirSync(path.join(env.main, 'minecraft/mods')).filter((f) => f.startsWith(start) && f.endsWith('.jar'));
   if (hit.length !== 1) env.fail(`${hit.length} jars in the pack start with ${start}`);
   return path.join(env.main, 'minecraft/mods', hit[0]);
