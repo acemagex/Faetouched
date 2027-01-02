@@ -45,7 +45,7 @@ Three independent architectural drafts (`plan-fable.md`, `plan-opus.md`, `plan-g
 
 ## AgriCraft Crops & Gaslogging Disposition
 
-- **AgriCraft route (chosen, nothing of it built):** Liquid crops use AgriCraft `4.0.31`'s native `fluidloggable_fluids` with settled condensate fluids (`quicksilver`, `moonwater`, `vitriol`, `vermilion`; `816` blockstates per listed fluid — never list raw gases, which lack fluid blocks and risk flowing as air). Gas-fed crops sense gases from **beneath the soil** as an unseen effect, with optional future `AgriGrowthConditionRegistry` integration if an [AgriCraft Compatibility Mod](deferred-and-compat.md) is built.
+- **AgriCraft route (chosen, nothing of it built):** Liquid crops use AgriCraft `4.0.31`'s native `fluidloggable_fluids` with settled condensate fluids (`quicksilver`, `moonwater`, `sulfuric_acid`, `vermilion`; `816` blockstates per listed fluid — never list raw gases, which lack fluid blocks and risk flowing as air). Gas-fed crops sense gases from **beneath the soil** as an unseen effect, with optional future `AgriGrowthConditionRegistry` integration if an [AgriCraft Compatibility Mod](deferred-and-compat.md) is built.
 - **General block-in-block logging mod (Option B):** **Parked** (the author, 2026-11-27: not worth a new mod of that scope). It is kept in case that changes; upkeep against Lithium, Sodium and C2ME is the planners' reason against it.
 - **Host-block gaslogging inside Effluvia:** left out of the port. The cell interface keeps the door open (default taken 2026-12-22; the author can reopen it).
 

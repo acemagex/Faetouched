@@ -23,7 +23,7 @@ Part of the [Gases](index.md) pack system. Full historical build logs and stub m
 - **Fluid (`faetouched:<gas>`):** KubeJS `thin` fluid (no fluid block, no bucket), registered in `#faetouched:gases`. `FluidType` density matches the table; temperatures are `373` (steam), `473` (scalding steam), `263` (rime), and `293` (all others). `1,000 mB = 1 bucket`.
 - **Cloud block (`faetouched:<gas>_cloud`):** Uses vanilla `layers` (`1`–`8`), where **1 layer = 125 mB**. Every move and swap conserves layers; gas disappears only at ceilings, below the void, in reactions, when settling into fluid, or when replaced.
 - **Block properties:** Zero collision, zero-size selection `box` (clicks pass through to blocks behind), no drops/sound/mob spawns, explosion resistance `0`, translucent rendering, per-gas tint. **Replaceable:** sand, pistons, portals, buckets and placed blocks destroy gas; flowing water and lava stop at clouds.
-- **Models & side faces:** Rising clouds hang from the ceiling (`faetouched:block/gas_layer_up_1..8`); sinking clouds rest on the floor (`faetouched:block/gas_layer_down_1..8`), tinted on `faetouched:block/gas`. Water condensate uses `minecraft:block/water_still` (`0x3F76E4`); the four fluid condensates use `kubejs:block/thin_fluid_still` (moonwater, vitriol) or `kubejs:block/thick_fluid_still` (vermilion, quicksilver). Stepped side faces next to shorter cells of the same gas are drawn (accepted trade-off: so are the faces between equal cells).
+- **Models & side faces:** Rising clouds hang from the ceiling (`faetouched:block/gas_layer_up_1..8`); sinking clouds rest on the floor (`faetouched:block/gas_layer_down_1..8`), tinted on `faetouched:block/gas`. Water condensate uses `minecraft:block/water_still` (`0x3F76E4`); the four fluid condensates use `kubejs:block/thin_fluid_still` (moonwater, sulfuric acid) or `kubejs:block/thick_fluid_still` (vermilion, quicksilver). Stepped side faces next to shorter cells of the same gas are drawn (accepted trade-off: so are the faces between equal cells).
 
 ## The 18-Gas Table
 
@@ -40,17 +40,17 @@ Each gas is a file, `minecraft/kubejs/data/faetouched/effluvia/gas/<gas>.json`. 
 | `chlorine` | `+3000` | sinks | `1` (`3t`) | `0xD8E85A` | `0` | poison II 4s |
 | `condensate` | `+5000` | sinks | `1` (`3t`) | `0x3F76E4` | `0` | settles into `minecraft:water` (20t still); evaporates in Nether (R6) |
 | `zephyr` | `-2000` | rises | `1` (`3t`) | `0xB8F0E0` | `0` | slow falling 4s |
-| `firedamp` | `-1400` | rises | `2` (`6t`) | `0xE3D9A6` | `0` | none (flashes: R16/R36) |
+| `methane` | `-1400` | rises | `2` (`6t`) | `0xE3D9A6` | `0` | none (flashes: R16/R36) |
 | `scalding_steam` | `-1200` | rises | `1` (`3t`) | `0xFFE4D6` | `0` | scald: `1` dmg `minecraft:hot_floor` every `10t` |
-| `reek` | `+900` | sinks | `3` (`9t`) | `0xA8843A` | `0` | blindness 6s, hunger I 10s |
+| `sulfur_dioxide` | `+900` | sinks | `3` (`9t`) | `0xA8843A` | `0` | blindness 6s, hunger I 10s |
 | `rime` | `+2200` | sinks | `2` (`6t`) | `0xCFEFFF` | `0` | slowness I 6s |
 | `argent` | `+8000` | sinks | `1` (`3t`) | `0x9AA4B4` | `0` | mining fatigue I 8s, nausea 8s |
 | `moonwater_condensate` | `+5500` | sinks | `1` (`3t`) | `0xD8D0FF` | `0` | settles into `faetouched:moonwater` (20t still) |
-| `vitriol_condensate` | `+6500` | sinks | `1` (`3t`) | `0xC8D86A` | `0` | settles into `faetouched:vitriol` (20t still) |
+| `sulfuric_acid_mist` | `+6500` | sinks | `1` (`3t`) | `0xC8D86A` | `0` | settles into `faetouched:sulfuric_acid` (20t still) |
 | `vermilion_condensate` | `+9000` | sinks | `1` (`3t`) | `0xC8302C` | `0` | settles into `faetouched:vermilion` (20t still) |
 | `quicksilver_condensate` | `+10000` | sinks | `1` (`3t`) | `0xC8CED6` | `0` | settles into `faetouched:quicksilver` (20t still) |
 
-**Density order (lightest → heaviest):** hydrogen (`-3000`), zephyr (`-2000`), firedamp (`-1400`), scalding steam (`-1200`), steam (`-1000`), thistledown (`-600`), glimmermist (`-300`), bog miasma (`+400`), reek (`+900`), carbon dioxide (`+1500`), rime (`+2200`), chlorine (`+3000`), condensate (`+5000`), moonwater condensate (`+5500`), vitriol condensate (`+6500`), argent (`+8000`), vermilion condensate (`+9000`), quicksilver condensate (`+10000`).
+**Density order (lightest → heaviest):** hydrogen (`-3000`), zephyr (`-2000`), methane (`-1400`), scalding steam (`-1200`), steam (`-1000`), thistledown (`-600`), glimmermist (`-300`), bog miasma (`+400`), sulfur dioxide (`+900`), carbon dioxide (`+1500`), rime (`+2200`), chlorine (`+3000`), condensate (`+5000`), moonwater condensate (`+5500`), sulfuric acid mist (`+6500`), argent (`+8000`), vermilion condensate (`+9000`), quicksilver condensate (`+10000`).
 
 - **Entity effects & scald:** Effects are given again once `≤ 40` ticks of them remain. Scalding steam deals at most `1` `minecraft:hot_floor` damage every `10` ticks however many cells one stands in (blocked by Fire Resistance / fire immunity).
 

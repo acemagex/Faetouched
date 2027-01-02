@@ -326,7 +326,7 @@ final class MenuPart {
     }
 
     /** Whether the game or a mod asks something before a world is made. Said, and answered with yes. */
-    private void question() {
+    static void question() {
         if (!(MC.screen instanceof ConfirmScreen)) return;
         Scene.line("question", "says", MC.screen.getTitle().getString());
         Scene.shot("menu-question");
@@ -398,7 +398,7 @@ final class MenuPart {
         } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
 
-    private static void letter(char c) {
+    static void letter(char c) {
         try {
             Method m = KeyboardHandler.class.getDeclaredMethod("charTyped", long.class, int.class, int.class);
             m.setAccessible(true);
