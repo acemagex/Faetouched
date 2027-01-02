@@ -168,6 +168,7 @@ async function main() {
       console.log(`[${badge}] ${s.name.padEnd(15)} (${r.ms} ms)`);
       if (s.warns && ok && r.out.includes('WARNING')) console.log(r.out.replace(/^/gm, '       '));
       if (ok && r.out.includes('NOT RUN,')) console.log(`       ${r.out}`);
+      if (ok) for (const l of r.out.split(/\r?\n/).filter((x) => x.startsWith('NOTE:'))) console.log(`       ${l}`);
       if (!ok && r.out) {
         for (const l of failedLines(r.said)) console.error(`       ${l}`);
         console.error(`       all of it: node ${[s.script, ...s.args].join(' ')}`);

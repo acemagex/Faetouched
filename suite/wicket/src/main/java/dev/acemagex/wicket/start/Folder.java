@@ -20,6 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * The castle's own folder, {@code wicket/castle} in the game's. Its server is never told the game's folder: it gets its mods as
@@ -166,6 +167,40 @@ public final class Folder {
         off(castle, "config/wover/main.json", "force_default_world_preset");
         // Streams Reflowing plans rivers and lakes for a world that is one room, and would ask the player's game to help it
         for (final String key : new String[] {"generateStreams", "generateLakes", "largeRivers", "playersHelpServer"}) off(castle, "config/reflowing.properties", key);
+        noMap(castle);
+    }
+
+    /** What JourneyMap reads as "nobody may": its server's own switches for what the players' games may draw maps of. */
+    private static final String NO_MAP = "{\n  \"surfaceMapping\": \"NONE\",\n  \"topoMapping\": \"NONE\",\n  \"biomeMapping\": \"NONE\",\n  \"caveMapping\": \"NONE\"\n}\n";
+
+    /**
+     * The player's JourneyMap draws no map of the castle. It would write one at each step into a world, and the game stands for that.
+     * These files are the castle's own and no copies: the maps of the player's worlds ask others. Before its first start there is
+     * none yet, and JourneyMap adds to a short one what it lacks.
+     */
+    private static void noMap(final Path castle) throws IOException {
+        final Path mods = castle.resolve("mods"), all = castle.resolve("journeymap/server");
+        if (!Files.isDirectory(all)) {
+            if (!Files.isDirectory(mods)) return;
+            try (Stream<Path> jars = Files.list(mods)) {
+                if (jars.noneMatch(j -> j.getFileName().toString().startsWith("journeymap"))) return;
+            }
+            final Path first = all.resolve("6.0/journeymap.server.global.config");
+            own(castle, first);
+            Files.createDirectories(first.getParent());
+            Files.writeString(first, NO_MAP);
+            return;
+        }
+        own(castle, all);
+        final List<Path> files;
+        try (Stream<Path> in = Files.find(all, 2, (f, a) -> a.isRegularFile() && f.getFileName().toString().endsWith(".config"))) {
+            files = in.toList();
+        }
+        for (final Path f : files) {
+            own(castle, f);
+            final String was = Files.readString(f), now = was.replaceAll("(\"(?:surface|topo|biome|cave)Mapping\"\\s*:\\s*\")[A-Z]+\"", "$1NONE\"");
+            if (!now.equals(was)) Files.writeString(f, now);
+        }
     }
 
     private static void off(final Path castle, final String file, final String key) throws IOException {

@@ -107,9 +107,10 @@ final class DoorPart {
         wheel = new WheelRow(s, this, door);
         if (!doorway) set("Beside", "open", true);
         // every picture that kept the player waiting, for run.js to lay beside the crossings
-        long[] last = {0};
+        long[] last = {0, 0};
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> {
-            long now = System.nanoTime(), ms = (now - last[0]) / 1_000_000;
+            long now = System.nanoTime(), ms = (now - last[0] - (Scene.ownTime - last[1])) / 1_000_000;
+            last[1] = Scene.ownTime;
             if (last[0] != 0 && ms > 100) Scene.line("slow", "ms", ms);
             last[0] = now;
         });
@@ -145,12 +146,15 @@ final class DoorPart {
             return;
         }
         s.act("the door", () -> Scene.fact("the door: its hooks are in, and it is open", (Boolean) field("Beside", null, "open") && hooks(), ""));
+        ServersPart servers = all && !Scene.PACK && WheelRow.there() ? new ServersPart(s, this) : null;
+        if (servers != null) servers.onThePage();
         source();
         ordinary("normal1", true);
         ordinary("normal2", false);
         if (Scene.ACCEPT) { s.act("to the page again", () -> s.button().onPress()); s.until("the page", 60, Scene::onTerms); s.accept(); } else s.lend();
         s.in("before the door");
         halves.castleAtFirst();
+        if (servers != null) servers.atTheWheel();
         s.section++;
         through("door", true);
         if (!all) return;
@@ -171,6 +175,19 @@ final class DoorPart {
         // other mods of the pack keep some after ordinary openings too
         if (!there(EMI)) s.act("what the game still holds", () -> Scene.fact("with nothing open any more, the game has let go of every world and of the castle", Digest.lands == 0, Digest.lands + " lands; " + Digest.dumpedIfAny()));
         if (there(ASTAGES)) s.act("look at the stopwatch", () -> Scene.fact("control: AStages' stopwatch ran all the while", stopwatch().isRunning(), stopwatch()));
+    }
+
+    /**
+     * One world through the door and back, and none opened as always before it: each of those leaves 120 to 200 MB behind, which a player's
+     * evening hasn't. So nothing here is held against an ordinary opening. For what the door costs in memory.
+     */
+    void straight() {
+        s.first();
+        copies();
+        s.lend();
+        s.in("before the door");
+        halves.castleAtFirst();
+        through("door", true);
     }
 
     /** Wicket's own castle from the yes on, and one world through its door and back, as on a player's first evening. Nothing is lent. */
@@ -369,8 +386,7 @@ final class DoorPart {
 
     /** With no castle and no world: a drawn map is put away with Escape, twice, as the second map begins with what the first has left. */
     void page(boolean mended) {
-        s.first();
-        s.until("the title", 60, () -> Scene.is("TitleScreen"));
+        s.section++;
         for (int time = 1; time <= (mended ? 2 : 1); time++) {
             final int n = time;
             s.act("make a new world", () -> CreateWorldScreen.openFresh(MC, MC.screen));
@@ -396,9 +412,9 @@ final class DoorPart {
     }
 
     /** Asked of World Preview itself: with world_preview_quiet_server its server is announced to nobody. */
-    private static boolean mapStands() { return there("com.caeruleusTait.world.preview.WorldPreview") && MenuPart.works("sampleUtils") != null; }
+    static boolean mapStands() { return there("com.caeruleusTait.world.preview.WorldPreview") && MenuPart.works("sampleUtils") != null; }
 
-    private static void preview() {
+    static void preview() {
         var bar = (TabNavigationBar) MC.screen.children().stream().filter(c -> c instanceof TabNavigationBar).findFirst().orElseThrow();
         bar.selectTab(bar.children().size() - 1, false);
     }
@@ -433,6 +449,7 @@ final class DoorPart {
         s.act("walk back", () -> backNow = true);
         s.until("in the castle", 10, door::inCastle);
         s.ticks(40);
+        s.act("the castle's land, asked by a mod's own thread", Glance::afterTheWayBack);
         s.act("and in again", () -> crossNow = true);
         s.until("in the world", 10, () -> !door.inCastle());
         leavesTheDoor();
@@ -566,7 +583,7 @@ final class DoorPart {
     private static Object iris(String name) {
         try { Class<?> c = Class.forName(IRIS); return c.getMethod(name).invoke(c.getMethod("getInstance").invoke(null)); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
-    private static boolean packInUse() { return (boolean) iris("isShaderPackInUse"); }
+    static boolean packInUse() { return (boolean) iris("isShaderPackInUse"); }
     /** What Iris' own key does. */
     private static void shaders(boolean on) {
         try { Class.forName(IRIS + "Config").getMethod("setShadersEnabledAndApply", boolean.class).invoke(iris("getConfig"), on); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
@@ -829,7 +846,7 @@ final class DoorPart {
         } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
 
-    private static boolean emiReady() {
+    static boolean emiReady() {
         if (!there(EMI)) return true;
         try { return (Boolean) Class.forName(EMI).getMethod("isLoaded").invoke(null); } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
@@ -888,6 +905,10 @@ final class DoorPart {
         s.ticks(60);
         s.act("remember", () -> level = MC.player.experienceLevel);
         leave("source", false);
+        copies();
+    }
+
+    private void copies() {
         s.act("copies", () -> { for (String n : copies) copy(Path.of("saves/source"), Path.of("saves", n)); });
     }
 

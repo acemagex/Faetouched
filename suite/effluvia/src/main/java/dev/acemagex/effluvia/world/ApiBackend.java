@@ -10,6 +10,8 @@ import dev.acemagex.effluvia.gear.BlankFilterItem;
 import dev.acemagex.effluvia.gear.CollectorBlock;
 import dev.acemagex.effluvia.gear.CollectorEntity;
 import dev.acemagex.effluvia.gear.ImprintedFilterItem;
+import dev.acemagex.effluvia.land.GivingBlock;
+import dev.acemagex.effluvia.land.SeepBlock;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -41,6 +43,16 @@ public record ApiBackend(GasService service) implements EffluviaApi.Backend {
     @Override
     public Item imprintedFilter(final Item.Properties properties) {
         return new ImprintedFilterItem(properties);
+    }
+
+    @Override
+    public Block giving(final BlockBehaviour.Properties properties) {
+        return new GivingBlock(properties);
+    }
+
+    @Override
+    public Block seep(final BlockBehaviour.Properties properties) {
+        return new SeepBlock(properties);
     }
 
     @Override

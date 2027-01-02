@@ -23,11 +23,21 @@ import net.minecraft.world.level.material.Fluid;
  * @param sources   the blocks a collector draws gas from
  * @param sensors   the blocks that read gas
  * @param detectors the items that give a signal near gas: the signal of each gas, by its number
+ * @param giving    the blocks that give off gas
  */
-public record Gear(List<Fluid> fluids, List<Collecting.Source> sources, Map<Block, List<Sensor>> sensors, Map<Item, Map<Integer, String>> detectors) {
+public record Gear(List<Fluid> fluids, List<Collecting.Source> sources, Map<Block, List<Sensor>> sensors, Map<Item, Map<Integer, String>> detectors,
+                   Map<Block, Giving> giving) {
 
     /** @param rounds a reading every so many rounds of {@link Sensing} */
     record Sensor(String id, Reading.Ask ask, int rounds, String property) {
+    }
+
+    /**
+     * {@link Definitions.Emission} with the game's own things.
+     *
+     * @param turnsInto null if it stays
+     */
+    public record Giving(int gas, boolean rising, int layers, double chance, Block turnsInto, double turnChance) {
     }
 
     public static Gear of(final Definitions d, final List<Fluid> fluids) {
@@ -35,7 +45,7 @@ public record Gear(List<Fluid> fluids, List<Collecting.Source> sources, Map<Bloc
         for (final Definitions.Sensor s : d.sensors()) {
             final IntSet gases = numbers(d, s.gases());
             if (!gases.isEmpty()) {
-                sensors.computeIfAbsent(BuiltInRegistries.BLOCK.get(ResourceLocation.parse(s.block())), b -> new ArrayList<>())
+                sensors.computeIfAbsent(block(s.block()), b -> new ArrayList<>())
                         .add(new Sensor(s.id(), new Reading.Ask(gases, s.faces(), s.minLayers(), s.minFaces(), s.spend()), Sensing.rounds(s.every()), s.property()));
             }
         }
@@ -50,7 +60,19 @@ public record Gear(List<Fluid> fluids, List<Collecting.Source> sources, Map<Bloc
             });
             detectors.put(BuiltInRegistries.ITEM.get(ResourceLocation.parse(t.item())), signals);
         }
-        return new Gear(List.copyOf(fluids), Collecting.sources(d), sensors, detectors);
+        final Map<Block, Giving> giving = new HashMap<>();
+        for (final Definitions.Emission e : d.emissions()) {
+            final int number = d.gasIndex(e.gas());
+            if (number >= 0) {
+                giving.put(block(e.block()), new Giving(number, d.gases().get(number).motion().rising(), e.layers(), e.chance(),
+                        e.turnsInto() == null ? null : block(e.turnsInto()), e.turnChance()));
+            }
+        }
+        return new Gear(List.copyOf(fluids), Collecting.sources(d), sensors, detectors, giving);
+    }
+
+    private static Block block(final String id) {
+        return BuiltInRegistries.BLOCK.get(ResourceLocation.parse(id));
     }
 
     private static IntSet numbers(final Definitions d, final Set<String> gases) {

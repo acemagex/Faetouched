@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.acemagex.effluvia.data.Definitions.Bleach;
 import dev.acemagex.effluvia.data.Definitions.Detector;
+import dev.acemagex.effluvia.data.Definitions.Emission;
 import dev.acemagex.effluvia.data.Definitions.Intake;
 import dev.acemagex.effluvia.data.Definitions.Mask;
 import dev.acemagex.effluvia.data.Definitions.Sensor;
@@ -31,7 +32,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public final class DefinitionReader {
 
-    public static final List<String> KINDS = List.of("gas", "reaction", "intake", "sensor", "mask", "detector", "bleach");
+    public static final List<String> KINDS = List.of("gas", "reaction", "intake", "sensor", "mask", "detector", "bleach", "emission");
     static final List<String> FACES = List.of("up", "down", "north", "east", "south", "west");
     static final int BLEACH_REACH = 4;
     static final int SENSOR_EVERY_MIN = 20;
@@ -98,7 +99,8 @@ public final class DefinitionReader {
         final List<Mask> masks = each(files, "mask", (id, v) -> new Mask(id, own(v, "item", known(v, "item", Kind.ITEM), "mask " + id), gasSet(v)));
         final List<Detector> detectors = each(files, "detector", this::detector);
         final List<Bleach> bleaches = each(files, "bleach", this::bleach);
-        final Definitions d = new Definitions(List.copyOf(gases.values()), reactions, intakes, sensors, masks, detectors, bleaches);
+        final List<Emission> emissions = each(files, "emission", this::emission);
+        final Definitions d = new Definitions(List.copyOf(gases.values()), reactions, intakes, sensors, masks, detectors, bleaches, emissions);
         sameOrder("reaction", d.reactions().stream().map(r -> Map.entry(r.id(), r.order())).toList());
         sameOrder("bleach", d.bleaches().stream().map(b -> Map.entry(b.id(), b.order())).toList());
         return new Loaded(d, refused, warnings);
@@ -358,6 +360,29 @@ public final class DefinitionReader {
         return new Sensor(id, block, gasSet(v), faces, v.whole("min_layers", 1, LAYERS, 1),
                 v.whole("min_faces", 1, read, 1), v.whole("spend", 0, LAYERS * read, 0),
                 v.whole("every", SENSOR_EVERY_MIN, MANY, SENSOR_EVERY_MIN), property);
+    }
+
+    private Emission emission(final String id, final JsonView v) {
+        final String block = own(v, "block", known(v, "block", Kind.BLOCK), "emission " + id);
+        if (!block.isEmpty() && game.has(Kind.BLOCK, block) && !game.gives(block)) {
+            v.fault("block", block + " is not made by EffluviaApi.giving, so it would give nothing");
+        }
+        final double chance = v.has("chance") ? v.number("chance", 0, 1) : 1;
+        if (chance == 0) {
+            v.fault("chance", "must be above 0: the block would never give");
+        }
+        final String turnsInto = v.has("turns_into") ? known(v, "turns_into", Kind.BLOCK) : null;
+        if (turnsInto != null && turnsInto.equals(block)) {
+            v.fault("turns_into", "is the block itself");
+        }
+        if (v.has("turn_chance") && turnsInto == null) {
+            v.fault("turn_chance", "needs turns_into");
+        }
+        final double turnChance = v.has("turn_chance") ? v.number("turn_chance", 0, 1) : 1;
+        if (turnChance == 0) {
+            v.fault("turn_chance", "must be above 0: leave turns_into out instead");
+        }
+        return new Emission(id, block, gasNamed(v, "gas"), v.whole("layers", 1, LAYERS, 1), chance, turnsInto, turnChance);
     }
 
     private Detector detector(final String id, final JsonView v) {

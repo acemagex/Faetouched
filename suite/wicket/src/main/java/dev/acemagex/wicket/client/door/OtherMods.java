@@ -5,11 +5,13 @@ import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
+import net.minecraft.world.item.CreativeModeTab;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 
-/** Three mods that keep something of "the" session for themselves. Asked by name, since Wicket needs none of them. */
+/** Four mods that keep something of "the" session for themselves. Asked by name, since Wicket needs none of them. */
 final class OtherMods {
 
     private OtherMods() {
@@ -54,6 +56,14 @@ final class OtherMods {
         } catch (final ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    /**
+     * Whether ModernFix remembers with what each item group was last built. Without that the game builds all of them anew for everybody
+     * who asks. Its settings may switch it off, so what it adds to the group itself is looked for, and not the mod.
+     */
+    static boolean remembersGroups() {
+        return Stream.of(CreativeModeTab.class.getDeclaredFields()).anyMatch(f -> f.getName().equals("mfix$oldParameters"));
     }
 
     private static Class<?> emi() throws ClassNotFoundException {
