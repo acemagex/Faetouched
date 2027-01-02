@@ -16,6 +16,7 @@ relates_to:
 
 Loaded on demand when working on matching paths (mirrored to `.claude/rules/` and `.agents/rules/` by `tools/agents-rules.js`). A shell command doesn't load it, so read it yourself first. Remove a lesson only with the author's approval.
 
+- `node tools/verify.js` passes with merge conflict markers in a Knowledge page: a script that merges must stop on `git diff --name-only --diff-filter=U`. (2026-12-22)
 - `merge-train.js` sets aside a pull request whose files also lie uncommitted in the main folder, as after the author updates mods. Compare each copy with the branch, back it up, set it back right before the merge, and put all of them back if the merge fails. (2026-12-25)
 - A killed merge run leaves `.git/merge-train.lock.json`, and every later one waits for it: check that its process is gone, then remove the file. (2026-12-24)
 - A pull request that holds every commit of another open one can't be merged by the merge queue: close the older one with a note. For a whole stack point its top one at `main` (`gh pr edit <n> --base main`), close the lower ones, and merge the top: one round of checks carries all (ten pull requests in four merges, 2026-12-30). Two that both change neighbouring rows of `suite/README.md`'s version table conflict: don't merge the second right before the first is ready. Before taking a version number, look at the open pull requests, not only at `main`: two took Stint 0.16.1. (2026-12-24, -25)

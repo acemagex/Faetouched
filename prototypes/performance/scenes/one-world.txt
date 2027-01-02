@@ -1,0 +1,10 @@
+# Makes one world and leaves it properly, for a trial that wants a world to open. With --keep bench_4242=<name>, the copy has no world yet.
+phase newworld
+world bench_4242 4242
+waitworld
+phase in
+sleep 20
+state made
+savequit
+wait 100
+quit

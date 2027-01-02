@@ -65,7 +65,7 @@ public abstract class StationBlock extends FacingBlock {
         take(player, station);
     }
 
-    /** The same press on the player's own client, which only notes that the key lays fuel in. */
+    /** The same press on the player's own client, which only notes that the key lays in what {@link #feeds} takes. */
     protected boolean fuels(final Player player, final StationEntity station) {
         return false;
     }

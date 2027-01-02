@@ -688,6 +688,7 @@ module.exports = {
   parseArgs,
   isLinkedWorktree,
   discoverJavaCandidates,
+  findJdk21,
   readEnabledMods,
   readMmcVersions,
   collectThirdPartyMetafiles,

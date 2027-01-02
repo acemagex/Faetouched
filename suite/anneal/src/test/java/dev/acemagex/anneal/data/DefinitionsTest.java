@@ -15,6 +15,7 @@ import dev.acemagex.anneal.rules.Metal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 import java.util.function.Consumer;
 import net.minecraft.resources.ResourceLocation;
@@ -399,12 +400,58 @@ class DefinitionsTest {
         assertTrue(l.finishes().isEmpty());
     }
 
-    @Test
-    void oneBlankIsOneWork() {
+    private static final ResourceLocation SECOND = ResourceLocation.parse("anneal:second");
+    private static final Consumer<JsonObject> ITS_OWN = put("pattern", "\"minecraft:bone\"");
+
+    /** The shipped files and a second work of the blade's blank, changed so from the blade's. */
+    private static Files second(final Consumer<JsonObject> change) {
         final Files f = Shipped.files();
         final Map<ResourceLocation, JsonElement> works = new TreeMap<>(f.works());
-        works.put(ResourceLocation.parse("anneal:second"), f.works().get(BLADE).deepCopy());
-        refused(new Files(f.metals(), works, f.fires(), f.baths(), f.bloomeries(), f.charges(), f.fuels(), List.of()), "work file anneal:second", "blank: anneal:blade_blank is the blank of anneal:plain_blade already");
+        works.put(SECOND, f.works().get(BLADE).deepCopy());
+        change.accept(works.get(SECOND).getAsJsonObject());
+        final Map<ResourceLocation, JsonElement> metals = new TreeMap<>(f.metals());
+        metals.put(ResourceLocation.parse("anneal:bronze"), f.metals().get(IRON).deepCopy());
+        return new Files(metals, works, f.fires(), f.baths(), f.bloomeries(), f.charges(), f.fuels(), List.of());
+    }
+
+    @Test
+    void worksShareABlankOnlyWhereAPatternTellsThemApart() {
+        final String already = "blank: anneal:blade_blank is the blank of anneal:plain_blade already, and ";
+        refused(second(same()), "work file anneal:second", "pattern: anneal:blade_pattern is the pattern of anneal:plain_blade already");
+        refused(second(o -> o.remove("pattern")), "work file anneal:second", already + "works share one only where each names its \"pattern\"");
+        refused(second(ITS_OWN.andThen(put("metal", "\"anneal:bronze\""))), "work file anneal:second", already + "that one is made of another metal");
+        refused(second(ITS_OWN.andThen(o -> o.getAsJsonObject("burn").addProperty("warn", 50))), "work file anneal:second", already + "that one has another \"burn\" limit");
+        refused(second(ITS_OWN.andThen(o -> o.getAsJsonObject("crack").addProperty("limit", 5))), "work file anneal:second", already + "that one has another \"crack\" limit");
+    }
+
+    @Test
+    void thePatternPicksAmongTheWorksOfABlank() {
+        final Definitions<String> d = read(second(ITS_OWN.andThen(put("blows", "7")))).definitions();
+        assertEquals(List.of(), log);
+        final String blank = "anneal:blade_blank";
+        assertEquals(List.of(BLADE, SECOND), d.allOfBlank(blank));
+        assertEquals(BLADE, d.ofBlank(blank).orElseThrow(), "the first stands in");
+        assertEquals(SECOND, d.chosen(blank, Optional.of("minecraft:bone")).orElseThrow());
+        assertEquals(BLADE, d.chosen(blank, Optional.of("anneal:blade_pattern")).orElseThrow());
+        assertTrue(d.chosen(blank, Optional.empty()).isEmpty(), "with none there is nothing to go by");
+        assertTrue(d.chosen(blank, Optional.of("minecraft:stick")).isEmpty(), "nor with something else");
+        assertTrue(d.open(d.works().get(SECOND), 0));
+        assertTrue(!d.open(d.works().get(SECOND), 1), "once begun it is what it is");
+        assertTrue(d.isPattern("minecraft:bone") && !d.isPattern(blank));
+        assertEquals(d, Shipped.sent(d), "a client picks alike");
+    }
+
+    @Test
+    void theOnlyWorkOfABlankAsksForNoPattern() {
+        final Definitions<String> d = Shipped.definitions();
+        assertEquals(BLADE, d.chosen("anneal:blade_blank", Optional.empty()).orElseThrow());
+        assertTrue(!d.forks("anneal:blade_blank") && !d.open(d.works().get(BLADE), 0));
+    }
+
+    /** The blade has an end, the second work makes a lump again: the lump could be hammered for ever. */
+    @Test
+    void everyBranchIsFollowedBack() {
+        refused(second(ITS_OWN.andThen(put("result", "{ \"item\": \"anneal:raw_lump\" }")).andThen(o -> o.remove("quench"))), "work file anneal:raw_lump", "leads back here");
     }
 
     @Test
