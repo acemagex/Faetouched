@@ -276,10 +276,12 @@ function island(kit) {
     const mossy = !bare && drop > 0 && h1 < (drop > 1 ? 0.7 : 0.3 + 0.4 * noise(x + 300, z + 300, 9, 56));
     for (let y = l.under; y <= l.top; y++) kit.set(x, y, z, y > l.top - soil ? 'dirt' : drop > 2 && y > l.top - 4 && hash3(x, y, z, 57) < 0.5 ? PART.moss : PART.rock);
     if (l.wet !== undefined) {
-      const h = hash(x, z, 61);
-      kit.set(x, l.top, z, h < 0.3 ? 'gravel' : h < 0.55 ? 'mossy_cobblestone' : h < 0.75 ? 'moss_block' : PART.rock);
+      const h = hash(x, z, 61), deep = l.wet - l.top;
+      // a shader pack's water is clear: what lies under it gives a lake its colour
+      kit.set(x, l.top, z, deep < 2 ? h < 0.35 ? 'gravel' : h < 0.6 ? 'mossy_cobblestone' : h < 0.8 ? 'moss_block' : 'prismarine'
+        : noise(x + 300, z + 300, 5, 64) > 0.7 ? 'moss_block' : deep > 3 && noise(x + 300, z + 300, 7, 65) > 0.55 ? 'dark_prismarine' : 'prismarine');
       for (let y = l.top + 1; y <= l.wet; y++) kit.set(x, y, z, WATER);
-      if (l.wet - l.top > 1 && hash(x, z, 62) < 0.07) kit.set(x, l.top + 1, z, `sea_pickle[pickles=${1 + Math.floor(hash(x, z, 63) * 4)},waterlogged=true]`);
+      if (deep > 1 && hash(x, z, 62) < 0.12) kit.set(x, l.top + 1, z, `sea_pickle[pickles=${1 + Math.floor(hash(x, z, 63) * 4)},waterlogged=true]`);
       for (let y = l.wet + 1; y <= (l.drop ?? 0); y++) kit.set(x, y, z, FALLS);
     } else kit.set(x, l.top, z, mossy ? 'moss_block' : bare ? hash(x, z, 55) < 0.5 ? 'biomeswevegone:mossy_stone' : PART.rock : GRASS);
   }

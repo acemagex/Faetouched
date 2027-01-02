@@ -18,8 +18,8 @@ const NAME = 'castle-look', WORLD = 'castle', HERE = __dirname, ROOT = path.join
 const RANGE = 25;
 /** And in its rooms, whose windows look no farther than the garden: with all of the land a PC with 16 GB has hardly any memory left. */
 const NEAR = 14;
-/** How wide the pictures are that are sent: the whole set is some 50 MB. */
-const WIDE = { outside: 1280, sky: 960, room: 960, 'room plain': 720 };
+/** How wide the pictures are that are sent: the whole set is some 45 MB, and 55 come back (`LIMIT_MB` of tools/play-scene.js). */
+const WIDE = { outside: 1280, sky: 960, room: 900, 'room plain': 720 };
 
 const LOOK = JSON.parse(fs.readFileSync(path.join(HERE, 'look.json'), 'utf8'));
 
@@ -49,7 +49,8 @@ const TAKEN = ['kill @e[type=minecraft:armor_stand,name=Somebody]', eyes('setblo
 
 /**
  * Every picture in its order: [{ shot, view, sky, pass, theirs, stays, before }]. By day stand only those that `day` names, under the
- * game's own sky. `theirs`: the shader pack's own sky. `stays`: the camera does, so nothing is waited for.
+ * game's own sky. `theirs`: the shader pack's own sky. `stays`: the camera does, so nothing is waited for. A room is shown with shaders
+ * alone, unless `twice` names it; on a PC that has no shader pack all are shown without.
  */
 function shots(tour, passes, look = LOOK) {
   const out = [], wanted = (v) => !look.only.length || look.only.some((o) => v.name.toLowerCase().includes(o.toLowerCase())), named = (names) => tour.views.filter((v) => (names || []).includes(v.name) && wanted(v));
@@ -66,7 +67,7 @@ function shots(tour, passes, look = LOOK) {
       for (const v of named(look.theirs)) out.push({ shot: `${pass}-theirs-${slug(v.name)}`, view: v, sky: null, pass, theirs: true });
     }
     for (const s of (tour.skies || []).filter((x) => !x.only || x.only === pass)) for (const v of named(tour.under)) out.push({ shot: `${pass}-sky-${s.name}-${slug(v.name)}`, view: v, sky: s, pass });
-    tour.views.filter((v) => wanted(v) && !isOutside(v)).forEach(plain);
+    tour.views.filter((v) => wanted(v) && !isOutside(v) && (pass === 'shaders' || !passes.includes('shaders') || !look.twice || look.twice.includes(v.name))).forEach(plain);
   }
   return out;
 }
@@ -128,8 +129,7 @@ function make(work) {
   for (const d of [at, assets, picture]) fs.rmSync(d, { recursive: true, force: true });
   fs.mkdirSync(at, { recursive: true });
   // only the looks that this castle needs: all of the pack's would be many thousand files
-  const { grid, kit } = require('./see.js').make({ gate: 'shut', boat: false });
-  if (LOOK.trial) require('./trial.js').trial(kit);
+  const { grid } = require('./see.js').make({ gate: 'shut', boat: false });
   const mods = Object.keys(require('./ids.js').check(grid).mods);
   const place = { CASTLE_ASSETS: assets };
   node(place, 'unpack.js', '--mods', path.join(env.main, 'minecraft/mods'), '--game', path.join(env.libraries, 'com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar'), '--to', assets, '--of', mods.join(','));

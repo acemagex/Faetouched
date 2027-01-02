@@ -1,5 +1,5 @@
 // Builds the castle and writes it as the one file that Wicket unpacks: land, light, `castle.json` and, if it is there, the picture.
-//   node prototypes/wicket-island-castle/build.js --zip <file> [--picture <folder that paint.js wrote>] [--trial]   (--trial: with the moons of trial.js)
+//   node prototypes/wicket-island-castle/build.js --zip <file> [--picture <folder that paint.js wrote>] [--trial]   (--trial: with the nights and lit trees of trial.js)
 // Everything that could go wrong in the game stops it here: a block nobody knows, something in the eye's way, a room nobody reaches,
 // a gate without room to open.
 'use strict';
@@ -15,7 +15,7 @@ const ids = require('./ids.js');
 const flight = require('./flight.js');
 const shore = require('./shore.js');
 const { tour } = require('./tour.js');
-const { trial, lights, SKIES, UNDER } = require('./trial.js');
+const { crowns, SKIES, UNDER } = require('./trial.js');
 
 /** The mist under the island gives its light up to here: over its clouds, and under everything one walks on. */
 const MIST = 76;
@@ -40,13 +40,12 @@ function main() {
   said(`${open.kit.rooms.length} rooms and ${open.kit.places.length} places outside, all reached`);
   const fall = flight.falls(open.grid, w);
   said(`the lowest way lies at ${fall.lowest}, the highest cloud within reach at ${fall.top}`);
-  const look = tour(open.kit, w, args.includes('--trial') ? trial(open.kit) : []);
+  const look = tour(open.kit, w);
   said(`${look.views.length} places to look at, and one comes within ${look.far.toFixed(1)} blocks of the boat on foot`);
   // shut, as in the file
   const { grid, kit } = make({ gate: 'shut', boat: false });
   if (args.includes('--trial')) {
-    trial(kit);
-    lights(kit);
+    said(`for trial: ${crowns(kit)} lights in the crowns of the trees in the west`);
     Object.assign(look, { skies: SKIES, under: UNDER });
   }
   const { unknown, mods } = ids.check(grid);

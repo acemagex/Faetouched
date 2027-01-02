@@ -638,9 +638,8 @@ function rooms(kit) {
   overgrow(kit);
 }
 
-/** Rooms whose lamps leave half of their floor too dark to see a character by (`list.js` names them). */
 /** The rooms in the roofs of the corner towers get a lining of light wood with dark posts, as high as a ladder reaches: seen from inside, tiles are black. */
-function line(kit) {
+function lineSpires(kit) {
   for (const r of kit.rooms) {
     if (!/^(North|South)(east|west) spire$/.test(r.name)) continue;
     const X = Math.round(r.x), Z = Math.round(r.z), far = r.r + 3, seen = new Set(), next = [[X, r.y + 2, Z]], put = [], key = (x, y, z) => x + ',' + y + ',' + z;
@@ -661,12 +660,34 @@ function line(kit) {
       kit.g.set(x, y, z, post ? 'dark_oak_log[axis=y]' : (y - r.y) % 5 === 0 ? 'dark_oak_planks' : 'birch_planks');
     }
   }
+  boards(kit);
+}
+
+const LOFT = /^Long loft$/;
+/**
+ * The long loft lies under bare tiles, which are black from inside: it gets boards between its rafters, on the inner side, so that the
+ * roof stays as it is. Where the roof has a hole, and before its windows, there are none.
+ */
+function boards(kit) {
+  const r = kit.rooms.find((o) => LOFT.test(o.name)), put = [], X = Math.round(r.x), Z = Math.round(r.z), SIX = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  const tile = (x, y, z) => /blue_obsidian|umbralith/.test(kit.g.get(x, y, z));
+  for (let x = X - r.a; x <= X + r.a; x++) for (let y = r.y + 1; y < r.y + 13; y++) for (const s of [-1, 1]) {
+    // the outermost tile on this side, at this height
+    let far = r.b + 4;
+    while (far > 1 && !tile(x, y, Z + s * far)) far--;
+    if (far < 2) continue;
+    for (const [a, b] of [[far - 1, 0], [far, -1]]) put.push([x, y + b, Z + s * a]);
+  }
+  for (const [x, y, z] of put) {
+    if (y <= r.y || !kit.g.empty(x, y, z) || SIX.some(([a, b, c]) => /glass|froglight|shroomlight/.test(kit.g.get(x + a, y + b, z + c)))) continue;
+    kit.g.set(x, y, z, x % 5 === 0 ? 'dark_oak_log[axis=y]' : hash(x >> 2, y, 312) < 0.25 ? 'birch_planks' : 'spruce_planks');
+  }
 }
 
 /** These lie under the open sky, and belong to the night. */
 const OPEN_AIR = /^(Cradle of the moon|Walk on the walls|Moon balcony|Ring terrace|Green shaft|Crown garden)$/;
-/** How much light a room has at least where people stand, and on its walls: under 9 dark wood can't be told from the night with shaders. */
-const BY = { floor: 11, wall: 9 };
+/** How much light a room has at least where people stand, on its walls and under its ceiling: under 9 dark wood can't be told from the night with shaders. `dark`: so much more on a floor of dark wood. */
+const BY = { floor: 12, wall: 10, under: 9, dark: 1 };
 
 /**
  * Fills the dark between the lamps with the game's own light that has no lamp: it can't be seen, only what it falls on. It hangs over
@@ -688,14 +709,17 @@ function glow(kit) {
   let all = 0;
   for (const r of kit.rooms) {
     if (OPEN_AIR.test(r.name)) continue;
-    const a = r.r ?? r.a, b = r.r ?? r.b, want = [];
+    const a = r.r ?? r.a, b = r.r ?? r.b, want = [], more = WOODS[THEMES[themeOf(r)].wood][0] === 'dark_oak_planks' || LOFT.test(r.name) ? BY.dark : 0;
     for (let z = Math.ceil(r.z - b); z <= r.z + b; z++) for (let x = Math.ceil(r.x - a); x <= r.x + a; x++) {
       if (r.r && Math.hypot(x - r.x, z - r.z) > r.r + 0.35 || g.empty(x, r.y, z) || !g.empty(x, r.y + 2, z)) continue;
-      want.push([x, r.y + 2, z, BY.floor]);
-      for (let j = 3; j < 8 && g.empty(x, r.y + j, z); j++) if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([p, q]) => !g.empty(x + p, r.y + j, z + q))) want.push([x, r.y + j, z, BY.wall]);
+      want.push([x, r.y + 2, z, BY.floor + more]);
+      let top = 3;
+      while (top < 11 && g.empty(x, r.y + top, z)) top++;
+      if (top > 3 && top < 11) want.push([x, r.y + top - 1, z, BY.under + more]);
+      for (let j = 3; j < 8 && g.empty(x, r.y + j, z); j++) if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([p, q]) => !g.empty(x + p, r.y + j, z + q))) want.push([x, r.y + j, z, BY.wall + more]);
     }
     const lack = (c) => c[3] - block[Grid.at(c[0], c[1], c[2])];
-    for (let n = 0; n < 60 && want.length; n++) {
+    for (let n = 0; n < 400 && want.length; n++) {
       let worst = 0;
       for (let i = 1; i < want.length; i++) if (lack(want[i]) > lack(want[worst])) worst = i;
       const c = want[worst];
@@ -721,4 +745,4 @@ function glow(kit) {
   return all;
 }
 
-module.exports = { rooms, join, line, glow, clamp, Grid, post, TALL, ROUND, OPEN };
+module.exports = { rooms, join, line: lineSpires, glow, clamp, Grid, post, TALL, ROUND, OPEN };
