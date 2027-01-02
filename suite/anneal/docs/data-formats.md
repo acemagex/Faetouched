@@ -3,7 +3,7 @@ title: "Anneal Data Formats: Metals, Fires, Baths, Works & Ores"
 summary: "The JSON files that say how a metal cools and hardens, how a hearth, a bloomery and a fuel burn, what quenches, what an ore gives and what a piece becomes."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2027-01-01
 covers:
   - suite/anneal/schemas/**
   - suite/anneal/src/main/java/dev/acemagex/anneal/data/**
@@ -137,7 +137,8 @@ A bath that names the fluid itself counts before one that names a tag. The shipp
 | Key | Meaning | Allowed |
 |---|---|---|
 | `metal` | The metal file it is made of | Must have loaded; required |
-| `blank` | The item that becomes the piece on a station | One work for each blank; required |
+| `blank` | The item that becomes the piece on a station | One work for each, or several [told apart by their patterns](patterns.md#the-pattern-key); required |
+| `pattern` | The item that picks this work at the anvil where several share the blank | Optional |
 | `look` | The item whose model and name the piece takes | Required |
 | `result` | What it becomes, at the last blow or as it is lifted from tempering: `item`, and `count` (default 1; no more than the item stacks to). Where the last blow makes the blank of another work, the hot piece goes on as that work's | Not air; required. Such a blank: one of it, of the same metal, and no work may lead back to itself |
 | `blows` | The good blows that finish it | 1 to 1000; required |
