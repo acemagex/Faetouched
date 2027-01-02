@@ -116,5 +116,9 @@ public final class HelveClient {
         });
         NeoForge.EVENT_BUS.addListener(InputEvent.MouseScrollingEvent.class, page::scrolled);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, InputEvent.InteractionKeyMappingTriggered.class, fan::clicked);
+        // A click on a part comes from Heddle, which keeps it from the game; this is one on the block beside them.
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, InputEvent.InteractionKeyMappingTriggered.class, e -> {
+            if (e.isUseItem() || e.isAttack()) looking.clickedBeside();
+        });
     }
 }

@@ -3,7 +3,7 @@ title: "Heddle Architecture & Settled Invariants"
 summary: "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.34.0."
 kind: spec
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/api/**
 ---

@@ -89,7 +89,7 @@ The general rules are Helve's ([Send](library.md#sending)). In the workshop:
 
 ## The Rule That Removes the Clutter
 
-**A block answers about whatever is in the player's main hand.** At rest it shows no words.
+**A block answers about whatever is in the player's main hand.** It shows no words until the player clicks it or looks closer ([the rule](index.md#the-authors-rule)).
 
 | In the hand | What looking at a staff on a stand tells you |
 |---|---|
@@ -138,7 +138,7 @@ What a glyph does *before* it is carved is read at the reading stand, and later 
 ## The Cutting Block
 
 1. Set raw gems on it. The cuts the player knows for that gem appear above as ghosts, in an arc. With more than seven, the ends page through them. An empty hand on the raw gems takes them back.
-2. Look at one to read its name. A last mark reads "3 more not found yet".
+2. Click one, or look closer, to read the names. A last mark reads "3 more not found yet".
 3. **The caption also says which faces it would work on,** for the staff in your hand or on a stand nearby. This matters because a cut is final.
 4. Hold click on the chosen cut for about a second. **Looking away stops it.** One raw gem is spent and the cut gem lies on the **tray** at the block's side.
 5. Click the gem to take it, or the arrow beside it to send it.

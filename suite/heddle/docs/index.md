@@ -46,22 +46,23 @@ Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version
 | [stack-parts.md](stack-parts.md) | spec | `StackParts`: the named stacks an assembled stack is made of, read only |
 | [activities.md](activities.md) | spec | Player activity arbitration, priority bands, lifecycle rules, and player clock |
 | [claims.md](claims.md) | spec | Band-ordered `InputClaims` resolving button ownership across mods |
-| [body-size.md](body-size.md) | spec | `BodySize`: what a length, a pace or a push is for a small body; `SmallBodies`: between the tiny and the large |
+| [body-size.md](body-size.md) | spec | `BodySize`: a length, a pace or a push for a small body; `SmallBodies`: between tiny and large |
 | [player-data.md](player-data.md) | spec | Persistent per-player data slots and private client sync |
 | [targets.md](targets.md) | spec | Pluggable target kinds (`block`, `block_blob`, `zone`, `entity`), anchors, and `target_number` |
 | [timed-input.md](timed-input.md) | spec | Beat-based timed input sessions, real-time judging, and server bounds |
 | [timing-readout.md](timing-readout.md) | guide | Client timing diagnostics, CSV readout, and `/heddle calibrate` |
 | [scenes-props-and-drawings.md](scenes-props-and-drawings.md) | spec | Scenes, frames, posed props (GeckoLib hook), a tint over them, decals/ribbons/darken-grain, text |
 | [scenes-cell-bodies.md](scenes-cell-bodies.md) | spec | `Drawing.Body`: a `CellGrid` workpiece drawn solid, its guide and a client's own chips |
-| [scenes-weaves.md](scenes-weaves.md) | spec | `Drawing.Weave`: small models in rows (the rings of a sheet of mail) drawn as one thing, changed row by row |
-| [scenes-in-front.md](scenes-in-front.md) | spec | A scene drawn in front of the world and in full light: a menu that nothing covers |
+| [scenes-weaves.md](scenes-weaves.md) | spec | `Drawing.Weave`: small models in rows (mail rings) drawn as one, changed row by row |
+| [scenes-in-front.md](scenes-in-front.md) | spec | A scene in front of the world, in full light: a menu that nothing covers |
 | [scenes-sheets.md](scenes-sheets.md) | spec | `Sheet`: something that bends, its form, the crosshair on it and its drawing |
 | [scenes-picking-and-effects.md](scenes-picking-and-effects.md) | spec | Pick volumes (`Boxes`, `Cells`, `Faces`, `Surface`) and effect slot/runs (Photon hook) |
 | [own-faces.md](own-faces.md) | spec | `OwnFace`: a face with its own light and material, with or without shaders |
-| [effect-files.md](effect-files.md) | guide | Making a spell's visuals: layers, moments, gem and wood colours, live preview, cost |
-| [spell-files.md](spell-files.md) | spec | A spell's visuals made in Photon (`.spellfx`): moments, spell colours, and the plain mark where one can't be played |
+| [effect-files.md](effect-files.md) | guide | Making a spell's visuals: layers, moments, colours, live preview, cost |
+| [spell-files.md](spell-files.md) | spec | A spell's visuals made in Photon (`.spellfx`): moments, colours, the plain mark without it |
 | [client-cues-and-hud.md](client-cues-and-hud.md) | spec | Block-face cues, shared HUD row, `heddle-client.toml`, `/heddle cue` |
 | [client-outlines.md](client-outlines.md) | spec | Block outlines, face-set outlines (`NEAR`/`FACING`/`ALL`), and see-through pass order |
+| [station-words.md](station-words.md) | spec | `Accessed`: when a station shows its words |
 
 ## Scripting, Schemas, Commands & Testing
 

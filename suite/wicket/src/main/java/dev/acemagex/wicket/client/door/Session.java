@@ -28,6 +28,8 @@ final class Session {
     boolean greeted;
     /** EMI filled its book while the player left this world. Until the castle was there the game had no land at all, so part of the book is missing. */
     boolean bookHasHoles;
+    /** What is still to be built for it while the player walks in the hall. Null: nothing, or nothing yet. */
+    Groups groups;
     /** Mods were told that the player has left it, though its server may still be at work. */
     boolean gone;
     /** Mods have taken leave of this castle, and it goes on all the same. What it says to them is lost: they know another session. */
