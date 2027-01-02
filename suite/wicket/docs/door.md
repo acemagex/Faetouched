@@ -50,7 +50,7 @@ In the whole pack, 2027-01-01, four copies of one world by turns, with a heap of
 
 **Nobody is told of the castle's recipes** (`Guard.castlesRecipes`). JEI and EMI build their books when they hear of recipes, so they build them for the world alone and not for the castle first.
 
-**A server is joined in the game's own way** when the player steps through, with the joining screen. Nothing of it is seen in the door before.
+**A server is joined in the game's own way** when the player steps through, with the joining screen. Nothing of it is seen in the door before. Where they arrive stands [their door, which others see too](free-door.md#what-other-players-see).
 
 If something fails before the world's server exists, the world opens in the game's own way. If the world is lost later, it is closed and the castle goes on.
 

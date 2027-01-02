@@ -178,7 +178,7 @@ public final class WicketClient {
         Choosing.rushesBy(Passage::in);
         Leaving.leadsBy(Passage::out);
         // without a doorway that shows it no world opens beside the castle, and each opens as it always did
-        if (WicketConfig.on() && Doorstep.listen(modBus, beyond)) Beside.openFromNowOn();
+        if (WicketConfig.on() && Doorstep.listen(modBus, beyond)) Beside.openFromNowOn(modBus);
         modBus.addListener(FMLCommonSetupEvent.class, e -> {
             if (!WicketConfig.on()) return;
             try {

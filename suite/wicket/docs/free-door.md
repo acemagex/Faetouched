@@ -1,14 +1,16 @@
 ---
 title: "Wicket: the Castle's Door in the Joined World"
-summary: "The door that stands free where somebody came into a world: its stones, the hall or the mist in it, how it comes and goes, and the way back through it."
+summary: "The door that stands free where somebody came into a world: its stones, the hall or the mist in it, how it comes and goes, the way back through it, and what other players see."
 kind: spec
 status: active
-updated: 2027-01-01
+updated: 2027-01-02
 covers:
   - suite/wicket/src/main/java/dev/acemagex/wicket/doorway/FreeDoor.java
   - suite/wicket/src/main/java/dev/acemagex/wicket/doorway/Passing.java
   - suite/wicket/src/main/java/dev/acemagex/wicket/client/doorway/FreeDoors.java
   - suite/wicket/src/main/java/dev/acemagex/wicket/client/doorway/Frame.java
+  - suite/wicket/src/main/java/dev/acemagex/wicket/client/door/Theirs.java
+  - suite/wicket/src/main/java/dev/acemagex/wicket/others
 depends_on:
   - suite/wicket/docs/doorway.md
   - suite/wicket/docs/door.md
@@ -23,7 +25,7 @@ Where somebody came out of their castle, its door stands free in the world for a
 | Who looks | In the opening |
 |---|---|
 | Whoever came by it, from before it | Their hall, alive (`Beyond.castle`) |
-| The same, from behind, or once the castle was let go | Pale mist |
+| The same, from behind, once the castle was let go, or on a server | Pale mist |
 | Everybody else | Pale mist |
 
 - **It fades in** within a second. Whoever looks back into the hall as they step through has all of it at once, or the hall would vanish before their eyes and come back.
@@ -49,6 +51,23 @@ Where somebody came out of their castle, its door stands free in the world for a
 - **With one of the game's screens open** it doesn't count, and neither while `Beyond.mayGoBack` says no.
 
 `Crossing.back` puts them in the hall just where they were in the door, moved only as far as its stones and its floor want. The view makes up the rest within a quarter of a second. Who flies or rides fast is slowed to a run.
+
+## What Other Players See
+
+Whoever joins a server by their castle's door, also a friend's world that is open to others, has their door where they arrive. **Everybody near who has Wicket sees it come with them,** and shrink to a point once they are two blocks away. For all but its owner it is air, and on a server it leads back for nobody: the castle ends before a server is joined.
+
+- **Wicket must be on the server and in the game of whoever looks.** Without it on the server one joins as ever, and only the owner sees their own door. A player without it is told nothing and misses nothing but the sight. No block is placed.
+- **A player whose castle is switched off sees nobody's door:** with the switch off Wicket does nothing but read it. They have none themselves either, and guests in a world of theirs don't see each other's.
+- **A world of one's own that is opened to others** lets its player's door go at that moment, so its guests never see that one.
+
+How the word goes round (`others`):
+
+1. The owner's game says `wicket:came_by_door` as it joins. **The message is empty:** the server takes the place and the way they look from where it has them itself, so nobody can set a door down elsewhere.
+2. The server keeps one door for each player who said so (`Porch`), once for each time they join, and none for who is dead or only watches.
+3. Each tick it looks who is near and sends `wicket:door_seen`: the door comes, stands there already, goes, or is out of sight. Players are told from 100 blocks on and it is taken back from 120 on, so nothing flickers at the edge. Whose door it is isn't said.
+4. **When it goes the server decides alone:** its owner is two blocks away (`Doorway.away`, as in their own game), dead, a spectator, in another dimension or gone.
+
+Both messages are optional to NeoForge, so neither side refuses the other for want of them. The castle's own server takes no part. Of mods that hide a player Wicket knows nothing: who joins hidden by one, and by the door, is given away by it.
 
 ## Placeholders
 

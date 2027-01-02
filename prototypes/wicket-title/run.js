@@ -124,7 +124,7 @@ const USUAL_MB = PACK ? (DOOR ? 8000 : FLIGHT ? 6000 : 5000) : DOOR || FLIGHT ? 
 // a castle is lent only while 7.5 GB are free (tools/headless-test.js), and the whole pack has taken 8.8 by then: with 15.0 at the start none was.
 // A smaller castle changes nothing about that: the tool keeps 3.5 GB for any of them
 // "pack door start" asked for 15 until 2027-01-01. The door once in the whole pack took 12.8 GB at most in two installs of that day, and with less than 1.2 GB free a run ends itself
-const NEEDS_GB = (PACK ? (PAGE ? 12 : ONCE ? 14.5 : START ? 14 : DOOR ? 16.5 : 13) : DOOR || FLIGHT ? 8 : 6) + (HEAP_MB - USUAL_MB + (PACK && DOOR && !START && !ONCE ? 0 : CASTLE_MB - 2560)) / 1000; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
+const NEEDS_GB = (PACK ? (PAGE ? 12 : ONCE ? 14.5 : START ? 14 : READ ? 17.4 : DOOR ? 16.5 : 13) : DOOR || FLIGHT ? 8 : 6) + (HEAP_MB - USUAL_MB + (PACK && DOOR && !START && !ONCE ? 0 : CASTLE_MB - 2560)) / 1000; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
 const slash = (p) => p.split(path.sep).join('/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // what Wicket's own start gives its server (start/Launch.java), save that the terms were settled for this one by whoever set it up

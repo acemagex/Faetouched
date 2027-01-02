@@ -25,8 +25,8 @@ abstract class ChoosingMixin implements Beyond {
     public void nearTheDoor(boolean near) { Scene.near = near; Scene.nears++; }
 
     /** And which doors stand free in the world the player is in. */
-    @Override
-    public List<Beyond.Standing> standing(float part) { return Scene.doors; }
+    @Inject(method = "standing", at = @At("HEAD"), cancellable = true, remap = false)
+    private void doorlook$doors(CallbackInfoReturnable<List<Beyond.Standing>> cir) { if (Scene.doors != null) cir.setReturnValue(Scene.doors); }
 
     /** The progress goes on by the clock, and what the scene has said must stand. */
     @Inject(method = "goesOn", at = @At("HEAD"), cancellable = true, remap = false)

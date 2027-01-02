@@ -110,7 +110,7 @@ public final class Scene {
     /** On the wheel: those, the one they are copies of, and a damaged one. */
     private static final int WORLDS = NAMES.length + 2;
     /** Which one plays: the door, what lies behind an open screen while JourneyMap is there, or how the door looks with a shader pack. */
-    private static final boolean MENUS = "menus".equals(System.getenv("DOORLOOK_PART")), STEP = "step".equals(System.getenv("DOORLOOK_PART")), SHADERS = "shaders".equals(System.getenv("DOORLOOK_PART")), NEW = "new".equals(System.getenv("DOORLOOK_PART")), LAND = "land".equals(System.getenv("DOORLOOK_PART")), GOLD = "gold".equals(System.getenv("DOORLOOK_PART")), LEFT_ONE = "left".equals(System.getenv("DOORLOOK_PART")), STARS = String.valueOf(System.getenv("DOORLOOK_PART")).startsWith("stars"), FREE = String.valueOf(System.getenv("DOORLOOK_PART")).startsWith("free");
+    private static final boolean MENUS = "menus".equals(System.getenv("DOORLOOK_PART")), STEP = "step".equals(System.getenv("DOORLOOK_PART")), SHADERS = "shaders".equals(System.getenv("DOORLOOK_PART")), NEW = "new".equals(System.getenv("DOORLOOK_PART")), LAND = "land".equals(System.getenv("DOORLOOK_PART")), GOLD = "gold".equals(System.getenv("DOORLOOK_PART")), LEFT_ONE = "left".equals(System.getenv("DOORLOOK_PART")), STARS = String.valueOf(System.getenv("DOORLOOK_PART")).startsWith("stars"), FREE = String.valueOf(System.getenv("DOORLOOK_PART")).startsWith("free"), OTHERS = String.valueOf(System.getenv("DOORLOOK_PART")).startsWith("others"), ALONE = String.valueOf(System.getenv("DOORLOOK_PART")).startsWith("others-alone");
     /** One picture of a film to the next, in the game's own time. */
     private static final long FRAME = 20_000_000;
     private static final int LEFT = 0, RIGHT = 1;
@@ -136,7 +136,7 @@ public final class Scene {
     public static boolean stepsBack, near;
     public static int nears;
     public static int faded;
-    /** And the doors that stand in the world the player is in. */
+    /** And the doors that stand in the world the player is in. With null it is as Wicket says. */
     public static List<Beyond.Standing> doors = List.of();
     public static Doorway.Arrival wayIn;
     /** So far the one who waits is carried with each tick, in the game's own copy of them: the server's is not asked meanwhile. */
@@ -206,7 +206,7 @@ public final class Scene {
     private Scene() {
         toTheTitle();
         if (!MENUS) saves();
-        intoTheCastle();
+        if (!ALONE) intoTheCastle();
         if (MENUS) menus();
         else if (STEP) step();
         else if (NEW) newWorlds();
@@ -222,6 +222,16 @@ public final class Scene {
             inATunnel();
             through();
             free();
+        }
+        else if (ALONE) {
+            withoutACastle();
+            others();
+        }
+        else if (OTHERS) {
+            ticks(100);
+            through();
+            others();
+            onAServer();
         }
         else if (STARS) {
             ticks(100);
@@ -1977,6 +1987,125 @@ public final class Scene {
             fact("a door whose owner has run on comes whole before it goes", n.stream().mapToInt(i -> i).max().orElse(0) > 5000 && n.get(19) < STRAY, n);
         });
         act("no more", () -> doors = List.of());
+    }
+
+    /** Where no server may be started: the world is opened from the game's own title, and its player never was in a castle. */
+    private void withoutACastle() {
+        act("open as always", () -> MC.createWorldOpenFlows().openWorld("w5", () -> { }));
+        until("in the world", 240, () -> MC.level != null && MC.player != null && MC.getSingleplayerServer() != null && !MC.getSingleplayerServer().getPlayerList().getPlayers().isEmpty() && MC.screen == null);
+        act("where they came in", () -> { came = MC.player.position(); cameYaw = MC.player.getYRot(); });
+        // with the pack's shaders they are made while the first pictures are drawn
+        ticks(200);
+    }
+
+    /** Somebody joins the player's world and comes by their own door. Nothing is put there by hand: it goes the whole way, over the server and back. */
+    private void others() {
+        section++;
+        Guest[] guest = {null};
+        int[] went = {-1};
+        double[] away = {0};
+        act("open to others", () -> {
+            try {
+                // only the server's own mark for it: no port is opened on the computer for this
+                Field port = IntegratedServer.class.getDeclaredField("publishedPort");
+                port.setAccessible(true);
+                port.setInt(MC.getSingleplayerServer(), 1);
+            } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
+        });
+        for (String c : new String[] {"fill ~-9 ~ ~-9 ~9 ~5 ~9 air", "kill @e[type=!player]"}) at(c);
+        command("time set 3000");
+        beside(3.4, 7.5, 156);
+        ticks(100);
+        act("as Wicket says", () -> doors = null);
+        act("before", () -> fact("before anybody comes no door stands there", door.standing(1).isEmpty(), door.standing(1)));
+        film("61-comes", 80, 4, n -> {
+            if (n != 2) return;
+            var s = MC.getSingleplayerServer();
+            s.execute(() -> {
+                guest[0] = Guest.join(s, "Guest", true);
+                guest[0].stands(came, cameYaw);
+                guest[0].comesByDoor();
+            });
+        });
+        ticks(20);
+        act("it stands", () -> {
+            List<Beyond.Standing> l = door.standing(1);
+            Beyond.Standing d = l.size() == 1 ? l.get(0) : null;
+            fact("somebody comes by their door: it stands where they are, and it isn't the player's", d != null && !d.own() && !d.goes() && d.sill().distanceTo(came) < 0.01 && Math.abs(net.minecraft.util.Mth.wrapDegrees(d.yaw() - cameYaw)) < 0.1, l);
+        });
+        shot("62-stands");
+        film("63-steps-out", 120, 4, n -> {
+            double on = Math.min(4, n * 0.05);
+            guest[0].player.server.execute(() -> guest[0].stands(theirs().point(0, 0, on), cameYaw));
+            if (went[0] < 0 && door.standing(1).stream().allMatch(Beyond.Standing::goes)) { went[0] = n; away[0] = on; }
+        });
+        act("it goes", () -> fact("it goes once they are two blocks away", went[0] > 0 && away[0] >= 2 && away[0] < 4, "gone at picture " + went[0] + ", " + away[0] + " blocks"));
+        ticks(80);
+        act("gone", () -> fact("and nothing is left of it", door.standing(1).isEmpty(), door.standing(1)));
+        shot("64-gone");
+        act("they leave", () -> guest[0].player.server.execute(guest[0]::leave));
+        ticks(10);
+    }
+
+    private static List<String> heard() {
+        try { return Files.exists(DoorLook.shared("heard.txt")) ? Files.readAllLines(DoorLook.shared("heard.txt")) : List.of(); } catch (IOException x) { throw new IllegalStateException(x); }
+    }
+
+    /** And the other way round, over a real line: the player walks to a server, the castle's own under its address, where somebody else is. */
+    private void onAServer() {
+        section++;
+        again();
+        act("somebody is there", () -> MC.player.connection.sendCommand("doorwatch 3.5 2.5 90"));
+        act("choose", () -> {
+            try {
+                door.choose(new Beyond.Server(new ServerData("The castle itself", "127.0.0.1:" + Room.ready(castleDir).orElseThrow(), ServerData.Type.OTHER)));
+            } catch (IOException x) { throw new IllegalStateException(x); }
+        });
+        add("until open", this::isOpen);
+        act("nothing yet", () -> fact("in the castle nobody is told of a door", heard().isEmpty(), heard()));
+        spot(0.5, 2.5, 180, 0);
+        act("walk", () -> MC.options.keyUp.setDown(true));
+        until("through the door", 20, () -> !door.inCastle());
+        act("stand", () -> MC.options.keyUp.setDown(false));
+        until("on the server", 60, () -> MC.level != null && MC.player != null && MC.getCurrentServer() != null && MC.screen == null);
+        ticks(40);
+        Vec3[] sill = {null};
+        float[] yaw = {0};
+        act("there", () -> {
+            List<Beyond.Standing> l = door.standing(1);
+            fact("on a server the player's own door stands where they came, and leads nowhere", l.size() == 1 && l.get(0).own() && !l.get(0).goes() && l.get(0).sill().distanceTo(MC.player.position()) < 0.5 && !door.mayGoBack(), l + ", " + MC.player.position());
+            fact("the other one was told that it comes", heard().size() == 1 && heard().get(0).startsWith("COMES"), heard());
+            sill[0] = l.get(0).sill();
+            yaw[0] = l.get(0).yaw();
+        });
+        by("beside it", sill, yaw, 1.5, 180);
+        shot("65-own");
+        act("still", () -> fact("a block and a half away it stands", door.standing(1).stream().noneMatch(Beyond.Standing::goes) && door.standing(1).size() == 1 && heard().size() == 1, heard()));
+        by("away from it", sill, yaw, 4, 180);
+        act("went", () -> fact("farther away it goes, for both of them", door.standing(1).stream().allMatch(Beyond.Standing::goes) && heard().size() == 2 && heard().get(1).startsWith("GOES"), heard() + ", " + door.standing(1)));
+        ticks(80);
+        // the other one stands where the player came, and comes by a door of theirs
+        act("the other", () -> MC.player.connection.sendCommand(String.format(Locale.ROOT, "doorwatch %.2f %.2f %.1f", sill[0].x, sill[0].z, yaw[0])));
+        ticks(10);
+        act("the other's door", () -> MC.player.connection.sendCommand("doorcomes"));
+        ticks(40);
+        act("seen", () -> {
+            List<Beyond.Standing> l = door.standing(1);
+            fact("somebody else's door is seen over a real line", l.size() == 1 && !l.get(0).own() && !l.get(0).goes() && l.get(0).sill().distanceTo(sill[0]) < 1.1, l);
+        });
+        shot("66-theirs");
+        act("the other goes on", () -> MC.player.connection.sendCommand(String.format(Locale.ROOT, "doorwatch %.2f %.2f %.1f", sill[0].x + 3, sill[0].z + 3, yaw[0])));
+        ticks(10);
+        act("goes", () -> fact("and goes with them", door.standing(1).stream().allMatch(Beyond.Standing::goes), door.standing(1)));
+    }
+
+    /** So far before the player's own door, turned by so much from the way one comes out of it. */
+    private void by(String name, Vec3[] sill, float[] yaw, double ahead, float turn) {
+        act(name, () -> {
+            Vec3 p = new Doorway(sill[0], yaw[0], Doorway.CASTLE.wide(), Doorway.CASTLE.high(), Doorway.CASTLE.deep()).point(0, 0, ahead);
+            MC.player.connection.sendCommand(String.format(Locale.ROOT, "doorspot %.3f %.3f %.1f 0", p.x, p.z, yaw[0] + turn));
+        });
+        ticks(20);
     }
 
     /** Whoever steps through while the one over there falls goes on falling as fast, without a stop or a jump of the picture. */

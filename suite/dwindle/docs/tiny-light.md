@@ -3,7 +3,7 @@ title: "Dwindle: Light on Tiny Blocks"
 summary: "How light falls on tiny blocks, tiny players and their torches, with a shader pack and without; what that costs, and what can't be as at full size."
 kind: spec
 status: active
-updated: 2027-01-01
+updated: 2027-01-02
 covers:
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/rules/Flood.java
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/client/TinyLight.java
@@ -59,9 +59,10 @@ The light is found where the faces are made, on the threads that build the terra
 |---|---|
 | The sun lays no patch on the floor behind a tiny window, with a shader pack | A pack finds sun and shade by a picture of the land as the sun sees it. One point of that picture is about as wide as the window |
 | Tiny things throw no shadow on the ground, or a blurred one, with a shader pack | The same |
+| Without a shader pack, nobody has the round shadow under their feet on a tiny floor | The game lays it on whole real blocks alone |
 | Real grass about a tiny torch stays nearly dark | A real block has one light for all of it, and a tiny lamp gives the large world a quarter |
 | A torch in a tiny hand reaches two blocks outside, not half a one | The same: with less the light would jump from block to block |
-| With a shader pack, a torch in a tiny hand lights the floor at its feet less, and the far end of the room a little more | The pack reckons from the eyes, in large blocks, and to it all of a tiny room is equally near. So it is told of less light, which is right for the middle of the room |
+| With a shader pack, a torch in a tiny hand lights the floor at its feet less (about three quarters), and the far end of the room a little more | The pack reckons from the eyes, in large blocks, and to it all of a tiny room is equally near. So it is told of less light, which is right for the middle of the room |
 | Real blocks beside tiny ones show sixteen times as large pixels | They are as large as they are; only their light is shared |
 
 **How it is checked:** `FloodTest` holds the spreading, `OwnFaceTest` in Heddle what becomes of it without Sodium. The paired scene of `prototypes/truly-tiny` (`run.js --lights`) builds the same rooms of real and of tiny blocks and photographs both from the same place, with the shader pack and without.

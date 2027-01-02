@@ -1,9 +1,10 @@
 // The castle's doorway and the orbs beside it, played by a hidden, muted test client with few mods. See README.md.
 //
 //   node run.js build    compile the test mod only (in a build slot)
+//   node run.js rows     compile, and try on a bare server what others hear of somebody's door (a bare slot; no client)
 //   node run.js          compile, start the client and the castle's server, play the scene, judge it
 //
-//   --part <door|new|land|left|stars|stars-shaded|free|free-shaded|menus|shaders|step|gold>  only one of the ten, or of the door only the ways through it, or of the shaders only the gold
+//   --part <door|new|land|left|stars|stars-shaded|free|free-shaded|others|others-shaded|others-alone|others-alone-shaded|menus|shaders|step|gold>  only one of the eleven (others-alone is the half of others that needs no castle, for a computer without a server), or of the door only the ways through it, or of the shaders only the gold
 //   --wicket <jar> another Wicket than the one that was built here, to see what it did before. The scene is compiled against the built one
 //   --fixes <jar>  another Faetouched Fixes than the pack's: the land needs one that mends World Preview
 //   --work <folder>      results and the small game folder (default ~/faetouched-wicket-doorway)
@@ -28,9 +29,9 @@ const hidden = require(path.join(env.repo, 'tools/hidden-desktop.js'));
 const argv = process.argv.slice(2);
 // a word it doesn't know starts nothing: what it would start takes the whole computer
 const WITH = ['--part', '--wicket', '--fixes', '--work'];
-const odd = argv.filter((a, i) => !['build', '--visible', ...WITH].includes(a) && !WITH.includes(argv[i - 1]));
+const odd = argv.filter((a, i) => !['build', 'rows', '--visible', ...WITH].includes(a) && !WITH.includes(argv[i - 1]));
 if (odd.length) env.fail(`unknown: ${odd.join(' ')}. The options stand at the top of this file`);
-if (argv[0] !== 'build' && hidden.again(argv)) return;
+if (!['build', 'rows'].includes(argv[0]) && hidden.again(argv)) return;
 const at = argv.indexOf('--work');
 const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-doorway') : argv[at + 1] || env.fail('--work wants a folder'));
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
@@ -39,8 +40,8 @@ const OTHER = argv.includes('--wicket') && path.resolve(argv[argv.indexOf('--wic
 const FIXES = argv.includes('--fixes') && path.resolve(argv[argv.indexOf('--fixes') + 1]);
 const game = path.join(work, 'game'), shared = path.join(work, 'shared');
 /** Played with the pack's shaders, as the pack is. And what the land needs: World Preview, and the mods that its mending names. */
-const SHADED = ['shaders', 'gold', 'land', 'free-shaded', 'stars-shaded'], MAP = ['world_preview-', 'TerraBlender-neoforge-', 'structurify-neoforge-', 'lithostitched-', 'yet_another_config_lib_v3-'];
-const HEAP_GB = 3, NEEDS_GB = 8, MINUTES = 16; // the client's heap and about 1.5 beside it, 2 for the castle, the rest to spare
+const SHADED = ['shaders', 'gold', 'land', 'free-shaded', 'others-shaded', 'others-alone-shaded', 'stars-shaded'], MAP = ['world_preview-', 'TerraBlender-neoforge-', 'structurify-neoforge-', 'lithostitched-', 'yet_another_config_lib_v3-'];
+const HEAP_GB = 3, NEEDS_GB = /^others-alone/.test(ONE) ? 6 : 8, MINUTES = 16; // the client's heap and about 1.5 beside it, 2 for the castle, the rest to spare
 const slash = (p) => p.split(path.sep).join('/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -153,6 +154,21 @@ function lendServer(test, log) {
     { env: { ...process.env, DOORLOOK_DIR: shared, _JAVA_OPTIONS: `-Dwicket.castle=${slash(castle)}` }, stdio: ['ignore', log('castle.log'), log('castle-errors.log')] });
 }
 
+/** What others hear of somebody's door, on a bare server with players who have no game. */
+function rows(test) {
+  const commands = path.join(work, 'rows-commands.json');
+  fs.writeFileSync(commands, JSON.stringify([{ cmd: 'doorrows', waitFor: 'DOORROWS OVER', timeoutMin: 2 }]));
+  const r = spawnSync(process.execPath, [path.join(env.repo, 'tools/headless-test.js'), 'run', '--bare', ...[played, test].flatMap((j) => ['--extra-mod', j]), '--jvm-prop', 'doorlook.rows=true', '--commands', commands, '--timeout', '8'], { encoding: 'utf8', maxBuffer: 2 ** 28 });
+  const said = `${r.stdout}\n${r.stderr}`;
+  fs.writeFileSync(path.join(work, 'rows.log'), said);
+  const report = /^report: (.+?)report\.md/m.exec(said), log = report && path.join(report[1], 'console.log');
+  const lines = log && fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter((l) => /DOORROWS? /.test(l)).map((l) => l.slice(l.indexOf('DOORROW')).trim()) : [];
+  for (const l of lines) console.log(l);
+  const good = lines.some((l) => l.startsWith('DOORROWS OVER, 0 failed')) && !lines.some((l) => l.startsWith('DOORROW FAIL'));
+  console.log(`${good ? 'every row holds' : 'NOT EVERY ROW HOLDS'}; the server's run ended with exit ${r.status}, its words are in ${path.join(work, 'rows.log')}`);
+  return good ? r.status : 1;
+}
+
 /** The settings the player has, but it asks nobody on the internet. */
 function quietMap() {
   const from = path.join(env.main, 'minecraft/journeymap/config/6.0/journeymap.core.config'), to = path.join(game, 'journeymap/config/6.0');
@@ -230,7 +246,8 @@ function judge(out) {
   fs.mkdirSync(work, { recursive: true });
   const test = withBuildSlot('javac of prototypes/wicket-doorway', build);
   if (argv[0] === 'build') return;
-  const parts = ONE ? [ONE] : ['door', 'new', 'land', 'left', 'stars', 'stars-shaded', 'free', 'free-shaded', 'menus', 'shaders'];
+  if (argv[0] === 'rows') process.exit(rows(test));
+  const parts = ONE ? [ONE] : ['door', 'new', 'land', 'left', 'stars', 'stars-shaded', 'free', 'free-shaded', 'others-shaded', 'menus', 'shaders'];
   // the pictures of a part that isn't played now are kept
   for (const part of parts) fs.rmSync(path.join(work, 'run', part), { recursive: true, force: true });
   let bad = 0;
