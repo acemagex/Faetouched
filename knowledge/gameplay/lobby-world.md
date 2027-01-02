@@ -4,7 +4,7 @@ summary: "A walkable fae castle in place of the title menu, running beside the w
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-31
+updated: 2027-01-01
 relates_to:
   - knowledge/gameplay/lobby-trials.md
   - knowledge/gameplay/lobby-wheel.md
@@ -82,7 +82,7 @@ These are a first world's times without a lobby beside it; with both at work it 
 
 **Coming back:** the view draws back [out through the door](lobby-trials.md#the-author-after-playing-it) (the author, 2026-12-31). Without a lobby that sleeps, the waking screen comes and its server starts anew.
 
-**Memory and time:** a second modded process beside the game, 3.2 GB. With both worlds open the two take 12 GB with a heap of 6 GB for the game; [with 12 GB of heap the author's computer has none left](lobby-trials.md#memory). The process starts while the game loads, and the waking screen fills the rest. In play it is gone.
+**Memory and time:** a second modded process beside the game, 3.2 GB. With both worlds open and the pack's 8 GB they take [about 12.5 GB at the most](lobby-trials.md#memory), which leaves about 5 of 32. The process starts while the game loads, and the waking screen fills the rest. In play it is gone.
 
 **Two points about the second process:**
 

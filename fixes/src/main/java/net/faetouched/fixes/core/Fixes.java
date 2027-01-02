@@ -647,7 +647,16 @@ public final class Fixes {
             "A map of World Preview that was drawn can be closed beside C2ME; the error kept the page for a new world open, or "
                     + "ended the game. And the level that World Preview makes first and forgets is closed with it");
 
-    /** Both sides, as the one above. */
+    /** Client: the page is the only one that waited. */
+    public static final Fix WORLD_PREVIEW_NO_STANDSTILL = new Fix(
+            "world_preview_no_standstill",
+            Fix.Side.CLIENT,
+            Map.of("world_preview", List.of("1.3.1")),
+            List.of("worldpreview.NoStandstillMixin", "worldpreview.PutAwayInTurnMixin"),
+            "The page for a new world goes on being drawn while World Preview makes the small server behind its map; it stood still "
+                    + "for one to two seconds with each seed");
+
+    /** Both sides, as the one before. */
     public static final Fix WORLD_PREVIEW_COOKED_TAGS = new Fix(
             "world_preview_cooked_tags",
             Fix.Side.BOTH,
@@ -683,7 +692,7 @@ public final class Fixes {
             RHINO_CLOSED_WORLDS, FABRIC_LOCAL_RECEIVERS, FABRIC_LOCAL_RECEIVERS_CLIENT, FABRIC_EARLY_PACKETS, CONNECTIVITY_CLOSED_WORLDS, WATUT_CLOSED_WORLDS, ALEXSCAVES_CLOSED_WORLDS,
             CLOSED_SERVER_TEMPLATES,
             WORLD_PREVIEW_QUIET_SERVER, WORLD_PREVIEW_OWN_LAND, WORLD_PREVIEW_RUNNING_WORLD, WORLD_PREVIEW_PORTALS_SERVER, WORLD_PREVIEW_ONE_READING,
-            WORLD_PREVIEW_PUT_AWAY, WORLD_PREVIEW_COOKED_TAGS, COPYCATS_IDLE_REFRESH, PATCHOULI_GUIDE_BOOK,
+            WORLD_PREVIEW_PUT_AWAY, WORLD_PREVIEW_NO_STANDSTILL, WORLD_PREVIEW_COOKED_TAGS, COPYCATS_IDLE_REFRESH, PATCHOULI_GUIDE_BOOK,
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, NEOFORGE_QUIET_TAB_EVENT, FLYWHEEL_HELPERS,
             IRIS_NEAR_DISTANCE, AMENDMENTS_SMALL_SWIMMERS, NEOFORGE_EDGE_REACTIONS,
             WALLJUMP_SMALL_PLAYERS, ICARUS_SMALL_PLAYERS, AILERON_SMALL_PLAYERS, AILERON_SMALL_SMOKE, HANGGLIDER_SMALL_PLAYERS, HANGGLIDER_SMALL_PICTURE,
