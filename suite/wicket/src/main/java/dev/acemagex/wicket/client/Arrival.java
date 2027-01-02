@@ -94,7 +94,7 @@ final class Arrival extends Screen {
 
     /** @param inside whether the player stands in the castle */
     static void listen(final BooleanSupplier inside) {
-        Air.listen(inside);
+        Air.listen(inside, WicketConfig::night);
         View.listen();
         Outside.listen();
         Passage.listen();

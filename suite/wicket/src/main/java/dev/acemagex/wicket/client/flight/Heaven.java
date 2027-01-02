@@ -1,6 +1,7 @@
 package dev.acemagex.wicket.client.flight;
 
 import dev.acemagex.wicket.client.doorway.ShaderPacks;
+import dev.acemagex.wicket.flight.Moonlight;
 import dev.acemagex.wicket.flight.Plan;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -24,10 +25,6 @@ public final class Heaven extends DimensionSpecialEffects {
         boolean paint(Matrix4f view, Matrix4f projection, Vec3 eye);
     }
 
-    /** The least light of a night is blue. */
-    private static final float RED = 0.5F, GREEN = 0.55F, BLUE = 0.8F;
-    /** How much of it there is where no sky is seen. */
-    private static final float INDOORS = 0.35F;
     private static ShaderPacks packs;
 
     private final Plan.Sky sky;
@@ -58,9 +55,7 @@ public final class Heaven extends DimensionSpecialEffects {
 
     @Override
     public void adjustLightmapColors(final ClientLevel level, final float part, final float skyDarken, final float flicker, final float skyLight, final int block, final int sky, final Vector3f colours) {
-        // it lifts the dark and leaves what is bright, and is the moon's: under a roof there is less of it
-        final float least = (float) this.sky.light() * (INDOORS + (1 - INDOORS) * sky / 15F);
-        colours.add(RED * least * (1 - Math.min(1, colours.x)), GREEN * least * (1 - Math.min(1, colours.y)), BLUE * least * (1 - Math.min(1, colours.z)));
+        for (int c = 0; c < 3; c++) colours.setComponent(c, (float) Moonlight.with(colours.get(c), c, this.sky.light(), sky));
     }
 
     @Override

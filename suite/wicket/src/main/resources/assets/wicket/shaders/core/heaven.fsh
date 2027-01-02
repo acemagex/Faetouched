@@ -28,6 +28,8 @@ const float PI = 3.14159265;
 const float FLAT = 50.0 * PI / 180.0, ROUND = 70.0 * PI / 180.0;
 // how deep the clouds below lie, and how wide one of their pixels is, in blocks
 const float DROP = 120.0, CELL = 0.6;
+// how far under the horizon the heads of the three strips lie, in the picture's pixels
+const vec3 HEADS = vec3(20.0, 50.0, 115.0);
 const vec3 CLOUDS[5] = vec3[5](vec3(17.0, 29.0, 73.0), vec3(26.0, 44.0, 98.0), vec3(40.0, 65.0, 128.0), vec3(60.0, 91.0, 159.0), vec3(88.0, 123.0, 189.0));
 
 float lean(ivec2 p) { return BAYER[(p.y & 3) * 4 + (p.x & 3)] / 16.0; }
@@ -92,8 +94,9 @@ vec4 strip(sampler2D sheet, ivec2 p, float speed, ivec2 size) {
     // it goes on below its end
     int y = p.y < size.y ? p.y : size.y - 4 + (p.y & 3);
     if (y < 0) return vec4(0.0);
-    int x = (p.x + int(floor(Seconds * speed))) % size.x;
-    return texelFetch(sheet, ivec2(x < 0 ? x + size.x : x, y), 0);
+    // behind the viewer p.x is negative, and what % makes of a negative number is every graphics card's own affair: one cut the clouds
+    // there by 2^32 modulo the sheet's width. So it is never given one
+    return texelFetch(sheet, ivec2((p.x + int(floor(Seconds * speed)) + size.x * 4) % size.x, y), 0);
 }
 
 float heap(vec2 p) { return noise(p, 46.0, 401) * 0.55 + noise(p, 19.0, 402) * 0.3 + noise(p, 7.0, 403) * 0.15; }
@@ -142,13 +145,17 @@ void main() {
             c += vec3(26.0, 30.0, 52.0) / 255.0 * floor(clamp(veil(p, size) * 0.9, 0.0, 1.0) * 5.0 + lean(p) * 0.9) / 5.0;
         }
         c = stars(c, p, size, dim);
-        vec4 cloud = strip(Far, p, Speeds.x, size);
+        // on the ring all is drawn smaller: about the heads of the clouds, or they would dive there like waves
+        ivec3 y = ivec3(floor(min(at.y, 4000.0) + (side <= FLAT ? vec3(0.0) : HEADS * (1.0 - up / lift))));
+        vec4 cloud = strip(Far, ivec2(p.x, y.x), Speeds.x, size);
         if (cloud.a > 0.0) c = cloud.rgb;
-        cloud = strip(Middle, p, Speeds.y, size);
+        cloud = strip(Middle, ivec2(p.x, y.y), Speeds.y, size);
         if (cloud.a > 0.0) c = cloud.rgb;
-        cloud = strip(Near, p - ivec2(0, int(floor(Dip.z * smoothly(1.25 - abs(float(p.x) - Dip.x) / Dip.y) + 0.5))), Speeds.z, size);
+        cloud = strip(Near, ivec2(p.x, y.z - int(floor(Dip.z * smoothly(1.25 - abs(float(p.x) - Dip.x) / Dip.y) + 0.5))), Speeds.z, size);
         if (cloud.a > 0.0) c = cloud.rgb;
-        if (smoothly((at.y - float(size.y) + 40.0) / 130.0) > lean(p)) c = below(d);
+        // where the strips end, the sea of clouds begins: on the ring as deep as where the plane ends
+        float deep = float(size.y) * 0.5 - (side <= FLAT ? up : lift) * d.y / max(level, 1e-4);
+        if (smoothly((deep - float(size.y) + 40.0) / 130.0) > lean(p)) c = below(d);
     }
     fragColor = vec4(c, 1.0);
 }

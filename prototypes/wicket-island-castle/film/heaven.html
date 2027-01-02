@@ -98,7 +98,7 @@ function rays(yaw, pitch, field) {
   }
   document.title = `heaven: ${off / all < 0.0005 ? 'alike' : 'NOT ALIKE'}, ${off} of ${all} pixels more than 2 apart, ${lit} pixels of stars lit`;
   say(document.title);
-  for (const [name, yaw, pitch, field] of [['north, as the picture', 180, 0, front], ['north-east', 225, 0, 70], ['east', 270, 0, 70], ['south-east', 315, 0, 70], ['south, behind the eye', 0, 0, 70], ['west', 90, 0, 70], ['north, upwards', 180, -45, 70], ['overhead', 180, -89, 70], ['south, upwards', 0, -45, 70], ['south, downwards', 0, 45, 70], ['straight down', 0, 89, 70], ['all at once', 180, 0, 150]]) {
+  for (const [name, yaw, pitch, field] of [['north, as the picture', 180, 0, front], ['north-east', 225, 0, 70], ['east', 270, 0, 70], ['south-east', 315, 0, 70], ['south, behind the eye', 0, 0, 70], ['west', 90, 0, 70], ['north, upwards', 180, -45, 70], ['overhead', 180, -89, 70], ['south, upwards', 0, -45, 70], ['south, downwards', 0, 45, 70], ['north-east, from above', 218, 38, 50], ['north-west, from above', 142, 38, 50], ['straight down', 0, 89, 70], ['all at once', 180, 0, 150]]) {
     look(yaw, pitch, field, 29.4, [0, 60]);
     const f = document.createElement('figure'), c = document.createElement('canvas');
     c.width = wide;

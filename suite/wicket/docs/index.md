@@ -119,6 +119,7 @@ A player who joins a server gets that server's numbers for blocks and items. So 
 | `castle` | `false` | The switch |
 | `which` | empty | [Which castle](castle-file.md#which-one-counts), by its name; from the next start of the game on |
 | `flight` | `LONG` | [The way in](castle.md#the-way-in): `LONG` at the game's start and short after a world, always `SHORT`, or `NONE` |
+| `night` | `true` | The castle has [the night of its picture](castle.md#the-way-in), if it brings one. `false`: the night of every other world. It counts at once |
 | `keep` | `AUTOMATIC` | Whether it [sleeps or ends](#while-the-player-is-away) while the player is in a world |
 | `read_apart` | `true` | A world chosen in the castle is read on [a thread of Wicket's own](door.md#how-a-world-opens). `false`: as the game does it, with two standstills |
 | `heap_mb` | `2560` | The server's heap. It takes about 1200 MB more outside it |

@@ -24,12 +24,11 @@ function trial(kit) {
   return [...[100, 160].map((x, i) => ({ name: `trial moons ${i + 1}`, x, y: 170.5, z: 152, yaw: 0, pitch: 0, fov: 62 })), { name: 'trial moons far', x: 130, y: 170.5, z: -40, yaw: 0, pitch: 0, fov: 32 }];
 }
 
-/** The night as a shader pack makes it out of these, and from where each is looked at. */
+/** The night as a shader pack makes it out of these, and as the game does without one (only `light` counts there), and from where each is looked at. */
 const SKIES = [
-  { name: 'deep', clouds: 24, colour: '0A1868', light: 0.35, mist: '26438F' },
-  { name: 'pale', clouds: 24, colour: '142878', light: 0.5, mist: '26438F' },
-  { name: 'no-clouds', clouds: -300, colour: '0A1868', light: 0.35, mist: '26438F' },
-  { name: 'low-clouds', clouds: -20, colour: '081048', light: 0.5, mist: '1C3272' },
+  { name: 'faint', clouds: -300, colour: '0A1868', light: 0.2, mist: '26438F' },
+  { name: 'strong', clouds: -300, colour: '0A1868', light: 0.5, mist: '26438F' },
+  { name: 'pale', clouds: -300, colour: '142878', light: 0.5, mist: '26438F' },
 ];
 const UNDER = ['outside front', 'outside lake', 'outside moon', 'outside forecourt'];
 

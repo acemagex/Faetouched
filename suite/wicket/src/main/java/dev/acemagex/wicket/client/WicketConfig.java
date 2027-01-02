@@ -21,6 +21,7 @@ final class WicketConfig {
     /** Which castle, by its name. Read once: the picture, the castle and its building world must be of the same one. */
     static final ModConfigSpec.ConfigValue<String> WHICH;
     static final ModConfigSpec.EnumValue<Flight> FLIGHT;
+    static final ModConfigSpec.BooleanValue NIGHT;
     static final ModConfigSpec.EnumValue<Keep> KEEP;
     static final ModConfigSpec.BooleanValue READ_APART;
     static final ModConfigSpec.IntValue HEAP_MB;
@@ -37,6 +38,7 @@ final class WicketConfig {
         WHICH = b.comment("Which castle it is: the name of a file in config/wicket/castles without its .zip. Empty: your own, config/wicket/castle.zip, or Wicket's if you have none. It counts from the next start of the game on.")
                 .gameRestart().define("which", "", o -> o instanceof String s && (s.isEmpty() || Building.isName(s)));
         FLIGHT = b.comment("How you come into the castle. LONG: over the lake and through the gate when the game starts, and from before the gate after a world. SHORT: always from before the gate. NONE: you stand in the hall at once.").defineEnum("flight", Flight.LONG);
+        NIGHT = b.comment("Whether the castle has the night of its picture, if it brings one: the sky all around, and its blue light. Off: the night of every other world. No world of yours is changed by either.").define("night", true);
         KEEP = b.comment("Whether the castle's server waits, asleep, while you are in a world, so that the way back is quick. AUTOMATIC: as long as the computer has memory to spare. Otherwise it ends, and starts anew when you come back.").defineEnum("keep", Keep.AUTOMATIC);
         READ_APART = b.comment("Whether the data of a world you choose in the castle is read beside the game, so that the castle goes on without a stop. Off: the game reads it itself, as for any other world, and the picture stands still twice for about a second. Turn it off if a world opens well from the list of worlds and not from the castle.").define("read_apart", true);
         HEAP_MB = b.comment("The memory the castle's server may use for its world and mods, in MB. It takes about 1200 more for itself.").defineInRange("heap_mb", 2560, 512, 16384);
@@ -68,6 +70,11 @@ final class WicketConfig {
 
     static boolean on() {
         return SPEC.isLoaded() && CASTLE.get();
+    }
+
+    /** Whether the castle may have a night of its own. */
+    static boolean night() {
+        return !SPEC.isLoaded() || NIGHT.get();
     }
 
     /** "Play without the castle": the switch itself, so there is one place to change one's mind. */

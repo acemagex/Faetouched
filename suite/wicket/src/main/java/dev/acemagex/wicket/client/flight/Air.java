@@ -27,7 +27,7 @@ public final class Air {
     /** The horizon of Wicket's own picture. */
     private static final int MIST = 0x3C3C76;
 
-    private static BooleanSupplier inside = () -> false;
+    private static BooleanSupplier inside = () -> false, night = () -> true;
     /** The castle the player has come into, and the one they build on. Told by a server's thread too. */
     private static volatile Seen guest, builder;
 
@@ -41,9 +41,11 @@ public final class Air {
     /**
      * @param castle whether the player stands in it. Not whether they are on the way there or just gone: how far the game draws must be
      *               a world's own from its first picture on, or all of its land is built twice
+     * @param own    whether a castle may have a night of its own: the player's choice
      */
-    public static void listen(final BooleanSupplier castle) {
+    public static void listen(final BooleanSupplier castle, final BooleanSupplier own) {
         inside = castle;
+        night = own;
         NeoForge.EVENT_BUS.addListener(ViewportEvent.ComputeFogColor.class, e -> {
             final Seen seen = seen(Minecraft.getInstance().level);
             if (seen == null && !isHere() || e.getCamera().getFluidInCamera() != FogType.NONE) return;
@@ -111,7 +113,11 @@ public final class Air {
     private static Seen seen(final Level land) {
         if (isHere()) return guest;
         final Seen b = builder;
-        return b != null && land != null && land.dimension() == Level.OVERWORLD && Minecraft.getInstance().hasSingleplayerServer() ? b : null;
+        return b != null && night.getAsBoolean() && land != null && land.dimension() == Level.OVERWORLD && Minecraft.getInstance().hasSingleplayerServer() ? b : null;
+    }
+
+    private static boolean hasNight(final Seen s) {
+        return s != null && s.heaven != null && night.getAsBoolean();
     }
 
     /** The plan of the castle that is seen just now, or null. */
@@ -126,24 +132,24 @@ public final class Air {
     }
 
     private static int mist(final Seen s) {
-        return s == null || s.heaven == null ? MIST : s.plan.sky().mist();
+        return hasNight(s) ? s.plan.sky().mist() : MIST;
     }
 
     /** For the hook: null leaves this land its own. */
     public static DimensionSpecialEffects heaven(final Level land) {
         final Seen s = seen(land);
-        return s == null ? null : s.heaven;
+        return hasNight(s) ? s.heaven : null;
     }
 
     /** For the hook: the colour of the night over the castle, or null. */
     public static Vec3 colour(final Level land) {
         final Seen s = seen(land);
-        return s == null ? null : s.colour;
+        return hasNight(s) ? s.colour : null;
     }
 
     /** For the hook: the least light that a shader pack shall give, 0 to 1. */
     public static double light(final Level land) {
         final Seen s = seen(land);
-        return s == null || s.heaven == null ? 0 : s.plan.sky().light();
+        return hasNight(s) ? s.plan.sky().light() : 0;
     }
 }
