@@ -84,6 +84,13 @@ public final class Spot {
         return of(p.getX(), p.getY(), p.getZ(), small(spot));
     }
 
+    /** The same, counted in the next real block where this one ends. */
+    public static int over(final int spot, final Direction to) {
+        final int side = small(spot) ? 2 * TinyCells.SIDE : TinyCells.SIDE;
+        final BlockPos p = place(spot).relative(to);
+        return of(Math.floorMod(p.getX(), side), Math.floorMod(p.getY(), side), Math.floorMod(p.getZ(), side), small(spot));
+    }
+
     /** Where it comes to lie as the real block is turned about its middle. */
     public static int turned(final int spot, final Rotation by) {
         final BlockPos p = place(spot);

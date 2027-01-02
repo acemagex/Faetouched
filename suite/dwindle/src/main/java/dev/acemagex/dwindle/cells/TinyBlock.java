@@ -136,9 +136,14 @@ public final class TinyBlock extends Block implements EntityBlock {
 
     // ---- shapes -----------------------------------------------------------------------------------------------------
 
+    /** A world whose places are half as large as a tiny block. Where one is filled in part, this block stands for it, with that part as its body. */
+    public interface Halves {
+        VoxelShape part(BlockPos pos);
+    }
+
     @Override
     protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
-        return in(level, pos).outline();
+        return level instanceof Halves h ? h.part(pos) : in(level, pos).outline();
     }
 
     /**
@@ -147,6 +152,7 @@ public final class TinyBlock extends Block implements EntityBlock {
      */
     @Override
     protected VoxelShape getCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        if (level instanceof Halves h) return h.part(pos);
         return level.getBlockEntity(pos) instanceof TinyBlockEntity t ? t.cells().body() : Shapes.block();
     }
 
@@ -166,7 +172,7 @@ public final class TinyBlock extends Block implements EntityBlock {
     /** Of a real size nothing stands on tiny blocks or hangs from them, but what did on a real one stays while the place it needs is there. */
     @Override
     protected VoxelShape getBlockSupportShape(final BlockState state, final BlockGetter level, final BlockPos pos) {
-        return in(level, pos).holds();
+        return level instanceof Halves h ? h.part(pos) : in(level, pos).holds();
     }
 
     /** What a tiny climber holds on to in it. */

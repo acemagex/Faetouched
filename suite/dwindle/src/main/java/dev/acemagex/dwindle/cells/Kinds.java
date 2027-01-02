@@ -1,14 +1,19 @@
 package dev.acemagex.dwindle.cells;
 
 import dev.acemagex.dwindle.Dwindle;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SolidBucketItem;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
@@ -20,7 +25,9 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 /** Which blocks a tiny hand has to do with (docs/tiny-hands.md), and how many each is worth. */
 public final class Kinds {
 
-    /** Blocks that no tiny hand sets down or carves: small furniture, which comes at half the size, and what would stand there and not do its work. */
+    /** Small furniture, which comes at half the size of a tiny block. */
+    private static final TagKey<Block> SMALL = TagKey.create(Registries.BLOCK, Dwindle.id("small"));
+    /** Blocks that no tiny hand sets down or carves: what would stand there and not do its work. */
     private static final TagKey<Block> NOT_YET = TagKey.create(Registries.BLOCK, Dwindle.id("not_tiny_yet"));
 
     private static final IntegerProperty[] SEVERAL = {BlockStateProperties.CANDLES, BlockStateProperties.PICKLES, BlockStateProperties.EGGS, BlockStateProperties.LAYERS, BlockStateProperties.FLOWER_AMOUNT};
@@ -32,7 +39,31 @@ public final class Kinds {
     public static boolean whole(final BlockState s) {
         final Block b = s.getBlock();
         return !(b instanceof EntityBlock) && !s.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) && !s.hasProperty(BlockStateProperties.BED_PART) && !s.isSignalSource() && b.defaultDestroyTime() >= 0
-                && b.asItem() instanceof BlockItem item && !(item instanceof SolidBucketItem) && !s.is(NOT_YET);
+                && b.asItem() instanceof BlockItem item && !(item instanceof SolidBucketItem) && !s.is(NOT_YET) && !s.is(SMALL);
+    }
+
+    /** Whether it is small furniture. A kind is always of one size, so a number of them in the bag is clear. */
+    public static boolean small(final BlockState s) {
+        final Block b = s.getBlock();
+        final Item item = b instanceof FlowerPotBlock pot ? pot.getEmptyPot().asItem() : b.asItem();
+        return s.is(SMALL) && (!(b instanceof EntityBlock) || b instanceof ChestBlock) && b.defaultDestroyTime() >= 0 && item instanceof BlockItem;
+    }
+
+    /** What was set down for it, and how many of each: a pot with a flower in it was both. */
+    public static Map<Item, Integer> paid(final BlockState s) {
+        final Map<Item, Integer> out = new LinkedHashMap<>();
+        if (s.getBlock() instanceof FlowerPotBlock pot && pot.getEmptyPot() != pot) {
+            out.put(pot.getEmptyPot().asItem(), 1);
+            out.merge(pot.getPotted().asItem(), 1, Integer::sum);
+        } else {
+            out.put(s.getBlock().asItem(), pieces(s));
+        }
+        return out;
+    }
+
+    /** How many of this kind one real one makes. */
+    public static int each(final Block b) {
+        return small(b.defaultBlockState()) ? TinyCells.SIZE * (Spot.PARTS - 1) : TinyCells.SIZE;
     }
 
     /**
