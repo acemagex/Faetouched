@@ -44,7 +44,8 @@ if (unknown.length) {
   console.log((unknown.some((a) => /^(--help|-h)$/.test(a)) ? '' : `unknown: ${unknown.join(' ')}\n`) + fs.readFileSync(__filename, 'utf8').split(/\r?\n/).filter((l) => /^\/\/ /.test(l)).map((l) => l.slice(3)).join('\n'));
   process.exit(2);
 }
-if (argv[0] !== 'build' && !process.env[slots.WHOLE_ENV]) env.fail('a scene is played in a turn of the whole computer: see the head of this file');
+const hasLine = fs.existsSync(path.join(os.homedir(), 'faetouched-headless', '.faetouched-headless')); // a PC without the line of tests has no turn to give
+if (argv[0] !== 'build' && hasLine && !process.env[slots.WHOLE_ENV]) env.fail('a scene is played in a turn of the whole computer: see the head of this file');
 if (argv[0] !== 'build' && hidden.again(argv)) return;
 const option = (k) => { const i = argv.indexOf('--' + k); return i < 0 ? null : path.resolve(argv[i + 1] || env.fail(`--${k} wants a value`)); };
 const work = option('work') || path.join(os.homedir(), 'faetouched-truly-tiny');

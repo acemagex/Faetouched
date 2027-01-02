@@ -35,6 +35,11 @@ async function parts(tmp) {
         for (const a of s.slice(1)) if (a.startsWith('prototypes/')) assert(fs.existsSync(path.join(ROOT, a)), a);
       }
       assert(r.render === undefined || (r.memory && Number.isInteger(r.render) && r.render >= 4 && r.render <= 16), `${r.name}: render`);
+      // a runner that asks for a turn asks only where the PC has a line, or the scene can't be played anywhere else (small-tiny, 2027-01-01)
+      for (const s of r.steps.filter((x) => x[0].startsWith('prototypes/'))) {
+        const text = fs.readFileSync(path.join(ROOT, s[0]), 'utf8');
+        assert(!/WHOLE_ENV|FAETOUCHED_WHOLE_TURN/.test(text) || text.includes("'.faetouched-headless'"), `${r.name}: asks for a turn without a look whether this PC has a line`);
+      }
       // a runner that lends a castle needs a server, and the row must say so
       const lends = r.steps.some((s) => /wicket-(title|doorway)|lobby-door/.test(s[0]));
       assert.strictEqual(!!r.castle, lends, `${r.name}: castle`);
