@@ -21,6 +21,8 @@ A small hidden, muted client hammers the pack's knee plate on Anneal's anvil as 
 
 **Last run of the plate:** 2026-12-31, 17 checks, none failed. One plate with its rings costs 0.035 ms a frame (16 anvils: 0.42 ms bare, 0.97 ms with plates), and a blow's new sheet with its rings 0.38 ms, once. The scene only notes these figures: compare them with the ones here. From where a player stands a ring on the flat sheet is about 60% as high as wide, and nearly round on the near side of a bent one. On the far side it is a flat line until the plate is turned.
 
+**Last run of the patterns:** 2027-01-02 (UTC), 7 checks, none failed. The three are told apart from three blocks away by day, at night and with shaders, and lean right on all four sides. A picture with empty rows at its bottom hangs that much above the floor: the two heads do, the blade's sword doesn't.
+
 **Not seen here:** more than one player, and a body of another size.
 
 **Needs:** `node tools/suite.js gradle :heddle:jar :stint:jar :anneal:jar` first. It takes a turn of the whole computer and stops when the author opens a game. The pictures land in `local/temp/plate-look/runs/<time>/shots/`, never in git. A check that fails is named in the last lines; what a picture shows is for eyes.
