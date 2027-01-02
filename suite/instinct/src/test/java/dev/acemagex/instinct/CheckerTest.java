@@ -265,7 +265,7 @@ class CheckerTest {
         assertTrue(way("{ \"precision\": 0, \"search\": 100, \"eager\": 1 }").good());
         assertEquals(List.of("body (leshy.body.json): way.precision must be a number from 0 to 1"), way("{ \"precision\": 1.5 }").errors());
         assertEquals(List.of("body (leshy.body.json): way.search must be a number of places from 100 to 100000: about two thousand cost a millisecond"), way("{ \"search\": 20 }").errors());
-        assertEquals(List.of("body (leshy.body.json): way.width is not known. There are: turn, length, drop, jump, wade, dives, precision, search, eager, climb, fly, leap"), way("{ \"width\": 2 }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.width is not known. There are: turn, length, drop, jump, wade, dives, precision, search, eager, climb, fly, leap, swim"), way("{ \"width\": 2 }").errors());
         assertEquals(List.of("body (leshy.body.json): way must be an object: {} for a body as its box and its paces say"), way("true").errors());
     }
 
@@ -284,6 +284,24 @@ class CheckerTest {
         assertEquals(List.of("body (leshy.body.json): way.fly.speed is not known. There are: over, up, down, gather, search"), way("{ \"fly\": { \"speed\": 5 } }").errors());
         assertEquals(List.of("body (leshy.body.json): way.drop is for one that walks, and way.fly says that it flies"), way("{ \"drop\": 2, \"fly\": {} }").errors());
         assertEquals(List.of("body (leshy.body.json): way.search is for one that walks: one that flies has way.fly.search"), way("{ \"search\": 2000, \"fly\": {} }").errors());
+    }
+
+    /** One that swims says so in its way, beside what is for walking, but not beside what says how else it goes through water. */
+    @Test
+    void swims() {
+        assertNull(way("{}").tree().body.swim);
+        final Checker.Result r = way("{ \"drop\": 4, \"dives\": 0, \"swim\": { \"draft\": 1.2, \"share\": 1, \"under\": 0 } }");
+        assertTrue(r.good(), () -> r.errors().toString());
+        assertEquals(java.util.Map.of("draft", 1.2, "share", 1.0, "under", 0.0), r.tree().body.swim);
+        assertEquals(java.util.Map.of(), way("{ \"swim\": {} }").tree().body.swim);
+        assertEquals(List.of("body (leshy.body.json): way.swim must be an object: {} for one that swims by the numbers that are there"), way("{ \"swim\": true }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.swim.draft must be a number above 0"), way("{ \"swim\": { \"draft\": 0 } }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.swim.share must be a number above 0, and no more than 1"), way("{ \"swim\": { \"share\": 1.5 } }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.swim.under must be a number of ticks, 0 or more"), way("{ \"swim\": { \"under\": -1 } }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.swim.speed is not known. There are: draft, share, up, down, under, out"), way("{ \"swim\": { \"speed\": 5 } }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.dives is for one that goes along the bottom, and way.swim says that it swims"), way("{ \"dives\": 4, \"swim\": {} }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.wade is for one that does not swim: way.swim.draft says how deep this one wades"), way("{ \"wade\": 1, \"swim\": {} }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.swim is for one that walks, and way.fly says that it flies"), way("{ \"swim\": {}, \"fly\": {} }").errors());
     }
 
     @Test

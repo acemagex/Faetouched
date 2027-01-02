@@ -20,14 +20,15 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * {@code go_to} for a creature whose body file has a {@code way}: by Instinct's own way-finding ({@link Journey}), which walks, wades
- * and drops. It moves the body itself, at the pace the state holds; what pushes the creature still does. Where its way has a leap or
+ * {@code go_to} for a creature whose body file has a {@code way}: by Instinct's own way-finding ({@link Journey}), which walks, wades,
+ * swims and drops. It moves the body itself, at the pace the state holds; what pushes the creature still does. Where its way has a leap or
  * a climb in it, it asks for that one ({@link Crossings}), and goes on by the same way once the tree has had it done.
  */
 final class Walks extends Tasks.Running {
@@ -37,7 +38,7 @@ final class Walks extends Tasks.Running {
     private static final double RISES = 0.05;
     private static final double PUSHED = 0.1;
     /** The ways its {@code walk} stands for: what it needs nobody else for. */
-    private static final Set<String> AFOOT = Set.of("walk", "wade", "drop", "jump");
+    private static final Set<String> AFOOT = Set.of("walk", "wade", "swim", "under", "drop", "jump");
     /** Blocks of its way before a move from which on that is looked for. */
     private static final double FROM = 16;
     /** Ticks between two looks for a move, how many may be in vain from where that begins, and how many times one may be broken off, before it looks for a way without. */
@@ -53,6 +54,10 @@ final class Walks extends Tasks.Running {
     private static final int LIFTS = 8;
     /** Blocks a tick that one gains which swims up, as the game has it. */
     private static final double SWIMS = 0.04;
+    /** Blocks a tick of a push that one which swims makes up for: the game's water pushes by 0.014, and it does not drift off its way. */
+    private static final double AGAINST = 0.02;
+    /** How fast the game itself has one go up that swims up against a bank. */
+    private static final double BANK = 0.3;
 
     private String going = "looking";
     /** The last pace it held that is one to go at: standing, it looks for no way at another. Null for as fast as it can. */
@@ -78,6 +83,8 @@ final class Walks extends Tasks.Running {
     private Vec3 given = Vec3.ZERO;
     /** Something threw it into the air: until it lands it does not steer. */
     private boolean flung;
+    /** Where it was when it ran out of air under a roof: until it has all of it again it goes for that, and nowhere else. Null for one that has enough. */
+    @Nullable private Vec3 choked;
     /** Whether somebody plays its kind's moves. */
     private boolean plays;
     /** The ways it may go now, and what its state said of them. */
@@ -94,7 +101,7 @@ final class Walks extends Tasks.Running {
     private long bottomFrom;
     private long bottomTo;
     private int bottomAt = -HOLDS;
-    /** Where the bottom lies under whoever it goes to; in the water of which block they were, and when it looked. */
+    /** Where the bottom lies under whoever it goes to, or for one that swims the surface over them; in the water of which block they were, and when it looked. */
     private double under;
     private long underOf;
     private int underAt = -HOLDS;
@@ -158,6 +165,7 @@ final class Walks extends Tasks.Running {
     void stop() {
         ends();
         journey = null;
+        choked = null;
         given = Vec3.ZERO;
         flung = false;
         offer = null;
@@ -178,10 +186,20 @@ final class Walks extends Tasks.Running {
         final Mob mob = life.mob;
         if (!mob.getNavigation().isDone()) mob.getNavigation().stop();
         final Vec3 to = life.where(settings.get("to"));
-        if (to == null || mob.isPassenger()) {
+        if (to == null && !life.afloat.chokes(Double.MAX_VALUE) && !life.afloat.comesUp() || mob.isPassenger()) {
             stop();
             going = "idle";
             return null;
+        }
+        if (life.afloat.comesUp()) { // first it breathes
+            stop();
+            going = "looking";
+            return null;
+        }
+        final boolean chokes = life.afloat.chokes(choked != null || journey == null ? Double.MAX_VALUE : journey.surfaces());
+        if (chokes != (choked != null)) {
+            stop();
+            choked = chokes ? mob.position() : null;
         }
         final Vec3 push = push();
         given = Vec3.ZERO;
@@ -190,12 +208,13 @@ final class Walks extends Tasks.Running {
         flung = rises || (flung || push.horizontalDistance() > PUSHED) && !stands;
         if (flung) return null;
         fits();
-        final double able = able();
+        final double able = choked != null ? body.paces.get(body.paces.size() - 1).speed() : body.swim != null && dives() && life.afloat.fills() ? 0 : able(); // for air it goes as fast as it can, though its state has it stand
         final Object held = life.held("pace");
         if (held == null) pace = null;
         else if (life.grown.tree().body.paces.getOrDefault(String.valueOf(held), 0.0) > 0) pace = String.valueOf(held);
-        journey.tick(mob.getX(), mob.isInWater() && !mob.onGround() ? bottom() : mob.getY(), mob.getZ(), mob.getYRot(), able, stands, goal(to));
-        going = journey.now().name().toLowerCase(Locale.ROOT);
+        final boolean swims = body.swim != null;
+        journey.tick(mob.getX(), !swims && mob.isInWater() && !mob.onGround() ? bottom() : mob.getY(), mob.getZ(), mob.getYRot(), able, stands, choked != null ? Journey.Goal.air(choked.x, choked.y, choked.z, mob.getAirSupply()) : goal(to));
+        going = choked != null ? "looking" : journey.now().name().toLowerCase(Locale.ROOT);
         if (journey.now() != Journey.Now.UNDER_WAY || able <= 0) return null;
         life.steered = life.age;
         life.heading = (float) journey.yaw();
@@ -204,8 +223,11 @@ final class Walks extends Tasks.Running {
         final double way = Math.toRadians(journey.course());
         given = new Vec3(-Math.sin(way) * journey.pace(), 0, Math.cos(way) * journey.pace());
         // what is set before a creature moves is how far it goes in the tick: drag comes after
-        mob.setDeltaMovement(given.x + push.x, push.y, given.z + push.z);
-        if (journey.jumps()) rises();
+        mob.setDeltaMovement(given.x + push.x, swims ? life.afloat.swims(journey.rise(), journey.lifts(), dives(), push.y) : push.y, given.z + push.z);
+        if (journey.lifts()) { // out of the water it goes up by itself: nobody flung it
+            lift = BANK;
+            lifted = life.age;
+        } else if (journey.jumps()) rises();
         return null;
     }
 
@@ -219,8 +241,19 @@ final class Walks extends Tasks.Running {
         lifted = life.age;
     }
 
+    /** Whether its way has it under water, or took it there: then it stays as deep as it is while that does not have it go. */
+    boolean under() {
+        return !waits && journey != null && journey.now() != Journey.Now.NO_WAY && (journey.now() != Journey.Now.UNDER_WAY || journey.at() < 0 || dives());
+    }
+
+    /** Whether the stretch of its way that it is on leads under water. */
+    private boolean dives() {
+        final int at = journey == null ? 0 : Math.max(0, journey.at());
+        return journey != null && at < journey.legs().size() && journey.legs().get(at).way().name.equals("under");
+    }
+
     private Journey.Goal goal(final Vec3 to) {
-        return new Journey.Goal(to.x, body != null && body.dives > 0 ? under(to) : to.y, to.z, life.number(settings.get("within"), 2), pace, life.keepsTo(), ways());
+        return new Journey.Goal(to.x, body == null ? to.y : body.dives > 0 ? under(to) : body.swim != null && body.swim.under() == 0 ? over(to) : to.y, to.z, life.number(settings.get("within"), 2), pace, life.keepsTo(), ways(), life.afloat.left(), false);
     }
 
     /** The ways it may go now, or null for one whose body has no moves: all it has then. */
@@ -307,18 +340,39 @@ final class Walks extends Tasks.Running {
         return Math.min(to.y, under);
     }
 
+    /** One that never goes under comes to whoever does by swimming over them: where it floats there. */
+    private double over(final Vec3 to) {
+        final BlockPos in = BlockPos.containing(to);
+        if (in.asLong() != underOf || life.age - underAt >= HOLDS) {
+            underOf = in.asLong();
+            underAt = life.age;
+            under = Double.NEGATIVE_INFINITY;
+            final BlockPos.MutableBlockPos at = in.mutable();
+            for (int up = 0; up < Body.DEEP; up++) {
+                final FluidState is = life.mob.level().getFluidState(at);
+                if (!is.is(FluidTags.WATER) || Cubes.falls(is)) break;
+                under = at.getY() + 1 - Math.min(body.swim.draft(), high);
+                at.move(Direction.UP);
+            }
+        }
+        return Math.max(to.y, under);
+    }
+
     /** Whether two legs are the same move: where one begins may have been settled meanwhile. */
     private static boolean same(final Leg a, final Leg b) {
         return a.way().name.equals(b.way().name) && a.x1() == b.x1() && a.y1() == b.y1() && a.z1() == b.z1();
     }
 
-    /** Its motion without what is left of its own steps. */
+    /** Its motion without what is left of its own steps; for one that swims without what it makes up for. */
     private Vec3 push() {
         final Vec3 is = life.mob.getDeltaMovement();
         final double far = given.horizontalDistance();
-        if (far < 1e-6) return is;
-        final double own = Mth.clamp((is.x * given.x + is.z * given.z) / far, 0, far) / far;
-        return new Vec3(is.x - given.x * own, is.y, is.z - given.z * own);
+        final double own = far < 1e-6 ? 0 : Mth.clamp((is.x * given.x + is.z * given.z) / far, 0, far) / far;
+        final Vec3 push = new Vec3(is.x - given.x * own, is.y, is.z - given.z * own);
+        if (life.grown.tree().body.swim == null || !life.mob.isInWater()) return push;
+        final double left = push.horizontalDistance();
+        final double keeps = left <= AGAINST ? 0 : 1 - AGAINST / left;
+        return new Vec3(push.x * keeps, push.y, push.z * keeps);
     }
 
     /** The most it can go in a tick, as the game reckons its speed: a potion slows it, and so does soul sand. 0 where it is to stand, though another's share of its speed may leave it a hair. */
@@ -378,7 +432,7 @@ final class Walks extends Tasks.Running {
 
     /** Whether it goes the same ways by another file: only how fast its paces are may differ. */
     private static boolean alike(@Nullable final Tree.Body a, final Tree.Body b) {
-        return a == b || a != null && Objects.equals(a.way, b.way) && a.moves.equals(b.moves) && Arrays.equals(a.steep, b.steep) && goes(a).equals(goes(b));
+        return a == b || a != null && Objects.equals(a.way, b.way) && Objects.equals(a.swim, b.swim) && a.moves.equals(b.moves) && Arrays.equals(a.steep, b.steep) && goes(a).equals(goes(b));
     }
 
     /** The paces at which it goes at all. */
@@ -429,7 +483,9 @@ final class Walks extends Tasks.Running {
         if (way.containsKey("turn")) m.turn(way.get("turn"));
         if (way.containsKey("length")) m.length(way.get("length"));
         if (way.containsKey("drop")) m.drop(way.get("drop"));
-        m.jump(Math.min(jump, way.getOrDefault("jump", s < 1 ? jump : 0))); // who strides up a block does not hop of itself
+        final double hops = Math.min(jump, way.getOrDefault("jump", s < 1 ? jump : 0)); // who strides up a block does not hop of itself
+        m.jump(hops);
+        m.swim(Afloat.of(mob, file, Math.max(s, hops)));
         m.wade(way.getOrDefault("wade", tall * Body.WADES));
         m.dives(way.getOrDefault("dives", 0.0));
         if (way.containsKey("precision")) m.precision(way.get("precision"));

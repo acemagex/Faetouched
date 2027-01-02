@@ -46,8 +46,17 @@ public final class Journey {
         Look look(Search.Ask ask, double x, double y, double z);
     }
 
-    /** Where it is to go: to within so many blocks of a point, at no more than a pace of its body's (null for its fastest), by land it keeps to (null for one that goes anywhere), and by the ways it may go now (null for all its body has). */
-    public record Goal(double x, double y, double z, double within, String pace, Area area, Set<String> ways) {
+    /** Where it is to go: to within so many blocks of a point, at no more than a pace of its body's (null for its fastest), by land it keeps to (null for one that goes anywhere), and by the ways it may go now (null for all its body has); with so many ticks of its breath left, if it is under water; and whether it goes not there, but {@code up} to the nearest air. */
+    public record Goal(double x, double y, double z, double within, String pace, Area area, Set<String> ways, double air, boolean up) {
+        public Goal(final double x, final double y, final double z, final double within, final String pace, final Area area, final Set<String> ways) {
+            this(x, y, z, within, pace, area, ways, Double.MAX_VALUE, false);
+        }
+
+        /** For one that runs out of air under water at that point: from there to the nearest place where it has its head out. */
+        public static Goal air(final double x, final double y, final double z, final double left) {
+            return new Goal(x, y, z, 0, null, null, null, left, true);
+        }
+
         public Goal(final double x, final double y, final double z, final double within, final String pace, final Area area) {
             this(x, y, z, within, pace, area, null);
         }
@@ -195,6 +204,8 @@ public final class Journey {
     private boolean steep;
     private boolean ready;
     private boolean jumps;
+    private double rise = Double.NaN;
+    private boolean lifts;
 
     public Journey(final Body body, final Looker looker) {
         this.body = body;
@@ -221,6 +232,16 @@ public final class Journey {
     /** Whether it is to jump in this tick if it stands on the ground, or to rise if it is in water: {@link Follower#jumps}. */
     public boolean jumps() {
         return jumps;
+    }
+
+    /** Blocks it goes up in this tick, for one that swims: {@link Follower#rise}. Not a number where it says nothing of that. */
+    public double rise() {
+        return rise;
+    }
+
+    /** Whether it goes up by that out of the water: {@link Follower#lifts}. */
+    public boolean lifts() {
+        return lifts;
     }
 
     /** Whether it is on the best way so far, and does not know yet whether that leads there. */
@@ -332,6 +353,18 @@ public final class Journey {
         return follower == null ? -1 : follower.at();
     }
 
+    /** Ticks until its way has it up at the surface, for one that is under water by it; more than any where it ends down there, or while it has none. */
+    public double surfaces() {
+        if (now != Now.UNDER_WAY || follower == null) return Double.MAX_VALUE;
+        double in = 0;
+        final List<Leg> legs = follower.legs();
+        for (int i = Math.max(0, follower.at()); i < legs.size(); i++) {
+            if (!(legs.get(i).way() instanceof Ways.Under)) return in;
+            in += legs.get(i).ticks();
+        }
+        return legs.isEmpty() || Ways.Under.sunken((int) Math.round(legs.get(legs.size() - 1).y1() * Floors.BLOCK)) ? Double.MAX_VALUE : in;
+    }
+
     /** Whether its way leads to its goal, as far as it knows. */
     public boolean leads() {
         return follower != null && end == Route.Why.NONE;
@@ -379,6 +412,8 @@ public final class Journey {
         pace = 0;
         ready = false;
         jumps = false;
+        rise = Double.NaN;
+        lifts = false;
         if (Math.hypot(x - wasX, z - wasZ) > SET) { // its way, and what it looks for, began elsewhere
             stop();
             now = Now.LOOKING;
@@ -389,11 +424,11 @@ public final class Journey {
         final double off = Math.hypot(goal.x - x, goal.z - z);
         final boolean level = Math.abs(goal.y - y) < Search.LEVEL;
         if (now == Now.ARRIVED) {
-            if (off <= Math.max(goal.within, beside) + STAYS && (level || Math.abs(goal.y - goalY) < STAYS && Math.abs(y - thereY) < STAYS)) return;
+            if (!goal.up && off <= Math.max(goal.within, beside) + STAYS && (level || Math.abs(goal.y - goalY) < STAYS && Math.abs(y - thereY) < STAYS)) return;
             now = Now.LOOKING;
             again = ticks;
         }
-        if (level && off <= goal.within) {
+        if (!goal.up && level && off <= goal.within) {
             forgets();
             arrives(off, y, goal);
             return;
@@ -458,6 +493,10 @@ public final class Journey {
             return;
         }
         final Leg last = follower.legs().get(follower.legs().size() - 1);
+        if (last.way() instanceof Ways.Under && body.swim.under() < Double.MAX_VALUE) { // how much breath it has left there only a whole look knows
+            lost = true;
+            return;
+        }
         tailAsk = ask(last.x1(), last.y1(), last.z1(), goal, Math.min(SHORT, body.search));
         tail = true;
         look = looker.look(tailAsk, x, y, z);
@@ -586,7 +625,7 @@ public final class Journey {
     }
 
     private Search.Ask ask(final double x, final double y, final double z, final Goal goal, final int places) {
-        return new Search.Ask(x, y, z, goal.x, goal.y, goal.z, Math.max(0, goal.within - INSIDE), ways(goal), goal.pace, places, body.precision, goal.area);
+        return new Search.Ask(x, y, z, goal.x, goal.y, goal.z, Math.max(0, goal.within - INSIDE), ways(goal), goal.pace, places, body.precision, goal.area, goal.air, goal.up);
     }
 
     private void notes(final double x, final double z) {
@@ -612,9 +651,9 @@ public final class Journey {
         final List<Leg> legs = new ArrayList<>();
         double far = 0;
         for (final Leg l : r.legs()) {
-            if (!l.way().foot && !(l.way() instanceof Ways.Jump && body.drops(l.y1() - l.y0()))) break;
+            if (!l.way().foot && !(l.way() instanceof Ways.Under) && !(l.way() instanceof Ways.Jump && body.drops(l.y1() - l.y0()))) break;
             legs.add(l);
-            far += l.far();
+            far += l.length();
         }
         if (far < WORTH) return;
         goes(legs, look, asked, Route.Why.LOOKING, r.adrift());
@@ -706,6 +745,8 @@ public final class Journey {
                 course = follower.course();
                 pace = follower.pace();
                 jumps = follower.jumps();
+                rise = follower.rise();
+                lifts = follower.lifts();
                 if (end == Route.Why.NONE && Math.hypot(x - to.x0(), z - to.z0()) > SAME) wait = 0; // it does come on
             }
             case THERE -> {

@@ -1,5 +1,6 @@
 package dev.acemagex.handandhearth.test;
 
+import dev.acemagex.handandhearth.board.BoardRows;
 import dev.acemagex.handandhearth.data.Definitions;
 import dev.acemagex.handandhearth.data.Definitions.Loaded;
 import dev.acemagex.handandhearth.data.HearthData;
@@ -65,6 +66,7 @@ public final class Rows {
         SiteRows.more(ROWS);
         VesselRows.last(ROWS);
         SurfaceRows.more(ROWS);
+        BoardRows.all(ROWS);
     }
 
     private Rows() {

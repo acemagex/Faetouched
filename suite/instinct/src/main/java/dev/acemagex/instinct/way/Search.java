@@ -31,7 +31,11 @@ public final class Search extends Looker {
      * @param precision from 1, the best way there is, to 0, soon any that will do: the less, the more it makes straight for its goal
      * @param area the land it keeps to, some way inside its edge; null for one that goes anywhere
      */
-    public record Ask(double x0, double y0, double z0, double x1, double y1, double z1, double near, Set<String> ways, String pace, int most, double precision, Area area) {
+    public record Ask(double x0, double y0, double z0, double x1, double y1, double z1, double near, Set<String> ways, String pace, int most, double precision, Area area, double air, boolean up) {
+        public Ask(final double x0, final double y0, final double z0, final double x1, final double y1, final double z1, final double near, final Set<String> ways, final String pace, final int most, final double precision, final Area area) {
+            this(x0, y0, z0, x1, y1, z1, near, ways, pace, most, precision, area, Double.MAX_VALUE, false);
+        }
+
         public Ask(final double x0, final double y0, final double z0, final double x1, final double y1, final double z1) {
             this(x0, y0, z0, x1, y1, z1, 0.75, null, null, 20000);
         }
@@ -46,17 +50,27 @@ public final class Search extends Looker {
 
         /** The same for one that keeps to an area. */
         public Ask in(final Area land) {
-            return new Ask(x0, y0, z0, x1, y1, z1, near, ways, pace, most, precision, land);
+            return new Ask(x0, y0, z0, x1, y1, z1, near, ways, pace, most, precision, land, air, up);
+        }
+
+        /** The same for one that is under water, and may stay there for so many ticks yet. */
+        public Ask with(final double left) {
+            return new Ask(x0, y0, z0, x1, y1, z1, near, ways, pace, most, precision, area, left, up);
+        }
+
+        /** For one that is under water, and wants nothing but air, for which it has so many ticks: the nearest place where it has its head out. */
+        public Ask forAir(final double left) {
+            return new Ask(x0, y0, z0, x0, y0, z0, 0, ways, pace, most, precision, null, left, true);
         }
 
         /** The same at another pace. */
         Ask at(final String other) {
-            return new Ask(x0, y0, z0, x1, y1, z1, near, ways, other, most, precision, area);
+            return new Ask(x0, y0, z0, x1, y1, z1, near, ways, other, most, precision, area, air, up);
         }
 
         /** The same as a body asks for it: with its precision, and as many places as it looks at. */
         public Ask as(final Body body) {
-            return new Ask(x0, y0, z0, x1, y1, z1, near, ways, pace, body.search, body.precision, area);
+            return new Ask(x0, y0, z0, x1, y1, z1, near, ways, pace, body.search, body.precision, area, air, up);
         }
     }
 
@@ -115,6 +129,10 @@ public final class Search extends Looker {
     private int[] prev = new int[512];
     private byte[] by = new byte[512];
     private byte[] mark = new byte[512];
+    /** How long it has been under water there, as that counts, and elsewhere less than 0 if the last dive on the way there was an {@link #OTHER} one; null for one that never dives. */
+    private float[] spent;
+    /** What of a place's number, past where it lies, is its height. */
+    private int heights;
     private int[] table = new int[1024];
     /** What was done at a place: looked at, found to be where walking is cut short, looked at for the dear ways; and whether every limb held there. */
     private static final int SEEN = 1;
@@ -125,6 +143,14 @@ public final class Search extends Looker {
     private static final int NEAR = 16;
     private static final int WELL = 32;
     private static final int ABOVE = 64;
+    /** It is under water there, as one that swims. */
+    static final int DIVED = 128;
+    /**
+     * Set in the number of a place under water on every other dive of a way. Somebody who came up for air and dives again comes later to
+     * where the dive before came too, and may go on from there when that one had no breath left: so it is another place to it.
+     */
+    private static final int OTHER = 1 << 31;
+    private static final int HIGHEST = OTHER >>> 2 * BITS;
     private static final int ALL = NEAR | WELL | ABOVE;
     private int asked;
     private int answer;
@@ -178,6 +204,15 @@ public final class Search extends Looker {
     private double aimY;
     private double aimZ;
     private double aimNear;
+    /** The height at which it begins: that of the body, or right over it that of the surface, where one that swims goes straight up to that first. */
+    private double beginsAt;
+    /** For one that swims under water: whether its goal lies there, once that is settled, and how high the water goes over that, as its body floats; and whether it begins there itself. */
+    private boolean settled;
+    private boolean sunken;
+    private int gulf;
+    private boolean dived;
+    /** How much of its breath is gone by then, as that counts. Less than 0 for more than one dive takes: to come to air it may use up all it has. */
+    private final double gone;
     /** Whether it found all the places it can come to, and none that is near enough; and what had changed on the map as it began. */
     private boolean whole;
     private final int changes;
@@ -195,7 +230,10 @@ public final class Search extends Looker {
         area = going.area;
         unread = edge == null ? 0 : edge.unread();
         here = new Here(this, sweep);
+        if (going.dips != null) spent = new float[512];
+        gone = going.dips == null || ask.air() == Double.MAX_VALUE || !ask.up() && ask.air() >= body.swim.under() ? 0 : going.breath - ask.air() * going.dipsFor;
         corner();
+        beginsAt = ask.y0();
         far = body.always;
         haste = (float) (1 + HASTE * (1 - ask.precision()));
         final double off = here.middle(0);
@@ -216,6 +254,7 @@ public final class Search extends Looker {
         ky = land.y0 * Floors.CUBE;
         kz = land.z0 * 16;
         asked = -1;
+        heights = spent != null && land.high * Floors.CUBE <= HIGHEST ? HIGHEST - 1 : -1; // in a map higher than that it dives as if it did so once
     }
 
     /** Whether no place of the land it keeps to is near enough to the goal, whatever stands there. */
@@ -297,9 +336,9 @@ public final class Search extends Looker {
         if (far <= 0 || far > LONGEST || none && !aims || !going.near.contains(going.walks)) return false;
         final double toX = ask.x0() + (aimX - ask.x0()) * far / gap;
         final double toZ = ask.z0() + (aimZ - ask.z0()) * far / gap;
-        final double t = sweep.go(ask.x0(), ask.z0(), (int) Math.round(ask.y0() * Floors.BLOCK), toX, toZ, true);
+        final double t = sweep.go(ask.x0(), ask.z0(), (int) Math.round(beginsAt * Floors.BLOCK), toX, toZ, true);
         if (sweep.wants >= 0) return true;
-        if (Double.isNaN(t) || Math.abs(sweep.y / 16.0 - aimY) >= (aims ? 0.01 : LEVEL) || t > slower(ask.precision()) * far / going.speed + 1e-6) return false;
+        if (Double.isNaN(t) || Math.abs(sweep.y / 16.0 - aimY) >= (aims ? 0.01 : LEVEL) || t > slower(ask.precision()) * far / sweep.open() + 1e-6) return false;
         if (area != null && !area.holds(toX, sweep.y / 16.0, toZ)) return false;
         final List<Leg> legs = new ArrayList<>();
         sweep.legs(ask.x0(), ask.z0(), toX, toZ, legs);
@@ -314,10 +353,94 @@ public final class Search extends Looker {
         return 2 - precision;
     }
 
-    private void begin() {
+    /** For one that swims: finds {@link #sunken}, {@link #beginsAt} and {@link #dived}. False where it cannot begin, or a cube is missing. */
+    private boolean settles() {
+        final Depths water = sweep.depths();
+        if (going.dips != null && !settled && !ask.up()) {
+            final int goal = (int) Math.round(ask.y1() * Floors.BLOCK);
+            final int top = water.top((int) Math.floor(ask.x1()), (int) Math.floor(ask.z1()), goal);
+            sweep.wants = water.wants;
+            if (sweep.wants >= 0) return false;
+            sunken = top != Floors.NONE && (water.roofed || top - going.draft - goal >= LEVEL * Floors.BLOCK);
+            gulf = top - going.draft;
+            settled = true;
+            if (sunken) known = null; // what others know is of places that are not under water
+        }
         final int y = (int) Math.round(ask.y0() * Floors.BLOCK);
+        if (!sweep.under(ask.x0(), ask.z0(), y + going.step, 2 * going.step, going.tall)) return false;
+        dived = !sweep.floats && sweep.water - y > going.draft;
+        if (!dived || sunken) return true;
+        final int up = water.surface(ask.x0(), ask.z0(), y);
+        sweep.wants = water.wants;
+        if (sweep.wants >= 0) return false;
+        if (up != Floors.NONE) {
+            beginsAt = up / 16.0;
+            dived = false;
+        } else if (going.dips == null) {
+            nowhere(Route.Why.ADRIFT);
+            return false;
+        }
+        return true;
+    }
+
+    /** Straight through the water to a goal that lies in it, where nothing is in the way and it has the breath for that. True where that is all, or a cube is missing. */
+    private boolean plunges() {
+        final double gap = Math.hypot(ask.x1() - ask.x0(), ask.z1() - ask.z0());
+        final double share = gap <= ask.near() ? 0 : (gap - ask.near()) / gap;
+        final double toX = ask.x0() + (ask.x1() - ask.x0()) * share;
+        final double toZ = ask.z0() + (ask.z1() - ask.z0()) * share;
+        if (gap > LONGEST || area != null && !area.holds(toX, ask.y1(), toZ)) return false;
+        final Depths water = sweep.depths();
+        sweep.looks += (int) gap + 1;
+        final boolean can = water.line(ask.x0(), beginsAt, ask.z0(), toX, ask.y1(), toZ);
+        sweep.wants = water.wants;
+        if (sweep.wants >= 0) return true;
+        final double left = going.breath - (dived ? gone : 0);
+        if (!can || water.counts(gap * share, ask.y1() - beginsAt) > left) return false;
+        final Leg there = water.leg(ask.x0(), beginsAt, ask.z0(), toX, ask.y1(), toZ);
+        why = Route.Why.NONE;
+        route = new Route(List.of(there), why, there.ticks(), ++looked, false);
+        stage = Stage.DONE;
+        return true;
+    }
+
+    /** It begins under water: at the nearest place there that its box can go straight to. */
+    private void wades() {
+        final Depths water = sweep.depths();
+        final double off = here.middle(0);
+        final int gx = (int) Math.floor(ask.x0() - off);
+        final int gz = (int) Math.floor(ask.z0() - off);
+        final int gy = (int) Math.round(ask.y0() * Floors.BLOCK) & -Floors.BLOCK;
+        int found = -1;
+        double nearest = Double.MAX_VALUE;
+        for (int i = 0; i < 8; i++) {
+            final int px = gx + (i & 1);
+            final int pz = gz + (i >> 1 & 1);
+            final int py = gy + (i >> 2) * Floors.BLOCK;
+            final double d = Math.hypot(Math.hypot(px + off - ask.x0(), pz + off - ask.z0()), py / 16.0 - ask.y0());
+            if (d >= nearest || !within(px, pz) || py < ky) continue;
+            final boolean can = water.line(ask.x0(), ask.y0(), ask.z0(), px + off, py / 16.0, pz + off);
+            sweep.wants = water.wants;
+            if (sweep.wants >= 0) return;
+            if (!can) continue;
+            nearest = d;
+            found = i;
+        }
+        if (found < 0) nowhere(Route.Why.ADRIFT);
+        else starts(gx + (found & 1), gy + (found >> 2) * Floors.BLOCK, gz + (found >> 1 & 1), nearest / going.swims(1, 0));
+    }
+
+    private void begin() {
+        if (going.draft > 0) {
+            if (!settles() || sunken && (dived || sweep.floats) && plunges()) return;
+            if (dived) {
+                wades();
+                return;
+            }
+        }
+        final int y = (int) Math.round(beginsAt * Floors.BLOCK);
         if (!sweep.under(ask.x0(), ask.z0(), y + going.step, 2 * going.step, going.tall)) return;
-        drifts = sweep.adrift = sweep.sinks() && !going.dives;
+        drifts = sweep.adrift = sweep.sinks() && !going.dives && going.draft == 0;
         if (straight()) return;
         final double off = here.cells % 2 == 0 ? 0 : 0.5;
         final int gx = (int) Math.floor(ask.x0() - off);
@@ -343,10 +466,16 @@ public final class Search extends Looker {
             nowhere(Route.Why.ADRIFT);
             return;
         }
-        first = place(gx + (found & 1), fy, gz + (found >> 1));
+        starts(gx + (found & 1), fy, gz + (found >> 1), ticks);
+    }
+
+    /** That is its first place, so many ticks from where the body is. */
+    private void starts(final int px, final int py, final int pz, final double ticks) {
+        first = place(px, py, pz, 0);
         cost[first] = 0;
         took[first] = (float) ticks;
-        mark[first] |= FIRM;
+        if (spent != null) spent[first] = dived ? (float) gone : 0;
+        mark[first] |= FIRM | (dived ? DIVED : 0);
         prev[first] = -1;
         best = first;
         push(haste * rest[first], first);
@@ -361,9 +490,9 @@ public final class Search extends Looker {
 
     // ---- what others know ----
 
-    /** What decides where its body can come to; null where it leaves nothing for others, and can't be told anything ({@link Going#kind}): one on its way out of deep water goes where no other may. */
+    /** What decides where its body can come to; null where it leaves nothing for others, and can't be told anything ({@link Going#kind}): one on its way out of deep water goes where no other may, and so does one that goes under water for its goal, or comes from there. */
     Reach.Kind kind() {
-        return among && !drifts ? going.kind() : null;
+        return among && !drifts && !sunken && !dived && !ask.up() ? going.kind() : null;
     }
 
     /** It is told where another like it could come to, over the same land ({@link Reaches#of}): any time before it is done. */
@@ -458,7 +587,7 @@ public final class Search extends Looker {
      */
     Reach reach() {
         final Reach.Kind kind = whole && land.changes == changes && (edge == null || edge.unread() == unread) ? kind() : null;
-        return kind == null ? null : new Reach(kind, why(), land, here.cells, at, mark, table, count, here.fathomed);
+        return kind == null ? null : new Reach(kind, why(), land, here.cells, at, mark, table, count, heights, here.fathomed);
     }
 
     // ---- the search ----
@@ -489,7 +618,7 @@ public final class Search extends Looker {
             push(f, i); // a cube is missing: the same place comes first in the next call
             return;
         }
-        if (here.sunk && cost[i] > bears) {
+        if (here.sunk && !here.dived && cost[i] > bears) {
             mark[i] |= SEEN;
             looks(i);
             return;
@@ -505,18 +634,18 @@ public final class Search extends Looker {
                     }
                     return;
                 }
-                mark[i] |= FIRM;
+                mark[i] |= FIRM | (here.dived ? DIVED : 0);
             }
             ashore |= !here.soaked;
             if (!here.sunk && !going.dives) bears = BEARS;
-            final boolean in = (!here.sunk || going.dives) && (area == null || (mark[i] & WELL) != 0); // no way ends in deep water, but for one that goes along the bottom
+            final boolean in = (!here.sunk || going.dives || here.dived && sunken && there(px, py, pz)) && (area == null || (mark[i] & WELL) != 0); // no way ends in deep water, but for one that goes along the bottom, or swims to somebody there
             final double off = sweep.adrift ? cost[i] + (here.soaked ? WET : 0) : left(px, py, pz);
             if (in && off < bestOff) {
                 bestOff = off;
                 best = i;
                 out = sweep.adrift;
             }
-            if (in && (aims ? here.middle(px) == aimX && here.middle(pz) == aimZ && py == aimY * 16 : there(px, py, pz))) {
+            if (in && (ask.up() || (aims ? here.middle(px) == aimX && here.middle(pz) == aimZ && py == aimY * 16 : there(px, py, pz)))) {
                 looks(i);
                 begins(i, aims ? says(aimX, py, aimZ, knew) : Route.Why.NONE);
                 return;
@@ -535,9 +664,10 @@ public final class Search extends Looker {
 
     /** Whether each limb finds a foothold at a place, as the body comes there from another. */
     private boolean holds(final int i, final int from) {
-        if (going.body.limbs.isEmpty()) return true;
+        if (going.body.limbs.isEmpty() || here.dived) return true;
         final int bx = x(i) - x(from);
         final int bz = z(i) - z(from);
+        if (bx == 0 && bz == 0) return true; // it came up there
         final double gap = Math.hypot(bx, bz);
         return sweep.holds(here.middle(x(i)), here.middle(z(i)), y(i), bx / gap, bz / gap);
     }
@@ -662,8 +792,19 @@ public final class Search extends Looker {
         return Math.sqrt(flat * flat + up * up);
     }
 
-    /** What is left at the least, in ticks: the shortest that eight ways about allow, at its fastest. */
-    private float rest(final int px, final int pz) {
+    @Override
+    boolean sunken() {
+        return sunken;
+    }
+
+    @Override
+    double spent(final int at) {
+        return (mark[at] & DIVED) == 0 ? 0 : spent[at];
+    }
+
+    /** What is left at the least, in ticks: the shortest that eight ways about allow, at its fastest; and through the water down to its goal, or up. */
+    private float rest(final int px, final int py, final int pz) {
+        if (ask.up()) return 0; // nobody knows where that is
         final double dx = aimX - here.middle(px);
         final double dz = aimZ - here.middle(pz);
         final double ax = Math.abs(dx);
@@ -673,7 +814,12 @@ public final class Search extends Looker {
         final double sz = aimZ - ask.z0();
         final double line = Math.hypot(sx, sz);
         final double aside = line < 1 ? 0 : Math.abs(dx * sz - dz * sx) / line;
-        return (float) (Math.max(0, way - aimNear * Math.sqrt(2)) / going.speed + aside * ASIDE);
+        double through = 0;
+        if (sunken) {
+            final double up = aimY - Math.min(py, gulf) / 16.0;
+            through = Math.max(0, Math.abs(up) - LEVEL) / (up > 0 ? going.body.swim.up() : going.body.swim.down()) * going.dipsFor;
+        }
+        return (float) (Math.max(0, way - aimNear * Math.sqrt(2)) / going.speed + aside * ASIDE + through);
     }
 
     /** What the turn costs that it takes at a place to go on to another: next to nothing for a little one. */
@@ -684,7 +830,9 @@ public final class Search extends Looker {
         final double az = z(from) - z(p);
         final double bx = px - x(from);
         final double bz = pz - z(from);
-        final double straight = (ax * bx + az * bz) / Math.sqrt((ax * ax + az * az) * (bx * bx + bz * bz));
+        final double both = (ax * ax + az * az) * (bx * bx + bz * bz);
+        if (both == 0) return 0; // straight up or down is no turn
+        final double straight = (ax * bx + az * bz) / Math.sqrt(both);
         return 90 * (1 - straight) / going.body.turn * going.body.turns; // 0 degrees for none, 90 for a corner, 180 for right about
     }
 
@@ -703,17 +851,25 @@ public final class Search extends Looker {
         if (!within(px, pz) || py < ky) return;
         final int says = says(px, py, pz);
         if (leadsOut(from, px, py, pz, says)) return;
-        final int n = place(px, py, pz);
+        final boolean dives = spent != null;
+        final boolean other = dives && ((mark[from] & DIVED) != 0 ? at[from] < 0 : spent[from] < 0);
+        final boolean dips = dives && way == going.dips && Ways.Under.sunken(py);
+        final int n = place(px, py, pz, dips && heights > 0 && ((mark[from] & DIVED) != 0) == other ? OTHER : 0);
         final float c = (float) (cost[from] + ticks + more + beside(from, px, pz, ticks, says));
         if (c >= cost[n] - 1e-4f) return;
-        if ((mark[n] & FIRM) != 0 && !holds(n, from)) return; // others went on from there as it was come to: that stays good
+        if ((mark[n] & (FIRM | DIVED)) == FIRM && !holds(n, from)) return; // others went on from there as it was come to: that stays good
+        if (dives) {
+            final float under = dips ? (float) (spent(from) + ticks) : other ? -1 : 0;
+            if ((mark[n] & (SEEN | DIVED)) == (SEEN | DIVED) && under > spent[n]) return; // and so does the breath they have
+            spent[n] = under;
+        }
         cost[n] = c;
         took[n] = (float) ticks;
         prev[n] = from;
         by[n] = (byte) going.body.ways.indexOf(way);
         // looked at already, it is not looked at again: with less than all precision that costs more than it finds, most of all where there is no way
         if ((mark[n] & (SEEN | FIRM)) == (SEEN | FIRM)) return;
-        mark[n] &= FIRM | ALL;
+        mark[n] &= FIRM | ALL | DIVED;
         push(c + haste * rest[n], n);
     }
 
@@ -734,13 +890,13 @@ public final class Search extends Looker {
             px[k] = here.middle(x(i));
             pz[k] = here.middle(z(i));
             py[k] = y(i);
-            ways[k - 1] = going.body.ways.get(i == first ? 0 : by[i]);
+            ways[k - 1] = i == first && dived ? going.dips : going.body.ways.get(i == first ? 0 : by[i]);
             ticks[k - 1] = took[i];
             i = prev[i];
         }
         px[0] = ask.x0();
         pz[0] = ask.z0();
-        py[0] = (int) Math.round(ask.y0() * Floors.BLOCK);
+        py[0] = (int) Math.round(beginsAt * Floors.BLOCK);
         return new Straight(sweep, px, py, pz, ways, ticks);
     }
 
@@ -778,7 +934,7 @@ public final class Search extends Looker {
     }
 
     private int y(final int i) {
-        return (at[i] >>> 2 * BITS) + ky;
+        return (at[i] >>> 2 * BITS & heights) + ky;
     }
 
     @Override
@@ -788,7 +944,7 @@ public final class Search extends Looker {
         return i >= 0 && (mark[i] & SEEN) != 0 && cost[i] < Float.MAX_VALUE ? i : -1;
     }
 
-    /** The number of a place, or -1 if nobody came there yet. */
+    /** The number of a place, or -1 if nobody came there yet. Under water that is for the first dive. */
     private int known(final int px, final int py, final int pz) {
         return find(table, at, key(px, py, pz));
     }
@@ -804,8 +960,8 @@ public final class Search extends Looker {
     }
 
     /** The number of a place, a new one if nobody came there yet. */
-    private int place(final int px, final int py, final int pz) {
-        final int key = key(px, py, pz);
+    private int place(final int px, final int py, final int pz, final int other) {
+        final int key = key(px, py, pz) | other;
         final int says = says(px, py, pz);
         int h = slot(key, table.length);
         while (table[h] >= 0) {
@@ -820,12 +976,13 @@ public final class Search extends Looker {
             prev = Arrays.copyOf(prev, count * 2);
             by = Arrays.copyOf(by, count * 2);
             mark = Arrays.copyOf(mark, count * 2);
+            if (spent != null) spent = Arrays.copyOf(spent, count * 2);
         }
         final int n = count++;
         at[n] = key;
         mark[n] = (byte) (says & ALL); // it may have begun anew
         cost[n] = Float.MAX_VALUE;
-        rest[n] = rest(px, pz);
+        rest[n] = rest(px, py, pz);
         table[h] = n;
         if (count * 2 > table.length) {
             table = new int[table.length * 2];

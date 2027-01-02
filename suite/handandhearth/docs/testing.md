@@ -27,6 +27,7 @@ They run in every build (`node tools/suite.js check`), with no game. A test that
 | `AboutTest` | How roughly a player is told of a time, by each clock |
 | `TellingTest` | That work which may be taken already is not called "not enough yet" |
 | `GridTest` | Where a surface's places are, from every side; none meet, and all lie on the block |
+| `PegsTest`, `NearestTest` | Where a board's pegs are, from every side, and how the picked one comes forward; which of several stations a board serves |
 | `BatchTest` | When things in many lots are a batch, how many times over, and when they may still become one, held against trying every way to share them out; what adding does to the doses |
 | `BodyTest` | Where a vessel's mouth, lid and arrow are, from every side |
 | `LayoutTest` | Where a site's places, handles and arrow are, from every side; which layouts nobody could work |
@@ -43,7 +44,7 @@ They run in every build (`node tools/suite.js check`), with no game. A test that
 
 `SlowTwin` is the definition of a tick written out plainly, from the page and not from the code. A change to the order of a tick changes the page first, then the twin, then the engine.
 
-`node tools/handandhearth-mutants.js` breaks the code in one place at a time, in a copy of `suite/`, and fails when no test notices. `node tools/github-twin.js start handandhearth-mutants` runs it on GitHub's machines, in four parts. `--only <word>` runs those whose name starts so, and `--wait <minutes>` waits longer for a place in the queue. It is run by hand after a change to `rules`, `data`, `page` or the places in `surface`, `vessel` and `site`; a full run takes many minutes.
+`node tools/handandhearth-mutants.js` breaks the code in one place at a time, in a copy of `suite/`, and fails when no test notices. `node tools/github-twin.js start handandhearth-mutants` runs it on GitHub's machines, in four parts. `--only <word>` runs those whose name starts so, and `--wait <minutes>` waits longer for a place in the queue. It is run by hand after a change to `rules`, `data`, `page` or the places in `surface`, `vessel`, `site` and `board`; a full run takes many minutes.
 
 ## Schemas
 
@@ -115,6 +116,11 @@ Each row in `testing/world.json` runs `/handandhearth test row <name>`, which ex
 | `spares` | In a stage that says `"machines": false` neither a machine's side nor a stand-in's click takes anything, a player does; in the next stage all may |
 | `unloads` | A rack whose chunk was really unloaded has all of that time behind it, and what waits has the time it was watched, though nothing had marked the chunk |
 | `restart-before`, `restart-after` | A rack saved by a stopped server goes on in the next one, the time since its last save included. It stands after every row with files of its own, which take away the process the rack goes by. No planted fault runs these two |
+| `board-hangs`, `board-picks` | One pattern to a free peg, only what a station near goes by, off by the gesture alone; the ghost and the words; a click picks, the last one counts, and what the station refuses or lets go hangs flat |
+| `board-nearest`, `board-seeks` | The nearest station, of two equally near the left one, never two, and the word where there is none; a pick found again after a start, and an empty peg told to its station |
+| `board-falls`, `board-guards`, `board-places` | Broken it drops each pattern once and ends the pick, cleared by a command none; a claim stops all three acts; on a wall it hangs, on the ground it stands, and it is one item again |
+| `board-restart-before`, `board-restart-after` | After a restart its patterns hang where they hung, and its parts are there |
+| `board-moved` | Lifted by Create's mechanical piston it arrives with its patterns and nothing picked. It needs Create's jar beside it: `testing/create.json` |
 
 - `node tools/suite.js server --bare` runs the bare server.
 - `node tools/headless-test.js run --bare` with the Heddle, Helve and Hand and Hearth jars, `--jvm-prop heddle.test=true` and `--commands suite/handandhearth/testing/world.json --then suite/handandhearth/testing/world-again.json` runs every row, the last on the same world started again.

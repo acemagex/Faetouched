@@ -3,7 +3,7 @@ title: "Instinct: Going by Its Own Way-finding"
 summary: "How a creature whose body file has a way goes: from the first look to a goal that moves, the settings that make it quicker, and what a chase costs."
 kind: reference
 status: active
-updated: 2026-12-28
+updated: 2027-01-01
 covers:
   - suite/instinct/src/main/java/dev/acemagex/instinct/way/Journey.java
   - suite/instinct/src/main/java/dev/acemagex/instinct/way/Joins.java
@@ -105,18 +105,12 @@ Where a way is there it saves far more than the sums say: on open hills a look t
 - **At a pace of 0** it stands, and looks for no other way until it may go.
 - **What pushes it still does:** a blow, a crowd, a current. One that lifts it off the ground, or throws it while it is in the air, has it for itself: it steers again once it has landed, and goes on from there.
 - **It keeps to its `area`,** [two blocks inside the edge](way-finding.md#the-search) and [its floor](area.md#its-own-way-finding), by a longer way where the shortest leads out. To whoever stands outside, or in the last block before the edge, it comes as near as that lets it, and says `no_way` there; if they go along outside, it goes along inside. Set down outside itself, it comes in, wherever its goal is. When a command calls it, or it runs off after a call, nothing keeps it; within ten ticks of the end of that it looks for a way inside again. [The edge](area.md#what-holds-it) holds it besides, against a push.
+- **Water deeper than it wades** it goes round, or along the bottom of, or [swims](way-finding-water.md), as its body file says.
 - **While it rides,** or its task is paused, it goes nowhere, and has a new look afterwards; but for a move of its own way, after which it goes on.
-
-## Along the bottom of deep water
-
-Needs Instinct 0.27.0: an older one refuses the key `dives`. Sheer banks need 0.27.1. The pack's version is in [the mod catalog](../../../knowledge/generated/mod-catalog.md). Of the pack's creatures the [hounds](../../../knowledge/world/creatures/hunting-together.md#the-hound) have the key, and the rows' test creature has it too.
-
-A creature that breathes water may go through it as the pack's hounds do: it sinks, and walks on the bottom. `dives` in its `way` says so, and how dear that is: with `4` a tick there counts four in shallow water, so it goes round a pond where the way round is not much longer, and through where it is. Its way may end down there, at whoever stands or swims in the water: under them, where they swim. **Down a sheer bank** it goes however deep the water is, up to 64 blocks: only the air above the water counts as a fall, up to its `drop`. **It comes out** at a bank that it can step up, climb, or jump up, and rises to any that is no higher than the water, though it does not jump on land. Where every bank is higher, it stays in there: on its way in it does not ask whether one leads out. To a goal outside it then goes as near as it can, and says `no_way`. **Without `dives` nothing changes:** it keeps out of water deeper than it wades. Nobody looks to its air, so only a creature that can stay under should have it. What one that dives finds out is told to others that dive, and to no one else.
 
 ## What it cannot do yet
 
 - **No jumping over anything.** It jumps up, not over a gap or a fence: a [leap](way-finding-moves.md) is for that.
-- **No swimming.** It wades as deep as its body file says, and goes round deeper water, but for one that [goes along the bottom](#along-the-bottom-of-deep-water); its search counts water in whole blocks. One that was pushed into deeper water comes out on foot: it sinks slowly, as every creature with a mind does, and goes as if it stood on the bottom already, up to 64 blocks under it. A tick there counts ten, so it mostly takes the nearest shore, and then goes round. No way ends in deep water: where none leads to its goal it goes to the nearest dry land, and from there as near as it can. Off a shoal it does the same, also where it waded there by itself; with no dry land to come to, it stays there, and one in deep water goes to the nearest shoal. It does not go through more of it than half a breath lasts, but to the nearest shore. It gets no air, and needs a bank that it can step up, climb, or jump up: one that jumps rises there and comes up any bank no higher than the water. Beside its goal it stays, however deep it stands.
 - **`wander` and `stroll`** still go by the game's, but for one that [flies](way-finding-air.md).
 - **A box lower than the one it has now** is not thought of: a way that could be gone crouching is none.
 

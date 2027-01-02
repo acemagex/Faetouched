@@ -104,6 +104,8 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `pattern-picks` | With no pattern, or one of another metal, the hammer does nothing from a lump's first blow on; a pattern laid over another gives that one back, and a key held on does not swap them again; the one there at the first good blow decides |
 | `pattern-begun`, `pattern-warmed` | A begun piece stays what it is under another pattern and on an anvil with none; a blank put in the fire first is still open. The gesture lifts the piece before the pattern |
 | `pattern-two-smiths`, `pattern-falls` | Nobody else touches the pattern while one smith strikes; it falls once with the anvil, needs room to be swapped, and a client is told when it goes |
+| `board-picks`, `board-copy` | A pattern picked on a board decides, and the one laid by hand comes back; its copy is never lifted, dropped or swapped for an item; laying the real one ends the pick |
+| `board-gone`, `board-smiths`, `board-saved` | One that hangs there no more picks nothing, told or not, and what is begun goes on; nobody else picks while one smith strikes, nor whom a claim keeps out; a save and a client know the peg, and an anvil set down elsewhere has forgotten it |
 | `restart-before`, `restart-after` | The server stopped in the middle of a visit to the anvil and one to the trough, with a bloomery lit, and started again: the pieces have the heat the clock says, in a chest too, the anvil and the bellows can be worked, the next smith at the trough gets a line of their own, and a pattern still stands where it stood |
 
 - `node tools/suite.js server --bare` runs the bare server.
