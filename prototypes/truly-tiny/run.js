@@ -15,6 +15,7 @@
 //   --carry                 only the tiny house carried away by a large hand: on the ground, in the hand, in the bag, set down again (about two minutes)
 //   --hands                 only a tiny player who builds: sets down, takes up, heaps and the pouch, in the hand and in the bag (about two minutes)
 //   --carve                 only real blocks carved by a tiny hand: by the real button, refused with words, beside whole ones, as an item, and the light behind them (about three minutes)
+//   --small                 only small furniture set down, used and taken up by a tiny hand, by day and by night (about three minutes)
 //   --held                  only what a burning piece of Anneal gives off in the hand (about a minute); needs Anneal and Stint built
 //   --spells                only what leaves the hand as one casts (about a minute); needs Cantrip and Helve built, and takes their libraries from the pack
 //   --golem                 only Stint's golem at a fletching table (about a minute); needs Nock and Stint built
@@ -39,7 +40,7 @@ const { missing } = require('./needs.js');
 
 const argv = process.argv.slice(2);
 // a word it doesn't know once began the whole scene, outside the line and beside another session's client: `--help`, on 2027-01-01
-const WITH = ['--fixes', '--mods', '--work'], ALONE = ['--lift', '--among', '--moves', '--flight', '--numbers', '--outside', '--houses', '--rooms', '--carry', '--hands', '--carve', '--held', '--spells', '--golem', '--visible'];
+const WITH = ['--fixes', '--mods', '--work'], ALONE = ['--lift', '--among', '--moves', '--flight', '--numbers', '--outside', '--houses', '--rooms', '--carry', '--hands', '--carve', '--small', '--held', '--spells', '--golem', '--visible'];
 const unknown = argv.filter((a, i) => !(i === 0 && a === 'build') && !ALONE.includes(a) && !WITH.includes(a) && !WITH.includes(argv[i - 1]));
 if (unknown.length) {
   console.log((unknown.some((a) => /^(--help|-h)$/.test(a)) ? '' : `unknown: ${unknown.join(' ')}\n`) + fs.readFileSync(__filename, 'utf8').split(/\r?\n/).filter((l) => /^\/\/ /.test(l)).map((l) => l.slice(3)).join('\n'));
@@ -160,7 +161,7 @@ function commandLine(game) {
   const base = slash(env.libraries), { v, cp } = libraries();
   cp.add(`${base}/com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar`);
   const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
-  return ['-Xms512m', '-Xmx3g', ...(argv.includes('--lift') ? ['-Dtrulytiny.only=lift'] : among ? ['-Dtrulytiny.only=among'] : moves ? ['-Dtrulytiny.only=moves'] : flight ? ['-Dtrulytiny.only=flight'] : argv.includes('--numbers') ? ['-Dtrulytiny.only=numbers'] : golem ? ['-Dtrulytiny.only=golem'] : held ? ['-Dtrulytiny.only=held'] : spells ? ['-Dtrulytiny.only=spells', '-Dcantrip.test=true'] : argv.includes('--outside') ? ['-Dtrulytiny.only=outside'] : argv.includes('--houses') ? ['-Dtrulytiny.only=houses'] : argv.includes('--rooms') ? ['-Dtrulytiny.only=rooms'] : argv.includes('--carry') ? ['-Dtrulytiny.only=carry'] : argv.includes('--hands') ? ['-Dtrulytiny.only=hands'] : argv.includes('--carve') ? ['-Dtrulytiny.only=carve'] : []), ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
+  return ['-Xms512m', '-Xmx3g', ...(argv.includes('--lift') ? ['-Dtrulytiny.only=lift'] : among ? ['-Dtrulytiny.only=among'] : moves ? ['-Dtrulytiny.only=moves'] : flight ? ['-Dtrulytiny.only=flight'] : argv.includes('--numbers') ? ['-Dtrulytiny.only=numbers'] : golem ? ['-Dtrulytiny.only=golem'] : held ? ['-Dtrulytiny.only=held'] : spells ? ['-Dtrulytiny.only=spells', '-Dcantrip.test=true'] : argv.includes('--outside') ? ['-Dtrulytiny.only=outside'] : argv.includes('--houses') ? ['-Dtrulytiny.only=houses'] : argv.includes('--rooms') ? ['-Dtrulytiny.only=rooms'] : argv.includes('--carry') ? ['-Dtrulytiny.only=carry'] : argv.includes('--hands') ? ['-Dtrulytiny.only=hands'] : argv.includes('--carve') ? ['-Dtrulytiny.only=carve'] : argv.includes('--small') ? ['-Dtrulytiny.only=small'] : []), ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
     '--username', 'TrulyTiny', '--version', '1.21.1', '--gameDir', game, '--assetsDir', path.join(env.prism, 'assets'), '--assetIndex', '17', '--uuid', '00000000000040008000000000000016',
     '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1280', '--height', '720'];
 }

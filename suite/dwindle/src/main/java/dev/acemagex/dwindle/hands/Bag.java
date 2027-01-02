@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Tiny blocks in somebody's bag (docs/tiny-hands.md): on a heap for each kind, or all in a pouch. The one rule: a number here changes only
- * by setting down, by taking up, and by {@link Pile#WHOLE} of a kind becoming one real block. Nothing here is lost or made: each method
+ * by setting down, by taking up, and by {@linkplain Pile#whole as many} of a kind as it takes becoming one real block. Nothing here is lost or made: each method
  * does all of what it says, or nothing and says so.
  */
 final class Bag {
@@ -151,7 +151,7 @@ final class Bag {
         final ResourceLocation id = Pile.kind(kind);
         final long has = count(id);
         if (has >= n) return true;
-        return real.is(kind) && plain(real) && slot(real) >= 0 && (real.getCount() == 1 || takes(id, Pile.WHOLE));
+        return real.is(kind) && plain(real) && slot(real) >= 0 && (real.getCount() == 1 || takes(id, Pile.whole(id)));
     }
 
     /** Does what {@link #can} asks. */
@@ -160,10 +160,11 @@ final class Bag {
         final ResourceLocation id = Pile.kind(kind);
         if (count(id) < n) {
             final int slot = slot(real);
+            final int whole = Pile.whole(id);
             real.shrink(1);
             // the last one of the stack: its heap lies where it was, in the hand
-            if (real.isEmpty() && pouch(id, Pile.WHOLE) < 0 && heap(id) < 0) all.setItem(slot, Heap.of(new Pile(id, Pile.WHOLE)));
-            else if (!add(id, Pile.WHOLE)) {
+            if (real.isEmpty() && pouch(id, whole) < 0 && heap(id) < 0) all.setItem(slot, Heap.of(new Pile(id, whole)));
+            else if (!add(id, whole)) {
                 // no heap can be so large that this happens: one real block opened is one too few there
                 real.grow(1);
                 return false;
@@ -196,20 +197,21 @@ final class Bag {
         there.forEach((kind, count) -> {
             final Item item = Pile.item(kind).orElse(null);
             if (item == null) return;
-            for (long left = count; left >= Pile.WHOLE && room(kind, item); left -= Pile.WHOLE) {
-                remove(kind, Pile.WHOLE);
+            final int whole = Pile.whole(kind);
+            for (long left = count; left >= whole && room(kind, item, whole); left -= whole) {
+                remove(kind, whole);
                 if (all.add(new ItemStack(item))) continue;
                 // somebody else's rule for the bag: then they stay tiny, and fall if even the place they left is none for them
-                if (!add(kind, Pile.WHOLE)) all.player.drop(Heap.of(new Pile(kind, Pile.WHOLE)), false);
+                if (!add(kind, whole)) all.player.drop(Heap.of(new Pile(kind, whole)), false);
                 return;
             }
         });
     }
 
-    private boolean room(final ResourceLocation kind, final Item item) {
+    private boolean room(final ResourceLocation kind, final Item item, final int whole) {
         if (all.getSlotWithRemainingSpace(new ItemStack(item)) >= 0 || all.getFreeSlot() >= 0) return true;
         // a heap that is used up leaves its slot, but for the one in the other hand, which nothing new is laid into
         final int heap = heap(kind);
-        return heap >= 0 && heap < all.items.size() && Heap.in(all.getItem(heap)).count() <= Pile.WHOLE;
+        return heap >= 0 && heap < all.items.size() && Heap.in(all.getItem(heap)).count() <= whole;
     }
 }

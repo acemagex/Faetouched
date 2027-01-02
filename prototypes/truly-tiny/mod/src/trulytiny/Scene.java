@@ -100,6 +100,10 @@ public final class Scene {
             new Carves(d, this).script();
             return;
         }
+        if ("small".equals(System.getProperty("trulytiny.only"))) {
+            new Smalls(d, this).script();
+            return;
+        }
         final boolean rooms = "rooms".equals(System.getProperty("trulytiny.only"));
         if (rooms || "houses".equals(System.getProperty("trulytiny.only"))) {
             new Houses(d, this).script(rooms);
