@@ -4,6 +4,7 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.wicket.client.door.Beyond;
+import dev.acemagex.wicket.client.flight.Plates;
 import dev.acemagex.wicket.doorway.Doorway;
 import dev.acemagex.wicket.doorway.FreeDoor;
 import dev.acemagex.wicket.doorway.Passing;
@@ -12,6 +13,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
@@ -19,12 +21,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 import org.slf4j.Logger;
 
 /**
@@ -49,6 +53,8 @@ final class FreeDoors {
     private final Pane pane;
     private final Frame frame = new Frame();
     private final Map<Integer, Shown> shown = new HashMap<>();
+    /** Of this picture, and of no other that is drawn on the way to it. */
+    final Plates plates = new Plates();
     private Passing passing = new Passing();
     /** When the last picture was drawn with a door in it, and the last one of the hall; 0 for never. */
     private long last, hall;
@@ -90,6 +96,7 @@ final class FreeDoors {
 
     /** Just before a picture of a world is drawn. True if the player has gone back into the castle. */
     boolean beforeThePicture(final DeltaTracker t) {
+        plates.drop();
         final Minecraft mc = Minecraft.getInstance();
         final float part = t.getGameTimeDeltaPartialTick(true);
         final List<Beyond.Standing> standing = mc.level == null || mc.player == null ? List.of() : beyond.standing(part);
@@ -141,6 +148,10 @@ final class FreeDoors {
         sight.draw(beyond, mine.door, HALL, t, part, c);
         hall = now;
         return false;
+    }
+
+    boolean keepsPlates(final Level land) {
+        return last != 0 && !shown.isEmpty() && land == Minecraft.getInstance().level && !Sight.isDrawing() && !pane.inShadow() && (portals == null || !portals.insideAPortal());
     }
 
     void forget() {
@@ -195,6 +206,16 @@ final class FreeDoors {
 
     private void opening(final ClientLevel level, final Matrix4f view, final Vec3 eye, final Shown d) {
         pane.draw(d.door, view, eye, through(d, eye), d.look.there(), d.look.size(), mist(level, d.door));
+        plates.before(view, outline(d, view, eye), d.look.there());
+    }
+
+    /** The side of the opening that the eye looks into, or none for an eye in the doorway itself. */
+    private static List<Vector3f> outline(final Shown d, final Matrix4f view, final Vec3 eye) {
+        final Doorway o = d.door;
+        final double ahead = o.place(eye).ahead(), z = ahead < 0 ? 0 : o.deep(), r = o.wide() / 2;
+        if (ahead >= 0 && ahead <= o.deep()) return List.of();
+        return Stream.of(o.point(-r, 0, z), o.point(r, 0, z), o.point(r, o.high(), z), o.point(-r, o.high(), z))
+                .map(c -> view.transformPosition(o.middle().lerp(c, d.look.size()).subtract(eye).toVector3f())).toList();
     }
 
     /** By the light where the stones take theirs from. */

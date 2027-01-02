@@ -47,6 +47,7 @@ public final class Heaven extends DimensionSpecialEffects {
 
     private final Plan.Sky sky;
     private final Painter painter;
+    final Plates plates = new Plates();
     /** Whether its clouds stand in the sky, so that the game's own have no place there. */
     private boolean painted;
 
@@ -83,8 +84,8 @@ public final class Heaven extends DimensionSpecialEffects {
      * the sky, so it must be drawn after this: the door, the orbs and the moon's light are, and names get their plates back ({@link Plates}).
      */
     void over(final Matrix4f view, final Matrix4f projection, final Camera camera) {
-        if (packInUse() && !isHidden(camera) && tellsLandFromSky() && painter.paint(view, projection, camera.getPosition(), true)) Plates.lay(view, projection);
-        Plates.drop();
+        if (packInUse() && !isHidden(camera) && tellsLandFromSky() && painter.paint(view, projection, camera.getPosition(), true)) plates.lay(view, projection);
+        plates.drop();
     }
 
     /** Whether the plates behind names will be painted over in this picture. Not asked for the shadows, which see the land from elsewhere. */

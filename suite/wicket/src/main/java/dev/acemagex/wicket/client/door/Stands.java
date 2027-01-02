@@ -1,12 +1,14 @@
 package dev.acemagex.wicket.client.door;
 
 import dev.acemagex.wicket.doorway.Doorway;
-import dev.acemagex.wicket.others.CameByDoor;
 import dev.acemagex.wicket.others.Doors;
 import java.util.List;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.player.LocalPlayer;
@@ -15,14 +17,13 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * The castle's door in the world that the player came into by it. It stands where they came out for as long as they stay near, and
  * the castle lives on behind it. Then it goes, and with it the way back.
  *
- * <p>On a server there is no way back: the castle has ended, and the door is there to be seen only. The server hears that the player
- * came by it, and shows it to those who stand near.
+ * <p>On a server there is no way back: the castle has ended, and the door is there to be seen only. The server asks whether the
+ * player comes by it, and shows it to those who stand near.
  */
 final class Stands {
 
@@ -44,13 +45,12 @@ final class Stands {
     static void listen(final IEventBus modBus) {
         Doors.listen(modBus);
         Doors.shownBy(Theirs::hears);
+        Doors.saidBy(() -> to != null);
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingIn.class, e -> {
             arrives = to != null && Minecraft.getInstance().getCurrentServer() == to;
             to = null;
             // a server may send its players through the joining anew, and then nobody says a farewell
             Theirs.forget();
-            // at once, so that others see the door come with its owner: the server knows where they stand before their own game does
-            if (arrives && e.getPlayer().connection.hasChannel(CameByDoor.TYPE)) PacketDistributor.sendToServer(new CameByDoor());
         });
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> {
             arrives = false;
@@ -72,6 +72,8 @@ final class Stands {
 
     private static void tick() {
         final Minecraft mc = Minecraft.getInstance();
+        // refused, or given up: the next server they join by the game's own list
+        if (to != null && isOver(mc.screen)) to = null;
         if (arrives && mc.player != null && mc.level != null && !(mc.screen instanceof ReceivingLevelScreen)) {
             arrives = false;
             comes(mc.level, mc.player.position(), mc.player.getYRot());
@@ -79,6 +81,10 @@ final class Stands {
             // with the castle behind it, whoever lets that go says so
             goes();
         }
+    }
+
+    private static boolean isOver(final Screen s) {
+        return s instanceof DisconnectedScreen || s instanceof TitleScreen;
     }
 
     /** @param sill where whoever waited stood before the step, and {@code yaw} the way they looked */
