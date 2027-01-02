@@ -281,9 +281,14 @@ function below(kit) {
   }
 }
 
-/** The sea of clouds, far below. `w` has walked everywhere. */
+const CLOUD_LIGHT = 'light[level=7,waterlogged=false]';
+
+/**
+ * The sea of clouds, far below, and in `kit.clouds` how high it lies. `w` has walked everywhere. Of ice, for it is the colour that counts: a shader pack's night makes white
+ * things brown, and behind these lie the blue clouds of the painted sky. Light on their heaps, faint, for what is bright at their tops.
+ */
 function clouds(kit, w) {
-  const H = WIDE / 2, { g } = kit, soft = g.number('twilightforest:fluffy_cloud'), thin = g.number('twilightforest:wispy_cloud'), N = WIDE * WIDE, up = new Float32Array(N).fill(-99), down = new Float32Array(N).fill(99);
+  const H = WIDE / 2, { g } = kit, deep = g.number('blue_ice'), pale = g.number('packed_ice'), light = g.number(CLOUD_LIGHT), N = WIDE * WIDE, up = new Float32Array(N).fill(-99), down = new Float32Array(N).fill(99);
   const thick = (x, z) => {
     const n = 0.62 * noise(x + 900, z + 900, 52, 440) + 0.38 * noise(x + 900, z + 900, 21, 441), far = Math.hypot(x, z + 20) / H;
     return n - 0.5 + 0.1 * smooth(far * 1.5 - 0.5) - 0.12 * smooth((z - 50) / 60) * (1 - smooth((Math.abs(x) - 70) / 50));
@@ -313,11 +318,15 @@ function clouds(kit, w) {
   const spray = [];
   for (const o of kit.over) if (!spray.some(([x, z]) => Math.hypot(x - o.x, z - o.z) < 12)) spray.push([o.x, o.z]);
   for (const [x, z] of spray) for (let n = 0; n < 7; n++) puff(x + (hash(x, n, 461) - 0.5) * 22 + Math.sign(x) * (Math.abs(x) > 60 ? 9 : 0), z + Math.sign(z + 14) * 8 + (hash(x, n, 462) - 0.3) * 14, 26 + 4 * hash(x, n, 463), 6 + 5 * hash(x, n, 464), 0.7);
+  kit.clouds = new Map();
   for (let z = -H; z < H; z++) for (let x = -H; x < H; x++) {
     const i = (z + H) * WIDE + x + H;
     if (up[i] < 0) continue;
     const a = Math.round(down[i]), b = Math.round(up[i]);
-    for (let y = a; y <= b; y++) if (g.empty(x, y, z)) g.cells[(y + 32) * N + i] = b - a < 3 ? thin : soft;
+    for (let y = a; y <= b; y++) if (g.empty(x, y, z)) g.cells[(y + 32) * N + i] = y === b ? pale : deep;
+    kit.clouds.set(x + ',' + z, b);
+    const [u, v] = [Math.floor(x / 6), Math.floor(z / 6)];
+    if (x === u * 6 + Math.floor(hash(u, v, 465) * 6) && z === v * 6 + Math.floor(hash(u, v, 466) * 6) && g.empty(x, b + 1, z)) g.cells[(b + 33) * N + i] = light;
   }
 }
 
@@ -406,4 +415,4 @@ function grounds(kit) {
   courts(kit);
 }
 
-module.exports = { grounds, grotto, meadow, below, clouds, foam, shine, trail, level, lamp, topAt, place, bench, key, PATH, BUILT };
+module.exports = { CLOUD_LIGHT, grounds, grotto, meadow, below, clouds, foam, shine, trail, level, lamp, topAt, place, bench, key, PATH, BUILT };

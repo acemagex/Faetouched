@@ -82,6 +82,9 @@ class FlightPart {
     double light, dark;
     private int looks, gone;
     private boolean met;
+    /** Pieces of land in sight that aren't built yet or still fade in: when the picture began to go, when it was gone, and a second later. */
+    final List<String> unfinished = new ArrayList<>();
+    private static final double[] COUNTED = {-99, 0, 1};
 
     FlightPart(Scene s, boolean builds) {
         this.s = s;
@@ -99,6 +102,7 @@ class FlightPart {
         s.act("look", () -> {
             Scene.fact("the way in: all of it, in its order", stages.equals(List.of("LAND", "LOOKS", "REST", "FLIGHT")) && furthest > 9.7, stages + ", up to second " + furthest);
             Scene.fact("the way in: the picture goes only once all of the land is there", missing == 0, missing + " chunks are missing");
+            Scene.fact("the way in: nothing fades in any more once the picture is gone", unfinished.size() == 3 && (unfinished.get(1).startsWith("0 ") || unfinished.get(1).equals(NO_SODIUM)), unfinished);
             times("the way in");
         });
         hands();
@@ -415,6 +419,7 @@ class FlightPart {
         between.clear();
         furthest = -99;
         missing = -1;
+        unfinished.clear();
         taken = after = 0;
         last = melts = whole = theirs = 0;
         sample = first = null;
@@ -437,6 +442,10 @@ class FlightPart {
             long now = System.nanoTime();
             if (last != 0) between.add((now - last) / 1e6);
             last = now;
+        }
+        if (unfinished.size() < COUNTED.length && second() >= COUNTED[unfinished.size()]) {
+            unfinished.add(unfinished());
+            last = System.nanoTime(); // the counting is no picture's time
         }
     }
 
@@ -557,6 +566,43 @@ class FlightPart {
         return MC.screen == null && c.getPosition().distanceTo(MC.player.getEyePosition()) < 0.3 && Math.abs(net.minecraft.util.Mth.wrapDegrees(c.getYRot() - MC.player.getYRot())) < 1;
     }
     static String eyes() { return "camera at " + MC.gameRenderer.getMainCamera().getPosition() + ", eyes at " + MC.player.getEyePosition() + ", screen " + MC.screen; }
+
+    private static final String NO_SODIUM = "no Sodium";
+
+    /** By Sodium's own lists, and by the clock that Chunks Fade In keeps for each piece (`getFadeCoeff`, 1 at the end), if it is there. */
+    private static String unfinished() {
+        if (!net.neoforged.fml.ModList.get().isLoaded("sodium")) return NO_SODIUM;
+        try {
+            Object all = Class.forName("net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer").getMethod("instance").invoke(null);
+            Object manager = field(all, "renderSectionManager");
+            int frame = (int) field(manager, "frame"), seen = 0, unbuilt = 0, fading = 0, lowest = 999, highest = -999;
+            Method fade = null, visible = null, built = null, flags = null, y = null;
+            for (Object o : ((java.util.Map<?, ?>) field(manager, "sectionByPosition")).values()) {
+                if (visible == null) {
+                    visible = o.getClass().getMethod("getLastVisibleFrame");
+                    built = o.getClass().getMethod("isBuilt");
+                    flags = o.getClass().getMethod("getFlags");
+                    y = o.getClass().getMethod("getOriginY");
+                    for (Method m : o.getClass().getMethods()) if (m.getName().equals("getFadeCoeff")) fade = m;
+                }
+                if ((int) visible.invoke(o) < frame - 1) continue;
+                seen++;
+                boolean raw = !(boolean) built.invoke(o), fades = !raw && ((int) flags.invoke(o) & 1) != 0 && fade != null && (float) fade.invoke(o) < 1;
+                if (raw) unbuilt++;
+                if (fades) fading++;
+                if (!raw && !fades) continue;
+                lowest = Math.min(lowest, (int) y.invoke(o));
+                highest = Math.max(highest, (int) y.invoke(o));
+            }
+            return unbuilt + fading + " of " + seen + " in sight (" + unbuilt + " not built, " + fading + (fade == null ? " without that mod" : " fading") + (unbuilt + fading == 0 ? ")" : ", y " + lowest + " to " + highest + ")");
+        } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
+    }
+
+    private static Object field(Object of, String name) throws ReflectiveOperationException {
+        Field f = of.getClass().getDeclaredField(name);
+        f.setAccessible(true);
+        return f.get(of);
+    }
 
     private static int missing(int n) {
         int x = MC.player.chunkPosition().x, z = MC.player.chunkPosition().z, m = 0;

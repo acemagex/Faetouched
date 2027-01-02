@@ -8,7 +8,7 @@ const { OUT, ALL } = require('./kit.js');
 const keeps = '[distance=1,persistent=true,waterlogged=false]';
 const LEAF = {
   deep: (x, y, z) => among([['dark_oak_leaves', 4], ['spruce_leaves', 2], ['biomesoplenty:willow_leaves', 3]], clamp(noise3(x, y, z, 4, 90) * 1.4 - 0.2, 0, 0.999)),
-  moon: (x, y, z) => among([['biomeswevegone:blue_enchanted_leaves', 5], ['biomesoplenty:magic_leaves', 2]], clamp(noise3(x, y, z, 4, 91) * 1.4 - 0.2, 0, 0.999)),
+  moon: (x, y, z) => among([['biomeswevegone:blue_enchanted_leaves', 1], ['biomesoplenty:magic_leaves', 1]], clamp(noise3(x, y, z, 4, 91) * 1.4 - 0.2, 0, 0.999)),
   violet: (x, y, z) => among([['biomesoplenty:jacaranda_leaves', 4], ['biomeswevegone:indigo_jacaranda_leaves', 3]], clamp(noise3(x, y, z, 4, 92) * 1.4 - 0.2, 0, 0.999)),
 };
 

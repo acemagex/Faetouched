@@ -1,19 +1,9 @@
-// What a drawing can't judge, to be looked at in the game and never for keeps: `build.js --trial` puts it in. Other colours for a shader
-// pack's haze before the castle's own sky (`sky` in `flight.js`). And light in the crowns of the pale and violet trees, in the western
-// half alone: the painted ones shine, but the light of lamps is warm and might take the blue from them.
+// What a drawing can't judge, to be looked at in the game and never for keeps: `build.js --trial` puts it in. Light in the crowns of the
+// pale and violet trees, in the western half alone: the painted ones shine, but the light of lamps is warm and might take the blue from
+// them. And brighter light on the clouds of the eastern half.
 'use strict';
 const { WIDE, LOW, FLOOR, hash3 } = require('./grid.js');
-
-/**
- * Since the castle's own sky lies over a shader pack's, `colour` only colours that pack's haze before the land. These look for the one
- * that goes over into the painted sky without an edge. From where each is looked at says UNDER. `only`: nothing to see without a pack.
- */
-const SKIES = [
-  { name: 'painted', clouds: -300, colour: '223454', light: 0.35, mist: '26438F', only: 'shaders' },
-  { name: 'mist', clouds: -300, colour: '26438F', light: 0.35, mist: '26438F', only: 'shaders' },
-  { name: 'low', clouds: -300, colour: '10204A', light: 0.35, mist: '26438F', only: 'shaders' },
-];
-const UNDER = ['outside front', 'outside lake', 'outside under', 'outside below'];
+const { CLOUD_LIGHT } = require('./grounds.js');
 
 /** In the air at the crowns in the west. */
 function crowns(kit) {
@@ -29,4 +19,12 @@ function crowns(kit) {
   return put.length;
 }
 
-module.exports = { crowns, SKIES, UNDER };
+/** Light 10 on the clouds in the east in place of 7. */
+function clouds(kit) {
+  const { g } = kit, N = WIDE * WIDE, was = g.number(CLOUD_LIGHT), is = g.number('light[level=10,waterlogged=false]');
+  let n = 0;
+  for (let i = 0; i < (60 - FLOOR) * N; i++) if (g.cells[i] === was && i % WIDE + LOW >= 0) { g.cells[i] = is; n++; }
+  return n;
+}
+
+module.exports = { crowns, clouds };

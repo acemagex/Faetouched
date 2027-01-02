@@ -44,8 +44,8 @@ final class Arrival extends Screen {
     private static final double LAND_WAIT = 15, LOOK_WAIT = 2, LOOKS_WAIT = 10, WINDOW_WAIT = 4;
     /** All looks after a world: the land beyond the castle may still come then, and it isn't seen from this way. */
     private static final double BRIEF_LOOKS_WAIT = 2;
-    /** The unseen way: how many looks, how many pictures each at least (the first ones after a change know nothing yet), and at the eye itself, where a shader pack's light comes to rest. */
-    private static final int LOOKS = 10, PICTURES = 4, REST = 30;
+    /** The unseen way: how many looks, and how many after a world, for how many pictures all land must be drawn, and how many pictures it rests at the eye itself, where a shader pack's light comes to rest. */
+    private static final int LOOKS = 10, BRIEF_LOOKS = 5, PICTURES = 4, REST = 30;
     /** The graphics library's own number for it; the game names only the other two. */
     private static final int CURSOR_HIDDEN = 0x34002;
     /** The hall and what one sees from it, in chunks round the player, and how long it takes until it is surely drawn, in seconds. */
@@ -77,6 +77,8 @@ final class Arrival extends Screen {
     private long before = begun;
     private int look, pictures;
     private double looked;
+    /** How many pieces of land the last picture had, and for how many pictures nothing has changed. */
+    private int drawn, same;
     /** A key came before the hall did, and for how long the hall has been there since. */
     private boolean hurried;
     private double hall;
@@ -181,20 +183,20 @@ final class Arrival extends Screen {
                 see(way.seconds());
             }
             case LOOKS -> {
-                // the first says yes too early: it hasn't seen yet that there is something to build
-                if (pictures < PICTURES || !minecraft.levelRenderer.hasRenderedAllSections() && second < LOOK_WAIT && looked + second < (brief ? BRIEF_LOOKS_WAIT : LOOKS_WAIT)) return;
+                if (waitsForLand()) return;
                 looked += second;
                 if (!View.isObeyed()) {
                     LOG.warn("Wicket: the camera doesn't go where the flight wants it, so there is none");
                     onClose();
                     return;
                 }
-                next(++look > LOOKS ? Stage.REST : Stage.LOOKS);
+                final int looks = brief ? BRIEF_LOOKS : LOOKS;
+                next(++look > looks ? Stage.REST : Stage.LOOKS);
                 // from the hall out to the eye, where the flight begins
-                see(way.seconds() * Math.max(0, 1 - (double) look / LOOKS));
+                see(way.seconds() * Math.max(0, 1 - (double) look / looks));
             }
             case REST -> {
-                if (pictures < REST || waking.shown() < 1 && second < WINDOW_WAIT) return;
+                if (waitsForLand() || pictures < REST || waking.shown() < 1 && second < WINDOW_WAIT) return;
                 ready = now;
                 next(Stage.FLIGHT);
                 second = -way.melts() - WORDS_GO;
@@ -213,7 +215,25 @@ final class Arrival extends Screen {
         }
     }
 
+    /**
+     * All that is seen from here has been built: for {@link #PICTURES} pictures nothing was left to do, and nothing was added. One yes isn't
+     * enough. The game says it before it has looked, and Sodium whenever its queue is empty, though it holds back what would take too long
+     * for a single picture. What comes later fades in where the painting has just melted away.
+     */
+    private boolean isDrawn() {
+        final int seen = minecraft.levelRenderer.countRenderedSections();
+        if (!minecraft.levelRenderer.hasRenderedAllSections() || seen != drawn) same = 0;
+        else same++;
+        drawn = seen;
+        return same >= PICTURES;
+    }
+
+    private boolean waitsForLand() {
+        return !isDrawn() && second < LOOK_WAIT && looked + second < (brief ? BRIEF_LOOKS_WAIT : LOOKS_WAIT);
+    }
+
     private void next(final Stage s) {
+        same = 0;
         stage = s;
         second = 0;
         pictures = 0;

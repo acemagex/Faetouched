@@ -301,21 +301,25 @@ function ring(kit) {
   }
 }
 
-/** Of what the moon is, from its bright land to the middle of its seas, and the air beside it. Lamps would burn out to a white grid with a shader pack; this stays smooth, and its seas are seen. */
-const MOONSTONE = ['snow_block', 'packed_ice', 'blue_ice'], MOONLIGHT = 'light[level=15,waterlogged=false]';
+/**
+ * Of what the moon is, from its bright land to the middle of its seas (the author's choice), and the air beside its land and beside its
+ * seas. Lamps would burn out to a white grid with a shader pack; this stays smooth. In full light such a pack makes blue ice white too,
+ * and in less the snow goes brown: so the land alone has full light, and the seas grow darker towards their middle.
+ */
+const MOONSTONE = ['snow_block', 'packed_ice', 'blue_ice'], MOONLIGHT = [15, 9].map((n) => `light[level=${n},waterlogged=false]`);
 /** The moon's seas as directions from its middle, and how wide each is: in front those of the painted moon, behind them others. */
 const DARK = SEAS.flatMap(([a, e, wide]) => { const s = Math.sqrt(1 - a * a - e * e); return [[a, -e, s, wide], [e, a, -s, wide * 1.1]]; });
 
-/** A moon of blocks; the game draws its light round it. `beside` is what the air next to it is made of. */
-function moon(kit, { x, y, z, r } = MOON, of = MOONSTONE, beside = MOONLIGHT) {
+/** A moon of blocks; the game draws its light round it. */
+function moon(kit, { x, y, z, r } = MOON) {
   for (let j = -r - 2; j <= r + 2; j++) for (let k = -r - 2; k <= r + 2; k++) for (let i = -r - 2; i <= r + 2; i++) {
     const d = Math.hypot(i, j, k);
-    if (beside && d > r + 0.3 && d < r + 1.5) kit.set(x + i, y + j, z + k, beside);
-    if (d > r + 0.3 || d < r - 1.8) continue;
+    if (d >= r + 1.5 || d < r - 1.8) continue;
     let sea = 0;
     for (const [a, b, c, wide] of DARK) sea = Math.max(sea, 1 - Math.hypot(i / d - a, j / d - b, k / d - c) / wide);
+    if (d > r + 0.3) { kit.set(x + i, y + j, z + k, MOONLIGHT[sea * 2.2 > 0.3 ? 1 : 0]); continue; }
     const soft = sea * 2.2 + (hash3(x + i, y + j, z + k, 73) - 0.5) * 0.5;
-    kit.set(x + i, y + j, z + k, of[soft > 0.95 ? 2 : soft > 0.3 ? 1 : 0]);
+    kit.set(x + i, y + j, z + k, MOONSTONE[soft > 0.95 ? 2 : soft > 0.3 ? 1 : 0]);
   }
 }
 
