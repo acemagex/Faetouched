@@ -2704,7 +2704,7 @@
       "summary": "Path-scoped traps in working out and drawing shapes of our own: pictures on faces, the way a face points, and the world a block to be drawn lies in.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [
         "suite/**/client/**"
