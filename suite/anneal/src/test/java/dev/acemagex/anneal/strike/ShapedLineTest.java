@@ -43,7 +43,7 @@ class ShapedLineTest {
         final Piece piece = new Piece(800, 0, 0, 1, false, blows, 0, Piece.UNTOLD, Quenched.NEVER);
         // its items are only names here, and nothing asks for them
         final WorkFile<Item> file = (WorkFile<Item>) (WorkFile<?>) work;
-        return StrikeStep.shaped(new Reading(new PieceState(BLADE, piece), file, SHIPPED.metals().get(SHIPPED.works().get(BLADE).metal()), 0, piece));
+        return StrikeStep.shaped(new Reading(new PieceState(BLADE, piece), file, SHIPPED.metals().get(SHIPPED.works().get(BLADE).metal()), 0, piece), Component.literal("a name"));
     }
 
     private static List<Object> counted(final Component line) {
@@ -54,7 +54,7 @@ class ShapedLineTest {
     @Test
     void aBarIsCountedOut() {
         final WorkFile<String> blade = SHIPPED.works().get(BLADE);
-        assertEquals(List.of("anneal.strike.shaped", List.of(1, blade.shaping().blows())), counted(said(blade, 1)));
+        assertEquals(List.of("anneal.strike.shaped", List.of(Component.literal("a name"), 1, blade.shaping().blows())), counted(said(blade, 1)));
     }
 
     @Test

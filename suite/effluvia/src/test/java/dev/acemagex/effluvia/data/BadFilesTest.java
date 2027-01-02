@@ -28,6 +28,11 @@ class BadFilesTest {
         }
 
         @Override
+        public boolean gives(final String block) {
+            return block.contains("rot");
+        }
+
+        @Override
         public boolean stands(final String fluid) {
             return !fluid.endsWith("vapour");
         }
@@ -226,6 +231,22 @@ class BadFilesTest {
         expectOne("bleach", bleach, "t:white", "t:none", "to: there is no block");
         expectOne("bleach", bleach, "t:red", "t:none", "except: there is no block");
         expectOne("bleach", bleach, "t:white", "t:air", "to: must not be air");
+    }
+
+    @Test
+    void whatABlockThatGivesGasCanGetWrong() {
+        final String rot = "{'format':1,'block':'t:rot','gas':'t:up','layers':2,'turns_into':'t:mud','turn_chance':0.5}";
+        assertEquals(List.of(new Definitions.Emission("t:zz", "t:rot", "t:up", 2, 1, "t:mud", 0.5)), read("emission", rot).definitions().emissions());
+        assertEquals(List.of(new Definitions.Emission("t:zz", "t:rot", "t:up", 1, 0.25, null, 1)),
+                read("emission", "{'format':1,'block':'t:rot','gas':'t:up','chance':0.25}").definitions().emissions());
+        expectOne("emission", rot, "t:rot", "t:stone", "block: t:stone is not made by EffluviaApi.giving");
+        expectOne("emission", rot, "t:up", "t:gone", "gas: there is no gas t:gone");
+        expectOne("emission", rot, "'layers':2", "'layers':9", "layers: must be a whole number from 1 to 8");
+        expectOne("emission", rot, "t:mud", "t:none", "turns_into: there is no block");
+        expectOne("emission", rot, "t:mud", "t:rot", "turns_into: is the block itself");
+        expectOne("emission", rot, "0.5", "0", "turn_chance: must be above 0");
+        expectOne("emission", rot, "'turns_into':'t:mud',", "", "turn_chance: needs turns_into");
+        expectOne("emission", rot, "'layers':2", "'chance':0", "chance: must be above 0");
     }
 
     @Test

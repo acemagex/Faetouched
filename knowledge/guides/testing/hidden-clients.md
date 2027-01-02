@@ -7,6 +7,7 @@ updated: 2027-01-01
 covers:
   - tools/hidden-desktop.js
   - tools/hidden-desktop.cs
+  - tools/castle-switch.js
   - tools/test-hidden-desktop.js
 relates_to:
   - knowledge/guides/testing/how-much-is-tested.md
@@ -29,7 +30,11 @@ Every test client runs on a Windows desktop of its own (the author, 2026-12-30).
 | A mod's own client through Gradle | `node tools/suite.js gradle :<mod>:run<Name>` |
 | Anything else that starts a client | `node tools/hidden-desktop.js -- <command>` |
 
+On another PC all of these are played by [one recipe with a list of scenes](scenes-on-another-pc.md): a new runner that should run there needs a row in it.
+
 The first three hide by themselves. `--visible` keeps a runner's window on the desktop in use: only while nobody is at the PC. A new runner needs two lines, shown at the top of `tools/hidden-desktop.js`; `node tools/verify.js` refuses one in `prototypes/` without them. Its check for another client asks `neighbours()` of `tools/headless-slots.js` too, as `prototypes/mail-look/run.js` does. A command with no `--work` and no runner, such as Gradle's, says with `--folder` where its game plays.
+
+**Without the castle** (the author, 2027-01-01): every copy of the pack starts with [Wicket's castle](../../../suite/wicket/docs/index.md) off, whatever the author's own setting says. It would take about 3 GB more and stand before the scene. `performance/run.js copy` sees to it, and `failed-join pack` and the [recipe for another PC](scenes-on-another-pc.md) use the same function, `tools/castle-switch.js`: a new runner that copies the pack's settings calls it too. **With the castle** only two kinds of run are played: those about the castle itself, and one before the final version of anything that could touch it, to see that nothing was missed: `node prototypes/wicket-title/run.js pack door once`. `performance/run.js` can't play it: it ends when a `javaw.exe` starts, as Wicket's own castle does, and its copy has no yes to Minecraft's terms.
 
 **Never beside a game:** while the author's Minecraft or [another heavy game](while-the-author-plays.md#another-heavy-game) is open, the starter runs nothing, says `GAVE UP: never ran, a game is open`, and ends with exit code 75. If Minecraft opens later, the turn ends the client after 2 minutes. Another game does that only once the author has chosen `gentle` or `still` there.
 

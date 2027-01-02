@@ -3,7 +3,7 @@ title: "Effluvia Architecture"
 summary: "The service that runs the gas, the cloud block and its face hiding, the cells the engine reads and writes, wakes, and each chunk's saved gas table."
 kind: spec
 status: active
-updated: 2026-12-29
+updated: 2027-01-01
 covers:
   - suite/effluvia/src/main/java/dev/acemagex/effluvia/**
 relates_to:
@@ -17,7 +17,7 @@ Open gas is real blocks. Each gas has one cloud block with 1 to 8 layers, and th
 
 | Package | Holds |
 |---|---|
-| `api/` | `EffluviaApi`: `cloud(rising, tint, light)` makes a cloud block for a pack script to register, `collector`, `blankFilter` and `imprintedFilter` make the [gear](gear.md), and `gasAt`, `layersAt`, `add` and `take` work on the gas in the world, by the id of its file. For fans, nozzles and vents: `cellAt` says what a cell is (`GasCell`), `roomAt` how much fits, `move` puts gas into exactly one cell or a collector, `hold` and `release` keep it in place, `gasOf` names the gas of a tank's fluid, `rises` says which way it goes |
+| `api/` | `EffluviaApi`: `cloud(rising, tint, light)` makes a cloud block for a pack script to register, `collector`, `blankFilter` and `imprintedFilter` make the [gear](gear.md), `giving` and `seep` the [blocks of the land](land.md), and `gasAt`, `layersAt`, `add` and `take` work on the gas in the world, by the id of its file. For fans, nozzles and vents: `cellAt` says what a cell is (`GasCell`), `roomAt` how much fits, `move` puts gas into exactly one cell or a collector, `hold` and `release` keep it in place, `gasOf` names the gas of a tank's fluid, `rises` says which way it goes |
 | `compat/kubejs/` | The object `Effluvia` in server scripts: the same calls on gas, with nothing but numbers and strings; its [typings](../typings/effluvia.d.ts) |
 | `compat/qualia/` | Qualia's [values of gas](values.md), loaded only with Qualia |
 | `compat/jade/`, `compat/emi/`, `guide/` | The [lines and pages](viewers.md) of Jade and EMI, loaded only with those mods, and what the pages say |
@@ -26,6 +26,7 @@ Open gas is real blocks. Each gas has one cloud block with 1 to 8 layers, and th
 | `data/` | What the [data files](data-formats.md) say (`Definitions`) and their reader, which asks the game for names only through `GameNames` |
 | `world/` | What runs it all (`GasService`), what gas does to a living thing inside it (`CloudEffects`), `CellAccess` over cloud blocks (`WorldCells`), what reactions read and do in the world (`WorldSurroundings`), the chunk attachment (`GasTable` with its `GradeTable`, `ChunkTables`), who knows the [values of gas](values.md) (`Gradings`), the loading of data files (`GasData`) and their way to a client (`SharedData`) |
 | `gear/` | [Collectors, filters, detectors and sensors](gear.md); what a mask keeps off is in `CloudEffects` |
+| `land/` | [Blocks that give off gas, seeps and pockets](land.md) in the world |
 | `rig/` | The [test rig](testing.md#the-test-rig): what stands where (`RigPlan`, `Chamber`, on ids alone, so a plain test runs every chamber), its builder (`Rig`) and its commands |
 | `client/` | The translucent layer and the tint of every registered cloud block, and the collector's screen |
 | `test/` | Test clouds and `/effluvia test ...`, only under `-Deffluvia.test=true` |

@@ -22,7 +22,8 @@
         "crack",
         "forging",
         "plate",
-        "quench"
+        "quench",
+        "pattern"
       ]
     },
     "anneal_fire": {

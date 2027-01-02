@@ -809,7 +809,7 @@
       "key": "anneal/finished-by-its-last-blow",
       "row": "anneal-best",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java",
-      "from": "lay(AnnealItems.goesOn(AnnealData.of(level), made(player, after), held()));",
+      "from": "lay(AnnealItems.goesOn(AnnealData.of(level), made(player, after), held(), picks()));",
       "to": "made(player, after);"
     },
     {
@@ -1041,7 +1041,7 @@
       "key": "anneal/hammered-clean-it-goes-on",
       "row": "anneal-bloom-lump",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java",
-      "from": "lay(AnnealItems.goesOn(AnnealData.of(level), made(player, after), held()));",
+      "from": "lay(AnnealItems.goesOn(AnnealData.of(level), made(player, after), held(), picks()));",
       "to": "lay(made(player, after));"
     },
     {
@@ -1091,6 +1091,46 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/piece/PieceState.java",
       "from": "MarkState.START).forGetter(PieceState::marks)",
       "to": "MarkState.START).forGetter(s -> MarkState.START)"
+    },
+    {
+      "name": "pattern: any pattern picks the first work",
+      "key": "anneal_work.pattern",
+      "row": "anneal-pattern-picks",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/Definitions.java",
+      "from": "pattern.isPresent() && works.get(id).pattern().equals(pattern)",
+      "to": "pattern.isPresent()"
+    },
+    {
+      "name": "pattern: with none the hammer strikes all the same",
+      "key": "anneal/no-pattern-no-blow",
+      "row": "anneal-pattern-picks",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/strike/Visits.java",
+      "from": "if (undecided.isPresent()) {",
+      "to": "if (false) {"
+    },
+    {
+      "name": "pattern: the one that stood there is gone",
+      "key": "anneal/a-pattern-comes-back",
+      "row": "anneal-pattern-picks",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/SmithsAnvilBlock.java",
+      "from": "if (!old.isEmpty()) Hands.give(player, old);",
+      "to": ""
+    },
+    {
+      "name": "pattern: a begun piece goes by the pattern that stands there",
+      "key": "anneal/begun-it-keeps-its-work",
+      "row": "anneal-pattern-begun",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/Definitions.java",
+      "from": "return blows == 0 && forks(work.blank());",
+      "to": "return forks(work.blank());"
+    },
+    {
+      "name": "pattern: it goes with the anvil",
+      "key": "anneal/a-pattern-falls-once",
+      "row": "anneal-pattern-falls",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/SmithsAnvilBlock.java",
+      "from": "StationEntity.fall(level, pos, anvil.takePattern());",
+      "to": "anvil.takePattern();"
     }
   ]
 }

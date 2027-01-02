@@ -18,6 +18,7 @@
     { "file": "anneal_work/bad-result-too-many.json", "kind": "anneal_work", "path": "$.result.count", "keyword": "maximum", "expect": "more than a stack" },
     { "file": "anneal_work/bad-forging-above-one.json", "kind": "anneal_work", "path": "$.forging.per_crack", "keyword": "maximum", "expect": "a crack that costs more than everything" },
     { "file": "anneal_work/bad-finish-without-type.json", "kind": "anneal_work", "path": "$.finish", "keyword": "required", "expect": "an outcome with no type" },
+    { "file": "anneal_work/bad-pattern-by-name.json", "kind": "anneal_work", "path": "$.pattern", "keyword": "pattern", "expect": "a pattern that is no item" },
     { "file": "anneal_bath/bad-unknown-key.json", "kind": "anneal_bath", "path": "$.uses", "keyword": "additionalProperties", "expect": "unknown key \"uses\"" },
     { "file": "anneal_bath/bad-no-sound.json", "kind": "anneal_bath", "path": "$", "keyword": "required", "expect": "missing required key \"sound\"" },
     { "file": "anneal_bath/bad-fluid-by-name.json", "kind": "anneal_bath", "path": "$.fluid", "keyword": "pattern", "expect": "a fluid that is no ID and no tag" },

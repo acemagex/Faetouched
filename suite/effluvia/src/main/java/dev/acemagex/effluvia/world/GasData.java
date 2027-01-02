@@ -89,7 +89,7 @@ public final class GasData extends SimplePreparableReloadListener<GasData.Files>
     private static String summary(final DefinitionReader.Loaded l) {
         final Definitions d = l.definitions();
         return d.gases().size() + " gases, " + d.reactions().size() + " reactions, " + d.intakes().size() + " intakes, " + d.sensors().size()
-                + " sensors, " + d.masks().size() + " masks, " + d.detectors().size() + " detectors, " + d.bleaches().size() + " bleach entries; "
+                + " sensors, " + d.masks().size() + " masks, " + d.detectors().size() + " detectors, " + d.bleaches().size() + " bleach entries, " + d.emissions().size() + " emissions; "
                 + l.refused().size() + " files left out";
     }
 
