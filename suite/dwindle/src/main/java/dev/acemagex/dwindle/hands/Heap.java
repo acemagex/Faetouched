@@ -45,14 +45,16 @@ public final class Heap extends Item {
     @Override
     public Component getName(final ItemStack stack) {
         final Pile pile = in(stack);
-        return pile == null ? super.getName(stack) : pile.name();
+        return pile == null ? super.getName(stack) : pile.kind().name();
     }
 
     @Override
     public void appendHoverText(final ItemStack stack, final TooltipContext context, final List<Component> lines, final TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
         final Pile pile = in(stack);
-        if (pile != null) lines.add(Component.translatable("dwindle.heap.count", pile.count(), pile.whole()).withStyle(ChatFormatting.GRAY));
+        if (pile == null) return;
+        lines.addAll(pile.kind().lines(context.level()));
+        lines.add(Component.translatable("dwindle.heap.count", pile.count(), pile.kind().whole()).withStyle(ChatFormatting.GRAY));
     }
 
     /** In the bag: one heap laid on another of its kind, or a single one with the right button; and with it, half of a heap into an empty hand. */

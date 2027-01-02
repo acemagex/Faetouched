@@ -112,7 +112,7 @@ public final class PlacedBlocks {
         return kept == null ? 0 : kept.size();
     }
 
-    /** Keeps one item's values for the block that stands there, or nothing (null): for the server rows. */
+    /** Keeps one item's values for the block that stands there, or nothing (null). */
     public void keep(final ServerLevel level, final BlockPos pos, final QualiaValues one) {
         final LevelChunk chunk = chunk(level, pos);
         if (chunk != null) write(chunk, pos, one == null ? null : new Kept.Entry<>(chunk.getBlockState(pos).getBlock(), List.of(one)));
@@ -252,17 +252,27 @@ public final class PlacedBlocks {
         // A machine may roll another block's loot where it stands itself: then its own values stay.
         if (own || !fits(entry, standing(chunk, pos))) write(chunk, pos, null);
         if (!own) return loot;
-        giveBack(loot, state.getBlock().asItem(), entry.each());
-        if (state.is(GRADES_ALL_DROPS)) {
-            for (final ItemStack drop : loot) {
-                if (!drop.isEmpty() && !drop.has(values.get())) drop.set(values.get(), entry.each().getFirst());
-            }
-        }
+        grade(loot, state, entry.each());
         return loot;
     }
 
+    /** What a broken block's drops get of the items it was. */
+    private void grade(final List<ItemStack> loot, final BlockState state, final List<QualiaValues> each) {
+        giveBack(loot, state.getBlock().asItem(), each);
+        if (!state.is(GRADES_ALL_DROPS)) return;
+        for (final ItemStack drop : loot) {
+            if (!drop.isEmpty() && !drop.has(values.get())) drop.set(values.get(), each.getFirst());
+        }
+    }
+
+    /** For a block that is in the world no more, and was this item. */
+    public void grade(final BlockState broken, final ItemStack was, final List<ItemStack> drops) {
+        final QualiaValues one = places(was, broken.getBlock()) ? was.get(values.get()) : null;
+        if (one != null) grade(drops, broken, List.of(one));
+    }
+
     /** One item for each that was put in; what the block drops beyond that stays plain. */
-    private void giveBack(final ObjectArrayList<ItemStack> loot, final Item item, final List<QualiaValues> each) {
+    private void giveBack(final List<ItemStack> loot, final Item item, final List<QualiaValues> each) {
         int next = 0;
         // What is split off goes to the end of the list, and its turn comes there.
         for (int i = 0; i < loot.size() && next < each.size(); i++) {
@@ -348,17 +358,34 @@ public final class PlacedBlocks {
     private static final int CARRIED = 0;
 
     /** Takes up what is kept for the block that stands there and forgets it there; null for nothing. */
-    public CompoundTag lift(final ServerLevel level, final BlockPos pos) {
+    private Kept.Entry<Block> take(final ServerLevel level, final BlockPos pos) {
         final LevelChunk chunk = chunk(level, pos);
         final Kept<Block> kept = chunk == null ? null : chunk.getExistingDataOrNull(type.get());
         final Kept.Entry<Block> entry = kept == null ? null : kept.get(place(pos));
         if (entry == null) return null;
         final boolean own = fits(entry, standing(chunk, pos));
         write(chunk, pos, null);
-        if (!own) return null;
+        return own ? entry : null;
+    }
+
+    /** The same in a form that can be saved. */
+    public CompoundTag lift(final ServerLevel level, final BlockPos pos) {
+        final Kept.Entry<Block> entry = take(level, pos);
+        if (entry == null) return null;
         final Kept<Block> one = new Kept<>();
         one.put(CARRIED, entry);
         return (CompoundTag) CODEC.encodeStart(NbtOps.INSTANCE, one).getOrThrow();
+    }
+
+    /** The same onto the item that was placed; of several in one block, such as a double slab, the first. */
+    public void liftOnto(final ServerLevel level, final BlockPos pos, final ItemStack onto) {
+        final Kept.Entry<Block> entry = take(level, pos);
+        if (entry != null) onto.set(values.get(), entry.each().getFirst());
+    }
+
+    /** As if this item had been placed there; what was kept there before is over. */
+    public void layFrom(final ServerLevel level, final BlockPos pos, final ItemStack from) {
+        keep(level, pos, places(from, level.getBlockState(pos).getBlock()) ? from.get(values.get()) : null);
     }
 
     /** Keeps it for the block that stands there now, if it is that block's; what was kept there before is over. */
