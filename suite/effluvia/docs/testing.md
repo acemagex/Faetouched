@@ -101,6 +101,8 @@ A run with C2ME always fails two of the server's own checks: its client mixins a
 
 The pack's startup script registers its clouds, collector and filters. Test E1 of the pack's test world asks on the full pack whether every cloud and the collector are Effluvia's, and whether Effluvia runs every gas. Test E2 works the vent, an open pipe end, two fans and a nozzle, each where the gas would not get by itself. Test E3 opens a chamber of the rig for each reaction and waits for what it makes or uses up; it cannot tell `cooling` from `slow_cooling`: `node tools/headless-test.js run --test-world E1,E2,E3 --extra-mod suite/effluvia/build/libs/<jar>`, with `--mods <the main folder's mods>` in a worktree, which has none. A cloud that the script engine saved loads unchanged, since its id and state are the same.
 
+**A test of the pack waits until its ground ticks** (`level.isPositionEntityTicking` at its corners): Effluvia reads and writes gas only where blocks tick. In land that was just loaded a `setblock` of a cloud works, and yet `gasAt` finds nothing there.
+
 ## Only a Person Can Judge
 
 How clouds look, with and without shaders. Put `/setblock ~ ~ ~ <cloud>[layers=3]` and a larger body beside it. Then step into it: the view takes the gas's colour, stronger with more layers, and the edge should not flash.
