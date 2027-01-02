@@ -111,12 +111,20 @@ public final class TinyItem extends BlockItem {
         return Integer.MAX_VALUE;
     }
 
+    /** One that was carved is called by what it was. */
+    @Override
+    public Component getName(final ItemStack stack) {
+        final BlockState rest = in(stack).map(c -> c.cells().rest()).orElse(null);
+        return rest == null ? super.getName(stack) : Component.translatable("dwindle.carved.name", rest.getBlock().getName());
+    }
+
     @Override
     public void appendHoverText(final ItemStack stack, final TooltipContext context, final List<Component> lines, final TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
         final Carried all = in(stack).orElse(null);
         if (all == null) return;
-        lines.add(Component.translatable("dwindle.carried.blocks", all.cells().standing()).withStyle(ChatFormatting.GRAY));
+        final int tiny = all.cells().standing() - all.cells().left();
+        if (tiny > 0) lines.add(Component.translatable("dwindle.carried.blocks", tiny).withStyle(ChatFormatting.GRAY));
         final List<ItemStack> lies = context.registries() == null ? List.of() : all.lies(context.registries());
         for (final ItemStack s : lies.subList(0, Math.min(NAMED, lies.size()))) lines.add(Component.translatable("container.shulkerBox.itemCount", s.getHoverName(), s.getCount()));
         if (lies.size() > NAMED) lines.add(Component.translatable("container.shulkerBox.more", lies.size() - NAMED).withStyle(ChatFormatting.ITALIC));

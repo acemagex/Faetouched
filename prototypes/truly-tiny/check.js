@@ -179,6 +179,13 @@ function selfTest() {
   t('hands: the wheel chooses nothing', (o) => { o('pouch')['chosen then'] = o('pouch')['chosen first']; }, 1, judgeHands, goodHands);
   t('hands: a click in creative takes two', (o) => { o('creative')['left standing'] = 2; }, 1, judgeHands, goodHands);
   t('hands: a large hand builds', (o) => { o('large').more = 1; }, 1, judgeHands, goodHands);
+  t('carve: nothing wrong', () => {}, 0, judgeCarve, goodCarve);
+  t('carve: stone for stone', (o) => { Object.assign(o('carved'), { 'cobblestone in the bag': 0, 'stone in the bag': 2 }); }, 1, judgeCarve, goodCarve);
+  t('carve: glass goes without a word', (o) => { o('carved').glass = 'stays: false, words: '; }, 1, judgeCarve, goodCarve);
+  t('carve: it stays a block of tiny ones', (o) => { o('carved')['real earth again'] = false; }, 1, judgeCarve, goodCarve);
+  t('carve: a face for every pixel', (o) => { o('faces')['times, faces, microseconds'] = [8, 24000, 40000]; }, 1, judgeCarve, goodCarve);
+  t('carve: the day comes through stone', (o) => { o('light')['carved from outside'] = 12; }, 1, judgeCarve, goodCarve);
+  t('carve: a large hand gets stone', (o) => { o('taken').name = 'Carved Stone'; }, 1, judgeCarve, goodCarve);
   t('hands: it broke off', (o, all) => { all.splice(1, 0, { part: 'stopped', what: 'the pouch', why: 'x' }); }, 1, judgeHands, goodHands);
   t('held: nothing wrong', () => {}, 0, judgeHeld, goodHeld);
   t('held: a full-size spark in a tiny hand', (o) => { o('held', { what: 'LavaParticle', size: SIZE }).wide = 0.5; }, 1, judgeHeld, goodHeld);
@@ -565,11 +572,33 @@ function judgeHands(all) {
   return out;
 }
 
+const goodCarve = () => [{ part: 'carved', 'ticks to the first': 7, 'ticks to the second': 12, 'left of the stone': 4094, 'cobblestone in the bag': 2, 'stone in the bag': 0, 'with an empty hand': 'stays, with words', glass: 'stays, with words', 'a chest': 'stays, with words', 'earth in the bag': 1, 'real earth again': true },
+{ part: 'faces', 'times, faces, microseconds': [8, 9000, 40000] }, { part: 'light', whole: 0, 'carved from outside': 0, 'carved through': 14 }, { part: 'taken', 'ticks to break': 12, name: 'Carved Cobblestone' }, { part: 'over' }];
+
+/** A tiny player carves real blocks with the real button. How they look is for eyes. */
+function judgeCarve(all) {
+  const out = [], say = (ok, name, row) => out.push({ kind: ok ? 'PASS' : 'FAIL', name, row: JSON.stringify(row) || 'missing' });
+  const [c, f, l, t] = ['carved', 'faces', 'light', 'taken'].map((part) => all.find((o) => o.part === part) || {});
+  const first = c['ticks to the first'], then = c['ticks to the second'] - first;
+  say(first >= 5 && first <= 12 && then >= 4 && then <= 9, 'held, the button takes one pixel after the other, each after a quarter of a second', [first, c['ticks to the second']]);
+  say(c['left of the stone'] === 4094 && c['cobblestone in the bag'] === 2 && c['stone in the bag'] === 0, 'two pixels of cobblestone for two of stone', c);
+  say(['with an empty hand', 'glass', 'a chest'].every((k) => c[k] === 'stays, with words'), 'what takes a better tool, what would crumble and what holds something stay whole, with words', c);
+  say(c['earth in the bag'] === 1 && c['real earth again'] === true, 'the pixel set back, it is real earth again', c);
+  const [times, faces, took] = f['times, faces, microseconds'] || [];
+  // eight kinds, and a niche of 8 by 10 by 9 pixels has about 420 of them on its sides
+  say(times >= 8 && faces / times < 2500 && took / times < 50000, 'a carved block is worked out within a picture or three (times, faces, microseconds)', f);
+  say(l.whole === 0 && l['carved from outside'] === 0 && l['carved through'] > 7, 'the day comes in through a hole, not through a wall that is carved from outside', l);
+  say(t['ticks to break'] < 40 && t.name === 'Carved Cobblestone', 'a large hand gets what its tool gives of the whole one', t);
+  const broke = all.filter((o) => o.part === 'stopped').map((o) => `${o.what}: ${o.why}`);
+  say(all.at(-1).part === 'over' && !broke.length, 'the scene was played to its end', broke.length ? broke : all.at(-1));
+  return out;
+}
+
 if (process.argv[2] === '--self-test') selfTest();
 
 const lines = fs.readFileSync(path.join(process.argv[2], 'results.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 const golem = process.argv.includes('--golem') || lines.some((l) => l.part === 'golem');
-const out = golem ? judgeGolem(lines) : lines.some((l) => l.part === 'carried' || l.part === 'bag') ? judgeCarry(lines) : lines.some((l) => l.part === 'built' || l.part === 'pouch') ? judgeHands(lines) : lines.some((l) => l.part === 'numbers') ? judgeNumbers(lines) : lines.some((l) => l.part === 'ride') ? judgeLift(lines) : lines.some((l) => l.part === 'flight') ? judgeFlights(lines) : lines.some((l) => l.part === 'among') ? judgeAmong(lines) : lines.some((l) => l.part === 'held') ? judgeHeld(lines) : lines.some((l) => l.part === 'spell') ? judgeSpells(lines) : lines.some((l) => l.part === 'move') ? judgeMoves(lines) : lines.some((l) => l.part === 'house' || l.part === 'set down') ? judgeHouses(lines) : lines.some((l) => l.part === 'hills') && !lines.some((l) => l.part === 'view') ? judgeOutside(lines) : judge(lines);
+const out = golem ? judgeGolem(lines) : lines.some((l) => l.part === 'carried' || l.part === 'bag') ? judgeCarry(lines) : lines.some((l) => l.part === 'built' || l.part === 'pouch') ? judgeHands(lines) : lines.some((l) => l.part === 'carved') ? judgeCarve(lines) : lines.some((l) => l.part === 'numbers') ? judgeNumbers(lines) : lines.some((l) => l.part === 'ride') ? judgeLift(lines) : lines.some((l) => l.part === 'flight') ? judgeFlights(lines) : lines.some((l) => l.part === 'among') ? judgeAmong(lines) : lines.some((l) => l.part === 'held') ? judgeHeld(lines) : lines.some((l) => l.part === 'spell') ? judgeSpells(lines) : lines.some((l) => l.part === 'move') ? judgeMoves(lines) : lines.some((l) => l.part === 'house' || l.part === 'set down') ? judgeHouses(lines) : lines.some((l) => l.part === 'hills') && !lines.some((l) => l.part === 'view') ? judgeOutside(lines) : judge(lines);
 for (const x of out) console.log(`${x.kind}  ${x.name}  ${x.row.slice(0, 600)}`);
 const failed = out.filter((x) => x.kind === 'FAIL').length;
 console.log(failed ? `${failed} FAILED` : 'all passed');

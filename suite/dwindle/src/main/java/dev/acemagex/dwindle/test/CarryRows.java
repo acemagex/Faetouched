@@ -395,7 +395,7 @@ final class CarryRows {
 
     // ---- hands ------------------------------------------------------------------------------------------------------
 
-    private static void looks(final Scene s, final ServerPlayer p, final Vec3 feet, final Direction way) {
+    static void looks(final Scene s, final ServerPlayer p, final Vec3 feet, final Direction way) {
         p.teleportTo(s.level, feet.x, feet.y, feet.z, way.toYRot(), 0);
         p.setOnGround(true);
     }
@@ -413,7 +413,7 @@ final class CarryRows {
     }
 
     /** Uses it on the ground below this place; whether something came of it. */
-    private static boolean puts(final Scene s, final ServerPlayer p, final ItemStack house, final BlockPos to) {
+    static boolean puts(final Scene s, final ServerPlayer p, final ItemStack house, final BlockPos to) {
         p.setItemInHand(InteractionHand.MAIN_HAND, house);
         final BlockHitResult ground = new BlockHitResult(Vec3.atBottomCenterOf(to), Direction.UP, to.below(), false);
         return p.gameMode.useItemOn(p, s.level, house, InteractionHand.MAIN_HAND, ground).consumesAction();

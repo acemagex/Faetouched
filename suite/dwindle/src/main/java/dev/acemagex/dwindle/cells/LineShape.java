@@ -35,7 +35,7 @@ final class LineShape extends ArrayVoxelShape {
     private static final int COARSE = GRAIN / 8;
 
     /** What a shape is asked for. */
-    enum Use { WALK, AIM, CLIMB }
+    enum Use { WALK, AIM, CLIMB, HOLD }
 
     private final double[][] lines;
     private final TinyCells cells;
@@ -61,7 +61,7 @@ final class LineShape extends ArrayVoxelShape {
     private static VoxelShape of(final TinyCells cells, final Function<BlockState, VoxelShape> part, final Use use, final int step) {
         final int side = TinyCells.SIDE;
         final int[] which = cells.which();
-        final int[][][] fine = cells.kinds().stream().map(c -> boxes(c, part, step)).toArray(int[][][]::new);
+        final int[][][] fine = cells.kinds().stream().map(c -> use == Use.HOLD && !c.rest() ? new int[0][] : boxes(c, part, step)).toArray(int[][][]::new);
         final BitSet[] used = {new BitSet(), new BitSet(), new BitSet()};
         boolean any = false;
         for (int i = 0; i < which.length; i++) {
@@ -138,7 +138,7 @@ final class LineShape extends ArrayVoxelShape {
     /** The game takes a shape apart to find room for an animal that grew, and joins all boxes again one by one: of a house one box is enough. */
     @Override
     public List<AABB> toAabbs() {
-        return use == Use.CLIMB ? super.toAabbs() : List.of(bounds());
+        return use == Use.CLIMB || use == Use.HOLD ? super.toAabbs() : List.of(bounds());
     }
 
     // ---- aiming -----------------------------------------------------------------------------------------------------

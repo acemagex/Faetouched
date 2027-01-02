@@ -1,6 +1,7 @@
 package dev.acemagex.dwindle.tiny;
 
 import dev.acemagex.dwindle.Dwindle;
+import dev.acemagex.dwindle.cells.Kinds;
 import dev.acemagex.dwindle.cells.TinyBlockEntity;
 import dev.acemagex.heddle.api.GameCauses;
 import dev.acemagex.heddle.api.SmallBodies;
@@ -101,14 +102,15 @@ public enum Refused {
         tell(player, says);
     }
 
-    /** The same sign with other words. */
-    public static void tell(final Player player, final Component says) {
+    /** The same sign with other words. Gives back whether it was seen: soon after another it isn't. */
+    public static boolean tell(final Player player, final Component says) {
         final Map<Player, Integer> told = player.level().isClientSide ? TOLD_HERE : TOLD;
         final Integer last = told.get(player);
-        if (last != null && player.tickCount >= last && player.tickCount - last < BETWEEN) return;
+        if (last != null && player.tickCount >= last && player.tickCount - last < BETWEEN) return false;
         told.put(player, player.tickCount);
         player.displayClientMessage(says, true);
         player.playNotifySound(SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 0.4f, 0.7f);
+        return true;
     }
 
     public static void register(final IEventBus game) {
@@ -192,8 +194,9 @@ public enum Refused {
     private static void digs(final PlayerInteractEvent.LeftClickBlock e) {
         final Player player = e.getEntity();
         if (!SmallBodies.tiny(player)) return;
-        // one of the tiny blocks in it comes off, never all of them
-        final boolean tiny = e.getLevel().getBlockState(e.getPos()).is(TinyBlockEntity.BLOCK.get());
+        // one of the tiny blocks in it comes off, or one pixel, never all of it
+        final BlockState at = e.getLevel().getBlockState(e.getPos());
+        final boolean tiny = at.is(TinyBlockEntity.BLOCK.get()) || Kinds.carved(e.getLevel(), e.getPos(), at);
         if (player.isCreative()) {
             if (e.getAction() != PlayerInteractEvent.LeftClickBlock.Action.START) return;
             e.setCanceled(true);

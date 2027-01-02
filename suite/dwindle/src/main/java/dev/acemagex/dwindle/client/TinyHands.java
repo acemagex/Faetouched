@@ -1,6 +1,7 @@
 package dev.acemagex.dwindle.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.acemagex.dwindle.cells.Kinds;
 import dev.acemagex.dwindle.cells.TinyBlock;
 import dev.acemagex.dwindle.cells.TinyBlockEntity;
 import dev.acemagex.dwindle.hands.Hands;
@@ -19,6 +20,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.InputEvent;
@@ -57,11 +60,11 @@ final class TinyHands {
         });
     }
 
-    /** The game knows only the real block that one digs at, and here it is a tiny one in it: held for a moment, it comes off. */
+    /** The game knows only the real block that one digs at, and here it is a tiny one in it, or a pixel of it: held for a moment, that comes off. */
     private static void holds(final LeftClickBlock e) {
         final Player player = e.getEntity();
         final Minecraft mc = Minecraft.getInstance();
-        if (!e.getLevel().isClientSide || player != mc.player || !SmallBodies.tiny(player) || !e.getLevel().getBlockState(e.getPos()).is(TinyBlockEntity.BLOCK.get())) return;
+        if (!e.getLevel().isClientSide || player != mc.player || !SmallBodies.tiny(player) || !takes(e.getLevel(), e.getPos())) return;
         if (!(mc.hitResult instanceof BlockHitResult hit) || !hit.getBlockPos().equals(e.getPos())) return;
         final int now = TinyBlock.at(TinyBlock.in(e.getLevel(), e.getPos()), hit);
         if (player.isCreative()) {
@@ -78,6 +81,12 @@ final class TinyHands {
         if (tick - since < Hands.HELD) return;
         since = tick;
         PacketDistributor.sendToServer(new TakeMessage(on, spot));
+    }
+
+    /** Whether tiny hands take single ones out of this real block, or pixels off it. */
+    static boolean takes(final Level level, final BlockPos pos) {
+        final BlockState s = level.getBlockState(pos);
+        return s.is(TinyBlockEntity.BLOCK.get()) || Kinds.carved(level, pos, s);
     }
 
     /** Sneaking, with the pouch in the hand. */
