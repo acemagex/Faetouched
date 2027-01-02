@@ -75,6 +75,9 @@
     { "file": "look/bad-degrees-on-multiply.json", "kind": "look", "path": "$.tint[0]", "keyword": "not", "expect": "\"degrees\" on \"multiply\" tint" },
     { "file": "look/bad-on-gain-in-look.json", "kind": "look", "path": "$.particles[0].on_gain", "keyword": "additionalProperties", "expect": "\"on_gain\" in a look file's particle entry" },
     { "file": "look/bad-fleece-no-png.json", "kind": "look", "path": "$.fleece[0].texture", "keyword": "pattern", "expect": "a fleece texture without its full path and .png" },
+    { "file": "look/bad-fleece-too-thick.json", "kind": "look", "path": "$.fleece[0].thicker", "keyword": "maximum", "expect": "wool thicker by more than 2 pixels" },
+    { "file": "look/bad-fleece-nothing.json", "kind": "look", "path": "$.fleece[0]", "keyword": "anyOf", "expect": "a fleece entry that changes nothing" },
+    { "file": "look/bad-fleece-colour.json", "kind": "look", "path": "$.fleece[0].colourise.lighter", "keyword": "maximum", "expect": "wool lighter by more than 100 hundredths" },
 
     { "file": "breeding/bad-unknown-key.json", "kind": "breeding", "path": "$.spawn_types", "keyword": "additionalProperties", "expect": "unknown key \"spawn_types\" in breeding file" },
     { "file": "breeding/bad-from-not-parent.json", "kind": "breeding", "path": "$.carry[0].from[0]", "keyword": "enum", "expect": "entity ID in \"from\" instead of parent_a/parent_b" },

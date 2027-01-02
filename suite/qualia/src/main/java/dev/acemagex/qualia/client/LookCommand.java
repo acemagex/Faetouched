@@ -3,6 +3,7 @@ package dev.acemagex.qualia.client;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import dev.acemagex.qualia.Qualia;
+import dev.acemagex.qualia.look.FleeceColour;
 import dev.acemagex.qualia.look.LookFile;
 import dev.acemagex.qualia.look.LookIndex;
 import dev.acemagex.qualia.look.LookPlan;
@@ -154,6 +155,13 @@ final class LookCommand {
         return b ? "yes" : "no";
     }
 
+    private static String said(final LookFile.Fleece f) {
+        final FleeceColour c = f.colour();
+        return f.texture().map(ResourceLocation::toString).orElse("the game's texture")
+                + (c.equals(FleeceColour.SAME) ? "" : ", paler by " + c.paler() + ", lighter by " + c.lighter() + ", richer by " + c.richer() + ", warmer by " + c.warmer())
+                + (f.thicker() > 0 ? ", thicker by " + f.thicker() + " pixels" : "");
+    }
+
     /** Why a look file's fleece isn't drawn on the entity, or null. */
     private static String fleeceUnseen(final Entity e) {
         if (!(e instanceof Sheep sheep)) return "only sheep have the game's wool layer";
@@ -184,9 +192,9 @@ final class LookCommand {
                         ? String.format("#%06X", plan.glow().get().rgb().getAsInt()) : "(the game's colour)" : "none")
                 + ", particles " + plan.particles().size() + ", name " + (plan.name().isPresent() ? plan.name().get().text().getString() : "none"));
         if (files.stream().anyMatch(f -> !f.fleeces().isEmpty())) {
-            final ResourceLocation fleece = LookPlan.fleece(files, ClientLook.qualia(), Qualia.core().entities().get(e));
+            final LookFile.Fleece fleece = LookPlan.fleece(files, ClientLook.qualia(), Qualia.core().entities().get(e));
             final String unseen = fleeceUnseen(e);
-            say(ctx, "  fleece: " + (fleece == null ? "the game's own" : fleece.toString()) + (unseen == null ? "" : " (not drawn: " + unseen + ")"));
+            say(ctx, "  fleece: " + (fleece == null ? "the game's own" : said(fleece)) + (unseen == null ? "" : " (not drawn: " + unseen + ")"));
         }
         // the one texture the plan asks for (suite/qualia/docs/look-tints.md), and its stand-in by the colour route
         final RecolourKey key = plan.key(ResourceLocation.fromNamespaceAndPath("qualia", "texture"));
