@@ -25,6 +25,7 @@ function make({ sea = true } = {}) {
   green.ivy(kit);
   green.rim(kit);
   green.springs(kit);
+  grounds.grotto(kit);
   require('./shore.js').shore(kit);
   grounds.gangway(kit);
   grounds.meadow(kit);

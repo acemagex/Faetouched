@@ -9,6 +9,7 @@ const SHINING = {
   'minecraft:ochre_froglight': 15, 'minecraft:pearlescent_froglight': 15, 'minecraft:verdant_froglight': 15, 'minecraft:shroomlight': 15, 'minecraft:glowstone': 15,
   'minecraft:sea_lantern': 15, 'minecraft:lantern': 15, 'minecraft:soul_lantern': 10, 'minecraft:end_rod': 14, 'minecraft:glow_lichen': 7, 'minecraft:crying_obsidian': 10,
   'minecraft:amethyst_cluster': 5, 'minecraft:large_amethyst_bud': 4, 'minecraft:torch': 14, 'minecraft:wall_torch': 14, 'minecraft:jack_o_lantern': 15,
+  'regions_unexplored:glowing_yellow_bioshroom_block': 10, 'regions_unexplored:glowing_blue_bioshroom_block': 10, 'biomesoplenty:glowing_moss_block': 10, 'biomesoplenty:glowing_moss_carpet': 10,
   'betterend:gold_chandelier': 15, 'betternether:cincinnasite_lantern': 15, 'betternether:cincinnasite_lantern_small': 15,
 };
 /** Blocks that shine only in some of their states: a function of their properties. */

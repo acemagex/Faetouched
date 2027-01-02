@@ -14,6 +14,7 @@ const { Drawer } = require('./draw.js');
 const { ASSETS } = require('./swatches.js');
 const { EYE, FOCAL, painted } = require('./eye.js');
 const { GATE } = require('./castle.js');
+const { OUT } = require('./kit.js');
 const { writePng } = require('../../tools/png-rgba.js');
 
 const W = 880, H = 480; // wide enough for the widest screens, and high enough for the tallest; the level line is its middle
@@ -57,9 +58,14 @@ function classOf(name) {
   const { id, mod } = parse(name);
   if (/water/.test(id)) return 'water';
   if (/quartz_glass|stained_glass/.test(id)) return 'glass';
+  if (/glowing_yellow|yellow_bioshroom/.test(id)) return 'shroom';
   if (/froglight|sea_lantern|shroomlight/.test(id)) return 'lamp';
   if (/blue_enchanted_leaves|magic_leaves/.test(id)) return 'moon';
-  if (/jacaranda/.test(id)) return 'violet';
+  if (/jacaranda|amethyst|lavender|allium|alpine_bell/.test(id)) return 'violet';
+  if (/hydrangea_bush|blue_hydrangea|blue_ice|blue_orchid|cornflower|bluet/.test(id)) return 'moon';
+  if (/fern$|short_grass|azalea|glowflower|glowshroom|roots$|hydrangea_hedge|lily|wheat|carrots|potatoes|beetroots/.test(id)) return 'green';
+  if (/farmland/.test(id)) return 'dirt';
+  if (/candle|chandelier|end_rod/.test(id)) return 'lantern';
   if (/leaves|vine|moss(_plant)?$|ivy/.test(id) && !/mossy/.test(id)) return 'green';
   if (/grass_block/.test(id)) return 'grass';
   if (/dirt|podzol/.test(id)) return 'dirt';
@@ -100,7 +106,12 @@ async function castleSheets(grid, kit, moonAt) {
   };
   // which window a block belongs to
   const windowOf = new Map();
-  kit.windows.forEach((w, n) => w.cells.forEach(([x, y, z]) => { if (Grid.inside(x, y, z)) windowOf.set(Grid.at(x, y, z), n); }));
+  kit.windows.forEach((w, n) => w.shut || w.cells.forEach(([x, y, z]) => {
+    for (let d = 0; d < 4; d++) {
+      const X = x - OUT[w.dir][0] * d, Z = z - OUT[w.dir][1] * d;
+      if (Grid.inside(X, y, Z) && (!d || /glass|froglight|shroomlight|sea_lantern|glowing_blue/.test(grid.get(X, y, Z))) && !windowOf.has(Grid.at(X, y, Z))) windowOf.set(Grid.at(X, y, Z), n);
+    }
+  }));
 
   const px = Array.from({ length: W * H }), w = W * FINE, h = H * FINE, g0 = painted(-GATE.wide / 2 + 0.5, 101, GATE.z, W), g1 = painted(GATE.wide / 2 + 0.5, 101 + GATE.high, GATE.z, W), lift = (H - 360) / 2;
   const inGate = (x, y) => x + 0.5 > g0.px && x + 0.5 < g1.px && y + 0.5 > g1.py + lift && y + 0.5 < g0.py + lift + 1;
@@ -235,13 +246,14 @@ function colours(px, list, moonAt) {
       const v = clamp(1.05 - Math.hypot(s.X / 11, (s.Y - 80) / 13));
       put(dark, i, hex('#0b1232'));
       put(full, i, hex('#111b45'));
-      put(gold, i, p.c === 'water' ? GLOW[1] : tone(RAMPS.gold, v, x, y));
+      put(gold, i, p.c === 'water' ? GLOW[1] : p.c === 'shroom' || p.c === 'lamp' ? GLOW[s.n[1] > 0 ? 0 : 1] : tone(RAMPS.gold, v * 0.9, x, y));
       when[i * 4] = Math.round(0.4 * 250);
       if (p.c !== 'water') continue;
     }
     if (p.c === 'gate') {
       // the hall behind the gate: dark until the very end
-      const mid = W / 2 - 0.5, k = Math.abs(x - mid) / 7, warm = GLOW[k < 0.35 ? 0 : k < 0.75 ? 1 : 2];
+      const ground = s.n[1] > 0 && s.Y < 102.5, runner = ground && Math.abs(s.X - 0.5) < 1.6, rib = !ground && Math.abs((((s.Z + 300) % 6) + 6) % 6 - 3) > 2.3;
+      const warm = s.Z < 1.5 && !ground ? GLOW[0] : runner ? GLOW[0] : ground ? GLOW[2] : s.n[1] < 0 ? GLOW[4] : rib ? GLOW[2] : Math.abs(s.X - 0.5) > 7 ? GLOW[4] : GLOW[3];
       put(dark, i, hex('#0a1030'));
       put(full, i, hex('#101940'));
       put(gold, i, warm);
@@ -367,7 +379,7 @@ function clouds({ base, spread, r0, r1, many, seed, top, deep, rise = 1, wide = 
 
 async function paint(to) {
   const { make } = require('./see.js'), { MOON } = require('./castle.js');
-  const { grid, kit } = make(), m = painted(MOON.x + 0.5, MOON.y + 0.5, MOON.z + 0.5, W), moonAt = { x: MOON.x + 0.5, y: MOON.y + 0.5, z: MOON.z + 0.5, r: MOON.r, px: m.px, py: m.py + (H - 360) / 2, size: (MOON.r + 0.5) * m.size };
+  const { grid, kit } = make({ sea: false }), m = painted(MOON.x + 0.5, MOON.y + 0.5, MOON.z + 0.5, W), moonAt = { x: MOON.x + 0.5, y: MOON.y + 0.5, z: MOON.z + 0.5, r: MOON.r, px: m.px, py: m.py + (H - 360) / 2, size: (MOON.r + 0.5) * m.size };
   const px = await castleSheets(grid, kit, moonAt), list = wakes(kit, px), sheets = colours(px, list, moonAt), s = sky();
   const M = H / 2;
   const strips = [

@@ -160,8 +160,8 @@ function places(kit) {
     while (z > 50 && !kit.tops.has(key(x, z))) z--;
     if (kit.g.empty(x, G, z)) { kit.fill(x, G - 2, z, x, G, z, PART.trim); }
     kit.set(x, G, z, PART.trim);
-    kit.set(x, G + 1, z, x % 4 === 0 ? PART.pale : RAIL);
-    if (x % 4 === 0) kit.set(x, G + 2, z, x % 8 === 0 ? LANTERN(false) : LEAF.moon(x, G + 2, z) + KEEPS);
+    kit.set(x, G + 1, z, x && x % 4 === 0 ? PART.pale : RAIL);
+    if (x && x % 4 === 0) kit.set(x, G + 2, z, x % 8 ? LANTERN(false) : LEAF.moon(x, G + 2, z) + KEEPS);
   }
   for (const s of [-1, 1]) {
     const x = s * 8, z = 55;
@@ -402,13 +402,86 @@ function below(kit) {
 
 /** The sea of clouds, far below. */
 function clouds(kit) {
-  const H = WIDE / 2, { g } = kit, soft = g.number('twilightforest:fluffy_cloud'), thin = g.number('twilightforest:wispy_cloud');
+  const H = WIDE / 2, { g } = kit, soft = g.number('twilightforest:fluffy_cloud'), thin = g.number('twilightforest:wispy_cloud'), N = WIDE * WIDE, up = new Float32Array(N).fill(-99), down = new Float32Array(N).fill(99);
+  const thick = (x, z) => {
+    const n = 0.62 * noise(x + 900, z + 900, 52, 440) + 0.38 * noise(x + 900, z + 900, 21, 441), far = Math.hypot(x, z + 20) / H;
+    return n - 0.5 + 0.1 * smooth(far * 1.5 - 0.5) - 0.12 * smooth((z - 50) / 60) * (1 - smooth((Math.abs(x) - 70) / 50));
+  };
+  // no cloud lies in the island's shadow: without the sky's light it would be black
+  const shaded = (x, z, r) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => kit.tops.has(key(Math.round(x + a * r), Math.round(z + b * r))));
+  const bowl = (x, z) => { const far = Math.hypot(x, Math.min(z, 60) * 1.05) / H; return 20 + 46 * smooth((far - 0.62) / 0.5) + 6 * noise(x + 900, z + 900, 70, 443); };
+  const puff = (cx, cz, y, r, flat) => {
+    for (let z = Math.max(-H, Math.floor(cz - r)); z <= Math.min(H - 1, cz + r); z++) for (let x = Math.max(-H, Math.floor(cx - r)); x <= Math.min(H - 1, cx + r); x++) {
+      const d = ((x - cx) ** 2 + (z - cz) ** 2) / (r * r);
+      if (d >= 1) continue;
+      const h = Math.sqrt(1 - d) * r, i = (z + H) * WIDE + x + H;
+      up[i] = Math.max(up[i], y + h * flat);
+      down[i] = Math.min(down[i], y - h * 0.3);
+    }
+  };
+  for (const [step, r0, r1, seed, lift] of [[13, 7, 19, 444, 0], [7, 4, 8, 447, 7]]) for (let j = -H; j < H; j += step) for (let i = -H; i < H; i += step) {
+    const x = i + hash(i, j, seed) * step, z = j + hash(i, j, seed + 1) * step, k = thick(x, z);
+    if (k > 0 && !shaded(x, z, 14)) puff(x, z, bowl(x, z) + Math.min(1, k * 7) * lift * (0.4 + hash(i, j, seed + 2)), mix(r0, r1, clamp(k * 5) * (0.5 + 0.5 * hash(i, j, seed + 3))), 0.72);
+  }
+  // where the waters fall, the spray heaps up
+  for (const [x, z] of [[-48, 66], [43, 66], [0, 62]]) for (let n = 0; n < 7; n++) puff(x + (hash(x, n, 461) - 0.5) * 22, z + 6 + hash(x, n, 462) * 14, 26 + 4 * hash(x, n, 463), 6 + 5 * hash(x, n, 464), 0.7);
   for (let z = -H; z < H; z++) for (let x = -H; x < H; x++) {
-    const n = 0.55 * noise(x + 900, z + 900, 46, 440) + 0.3 * noise(x + 900, z + 900, 19, 441) + 0.15 * noise(x + 900, z + 900, 7, 442), far = Math.hypot(x, z + 20) / H;
-    const k = n - 0.53 + 0.05 * smooth(far * 1.3 - 0.3) - 0.09 * smooth((z - 50) / 60) * (1 - smooth((Math.abs(x) - 90) / 60));
-    if (k <= 0) continue;
-    const mid = 22 + Math.round(9 * noise(x + 900, z + 900, 70, 443)), up = Math.round(Math.sqrt(k) * 16), down = Math.round(k * 16);
-    for (let y = mid - down; y <= mid + up; y++) if (g.empty(x, y, z)) g.cells[((y + 32) * WIDE + z + H) * WIDE + x + H] = y === mid + up && k < 0.05 ? thin : soft;
+    const i = (z + H) * WIDE + x + H;
+    if (up[i] < 0) continue;
+    const a = Math.round(down[i]), b = Math.round(up[i]);
+    for (let y = a; y <= b; y++) if (g.empty(x, y, z)) g.cells[(y + 32) * N + i] = b - a < 3 ? thin : soft;
+  }
+}
+
+/** A giant mushroom with a glowing cap; it grows only where there is room. */
+function shroom(kit, x, y, z, high, r, { stem = true } = {}) {
+  if (stem) for (let j = 0; j < high; j++) if (free(kit, x, y + j, z)) kit.set(x, y + j, z, 'regions_unexplored:stripped_yellow_bioshroom_stem[axis=y]');
+  const top = y + high, cap = 'regions_unexplored:glowing_yellow_bioshroom_block';
+  for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) {
+    const d = Math.hypot(a, b);
+    if (d > r + 0.3) continue;
+    if (d > r - 0.8 && free(kit, x + a, top - 1, z + b)) kit.set(x + a, top - 1, z + b, cap);
+    if (free(kit, x + a, top, z + b)) kit.set(x + a, top, z + b, d < r - 0.8 ? LAMP.warm : cap);
+    if (d <= r - 0.7 && free(kit, x + a, top + 1, z + b)) kit.set(x + a, top + 1, z + b, cap);
+  }
+}
+
+/** The grotto of the spring, the golden heart of the island: giant mushrooms that shed their spores over a pond, moss, a little bridge. */
+function grotto(kit) {
+  const { g } = kit, wet = (x, z) => /water/.test(g.get(x, 78, z));
+  for (let z = 44; z <= 57; z++) for (let x = -11; x <= 11; x++) {
+    if (g.empty(x, 77, z) || !g.empty(x, 79, z)) continue;
+    if (Math.hypot(x / 3.7, (z - 49) / 3.7) < 1) { g.set(x, 76, z, PART.rock(x, 76, z)); g.set(x, 77, z, hash(x, z, 451) < 0.3 ? 'sea_lantern' : 'mossy_cobblestone'); g.set(x, 78, z, 'water[level=0]'); continue; }
+    if (wet(x, z)) continue;
+    const n = hash(x, z, 452);
+    g.set(x, 78, z, n < 0.55 ? 'moss_block' : n < 0.66 ? 'biomesoplenty:glowing_moss_block' : PART.rock(x, 78, z));
+  }
+  // over the stream
+  for (let x = -3; x <= 3; x++) for (const z of [53, 54]) if (g.empty(x, 79, z)) g.set(x, Math.abs(x) < 3 ? 79 : 79, z, slab('mossy_stone_bricks', Math.abs(x) < 2));
+  for (const [x, z, high, r] of [[5, 47, 6, 3], [-4, 46, 8, 3], [5, 51, 3, 2], [-5, 51, 4, 2]]) shroom(kit, x, 79, z, high, r);
+  for (const [x, y, z, r] of [[-8, 84, 51, 2], [8, 88, 50, 2], [-7, 89, 53, 2], [8, 83, 53, 2], [3, 91, 47, 2]]) shroom(kit, x, y, z, 0, r, { stem: false });
+  // the undercroft's balcony over the pond
+  for (let z = 44; z <= 47; z++) for (let x = -3; x <= 3; x++) {
+    const d = Math.hypot(x, z - 43);
+    if (d > 4.2) continue;
+    for (let y = 89; y <= 91; y++) if (!/_wall\[/.test(g.get(x, y, z))) g.set(x, y, z, 'air');
+    g.set(x, 88, z, d > 3.1 ? PART.trim(x, 88, z) : PART.floor(x, 88, z));
+    if (d < 2.9) g.set(x, 87, z, PART.main(x, 87, z));
+    if (d > 3.1) g.set(x, 89, z, RAIL);
+  }
+  for (let z = 44; z <= 58; z++) for (let x = -11; x <= 11; x++) {
+    // small things on the banks
+    const n = hash(x, z, 453), y = 79;
+    if (free(kit, x, y, z) && !wet(x, z) && !g.empty(x, 78, z)) {
+      if (n < 0.12) g.set(x, y, z, 'regions_unexplored:yellow_bioshroom');
+      else if (n < 0.2 && g.empty(x, y + 1, z)) { g.set(x, y, z, 'regions_unexplored:tall_yellow_bioshroom[half=lower]'); g.set(x, y + 1, z, 'regions_unexplored:tall_yellow_bioshroom[half=upper]'); }
+      else if (n < 0.36) g.set(x, y, z, 'fern');
+      else if (n < 0.6) g.set(x, y, z, 'moss_carpet');
+    } else if (wet(x, z) && g.empty(x, y, z) && n < 0.16 && z < 53) g.set(x, y, z, 'biomesoplenty:waterlily');
+    // and strands from the roof
+    let r = 93;
+    while (r > 82 && !g.empty(x, r, z)) r--;
+    if (r > 83 && !g.empty(x, r + 1, z) && hash(x, z, 454) < (z > 53 ? 0.3 : 0.16) && Math.hypot(x, z - 43) > 4.5) strand(kit, x, r, z, 2 + Math.floor(hash(x, z, 455) * 5), true);
   }
 }
 
@@ -431,4 +504,4 @@ function grounds(kit) {
   courts(kit);
 }
 
-module.exports = { grounds, meadow, below, clouds, gangway, trail, level, table, BACK };
+module.exports = { grounds, grotto, meadow, below, clouds, gangway, trail, level, table, BACK };

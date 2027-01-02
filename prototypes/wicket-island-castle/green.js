@@ -58,7 +58,7 @@ function fall(kit, x, y, z, wide, low) {
  */
 function springs(kit) {
   for (let z = 44; z <= 72; z++) for (let y = 78; y <= 93; y++) for (let x = -11; x <= 11; x++) {
-    const d = Math.hypot(x / (8.5 + Math.max(0, z - 54) * 0.12), (y - 84) / 7.5, z < 50 ? (z - 50) / 7 : 0) + (noise3(x, y, z, 4, 102) - 0.5) * 0.3;
+    const d = Math.hypot(x / (8.5 + Math.max(0, z - 54) * 0.12), Math.max((y - 84) / 7.5, 0), z < 50 ? (z - 50) / 7 : 0) + (noise3(x, y, z, 4, 102) - 0.5) * 0.3;
     if (d < 1) kit.set(x, y, z, 'air');
     else if (d < 1.35 && !kit.g.empty(x, y, z)) kit.set(x, y, z, PART.rock);
   }
@@ -68,7 +68,6 @@ function springs(kit) {
     for (let z = 46; z <= e + 1; z++) { if (z <= e) kit.set(x, 77, z, PART.rock); kit.set(x, 78, z, 'water[level=0]'); for (let y = 79; y < 84; y++) kit.set(x, y, z, 'air'); }
     for (let y = 78; y >= 30; y--) kit.set(x, y, e + 1, 'water[level=8]');
   }
-  for (const [x, y, z] of [[-6, 82, 52], [6, 83, 51], [-4, 88, 49], [4, 87, 50], [0, 89, 48]]) kit.set(x, y, z, 'shroomlight');
   // from the meadow's edge, left and right of the gate
   for (const [x0, wide] of [[-49, 3], [41, 4]]) for (let x = x0; x < x0 + wide; x++) {
     let z = 110;

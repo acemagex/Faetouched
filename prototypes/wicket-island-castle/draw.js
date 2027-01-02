@@ -278,9 +278,9 @@ function work() {
               add(r * look(map, lamp[0], l, 0) * sh, g * look(map, lamp[0], l, 1) * sh, b * look(map, lamp[0], l, 2) * sh, a, dist);
               return;
             }
-            const R = linear[r | 0], G = linear[g | 0], B = linear[b | 0], s = lamp[0] / 15, ao = 0.25 + 0.75 * lamp[2], above = (s * s * (0.6 + 0.25 * ny + 0.15 * Math.abs(nz)) + 0.02) * ao, lm = lamp[1] / 15, warm = lm * lm * lm * (0.3 + 0.7 * ao) + gives * 1.1;
+            const R = linear[r | 0], G = linear[g | 0], B = linear[b | 0], s = lamp[0] / 15, ao = 0.25 + 0.75 * lamp[2], above = (s * s * (0.6 + 0.25 * ny + 0.15 * Math.abs(nz)) + 0.02) * ao, lm = lamp[1] / 15, warm = lm * lm * lm * (0.3 + 0.7 * ao), own = gives * 1.35;
             const facing = Math.max(0, nx * M[0] + ny * M[1] + nz * M[2]), lit = facing > 0 && s > 0.2 ? facing * free(X + nx * 0.02, Y + ny * 0.02, Z + nz * 0.02, M[0], M[1], M[2], 300) : 0, N = night;
-            add(R * (N.above[0] * above + N.moon[0] * lit + N.lamps[0] * warm + N.least), G * (N.above[1] * above + N.moon[1] * lit + N.lamps[1] * warm + N.least), B * (N.above[2] * above + N.moon[2] * lit + N.lamps[2] * warm + N.least), a, dist);
+            add(R * (N.above[0] * above + N.moon[0] * lit + N.lamps[0] * warm + N.least + own), G * (N.above[1] * above + N.moon[1] * lit + N.lamps[1] * warm + N.least + own * 0.94), B * (N.above[2] * above + N.moon[2] * lit + N.lamps[2] * warm + N.least + own * 0.86), a, dist);
           };
           for (let go = 0; go < 2000 && left > 0.02; go++) {
             if (x < 0 || x >= WIDE || y < 0 || y >= HIGH || z < 0 || z >= WIDE) break;

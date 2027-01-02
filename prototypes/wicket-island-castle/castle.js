@@ -171,7 +171,7 @@ function rose(kit, x, y, z, r) {
     const spoke = Math.abs(Math.sin(turn * 4)) < 0.26 && d > 1.6, ring = Math.abs(d - r * 0.55) < 0.5;
     const glass = d < 1.5 ? 'gold' : spoke ? undefined : ring ? 'pale' : d < r * 0.55 ? 'gold' : Math.floor((turn + Math.PI) / (Math.PI / 4)) % 2 ? 'blue' : 'gold';
     kit.set(x + i, y + j, z, glass ? GLASS[glass] : 'betternether:cincinnasite_block');
-    kit.set(x + i, y + j, z - 1, glass === 'blue' || glass === 'pale' ? LAMP.pale : LAMP.gold);
+    kit.set(x + i, y + j, z - 1, glass === 'blue' ? LAMP.blue : glass === 'pale' ? LAMP.pale : LAMP.gold);
     kit.set(x + i, y + j, z - 2, glass ? GLASS[glass] : 'betternether:cincinnasite_block');
     cells.push([x + i, y + j, z]);
   }

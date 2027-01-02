@@ -39,6 +39,7 @@ function bays(kit) {
       }
       continue;
     }
+    for (const [x, y, z] of left) if (!/froglight|shroomlight|glass/.test(kit.g.get(x - OUT[w.dir][0], y, z - OUT[w.dir][1]))) kit.set(x, y, z, LAMP.gold);
     const put = new Map(), key = (a, j, d) => `${a},${j},${d}`;
     let ok = true;
     for (let j = 0; j < w.high; j++) for (let a = -2; a <= 2; a++) {

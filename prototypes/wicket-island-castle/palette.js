@@ -70,16 +70,16 @@ const PART = {
 const ofFamily = (name) => SHAPES[name] ? name : 'betternether:blue_obsidian_bricks';
 
 const GLASS = {
-  gold: 'betternether:quartz_glass_framed_yellow', blue: 'betternether:quartz_glass_framed_blue', pale: 'betternether:quartz_glass_framed_light_blue', plain: 'yellow_stained_glass',
+  gold: 'betternether:quartz_glass_framed_yellow', blue: 'minecraft:blue_stained_glass', pale: 'betternether:quartz_glass_framed_light_blue', plain: 'yellow_stained_glass',
 };
-const LAMP = { gold: 'ochre_froglight[axis=y]', warm: 'shroomlight', pale: 'pearlescent_froglight[axis=y]', green: 'verdant_froglight[axis=y]' };
+const LAMP = { gold: 'ochre_froglight[axis=y]', warm: 'shroomlight', pale: 'pearlescent_froglight[axis=y]', green: 'verdant_froglight[axis=y]', blue: 'regions_unexplored:glowing_blue_bioshroom_block' };
 
 /** What stands in for a mod's block where the mod is missing; the build refuses a block that is in no list. */
 const INSTEAD = [
   [/^create:.*andesite/, 'stone_bricks'], [/^create:.*deepslate/, 'deepslate_bricks'], [/^create:.*calcite/, 'polished_diorite'], [/^create:.*asurine/, 'prismarine_bricks'],
   [/^createdeco:.*blue/, 'polished_andesite'], [/^betternether:blue_obsidian/, 'deepslate_tiles'], [/^betterend:umbralith/, 'polished_blackstone_bricks'],
   [/^betternether:cincinnasite/, 'cut_copper'], [/^regions_unexplored:chalk/, 'calcite'], [/^biomeswevegone:rocky/, 'stone'], [/^biomeswevegone:mossy/, 'mossy_cobblestone'],
-  [/^betternether:quartz_glass/, 'yellow_stained_glass'],
+  [/^betternether:quartz_glass/, 'yellow_stained_glass'], [/^regions_unexplored:glowing_blue/, 'sea_lantern'], [/^regions_unexplored:glowing_yellow/, 'shroomlight'],
 ];
 
 module.exports = { PART, SHAPES, stairs, slab, post, patches, among, ofFamily, GLASS, LAMP, INSTEAD, overgrown, wildness: (x, y, z) => wild(x, y, z), smooth };
