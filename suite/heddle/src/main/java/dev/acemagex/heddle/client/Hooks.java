@@ -8,14 +8,16 @@ import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
 import java.util.function.Predicate;
+import net.minecraft.client.resources.model.BakedModel;
 import org.slf4j.Logger;
 
 /**
- * Heddle's two optional hooks (suite/heddle/docs/scenes-picking-and-effects.md): the Photon effect player and the GeckoLib prop drawer.
+ * Heddle's optional hooks: the Photon effect player and the GeckoLib prop drawer (suite/heddle/docs/scenes-picking-and-effects.md), and
+ * Sodium's and Iris's for faces with a light and a material of their own (suite/heddle/docs/own-faces.md).
  * Heddle names neither class: it reads {@code META-INF/heddle/hooks.properties} from its own jar and loads a class by
  * that name only when its mod is present ({@code tools/suite.js}, rule 4, checks the file). A hook that fails to load,
  * or throws, is logged once and its fallback runs (particles; the prop's block model). Under the test switch ({@code -Dheddle.test=true} or {@code /heddle test on})
- * {@code /heddle test draw hooks off} turns both off, so the fallbacks can be seen with the mods installed. Client thread.
+ * {@code /heddle test draw hooks off} turns the first two off, so the fallbacks can be seen with the mods installed. Client thread.
  * Internal.
  */
 final class Hooks {
@@ -25,16 +27,21 @@ final class Hooks {
 
     private final Optional<EffectHook> effects;
     private final Optional<GeoHook> geo;
+    private final Optional<FaceHook> faces;
+    private final Optional<MaterialHook> materials;
     private boolean on = true;
 
-    private Hooks(final Optional<EffectHook> effects, final Optional<GeoHook> geo) {
+    private Hooks(final Optional<EffectHook> effects, final Optional<GeoHook> geo, final Optional<FaceHook> faces, final Optional<MaterialHook> materials) {
         this.effects = effects;
         this.geo = geo;
+        this.faces = faces;
+        this.materials = materials;
     }
 
     /** Loads each hook whose mod {@code loaded} says is present, from {@code properties}. */
     static Hooks load(final Properties properties, final Predicate<String> loaded) {
-        return new Hooks(one(properties, "photon", EffectHook.class, loaded), one(properties, "geckolib", GeoHook.class, loaded));
+        return new Hooks(one(properties, "photon", EffectHook.class, loaded), one(properties, "geckolib", GeoHook.class, loaded),
+                one(properties, "sodium", FaceHook.class, loaded), one(properties, "iris", MaterialHook.class, loaded));
     }
 
     /** Heddle's own hooks file, read from its jar; empty properties when missing (a hook-less build). */
@@ -49,7 +56,7 @@ final class Hooks {
     }
 
     static Hooks none() {
-        return new Hooks(Optional.empty(), Optional.empty());
+        return new Hooks(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
     }
 
     private static <T> Optional<T> one(final Properties p, final String mod, final Class<T> type, final Predicate<String> loaded) {
@@ -72,6 +79,11 @@ final class Hooks {
 
     Optional<EffectHook> effects() {
         return on ? effects : Optional.empty();
+    }
+
+    /** The model as it is drawn: with the light and the materials of its own faces where Sodium is, plain where it isn't. */
+    BakedModel withOwnFaces(final BakedModel model) {
+        return faces.map(f -> f.with(model, materials.orElse(MaterialHook.NONE))).orElseGet(() -> new PlainFaces(model));
     }
 
     Optional<GeoHook> geo() {

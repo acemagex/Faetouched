@@ -100,6 +100,10 @@ public final class Scene {
             new Carves(d, this).script();
             return;
         }
+        if ("lights".equals(System.getProperty("trulytiny.only"))) {
+            new Lights(d, this).script();
+            return;
+        }
         if ("small".equals(System.getProperty("trulytiny.only"))) {
             new Smalls(d, this).script();
             return;
