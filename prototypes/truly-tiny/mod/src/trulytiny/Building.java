@@ -1,6 +1,7 @@
 package trulytiny;
 
 import com.google.gson.JsonObject;
+import dev.acemagex.dwindle.cells.Kind;
 import dev.acemagex.dwindle.cells.Spot;
 import dev.acemagex.dwindle.cells.TinyBlock;
 import dev.acemagex.dwindle.cells.TinyBlockEntity;
@@ -17,6 +18,8 @@ import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.particle.TerrainParticle;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -208,7 +211,7 @@ final class Building {
         for (int i = 0; i < 5; i++) {
             d.client(() -> {
                 final Pile now = Pouch.chosen(mc.player.getMainHandItem());
-                if (now != null && now.kind().equals(Pile.kind(Items.DIRT))) return;
+                if (now != null && now.kind().equals(dev.acemagex.dwindle.cells.Kind.of(Items.DIRT))) return;
                 mc.options.keyShift.setDown(true);
             });
             d.ticks(2);
@@ -221,8 +224,39 @@ final class Building {
         aim(8.5, 0, 12.5);
         click(o, "earth out of it", () -> at(8, 0, 12).is(net.minecraft.world.level.block.Blocks.DIRT));
         d.client(() -> Driver.shot("hands-out-of-the-pouch"));
-        bag("-pouch");
+        named(o);
         d.client(() -> Driver.say(o));
+    }
+
+    /** A stone with a name is opened, the player's own game is told what its tiny ones are, and the last one makes it whole again. */
+    private void named(final JsonObject o) {
+        final int[] n = {0};
+        d.section("a stone with a name");
+        d.server(() -> Driver.player().getInventory().items.set(8, old()));
+        d.ticks(5);
+        sets(o, "a stone with a name", 8, 4, 12);
+        d.client(() -> {
+            final Kind kind = Kind.of(old(), mc.level.registryAccess()).orElseThrow();
+            o.addProperty("its tiny ones", Pouch.in(mc.player.getInventory().getItem(slot(Pouch.ITEM.get()))).count(kind) + " " + kind.lines(mc.level).getFirst().getString());
+            o.addProperty("plain ones beside them", tiny(Items.STONE));
+        });
+        bag("-pouch");
+        chooses(0);
+        aim(4.5, 0.5, 13);
+        d.client(() -> {
+            KeyMapping.click(mc.options.keyAttack.getKey());
+            mc.options.keyAttack.setDown(true);
+        });
+        d.until(() -> at(4, 0, 12).isAir() || ++n[0] > 40);
+        d.client(() -> mc.options.keyAttack.setDown(false));
+        d.ticks(8);
+        d.client(() -> o.addProperty("the stone with its name again", mc.player.getInventory().items.stream().filter(s -> ItemStack.matches(s, old())).count()));
+    }
+
+    private static ItemStack old() {
+        final ItemStack out = new ItemStack(Items.STONE);
+        out.set(DataComponents.CUSTOM_NAME, Component.literal("Old Stone"));
+        return out;
     }
 
     /** As the mouse itself would say it. */
@@ -344,8 +378,8 @@ final class Building {
         int out = 0;
         for (final ItemStack s : mc.player.getInventory().items) {
             final Pile p = Heap.in(s);
-            if (p != null && p.kind().equals(Pile.kind(kind))) out += p.count();
-            if (Pouch.in(s) != null) out += Pouch.in(s).count(Pile.kind(kind));
+            if (p != null && p.kind().equals(dev.acemagex.dwindle.cells.Kind.of(kind))) out += p.count();
+            if (Pouch.in(s) != null) out += Pouch.in(s).count(dev.acemagex.dwindle.cells.Kind.of(kind));
         }
         return out;
     }
@@ -353,7 +387,7 @@ final class Building {
     /** Whether tiny ones of a kind lie in this slot. */
     boolean holds(final int slot, final Item kind) {
         final Pile p = Heap.in(mc.player.getInventory().getItem(slot));
-        return p != null && p.kind().equals(Pile.kind(kind));
+        return p != null && p.kind().equals(dev.acemagex.dwindle.cells.Kind.of(kind));
     }
 
     private int slot(final Item of) {

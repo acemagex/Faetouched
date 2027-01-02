@@ -5,8 +5,11 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 import net.minecraft.ResourceLocationException;
@@ -23,7 +26,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.SimpleBitStorage;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.Rotation;
@@ -39,8 +41,10 @@ import org.jetbrains.annotations.Nullable;
  * say which it is. Where a block stands is a {@link Spot}. Never changed: a change makes a new one, so the threads that build the
  * terrain may read it at any time. Its shapes are worked out when somebody first asks.
  *
- * <p>In a real block that somebody carved (docs/tiny-carving.md) some of them are its rest, all of one state. No tiny block of the same
- * kind stands beside them: set back, it is a part of the rest again.
+ * <p>In a real block that somebody carved (docs/tiny-carving.md) some of them are its rest, all alike. No tiny block of the same kind
+ * that carries the same stands beside them: set back, it is a part of the rest again.
+ *
+ * <p>Each may carry something of its own, such as a grade (docs/tiny-grades.md). That makes it another kind. Only the server knows of it.
  */
 public final class TinyCells {
 
@@ -50,9 +54,11 @@ public final class TinyCells {
     public static final int SIZE = SIDE * SIDE * SIDE;
     /**
      * More block states than this, over all kinds, and no player could come near any more: the game reads at most 2 MB of a block entity with
-     * its chunk, and a state with many properties counts about 750 bytes there.
+     * its chunk, and a state with many properties counts about 750 bytes there. What they carry isn't sent there, but saved.
      */
     private static final int MOST = 1024;
+    /** In bytes, over all that differs in what they carry: the item of a carried house ({@link Carried}) has to stay small too. */
+    private static final int MOST_OWN = 8 << 10;
     private static final BlockPos ELSEWHERE = new BlockPos(3, 0, 5);
 
     public static final TinyCells NONE = of(new Cell[SIZE]);
@@ -62,6 +68,7 @@ public final class TinyCells {
     private static final String PART = "part";
     private static final String CELLS = "cells";
     private static final String REST = "rest";
+    private static final String OWN = "own";
 
     /** With so many solid ones it darkens the corners beside it, as a real block does. */
     private static final int THICK = SIZE * 3 / 4;
@@ -72,7 +79,7 @@ public final class TinyCells {
     private final int[] chests;
     /** What is left of a real block, and how much. */
     @Nullable
-    private final BlockState rest;
+    private final Piece rest;
     private final int left;
     /** Which sides are {@link #shut}, a bit for each; and above them whether it is {@link #thick}. */
     private volatile int sides = -1;
@@ -99,11 +106,14 @@ public final class TinyCells {
         final Map<Cell, Integer> at = new HashMap<>(Map.of(Cell.AIR, 0));
         final int[] which = new int[SIZE];
         final int[] states = {0};
+        final Set<Own> owns = new HashSet<>();
         for (int i = 0; i < SIZE; i++) {
             if (all[i] == null) continue;
             which[i] = at.computeIfAbsent(all[i], k -> {
                 states[0] += k.count();
                 if (states[0] > MOST) throw new IllegalArgumentException("more than " + MOST + " block states");
+                k.owns().forEach(owns::add);
+                if (owns.stream().mapToInt(Own::bytes).sum() > MOST_OWN) throw new IllegalArgumentException("they carry more than " + MOST_OWN + " bytes");
                 kinds.add(k);
                 return kinds.size() - 1;
             });
@@ -119,7 +129,7 @@ public final class TinyCells {
     }
 
     /** A real block with nothing missing yet. */
-    public static TinyCells uncut(final BlockState real) {
+    public static TinyCells uncut(final Piece real) {
         final Cell[] all = new Cell[SIZE];
         Arrays.fill(all, Cell.AIR.rest(real));
         return of(all);
@@ -131,12 +141,23 @@ public final class TinyCells {
 
     /** Air beyond the edge. */
     public BlockState state(final int spot) {
-        return spot < 0 || spot >= Spot.ALL ? Blocks.AIR.defaultBlockState() : kind(Spot.cell(spot)).at(Spot.part(spot));
+        return piece(spot).state();
+    }
+
+    /** The same with what it carries: on the server. */
+    public Piece piece(final int spot) {
+        return spot < 0 || spot >= Spot.ALL ? Piece.AIR : kind(Spot.cell(spot)).piece(Spot.part(spot));
     }
 
     /** What is left of a real block that was carved here, or null. */
     @Nullable
     public BlockState rest() {
+        return rest == null ? null : rest.state();
+    }
+
+    /** The same with what that block had of its own. */
+    @Nullable
+    public Piece remains() {
         return rest;
     }
 
@@ -151,14 +172,36 @@ public final class TinyCells {
     }
 
     /** The same when what is left of the real block became another one, or crumbled: then that is null. */
-    public TinyCells became(@Nullable final BlockState next) {
-        if (rest == null || next == rest) return this;
-        final Map<Integer, BlockState> out = new HashMap<>();
-        forEach((spot, s) -> {
-            if (!rest(spot)) out.put(spot, s);
+    public TinyCells became(@Nullable final Piece next) {
+        if (rest == null || rest.equals(next)) return this;
+        final Map<Integer, Piece> out = new HashMap<>();
+        pieces((spot, p) -> {
+            if (!rest(spot)) out.put(spot, p);
             else if (next != null) out.put(spot, next);
         });
-        return NONE.with(out, next);
+        return NONE.set(out, next);
+    }
+
+    /**
+     * What fills the whole real block, when that is one kind alone: all of it in one state, and all that carries the same. Then it can be that
+     * real block. Null while a single one is missing or different.
+     */
+    @Nullable
+    public Piece all() {
+        if (left == SIZE) return rest;
+        final int first = cells.get(0);
+        final Piece one = alone(kinds.get(first));
+        if (one == null) return null;
+        final boolean[] alike = new boolean[kinds.size()];
+        for (int k = 0; k < alike.length; k++) alike[k] = k == first || one.equals(alone(kinds.get(k)));
+        for (int i = 1; i < SIZE; i++) if (!alike[cells.get(i)]) return null;
+        return one;
+    }
+
+    /** A whole block that can be a real one, as it would be with nothing beside it; null for any other. */
+    @Nullable
+    private static Piece alone(final Cell c) {
+        return c.small().isEmpty() && Kinds.carved(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, c.at(0)) ? new Piece(Kinds.alone(c.at(0)), c.whole().own()) : null;
     }
 
     /** Whether small pieces stand in a tiny block. */
@@ -203,11 +246,15 @@ public final class TinyCells {
 
     /** All that stands in it, air left out. */
     public void forEach(final Each what) {
+        pieces((spot, p) -> what.at(spot, p.state()));
+    }
+
+    /** The same with what each carries: on the server. */
+    public void pieces(final BiConsumer<Integer, Piece> what) {
         final int[] which = which();
         for (int i = 0; i < SIZE; i++) {
             final Cell c = kinds.get(which[i]);
-            if (!c.whole().isAir()) what.at(i, c.whole());
-            for (int p = 1; p <= c.small().size(); p++) if (!c.at(p).isAir()) what.at(i + SIZE * p, c.at(p));
+            for (int p = 0; p <= c.small().size(); p++) if (!c.at(p).isAir()) what.accept(i + SIZE * p, c.piece(p));
         }
     }
 
@@ -224,18 +271,29 @@ public final class TinyCells {
     }
 
     /**
-     * @param changed what stands where from now on, by {@link Spot}. What is of the same kind as the rest becomes a part of it
+     * @param changed what stands where from now on, by {@link Spot}. One that was there in another state carries on what it did, and any
+     *                other is a plain one
      */
     public TinyCells with(final Map<Integer, BlockState> changed) {
-        return with(changed, rest);
+        final Map<Integer, Piece> out = new HashMap<>();
+        changed.forEach((spot, s) -> out.put(spot, piece(spot).now(s)));
+        return set(out);
     }
 
-    private TinyCells with(final Map<Integer, BlockState> changed, @Nullable final BlockState rest) {
+    /**
+     * @param changed what stands where from now on, by {@link Spot}, and what that carries. What is like the rest becomes a part of it
+     */
+    public TinyCells set(final Map<Integer, Piece> changed) {
+        return set(changed, rest);
+    }
+
+    private TinyCells set(final Map<Integer, Piece> changed, @Nullable final Piece rest) {
         final Cell[] all = new Cell[SIZE];
         for (int i = 0; i < SIZE; i++) all[i] = kind(i);
-        changed.forEach((spot, s) -> {
+        changed.forEach((spot, p) -> {
             final int i = Spot.cell(spot);
-            all[i] = Spot.part(spot) == 0 && rest != null && s.is(rest.getBlock()) ? all[i].rest(rest) : all[i].with(Spot.part(spot), s);
+            final boolean back = Spot.part(spot) == 0 && rest != null && p.state().is(rest.state().getBlock()) && p.own().equals(rest.own());
+            all[i] = back ? all[i].rest(rest) : all[i].with(Spot.part(spot), p);
         });
         return of(all);
     }
@@ -243,9 +301,9 @@ public final class TinyCells {
     /** Turned about the middle, states and all. */
     public TinyCells turned(final Rotation by) {
         if (by == Rotation.NONE) return this;
-        final Map<Integer, BlockState> out = new HashMap<>();
-        forEach((spot, s) -> out.put(Spot.turned(spot, by), s.rotate(by)));
-        return NONE.with(out, rest == null ? null : rest.rotate(by));
+        final Map<Integer, Piece> out = new HashMap<>();
+        pieces((spot, p) -> out.put(Spot.turned(spot, by), p.now(p.state().rotate(by))));
+        return NONE.set(out, rest == null ? null : rest.now(rest.state().rotate(by)));
     }
 
     /** The spots of one kind of block, whole or small. */
@@ -337,7 +395,7 @@ public final class TinyCells {
 
     /** What each tiny block does to light, for {@link Flood}. Small pieces stop none, as a door or a chest doesn't. */
     public byte[] dark() {
-        return each(c -> solid(c.whole()) ? Flood.SOLID : c.whole().useShapeForLightOcclusion() ? Flood.ENDS : Flood.OPEN);
+        return each(c -> solid(c.at(0)) ? Flood.SOLID : c.at(0).useShapeForLightOcclusion() ? Flood.ENDS : Flood.OPEN);
     }
 
     /** How strongly each tiny block shines. */
@@ -397,14 +455,23 @@ public final class TinyCells {
     // ---- saved and sent ---------------------------------------------------------------------------------------------
 
     public CompoundTag save() {
+        return save(true);
+    }
+
+    /** For a player's own computer: what they carry is the server's to know, and nothing to look at. */
+    CompoundTag looks() {
+        return save(false);
+    }
+
+    private CompoundTag save(final boolean own) {
         final CompoundTag tag = new CompoundTag();
         final ListTag list = new ListTag();
         for (final Cell c : kinds) {
-            final CompoundTag one = NbtUtils.writeBlockState(c.whole());
+            final CompoundTag one = write(c.whole(), own);
             final ListTag small = new ListTag();
             for (int p = 1; p <= c.small().size(); p++) {
                 if (c.at(p).isAir()) continue;
-                final CompoundTag piece = NbtUtils.writeBlockState(c.at(p));
+                final CompoundTag piece = write(c.piece(p), own);
                 piece.putInt(PART, p);
                 small.add(piece);
             }
@@ -418,6 +485,12 @@ public final class TinyCells {
         return tag;
     }
 
+    private static CompoundTag write(final Piece p, final boolean own) {
+        final CompoundTag out = NbtUtils.writeBlockState(p.state());
+        if (own && !p.own().plain()) out.put(OWN, p.own().tag());
+        return out;
+    }
+
     /** Whatever can't be read is nothing: air for a block that is gone, and no cells at all when their number is wrong or there is too much. */
     public static TinyCells load(final CompoundTag tag, final HolderLookup.Provider registries) {
         final ListTag list = tag.getList(STATES, Tag.TAG_COMPOUND);
@@ -427,11 +500,11 @@ public final class TinyCells {
         if (list.isEmpty() || states > MOST + 1) return NONE;
         final HolderGetter<Block> blocks = registries.lookupOrThrow(Registries.BLOCK);
         final List<Cell> kinds = new ArrayList<>();
-        BlockState rest = null;
+        Piece rest = null;
         for (int i = 0; i < list.size(); i++) {
-            final BlockState whole = read(blocks, list.getCompound(i));
+            final Piece whole = read(blocks, list.getCompound(i));
             // one real block was here, so what calls itself a second rest is none
-            final boolean is = list.getCompound(i).getBoolean(REST) && (rest == null || rest == whole);
+            final boolean is = list.getCompound(i).getBoolean(REST) && (rest == null || rest.equals(whole));
             if (is) rest = whole;
             Cell c = is ? Cell.AIR.rest(whole) : Cell.AIR.with(0, whole);
             final ListTag small = list.getCompound(i).getList(SMALL, Tag.TAG_COMPOUND);
@@ -450,11 +523,11 @@ public final class TinyCells {
         return new TinyCells(List.copyOf(kinds), cells);
     }
 
-    private static BlockState read(final HolderGetter<Block> blocks, final CompoundTag tag) {
+    private static Piece read(final HolderGetter<Block> blocks, final CompoundTag tag) {
         try {
-            return NbtUtils.readBlockState(blocks, tag);
+            return new Piece(NbtUtils.readBlockState(blocks, tag), Own.of(tag.getCompound(OWN)));
         } catch (final ResourceLocationException e) {
-            return Blocks.AIR.defaultBlockState();
+            return Piece.AIR;
         }
     }
 }
