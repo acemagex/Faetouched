@@ -1,7 +1,7 @@
 {
   "format": 1,
-  "cloud": "faetouched:firedamp_cloud",
-  "fluid": "faetouched:firedamp",
+  "cloud": "faetouched:methane_cloud",
+  "fluid": "faetouched:methane",
   "density": -1400,
   "interval": 2,
   "ceiling": "top",

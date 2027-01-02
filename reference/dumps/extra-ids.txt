@@ -178,24 +178,33 @@ minecraft:flame  # particle, from minecraft-1.21.1-client.jar: assets/minecraft/
 faetouched:zephyr  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
 faetouched:flowing_zephyr  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
 faetouched:zephyr_cloud  # cloud block, startup_scripts/faetouched_gases.js (gas table)
-faetouched:firedamp  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
-faetouched:flowing_firedamp  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
-faetouched:firedamp_cloud  # cloud block, startup_scripts/faetouched_gases.js (gas table)
+faetouched:methane  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:firedamp  # the old name of faetouched:methane, an alias in startup_scripts/faetouched_gases.js
+faetouched:flowing_methane  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:flowing_firedamp  # the old name of faetouched:flowing_methane, an alias in startup_scripts/faetouched_gases.js
+faetouched:methane_cloud  # cloud block, startup_scripts/faetouched_gases.js (gas table)
+faetouched:firedamp_cloud  # the old name of faetouched:methane_cloud, an alias in startup_scripts/faetouched_gases.js
 faetouched:scalding_steam  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
 faetouched:flowing_scalding_steam  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
 faetouched:scalding_steam_cloud  # cloud block, startup_scripts/faetouched_gases.js (gas table)
-faetouched:reek  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
-faetouched:flowing_reek  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
-faetouched:reek_cloud  # cloud block, startup_scripts/faetouched_gases.js (gas table)
+faetouched:sulfur_dioxide  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:reek  # the old name of faetouched:sulfur_dioxide, an alias in startup_scripts/faetouched_gases.js
+faetouched:flowing_sulfur_dioxide  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:flowing_reek  # the old name of faetouched:flowing_sulfur_dioxide, an alias in startup_scripts/faetouched_gases.js
+faetouched:sulfur_dioxide_cloud  # cloud block, startup_scripts/faetouched_gases.js (gas table)
+faetouched:reek_cloud  # the old name of faetouched:sulfur_dioxide_cloud, an alias in startup_scripts/faetouched_gases.js
 faetouched:rime  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
 faetouched:flowing_rime  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
 faetouched:rime_cloud  # cloud block, startup_scripts/faetouched_gases.js (gas table)
 faetouched:argent  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
 faetouched:flowing_argent  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
 faetouched:argent_cloud  # cloud block, startup_scripts/faetouched_gases.js (gas table)
-faetouched:vitriol  # fluid, its block and bucket item, startup_scripts/faetouched_gases.js (KubeJS 'thin' fluid with block and bucket)
-faetouched:flowing_vitriol  # fluid, startup_scripts/faetouched_gases.js
-faetouched:vitriol_bucket  # item, startup_scripts/faetouched_gases.js (KubeJS makes <fluid>_bucket, as for faetouched:quicksilver_bucket in the dumps)
+faetouched:sulfuric_acid  # fluid, its block and bucket item, startup_scripts/faetouched_gases.js (KubeJS 'thin' fluid with block and bucket)
+faetouched:vitriol  # the old name of faetouched:sulfuric_acid, an alias in startup_scripts/faetouched_gases.js
+faetouched:flowing_sulfuric_acid  # fluid, startup_scripts/faetouched_gases.js
+faetouched:flowing_vitriol  # the old name of faetouched:flowing_sulfuric_acid, an alias in startup_scripts/faetouched_gases.js
+faetouched:sulfuric_acid_bucket  # item, startup_scripts/faetouched_gases.js (KubeJS makes <fluid>_bucket, as for faetouched:quicksilver_bucket in the dumps)
+faetouched:vitriol_bucket  # the old name of faetouched:sulfuric_acid_bucket, an alias in startup_scripts/faetouched_gases.js
 faetouched:moonwater  # fluid, its block and bucket item, startup_scripts/faetouched_gases.js
 faetouched:flowing_moonwater  # fluid, startup_scripts/faetouched_gases.js
 faetouched:moonwater_bucket  # item, startup_scripts/faetouched_gases.js
@@ -442,17 +451,20 @@ faetouched:block/moonwater_condensate_layer_down_5  # model, minecraft/kubejs/as
 faetouched:block/moonwater_condensate_layer_down_6  # model, minecraft/kubejs/assets/faetouched/models/block/
 faetouched:block/moonwater_condensate_layer_down_7  # model, minecraft/kubejs/assets/faetouched/models/block/
 faetouched:block/moonwater_condensate_layer_down_8  # model, minecraft/kubejs/assets/faetouched/models/block/
-faetouched:vitriol_condensate  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
-faetouched:flowing_vitriol_condensate  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
-faetouched:vitriol_condensate_cloud  # cloud block, startup_scripts/faetouched_gases.js (gas table)
-faetouched:block/vitriol_condensate_layer_down_1  # model, minecraft/kubejs/assets/faetouched/models/block/
-faetouched:block/vitriol_condensate_layer_down_2  # model, minecraft/kubejs/assets/faetouched/models/block/
-faetouched:block/vitriol_condensate_layer_down_3  # model, minecraft/kubejs/assets/faetouched/models/block/
-faetouched:block/vitriol_condensate_layer_down_4  # model, minecraft/kubejs/assets/faetouched/models/block/
-faetouched:block/vitriol_condensate_layer_down_5  # model, minecraft/kubejs/assets/faetouched/models/block/
-faetouched:block/vitriol_condensate_layer_down_6  # model, minecraft/kubejs/assets/faetouched/models/block/
-faetouched:block/vitriol_condensate_layer_down_7  # model, minecraft/kubejs/assets/faetouched/models/block/
-faetouched:block/vitriol_condensate_layer_down_8  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:sulfuric_acid_mist  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:vitriol_condensate  # the old name of faetouched:sulfuric_acid_mist, an alias in startup_scripts/faetouched_gases.js
+faetouched:flowing_sulfuric_acid_mist  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:flowing_vitriol_condensate  # the old name of faetouched:flowing_sulfuric_acid_mist, an alias in startup_scripts/faetouched_gases.js
+faetouched:sulfuric_acid_mist_cloud  # cloud block, startup_scripts/faetouched_gases.js (gas table)
+faetouched:vitriol_condensate_cloud  # the old name of faetouched:sulfuric_acid_mist_cloud, an alias in startup_scripts/faetouched_gases.js
+faetouched:block/sulfuric_acid_mist_layer_down_1  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/sulfuric_acid_mist_layer_down_2  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/sulfuric_acid_mist_layer_down_3  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/sulfuric_acid_mist_layer_down_4  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/sulfuric_acid_mist_layer_down_5  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/sulfuric_acid_mist_layer_down_6  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/sulfuric_acid_mist_layer_down_7  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/sulfuric_acid_mist_layer_down_8  # model, minecraft/kubejs/assets/faetouched/models/block/
 faetouched:vermilion_condensate  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
 faetouched:flowing_vermilion_condensate  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
 faetouched:vermilion_condensate_cloud  # cloud block, startup_scripts/faetouched_gases.js (gas table)
