@@ -4,6 +4,8 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2027-01-02
 
+- **The author's game begins in the castle of the crescent now (Wicket 0.14.0),** on an island in the clouds, with 99 rooms. Their own castle stays as it was, one setting away ([a castle's file](../suite/wicket/docs/castle-file.md)). It went in after one play of just that case in the whole pack: started new, through the door and back in 4.97 s, out by the boat.
+- **Decided by the author: a step back into the castle leaves the other side alone.** A world of one's own is saved and stands still, as after "Save and Quit"; a server is left at once. Neither is built yet.
 - **These are in the game now, put in together:** each passed its own tests, the set seven tests of the pack on a server, and the whole pack went through the door of the author's own castle and back.
   - **The castle no longer stands still when a world is chosen (Wicket 0.13.0):** the world's data is read beside the drawing. The longest picture is 0.13 s, where it was 1.2 s ([how](../suite/wicket/docs/index.md)).
   - **Tiny hands furnish what they build (Dwindle 0.11.0),** tiny blocks keep the grade and the name of their block (0.12.0, Qualia 0.15.0), and light falls on them as on real ones, with shaders and without (0.13.0, Heddle 0.39.0, Faetouched Fixes 1.44.0).
