@@ -5,7 +5,7 @@ A small hidden, muted client plays one scene as a player of 1/32 and writes down
 | File | What it is |
 |---|---|
 | `run.js` | Compiles the test mod, prepares a game folder of its own, plays, judges. Its head says how to call it |
-| `check.js` | Judges the results; `--self-test` plants 93 faults in good results and must find each |
+| `check.js` | Judges the results; `--self-test` plants 110 faults in good results and must find each |
 | `needs.js` | Names what the mods need and the list lacks. `run.js` asks it first, `run.js build` too: do that before joining the line |
 | `mod/` | The scene. `UnmendedMixin` puts the picture's beginning back to 0.05 blocks for the control pictures |
 
@@ -33,6 +33,12 @@ A small hidden, muted client plays one scene as a player of 1/32 and writes down
 **`--houses` lives in the tiny house** of `/dwindle house` (step 4), with the real keys: in through the small double door, a jump, the lever, the candle and the chest, up the ladder onto the loft, and straight at a fence, a table and a chest to see what one walks over. Then a shelf, with a door and a lantern of the game's own beside a door of Macaw's Doors and a lantern of Macaw's Lights, small and whole, and a small chest beside a whole one. Pictures by day and by night, with shaders and without. Last a hundred houses beside bare grass: frame times from above and from the street, graphics memory, the heap, faces made anew while doors swing, and whether they are let go after. `--rooms` leaves out the hundred. What the trial of two sizes before it gave: [the study](../../reference/research/2026-12-27-truly-tiny/11-two-block-sizes.md).
 
 It is played in sections, once full-size and once tiny. A step that fails ends its own section, and the judge names it. What the game answers to each command stands in `console.log`.
+
+**`--carry` carries the tiny house away:** a large player breaks it with the real button in survival and sets it down looking another way. It counts what lies there, what stands there and what is in the chest, takes pictures of the item on the ground, in the hand, from before, in the bag with its words, without and with shaders, and times a bag full of houses beside one full of planks.
+
+**`--carve` carves real blocks as a tiny player,** with the real button: two pixels of stone by an iron pickaxe; stone by an empty hand, glass and a chest refused with words; a pixel of earth taken and set back, and it is real earth again. Eight kinds stand in a row, each with a niche, a step and one single pixel carved out, beside a whole one of its kind; pictures of each, from within the niche, and with shaders. The day behind a wall of stone is counted: whole, carved from outside, carved through. A large hand takes the stone, and it is seen in the hand and in the bag.
+
+**`--hands` builds as a tiny player,** with the real buttons: a stone, a fence that joins it, stairs, earth, a stone against a stone, a flower on the real grass; a door is refused. The other button held takes two up, one click each in creative. A pouch picked up takes the heaps in, and the wheel chooses what it sets down. Pictures of a heap and of the pouch in the hand and in the bag, without and with shaders. Last a large hand tries.
 
 **`--held` holds a burning piece of Anneal's** at full size and then tiny, and measures the sparks, the smoke that each spark leaves behind, and the puffs of a piece that is nearly lost.
 

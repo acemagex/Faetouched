@@ -14,7 +14,7 @@ relates_to:
   - knowledge/guides/testing/test-packs.md
   - knowledge/guides/testing/where-jobs-run.md
   - knowledge/guides/testing/while-the-author-plays.md
-  - knowledge/lessons/suite-and-testing.md
+  - knowledge/lessons/headless-runs.md
 ---
 
 # Headless Server & Slots

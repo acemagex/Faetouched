@@ -167,6 +167,20 @@ else w.runInTurn({ script: __filename, args: process.argv.slice(2), what: 'a job
     assert.strictEqual(e.taken(), 0);
   });
 
+  await test('runInTurn: a small client takes a turn of its own kind, with its memory and its folder', async () => {
+    const e = setUp();
+    const script = path.join(base, 'small.js');
+    fs.writeFileSync(script, `
+const w = require('./tools/whole-run.js');
+if (process.env[w.STARTER_ENV]) console.log('VERDICT: with ' + process.env.FAETOUCHED_CLIENT_TURN + ' GB');
+else w.runInTurn({ script: __filename, what: 'a small one', minutes: 1, wait: 1, scratch: ${JSON.stringify(e.scratch)}, client: { gb: 0.1, folder: __dirname }, verdict: /^VERDICT: /m }).then((c) => { process.exitCode = c; });
+`);
+    const c = start(e, script, []);
+    assert.strictEqual(await c.done, 0, c.text);
+    assert.match(c.text, /^CLIENT TURN HELD [^]*^VERDICT: with 0\.1 GB$[^]*^CLIENT TURN LET GO/m);
+    assert.strictEqual(e.taken(), 0);
+  });
+
   fs.unlinkSync(path.join(base, 'tools')); // the link, never what it leads to
   fs.rmSync(base, { recursive: true, force: true, maxRetries: 5 });
   console.log(`${passed} tests passed${process.exitCode ? ', some failed' : ''}`);

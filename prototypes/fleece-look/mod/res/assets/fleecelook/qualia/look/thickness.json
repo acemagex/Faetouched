@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "quale": "fleecelook:thickness",
+  "on": {
+    "entities": [
+      "minecraft:sheep"
+    ]
+  },
+  "fleece": [
+    {
+      "when": {
+        "exactly": "none"
+      },
+      "colourise": {
+        "paler": -6
+      }
+    },
+    {
+      "when": {
+        "exactly": "one"
+      },
+      "colourise": {
+        "paler": -6
+      },
+      "thicker": 1
+    }
+  ]
+}

@@ -100,8 +100,11 @@ final class Scene {
         switch (PART) {
             case "off" -> { switchedOff(); quit(); }
             case "door", "door-own", "door-without", "door-once" -> { new DoorPart(this, PART.equals("door-own")).play(!PART.equals("door-without") && !PART.equals("door-once")); quit(); }
+            case "door-next" -> { new ServersPart(this, new DoorPart(this, false)).next(); quit(); }
+            case "door-straight" -> { new DoorPart(this, false).straight(); quit(); }
             case "menu" -> { new DoorPart(this, false).menu(); quit(); }
             case "maps" -> { new DoorPart(this, false).maps(); quit(); }
+            case "hall" -> { new HallPart(this, new DoorPart(this, false)).play(); quit(); }
             case "start-own" -> { new DoorPart(this, false).start(); quit(); }
             case "asleep-own" -> { new DoorPart(this, false).asleep(); killedGame(); }
             case "flight", "flight-shaders" -> { new FlightPart(this, PART.equals("flight") && !PACK).play(); quit(); }
@@ -112,7 +115,7 @@ final class Scene {
             case "back" -> { new BackPart(this, new DoorPart(this, false)).play(); quit(); }
             // its last step closes the game itself, and its world's server writes down the end
             case "stand" -> new StandPart(this, new DoorPart(this, false)).play();
-            case "page", "page-unmended" -> { new DoorPart(this, false).page(PART.equals("page")); quit(); }
+            case "page", "page-left", "page-waits", "page-unmended" -> { new PagePart(this, new DoorPart(this, false)).play(PART); quit(); }
             case "own" -> { early(); stay(); aWorldFromTheList(); quit(); }
             case "early" -> { early(); aWorldFromTheList(); killedGame(); }
             default -> {
@@ -443,6 +446,14 @@ final class Scene {
         section++;
         until("the first screen", 300, () -> MC.level == null && MC.screen != null);
         act("time", () -> line("first", "screen", MC.screen.getClass().getSimpleName(), "ms", System.currentTimeMillis() - ManagementFactory.getRuntimeMXBean().getStartTime()));
+        act("no complaint of a mod", () -> {
+            if (!is("LoadingErrorScreen")) return;
+            shot("loading-errors");
+            // it waits for a click for ever, and may be no more than a warning
+            fact("no mod complains while the game loads", false, "the page is on the picture loading-errors");
+            at = steps.size();
+            MC.stop();
+        });
         act("the switch", () -> {
             final boolean on = config("CASTLE"), wanted = !PART.equals("off") && !PART.startsWith("page");
             fact("the switch is as this start wants it", on == wanted, on ? "on" : "off");
@@ -529,7 +540,7 @@ final class Scene {
     private Progress mine;
     void clear() { titles = 0; drawnOver = 0; seen.clear(); }
     private String words() { return reason() == null ? "no words" : reason().getMessage().getString(); }
-    private static void press(String key) {
+    static void press(String key) {
         AbstractWidget w = wicket(key);
         if (!(w instanceof AbstractButton b)) throw new IllegalStateException("no button " + key + " on " + MC.screen);
         b.onPress();
@@ -632,7 +643,17 @@ final class Scene {
         fact(when + ": everything fits", bad.isEmpty(), MC.screen.width + "x" + MC.screen.height + " " + String.join("; ", bad));
     }
 
-    static void shot(String name) {
+    /** Nanoseconds that the trial itself has taken from the game's pictures so far. No player waits for them, so no figure may hold them. */
+    static long ownTime;
+
+    static void own(Runnable r) {
+        long from = System.nanoTime();
+        try { r.run(); } finally { ownTime += System.nanoTime() - from; }
+    }
+
+    static void shot(String name) { own(() -> write(name)); }
+
+    private static void write(String name) {
         try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) {
             Files.createDirectories(OUT.resolve("shots"));
             i.writeToFile(OUT.resolve("shots").resolve(name + ".png"));
@@ -641,6 +662,12 @@ final class Scene {
 
     /** How bright the middle of the picture is, of 255: from where the player comes in, the great door fills it. */
     static double light() {
+        double[] l = {0};
+        own(() -> l[0] = brightness());
+        return l[0];
+    }
+
+    private static double brightness() {
         try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) {
             long sum = 0, n = 0;
             for (int x = i.getWidth() * 42 / 100; x < i.getWidth() * 58 / 100; x += 3) for (int y = i.getHeight() * 32 / 100; y < i.getHeight() * 65 / 100; y += 3) {

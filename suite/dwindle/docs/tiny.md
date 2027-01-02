@@ -3,7 +3,7 @@ title: "Dwindle: Among the Large"
 summary: "Life while tiny: the way in and back, what is refused and how one sees it, who doesn't notice, why nobody larger is harmed, and mended lengths."
 kind: spec
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/tiny/**
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/net/GrowMessage.java
@@ -28,14 +28,14 @@ Who shrinks, and who joins while tiny, is told both in the chat. The draught is 
 
 ## Refused While Tiny
 
-Each is refused with words over the hotbar that name the key to grow back, and a dull knock; at most one sign in a second and a half.
+Tiny blocks are [theirs to set down and take up](tiny-hands.md), and plain full blocks [theirs to carve](tiny-carving.md). The rest is refused, each with words over the hotbar that name the key to grow back, and a dull knock; at most one sign in a second and a half.
 
 | Refused | What one sees | How |
 |---|---|---|
-| Breaking blocks | In survival no cracks appear, and the sign comes after a third of a second of holding the button. In creative the click does nothing | The digging speed is 0; in creative the click is cancelled |
+| Breaking real blocks, but for [carving](tiny-carving.md) | In survival no cracks appear, and the sign comes after a third of a second of holding the button. In creative the click does nothing | The digging speed is 0; in creative the click is cancelled |
 | Breaking boats, minecarts, paintings, item frames, armor stands, end crystals | The blow does nothing | `AttackEntityEvent` |
 | Stripping, tilling, making paths | The tool does nothing | `BlockToolModificationEvent` |
-| Placing blocks, lily pads, buckets, boats, armor stands, paintings, fire | Nothing is placed or used up | The item's own use on a block, after the block had its turn. What is laid from afar: `RightClickItem` |
+| Placing blocks that [can't stand there tiny](tiny-hands.md#what-can-be-set-down), lily pads, buckets, boats, armor stands, paintings, fire | Nothing is placed or used up | The item's own use on a block, after the block had its turn. What is laid from afar: `RightClickItem` |
 | Bows, crossbows, tridents, whatever is thrown, pearls, fishing rods | They can't be drawn or thrown, but for a rocket on open wings, which pulls a tiny glider along. A bow drawn before is let down, a line in the water is gone | `RightClickItem`, by the item's kind |
 | Beds | "Too small to sleep here" | `CanPlayerSleepEvent` |
 | Clicks that end in a blast: a bed or a charged respawn anchor in the wrong world, TNT and a flame | Nothing goes off | `UseItemOnBlockEvent`, before the block has its turn, since the game names nobody for that blast |

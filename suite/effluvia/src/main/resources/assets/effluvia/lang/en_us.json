@@ -15,6 +15,7 @@
   "effluvia.page.bleaches": "Bleaches blocks up to %s away",
   "effluvia.page.chance": "Chance at each try: %s%%",
   "effluvia.page.detector": "Shown by: %s",
+  "effluvia.page.emission": "Given off by %s",
   "effluvia.page.explodes": "Explodes and breaks blocks",
   "effluvia.page.fire": "Sets fires",
   "effluvia.page.flashes": "Explodes but breaks nothing",

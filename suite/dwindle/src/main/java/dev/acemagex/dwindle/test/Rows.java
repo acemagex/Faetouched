@@ -74,6 +74,9 @@ public final class Rows {
         MoveRows.add(ROWS);
         FirstRows.add(ROWS);
         CellRows.add(ROWS);
+        CarryRows.add(ROWS);
+        HandRows.add(ROWS);
+        CarveRows.add(ROWS);
     }
 
     private Rows() {
