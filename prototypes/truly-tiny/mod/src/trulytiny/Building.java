@@ -15,6 +15,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.particle.TerrainParticle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -88,6 +89,8 @@ final class Building {
         aim(8.5, 0.5, 14);
         // held on: the one in front, and then the one behind it
         final int[] first = {0};
+        final int[] crumbs = {0};
+        final float[] largest = {0};
         d.client(() -> {
             n[0] = 0;
             KeyMapping.click(mc.options.keyAttack.getKey());
@@ -95,6 +98,11 @@ final class Building {
         });
         d.until(() -> {
             n[0]++;
+            mc.particleEngine.iterateParticles(p -> {
+                if (!(p instanceof TerrainParticle crumb)) return;
+                crumbs[0]++;
+                largest[0] = Math.max(largest[0], crumb.getQuadSize(1));
+            });
             if (first[0] == 0 && at(8, 0, 13).isAir()) {
                 first[0] = n[0];
                 Driver.shot("hands-one-taken");
@@ -105,6 +113,8 @@ final class Building {
             mc.options.keyAttack.setDown(false);
             o.addProperty("ticks to the first", first[0]);
             o.addProperty("ticks to the second", n[0]);
+            o.addProperty("crumbs", crumbs[0]);
+            o.addProperty("the largest crumb", largest[0]);
         });
         d.ticks(5);
         d.client(() -> {
@@ -194,11 +204,11 @@ final class Building {
             Driver.shot("hands-the-wheel");
             mc.options.keyShift.setDown(false);
         });
-        // on to the stone, whatever it began with
+        // on to the earth, whatever it began with
         for (int i = 0; i < 5; i++) {
             d.client(() -> {
                 final Pile now = Pouch.chosen(mc.player.getMainHandItem());
-                if (now != null && now.kind().equals(Pile.kind(Items.STONE))) return;
+                if (now != null && now.kind().equals(Pile.kind(Items.DIRT))) return;
                 mc.options.keyShift.setDown(true);
             });
             d.ticks(2);
@@ -209,7 +219,7 @@ final class Building {
             d.client(() -> mc.options.keyShift.setDown(false));
         }
         aim(8.5, 0, 12.5);
-        click(o, "a stone out of it", () -> at(8, 0, 12).is(net.minecraft.world.level.block.Blocks.STONE));
+        click(o, "earth out of it", () -> at(8, 0, 12).is(net.minecraft.world.level.block.Blocks.DIRT));
         d.client(() -> Driver.shot("hands-out-of-the-pouch"));
         bag("-pouch");
         d.client(() -> Driver.say(o));
