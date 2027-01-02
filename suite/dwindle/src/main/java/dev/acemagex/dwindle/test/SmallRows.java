@@ -334,9 +334,10 @@ final class SmallRows {
         final BlockState trapdoor = Blocks.OAK_TRAPDOOR.defaultBlockState();
         put(s, in, Map.of(Spot.whole(10, 0, 12), trapdoor.setValue(TrapDoorBlock.HALF, Half.TOP), Spot.whole(5, 0, 12), trapdoor.setValue(TrapDoorBlock.FACING, Direction.NORTH)));
         hand(p, new ItemStack(Items.TORCH));
-        s.check(click(s, side(in, 20, 1, 24, Direction.UP)) && at(s, in, 20, 2, 24).is(Blocks.TORCH), "on a shut trapdoor there stands " + at(s, in, 20, 2, 24));
+        // a click alone would open it
+        s.check(sneaks(s, side(in, 20, 1, 24, Direction.UP)) && at(s, in, 20, 2, 24).is(Blocks.TORCH), "on a shut trapdoor there stands " + at(s, in, 20, 2, 24));
         hand(p, new ItemStack(Items.CHEST));
-        s.check(click(s, side(in, 10, 0, 25, Direction.UP, 0.625, 0)) && at(s, in, 10, 1, 25).is(Blocks.CHEST), "over a shut trapdoor there stands " + at(s, in, 10, 1, 25));
+        s.check(sneaks(s, side(in, 10, 0, 25, Direction.UP, 0.625, 0)) && at(s, in, 10, 1, 25).is(Blocks.CHEST), "over a shut trapdoor there stands " + at(s, in, 10, 1, 25));
         hand(p, new ItemStack(Items.STICK));
         s.check(click(s, side(in, 10, 1, 25, Direction.SOUTH, 1 / 16.0, 0.3)) && p.containerMenu instanceof ChestMenu, "a chest over a trapdoor doesn't open");
         ((ChestMenu) p.containerMenu).getContainer().setItem(3, new ItemStack(Items.DIAMOND, 7));
@@ -368,6 +369,16 @@ final class SmallRows {
     /** The real ground below, where a small piece would stand. */
     private static BlockHitResult floor(final BlockPos in, final int x, final int z) {
         return new BlockHitResult(Vec3.atLowerCornerOf(in).add((x + 0.5) / SIDE, 0, (z + 0.5) / SIDE), Direction.UP, in.below(), false);
+    }
+
+    private static boolean sneaks(final Scene s, final BlockHitResult at) {
+        final ServerPlayer p = s.who.player();
+        p.setShiftKeyDown(true);
+        try {
+            return click(s, at);
+        } finally {
+            p.setShiftKeyDown(false);
+        }
     }
 
     /** The middle of a side of one place. */
