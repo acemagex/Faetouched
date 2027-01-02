@@ -21,7 +21,7 @@ The game can make a player a sixteenth as large and no smaller, and then leaves 
 | [Among the large](tiny.md) | The way in and back, what is refused while tiny and how one sees it, who doesn't notice, no harm to the large |
 | [Tiny blocks](tiny-blocks.md) | Real blocks full of tiny ones and small furniture: how they are kept, drawn, used and carried, and the house to see them in |
 | [Light](tiny-light.md) | How tiny blocks, players and torches are lit, with a shader pack and without, and what can't be |
-| [Tiny hands](tiny-hands.md) | Setting tiny blocks down and taking them up: what one real block makes, heaps and the pouch, what is refused |
+| [Tiny hands](tiny-hands.md) | Setting tiny blocks and small furniture down and taking them up: what one real block makes, heaps and the pouch, what is refused |
 | [Carving](tiny-carving.md) | Taking real blocks away pixel by pixel: which ones, what a pixel gives, what the rest still is |
 
 ## Commands
@@ -69,4 +69,4 @@ How small anybody is, whatever the cause, is the game's own `getScale()`. What a
 | `client` | The camera (`Eyes`), the key, how tiny blocks are drawn (`TinyModels`, `TinyLooks`, `Flame`) and [lit](tiny-light.md) (`TinyLight`, `Torches`), and the mixins: a player's own computer moves them, so pushes without an attribute are mended there |
 | `test` | The server rows, `/dwindle test row <name>` under Heddle's test switch |
 
-**Tests:** the unit tests run with the build; 51 server rows ([testing/world.json](../testing/world.json)) play shrinking, growing, gliding, climbing, dying, leaving, joining and each refusal with a stand-in player, the refusals beside the same thing done at full size, living in the tiny house and carrying it, building tiny, carving, and counting every tiny block; thirteen planted faults guard what is saved, what is refused, what lies in a tiny chest, what is carried, what is in the bag and what a pixel gives. On a contraption of Create's: `node tools/suite-rows.js dwindle --with create --list with-create.json`. What tiny blocks cost: `node tools/suite-rows.js dwindle --list times.json`. The mixins can only be looked at in a client.
+**Tests:** the unit tests run with the build; 55 server rows ([testing/world.json](../testing/world.json)) play shrinking, growing, gliding, climbing, dying, leaving, joining and each refusal with a stand-in player, the refusals beside the same thing done at full size, living in the tiny house and carrying it, building and furnishing tiny, carving, and counting every tiny block; seventeen planted faults guard what is saved, what is refused, what lies in a tiny chest, what is carried, what is in the bag, what a pixel gives and what small furniture holds to. On a contraption of Create's: `node tools/suite-rows.js dwindle --with create --list with-create.json`. What tiny blocks cost: `node tools/suite-rows.js dwindle --list times.json`. The mixins can only be looked at in a client.

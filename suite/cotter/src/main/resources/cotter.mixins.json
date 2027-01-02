@@ -6,6 +6,8 @@
   "mixins": [
     "BasinRecipePatch",
     "BeltDeployerPatch",
+    "ContraptionEntityPatch",
+    "ContraptionPatch",
     "FillingBySpoutPatch",
     "RecipeApplierPatch",
     "SequencedAssemblyPatch"

@@ -1,7 +1,7 @@
 {
   "commands": "world.json",
   "jvmProps": ["heddle.test=true", "cotter.test=true", "effluvia.test=true"],
-  "with": { "world-effluvia.json": ["effluvia"] },
+  "with": { "world-effluvia.json": ["effluvia"], "world-qualia.json": ["qualia"] },
   "faults": [
     {
       "name": "Create asks and is told nothing",
@@ -292,6 +292,96 @@
       "file": "cotter/src/main/java/dev/acemagex/cotter/grade/RecipeIds.java",
       "from": "        final Optional<ResourceLocation> known = KNOWN.get(recipe);",
       "to": "        KNOWN.clear();\n        final Optional<ResourceLocation> known = KNOWN.get(recipe);"
+    },
+    {
+      "name": "ride: a contraption leaves the values behind",
+      "key": "cotter/values-ride-along",
+      "row": "cotter-ride-turned",
+      "commands": "world-qualia.json",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/contraption/Riding.java",
+      "from": "if (kept != null && level.getBlockState(pos).is(block.getBlock()))",
+      "to": "if (false)"
+    },
+    {
+      "name": "ride: what is taken up stays on the ground too",
+      "key": "cotter/nothing-left-for-a-plain-block",
+      "row": "cotter-ride-turned",
+      "commands": "world-qualia.json",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/contraption/Riding.java",
+      "from": "        final CompoundTag kept = keeper.lift(level, pos);\n",
+      "to": "        final CompoundTag kept = keeper.lift(level, pos);\n        keeper.lay(level, pos, kept);\n"
+    },
+    {
+      "name": "ride: the values are laid down where the blocks stood before",
+      "key": "cotter/values-ride-along",
+      "row": "cotter-ride-turned",
+      "commands": "world-qualia.json",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/contraption/Riding.java",
+      "from": "transform.apply(block.pos())",
+      "to": "block.pos().offset(contraption.anchor)"
+    },
+    {
+      "name": "ride: a piston that starts stretched out counts from the wrong place",
+      "key": "cotter/values-ride-along",
+      "row": "cotter-ride-pushed",
+      "commands": "world-qualia.json",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/contraption/Riding.java",
+      "from": ".subtract(offset)",
+      "to": ""
+    },
+    {
+      "name": "ride: a plain block gets what was left where it lands",
+      "key": "cotter/nothing-left-for-a-plain-block",
+      "row": "cotter-ride-turned",
+      "commands": "world-qualia.json",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/contraption/Riding.java",
+      "from": "if (there.is(block.state().getBlock()) && ",
+      "to": "if (cargo.get(block.pos()) != null && there.is(block.state().getBlock()) && "
+    },
+    {
+      "name": "ride: a block that never moved gets what rode along",
+      "key": "cotter/nothing-left-for-a-plain-block",
+      "row": "cotter-ride-noroom",
+      "commands": "world-qualia.json",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/contraption/Riding.java",
+      "from": " && !stoodThere(block.state(), there, level, to)",
+      "to": ""
+    },
+    {
+      "name": "ride: something rides with every plain block",
+      "key": "cotter/nothing-left-for-a-plain-block",
+      "row": "cotter-ride-cost",
+      "commands": "world-qualia.json",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/contraption/Riding.java",
+      "from": "        final CompoundTag kept = keeper.lift(level, pos);\n",
+      "to": "        final CompoundTag lifted = keeper.lift(level, pos);\n        final CompoundTag kept = lifted == null ? new CompoundTag() : lifted;\n"
+    },
+    {
+      "name": "ride: a contraption is saved without the values",
+      "key": "cotter/rides-are-saved",
+      "row": "cotter-ride-saved",
+      "commands": "world-qualia.json",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/contraption/Riding.java",
+      "from": "if (cargo != null) nbt.put(KEY, cargo.write());",
+      "to": ""
+    },
+    {
+      "name": "ride: a saved contraption is read without the values",
+      "key": "cotter/rides-are-saved",
+      "row": "cotter-ride-saved",
+      "commands": "world-qualia.json",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/contraption/Riding.java",
+      "from": "else ABOARD.put(contraption, cargo);",
+      "to": ""
+    },
+    {
+      "name": "ride: the clients are sent the values",
+      "key": "cotter/rides-are-saved",
+      "row": "cotter-ride-saved",
+      "commands": "world-qualia.json",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/contraption/Riding.java",
+      "from": "forClients ? null : ABOARD.get(contraption)",
+      "to": "ABOARD.get(contraption)"
     }
   ]
 }

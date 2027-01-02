@@ -84,6 +84,21 @@
       "name": "a-reload-keeps-ids",
       "says": "a recipe object from before a reload still has its ID, and a basin that was refused asks anew after one",
       "file": "cotter/src/main/java/dev/acemagex/cotter/grade/RecipeIds.java"
+    },
+    {
+      "name": "values-ride-along",
+      "says": "what is kept for a placed block goes along on a contraption and is there where the block stands again",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/contraption/Riding.java"
+    },
+    {
+      "name": "nothing-left-for-a-plain-block",
+      "says": "a plain block gets no value: one that rode along, also where a block of its kind left something, and one that stood where a good block found no room",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/contraption/Riding.java"
+    },
+    {
+      "name": "rides-are-saved",
+      "says": "what rides along is saved with the contraption, also in a cart's item, and left out of what the clients are sent of a contraption",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/contraption/Riding.java"
     }
   ]
 }

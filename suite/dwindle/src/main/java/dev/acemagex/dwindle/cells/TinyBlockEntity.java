@@ -183,6 +183,12 @@ public final class TinyBlockEntity extends BlockEntity implements Clearable {
         return chests.computeIfAbsent(spot, Chest::new);
     }
 
+    /** Takes out all that lies in a chest. */
+    public List<ItemStack> empties(final int spot) {
+        final Chest c = chests.get(spot);
+        return c == null ? List.of() : c.removeAllItems();
+    }
+
     /** For the game's commands, which copy a block and then empty the old one: nothing may fall out of it as well. */
     @Override
     public void clearContent() {

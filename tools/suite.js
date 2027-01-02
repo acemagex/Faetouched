@@ -217,11 +217,11 @@ const SUITE_MODS = [
       clientPrefixes: ['com/dtteam/dynamictrees/client/', 'com/dtteam/dynamictrees/model/', 'com/dtteam/dynamictrees/entity/render/'] } } },
   // Nock (CR-19a, 0.1.0: the tillering stick; 0.4.0, its EMI plugin under compat/emi/client/).
   { id: 'nock', name: 'Nock', requires: ['heddle', 'stint'], optional: { emi: ['dev/emi/emi/'] }, compileAgainst: ['emi'] },
-  // Cotter (CC-1, 0.1.0: gas from open pipe ends; CC-3, 0.2.0: grades through machines): requires Heddle, and Create, which it stands
+  // Cotter (CC-1, 0.1.0: gas from open pipe ends; CC-3, 0.2.0: grades through machines; 0.3.0: placed blocks on contraptions): requires Heddle, and Create, which it stands
   // beside and, alone of all, may patch on the server too (patches: tools/suite-patches.js holds it to what that allows). catnip is the library
   // nested in Create's jar that Create's own signatures name. The client prefixes are the packages of both that hold nothing but
   // client code (read in 6.0.10's jar); the client classes that sit among common ones they can't name.
-  { id: 'cotter', name: 'Cotter', requires: ['heddle'], optional: {}, compileAgainst: ['create'], patches: { mod: 'create' },
+  { id: 'cotter', name: 'Cotter', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'] }, compileAgainst: ['create'], patches: { mod: 'create' },
     requiresOutside: { create: { prefixes: ['com/simibubi/create/', 'net/createmod/catnip/'],
       clientPrefixes: [
         ...['foundation/render', 'foundation/item/render', 'foundation/model', 'foundation/blockEntity/renderer', 'foundation/gui/widget', 'foundation/ponder', 'infrastructure/ponder',

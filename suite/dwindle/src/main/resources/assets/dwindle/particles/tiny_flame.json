@@ -1,5 +1,6 @@
 {
   "textures": [
-    "minecraft:flame"
+    "minecraft:flame",
+    "minecraft:soul_fire_flame"
   ]
 }
