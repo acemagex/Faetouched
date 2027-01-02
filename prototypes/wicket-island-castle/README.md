@@ -10,6 +10,7 @@ of it is in [their own words](../../knowledge/gameplay/lobby-castle.md).
    colour, sky and clouds itself. So no edge of the picture can lie where the castle has none, and a change to the castle only needs the
    picture painted anew.
 2. **Look after every change.** Building and drawing takes seconds, so each step ends with a picture and a list of what is wrong in it.
+   Nothing is called fixed, in a commit or a message, before its picture was looked at.
 3. **From afar to near.** Outline, masses, windows, rooms and ways, edge of the island, and only then ornament, plants and lamps.
 4. **Materials have parts, not names.** The building says `wall`, `trim`, `roof`; [`palette.js`](palette.js) says which block that is, and
    what stands in for a mod that is missing.
@@ -69,7 +70,8 @@ where the words go. Nothing is drawn while the game loads: a shader of Wicket's 
 and then the falls, the clouds, the stars, the lamps behind the windows and the sparks under the island go on.
 
 `play.js` does the same in JavaScript, for stills and the film. `film/serve.js` serves both: `/` records the film in a browser, and `/twin`
-runs the game's own shader file beside `play.js` and compares the two, pixel for pixel. Open it after every change to either.
+runs the game's own shader file beside `play.js` and compares the two, pixel for pixel. Open it after every change to either. `/heaven`
+does the same for the sky that the game paints around the real castle (`heaven.fsh`), against the painted picture.
 
 ## The file for the game
 
