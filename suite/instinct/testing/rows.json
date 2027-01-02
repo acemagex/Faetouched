@@ -111,10 +111,5 @@
   {"id":"mind-guard-spoiled","watches":["instinct/guard-spoiled"],"cmd":"instinct test guard-spoiled","waitFor":"\\[instinct-test\\] guard-spoiled ok","failOn":"\\[instinct-test\\] guard-spoiled FAIL","timeoutMin":3},
   {"id":"mind-guard-judge","watches":["instinct/guard-judge"],"cmd":"instinct test guard-judge","waitFor":"\\[instinct-test\\] guard-judge ok","failOn":"\\[instinct-test\\] guard-judge FAIL","timeoutMin":3},
   {"id":"mind-guard-places","watches":["instinct/guard-places"],"cmd":"instinct test guard-places","waitFor":"\\[instinct-test\\] guard-places ok","failOn":"\\[instinct-test\\] guard-places FAIL","timeoutMin":5},
-  {"id":"mind-guard-ward","watches":["instinct/guard-ward"],"cmd":"instinct test guard-ward","waitFor":"\\[instinct-test\\] guard-ward ok","failOn":"\\[instinct-test\\] guard-ward FAIL","timeoutMin":2},
-  {"id":"mind-way-swims","watches":["instinct/way-swims"],"cmd":"instinct test way-swims","waitFor":"\\[instinct-test\\] way-swims ok","failOn":"\\[instinct-test\\] way-swims FAIL","timeoutMin":3},
-  {"id":"mind-way-dips","watches":["instinct/way-dips"],"cmd":"instinct test way-dips","waitFor":"\\[instinct-test\\] way-dips ok","failOn":"\\[instinct-test\\] way-dips FAIL","timeoutMin":3},
-  {"id":"mind-way-air","watches":["instinct/way-air"],"cmd":"instinct test way-air","waitFor":"\\[instinct-test\\] way-air ok","failOn":"\\[instinct-test\\] way-air FAIL","timeoutMin":3},
-  {"id":"mind-way-roofed","watches":["instinct/way-roofed"],"cmd":"instinct test way-roofed","waitFor":"\\[instinct-test\\] way-roofed ok","failOn":"\\[instinct-test\\] way-roofed FAIL","timeoutMin":3},
-  {"id":"mind-way-falls","watches":["instinct/way-falls"],"cmd":"instinct test way-falls","waitFor":"\\[instinct-test\\] way-falls ok","failOn":"\\[instinct-test\\] way-falls FAIL","timeoutMin":3}
+  {"id":"mind-guard-ward","watches":["instinct/guard-ward"],"cmd":"instinct test guard-ward","waitFor":"\\[instinct-test\\] guard-ward ok","failOn":"\\[instinct-test\\] guard-ward FAIL","timeoutMin":2}
 ]

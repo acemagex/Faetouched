@@ -322,7 +322,7 @@ public final class Floors {
                 final int top = base + c.high[i];
                 if (c.kind[i] >= WATER) {
                     if (c.kind[i] == FALLS && out.draft > 0) continue;
-                    if (out.water == NONE) {
+                    if (out.water == NONE || out.draft > 0 && top < out.bed && out.water - out.draft > limit) { // to one that swims, what hangs in the air over it is no surface
                         out.streams = c.kind[i] == STREAM;
                         out.water = top;
                         out.bed = base + c.low[i];

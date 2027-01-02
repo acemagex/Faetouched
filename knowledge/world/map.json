@@ -2594,6 +2594,27 @@
         "knowledge/lessons/suite-and-testing.md"
       ]
     },
+    "knowledge/lessons/creature-rows.md": {
+      "id": "knowledge/lessons/creature-rows.md",
+      "title": "Lessons: Creatures in Rows & Drawn Lands",
+      "summary": "Path-scoped traps in testing how a creature moves: on a server's own ground, over the drawn lands of the unit tests, and in water.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2027-01-02",
+      "depth": 1,
+      "covers": [
+        "suite/instinct/testing/**",
+        "suite/instinct/src/test/**",
+        "suite/instinct/src/main/java/**/world/**",
+        "suite/instinct/src/main/java/**/way/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/lessons/server-rows.md",
+        "knowledge/lessons/rows-faults-and-clients.md"
+      ]
+    },
     "knowledge/lessons/gases-prototype.md": {
       "id": "knowledge/lessons/gases-prototype.md",
       "title": "Lessons: Gas Prototype Stubs & Controls",

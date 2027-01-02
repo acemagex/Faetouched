@@ -53,6 +53,7 @@ They load when the Read tool opens a matching file, never through Grep, Glob or 
 | [Measuring Smoothness](measuring.md) | `prototypes/performance/**` |
 | [Suite & Headless Testing](suite-and-testing.md) | `suite/**`, `fixes/**`, `tools/headless-test.js`, `tools/suite.js` |
 | [Server Rows & Planted Faults](server-rows.md) | `suite/*/testing/**`, `suite/*/src/main/java/**/test/**`, `suite/*/src/test/java/**` |
+| [Creatures in Rows & Drawn Lands](creature-rows.md) | `suite/instinct/testing/**`, `suite/instinct/src/test/**`, `suite/instinct/src/main/java/**/{way,world}/**` |
 | [Client Drawing & Hidden-Client Trials](client-drawing.md) | `suite/**/client/**` |
 | [Meshes & Shapes](meshes.md) | `suite/**/client/**` |
 | [Mixins](mixins.md) | `suite/**/mixin/**`, `fixes/**/mixin/**` |

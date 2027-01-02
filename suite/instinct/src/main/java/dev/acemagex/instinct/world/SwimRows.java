@@ -2,6 +2,7 @@ package dev.acemagex.instinct.world;
 
 import static dev.acemagex.instinct.world.Rows.check;
 
+import dev.acemagex.instinct.way.Leg;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -11,6 +12,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 
 /** The rows of one that swims (test switch only): a vindicator, whose pool is four deep between walls, level with the ground at both ends. */
@@ -198,11 +200,13 @@ final class SwimRows {
                 .when("it to be with them again", 500, with, () -> { });
     }
 
-    /** Water that falls carries it nowhere: it stands in that, and goes through it, on the ground. */
+    /** Water that falls carries it nowhere: it stands in that, and goes through it, on the ground; where it falls into a pool, it swims through that at the surface. */
     private void falls(final Rows.Script s) {
         final Rows.Plot plot = s.plot;
         final Mob[] mob = new Mob[1];
         final double[] high = {0};
+        final double[] low = {99};
+        final String[] dives = new String[1];
         final BooleanSupplier past = () -> {
             high[0] = Math.max(high[0], y(plot, mob[0]));
             return x(plot, mob[0]) > 15;
@@ -226,6 +230,26 @@ final class SwimRows {
         }).when("it to be past the fall", 200, past, () -> {
             check(high[0] < 1.1, () -> "it went up to " + high[0] + " in the fall");
             check(rows.life(mob[0]).looks == 1, () -> "it looked for " + rows.life(mob[0]).looks + " ways");
+            minds.call(mob[0], null);
+            pool(plot, 10, 20);
+            for (final int z : new int[] {1, 2, 6, 7}) for (int y = 1; y < 8; y++) plot.level.setBlock(plot.origin.offset(12, y, z), Blocks.STONE.defaultBlockState(), 2); // no way beside it
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(12, 5, 3), plot.origin.offset(12, 8, 5))) plot.level.setBlock(b, Blocks.WATER.defaultBlockState().setValue(LiquidBlock.LEVEL, 8), 2);
+            final Vec3 to = plot.at(28.5).add(0, TOP, 0);
+            plot.players.get(0).player.teleportTo(to.x, to.y, to.z);
+            put(mob[0], plot.at(6).add(0, TOP, 0));
+        }).after(KNOWN * 2, () -> {
+            final FluidState is = plot.level.getFluidState(plot.origin.offset(12, 5, 4));
+            check(is.is(FluidTags.WATER) && !is.isSource(), () -> "no water falls into the pool");
+            minds.call(mob[0], plot.players.get(0).player);
+        }).when("it to be over the pool", 400, () -> {
+            final double x = x(plot, mob[0]);
+            if (x > 11 && x < 19) low[0] = Math.min(low[0], y(plot, mob[0]));
+            final Walks way = rows.life(mob[0]).walker();
+            if (way != null && way.journey() != null) for (final Leg leg : way.journey().legs()) if (leg.way().name.equals("under")) dives[0] = plot.say();
+            return x > 21.5 && mob[0].onGround();
+        }, () -> {
+            check(dives[0] == null, () -> "it dives where water falls into the pool: " + dives[0]);
+            check(low[0] > FLOATS - 0.3, () -> "where water falls into the pool it went down to " + low[0]);
         });
     }
 

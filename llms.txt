@@ -221,6 +221,8 @@
 
 - [Lessons: Client Drawing & Hidden-Client Trials](knowledge/lessons/client-drawing.md): Path-scoped traps in drawing blocks under Sodium and Iris, and in trials that drive a hidden client and take pictures.
 
+- [Lessons: Creatures in Rows & Drawn Lands](knowledge/lessons/creature-rows.md): Path-scoped traps in testing how a creature moves: on a server's own ground, over the drawn lands of the unit tests, and in water.
+
 - [Lessons: Gas Prototype Stubs & Controls](knowledge/lessons/gases-prototype.md): Path-scoped lessons for testing the prototypes/gases/ KubeJS simulation stubs, multi-seed checks, and mutant controls.
 
 - [Lessons: Knowledge Base & Verification](knowledge/lessons/knowledge.md): Path-scoped knowledge authoring, date/clock, rendered-index, link-safety, and author-verification traps.

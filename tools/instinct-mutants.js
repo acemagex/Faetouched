@@ -993,6 +993,8 @@ const MUTANTS = [
     from: 'return legs.isEmpty() || Ways.Under.sunken(', to: 'return legs.isEmpty() && Ways.Under.sunken(', expect: 'SwimTest' },
   { name: 'swim: it floats on top of water that falls', file: WAY + 'Floors.java',
     from: 'if (c.kind[i] == FALLS && out.draft > 0) continue;', to: '', expect: 'SwimTest' },
+  { name: 'swim: the water that hangs highest has the surface', file: WAY + 'Floors.java',
+    from: ' || out.draft > 0 && top < out.bed && out.water - out.draft > limit', to: '', expect: 'SwimTest' },
   { name: 'swim: in water that falls it is under water', file: WAY + 'Depths.java',
     from: '        if (kind == Floors.FALLS) return false;\n        if (from > covered) return true;\n        covered = Math.max(covered, to);\n        return false;', to: '        if (from > covered) return true;\n        covered = Math.max(covered, to);\n        return false;', expect: 'SwimTest' },
   { name: 'swim: a fast one is told what a slow one found in a breath', file: WAY + 'Going.java',

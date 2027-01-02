@@ -222,6 +222,11 @@ class SwimTest {
             final Route up = find(into, b, new Search.Ask(23.5, GROUND - 5, 24.5, 40.5, GROUND, 24.5));
             assertTrue(up.found() && up.legs().stream().allMatch(l -> l.y1() <= GROUND), () -> b.name + " from under it: " + up.legs());
             assertTrue(find(curtain, b, new Search.Ask(8.5, GROUND, 24.5, 24.5, GROUND, 24.5)).found(), b.name + " to somebody who stands in it");
+            for (final int source : new int[] {Floors.WATER, Floors.STREAM}) { // where it comes over an edge it does not fall yet
+                final Lands.Drawn whole = lake(6, 0, (x, y, z) -> x < 22 || x >= 25 || y < GROUND || y > GROUND + 9 ? 9 : y == GROUND + 9 ? source : Floors.FALLS);
+                final Route at = find(whole, b, over());
+                assertTrue(at.found() && ways(at).contains("swim") && !ways(at).contains("under"), () -> b.name + " where a whole fall comes down: " + at.legs());
+            }
         }
         assertFalse(find(curtain, Body.walker("dry", 0.6).pace("run", 0.2, 1.8).done(), over()).found(), "to one that does not swim it is deep water");
     }
