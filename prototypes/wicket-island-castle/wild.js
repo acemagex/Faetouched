@@ -11,9 +11,9 @@ const KEEPS = '[distance=1,persistent=true,waterlogged=false]', LANTERN = 'lante
 const CANDLES = (n) => `suppsquared:gold_candle_holder[face=floor,facing=north,candles=${n},lit=true,waterlogged=false]`;
 const BARK = 'dark_oak_wood[axis=y]', STEM = 'dark_oak_log[axis=y]', SHELF = 'regions_unexplored:glowing_green_bioshroom_block';
 
-/** What stands on the far side of each nest, three places side by side, and what kind of leaves hang over it. */
+/** What stands on the far side of each nest in place of its railing, three places side by side, and what kind of leaves hang over it. */
 const NESTS = {
-  'Lower nest': { leaf: 'deep', floor: 'moss_block', things: [['brown_mushroom_block', SHELF], [STEM], ['moss_block', 'fern']] },
+  'Lower nest': { leaf: 'deep', floor: 'moss_block', things: [['brown_mushroom_block', SHELF], [STEM, 'potted_red_mushroom'], ['moss_block', 'fern']] },
   'Middle nest': { leaf: 'moon', floor: 'biomesoplenty:umbran_planks', things: [['twilightforest:canopy_bookshelf', 'twilightforest:canopy_bookshelf', CANDLES(4)], ['blue_wool', 'light_blue_carpet'], ['dark_oak_planks', CANDLES(2)]] },
   'Upper nest': { leaf: 'violet', floor: 'moss_block', things: [['moss_block', 'allium'], ['moss_block', 'flowering_azalea'], ['moss_block', 'blue_orchid']] },
 };
@@ -46,7 +46,8 @@ function shaft(kit, floorOf) {
     // the way in is at 153 degrees, so what stands here stands across from it
     own.things.forEach((pile, i) => {
       const t = (153 + 180 + (i - 1) * 48) * Math.PI / 180, a = Math.round(x + Math.cos(t) * 2), b = Math.round(z + Math.sin(t) * 2);
-      if (pile.every((_, j) => piece.free(kit, a, r.y + 1 + j, b))) pile.forEach((what, j) => kit.set(a, r.y + 1 + j, b, what));
+      if (!pile.every((_, j) => piece.free(kit, a, r.y + 1 + j, b) || j === 0 && /_wall\[/.test(kit.g.get(a, r.y + 1, b)))) throw new Error(`${r.name}: no room for ${pile[0]}`);
+      pile.forEach((what, j) => kit.set(a, r.y + 1 + j, b, what));
     });
     for (const [a, b] of [[1, -1], [-1, -1], [1, 1]]) {
       let top = r.y + 5;

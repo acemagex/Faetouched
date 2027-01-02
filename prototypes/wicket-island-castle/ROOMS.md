@@ -83,7 +83,7 @@
 | Smithy | 22 101 -67 | 197 | 6 | forge, anvils, wheels |
 | Potting hall | 24 101 -17 | 152 | 12 | plants in pots, seeds, a way to the glass house |
 | Glass house | 32 101 -48 | 316 | 14 | a garden under glass: Trellis, rare plants, moths |
-| Chapel of stars | 43 101 13 | 215 | 19 | a high quiet room, a showpiece at its end |
+| Chapel of stars | 43 101 13 | 214 | 19 | a high quiet room, a showpiece at its end |
 | Library gallery | -45 109 9 | 186 | 17 | desks between shelves |
 | West chambers | -22 109 -67 | 187 | 8 | beds for guests |
 | Common room | 0 109 -67 | 191 | 8 | games, a fireplace |

@@ -92,5 +92,8 @@ castle in the game.
 - **The film page once failed to open at the first try;** cause unknown, and the second try worked. Look at a new film before it is
   handed on: `/watch` lays twelve of its moments side by side. A film shown by a server that hands out whole files only stays at its
   first second, whatever moment is asked for: `serve.js` answers requests for a part (`Range`).
-- **A room can look lit in a picture and be too dark to see a character by.** `list.js` names every room where half of the floor has
-  less light than 7, and those get hidden light from `glow` in `rooms.js`.
+- **A room can look lit in a picture and be too dark to see a character by.** `glow` in `rooms.js` hangs light without a lamp wherever a
+  room is darkest, until a head has light 11 and the walls 9; with shaders, dark wood at 7 sank into the night. `list.js` names every room
+  where half of the floor has less than 7.
+- **A thing that finds its place taken must stop the build.** The three nests stood empty from the start: their railing was there first,
+  and their furniture was left out without a word.

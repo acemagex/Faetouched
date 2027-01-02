@@ -15,12 +15,12 @@ const { writePng } = require('../../tools/png-rgba.js');
 /** Things that don't stand in a picture's way. */
 const THIN = /air$|light\[|vine|chain|candle|lantern|chandelier|carpet|end_rod|grass|fern|flower|allium|torch|pane|rail/, CLEAR = /air$|light\[/;
 
-/** Places made for one thing to look at, and where it is: the moon, and what stands across from the way into each nest (`wild.js`). */
-const moon = () => [MOON.x + 0.5, MOON.y + 0.5, MOON.z + 0.5], ACROSS = (153 + 180) * Math.PI / 180;
+/** Places made for one thing to look at, and where it is: the moon, and in each nest the first of its three things, past the trunk (`wild.js`). */
+const moon = () => [MOON.x + 0.5, MOON.y + 0.5, MOON.z + 0.5], ACROSS = (153 + 180 - 48) * Math.PI / 180;
 const nest = (r) => [r.x + 0.5 + Math.cos(ACROSS) * 2, r.y + 2.2, r.z + 0.5 + Math.sin(ACROSS) * 2];
 const AIMS = { 'Moon balcony': moon, 'Cradle of the moon': moon, 'Lower nest': nest, 'Middle nest': nest, 'Upper nest': nest };
 
-/** Where one stands to see it: as far from it as the room lets, with nothing between. */
+/** Where one stands to see it: as far from it as the room lets, with nothing between, and nothing close beside the look either. */
 function aimed(w, r, [tx, ty, tz]) {
   const a = r.r ?? r.a, b = r.r ?? r.b, y = r.y + 2.62;
   let best = { score: -Infinity };
@@ -29,7 +29,14 @@ function aimed(w, r, [tx, ty, tz]) {
     const d = [tx - x - 0.5, ty - y, tz - z - 0.5], far = Math.hypot(...d), most = Math.min(far - 1, 20);
     let free = 0.5;
     while (free < most && THIN.test(w.g.get(Math.floor(x + 0.5 + d[0] / far * free), Math.floor(y + d[1] / far * free), Math.floor(z + 0.5 + d[2] / far * free)) || 'air')) free += 0.25;
-    const score = free < most ? free - 100 : far;
+    let beside = 0;
+    for (const i of [-3, -2, -1, 1, 2, 3]) {
+      const t = Math.atan2(d[2], d[0]) + i * 0.13, near = Math.min(4, far - 1);
+      let open = 0.5;
+      while (open < near && THIN.test(w.g.get(Math.floor(x + 0.5 + Math.cos(t) * open), Math.floor(y), Math.floor(z + 0.5 + Math.sin(t) * open)) || 'air')) open += 0.25;
+      beside += Math.max(0, near - open);
+    }
+    const score = (free < most ? free - 100 : far) - beside;
     if (score > best.score) best = { score, x: x + 0.5, z: z + 0.5, d };
   }
   if (!best.d) throw new Error(`nobody can stand in ${r.name}`);
@@ -39,8 +46,7 @@ function aimed(w, r, [tx, ty, tz]) {
 
 /**
  * Where one stands to see the most of a room: the eye, looking at its middle. Of all places it is the one from which a fan of looks
- * reaches farthest, and from which nothing stands close before the eye. In the smallest it looks where there is most to see: in their
- * middle may stand a tree.
+ * reaches farthest, and from which nothing stands close before the eye.
  */
 function place(w, r) {
   if (AIMS[r.name]) return aimed(w, r, AIMS[r.name](r));
@@ -50,8 +56,7 @@ function place(w, r) {
     // through to the other side, as far as the room is free at the height of the eye
     const dx = r.x - x, dz = r.z - z, n = Math.hypot(dx, dz);
     if (n < 1) continue;
-    const most = 2 * Math.max(a, b);
-    for (const ahead of most > 6 ? [Math.atan2(dz, dx)] : Array.from({ length: 16 }, (_, k) => k * Math.PI / 8)) {
+    const ahead = Math.atan2(dz, dx), most = 2 * Math.max(a, b);
     let sum = 0;
     // the outermost looks, at the picture's sides, only say whether something stands close there
     for (let i = -6; i <= 6; i++) for (const up of [-0.12, 0.16, 0.42]) {
@@ -60,12 +65,11 @@ function place(w, r) {
       for (; far < most; far += 0.5) if (!(far < 2.5 ? CLEAR : THIN).test(w.g.get(Math.floor(x + 0.5 + c * far), Math.floor(r.y + 2.62 + up * far), Math.floor(z + 0.5 + s * far)) || 'air')) break;
       sum += (Math.abs(i) > 4 ? 0 : Math.min(far, most)) - (far < 2.5 ? 6 : far < 4 ? 2 : 0);
     }
-    seen.push([sum, x, z, ahead]);
-    }
+    seen.push([sum, x, z]);
   }
   seen.sort((p, q) => q[0] - p[0]);
-  const [, x, z, ahead] = seen[0] || [0, r.x, r.z, 0];
-  return { x: x + 0.5, y: r.y + 2.62, z: z + 0.5, yaw: Math.atan2(-Math.cos(ahead), Math.sin(ahead)) * 180 / Math.PI, pitch: -3, fov: 80 };
+  const [, x, z] = seen[0] || [0, r.x, r.z];
+  return { x: x + 0.5, y: r.y + 2.62, z: z + 0.5, yaw: Math.atan2(-(r.x - x), r.z - z) * 180 / Math.PI, pitch: -3, fov: 80 };
 }
 
 async function main() {
