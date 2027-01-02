@@ -344,6 +344,31 @@
       "name": "a-pattern-falls-once",
       "says": "whatever takes an anvil away, its pattern falls once",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/SmithsAnvilBlock.java"
+    },
+    {
+      "name": "a-board-picks",
+      "says": "a pattern picked on a board is what a blank becomes, and the one laid by hand before it comes back",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java"
+    },
+    {
+      "name": "a-copy-is-no-item",
+      "says": "the copy of a pattern that hangs on a board is never lifted, dropped or handed back",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java"
+    },
+    {
+      "name": "a-pick-hangs-there",
+      "says": "a pick counts only while its pattern still hangs on the board",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java"
+    },
+    {
+      "name": "a-pick-is-looked-after",
+      "says": "an anvil set down again after its board was broken shows no copy",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java"
+    },
+    {
+      "name": "a-pick-stays-in-its-place",
+      "says": "an anvil set down elsewhere has forgotten what was picked",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java"
     }
   ]
 }
