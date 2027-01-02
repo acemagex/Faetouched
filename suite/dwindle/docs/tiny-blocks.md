@@ -15,7 +15,7 @@ covers:
 
 # Tiny Blocks
 
-`dwindle:tiny_blocks` is one real block that holds a cube of tiny ones, 16 to an edge (4,096). Each is a real block state of the game or of any mod. It has no recipe: the first tiny block that [a tiny hand](tiny-hands.md) sets down makes one, the last one taken up leaves air, and a large hand [takes it along](#carried) as one item.
+`dwindle:tiny_blocks` is one real block that holds a cube of tiny ones, 16 to an edge (4,096). Each is a real block state of the game or of any mod. It has no recipe: the first tiny block that [a tiny hand](tiny-hands.md) sets down makes one, or the first pixel it [carves](tiny-carving.md) off a real block; the last one taken up leaves air, and a large hand [takes it along](#carried) as one item.
 
 **Small pieces.** A tiny block is as tall as a whole tiny player, so what a hand is laid on is half as large. One tiny block can hold up to eight small pieces, each an ordinary block state at half size, beside or on top of the whole block that stands there: a lantern stands on a slab within one tiny block. No model and no picture is made for them.
 
@@ -82,7 +82,7 @@ Whoever breaks the real block gets **all of it as one item**, chests and all, in
 
 `TinyModels` puts them into the terrain, each with its own model made small, so standing still they cost no draw call. A side that a solid tiny block covers is left out, also where that one stands in the next real block. So is one that a solid real block covers. The faces are made on the threads that build the terrain, once for each change, and kept for half a minute after they were last asked for: a change next door asks again, and what stands still is in the terrain already.
 
-**Light.** To the game a real block has one light, so a closed tiny room would be as bright as the garden. `Flood` spreads light through the tiny blocks as the game does through real ones, daylight from above and from the sides, lamplight from each lamp, one level less a block. Small pieces shine but stop no light. It is written into the colours of the faces with the darkened corners, and the game's own light, which knows the hour, multiplies it. Lamplight is written as the light of the face, as much stronger as the colour is darker, so it comes out right by day and by night. A lamp also lights the large world, with a quarter of its strength.
+**Light.** To the game a real block has one light, so a closed tiny room would be as bright as the garden. `Flood` spreads light through the tiny blocks as the game does through real ones, daylight from above and from the sides, lamplight from each lamp, one level less a block. Small pieces shine but stop no light. It is written into the colours of the faces with the darkened corners, and the game's own light, which knows the hour, multiplies it. Lamplight is written as the light of the face, as much stronger as the colour is darker, so it comes out right by day and by night. A lamp also lights the large world, with a quarter of its strength. The large world's light stops at a side that solid tiny blocks fill, all 256 of them: the block state says so for each of the six, since the game works out light where no block entity can be asked.
 
 **Not in the terrain:**
 
@@ -101,7 +101,7 @@ A look walks from line to line; the game's own way would turn the shape into tho
 
 - **A block's shape ends at its own top:** a fence is one block high, not one and a half.
 - **What one steps over without a jump** is 0.6 by Dwindle's [`step`](body.md#the-numbers), and more where another mod raises the game's step. With Steppy, which the pack has, it is 1.25, so a tiny player walks over a fence, a table and a chest.
-- Nobody suffocates in them, and nothing real stands or hangs on their sides.
+- Nobody suffocates in them, and nothing real stands or hangs on their sides, but on what is left of [a carved block](tiny-carving.md).
 - Creatures count the real block as one that is in the way, and so do water and rain.
 - Steps sound like the tiny block underfoot.
 

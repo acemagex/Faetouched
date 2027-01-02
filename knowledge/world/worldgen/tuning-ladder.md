@@ -43,7 +43,7 @@ relates_to:
 
 **Level 8, the caves are larger on purpose:** the files and their traps are in [Caves](caves.md).
 
-**WorldWeaver's two "force" settings** (`client.json` and `main.json` in `minecraft/config/wover/`) change no world that exists. `force_betterx_world_type` only preselects BetterX on the Create World screen, and Default gives the same Nether and End (read in the saves of 21.0.32). `force_default_world_preset` works on a server alone: it replaces the world type that `server.properties` names ([server rows](../../lessons/server-rows.md)).
+**WorldWeaver's two "force" settings** (`client.json` and `main.json` in `minecraft/config/wover/`) change no world that exists. `force_betterx_world_type` only preselects BetterX on the Create World screen, and Default gives the same Nether and End (read in the saves of 21.0.32). `force_default_world_preset` works on a server alone: it replaces the world type that `server.properties` names ([headless runs](../../lessons/headless-runs.md)).
 
 *Note:* BCLib and WorldWeaver only govern the Nether and End (`wover:betterx`); the Overworld stays plain `minecraft:noise` under Lithostitched. TerraBlender 4.1.0.8 regions are Java/config only.
 
