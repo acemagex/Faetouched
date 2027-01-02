@@ -68,3 +68,9 @@ anneal_test:knee
 faetouched:armour_knee_flat
 faetouched:armour_knee
 faetouched:sheet_iron
+# patterns at the anvil (0.3.0): the blade's (piece/AnnealItems.java), and the works of the server rows (anneal_test/)
+anneal:blade_pattern
+anneal:pattern
+anneal_test:rough
+anneal_test:hook
+anneal_test:ring

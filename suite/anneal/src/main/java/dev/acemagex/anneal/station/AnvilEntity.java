@@ -1,6 +1,7 @@
 package dev.acemagex.anneal.station;
 
 import dev.acemagex.anneal.data.AnnealData;
+import dev.acemagex.anneal.data.Definitions;
 import dev.acemagex.anneal.data.Plate;
 import dev.acemagex.anneal.piece.AnnealItems;
 import dev.acemagex.anneal.piece.PieceState;
@@ -15,10 +16,13 @@ import dev.acemagex.stint.api.marks.MarkState;
 import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -39,6 +43,10 @@ public final class AnvilEntity extends StationEntity {
     private long lastBlow = Long.MIN_VALUE / 2;
     /** How far a plate is turned on its stake, in degrees, to the left as seen from above. */
     private float turn;
+    /** What stands at its foot and picks what a blank becomes here; empty for none. */
+    private ItemStack pattern = ItemStack.EMPTY;
+    /** The side it stands on: where whoever laid it stood. */
+    private Direction side = Direction.NORTH;
 
     public AnvilEntity(final BlockPos pos, final BlockState state) {
         super(AnnealBlocks.ANVIL.get(), pos, state);
@@ -61,6 +69,7 @@ public final class AnvilEntity extends StationEntity {
 
     /** The same on a plate, at a place in its own frame. */
     public Optional<Landed> strike(final ServerPlayer player, final Optional<Vec3> at) {
+        decide();
         final Optional<Reading> reading = reading();
         if (reading.isEmpty()) return Optional.empty();
         final Reading r = reading.get();
@@ -74,7 +83,7 @@ public final class AnvilEntity extends StationEntity {
             case SHAPED, FORGED, ASTRAY, CRACKED -> write(s.piece().warned(r.work().shaping()), marks);
             case FINISHED -> {
                 write(s.piece(), marks);
-                lay(AnnealItems.goesOn(AnnealData.of(level), made(player, after), held()));
+                lay(AnnealItems.goesOn(AnnealData.of(level), made(player, after), held(), picks()));
             }
             case BROKEN -> lose(r.work().brokenLeaves());
             case CRUMBLED -> lose(r.work().burntLeaves());
@@ -82,6 +91,65 @@ public final class AnvilEntity extends StationEntity {
         final Optional<Reading> next = s.blow() == Blow.FINISHED ? reading() : Optional.empty();
         next.ifPresent(on -> write(on.now().warned(on.work().shaping())));
         return Optional.of(new Landed(r, after, s.blow(), hit.map(MarkPlan.Hit::did), next));
+    }
+
+    // ---------------------------------------------------------------- the pattern at its foot
+
+    public ItemStack pattern() {
+        return pattern;
+    }
+
+    /** The side the pattern stands on. */
+    public Direction side() {
+        return side;
+    }
+
+    /** Stands a pattern at the foot, in place of any there (server). */
+    public void setPattern(final ItemStack stack, final Direction at) {
+        pattern = stack;
+        side = at;
+        changed();
+    }
+
+    /** Takes the pattern away (server). */
+    ItemStack takePattern() {
+        final ItemStack out = pattern;
+        setPattern(ItemStack.EMPTY, side);
+        return out;
+    }
+
+    private Optional<Item> picks() {
+        return pattern.isEmpty() ? Optional.empty() : Optional.of(pattern.getItem());
+    }
+
+    /**
+     * Why the hammer does nothing yet: it is open what this piece, or what its last blow makes of it, becomes, and the pattern does not say.
+     * Empty for a piece that has been begun, and where there is only one thing to make.
+     */
+    public Optional<Component> undecided() {
+        final Definitions<Item> defs = AnnealData.of(level);
+        return reading().flatMap(r -> defs.open(r.work(), r.now().blows()) ? Optional.of(r.work().blank()) : defs.next(r.work()).map(next -> r.work().result().item()))
+                .filter(blank -> defs.chosen(blank, picks()).isEmpty())
+                .map(blank -> pattern.isEmpty() ? Component.translatable("anneal.pattern.none") : Component.translatable("anneal.pattern.unsuited", pattern.getHoverName()));
+    }
+
+    /** What is still open goes by the pattern that stands here as the blow falls. It is written with the blow. */
+    private void decide() {
+        final Definitions<Item> defs = AnnealData.of(level);
+        final PieceState state = held().get(AnnealItems.PIECE_STATE.get());
+        reading().filter(r -> defs.open(r.work(), r.now().blows())).flatMap(r -> defs.chosen(r.work().blank(), picks()))
+                .ifPresent(id -> held().set(AnnealItems.PIECE_STATE.get(), state.with(id)));
+    }
+
+    @Override
+    public boolean liftable() {
+        return super.liftable() || !pattern.isEmpty();
+    }
+
+    @Override
+    public void clearContent() {
+        pattern = ItemStack.EMPTY;
+        super.clearContent();
     }
 
     private void write(final Piece piece, final MarkState marks) {
@@ -136,11 +204,21 @@ public final class AnvilEntity extends StationEntity {
     protected void saveAdditional(final CompoundTag tag, final HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         if (turn != 0) tag.putFloat("turn", turn);
+        if (pattern.isEmpty()) return;
+        // a tag of its own: a pattern picked from elsewhere is to say where
+        final CompoundTag foot = new CompoundTag();
+        foot.put("item", pattern.save(registries));
+        foot.putString("side", side.getSerializedName());
+        tag.put("pattern", foot);
     }
 
     @Override
     protected void loadAdditional(final CompoundTag tag, final HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         turn = Mth.wrapDegrees(tag.getFloat("turn"));
+        final CompoundTag foot = tag.getCompound("pattern");
+        pattern = ItemStack.parseOptional(registries, foot.getCompound("item"));
+        final Direction stands = Direction.byName(foot.getString("side"));
+        side = stands != null && stands.getAxis().isHorizontal() ? stands : Direction.NORTH;
     }
 }
