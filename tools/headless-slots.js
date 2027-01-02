@@ -95,6 +95,7 @@ const WHOLE_LAST = 'whole-last.json';
 const SERIES_ENV = 'FAETOUCHED_SERIES'; // the id of the series whose command this process runs under
 const MAX_SERIES = BARE_SLOTS.length - 1; // at once: one bare slot stays for single runs
 const NOT_AFTER_ENV = 'FAETOUCHED_NOT_AFTER'; // when a job of that line may no longer start (ms), whatever its own --wait says
+const BUILD_MINUTES_ENV = 'FAETOUCHED_BUILD_MINUTES'; // how long the build that runs under it says it takes at most ("a short build")
 const LINE_ENV = 'FAETOUCHED_LINE'; // the place in the line that a job of the lean line (line.js) waited for as a file
 
 const slotsDir = (scratch) => path.join(scratch, 'slots');
@@ -823,7 +824,7 @@ function* slotSteps(opts, want, deps) {
   const started = now();
   let stood = 0; // ms spent standing still for the author's game: an evening of it must not use up the wait
   const queueUp = () => {
-    fs.writeFileSync(ticketFile, `${JSON.stringify({ toolPid: process.pid, ...owner, slots: names.length, needGb: reserveGb + (want.keepFreeGb === undefined ? KEEP_FREE_GB : want.keepFreeGb), what: want.what, client: Boolean(want.client), ...(want.series ? { series: true, ...(want.series.id ? { away: true } : {}) } : {}), since: new Date(started).toISOString(), ...(waitMs > 0 ? { givesUp: giveUpAt(line, started + stood + waitMs).toISOString() } : {}) })}\n`, { flag: 'wx' });
+    fs.writeFileSync(ticketFile, `${JSON.stringify({ toolPid: process.pid, ...owner, slots: names.length, needGb: reserveGb + (want.keepFreeGb === undefined ? KEEP_FREE_GB : want.keepFreeGb), what: want.what, client: Boolean(want.client), ...(want.short ? { short: want.short } : {}), ...(want.series ? { series: true, ...(want.series.id ? { away: true } : {}) } : {}), since: new Date(started).toISOString(), ...(waitMs > 0 ? { givesUp: giveUpAt(line, started + stood + waitMs).toISOString() } : {}) })}\n`, { flag: 'wx' });
     if (line) line.leave();
   };
   if (!want.place && !want.series) queueUp(); // these do so in their first look, unless they have to stand aside
@@ -854,7 +855,7 @@ function* slotSteps(opts, want, deps) {
       const stands = Boolean(g) && !g.due && !beside;
       const still = stands || full && now() - full.at < RECHECK_MS && waited() < waitMs && !deps.noQueue
         && (!want.place && !want.series || fs.existsSync(ticketFile) !== crowded()) // one that stood aside looks each time, to be back in the queue at once
-        && (crowded() || freemem() < least - 1e-9 || orLook(() => plainlyWaits({ scratch, kind: want.kind, names, ticket, alive, behindWhole: full.behindWhole, passes: g && beside, beside: besideClients })));
+        && (crowded() || freemem() < least - 1e-9 || orLook(() => plainlyWaits({ scratch, kind: want.kind, names, ticket, alive, behindWhole: full.behindWhole, passes: g && beside || want.short && shortDue(scratch, ticket, alive), beside: besideClients })));
       const listedAt = Date.now(); // files written after this may belong to processes the list misses
       const procs = still ? null : listed();
       const attempt = () => {
@@ -882,16 +883,19 @@ function* slotSteps(opts, want, deps) {
           if (!fs.existsSync(ticketFile)) queueUp();
         }
         const queue = queueEntries(scratch, want.kind, procs, listedAt);
-        const ahead = deps.noQueue || passes ? [] : queue.filter((e) => e.file < ticket && !cannotUse(e, want.kind, locks)); // noQueue: the tests' control only
+        const shorts = want.kind === 'build' ? shortsDue(scratch, queue, lastWholeEnd(scratch, locks, now)) : [];
+        const due = shorts.some((e) => e.file === ticket);
+        const before = (e) => (due ? shorts.includes(e) && arrival(ticketTime(e.file)) < arrival(ticketTime(ticket)) : e.file < ticket || shorts.includes(e));
+        const ahead = deps.noQueue || passes ? [] : queue.filter((e) => e.file !== ticket && before(e) && !cannotUse(e, want.kind, locks)); // noQueue: the tests' control only
         const held = locks.filter((l) => names.includes(l.slot));
         const free = names.filter((n) => !locks.some((l) => l.slot === n));
         const shared = !free.length && besideClients ? spareOfClient(locks, names, procs) : null;
         if (!free.length && !shared) return { why: `every ${want.kind} slot is taken (${held.map(describeLock).join('; ')})${ahead.length ? `; ${ahead.length} run(s) ahead in the queue` : ''}` };
         if (ahead.length) return { why: `${ahead.length} run(s) ahead in the queue for a ${want.kind} slot (${ahead.map((e) => `pid ${e.toolPid}${e.what ? `, ${e.what}` : ''}`).join('; ')})` };
         // A held turn holds every slot, one it left unlocked too (a copy of this tool that knows fewer slots would).
-        const whole = locks.find((l) => l.whole && !l.collecting && !(besideClients && l.client)) || !passes && wholeAhead({ scratch, ticket, locks, procs, listedAt, now, gentle });
+        const whole = locks.find((l) => l.whole && !l.collecting && !(besideClients && l.client)) || !passes && wholeAhead({ scratch, ticket, locks, procs, listedAt, now, gentle, due });
         if (whole) return { behindWhole: true, why: `${whole.client ? 'a test client' : 'a whole-computer turn'} goes first (pid ${whole.toolPid}${whole.what ? `, ${whole.what}` : ''})` };
-        const first = want.kind === 'build' && serverAhead({ scratch, settings, locks: withHeld(locks, procs), procs, listedAt, since: ticketTime(ticket), freeGb: freemem(), gentle });
+        const first = want.kind === 'build' && !due && serverAhead({ scratch, settings, locks: withHeld(locks, procs), procs, listedAt, since: ticketTime(ticket), freeGb: freemem(), gentle });
         if (first) return { why: `an older server run goes first (pid ${first.toolPid}${first.what ? `, ${first.what}` : ''})` };
         const mem = memoryVerdict({ reserveGb, locks: memoryHolders(locks, procs), unmanaged: unmanagedServers(procs, locks), freeGb: freemem(), totalGb: totalmem(), keepFreeGb: want.keepFreeGb, what: want.kind === 'build' ? 'build' : 'server' });
         if (!mem.ok) return { why: `memory: ${mem.why}${held.length ? `; held: ${held.map(describeLock).join('; ')}` : ''}` };
@@ -900,6 +904,7 @@ function* slotSteps(opts, want, deps) {
         const at = now();
         const lock = { slot, command: want.command, what: want.what, toolPid: process.pid, ...owner, ...(want.kind === 'build' ? { build: true } : {}), serverPid: null, port: want.port || null, heapGb: want.heapGb, reserveGb, started: new Date(at).toISOString(), ...(want.place ? { place: true, until: new Date(at + want.place.minutes * 60000).toISOString() } : {}), ...(want.series ? { series: want.series.id || `${process.pid}-${Math.random().toString(36).slice(2, 10)}`, yields: true, baseGb: reserveGb, until: new Date(at + want.series.minutes * 60000).toISOString() } : {}), memory: mem.why };
         fs.writeFileSync(lockFile(scratch, slot), `${JSON.stringify(lock, null, 2)}\n`, { flag: deps.noExclusive || shared ? 'w' : 'wx' });
+        if (due) countShort(scratch);
         return { slot, lock, mem, gentle, shared };
       };
       let got;
@@ -976,7 +981,7 @@ function* slotSteps(opts, want, deps) {
 //     later ones wait until it has had its turn (wholeAhead). A series goes first only if it queued before it: five of
 //     them, waiting since the last turn's end, kept a turn from its start and every build behind it idle (2026-12-24);
 //   - one asked for with `first` (only at the author's word) stands before all of them: its ticket carries a time before
-//     any other's, which older copies understand too, and nobody who only waits goes before it;
+//     any other's, which older copies understand too, and nobody who only waits goes before it but a short build that is due;
 //   - one that stands behind ("an order") gives back what it has collected while anyone who doesn't waits;
 //   - while it collects it takes each slot that comes free, since older copies of this tool know nothing of its ticket
 //     but do respect a lock. It gives them all back while a Minecraft client runs outside the slots, while a server is
@@ -1158,6 +1163,34 @@ function lastWholeEnd(scratch, locks, now) {
   return ended;
 }
 
+// ---- a short build, at the author's word (2027-01-02): one that says it takes at most SHORT_BUILD_MINUTES ("short" in its ticket,
+// kept by limitBuild) and has waited GAP_WAIT_MS when a whole turn ends goes next: before every waiting whole turn, one with
+// `first` too, before the other builds and older servers, and also if it stands behind ("an order"). As many as there are build
+// slots may, then nobody more until the next whole turn has ended: how many did stands as "gap" beside that end.
+const SHORT_BUILD_MINUTES = 3;
+const GAP_WAIT_MS = 15 * 60000;
+const isShort = (minutes) => minutes > 0 && minutes <= SHORT_BUILD_MINUTES;
+
+// Those of these tickets that go next, oldest first.
+function shortsDue(scratch, tickets, lastEnd) {
+  const due = lastEnd ? tickets.filter((t) => t.file.startsWith('build-') && isShort(t.short) && arrival(ticketTime(t.file)) <= lastEnd - GAP_WAIT_MS) : [];
+  if (!due.length) return due;
+  const { gap = 0 } = readTwice(path.join(slotsDir(scratch), WHOLE_LAST)) || {};
+  return due.sort((a, b) => arrival(ticketTime(a.file)) - arrival(ticketTime(b.file))).slice(0, Math.max(0, BUILD_SLOTS.length - gap));
+}
+function countShort(scratch) {
+  const file = path.join(slotsDir(scratch), WHOLE_LAST);
+  const last = readTwice(file);
+  if (last && !last.unreadable) fs.writeFileSync(file, `${JSON.stringify({ ...last, gap: (last.gap || 0) + 1 })}\n`);
+}
+// The same for one that waits, from the files alone.
+function shortDue(scratch, ticket, alive = pidAlive) {
+  const last = readLock(path.join(slotsDir(scratch), WHOLE_LAST)) || {};
+  const dir = queueDir(scratch);
+  const tickets = fs.readdirSync(dir).filter((f) => f.startsWith('build-') && f.endsWith('.json')).map((f) => ({ ...readLock(path.join(dir, f)), file: f })).filter((t) => t.file === ticket || alive(t.toolPid));
+  return shortsDue(scratch, tickets, last.ended || last.between).some((t) => t.file === ticket);
+}
+
 // A held server is up for hours, for a person, and a place for another program: a whole turn waits for either to end
 // without holding anything up.
 const isHold = (l) => l.command === 'hold';
@@ -1166,11 +1199,12 @@ const isHold = (l) => l.command === 'hold';
 const goesBefore = (ticketFile, wholeFile, lastEnd) => ticketTime(ticketFile) < Math.max(ticketTime(wholeFile), lastEnd + (isBehind(wholeFile) ? FIRST_MS : 0));
 
 // The whole turn a run or build waits behind, or null. No ticket: one that is asked for only now.
-function wholeAhead({ scratch, ticket, locks, procs, listedAt, now, gentle }) {
+function wholeAhead({ scratch, ticket, locks, procs, listedAt, now, gentle, due }) {
   const front = queueEntries(scratch, 'whole', procs, listedAt).filter((e) => !gentle || e.pauses)[0];
   if (!front) return null;
   if (partHolders([{ toolPid: process.pid }], locks, procs).length) return null; // it runs under a slot's holder, who waits for it
   if (locks.some((l) => l.whole && l.whole === front.id)) return front; // it has begun to collect
+  if (due) return null;
   if (clientsOutside(procs, locks).length || locks.some(isHold)) return null; // it can't start now, so nothing waits for it
   return ticket && !front.first && goesBefore(ticket, front.file, lastWholeEnd(scratch, locks, now)) ? null : front;
 }
@@ -1306,7 +1340,8 @@ async function acquireAll(opts, want, deps = {}) {
     if (now() - shortSeen > SHORT_GAP_MS) short = new Map();
     shortSeen = now();
     const collects = others.length < locks.length;
-    const first = passes || want.first ? [] : waiting.filter((t) => (!collects || isBehind(ticket) && !isBehind(t.file)) && goesBefore(t.file, ticket, t.series ? 0 : lastEnd) && !(gentle && !smallTicket(t)) && !cannotFit(t, most));
+    const due = shortsDue(scratch, waiting, lastEnd);
+    const first = passes ? [] : waiting.filter((t) => (!collects || isBehind(ticket) && !isBehind(t.file)) && (due.includes(t) || !want.first && goesBefore(t.file, ticket, t.series ? 0 : lastEnd)) && !(gentle && !smallTicket(t)) && !cannotFit(t, most));
     if (first.length) return stop(`${first.length} waiting run(s) or build(s) go first (${first.map((t) => `pid ${t.toolPid}${t.what ? `, ${t.what}` : ''}`).join('; ')})`);
     const since = new Date(now()).toISOString();
     const ends = want.minutes ? new Date(now() + want.minutes * 60000).toISOString() : undefined; // not `until`, which a slot's row shows
@@ -1589,11 +1624,14 @@ const KEEP_MS = 4 * 60000;
 // deps.minutes: how long one call may take; then its Gradle (or, without one, all that it has
 // started) is ended and the result says timedOut. The call blocks this
 // process, so a small helper of its own keeps the time (limitMain). A mutant set gives each piece PIECE_MINUTES.
+// At most SHORT_BUILD_MINUTES, from deps.minutes or BUILD_MINUTES_ENV, make it a short build: it may go between two whole turns, and
+// at its limit all that it has started ends, and the tool itself if it still holds the slot. Not with deps.keep, which holds on.
 const BUILD_MINUTES = 60;
 const PIECE_MINUTES = 15;
 const LIMIT_ARG = '--end-build-after';
-function limitBuild(scratch, slot, minutes) {
-  const child = spawn(process.execPath, [__filename, LIMIT_ARG, String(minutes * 60000), String(process.pid), slot, scratch], { stdio: ['ignore', 'ignore', 'inherit'], windowsHide: true });
+const overText = (minutes) => `ENDED BY THE LINE: the ${Number(minutes)} min that this build had stated are over. That is no verdict on what it built or tested: start it again with more time, or without stated minutes`;
+function limitBuild(scratch, slot, minutes, short) {
+  const child = spawn(process.execPath, [__filename, LIMIT_ARG, String(minutes * 60000), String(process.pid), slot, scratch, ...(short ? [String(short)] : [])], { stdio: ['ignore', 'ignore', 'inherit'], windowsHide: true });
   child.on('error', (e) => console.error(`note: this build has no time limit (${e.message})`));
   child.unref();
   return () => child.kill();
@@ -1603,34 +1641,38 @@ function limitBuild(scratch, slot, minutes) {
 // itself then goes on and can say what failed. Without one, all that the call has started: a script held its slot past its
 // limit in a PowerShell, which carries no mark, and two whole turns lost their time (2026-12-25). What the tool had started
 // before the call is older than the helper (pid me) and is left alone, and so is the lean line's runner, which serves everyone.
-function pastLimit(procs, { tool, slot, me }) {
+function pastLimit(procs, { tool, slot, me, short }) {
   const gradle = tree(procs, wrappers({ build: true, slot }, tree(procs, [tool])).map((p) => p.pid));
-  if (gradle.length) return { what: `the Gradle in ${slot}`, its: gradle };
+  if (gradle.length && !short) return { what: `the Gradle in ${slot}`, its: gradle };
   const helper = procs.find((p) => p.pid === me);
   const begun = procs.filter((p) => p.ppid === tool && p.pid !== me && !(helper && p.born < helper.born)).map((p) => p.pid);
   const runner = new Set(tree(procs, procs.filter((p) => /line\.js"?\s+runner\b/.test(String(p.cmd || ''))).map((p) => p.pid)).map((p) => p.pid));
-  return { what: `what pid ${tool} had started in ${slot}`, its: tree(procs, begun).filter((p) => !runner.has(p.pid)) };
+  return { what: `what pid ${tool} had started in ${slot}`, its: [...new Set([...gradle, ...tree(procs, begun).filter((p) => !runner.has(p.pid))])] };
 }
 
 // The helper: keeps the priority beside another heavy game, and ends the call at its limit.
-function limitMain([ms, tool, slot, scratch]) {
+function limitMain([ms, tool, slot, scratch, short]) {
   const end = Date.now() + Number(ms);
+  let ended = false;
   setInterval(() => {
     if (!pidAlive(Number(tool))) process.exit();
     if (Date.now() < end) return gameLook(scratch, { small: true, root: Number(tool) }); // for the priority: a build finishes in any case
     const procs = listProcesses();
-    const { what, its } = pastLimit(procs, { tool: Number(tool), slot, me: process.pid });
+    const { what, its } = pastLimit(procs, { tool: Number(tool), slot, me: process.pid, short });
+    const itself = short && (ended || !its.length); // a short build's tool that does not let go though its programs have ended
     const limit = `time limit of ${Math.round(Number(ms) / 6000) / 10} min`;
-    if (its.length) console.error(`ended after its ${limit}: ${what}, ${its.length} process(es): ${its.map((p) => `${p.name} ${p.pid}`).join(', ')}`);
+    if (itself) console.error(overText(short));
+    else if (its.length) console.error(`ended after its ${limit}: ${what}, ${its.length} process(es): ${its.map((p) => `${p.name} ${p.pid}`).join(', ')}`);
     else console.error(`the ${limit} is over, and nothing is left to end: pid ${tool} itself works on and still holds ${slot}`);
-    for (const p of its) {
+    for (const p of itself ? [...its, { pid: Number(tool) }] : its) {
       try {
         process.kill(p.pid, 'SIGKILL');
       } catch (e) {
         if (e.code !== 'ESRCH') console.error(`note: pid ${p.pid} could not be ended (${e.message})`);
       }
     }
-    process.exit();
+    if (!short || itself) process.exit();
+    ended = true;
   }, Math.min(5000, Number(ms)));
 }
 // Between two calls it also pauses for the author's game: it gives its slot back, so that a server the author holds has the
@@ -1650,6 +1692,8 @@ function withBuildSlot(what, fn, deps = {}) {
   if ((before && !(before === 'whole' && env[WHOLE_ENV])) || !fs.existsSync(path.join(scratch, SCRATCH_MARKER))) return fn(BUILD_SLOTS.includes(before) ? [`-D${BUILD_MARKER}=${before}`] : []);
   const tool = path.basename(process.argv[1] || 'node');
   const now = deps.now || Date.now;
+  const stated = deps.minutes || !deps.keep && Number(env[BUILD_MINUTES_ENV]) || 0;
+  const short = !deps.keep && isShort(stated) ? stated : undefined;
   if (kept && (kept.scratch !== scratch || now() >= kept.until)) dropKept();
   let back = null; // { ticketAt, left }
   const turn = env[WHOLE_ENV]; // a whole turn answers for all that runs in it (headless-test.js)
@@ -1660,7 +1704,7 @@ function withBuildSlot(what, fn, deps = {}) {
     dropKept();
   }
   if (!kept) {
-    const slot = acquireSlotSync({ scratch, wait: deps.wait }, { kind: 'build', command: 'build', reserveGb: BUILD_RESERVE_GB, keepFreeGb: BUILD_KEEP_FREE_GB, tool, what, began, ...(back ? { ticketAt: back.ticketAt } : {}) }, deps);
+    const slot = acquireSlotSync({ scratch, wait: deps.wait }, { kind: 'build', command: 'build', reserveGb: BUILD_RESERVE_GB, keepFreeGb: BUILD_KEEP_FREE_GB, tool, what, began, short, ...(back ? { ticketAt: back.ticketAt } : {}) }, deps);
     began = true;
     kept = { slot, scratch, until: now() + (back ? back.left : KEEP_MS) };
     process.removeListener('exit', dropKept);
@@ -1669,9 +1713,10 @@ function withBuildSlot(what, fn, deps = {}) {
   const { slot } = kept;
   let done = false;
   env[BUILD_ENV] = slot.slot;
-  const minutes = deps.minutes || BUILD_MINUTES;
+  const minutes = stated || BUILD_MINUTES;
   const from = Date.now();
-  const inTime = limitBuild(scratch, slot.slot, minutes);
+  const inTime = limitBuild(scratch, slot.slot, minutes, short);
+  let passed = false;
   try {
     if (!turn) slot.update({ until: new Date(now() + minutes * 60000).toISOString() }); // for `slots` alone: a turn that waits can see who is late
   } catch (e) {
@@ -1680,10 +1725,12 @@ function withBuildSlot(what, fn, deps = {}) {
   try {
     const result = fn([`-D${BUILD_MARKER}=${slot.slot}`]);
     done = true;
+    passed = Boolean(result) && result.status === 0;
     if (result && (result.status || result.signal) && Date.now() - from >= minutes * 60000) result.timedOut = true;
     return result;
   } finally {
     inTime();
+    if (short && !passed && Date.now() - from >= minutes * 60000) process.once('exit', () => fs.writeSync(2, `${overText(short)}\n`)); // after all that the tool still says
     if (before) env[BUILD_ENV] = before;
     else delete env[BUILD_ENV];
     if (!deps.keep || !done || now() >= kept.until) dropKept();
@@ -1773,21 +1820,26 @@ function status(scratch, deps = {}) {
   if (open) L.unshift(`EVERYTHING STANDS STILL: ${open.why}`);
   const still = open || other.bars && !other.gentle;
   const time = (deps.now || Date.now)();
+  const clock = (iso) => iso.replace(/^.*T(\d\d:\d\d).*$/, '$1 UTC');
   const until = (e) => (!e.givesUp ? 'gives up: not known (an older copy)' : `gives up ${e.givesUp.replace(/^.*T(\d\d:\d\d).*$/, '$1 UTC')}, in ${Math.max(0, Math.round((Date.parse(e.givesUp) - time) / 60000))} min`);
+  const shorts = shortsDue(scratch, queueEntries(scratch, 'build', procs, listedAt), lastWholeEnd(scratch, locks, () => time));
+  const shortText = (e) => {
+    const from = arrival(ticketTime(e.file)) + GAP_WAIT_MS;
+    return `, a short build (${e.short} min) that goes ${shorts.some((x) => x.file === e.file) ? 'next, before every whole turn' : `next when a whole turn ends${time < from ? ` after ${clock(new Date(from).toISOString())}` : ''}`}`;
+  };
   if (still) L.push('  the waits below stand still too: each gives up later by as long as this lasts');
   for (const k of ['whole', 'pack', 'bare', 'build']) {
     const all = queueEntries(scratch, k, procs, listedAt);
     const q = k === 'whole' ? all.filter((e) => !e.client) : all;
     const c = all.filter((e) => !q.includes(e));
     if (c.length) L.push(`  waiting as a test client: ${c.map((e) => `pid ${e.toolPid}${e.what ? ` (${e.what}, ${gb(e.client.gb)})` : ''}, ${until(e)}`).join('; ')}`);
-    if (q.length) L.push(`  waiting for ${k === 'whole' ? 'the whole computer' : `a ${k} slot`}: ${q.map((e) => `pid ${e.toolPid}${e.what ? ` (${e.what})` : ''}${e.first ? ', FIRST IN THE LINE at the author\'s word' : ''}${e.away ? ', a series that gave way to a whole turn' : ''}, ${until(e)}`).join('; ')}`);
+    if (q.length) L.push(`  waiting for ${k === 'whole' ? 'the whole computer' : `a ${k} slot`}: ${q.map((e) => `pid ${e.toolPid}${e.what ? ` (${e.what})` : ''}${e.first ? ', FIRST IN THE LINE at the author\'s word' : ''}${e.away ? ', a series that gave way to a whole turn' : ''}${k === 'build' && isShort(e.short) ? shortText(e) : ''}, ${until(e)}`).join('; ')}`);
   }
   const soon = still ? 'would have the memory, once things go on' : 'may start now';
   // Why one asked for now would wait whatever the memory: slotSteps' own questions, in its order. A session read "a new
   // build may start now" in another's whole turn, and three light tests ran into measurements (2026-12-30).
   const held = locks.find((l) => l.whole && !l.collecting && !l.client);
   const clients = clientTurns(locks);
-  const clock = (iso) => iso.replace(/^.*T(\d\d:\d\d).*$/, '$1 UTC');
   const till = (l) => (!l.ends ? `since ${clock(l.started)}` : Date.parse(l.ends) > time ? `until ${clock(l.ends)} at the latest` : `past its time, ${clock(l.ends)}`);
   const heldTill = held && till(held);
   const clientsRun = `${clients.length === 1 ? 'a test client runs' : `${clients.length} test clients run`} (${clients.map((l) => `pid ${l.toolPid} ${till(l)}`).join('; ')})`;
@@ -1825,7 +1877,7 @@ function status(scratch, deps = {}) {
 }
 
 module.exports = {
-  LINE_ENV, NOT_AFTER_ENV, clockOf, ticketTime, ticketName, standsBehind, placed, keepPlace, pidAlive, olderTicket, cannotUse, seriesCrowded,
+  LINE_ENV, NOT_AFTER_ENV, BUILD_MINUTES_ENV, SHORT_BUILD_MINUTES, GAP_WAIT_MS, isShort, shortDue, clockOf, ticketTime, ticketName, standsBehind, placed, keepPlace, pidAlive, olderTicket, cannotUse, seriesCrowded,
   BARE_SLOTS, BUILD_SLOTS, BUILD_RESERVE_GB, BUILD_KEEP_FREE_GB, NONHEAP_GB, BARE_NONHEAP_GB, ALL_SLOTS, KEEP_TOTAL_GB, KEEP_FREE_GB, PAIR_KEEP_FREE_GB, UNUSED_MS, PAIR_LEAST_GB, PAIR_SHORT_MS, unusedMs, memoryGuard, BROKEN_MS, RECHECK_MS, MAX_PACK_SLOTS, SLOT_MARKER, SLOT_PORTS, POLL_MS,
   readSettings, writeSettings, slotNames, listProcesses, heldGb, runsAs, lockAlive, xmxGb, unmanagedServers, liveLocks, LIST_TRIES, PS_UTF8, WAIT_MIN, LONG_WAIT_MIN, GAVE_UP, SHORT_MS,
   asksToGiveWay, giveWay, awayFile,
