@@ -143,7 +143,7 @@ public final class StickBlock extends BaseEntityBlock {
     static boolean take(final ServerPlayer player, final StickEntity stick) {
         if (stick.held().isEmpty() || !may(player, stick.getBlockPos(), TouchKind.EXTRACT)) return false;
         if (stick.busy()) {
-            stick.say(Word.BUSY, 0);
+            stick.say(player, Word.BUSY, 0);
             return false;
         }
         final ItemStack out = stick.lifted();

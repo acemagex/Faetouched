@@ -4,11 +4,13 @@ summary: Design for smithing read by the metal's glow, in four hands-on steps at
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-24
+updated: 2027-01-01
 depends_on:
   - suite/stint/docs/architecture.md
   - suite/anneal/docs/architecture.md
+  - suite/anneal/docs/patterns.md
 relates_to:
+  - knowledge/gameplay/professions/grades-by-craft.md
   - knowledge/gameplay/professions/bloomery.md
   - knowledge/gameplay/professions/craft-designs.md
   - knowledge/gameplay/professions/vein-by-ear.md
@@ -21,7 +23,7 @@ relates_to:
 
 A smith reads heat by eye. Ore becomes a tempered blade in four acts ([issue 53](https://github.com/acemagex/Faetouched/issues/53)): the **bloomery**, the **anvil**, the **quench** and **tempering**. **Bog iron goes through all four, hardening and tempering included; steel later reaches a higher best** (the author, 2026-12-23). The bloomery gives **a raw lump that is hammered clean first**, one more step before the blade (the author, 2026-12-24). Welding, grinding, hafting and casting are outside this design.
 
-**Every figure and sound here is a placeholder.** All four stations are built, with one test blade that goes from ore to tempered; how they work and every file format are in [Anneal's docs](../../../suite/anneal/docs/index.md).
+**Every figure and sound here is a placeholder.** All four stations are built, and a blade, a pickaxe head and an axe head go from ore to tempered; how they work and every file format are in [Anneal's docs](../../../suite/anneal/docs/index.md).
 
 ## The Idea That Holds It Together
 
@@ -45,7 +47,8 @@ In still air a piece loses heat fast while bright and slowly while dull: yellow 
 **1. Bloomery.** The player lays fuel and ore in turn, up to four layers of ore, and lights it. Each pull of the bellows raises the flame's heat, which sinks again by itself. The smith keeps the flame **yellow** until the iron has formed, about 85 seconds for a full charge: too dull and no iron forms, white and the iron burns. Each layer done changes how the next one draws, so a steady beat does not do, and **good fuel burns steadier** than poor fuel. The share of time held in the band sets the iron's **Purity**, and each layer comes out as a hot raw lump. Its rules are in [The Bloomery](bloomery.md), and how it works in [Anneal's page](../../../suite/anneal/docs/bloomery.md).
 
 **2. Anvil.** The piece is heated on the forge hearth, carried over and struck with a hammer.
-- What comes from the bloomery is a raw lump: about 6 blows clean it, and it is the blade's blank then, still on the anvil and still hot.
+- What comes from the bloomery is a raw lump: about 6 blows clean it, and it is an iron blank then, still on the anvil and still hot.
+- **A pattern says what the blank becomes** ([below](#what-it-becomes-a-pattern)).
 - A blow cools it by 20 degrees. A yellow piece takes about 7 blows before it is dull; one drawn just short of white takes 9.
 - The blade needs 18 blows, so a careful smith takes 3 heats and a bold one 2. **Fewer heats make a better piece.**
 - A blow on dull metal shapes nothing and leaves a crack. Heating it white burns it.
@@ -58,6 +61,23 @@ In still air a piece loses heat fast while bright and slowly while dull: yellow 
 
 **4. Tempering.** A hard piece laid on the forge hearth lies beside the fire, its back to it, and the bellows do not reach it. Colours run from the back to the edge: straw, bronze, purple, blue, each about 2 seconds at the edge. The smith lifts it when the wanted one arrives, and the blade is finished. Straw is hard and brittle; blue is tough and soft. **None is a mistake.** Past blue the hardness is gone, and it goes back to the quench.
 
+## What It Becomes: A Pattern
+
+**The smith chooses by a pattern** (the author, 2027-01-01), a flat wooden shape of the thing. Two ways to pick one, both wanted: **use it from the hand, or hang it on a board beside the anvil and pick it there.**
+
+- **From the hand** is built: use the anvil with the pattern, and it stands at the anvil's foot for all to see. With none there a blank can't be struck, and the hammer does no harm. The first good blow on the clean blank decides ([every rule](../../../suite/anneal/docs/patterns.md)).
+- **The board** is not built. It is a block of [Hand and Hearth](../suite-roadmap/hand-and-hearth.md) for six patterns. A click on one picks it for the nearest anvil within 3 blocks. What is picked there, or laid by hand, last counts, and a pattern is never used up.
+
+| Pattern | The blank becomes |
+|---|---|
+| `anneal:blade_pattern` | `anneal:plain_blade`, which fits the test sword |
+| `faetouched:pattern_pickaxe_head` | `faetouched:haft_pickaxe_head` |
+| `faetouched:pattern_axe_head` | `faetouched:haft_axe_head` |
+
+All three take the same blows, quench and tempering, and carry the same grades. **Their recipes are placeholders,** a few wooden slabs and a piece of charcoal to draw with (`minecraft/kubejs/server_scripts/faetouched_smithing.js`); so are their pictures.
+
+**To add one:** the item in `startup_scripts/faetouched_smithing.js`, its name, model and picture, a recipe, and a work file beside `minecraft/kubejs/data/faetouched/anneal/work/axe_head.json`.
+
 ## Good and Bad Results
 
 | Property | Set by | Values |
@@ -66,7 +86,7 @@ In still air a piece loses heat fast while bright and slowly while dull: yellow 
 | `Forging` | Heats, cracks, burns, hardness and warp | 0 to 100%, a share of the best its metal gives: 60% for iron with no Purity, 85% for pure iron, and more for steel later (placeholders). So a small mistake shows on any metal |
 | `Temper` | Tempering | untempered, straw, bronze, purple, blue. An untempered piece is not finished yet, so no smith's blade is that; it is the value of a blade that carries none |
 
-**A bad smith can lose metal** (the author, 2026-12-22). Small mistakes only make a poorer piece; burning it or cracking it badly enough destroys some or all of it. How badly is a placeholder: the first build sets a clear limit, shows the danger before it is reached, and never takes metal for a crash, a logout or a full inventory. In the first builds these show in the tooltip and do nothing in use; what they do belongs with [Haft and Helm](../suite-roadmap/haft-and-helm.md).
+**A bad smith can lose metal** (the author, 2026-12-22). Small mistakes only make a poorer piece; burning it or cracking it badly enough destroys some or all of it. How badly is a placeholder: the first build sets a clear limit, shows the danger before it is reached, and never takes metal for a crash, a logout or a full inventory. What they do in use is in [Grades by Craft](grades-by-craft.md).
 
 **Colour is never the only sign.** A blow on good metal clangs and on dull metal clacks, white metal spits sparks, and the piece's tooltip names its colour.
 
@@ -93,7 +113,7 @@ Smithing is a suite mod of its own, **Anneal** (`anneal`), named by the author o
 
 ## Smallest Version First
 
-**The anvil and the forge hearth, with one test blade.** It proves the glow, the cooling, the blows and the count of heats, which everything else rests on. The quench and tempering follow it, then the bloomery. All three parts are built (`/anneal setup` places the stations); what a blade's grades do in use is next.
+**The anvil and the forge hearth, with one test blade.** It proves the glow, the cooling, the blows and the count of heats, which everything else rests on. The quench and tempering follow it, then the bloomery. All three parts are built (`/anneal setup` places the stations); what the grades do in use is in [Grades by Craft](grades-by-craft.md).
 
 ## Tests Without the Author
 
@@ -109,10 +129,10 @@ Smithing is a suite mod of its own, **Anneal** (`anneal`), named by the author o
 Anneal ships its own assets, under `suite/anneal/src/main/resources/assets/anneal/`. The files for the hearth, the anvil, the trough, the hammer and the blade are listed in [its architecture page](../../../suite/anneal/docs/architecture.md), and the bloomery's on [its own](../../../suite/anneal/docs/bloomery.md#art-and-sound-files), with what stands in for each. Still to come:
 
 - **Model:** `models/item/tongs.json`.
+- **The pack's patterns,** scripted placeholders now, in `minecraft/kubejs/assets/faetouched/textures/item/`: `pattern_pickaxe_head.png`, `pattern_axe_head.png`. They have to be told apart from three blocks away.
 
 Inputs already in the pack: `minecraft:raw_iron`, `minecraft:charcoal`, water, and `createdieselgenerators:plant_oil`.
 
 ## Questions for the Author
 
-1. **What is the first real thing forged?** Default: a plain knife blade, for testing only.
-2. **Does a second player strike?** Default: not together, but anyone may take over a piece.
+1. **Does a second player strike?** Default: not together, but anyone may take over a piece.

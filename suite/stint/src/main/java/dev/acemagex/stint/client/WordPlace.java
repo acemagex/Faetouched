@@ -40,18 +40,29 @@ record WordPlace(int x, int y, int wide, int high) {
 
     /** The place just right of the work, at the height of the eye where the work is that tall; the crosshair when the work is all around. */
     static Vector2f besideOf(final View view, final AABB work, final int screenWide, final int screenHigh) {
-        final Vector2f crosshair = new Vector2f(screenWide / 2F, screenHigh / 2F);
+        return rightOf(view, work, screenWide, screenHigh).orElseGet(() -> new Vector2f(screenWide / 2F, screenHigh / 2F));
+    }
+
+    private static Optional<Vector2f> rightOf(final View view, final AABB work, final int screenWide, final int screenHigh) {
         float right = -Float.MAX_VALUE;
         for (int i = 0; i < 8; i++) {
             final Vec3 corner = new Vec3((i & 1) == 0 ? work.minX : work.maxX, (i & 2) == 0 ? work.minY : work.maxY, (i & 4) == 0 ? work.minZ : work.maxZ);
             final Optional<Vector2f> at = view.seen(corner, screenWide, screenHigh);
             // a corner beside or behind the eye: the work has no edge on the screen
-            if (at.isEmpty()) return crosshair;
+            if (at.isEmpty()) return Optional.empty();
             right = Math.max(right, at.get().x);
         }
         final Vec3 middle = work.getCenter();
         final double y = Mth.clamp(view.eye().y - 0.1, work.minY + 0.1, work.maxY - 0.1);
-        return new Vector2f(right, view.seen(new Vec3(middle.x, y, middle.z), screenWide, screenHigh).map(v -> v.y).orElse(crosshair.y));
+        return Optional.of(new Vector2f(right, view.seen(new Vec3(middle.x, y, middle.z), screenWide, screenHigh).map(v -> v.y).orElse(screenHigh / 2F)));
+    }
+
+    /** Where words of this size stand on beside work the player has looked away from: on its side of the crosshair, and nowhere once its edge is off the screen (0.33.0). */
+    static Optional<WordPlace> passed(final View view, final AABB work, final int screenWide, final int screenHigh, final int widest, final int rows) {
+        return rightOf(view, work, screenWide, screenHigh).filter(at -> at.x >= 0 && at.x <= screenWide && at.y >= 0 && at.y <= screenHigh).map(at -> {
+            final WordPlace right = of(screenWide, screenHigh, widest, rows, at);
+            return at.x >= screenWide / 2F ? right : new WordPlace(Math.max(EDGE, Math.min(Math.round(at.x) + GAP, screenWide / 2 - CLEAR - widest)), right.y(), widest, right.high());
+        });
     }
 
     /** How long a row may be before it wraps: it has to fit between the crosshair and the screen's edge. */
