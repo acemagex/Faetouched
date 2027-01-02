@@ -1533,7 +1533,8 @@
       "depends_on": [
         "suite/stint/docs/architecture.md",
         "suite/anneal/docs/architecture.md",
-        "suite/anneal/docs/patterns.md"
+        "suite/anneal/docs/patterns.md",
+        "suite/handandhearth/docs/board.md"
       ],
       "relates_to": [
         "knowledge/gameplay/professions/grades-by-craft.md",
@@ -1891,6 +1892,32 @@
       "relates_to": [
         "knowledge/gameplay/textiles-built.md",
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md"
+      ]
+    },
+    "knowledge/gameplay/textiles-sea-silk.md": {
+      "id": "knowledge/gameplay/textiles-sea-silk.md",
+      "title": "Sea Silk (Clams, Methane, Byssus)",
+      "summary": "Sea silk as built: methane pockets under warm and mild seas, the fae clam that lives on one, its strand, the byssus and the cloth.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2027-01-01",
+      "depth": 1,
+      "covers": [
+        "minecraft/kubejs/startup_scripts/faetouched_sea_silk.js",
+        "minecraft/kubejs/server_scripts/faetouched_sea_silk.js",
+        "minecraft/kubejs/data/faetouched/sea_silk.json",
+        "minecraft/kubejs/data/faetouched/effluvia/emission/**",
+        "minecraft/kubejs/data/faetouched/worldgen/configured_feature/methane_pocket.json",
+        "minecraft/kubejs/data/faetouched/worldgen/placed_feature/methane_pocket.json",
+        "prototypes/textiles/paint-sea-silk.js"
+      ],
+      "depends_on": [
+        "knowledge/gameplay/textiles.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/textiles-built.md",
+        "knowledge/gameplay/gases/catalog-and-simulation.md",
+        "knowledge/gameplay/suite-roadmap/effluvia.md"
       ]
     },
     "knowledge/gameplay/textiles.md": {

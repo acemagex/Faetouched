@@ -129,6 +129,8 @@
 
 - [Moon Silk (Moths, Worms, Cocoons)](knowledge/gameplay/textiles-moon-silk.md): Moon silk as built: moths that come by night, the leaf-lined frame they lay on, worms and cocoons, steam, boiling, the reeler and the cloth.
 
+- [Sea Silk (Clams, Methane, Byssus)](knowledge/gameplay/textiles-sea-silk.md): Sea silk as built: methane pockets under warm and mild seas, the fae clam that lives on one, its strand, the byssus and the cloth.
+
 - [Textiles (Fibre to Magical Cloth)](knowledge/gameplay/textiles.md): Textiles: the author's design for the whole craft: principles, the six fibre chains, loom, finishing, dyes; what is built has pages of its own.
 
 ## World Domain (v2)

@@ -75,6 +75,18 @@
       "summary": "Moon silk as built: moths that come by night, the leaf-lined frame they lay on, worms and cocoons, steam, boiling, the reeler and the cloth."
     },
     {
+      "id": "textiles-sea-silk",
+      "category": "gameplay",
+      "date": "2027-01-01",
+      "title": "Sea Silk (Clams, Methane, Byssus)",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/textiles-sea-silk.md",
+      "summary": "Sea silk as built: methane pockets under warm and mild seas, the fae clam that lives on one, its strand, the byssus and the cloth."
+    },
+    {
       "id": "custom-mob-engineering",
       "category": "world",
       "date": "2027-01-01",

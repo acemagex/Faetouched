@@ -2,6 +2,19 @@
 
 New entries go at the top. Full October–December 2026 history is preserved in [archive/log-2026-q4.md](archive/log-2026-q4.md).
 
+## 2027-01-02
+
+- **These are in the game now, put in together:** each passed its own tests, the set seven tests of the pack on a server, and the whole pack went through the door of the author's own castle and back.
+  - **The castle no longer stands still when a world is chosen (Wicket 0.13.0):** the world's data is read beside the drawing. The longest picture is 0.13 s, where it was 1.2 s ([how](../suite/wicket/docs/index.md)).
+  - **Tiny hands furnish what they build (Dwindle 0.11.0),** tiny blocks keep the grade and the name of their block (0.12.0, Qualia 0.15.0), and light falls on them as on real ones, with shaders and without (0.13.0, Heddle 0.39.0, Faetouched Fixes 1.44.0).
+  - **A board beside the anvil to pick a pattern from (Hand and Hearth 0.10.0, Anneal 0.4.0; the author's idea).**
+  - **Qualia 0.15.0 and Cotter 0.3.0: a graded block keeps its grade on Create's contraptions,** through a save and a cart's item too.
+  - **Sea silk, the fifth fibre:** pockets of methane under warm and mild seas, and a clam over each ([how](gameplay/textiles-sea-silk.md)).
+  - **Creatures can swim by our own way-finding (Instinct 0.41.0).** It is off for every creature of the pack.
+- **Mended: a click on a half-built scutcher or hackler says again what it lacks.** Since December 31 it threw, because a check made for the Bone Works also ran for machines without a schematic. Test `TX3` found it, two days late: it had not been played when the shared function changed.
+- **The author's choice for the second castle:** its moon has snow with seas of blue ice.
+- **Two whole packs can be tested at once on a computer with 32 GB,** with 4.6 GB of game memory each: both were done in 282 s, one after the other takes about 516.
+
 ## 2027-01-01
 
 - **These are in the game now, put in together:** each passed its own tests, the set four kinds of tests on a server, and the whole pack went through the door of the author's own castle and back.

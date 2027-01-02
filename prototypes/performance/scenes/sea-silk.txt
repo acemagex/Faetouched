@@ -1,0 +1,188 @@
+# Sea silk (knowledge/gameplay/textiles-sea-silk.md): a methane pocket put under a built sea, its clam, the strand it grows, and the pocket cut open.
+# Nothing is timed. What is not there is named in the log with "SEA SILK MISSING", and the scene goes on. The same words stand in four of its own
+# lines, which begin with STEP: those say only that it was looked for.
+# The player is a spectator for the pictures alone: the game has no random ticks near a spectator, and the clam grows by them.
+flat sea_silk
+waitworld
+window active
+shaders off
+opt renderDistance 6
+opt hideGui on
+cmd gamerule doDaylightCycle false
+cmd gamerule doWeatherCycle false
+cmd gamerule doMobSpawning false
+cmd gamerule sendCommandFeedback false
+cmd gamerule randomTickSpeed 0
+cmd difficulty peaceful
+cmd time set 5000
+cmd weather clear
+cmd kill @e[type=!minecraft:player]
+cmd gamemode spectator @s
+cmd tp @s 0 -34 -6 0 40
+cmd effect give @s minecraft:night_vision infinite 0 true
+settle 40
+# --- the floor of the sea: the black patch, its bubbles, the clam
+cmd fill -17 -60 -17 17 -47 17 minecraft:stone
+cmd fill -17 -50 -17 17 -47 17 minecraft:sand
+cmd fill -17 -46 -17 17 -36 17 minecraft:air
+cmd fill -17 -46 -17 17 -37 17 minecraft:barrier
+cmd fill -16 -46 -16 16 -37 16 minecraft:water
+wait 20
+cmd execute unless block 0 -46 0 faetouched:fae_clam run place feature faetouched:methane_pocket 0 -46 0
+wait 10
+cmd execute unless block 0 -46 0 faetouched:fae_clam run place feature faetouched:methane_pocket 0 -46 0
+wait 10
+cmd execute unless block 0 -46 0 faetouched:fae_clam run place feature faetouched:methane_pocket 0 -46 0
+wait 10
+cmd execute unless block 0 -46 0 faetouched:fae_clam run say SEA SILK MISSING: the pocket and its clam
+wait 60
+phase floor
+cmd tp @s 0.5 -42.5 -6.5 0 34
+wait 12
+look 0 34
+sleep 6
+shot floor-plain
+cmd tp @s 0.5 -46.4 -1.8 0 22
+wait 12
+look 0 22
+sleep 3
+shot clam-plain
+cmd tp @s 0.5 -30 -7.5 0 62
+wait 12
+look 0 62
+sleep 3
+shot from-above-plain
+shaders on
+sleep 20
+phase floor-shaders
+cmd tp @s 0.5 -42.5 -6.5 0 34
+wait 12
+look 0 34
+sleep 6
+shot floor-shaders
+cmd tp @s 0.5 -46.4 -1.8 0 22
+wait 12
+look 0 22
+sleep 3
+shot clam-shaders
+cmd tp @s 0.5 -30 -7.5 0 62
+wait 12
+look 0 62
+sleep 3
+shot from-above-shaders
+shaders off
+sleep 5
+# --- the strand, grown by the game's own random ticks, only faster. That needs a player who is no spectator
+cmd gamemode creative @s
+wait 5
+fly on
+cmd tp @s 0.5 -30 -7.5 0 62
+cmd gamerule randomTickSpeed 200
+wait 600
+cmd gamerule randomTickSpeed 0
+wait 5
+cmd execute unless block 0 -45 0 faetouched:sea_silk_strand run say SEA SILK MISSING: the strand
+cmd execute unless block 0 -36 0 faetouched:byssus_on_the_water run say SEA SILK MISSING: the byssus on the water
+cmd gamemode spectator @s
+phase grown
+cmd tp @s 0.5 -43 -8 0 0
+wait 12
+look 0 0
+sleep 6
+shot strand-plain
+cmd tp @s 0.5 -34 -3.5 0 42
+wait 12
+look 0 42
+sleep 3
+shot byssus-on-the-water-plain
+# --- cut open along the middle: this one has fed a clam for so many ticks, and some of its wrack has rotted further
+cmd fill -17 -60 -17 17 -37 -1 minecraft:barrier
+wait 20
+cmd tp @s 0.5 -50.5 -5.5 0 4
+wait 12
+look 0 4
+sleep 3
+shot cut-open-after-growing-plain
+# --- a fresh one, cut open: gas under the roof, rotting wrack on the bottom
+cmd fill -17 -60 -17 17 -47 17 minecraft:stone
+cmd fill -17 -50 -17 17 -47 17 minecraft:sand
+cmd fill -17 -46 -17 17 -36 17 minecraft:air
+cmd fill -17 -46 -17 17 -37 17 minecraft:barrier
+cmd fill -16 -46 -16 16 -37 16 minecraft:water
+wait 20
+cmd execute unless block 0 -46 0 faetouched:fae_clam run place feature faetouched:methane_pocket 0 -46 0
+wait 10
+cmd execute unless block 0 -46 0 faetouched:fae_clam run place feature faetouched:methane_pocket 0 -46 0
+wait 10
+cmd execute unless block 0 -46 0 faetouched:fae_clam run place feature faetouched:methane_pocket 0 -46 0
+wait 10
+cmd execute unless block 0 -46 0 faetouched:fae_clam run say SEA SILK MISSING: the pocket and its clam
+wait 60
+cmd fill -17 -60 -17 17 -37 -1 minecraft:barrier
+wait 20
+phase cut
+cmd tp @s 0.5 -45 -11 0 18
+wait 12
+look 0 18
+sleep 3
+shot cut-open-plain
+cmd tp @s 0.5 -50.5 -5.5 0 4
+wait 12
+look 0 4
+sleep 3
+shot cut-open-near-plain
+shaders on
+sleep 20
+phase cut-shaders
+cmd tp @s 0.5 -45 -11 0 18
+wait 12
+look 0 18
+sleep 3
+shot cut-open-shaders
+cmd tp @s 0.5 -50.5 -5.5 0 4
+wait 12
+look 0 4
+sleep 3
+shot cut-open-near-shaders
+shaders off
+sleep 5
+# --- the three grades of byssus: poor, plain, fine
+cmd fill -8 -60 20 8 -60 24 minecraft:stone
+cmd fill -5 -59 21 5 -58 23 minecraft:glass
+cmd fill -4 -59 22 4 -59 22 minecraft:water
+cmd fill -4 -58 22 4 -58 22 minecraft:air
+cmd setblock -3 -59 22 faetouched:sea_silk_strand[waterlogged=true]
+cmd setblock -3 -58 22 faetouched:byssus_on_the_water[age=1]
+cmd setblock 0 -59 22 faetouched:sea_silk_strand[waterlogged=true]
+cmd setblock 0 -58 22 faetouched:byssus_on_the_water[age=2]
+cmd setblock 3 -59 22 faetouched:sea_silk_strand[waterlogged=true]
+cmd setblock 3 -58 22 faetouched:byssus_on_the_water[age=3]
+cmd tp @s 0.5 -55.5 19.5 0 48
+wait 12
+look 0 48
+sleep 3
+shot grades-plain
+# --- the things, in the row of slots
+cmd gamemode creative @s
+cmd clear @s
+wait 5
+fly on
+cmd item replace entity @s hotbar.0 with faetouched:rotting_wrack
+cmd item replace entity @s hotbar.1 with faetouched:wasting_wrack
+cmd item replace entity @s hotbar.2 with faetouched:spent_wrack
+cmd item replace entity @s hotbar.3 with faetouched:blackened_silt
+cmd item replace entity @s hotbar.4 with faetouched:seeping_silt
+cmd item replace entity @s hotbar.5 with faetouched:byssus
+cmd item replace entity @s hotbar.6 with faetouched:combed_byssus
+cmd item replace entity @s hotbar.7 with faetouched:sea_silk_thread
+cmd item replace entity @s hotbar.8 with faetouched:sea_silk
+opt hideGui off
+wait 20
+cmd tp @s 0.5 -50 30 0 10
+wait 12
+look 0 10
+sleep 3
+shot things-plain
+phase end
+sleep 2
+quit

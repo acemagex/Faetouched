@@ -23,6 +23,7 @@ Canonical domain for how Faetouched plays — both live implemented mechanics (`
 | [Textiles](textiles.md) | proposal | draft | Author textile craft design (6 fibre chains, Jacquard loom, grass bleaching, woad vat) reconciled with Systems Suite |
 | [Textiles as Built](textiles-built.md) | spec | active | Flax, wool and thistledown in the game, step by step, by hand and by machine |
 | [Moon Silk](textiles-moon-silk.md) | spec | active | Moon moths, lined frames, silkworms, cocoons and the reeler, as built |
+| [Sea Silk](textiles-sea-silk.md) | spec | active | Methane pockets under the sea, fae clams, byssus and the cloth, as built |
 | [Professions](professions/index.md) | router | draft | 10-profession incremental direction (+ Carpenter), reusable structural patterns, and pack craft designs (Smithing, Equipment, Carpentry, Alchemy) |
 | [Magic (Pack Design)](magic.md) | proposal | draft | Faetouched's 4 magic schools, what may be taken from Rift Wizard 3, four-face staff alignment with Cantrip, dungeons, solo towers, and Segments 5–7 |
 | [Enchanting & Mining](enchanting-and-mining.md) | proposal | draft | Vanilla enchanting removal & Enchantment Ledger, Knack mining abilities, Builder's Floor, and upcoming vein stints (`B-236`) |

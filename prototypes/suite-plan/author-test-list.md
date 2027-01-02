@@ -2,15 +2,15 @@
 
 What is waiting for you in the game, and nothing else. Say only what is wrong: "A2 ok" closes A2, and a line you say nothing about worked. **A2.3** is step 3 of A2. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.37.0, Dwindle 0.10.0, Qualia 0.13.1, Knack 0.4.4, Stint 0.33.0, Lode 0.2.3, Trellis 0.7.1, Instinct 0.40.0, Haft and Helm 0.7.0, Anneal 0.3.0, Cantrip 0.27.0, Helve 0.8.0, Hand and Hearth 0.9.0, Pollard 0.8.0, Nock 0.7.3, Effluvia 0.1.0, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Wicket 0.12.0, Faetouched Fixes 1.43.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.39.0, Dwindle 0.13.0, Qualia 0.15.0, Knack 0.4.4, Stint 0.33.0, Lode 0.2.3, Trellis 0.7.1, Instinct 0.41.0, Haft and Helm 0.7.0, Anneal 0.4.0, Cantrip 0.27.0, Helve 0.8.0, Hand and Hearth 0.10.0, Pollard 0.8.0, Nock 0.7.3, Effluvia 0.1.0, Cotter 0.3.0, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Wicket 0.13.0, Faetouched Fixes 1.44.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
 ## Ready now
 
-Every test has a number, A for author test, and keeps it: a new one goes to the end and takes the next. Next free: **A52**.
+Every test has a number, A for author test, and keeps it: a new one goes to the end and takes the next. Next free: **A57**.
 
-**Play first:** A51 (the castle's next version) and A49 (carving), then A46 to A48 (the tiny house, tiny building, patterns), A42 (the tracing table), A41 (good metal and wood), A2 (armour) and A3 (moon silk).
+**Play first:** A51 (the castle's next version) and A49 (carving), then A46, A47, A52, A53 and A56 (the tiny house, tiny building, furniture, grades, light), A54 (patterns on the board; it takes in A48), A55 (sea silk), A42 (the tracing table), A41 (good metal and wood), A2 (armour) and A3 (moon silk).
 
 ### A2. Armour: the knee plate and the sheet of mail (Anneal 0.2.1, Stint 0.30.0)
 
@@ -508,7 +508,7 @@ Flat, open ground in a world with commands allowed, in survival. Paste:
 4. Pick the pouch up: the heaps go into it. Hold it, sneak and turn the mouse wheel: name and number of what it sets down stand over the hotbar.
 5. Press Home to grow back. Heaps and pouch stay as they are, and a large hand sets none of them down.
 
-Known: a real block with a grade or a name of its own can't be opened into tiny ones yet. It comes as you want it, and its tiny ones keep both.
+A real block with a grade or a name can be opened too: that is A53.
 
 ### A48. A pattern at the anvil (Anneal 0.3.0)
 
@@ -519,7 +519,7 @@ Any world with commands, on flat, open ground. Run `/function faetouched:try/pat
 3. **Strike.** If the blank has gone dull, heat it again first. The line says "Axe Head: 1 of 18", and the hot piece looks like an axe head.
 4. **Swap too late.** Lay the Pickaxe Head Pattern and strike again: it still says Axe Head.
 
-Known: the patterns' pictures, sounds and recipes are placeholders. The board for them comes next.
+Known: the patterns' pictures, sounds and recipes are placeholders. The board for them is A54.
 
 ### A49. Carving (Dwindle 0.10.0)
 
@@ -542,7 +542,7 @@ In a world with commands allowed, in survival. Stand before a wall of stone and 
 - **b)** faster with a better tool
 - **c)** faster for everybody
 
-Known: a block that has a grade or a name of its own gives plain tiny ones for now; keeping both comes with the next version. Sand and gravel don't fall once carved, until they are whole again.
+Known: sand and gravel don't fall once carved, until they are whole again.
 
 ### A50. Thistles and fine sheep in new land
 
@@ -555,14 +555,86 @@ Silence means you found a thistle and could tell a finer sheep.
 
 Known: the thistle's picture is a placeholder. Neither appears in land you have already visited.
 
-### A51. The castle's next version (Wicket 0.12.0, Faetouched Fixes 1.43.0)
+### A51. The castle's next version (Wicket 0.13.0)
 
 Any world of your own, entered through the castle's door.
 
 1. Walk back through the door into the hall, wait a few seconds, and go in again. Open the map: where squares of the castle were painted before, your land is back once you walk there, and no new ones appear.
 2. Quit to the hall and open the page for a new world. Turn the wheel while its map is being made: the picture goes on moving.
+3. Choose a world and walk about the hall while it loads: the castle no longer stands still.
 
-Known: the game still freezes for up to a second shortly after the first step into a world, and stands still for a moment after you choose one. Other players only see mist in your door, and a server can't be walked back out of yet.
+Known: the game still freezes for up to a second shortly after the first step into a world. Other players only see mist in your door, and a server can't be walked back out of yet.
+
+### A52. Tiny furniture (Dwindle 0.11.0)
+
+In a world with commands allowed, in survival, on open ground. Paste:
+
+```
+/give @s oak_door
+/give @s torch
+/give @s chest
+/give @s stone
+/give @s dwindle:pouch
+/dwindle
+```
+
+1. Build a small wall of tiny stone with a gap of one block, and set two doors side by side into the gap. Click one: both open.
+2. Hang a torch on the wall, set the chest down and lay something into it. Hold the button on the chest: what lay in it is in your bag.
+3. Hold the button on the stone behind the torch: the torch comes along.
+
+**Look at:** is small furniture easy enough to aim at, and is its size right beside you?
+- **a)** leave it so (my pick)
+- **b)** it is too small to hit: tell me which piece
+
+### A53. Tiny blocks keep their grade (Dwindle 0.12.0, Qualia 0.15.0)
+
+In a world with commands allowed, in survival. Paste:
+
+```
+/give @s white_wool[qualia:values={format:1,values:{"faetouched:textile_grade":3}}] 2
+/give @s white_wool
+/give @s dwindle:pouch
+```
+
+1. Set one of the two fine wool blocks down, run `/dwindle`, and hold the button on it until a few pixels are off. In the pouch they say **Grade: fine**.
+2. With the plain wool in your hand, set one tiny wool down somewhere: the pouch now lists two kinds of white wool.
+3. Put the fine pixels back into their holes. Press Home to grow back and break the block: it is one wool block, and says **Grade: fine**.
+
+**Look at:** can you tell the fine ones from the plain ones well enough?
+- **a)** leave it so (my pick): the grade stands beside the name, as on real blocks
+- **b)** the picture of a graded heap should show it too, with a small mark
+
+### A54. The pattern board (Hand and Hearth 0.10.0, Anneal 0.4.0)
+
+On flat, open ground run `/function faetouched:try/patterns`. It places a small forge, switches you to survival and gives you a hammer, blanks, two patterns and a board.
+
+1. **Set the board up** beside the anvil. The anvil is outlined for a moment.
+2. **Hang up both patterns,** then click one with the hammer in hand. It comes forward, and a pale copy leans at the anvil's foot. The blade's pattern that stood there is back in your pack.
+3. **Judge it from three blocks away:** can you tell which one is picked?
+4. **Heat a blank and strike.** It becomes what you picked.
+
+Known: the board's pictures, its sounds and its recipe are placeholders.
+
+### A55. Sea silk
+
+New land, in a boat or swimming over a warm or mild sea.
+
+1. Look for a black patch with bubbles on the floor, and a clam on it.
+2. Dive down and dig into the patch beside the clam: a hollow with rotting wrack lies under it, and its gas bubbles up and is gone.
+
+Silence means you found one without searching long.
+
+Known: all its pictures are placeholders. A clam grows its strand only after a good while with somebody near. No seep appears in land you have already visited.
+
+### A56. Light on tiny blocks (Dwindle 0.13.0, Heddle 0.39.0, Faetouched Fixes 1.44.0)
+
+Flat ground, at night, in a world with commands allowed.
+
+1. Type `/dwindle house`, then `/dwindle`, and walk into the house. With shaders on, the lamps glow, and walls, floor and your body are as bright as in a real room.
+2. Take a torch in the hand in a dark corner: the room lights up around you. Outside only the ground about you is lit, not the whole yard.
+3. Switch the shaders off and look once more.
+
+Known: with shaders the sun throws no sharp patch through a tiny window. Without them no round shadow lies under your feet on a tiny floor.
 
 ## Your own reminders
 
@@ -572,10 +644,8 @@ None now. (Java 25's smaller object headers are on in your instance, and on 2026
 
 Each arrives as one test.
 
-- **Tiny blocks that keep the grade of their block, then small furniture to build with.** (Dwindle)
-- **A board beside the anvil to pick a pattern from.** (Anneal)
-- **Graded blocks that keep their grade when a Create machine moves them.** (Cotter)
-- **Sea silk, from clams over methane.**
+- **The second castle, on an island of its own.** (Wicket)
+- **Your door as other players see it, and a walk back from a server.** (Wicket)
 - **No freeze after the step through the door.**
 - **The workshop's two drawing faults, mended:** a gem on the cutting block that jumps as you move, and the glass drawn over the words. (Helve)
 - **A cleaner cut of tin smelts sooner and crushes to more.** (Pull request 282)
