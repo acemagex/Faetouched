@@ -3,7 +3,7 @@ title: "Wicket: the Castle Itself and the Way In"
 summary: "The castle as a place, the flight from the waking picture through the gate into the hall, the two ways at the door, and what all of it takes."
 kind: spec
 status: active
-updated: 2027-01-01
+updated: 2027-01-02
 covers:
   - suite/wicket/src/main/java/dev/acemagex/wicket/flight/**
   - suite/wicket/src/main/java/dev/acemagex/wicket/client/flight/**
@@ -102,7 +102,9 @@ Three flights, 2026-12-31, on one computer, in a window of 1280 by 720. The cast
 
 - **Control:** 10.0 s after the painting is gone the long way, 2.2 s the short way.
 - **Graphics memory:** the land drawn from the castle takes 149 MB.
-- **Wicket's own castle** in the whole pack, in a run of its own: it stood after 44 s at a first launch, and was in view 5.0 s after a world.
+- **Wicket's own castle** in the whole pack, in a run of its own: it stood after 44 s at a first launch. Since the way waits until all land is drawn (2027-01-02), it is in view 4.4 s after a world, and the longest picture took 18 ms the long way, 9 the short one and 29 back from a world. The price: the first unseen way takes 5.8 s, so long the painting stays.
+- **The crescent,** a castle with a night of its own, in the whole pack with its shader pack (2027-01-02, three runs): all land is there after 2.3 s, and the unseen way takes 4.0 s. The longest picture took 16 to 22 ms the long way and 24 to 26 ms back from a world, and it was in view again after 4.6 and 4.7 s. Its sky takes 0.1 ms a picture more than the shader pack's own, its server 2.48 GB.
+- **Nothing fades in once its painting is gone:** 95 pieces of land still did as the words began to go, and none at second 0. That is counted by Sodium's own lists, with [a control](../../../prototypes/wicket-title/README.md#the-way-in).
 - **Land of another mod round the castle makes its own late.** With the switches on that Wicket turns off in [the castle's folder](index.md#its-folder), 147 of 676 chunks were missing after 15 s.
 
 **The two ways at the door,** the same day, in the same window:

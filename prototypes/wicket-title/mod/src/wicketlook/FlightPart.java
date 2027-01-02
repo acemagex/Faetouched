@@ -69,6 +69,8 @@ class FlightPart {
     private final List<Double> between = new ArrayList<>();
     double furthest;
     int missing, taken, after;
+    /** How many chunks were missing as this way was first seen, after its first step. */
+    private int absent;
     private long last;
     /** When the picture began to go, when it was gone, and when the player had control. */
     private long melts, whole, theirs;
@@ -102,7 +104,7 @@ class FlightPart {
         s.until("the way in begins", 420, FlightPart::flies);
         ends("the way in", 60);
         s.act("look", () -> {
-            Scene.fact("the way in: all of it, in its order", stages.equals(List.of("LAND", "LOOKS", "REST", "FLIGHT")) && furthest > 9.7, stages + ", up to second " + furthest);
+            Scene.fact("the way in: all of it, in its order", inOrder() && furthest > 9.7, stages + ", " + absent + " chunks missing at its first step, up to second " + furthest);
             Scene.fact("the way in: the picture goes only once all of the land is there", missing == 0, missing + " chunks are missing");
             whole("the way in");
             times("the way in");
@@ -417,7 +419,13 @@ class FlightPart {
 
     // ---------------------------------------------------------------- picture by picture
 
+    /** All parts of a long way. It waits for the land only if some is missing: what is all there at the first step is never waited for. */
+    final boolean inOrder() {
+        return stages.equals(List.of("LAND", "LOOKS", "REST", "FLIGHT")) || absent == 0 && stages.equals(List.of("LOOKS", "REST", "FLIGHT"));
+    }
+
     void clear() {
+        absent = -1;
         stages.clear();
         between.clear();
         furthest = -99;
@@ -437,6 +445,7 @@ class FlightPart {
         s.stands();
         if (!flies()) return;
         String stage = stage();
+        if (stages.isEmpty()) absent = missing(13);
         if (stages.isEmpty() || !stages.getLast().equals(stage)) stages.add(stage);
         LandTrace.note(stage, (Integer) get(MC.screen, "look"), second());
         if (stage.equals("LOOKS") && control == null) {
