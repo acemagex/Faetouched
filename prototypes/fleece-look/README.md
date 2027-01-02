@@ -5,31 +5,40 @@ A small hidden, muted client puts sheep of each grade side by side and keeps pic
 | File | What it is |
 |---|---|
 | `run.js` | Compiles the test mod, prepares a game folder of its own, plays, says what held. Its head says how to call it |
-| `paint.js` | Draws the two test fleeces from sums alone. They are placeholders for this look, not the pack's |
-| `mod/` | The scene, a test quale `fleecelook:grade`, its look file, and a mixin that draws one sheep's wool thicker |
+| `Bare.java` | Cuts small holes into the game's own wool texture, for the one sheep that tries a texture. What it writes lies in the work folder, never in git |
+| `mod/` | The scene and three test qualia with their look files: `fleecelook:grade` (poor, plain, fine), `fleecelook:bare` (a texture of its own) and `fleecelook:thickness` |
 
-**What it shows,** with Heddle, Qualia, Sodium, ImmediatelyFast, and Iris with the pack's shader. From the left: poor, plain, fine, and fine again with the wool a little thicker. The thicker wool is only a proposal to look at: Qualia can't do it.
+**What it shows,** with Heddle, Qualia, Sodium, ImmediatelyFast, and Iris with the pack's shader. From the left: poor (`"paler": 8`), plain, and fine (`"paler": -6`, `"thicker": 1`).
 
-- White, grey, brown and black sheep, from 5 and from 10 blocks, without shaders and with them.
+- White, black, brown, blue, yellow, light grey, orange and lime sheep from 5 blocks, without shaders and with them.
 - A grade that changes while the sheep is in view, and the change back.
-- Lambs, a shorn sheep, and two invisible ones that glow.
+- One and the same sheep: how much of the picture it covers with each wool, and how much light and dark its wool has in it.
+- Lambs, a shorn sheep, three invisible ones that glow, and three named `jeb_`.
 - Fifty sheep: the frame time with no grades, with a third of each, and with all looks off.
 
-**Last run of the pictures: 2027-01-01,** with Heddle 0.36.1 and Qualia 0.13.0: all 17 checks held in 1.6 minutes, and the pictures were looked at one by one. A new grade shows at once, and plain again is the game's own wool to the last pixel.
+**Last run of the pictures: 2027-01-01,** with Heddle 0.36.1 and Qualia 0.13.1, in 2 minutes: all 31 checks held, and the pictures were looked at.
 
-| How much one sheep changes (mean change of brightness, of 255) | White | Grey | Brown | Black |
-|---|---|---|---|---|
-| Plain wool becomes poor | 40 | 21 | 22 | 19 |
-| Plain wool becomes fine | 25 | 7 | 8 | 3 |
+| How much one sheep changes (mean change of brightness, of 255) | White | Black | Brown | Blue | Yellow | Light grey | Orange | Lime |
+|---|---|---|---|---|---|---|---|---|
+| Plain wool becomes poor | 19 | 12 | 14 | 15 | 12 | 15 | 18 | 14 |
+| Plain wool becomes fine, one pixel thicker | 26 | 24 | 22 | 23 | 11 | 16 | 16 | 14 |
 
 | Seen | What it is |
 |---|---|
-| On white, grey and brown sheep the three grades can be told apart from 10 blocks | Poor by its holes and flecks, fine by its curls |
-| On black sheep fine can hardly be told from plain: faint curls from 5 blocks, next to nothing from 10, and less with shaders | The dye multiplies the texture, and little is left of its greys. Poor still shows by its holes |
-| Fine wool drawn 12% thicker stands out on black too | By its outline. Scaled as one piece it also hides the face: each part would have to grow about its own middle |
-| From 10 blocks the numbers are the same as from 5 | Only the sheep gets smaller |
+| Each sheep has wool of one colour | The spread of light and dark in it is 0.12 of its brightness, as in the game's own wool |
+| Poor wool is paler than plain on every dye but white, and fine wool deeper | `paler` goes towards a dull, light grey, and below 0 away from it |
+| White goes from cream to a clean white | It is lighter than that grey, every other dye darker |
+| Fine yellow is told mostly by its thicker wool | Plain yellow is nearly as full already as a screen can show |
+| The face stays free, and lambs and the glowing outline follow | The game itself puts the model into its pose |
 
-**Last run of the fifty: 2027-01-01,** same versions, in a turn of the whole computer, on empty flat land without shaders. Each figure is the mean of four windows of 80 ticks; equal windows lay at most 0.004 ms apart.
+Two ways that were tried and left:
+
+- **Textures of their own for the grades:** on white sheep their light and dark pixels looked like patchwork, and on black ones they hardly showed.
+- **Colours cut off where a screen's channels end:** fine yellow came out amber and fine orange red.
+
+The sheep stand turned alike, but each is seen from a slightly different side, so part of what tells them apart in a picture is the angle. The figures above are of one and the same sheep.
+
+**Last run of the fifty: 2027-01-01,** with Qualia 0.13.0, which asked once for each sheep (0.13.1 asks three times, for the colour, the texture and the model), in a turn of the whole computer, on empty flat land without shaders. Each figure is the mean of four windows of 80 ticks; equal windows lay at most 0.004 ms apart.
 
 | Fifty sheep in view | One frame |
 |---|---|
@@ -38,6 +47,8 @@ A small hidden, muted client puts sheep of each grade side by side and keeps pic
 | Looks on, a third of each grade | 0.370 ms |
 | The fleece's own lookup, for one sheep | 62 ns without a grade, 85 ns with a third of each |
 
-**To try other textures:** `--textures <folder>` takes your own `fleece_poor.png` and `fleece_fine.png`.
+In the run of the pictures the colour of one yellow sheep took 184 ns without a grade and up to 236 ns with one, its lookup included.
+
+**To try other numbers:** they stand in `mod/res/assets/fleecelook/qualia/look/sheep.json`.
 
 **Needs:** `node tools/suite.js gradle :heddle:jar :qualia:jar` first. It takes a turn of the whole computer and stops when the author opens a game. The pictures land in `local/temp/fleece-look/runs/<time>/shots/`, never in git. A check that fails is named in the last lines; what a picture shows is for eyes.

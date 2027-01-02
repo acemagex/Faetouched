@@ -45,6 +45,8 @@ public final class AnnealItems {
     public static final DeferredItem<Item> RAW_LUMP = ITEMS.registerSimpleItem("raw_lump");
     public static final DeferredItem<Item> BLADE_BLANK = ITEMS.registerSimpleItem("blade_blank");
     public static final DeferredItem<Item> PLAIN_BLADE = ITEMS.registerSimpleItem("plain_blade", new Item.Properties().stacksTo(1));
+    /** Stands at the anvil's foot and picks the blade among what its blank can become. Never used up. */
+    public static final DeferredItem<Item> BLADE_PATTERN = ITEMS.registerSimpleItem("blade_pattern", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> SMITHS_HAMMER = ITEMS.registerSimpleItem("smiths_hammer", new Item.Properties().stacksTo(1));
 
     /** What strikes at the smith's anvil. */
@@ -71,6 +73,7 @@ public final class AnnealItems {
                 e.accept(AnnealBlocks.QUENCH_TROUGH);
             } else if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
                 e.accept(SMITHS_HAMMER);
+                e.accept(BLADE_PATTERN);
             } else if (e.getTabKey() == CreativeModeTabs.INGREDIENTS) {
                 e.accept(RAW_LUMP);
                 e.accept(BLADE_BLANK);
@@ -114,11 +117,12 @@ public final class AnnealItems {
      * What lies on the anvil after a work's last blow: what it made, or where that is the blank of another work, the same metal as a piece of
      * that one, still hot. What was put on the old piece, such as its Purity and a name, goes on with it.
      *
-     * @param made  what the work made, as the listeners of the made notice left it
-     * @param piece the old piece, its last blow written
+     * @param made    what the work made, as the listeners of the made notice left it
+     * @param piece   the old piece, its last blow written
+     * @param pattern what picks among several works of that blank; with none of theirs it stays open
      */
-    public static ItemStack goesOn(final Definitions<Item> defs, final ItemStack made, final ItemStack piece) {
-        final ResourceLocation next = made.getCount() == 1 ? defs.ofBlank(made.getItem()).orElse(null) : null;
+    public static ItemStack goesOn(final Definitions<Item> defs, final ItemStack made, final ItemStack piece, final Optional<Item> pattern) {
+        final ResourceLocation next = made.getCount() == 1 ? defs.chosen(made.getItem(), pattern).or(() -> defs.ofBlank(made.getItem())).orElse(null) : null;
         if (next == null) return made;
         final ItemStack on = piece.copy();
         on.applyComponents(made.getComponentsPatch());

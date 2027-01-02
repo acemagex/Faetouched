@@ -1,6 +1,7 @@
 package dev.acemagex.anneal.piece;
 
 import dev.acemagex.anneal.data.AnnealData;
+import dev.acemagex.anneal.data.Definitions;
 import dev.acemagex.anneal.data.WorkFile;
 import java.util.List;
 import java.util.Optional;
@@ -21,14 +22,19 @@ public final class PieceItem extends Item {
         super(properties);
     }
 
-    /** Named after what it is drawn as, once the data is there. */
+    /** Named after what it is drawn as, once the data is there ({@link #shown}). */
     @Override
     public Component getName(final ItemStack stack) {
         final PieceState state = stack.get(AnnealItems.PIECE_STATE.get());
         if (state == null) return super.getName(stack);
-        final WorkFile<Item> client = AnnealData.client().works().get(state.work());
-        final WorkFile<Item> work = client != null ? client : AnnealData.server().works().get(state.work());
-        return work == null ? super.getName(stack) : Component.translatable("item.anneal.piece.of", work.look().getDescription());
+        final Definitions<Item> defs = AnnealData.client().works().containsKey(state.work()) ? AnnealData.client() : AnnealData.server();
+        final WorkFile<Item> work = defs.works().get(state.work());
+        return work == null ? super.getName(stack) : Component.translatable("item.anneal.piece.of", shown(defs, work, state.piece().blows()).getDescription());
+    }
+
+    /** The item a piece is drawn as and named after: its blank for as long as it is open what it becomes, then what its work says. */
+    public static Item shown(final Definitions<Item> defs, final WorkFile<Item> work, final int blows) {
+        return defs.open(work, blows) ? work.blank() : work.look();
     }
 
     @Override
@@ -36,15 +42,18 @@ public final class PieceItem extends Item {
         final Level level = context.level();
         final PieceState state = stack.get(AnnealItems.PIECE_STATE.get());
         if (level == null || state == null) return;
-        final Optional<Reading> read = Reading.inAir(AnnealData.of(level), stack, level.getGameTime());
+        final Definitions<Item> defs = AnnealData.of(level);
+        final Optional<Reading> read = Reading.inAir(defs, stack, level.getGameTime());
         if (read.isEmpty()) {
             lines.add(Component.translatable("anneal.piece.unknown", state.work().toString()).withStyle(ChatFormatting.RED));
             return;
         }
         final Reading r = read.get();
         lines.add(r.colourLine());
-        lines.add(Component.translatable("anneal.piece.blows", r.now().blows(), r.work().shaping().blows()).withStyle(ChatFormatting.GRAY));
-        AnnealData.of(level).next(r.work()).ifPresent(next -> lines.add(goesOn(r.work())));
+        // how many blows it takes is the picked work's to say
+        if (defs.open(r.work(), r.now().blows())) lines.add(byPattern());
+        else lines.add(Component.translatable("anneal.piece.blows", r.now().blows(), r.work().shaping().blows()).withStyle(ChatFormatting.GRAY));
+        defs.next(r.work()).ifPresent(next -> lines.add(goesOn(r.work())));
         if (r.wantsQuench()) lines.add(Component.translatable("anneal.piece.wants_quench").withStyle(ChatFormatting.GRAY));
         if (r.now().quenched().hard()) lines.add(Component.translatable("anneal.piece.hardness", Math.round(r.now().quenched().hardness() * 100)).withStyle(ChatFormatting.GRAY));
         final long warp = Math.round(r.now().quenched().warp() * 100);
@@ -59,6 +68,11 @@ public final class PieceItem extends Item {
     /** What a work's piece becomes under the hammer, where that is the blank of the next one. */
     public static Component goesOn(final WorkFile<Item> work) {
         return Component.translatable("anneal.piece.goes_on", work.result().item().getDescription()).withStyle(ChatFormatting.GRAY);
+    }
+
+    /** What stands under a blank, or a piece nothing has shaped yet, that can become several things. */
+    public static Component byPattern() {
+        return Component.translatable("anneal.piece.by_pattern").withStyle(ChatFormatting.GRAY);
     }
 
     // the bar under the stack fills with the blows it has taken: a count to see without the tooltip
