@@ -595,7 +595,7 @@ function gardens(kit) {
 }
 
 /** Walls, fences and bars reach out to their neighbours, as the game would have them. */
-const WHOLE = (n) => !/air$|slab|stairs|_wall\[|fence|glass_pane|bars|water|vine|lantern|candle|chain|chandelier|carpet|rod|light\[|leaves|cluster|potted|torch|campfire|cauldron|door|petals|fern|orchid|allium|azalea$|grass$/.test(n);
+const WHOLE = (n) => !/air$|slab|stairs|_wall\[|fence|glass_pane|bars|water|vine|lantern|candle|chain|chandelier|carpet|rod|\blight\[|leaves|cluster|potted|torch|campfire|cauldron|door|petals|fern|orchid|allium|azalea$|grass$/.test(n);
 function join(kit) {
   const { g } = kit, wall = [], fence = [];
   g.names.forEach((n, i) => {

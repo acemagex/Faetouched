@@ -530,6 +530,7 @@ public class PerfDrive {
                 settleText = "";
             }
             case "fov" -> fov = Double.parseDouble(rest); // fov <degrees>|0: whatever the player's setting is; 0 is that one again
+            case "skyover" -> Class.forName("dev.acemagex.wicket.client.flight.Air").getMethod("tryOver", boolean.class).invoke(null, rest.equals("on")); // skyover on|off: a castle's own sky over a shader pack's
             case "sky" -> { // sky none|<height of its clouds> <colour> <least light> <colour of its mist>: the game's own, or another one, over a castle of Wicket's that this world was made of
                 Class<?> k = Class.forName("dev.acemagex.wicket.flight.Plan$Sky");
                 Class.forName("dev.acemagex.wicket.client.flight.Air").getMethod("tryOut", k).invoke(null, rest.equals("none") ? null

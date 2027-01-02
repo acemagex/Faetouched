@@ -19,7 +19,7 @@
 //   node run.js pack named --castle <zip> [--name crescent]   another castle than Wicket's, under a name, with its picture (NamedPart): both ways in, a picture of
 //                        every place in the .tour.json beside the zip, its boat, its clouds, the way back from a world, and the castle built on and saved
 //
-//   node run.js pack named views --castle <zip>   of that only the way in and the pictures of the places, some of them once more without the shader pack
+//   node run.js pack named views --castle <zip>   of that only the way in, the pictures of the places, some of them once more without the shader pack, and the door from both sides
 //
 //   node run.js [pack] door once   the same as far as the first way back: one world through the door, and what other threads and EMI find at the step
 //

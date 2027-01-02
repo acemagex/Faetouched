@@ -57,6 +57,8 @@ public final class Building {
     /** What a world keeps in its folder of the land, and nothing else: a file from somewhere else can't put anything elsewhere. */
     private static final Pattern LAND = Pattern.compile("(region|entities)/(r\\.(-?\\d{1,4})\\.(-?\\d{1,4})\\.mca|c\\.-?\\d{1,5}\\.-?\\d{1,5}\\.mcc)");
     private static final Pattern PICTURE = Pattern.compile("picture/([a-z]{1,32}\\.(?:json|png))");
+    /** In bytes, all files of a picture together: one of 880 by 480 has a quarter of a million. */
+    static final int LARGEST_PICTURE = 32 << 20, LARGEST_PLAN = 1 << 20;
     private static final Pattern NAME = Pattern.compile("[a-z0-9_-]{1,64}");
     /** In a world made of a castle: the name of that castle. Without it the world is of the player's own one, or of Wicket's. */
     private static final String CALLED = "castle_name.txt";
@@ -156,6 +158,13 @@ public final class Building {
     public record Picture(String of, Map<String, byte[]> files) {
     }
 
+    /** What a file says it holds may be far less than what comes out of it. */
+    private static byte[] read(final InputStream in, final String name, final int most) throws IOException {
+        final byte[] is = in.readNBytes(most + 1);
+        if (is.length > most) throw new IOException(name + " is larger than " + (most >> 10) + " KB");
+        return is;
+    }
+
     /** The painted picture of the castle that {@link #put} would take. Only the head of its land is looked at, so this is quick. */
     public static Picture picture(final Path folder, final String wanted, final Predicate<String> mods) {
         for (final String name : order(wanted)) {
@@ -170,13 +179,22 @@ public final class Building {
                 if (plan == null || zip.stream().noneMatch(e -> isLand(e.getName()))) continue;
                 final String of;
                 try (InputStream in = zip.getInputStream(plan)) {
-                    of = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+                    of = new String(read(in, PLAN, LARGEST_PLAN), StandardCharsets.UTF_8);
                 }
                 fits(Plan.read(of).mods(), mods);
-                for (final ZipEntry e : zip.stream().filter(e -> PICTURE.matcher(e.getName()).matches()).toList()) {
-                    try (InputStream in = zip.getInputStream(e)) {
-                        picture.put(e.getName().substring(e.getName().indexOf('/') + 1), in.readAllBytes());
+                try {
+                    int left = LARGEST_PICTURE;
+                    for (final ZipEntry e : zip.stream().filter(e -> PICTURE.matcher(e.getName()).matches()).toList()) {
+                        try (InputStream in = zip.getInputStream(e)) {
+                            final byte[] is = read(in, e.getName(), left);
+                            left -= is.length;
+                            picture.put(e.getName().substring(e.getName().indexOf('/') + 1), is);
+                        }
                     }
+                } catch (final IOException e) {
+                    // the castle itself may be sound, and it is the one that will stand
+                    LOG.warn("Wicket: the picture in {} can't be read, so Wicket's own is shown: {}", file(name), e.getMessage());
+                    picture.clear();
                 }
                 return new Picture(of, picture);
             } catch (final IOException | IllegalArgumentException e) {
@@ -187,13 +205,26 @@ public final class Building {
         return new Picture("", Map.of());
     }
 
-    /** The picture that a world made of a castle's file has with it. Empty if it has none. */
+    /** Whether a world made of a castle's file has a picture with it. */
+    public static boolean hasPicture(final Path world) {
+        return Files.isRegularFile(world.resolve("picture/picture.json"));
+    }
+
+    /** That picture. Empty if it has none. */
     public static Map<String, byte[]> pictureIn(final Path world) throws IOException {
         final Map<String, byte[]> picture = new TreeMap<>();
         final Path folder = world.resolve("picture");
         if (!Files.isDirectory(folder)) return picture;
         try (var files = Files.newDirectoryStream(folder)) {
-            for (final Path f : files) if (PICTURE.matcher("picture/" + f.getFileName()).matches()) picture.put(f.getFileName().toString(), Files.readAllBytes(f));
+            int left = LARGEST_PICTURE;
+            for (final Path f : files) {
+                if (!PICTURE.matcher("picture/" + f.getFileName()).matches()) continue;
+                try (InputStream in = Files.newInputStream(f)) {
+                    final byte[] is = read(in, f.getFileName().toString(), left);
+                    left -= is.length;
+                    picture.put(f.getFileName().toString(), is);
+                }
+            }
         }
         return picture;
     }

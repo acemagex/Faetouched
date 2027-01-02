@@ -78,6 +78,7 @@
   "wicket.configuration.castle": "Begin in the castle instead of the title menu",
   "wicket.configuration.which": "Which castle, by its name",
   "wicket.configuration.flight": "The way into the castle",
+  "wicket.configuration.night": "The castle has the night of its picture",
   "wicket.configuration.keep": "While you are in a world its server waits, asleep",
   "wicket.configuration.read_apart": "Read a chosen world beside the game",
   "wicket.configuration.heap_mb": "The castle's memory, in MB",

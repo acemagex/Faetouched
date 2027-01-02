@@ -297,6 +297,17 @@ class BuildingTest {
         assertEquals(Map.of(), Building.picture(at, "missing", ALL).files(), "one without a picture");
     }
 
+    /** Few bytes in the file, and more than the memory holds once they are unpacked. */
+    @Test
+    void aPictureThatWouldFillTheMemoryIsNone() throws IOException {
+        castle("crescent", 22, "", Map.of("picture.json", "{}", "sky.png", " ".repeat(Building.LARGEST_PICTURE - 2)));
+        assertEquals(2, Building.picture(at, "crescent", ALL).files().size(), "as large as one may be");
+        castle("crescent", 23, "", Map.of("picture.json", "{}", "sky.png", " ".repeat(Building.LARGEST_PICTURE - 1)));
+        final Building.Picture p = Building.picture(at, "crescent", ALL);
+        assertEquals(Map.of(), p.files());
+        assertFalse(p.of().isEmpty(), "the castle still stands");
+    }
+
     @Test
     void aFileCanPutNothingElsewhere() throws IOException {
         final Path world = at.resolve("deep/world");

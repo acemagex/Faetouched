@@ -13,7 +13,7 @@ const { MOON } = require('./castle.js');
 const { writePng } = require('../../tools/png-rgba.js');
 
 /** Things that don't stand in a picture's way. */
-const THIN = /air$|light\[|vine|chain|candle|lantern|chandelier|carpet|end_rod|grass|fern|flower|allium|torch|pane|rail/, CLEAR = /air$|light\[/;
+const THIN = /air$|\blight\[|vine|chain|candle|lantern|chandelier|carpet|end_rod|grass|fern|flower|allium|torch|pane|rail/, CLEAR = /air$|\blight\[/;
 
 /** Places made for one thing to look at, and where it is: the moon, and in each nest the first of its three things, past the trunk (`wild.js`). */
 const moon = () => [MOON.x + 0.5, MOON.y + 0.5, MOON.z + 0.5], ACROSS = (153 + 180 - 48) * Math.PI / 180;
@@ -63,7 +63,7 @@ function place(w, r) {
       const t = ahead + i * 0.16, c = Math.cos(t), s = Math.sin(t);
       let far = 0.5;
       for (; far < most; far += 0.5) if (!(far < 2.5 ? CLEAR : THIN).test(w.g.get(Math.floor(x + 0.5 + c * far), Math.floor(r.y + 2.62 + up * far), Math.floor(z + 0.5 + s * far)) || 'air')) break;
-      sum += (Math.abs(i) > 4 ? 0 : Math.min(far, most)) - (far < 2.5 ? 6 : far < 4 ? 2 : 0);
+      sum += (Math.abs(i) > 4 ? 0 : Math.min(far, most)) - (far < 1.5 ? 16 : far < 2.5 ? 6 : far < 4 ? 2 : 0);
     }
     seen.push([sum, x, z]);
   }

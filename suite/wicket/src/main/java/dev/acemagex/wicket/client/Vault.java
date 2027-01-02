@@ -1,5 +1,6 @@
 package dev.acemagex.wicket.client;
 
+import com.mojang.blaze3d.platform.GlConst;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -25,7 +26,7 @@ import org.slf4j.Logger;
 
 /**
  * The night of a castle's painted picture, all around its real land: the same sheets, stars and clouds, by a shader that knows them in
- * every direction ({@code heaven.fsh}). One draw before the land.
+ * every direction ({@code heaven.fsh}). One draw: before the land, or after a shader pack is done with it.
  */
 final class Vault implements Heaven.Painter {
 
@@ -52,14 +53,26 @@ final class Vault implements Heaven.Painter {
         this.words = words;
     }
 
-    /** Over the castle whose picture the player has just seen. */
+    /** Over the castle whose picture the player has just seen. Null if that is Wicket's own, which has no sheets for it. */
     static Vault ofTheGuest(final Plan castle) {
-        return new Vault(castle, null, "");
+        return Backdrop.get().sheets() == null ? null : new Vault(castle, null, "");
     }
 
-    /** @param world the folder of a world that was made of a castle's file, which has the castle's picture too */
+    /**
+     * @param world the folder of a world that was made of a castle's file, which has the castle's picture too
+     * @return null if it has none
+     */
     static Vault ofTheBuilder(final Plan castle, final Path world) throws IOException {
-        return new Vault(castle, world, Building.words(world));
+        return Building.hasPicture(world) ? new Vault(castle, world, Building.words(world)) : null;
+    }
+
+    /** Nobody builds any more: the next one's picture is read anew. Any thread. */
+    static void builtOn() {
+        RenderSystem.recordRenderCall(() -> {
+            if (others != null) others.free();
+            others = null;
+            othersAre = "";
+        });
     }
 
     /** Asked on the thread that draws. Null if this castle has no picture of its own. */
@@ -91,7 +104,7 @@ final class Vault implements Heaven.Painter {
     }
 
     @Override
-    public boolean paint(final Matrix4f view, final Matrix4f projection, final Vec3 eye) {
+    public boolean paint(final Matrix4f view, final Matrix4f projection, final Vec3 eye, final boolean behind) {
         final Sheets s = sheets();
         if (s == null || !isReady()) return false;
         final Scene scene = s.scene();
@@ -114,7 +127,13 @@ final class Vault implements Heaven.Painter {
         RenderSystem.applyModelViewMatrix();
         RenderSystem.backupProjectionMatrix();
         RenderSystem.setProjectionMatrix(projection, VertexSorting.DISTANCE_TO_ORIGIN);
-        RenderSystem.disableDepthTest();
+        if (behind) {
+            // its shader puts every point of it as far away as anything can be
+            RenderSystem.enableDepthTest();
+            RenderSystem.depthFunc(GlConst.GL_LEQUAL);
+        } else {
+            RenderSystem.disableDepthTest();
+        }
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
         RenderSystem.disableBlend();

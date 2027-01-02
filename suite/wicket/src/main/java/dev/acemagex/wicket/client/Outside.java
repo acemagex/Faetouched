@@ -45,10 +45,11 @@ final class Outside {
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, Outside::moonlight);
     }
 
-    /** The castle that the player has come into. */
-    static void begin(final Plan castle) {
+    /** @param castle the one that the player has come into; null if it doesn't say what it is like
+     *  @param sky    null without a picture to paint it from */
+    static void begin(final Plan castle, final Vault sky) {
         plan = castle;
-        Air.enter(castle, Vault.ofTheGuest(castle));
+        Air.enter(castle, sky);
         mist = before = 0;
     }
 

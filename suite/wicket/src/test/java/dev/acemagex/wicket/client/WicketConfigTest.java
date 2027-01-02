@@ -36,6 +36,7 @@ class WicketConfigTest {
     @Test
     void aFirstStartWritesAFileThatReadsBackCorrectWithTheCastleOff() throws Exception {
         assertFalse(WicketConfig.on(), "before the file is read");
+        assertTrue(WicketConfig.night(), "before the file is read");
         assertFalse(Apart.isOn(), "before the file is read");
         // as FML's ConfigTracker does it: an empty config is corrected, which asks every setting's check about null
         final CommentedConfig made = CommentedConfig.of(LinkedHashMap::new, InMemoryCommentedFormat.defaultInstance());
@@ -49,6 +50,9 @@ class WicketConfigTest {
         assertEquals(List.of("unium.leadOnServer=false", "wicket.castle.name="), WicketConfig.properties(), "an empty name is said too: the player's own properties could hold another");
         assertEquals(WicketConfig.Flight.LONG, WicketConfig.FLIGHT.get());
         assertEquals(WicketConfig.Keep.AUTOMATIC, WicketConfig.KEEP.get());
+        assertTrue(WicketConfig.night());
+        WicketConfig.NIGHT.set(false);
+        assertFalse(WicketConfig.night(), "the player's choice counts at once");
         assertTrue(WicketConfig.READ_APART.get(), "a chosen world is read beside the game");
         assertEquals(2560, WicketConfig.HEAP_MB.get());
         assertEquals(List.of("unium.leadOnServer=false"), WicketConfig.JAVA.get());

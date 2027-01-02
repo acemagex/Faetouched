@@ -14,10 +14,12 @@ import org.slf4j.Logger;
 public final class ShaderPacks {
 
     private static final Logger LOG = LogUtils.getLogger();
-    private static final String MOD = "iris", API = "net.irisshaders.iris.api.v0.IrisApi";
+    private static final String MOD = "iris", API = "net.irisshaders.iris.api.v0.IrisApi", INSIDE = "net.irisshaders.iris.Iris";
 
     /** Null without Iris. */
     private MethodHandle api, inUse, inShadow;
+    /** What its public API doesn't tell. Null if it is gone. */
+    private MethodHandle name;
 
     private ShaderPacks() {
     }
@@ -36,11 +38,28 @@ public final class ShaderPacks {
         } catch (final ReflectiveOperationException e) {
             LOG.error("Wicket: Iris can't be asked for its shader pack, so with one the doorway may stay dark", e);
         }
+        try {
+            p.name = MethodHandles.publicLookup().findStatic(Class.forName(INSIDE, false, ShaderPacks.class.getClassLoader()), "getCurrentPackName", MethodType.methodType(String.class));
+        } catch (final ReflectiveOperationException e) {
+            LOG.warn("Wicket: Iris doesn't tell its shader pack's name, so a change of packs isn't seen", e);
+        }
         return p;
     }
 
     public boolean inUse() {
         return ask(inUse);
+    }
+
+    /** The pack's, or nothing if Iris doesn't tell. */
+    public String name() {
+        if (name == null) return "";
+        try {
+            return String.valueOf((String) name.invokeExact());
+        } catch (final Throwable t) {
+            if (t instanceof Error e) throw e;
+            name = null;
+            return "";
+        }
     }
 
     /** Whether it draws the world as the sun sees it just now, to know where shadows fall. */

@@ -48,8 +48,8 @@ const PLAN = {
   // the clouds lead back from this height on, and they grow thick over the 30 blocks above it (`Outside.java`)
   deep: DEEP,
   moon: { at: [MOON.x + 0.5, MOON.y + 0.5, MOON.z + 0.5], radius: MOON.r + 0.5, shines: [[86, '93A2EC', 0.3], [40, '93A2EC', 0.42], [27, 'FFFFFF', 0.24]] },
-  // for a shader pack, which paints the night itself: its clouds as a sea under the island, and the picture's blue. Without one the picture's own sky stands all around
-  sky: { clouds: 24, colour: '081048', light: 0.2, mist: '26438F' },
+  // the picture's own sky stands all around. A shader pack makes its haze of `colour`, and its flat clouds lie so deep that nobody sees them
+  sky: { clouds: -300, colour: '0A1868', light: 0.35, mist: '26438F' },
   gate: { from: BOX.from, to: BOX.to, of: OF, rests: Object.fromEntries(Object.entries(RESTS).map(([a, b]) => ['minecraft:' + a, b.includes(':') ? b : 'minecraft:' + b])) },
   long: LONG,
   short: SHORT,

@@ -24,14 +24,16 @@ function trial(kit) {
   return [...[100, 160].map((x, i) => ({ name: `trial moons ${i + 1}`, x, y: 170.5, z: 152, yaw: 0, pitch: 0, fov: 62 })), { name: 'trial moons far', x: 130, y: 170.5, z: -40, yaw: 0, pitch: 0, fov: 32 }];
 }
 
-/** The night as a shader pack makes it out of these, and from where each is looked at. */
+/**
+ * Since the castle's own sky lies over a shader pack's, `colour` only colours that pack's haze before the land. These look for the one
+ * that goes over into the painted sky without an edge. From where each is looked at says UNDER. `only`: nothing to see without a pack.
+ */
 const SKIES = [
-  { name: 'deep', clouds: 24, colour: '0A1868', light: 0.35, mist: '26438F' },
-  { name: 'pale', clouds: 24, colour: '142878', light: 0.5, mist: '26438F' },
-  { name: 'no-clouds', clouds: -300, colour: '0A1868', light: 0.35, mist: '26438F' },
-  { name: 'low-clouds', clouds: -20, colour: '081048', light: 0.5, mist: '1C3272' },
+  { name: 'painted', clouds: -300, colour: '223454', light: 0.35, mist: '26438F', only: 'shaders' },
+  { name: 'mist', clouds: -300, colour: '26438F', light: 0.35, mist: '26438F', only: 'shaders' },
+  { name: 'low', clouds: -300, colour: '10204A', light: 0.35, mist: '26438F', only: 'shaders' },
 ];
-const UNDER = ['outside front', 'outside lake', 'outside moon', 'outside forecourt'];
+const UNDER = ['outside front', 'outside lake', 'outside under', 'outside below'];
 
 /** In the air before the western fall, where nobody comes. */
 function lights(kit) {
