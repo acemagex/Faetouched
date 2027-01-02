@@ -31,6 +31,7 @@ public final class GasPage {
         all.masks().stream().filter(m -> m.gases().contains(gas.id())).forEach(m -> out.add(line("mask", names.item(m.item()))));
         all.detectors().stream().filter(d -> d.signals().containsKey(gas.id())).forEach(d -> out.add(line("detector", names.item(d.item()))));
         all.sensors().stream().filter(s -> s.gases().contains(gas.id())).forEach(s -> out.add(line("sensor", names.block(s.block()))));
+        all.emissions().stream().filter(e -> e.gas().equals(gas.id())).forEach(e -> out.add(line("emission", names.block(e.block()))));
         all.intakes().stream().filter(i -> i.gas().equals(gas.id())).forEach(i -> {
             final Component when = Notes.when(i.when());
             final Component from = line("intake", names.block(i.block()));
