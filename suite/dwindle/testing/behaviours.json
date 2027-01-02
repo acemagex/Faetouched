@@ -102,12 +102,12 @@
     },
     {
       "name": "too-small-to-dig",
-      "says": "a tiny player breaks no block, by hand or through a mod, but for work the suite asks for",
+      "says": "a tiny player breaks no real block, by hand or through a mod, but for work the suite asks for",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Refused.java"
     },
     {
       "name": "too-small-to-place",
-      "says": "a tiny player places nothing and empties no bucket, and can still pull levers and eat",
+      "says": "a tiny player places nothing real and no small furniture and empties no bucket, and can still pull levers and eat",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Refused.java"
     },
     {
@@ -204,6 +204,21 @@
       "name": "a-carried-house-stays-small",
       "says": "a tiny house as an item takes along what its chests hold up to 20 KB, and what has no room falls beside it",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/Carried.java"
+    },
+    {
+      "name": "tiny-hands-build",
+      "says": "a tiny player sets one tiny block down by a click and takes one up; it faces, joins, holds and falls as a real one would, over the edge of its real block too; nothing is set down into something real, into somebody, over small furniture or where another mod forbids it; the last one taken leaves air; a large hand sets none down",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Hands.java"
+    },
+    {
+      "name": "no-tiny-block-is-doubled-or-lost",
+      "says": "one real block makes 4,096 tiny ones and they make it again, without a pouch, with one, and with one thrown away on the way; after every step, a full bag, a refused place, sorting the bag and a death included, all of them are there",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Bag.java"
+    },
+    {
+      "name": "what-comes-back-is-what-went-in",
+      "says": "a tiny block comes back as the kind that was set down; a bucket of powder snow and a block with a name or a grade aren't opened; a heap on the ground is taken once, by whom it lies near enough, and a full bag in creative swallows neither heap nor pouch",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Hands.java"
     },
     {
       "name": "tiny-blocks-are-kept",

@@ -19,6 +19,7 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.ContainerHelper;
@@ -102,6 +103,11 @@ public final class TinyBlockEntity extends BlockEntity implements Clearable {
         if (getBlockState().getValue(TinyBlock.LIGHT) != light) level.setBlock(worldPosition, getBlockState().setValue(TinyBlock.LIGHT, light), Block.UPDATE_ALL);
     }
 
+    /** Softer and higher than the large one's, from where it stands. */
+    public void sounds(final int spot, final SoundEvent sound, final float pitch) {
+        TinyWorks.sounds(this, spot, sound, pitch);
+    }
+
     private void tell() {
         if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
     }
@@ -181,7 +187,7 @@ public final class TinyBlockEntity extends BlockEntity implements Clearable {
     }
 
     /** Neither tiny blocks nor anything in a chest: what can't be read any more may still hold goods. Only the server knows of those. */
-    boolean nothing() {
+    public boolean nothing() {
         return cells.standing() == 0 && chests.values().stream().allMatch(SimpleContainer::isEmpty);
     }
 

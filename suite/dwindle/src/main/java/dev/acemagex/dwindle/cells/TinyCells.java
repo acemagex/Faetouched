@@ -107,6 +107,11 @@ public final class TinyCells {
         return spot < 0 || spot >= Spot.ALL ? Blocks.AIR.defaultBlockState() : kind(Spot.cell(spot)).at(Spot.part(spot));
     }
 
+    /** Whether small pieces stand in a tiny block. */
+    public boolean furnished(final int cell) {
+        return !kind(cell).small().isEmpty();
+    }
+
     private Cell kind(final int cell) {
         return kinds.get(cells.get(cell));
     }

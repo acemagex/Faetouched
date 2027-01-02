@@ -15,7 +15,7 @@ covers:
 
 # Tiny Blocks
 
-`dwindle:tiny_blocks` is one real block that holds a cube of tiny ones, 16 to an edge (4,096). Each is a real block state of the game or of any mod. It has no recipe: only the command sets a new one down, and a large hand [takes it along](#carried) as one item.
+`dwindle:tiny_blocks` is one real block that holds a cube of tiny ones, 16 to an edge (4,096). Each is a real block state of the game or of any mod. It has no recipe: the first tiny block that [a tiny hand](tiny-hands.md) sets down makes one, the last one taken up leaves air, and a large hand [takes it along](#carried) as one item.
 
 **Small pieces.** A tiny block is as tall as a whole tiny player, so what a hand is laid on is half as large. One tiny block can hold up to eight small pieces, each an ordinary block state at half size, beside or on top of the whole block that stands there: a lantern stands on a slab within one tiny block. No model and no picture is made for them.
 
@@ -107,7 +107,7 @@ A look walks from line to line; the game's own way would turn the shape into tho
 
 ## What Works in Them
 
-No block's own code runs in them. `TinyWorks` holds the short list of what does something, whole or small.
+No block's own code runs in them, but for the moment one is [set down or taken up](tiny-hands.md#what-can-be-set-down). `TinyWorks` holds the short list of what does something, whole or small.
 
 | Tiny block | What it does |
 |---|---|
@@ -118,7 +118,7 @@ No block's own code runs in them. `TinyWorks` holds the short list of what does 
 | Ladder | [Climbed](climbing.md) where one touches it |
 | Any block that shines | Lights the room, and the garden a little |
 
-**Only tiny hands use them.** A large hand moves nothing in there, but breaks the whole real block at once and [has it as an item](#carried). A tiny hand can neither break nor place any yet.
+**Only tiny hands use them.** A large hand moves nothing in there, but breaks the whole real block at once and [has it as an item](#carried). A tiny hand sets whole tiny blocks down and [takes them up](tiny-hands.md), one at a time.
 
 ## Other Mods' Blocks
 
