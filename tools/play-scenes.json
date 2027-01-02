@@ -47,6 +47,22 @@
       "judge": {"phases":["plain"]}
     },
     {
+      "name": "pack-sea-silk",
+      "plays": "The whole pack: a methane pocket under a built sea with its bubbles and its clam, the strand that grows, and the pocket cut open, with and without the shader pack.",
+      "passed": "As for start, and the scene came to each of its six parts. A pocket, strand or byssus that was not there stands in latest.log.txt on a line with SEA SILK MISSING that is none of the four STEP lines, and fails nothing: the pictures are looked at.",
+      "not": "How fast anything is.",
+      "minutes": 22,
+      "memory": 6144,
+      "shaders": true,
+      "steps": [
+        ["prototypes/performance/build-probe.js", "--work", "{work}"],
+        ["prototypes/performance/run.js", "copy", "--work", "{work}"],
+        ["prototypes/performance/run.js", "pack-sea-silk", "prototypes/performance/scenes/sea-silk.txt", "--work", "{work}", "--minutes", "17", "--quiet", "0"]
+      ],
+      "keep": ["{work}/runs"],
+      "judge": {"phases":["floor","floor-shaders","grown","cut","cut-shaders","end"]}
+    },
+    {
       "name": "small-trellis",
       "plays": "Trellis' rings of choices, in a client of that mod and the three it needs.",
       "passed": "Its own row says client-ring ok: every case is right.",

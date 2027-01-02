@@ -24,6 +24,11 @@
       "reason": "a tag given to the block builder's tagBlock(), which takes it without its #"
     },
     {
+      "names": ["minecraft:mineable/hoe"],
+      "in": ["minecraft/kubejs/startup_scripts/faetouched_sea_silk.js"],
+      "reason": "a tag given to the block builder's tagBlock(), which takes it without its #"
+    },
+    {
       "names": ["minecraft:mineable/axe"],
       "in": ["minecraft/kubejs/startup_scripts/faetouched_textiles.js"],
       "reason": "a tag given to the block builder's tagBlock(), which takes it without its #"

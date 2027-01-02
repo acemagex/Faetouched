@@ -9,6 +9,7 @@ depends_on:
   - suite/stint/docs/architecture.md
   - suite/anneal/docs/architecture.md
   - suite/anneal/docs/patterns.md
+  - suite/handandhearth/docs/board.md
 relates_to:
   - knowledge/gameplay/professions/grades-by-craft.md
   - knowledge/gameplay/professions/bloomery.md
@@ -65,8 +66,8 @@ In still air a piece loses heat fast while bright and slowly while dull: yellow 
 
 **The smith chooses by a pattern** (the author, 2027-01-01), a flat wooden shape of the thing. Two ways to pick one, both wanted: **use it from the hand, or hang it on a board beside the anvil and pick it there.**
 
-- **From the hand** is built: use the anvil with the pattern, and it stands at the anvil's foot for all to see. With none there a blank can't be struck, and the hammer does no harm. The first good blow on the clean blank decides ([every rule](../../../suite/anneal/docs/patterns.md)).
-- **The board** is not built. It is a block of [Hand and Hearth](../suite-roadmap/hand-and-hearth.md) for six patterns. A click on one picks it for the nearest anvil within 3 blocks. What is picked there, or laid by hand, last counts, and a pattern is never used up.
+- **From the hand:** use the anvil with the pattern, and it stands at the anvil's foot for all to see. With none there a blank can't be struck, and the hammer does no harm. The first good blow on the clean blank decides ([every rule](../../../suite/anneal/docs/patterns.md)).
+- **From the board,** Hand and Hearth's [`handandhearth:pattern_board`](../../../suite/handandhearth/docs/board.md), on a wall or on its own feet, with pegs for six patterns. A click on one picks it for the nearest anvil within 3 blocks, and a pale copy leans at the anvil's foot. What is picked there, or laid by hand, last counts, and a pattern is never used up.
 
 | Pattern | The blank becomes |
 |---|---|
@@ -74,7 +75,7 @@ In still air a piece loses heat fast while bright and slowly while dull: yellow 
 | `faetouched:pattern_pickaxe_head` | `faetouched:haft_pickaxe_head` |
 | `faetouched:pattern_axe_head` | `faetouched:haft_axe_head` |
 
-All three take the same blows, quench and tempering, and carry the same grades. **Their recipes are placeholders,** a few wooden slabs and a piece of charcoal to draw with (`minecraft/kubejs/server_scripts/faetouched_smithing.js`); so are their pictures.
+All three take the same blows, quench and tempering, and carry the same grades. **Their recipes are placeholders,** a few wooden slabs and a piece of charcoal to draw with, and so is the board's, planks and two sticks (`minecraft/kubejs/server_scripts/faetouched_smithing.js`); so are their pictures.
 
 **To add one:** the item in `startup_scripts/faetouched_smithing.js`, its name, model and picture, a recipe, and a work file beside `minecraft/kubejs/data/faetouched/anneal/work/axe_head.json`.
 

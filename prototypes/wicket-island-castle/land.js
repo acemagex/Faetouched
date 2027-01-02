@@ -1,8 +1,8 @@
 // The island in the sky: a piece of land as it might have broken off, with bays and headlands, hills, a lake before the gate, pools,
 // streams and falls. In the west the meadows step down to the lake, in the east stands a crag with a fall, in the north a wild hill.
-// Its underside hangs in a sea of clouds.
+// Its underside hangs over the clouds of the painted sky.
 'use strict';
-const { noise, hash, hash3, clamp, smooth, mix } = require('./grid.js');
+const { noise, hash, hash3, clamp, smooth, mix, FLOOR } = require('./grid.js');
 const { PART } = require('./palette.js');
 
 const GROUND = 100; // the castle's ground: the block that one walks on
@@ -245,7 +245,7 @@ function islet(kit, o, n) {
     const k = 1 - d, low = Math.round(o.y - 2 - deep * Math.pow(k, 0.75) * (0.7 + 0.6 * noise(o.x + x + 300, o.z + z + 300, 3.5, 80 + n)));
     for (let y = low; y <= o.y; y++) kit.set(o.x + x, y, o.z + z, y === o.y ? 'grass_block[snowy=false]' : y > o.y - 2 ? 'dirt' : PART.rock);
   }
-  if (o.has === 'tree') tree(kit, o.x, o.y + 1, o.z, { high: Math.round(o.r * 0.8) + 2, wide: o.r * 0.62, leaf: n % 2 ? 'biomeswevegone:blue_spruce_leaves' : 'dark_oak_leaves', seed: n });
+  if (o.has === 'tree') tree(kit, o.x, o.y + 1, o.z, { high: Math.round(o.r * 0.8) + 2, wide: o.r * 0.62, leaf: n % 2 ? 'biomeswevegone:blue_enchanted_leaves' : 'dark_oak_leaves', seed: n });
   if (o.has === 'ruin' || o.has === 'tower') {
     const r = o.has === 'tower' ? 4 : 3, high = o.has === 'tower' ? 17 : 8;
     kit.round(o.x, o.z, r, (x, z, dx, dz) => {
@@ -260,6 +260,18 @@ function islet(kit, o, n) {
     const h = Math.round(Math.sqrt(36 - i * i));
     for (let j = Math.max(1, h - 1); j <= h; j++) for (const k of [0, 1]) kit.set(o.x + i, o.y + j, o.z + k, PART.pale);
     if (Math.abs(i) > 4) for (let j = 1; j < h; j++) for (const k of [0, 1]) kit.set(o.x + i, o.y + j, o.z + k, PART.pale);
+  }
+}
+
+/**
+ * How far down each strand of a fall over the edge goes, as `low`: those in its middle furthest, and no two alike. So it frays out far below
+ * and needs nothing to fall into. Above 36 none may end, for down to there the picture shows the falls under the gate.
+ */
+function fray(over) {
+  for (const o of over) {
+    const near = over.filter((p) => Math.hypot(p.x - o.x, p.z - o.z) < 12), mean = (k) => near.reduce((s, p) => s + p[k], 0) / near.length, x = mean('x'), z = mean('z');
+    const out = Math.hypot(o.x - x, o.z - z) / (0.5 + Math.max(...near.map((p) => Math.hypot(p.x - x, p.z - z))));
+    o.low = Math.round(clamp(mix(-22, 30, out) + 24 * (hash(o.x, o.z, 440) - 0.5), FLOOR + 2, 36));
   }
 }
 
@@ -285,7 +297,8 @@ function island(kit) {
       for (let y = l.wet + 1; y <= (l.drop ?? 0); y++) kit.set(x, y, z, FALLS);
     } else kit.set(x, l.top, z, mossy ? 'moss_block' : bare ? hash(x, z, 55) < 0.5 ? 'biomeswevegone:mossy_stone' : PART.rock : GRASS);
   }
-  for (const o of over) for (let y = o.y; y >= 24; y--) kit.add(o.x, y, o.z, FALLS);
+  fray(over);
+  for (const o of over) for (let y = o.y; y >= o.low; y--) kit.add(o.x, y, o.z, FALLS);
   kit.over = over;
   ISLETS.forEach((o, n) => islet(kit, o, n + 1));
   return tops;

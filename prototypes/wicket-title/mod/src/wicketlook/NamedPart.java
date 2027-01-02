@@ -86,7 +86,7 @@ final class NamedPart extends FlightPart {
         s.act("look", () -> {
             Scene.fact("the castle's file is the one that was asked for", castle().mods().size() > 3, castle().mods());
             Scene.fact("the picture was seen on the way", shown == SHOWN.length, shown + " pictures of it");
-            Scene.fact("the way in: all of it, in its order", stages.equals(List.of("LAND", "LOOKS", "REST", "FLIGHT")) && furthest > 9.5, stages + ", up to second " + furthest);
+            Scene.fact("the way in: all of it, in its order", inOrder() && furthest > 9.5, stages + ", up to second " + furthest);
             Scene.fact("the way in: the picture goes only once all of the land is there", missing == 0, missing + " chunks are missing");
             Scene.fact("at its end: the player looks out of their own eyes, on the floor of the hall", isTheirs() && MC.player.onGround() && MC.player.position().distanceTo(castle().arrives()) < 0.6, eyes());
             Scene.fact("at its end: the gate stands open", MC.level.getBlockState(DOORWAY).isAir(), MC.level.getBlockState(DOORWAY));

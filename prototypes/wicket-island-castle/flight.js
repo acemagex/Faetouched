@@ -87,29 +87,12 @@ function check(grid) {
   return fastest;
 }
 
-/**
- * Throws if the clouds' mist reaches a place where one walks, or if whoever jumps could come to stand on a cloud above it and would
- * never be led back. `w` has walked everywhere, and `clouds` says how high they lie (`clouds` in `grounds.js`).
- */
-function falls(clouds, w) {
-  if (!clouds.size) throw new Error('there is no cloud');
-  const near = new Set(), FAR = 24;
+/** Throws if one walks so low that the mist would reach them. Gives back how low the lowest way lies. */
+function falls(w) {
   let lowest = Infinity;
-  for (const [k, heights] of w.seen) {
-    const x = Math.floor((Math.floor(k / 4096) - 1000) / 2), z = Math.floor((k % 4096 - 1000) / 2);
-    lowest = Math.min(lowest, ...heights);
-    near.add(Math.round(x / 4) + ',' + Math.round(z / 4));
-  }
-  if (lowest < DEEP + MIST) throw new Error(`the mist begins at ${DEEP + MIST}, and one walks as low as ${lowest}`);
-  const reach = new Set(), r = FAR / 4;
-  for (const k of near) { const [x, z] = k.split(',').map(Number); for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) if (Math.hypot(a, b) <= r) reach.add((x + a) + ',' + (z + b)); }
-  let top = 0;
-  for (const [k, y] of clouds) {
-    const [x, z] = k.split(',').map(Number);
-    if (reach.has(Math.round(x / 4) + ',' + Math.round(z / 4))) top = Math.max(top, y);
-  }
-  if (top >= DEEP) throw new Error(`a cloud lies as high as ${top}, and one is led back from ${DEEP} on`);
-  return { lowest, top };
+  for (const heights of w.seen.values()) lowest = Math.min(lowest, ...heights);
+  if (!(lowest >= DEEP + MIST)) throw new Error(`the mist begins at ${DEEP + MIST}, and one walks as low as ${lowest}`);
+  return lowest;
 }
 
 module.exports = { PLAN, LONG, SHORT, PLAYER, at, check, falls };

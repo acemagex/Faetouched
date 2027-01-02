@@ -6,6 +6,8 @@ The author's question: "Whether graphics-card terrain gen can work with our worl
 
 **How this was answered:** by reading the projects' source code at fixed commits, and this pack's own files and measurements. Nothing was run in the game for this page. "By the code" marks what was read and not seen happen.
 
+**Since then:** this "no" is about the graphics card. Generator Accelerator 2 also speeds up the processor's half, and whether that helps here is [#713](https://github.com/acemagex/Faetouched/issues/713).
+
 # How much generation matters for the hitches
 
 - **New land is where it hurts.** In two fair flights, new land gave 220 and 296 frames over 50 ms a minute; land already made gave 6 and 55 ([log, 2026-12-23](../../knowledge/log.md)).

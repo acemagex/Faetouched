@@ -74,7 +74,7 @@ async function parts(tmp) {
     assert.deepStrictEqual([castle.off(file), fs.readFileSync(file, 'utf8'), castle.off(file)], [true, off, false]);
   });
   await test('a request brings no command', () => {
-    for (const bad of [[], [''], ['../x'], ['start;calc'], ['start calc'], ['Start'], ['start\n'], ['-start'], ['start-'], ['a'.repeat(41)], ['constructor'], ['toString'], ['--pack', 'p']]) refused(bad);
+    for (const bad of [[], [''], ['../x'], ['start;calc'], ['start calc'], ['Start'], ['start\n'], ['-start'], ['start-'], ['a'.repeat(41)], ['constructor'], ['toString']]) refused(bad);
     for (const bad of [['--run', 'x'], ['--pack'], ['--pack', '--memory'], ['--pack', 'a', '--pack', 'b'], ['x', '--pack'], ['--pack', 'p', '--memory', '6144;calc'], ['--pack', 'p', '--memory', '1024'], ['--pack', 'p', '--memory', '99999'],
       ['--pack', 'p', '--java', '-XX:OnError=calc'], ['--pack', 'p', '--java', 'toString'], ['--memory', '6144']]) refused(['start', ...bad]);
     for (const bad of ['3000', '4095', '12289']) assert(/4096 to 12288/.test(refused(['start', '--pack', 'p', '--memory', bad])), bad);

@@ -27,12 +27,18 @@ public final class Plates {
 
     /** As far as the game's own stand out over the letters. */
     private static final float EDGE = 1, HIGH = 9;
+    /** So much darker than in the game: the castle's clouds and a door's mist are brighter than what a name was made for. */
+    private static final int DARKER = 2;
     /** How far away they are drawn, 1 being the sky: behind all land, and just before it. */
     private static final float FAR = 0.99999F;
     /** And before a door, as a share of their distance: just behind their own letters, which lie in the same plane. */
     private static final float BEHIND_THE_LETTERS = 1.005F;
 
     private record Plate(Matrix4f at, float left, float right, int colour) {
+
+        int dark() {
+            return Math.min(255, (colour >>> 24) * DARKER);
+        }
     }
 
     private final List<Plate> kept = new ArrayList<>();
@@ -60,7 +66,7 @@ public final class Plates {
             final Matrix4f at = new Matrix4f(view).mul(p.at);
             final List<Vector3f> part = Outline.within(List.of(corner(at, p.left, HIGH), corner(at, p.right, HIGH), corner(at, p.right, -EDGE), corner(at, p.left, -EDGE)), opening);
             if (part.isEmpty()) continue;
-            final int colour = (int) ((p.colour >>> 24) * there) << 24;
+            final int colour = (int) (p.dark() * there) << 24;
             final BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
             for (final Vector3f c : part) b.addVertex(c.x, c.y, c.z).setColor(colour);
             paint(b);
@@ -76,10 +82,11 @@ public final class Plates {
         if (kept.isEmpty()) return;
         final BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         for (final Plate p : kept) {
-            b.addVertex(p.at, p.left, HIGH, 0).setColor(p.colour);
-            b.addVertex(p.at, p.right, HIGH, 0).setColor(p.colour);
-            b.addVertex(p.at, p.right, -EDGE, 0).setColor(p.colour);
-            b.addVertex(p.at, p.left, -EDGE, 0).setColor(p.colour);
+            final int dark = p.dark() << 24 | p.colour & 0xFFFFFF;
+            b.addVertex(p.at, p.left, HIGH, 0).setColor(dark);
+            b.addVertex(p.at, p.right, HIGH, 0).setColor(dark);
+            b.addVertex(p.at, p.right, -EDGE, 0).setColor(dark);
+            b.addVertex(p.at, p.left, -EDGE, 0).setColor(dark);
         }
         final Matrix4fStack stack = RenderSystem.getModelViewStack();
         stack.pushMatrix();

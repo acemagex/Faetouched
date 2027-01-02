@@ -71,6 +71,7 @@ By hand, if the script can't run, with the same programs closed:
 - **Git before the link.** `git worktree repair` follows links before it compares paths: with the link in place it finds nothing wrong and leaves the old path in every record.
 - **Every byte.** After a power cut a file can have the right size and time and hold only zeros.
 - **By name, not by package.** Windows' package query answers "ordinary program" even for a shell inside Claude, so the script goes by whether any `claude.exe` runs.
+- **The link costs memory while Claude's desktop app from the Store runs.** Each time the app, or a program it started, opens a file through a link under `AppData`, Windows keeps 144 bytes until it is restarted; a busy day came to about 0.9 GB (seen on 2027-01-02 as the pool tag `NtFC`). Start sessions in the new folder, so that little goes through the link, and never add another link there.
 - **Links inside the folder stop it,** because `robocopy` would copy what they lead to.
 
 `node tools/test-move-prism.js` tries all of this on small folders of its own in about half a minute: a stop after each step, interrupted undos, programs that hold a folder or a file. No GitHub workflow runs it, so run it after each change to the script.

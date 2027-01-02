@@ -69,6 +69,8 @@ class Drawer {
     this.close();
     const data = { cells, sky: this.lit.sky, block: this.lit.block, busy, ...this.baked };
     this.workers = Array.from({ length: this.threads }, () => new Worker(__filename, { workerData: data }).setMaxListeners(0));
+    // they hold the program only while they draw: one that forgets to close them ends all the same
+    for (const k of this.workers) k.unref();
     return this.lit;
   }
 
@@ -80,7 +82,8 @@ class Drawer {
   async draw(view, wide, high, air, more = {}) {
     const fine = more.fine || 1, w = wide * fine, h = high * fine, out = shared(Float32Array, w * h * 3), hit = more.deep ? shared(Int32Array, w * h) : undefined, far = more.deep ? shared(Float32Array, w * h * 2) : undefined, next = shared(Int32Array, 1);
     await Promise.all(this.workers.map((k) => new Promise((done, fail) => {
-      k.once('message', done);
+      k.ref();
+      k.once('message', () => { k.unref(); done(); });
       k.once('error', fail);
       k.postMessage({ view, w, h, air, out, hit, far, next });
     })));

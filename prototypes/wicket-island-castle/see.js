@@ -37,8 +37,8 @@ function make({ sea = true, gate = 'open', boat = true } = {}) {
   kit.soften();
   // the gate isn't hung yet, so all of the castle can be walked
   const w = require('./ruin.js').stumps(kit);
-  // the painter paints its own clouds and falls
-  if (sea) { grounds.clouds(kit, w); grounds.foam(kit); }
+  // the painter paints its own falls
+  if (sea) grounds.foam(kit);
   require('./gate.js').gate(kit, gate);
   require('./rooms.js').join(kit);
   require('./rooms.js').line(kit);
