@@ -1,16 +1,19 @@
 ---
 title: "Anneal: Patterns"
-summary: "Several things from one blank (0.3.0): a pattern at the anvil's foot picks which, until the first good blow; the pattern key and its rules, art and sound files."
+summary: "Several things from one blank: a pattern at the anvil's foot, laid by hand or picked on a board, says which; the pattern key and its rules, art and sound files."
 kind: spec
 status: active
 updated: 2027-01-01
 covers:
   - suite/anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java
   - suite/anneal/src/main/java/dev/acemagex/anneal/station/SmithsAnvilBlock.java
+  - suite/anneal/src/main/java/dev/acemagex/anneal/client/Pale.java
   - suite/anneal/src/main/java/dev/acemagex/anneal/test/PatternRows.java
+depends_on:
+  - suite/heddle/docs/patterns.md
 ---
 
-# Patterns (0.3.0)
+# Patterns
 
 Several works may start from one blank. Then a **pattern** says which: an item that stands on the ground at the smith's anvil, leaning against it, for everyone to see. Any item can be one; a work names its own with the key [`pattern`](#the-pattern-key). A pattern is never used up.
 
@@ -31,7 +34,19 @@ Several works may start from one blank. Then a **pattern** says which: an item t
 - **While one smith strikes,** the [visit](architecture.md#a-visit-to-the-anvil) keeps everyone else from swapping the pattern or taking it. Before the first blow, whoever laid the last one has it.
 - A machine that clicks as a player does lays none and takes none.
 
-**How it is kept:** the anvil saves the item and its side (`AnvilEntity`, `pattern`). The piece saves nothing new. While it has no good blow and its blank has several works, it is open (`Definitions.open`), and the work it names, the first of them by ID, only stands in. The anvil writes the picked one with the blow (`AnvilEntity.decide`). That is why works of one blank must be alike in all that can happen to an open piece.
+## Picked on a Board (since 0.4.0)
+
+A board within 3 blocks can hold the patterns instead ([Heddle's rules for it](../../heddle/docs/patterns.md); Hand and Hearth has one). A click on a pattern there picks it for the anvil, and a pale, see-through copy of it leans at the anvil's foot, on the side of whoever picked it.
+
+- **The last act counts.** A pattern laid by hand before comes back to the hand or the pack as one is picked; with no room nothing changes and the player is told. One laid by hand ends the pick.
+- **The copy is never an item.** Lifted, swapped or broken with the anvil it is just gone, and the pattern still hangs on its board.
+- **It counts only while that pattern hangs there.** Before a blow, and before anything else at its foot, the anvil asks the board. Taken down, or the board broken, the anvil has no pattern. A piece already begun goes on.
+- **While one smith strikes** nobody else picks for this anvil or takes its pattern off the board.
+- **An anvil set down elsewhere has forgotten it,** and so has one whose board was moved.
+
+The anvil saves the board's place and peg, and its own place, beside the copy.
+
+**How a pattern is kept:** the anvil saves the item and its side (`AnvilEntity`, `pattern`). The piece saves nothing new. While it has no good blow and its blank has several works, it is open (`Definitions.open`), and the work it names, the first of them by ID, only stands in. The anvil writes the chosen one with the blow (`AnvilEntity.decide`). That is why works of one blank must be alike in all that can happen to an open piece.
 
 ## The `pattern` Key
 

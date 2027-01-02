@@ -11,6 +11,10 @@ import dev.acemagex.anneal.rules.Metal;
 import dev.acemagex.anneal.rules.Piece;
 import dev.acemagex.anneal.rules.Piece.Blow;
 import dev.acemagex.anneal.rules.Piece.Struck;
+import dev.acemagex.heddle.api.PatternPeg;
+import dev.acemagex.heddle.api.PatternStation;
+import dev.acemagex.heddle.api.StillThere;
+import dev.acemagex.heddle.api.TouchKind;
 import dev.acemagex.stint.api.marks.MarkPlan;
 import dev.acemagex.stint.api.marks.MarkState;
 import java.util.Optional;
@@ -28,7 +32,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /** The smith's anvil: the piece lies on it, cooling, and takes the blows. A plate lies on a stake there, turned as its smith last left it. */
-public final class AnvilEntity extends StationEntity {
+public final class AnvilEntity extends StationEntity implements PatternStation {
 
     /**
      * A blow as it landed: the piece as it was struck and as the blow left it, and what the blow did. {@code next} is the piece it goes
@@ -45,6 +49,8 @@ public final class AnvilEntity extends StationEntity {
     private float turn;
     /** What stands at its foot and picks what a blank becomes here; empty for none. */
     private ItemStack pattern = ItemStack.EMPTY;
+    /** The peg on a board nearby where it hangs, if it was picked there: then only a copy stands here. */
+    private Optional<PatternPeg> from = Optional.empty();
     /** The side it stands on: where whoever laid it stood. */
     private Direction side = Direction.NORTH;
 
@@ -104,21 +110,82 @@ public final class AnvilEntity extends StationEntity {
         return side;
     }
 
+    /** Where on a board it was picked; empty for one that stands here itself. */
+    public Optional<PatternPeg> picked() {
+        return from;
+    }
+
+    /** What stands here itself and would be lost: never the copy of one that hangs on a board. */
+    ItemStack own() {
+        return from.isPresent() ? ItemStack.EMPTY : pattern;
+    }
+
     /** Stands a pattern at the foot, in place of any there (server). */
     public void setPattern(final ItemStack stack, final Direction at) {
+        setPattern(stack, at, Optional.empty());
+    }
+
+    private void setPattern(final ItemStack stack, final Direction at, final Optional<PatternPeg> peg) {
         pattern = stack;
+        from = peg;
         side = at;
         changed();
     }
 
-    /** Takes the pattern away (server). */
+    /** Takes the pattern away (server). Nothing comes of a copy. */
     ItemStack takePattern() {
-        final ItemStack out = pattern;
+        final ItemStack out = own();
         setPattern(ItemStack.EMPTY, side);
         return out;
     }
 
+    // ---- picked on a board nearby
+
+    @Override
+    public boolean takes(final ItemStack stack) {
+        return !stack.isEmpty() && AnnealData.of(level).isPattern(stack.getItem());
+    }
+
+    @Override
+    public boolean pick(final ServerPlayer player, final PatternPeg peg, final ItemStack stack) {
+        settle();
+        if (StationBlock.machine(player) || !takes(stack) || !StationBlock.may(player, worldPosition, TouchKind.INSERT)) return false;
+        if (!goesBy(peg)) {
+            final ItemStack old = own();
+            if (!old.isEmpty() && !Hands.room(player)) {
+                StationBlock.say(player, Component.translatable("anneal.pattern.no_room"));
+                return false;
+            }
+            setPattern(stack.copyWithCount(1), SmithsAnvilBlock.side(player, worldPosition), Optional.of(peg));
+            if (!old.isEmpty()) Hands.give(player, old);
+            AnnealSounds.play(level, worldPosition, AnnealSounds.PATTERN, 0.6f, 1);
+        }
+        StationBlock.say(player, pattern.getHoverName());
+        return true;
+    }
+
+    @Override
+    public boolean mayTake(final ServerPlayer player, final PatternPeg peg) {
+        return !goesBy(peg) || StationBlock.may(player, worldPosition, TouchKind.EXTRACT);
+    }
+
+    @Override
+    public boolean goesBy(final PatternPeg peg) {
+        return from.filter(peg::equals).isPresent();
+    }
+
+    @Override
+    public void gone(final PatternPeg peg) {
+        if (goesBy(peg)) setPattern(ItemStack.EMPTY, side);
+    }
+
+    /** A pick from a board counts only for as long as that pattern hangs there (server). */
+    void settle() {
+        if (!level.isClientSide() && from.filter(peg -> peg.still(level, pattern) == StillThere.GONE).isPresent()) setPattern(ItemStack.EMPTY, side);
+    }
+
     private Optional<Item> picks() {
+        settle();
         return pattern.isEmpty() ? Optional.empty() : Optional.of(pattern.getItem());
     }
 
@@ -149,6 +216,7 @@ public final class AnvilEntity extends StationEntity {
     @Override
     public void clearContent() {
         pattern = ItemStack.EMPTY;
+        from = Optional.empty();
         super.clearContent();
     }
 
@@ -205,10 +273,15 @@ public final class AnvilEntity extends StationEntity {
         super.saveAdditional(tag, registries);
         if (turn != 0) tag.putFloat("turn", turn);
         if (pattern.isEmpty()) return;
-        // a tag of its own: a pattern picked from elsewhere is to say where
         final CompoundTag foot = new CompoundTag();
         foot.put("item", pattern.save(registries));
         foot.putString("side", side.getSerializedName());
+        from.ifPresent(peg -> {
+            foot.putLong("board", peg.board().asLong());
+            foot.putByte("peg", (byte) peg.peg());
+            // where the anvil stood as it was picked: moved with its board or without, it is to be picked anew
+            foot.putLong("at", worldPosition.asLong());
+        });
         tag.put("pattern", foot);
     }
 
@@ -220,5 +293,10 @@ public final class AnvilEntity extends StationEntity {
         pattern = ItemStack.parseOptional(registries, foot.getCompound("item"));
         final Direction stands = Direction.byName(foot.getString("side"));
         side = stands != null && stands.getAxis().isHorizontal() ? stands : Direction.NORTH;
+        from = foot.contains("board") && !pattern.isEmpty() ? Optional.of(new PatternPeg(BlockPos.of(foot.getLong("board")), Math.max(0, foot.getByte("peg")))) : Optional.empty();
+        if (from.isPresent() && foot.getLong("at") != worldPosition.asLong()) {
+            pattern = ItemStack.EMPTY;
+            from = Optional.empty();
+        }
     }
 }

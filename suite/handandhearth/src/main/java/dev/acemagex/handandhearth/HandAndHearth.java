@@ -2,6 +2,7 @@ package dev.acemagex.handandhearth;
 
 import com.mojang.logging.LogUtils;
 import dev.acemagex.handandhearth.api.StackHooks;
+import dev.acemagex.handandhearth.board.Served;
 import dev.acemagex.handandhearth.command.HearthCommands;
 import dev.acemagex.handandhearth.data.HearthData;
 import dev.acemagex.handandhearth.host.HostBlock;
@@ -25,6 +26,7 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.UseItemOnBlockEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import org.slf4j.Logger;
 
 /** Hand and Hearth's entry on both sides: its stations and processes, all from data, and the blocks they run in (docs/index.md). */
@@ -41,6 +43,7 @@ public final class HandAndHearth {
         modBus.addListener(RegisterHeddleEvent.class, StationRule::register);
         Pieces.register(modBus);
         HearthBlocks.register(modBus);
+        modBus.addListener(RegisterPayloadHandlersEvent.class, Served::register);
         NeoForge.EVENT_BUS.addListener(UseItemOnBlockEvent.class, Heaps::used);
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickBlock.class, HostBlock::usedSneaking);
         if (TestSwitch.on()) {

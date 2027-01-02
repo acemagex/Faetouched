@@ -6,10 +6,13 @@ import dev.acemagex.anneal.rules.Piece;
 import dev.acemagex.anneal.rules.Quenched;
 import dev.acemagex.anneal.station.AnnealBlocks;
 import dev.acemagex.anneal.station.AnvilEntity;
+import dev.acemagex.heddle.api.PatternBoard;
+import dev.acemagex.heddle.api.PatternPeg;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Clearable;
@@ -18,6 +21,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BellBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.util.FakePlayer;
 
 /**
@@ -46,6 +52,11 @@ final class PatternRows {
         rows.put("pattern-warmed", PatternRows::warmed);
         rows.put("pattern-two-smiths", PatternRows::twoSmiths);
         rows.put("pattern-falls", PatternRows::falls);
+        rows.put("board-picks", PatternRows::boardPicks);
+        rows.put("board-copy", PatternRows::boardCopy);
+        rows.put("board-gone", PatternRows::boardGone);
+        rows.put("board-smiths", PatternRows::boardSmiths);
+        rows.put("board-saved", PatternRows::boardSaved);
     }
 
     /** The anvil with nothing at its foot. */
@@ -241,6 +252,164 @@ final class PatternRows {
             Clearable.tryClear(s.anvil());
             s.level.setBlock(s.anvilPos(), Blocks.STONE.defaultBlockState(), 3);
         }, () -> s.check(s.dropped(Items.BONE) == 0, "a cleared anvil dropped its pattern"));
+    }
+
+    // ---- picked on a board nearby
+
+    /** A bell with a bone at its first peg and a feather at its second, so that no other mod's board is needed. */
+    private static final class Board extends BellBlockEntity implements PatternBoard {
+        private final ItemStack[] hung = {new ItemStack(Items.BONE), new ItemStack(Items.FEATHER)};
+
+        private Board(final BlockPos pos, final BlockState state) {
+            super(pos, state);
+        }
+
+        @Override
+        public ItemStack hangs(final int peg) {
+            return peg < hung.length ? hung[peg] : ItemStack.EMPTY;
+        }
+
+        private PatternPeg peg(final int peg) {
+            return new PatternPeg(worldPosition, peg);
+        }
+
+        private boolean picks(final AnvilEntity anvil, final FakePlayer p, final int peg) {
+            return anvil.pick(p, peg(peg), hung[peg]);
+        }
+    }
+
+    private static Board board(final Scene s) {
+        final BlockPos pos = s.anvilPos().offset(0, 0, -2);
+        final BlockState bell = Blocks.BELL.defaultBlockState();
+        s.level.setBlock(pos, bell, 3);
+        final Board out = new Board(pos, bell);
+        s.level.setBlockEntity(out);
+        return out;
+    }
+
+    private static void picked(final Scene s, final AnvilEntity anvil, final Board board, final int peg, final String when) {
+        s.check(anvil.goesBy(board.peg(peg)) && anvil.pattern().is(board.hung[peg].getItem()) && anvil.pattern().getCount() == 1, when + " the anvil goes by " + anvil.pattern() + " from " + anvil.picked());
+    }
+
+    /** One laid by hand comes back as another is picked; the last act counts; the piece becomes what was picked. */
+    private static void boardPicks(final Scene s) {
+        final AnvilEntity anvil = bare(s);
+        final Board board = board(s);
+        final BloomRows.Hearing p = s.ready(new BloomRows.Hearing(s.level, "anneal_hears"));
+        anvil.lay(piece(s, HOOK, 0));
+        steps(s, () -> {
+            lays(s, p, AnnealItems.BLADE_PATTERN.get());
+            s.check(!anvil.takes(new ItemStack(Items.DIRT)) && !anvil.pick(p, board.peg(0), new ItemStack(Items.DIRT)), "the anvil goes by dirt");
+            hold(p, AnnealItems.SMITHS_HAMMER.get());
+            s.check(board.picks(anvil, p, 0), "the bone was not picked");
+            picked(s, anvil, board, 0, "picked,");
+            s.check(p.getMainHandItem().is(AnnealItems.SMITHS_HAMMER.get()) && p.getInventory().countItem(AnnealItems.BLADE_PATTERN.get()) == 1, "the one that stood there is not back");
+            s.check(p.last.equals("item.minecraft.bone") && board.hangs(0).is(Items.BONE), "its name was not said, or it is gone from the board: " + p.last);
+        }, () -> {
+            s.check(board.picks(anvil, p, 1) && board.picks(anvil, p, 1), "a second click is a no");
+            picked(s, anvil, board, 1, "after another pick");
+            s.check(!anvil.goesBy(board.peg(0)), "it goes by two");
+            s.check(p.getInventory().countItem(Items.BONE) == 0, "a copy came to the pack");
+            strikes(s, p, s.anvilPos());
+            is(s, anvil, RING, 1, "struck");
+        });
+    }
+
+    /** A copy is never an item: not lifted, not fallen, not swapped. Laying the real one by hand ends the pick and uses that one. */
+    private static void boardCopy(final Scene s) {
+        final AnvilEntity anvil = bare(s);
+        final Board board = board(s);
+        final FakePlayer p = s.smith("anneal_a");
+        steps(s, () -> {
+            board.picks(anvil, p, 0);
+            lifts(s, p);
+            s.check(anvil.pattern().isEmpty() && p.getInventory().countItem(Items.BONE) == 0, "a copy was lifted: " + p.getMainHandItem());
+        }, () -> {
+            board.picks(anvil, p, 0);
+            lays(s, p, Items.BONE);
+            s.check(anvil.picked().isEmpty() && anvil.pattern().is(Items.BONE) && p.getMainHandItem().isEmpty(), "laid over its own copy: " + anvil.picked() + ", in the hand " + p.getMainHandItem());
+        }, () -> {
+            lifts(s, p);
+            s.check(p.getInventory().countItem(Items.BONE) == 1, "of the one laid down came back " + p.getInventory().countItem(Items.BONE));
+        }, () -> {
+            board.picks(anvil, p, 1);
+            lays(s, p, Items.BONE);
+            s.check(anvil.picked().isEmpty() && p.getInventory().countItem(Items.FEATHER) == 0, "a copy came back from a swap");
+            // with no room for the one that stands there nothing changes
+            for (int i = 0; i < p.getInventory().items.size(); i++) p.getInventory().items.set(i, new ItemStack(Items.STONE, 64));
+            s.check(!board.picks(anvil, p, 1) && anvil.pattern().is(Items.BONE) && anvil.picked().isEmpty(), "with no room it was swapped for a copy");
+            p.getInventory().clearContent();
+            s.check(board.picks(anvil, p, 1), "with room it was not");
+            s.withoutBlockDrops(() -> s.level.setBlock(s.anvilPos(), Blocks.STONE.defaultBlockState(), 3));
+        }, () -> s.check(s.dropped(Items.FEATHER) == 0, "a copy fell from the anvil"));
+    }
+
+    /** A pattern that hangs there no more picks nothing, whether the board said so or not. What is begun goes on. */
+    private static void boardGone(final Scene s) {
+        final AnvilEntity anvil = bare(s);
+        final Board board = board(s);
+        final FakePlayer p = s.smith("anneal_a");
+        anvil.lay(piece(s, HOOK, 0));
+        steps(s, () -> {
+            board.picks(anvil, p, 1);
+            anvil.gone(board.peg(0));
+            picked(s, anvil, board, 1, "told that another is gone,");
+            anvil.gone(board.peg(1));
+            s.check(anvil.pattern().isEmpty(), "told that it is gone the anvil goes by " + anvil.pattern());
+        }, () -> {
+            board.picks(anvil, p, 1);
+            board.hung[1] = ItemStack.EMPTY;
+            strikes(s, p, s.anvilPos());
+            is(s, anvil, HOOK, 0, "struck with the peg empty");
+            s.check(anvil.pattern().isEmpty(), "a copy of what is gone still stands there");
+        }, () -> {
+            board.picks(anvil, p, 0);
+            strikes(s, p, s.anvilPos());
+            is(s, anvil, HOOK, 1, "begun");
+            s.level.setBlock(board.getBlockPos(), Blocks.AIR.defaultBlockState(), 3);
+        }, () -> {
+            strikes(s, p, s.anvilPos());
+            is(s, anvil, HOOK, 2, "with the board gone");
+        });
+    }
+
+    /** While one smith strikes nobody else picks for that anvil or takes its pattern down; a claim keeps them out too. */
+    private static void boardSmiths(final Scene s) {
+        final AnvilEntity anvil = bare(s);
+        final Board board = board(s);
+        final FakePlayer a = s.smith("anneal_a");
+        final FakePlayer b = s.smith("anneal_b");
+        anvil.lay(piece(s, ROUGH, 0));
+        steps(s, () -> {
+            board.picks(anvil, a, 0);
+            strikes(s, a, s.anvilPos());
+            is(s, anvil, ROUGH, 1, "struck by the first");
+            s.check(!board.picks(anvil, b, 1) && !anvil.mayTake(b, board.peg(0)), "another may pick, or take it down, while one strikes");
+            s.check(anvil.mayTake(b, board.peg(1)), "one that is not picked may not be taken down");
+            picked(s, anvil, board, 0, "after the other's click");
+        }, () -> {
+            s.use(a, s.anvilPos(), Direction.UP);
+            s.check(board.picks(anvil, b, 1), "the second could not pick once the first was done");
+            Rows.bar(a);
+            s.check(!board.picks(anvil, a, 0), "one whom a claim keeps out picked");
+            picked(s, anvil, board, 1, "at the end");
+        });
+    }
+
+    /** Saved, loaded and shown to a client it says where it was picked; an anvil set down elsewhere has forgotten it. */
+    private static void boardSaved(final Scene s) {
+        final AnvilEntity anvil = bare(s);
+        final Board board = board(s);
+        board.picks(anvil, s.smith("anneal_a"), 1);
+        final CompoundTag saved = anvil.saveWithFullMetadata(s.level.registryAccess());
+        final AnvilEntity same = (AnvilEntity) BlockEntity.loadStatic(s.anvilPos(), anvil.getBlockState(), saved, s.level.registryAccess());
+        picked(s, same, board, 1, "loaded again");
+        final AnvilEntity seen = (AnvilEntity) anvil.getType().create(anvil.getBlockPos(), anvil.getBlockState());
+        seen.onDataPacket(null, (ClientboundBlockEntityDataPacket) anvil.getUpdatePacket(), s.level.registryAccess());
+        picked(s, seen, board, 1, "on a client");
+        final AnvilEntity moved = (AnvilEntity) BlockEntity.loadStatic(s.anvilPos().above(), anvil.getBlockState(), saved, s.level.registryAccess());
+        s.check(moved.pattern().isEmpty() && moved.picked().isEmpty(), "set down elsewhere it goes by " + moved.pattern());
+        s.ok("");
     }
 
     // ---- over a restart: with the rows restart-before and restart-after
