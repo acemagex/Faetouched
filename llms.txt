@@ -329,7 +329,7 @@
 
 - [Dwindle Documentation](suite/dwindle/docs/index.md): Standalone technical documentation for Dwindle (0.9.0): a tiny player's body, flying, climbing, the way in and back, their limits, tiny blocks and hands.
 
-- [Effluvia Documentation](suite/effluvia/docs/index.md): Standalone technical documentation for Effluvia (0.0.2): cloud blocks, data files, the engine, the service that runs it and the saved gas table.
+- [Effluvia Documentation](suite/effluvia/docs/index.md): Standalone technical documentation for Effluvia (0.1.0): cloud blocks, data files, the engine, the service that runs it and the saved gas table.
 
 - [Gobo Documentation](suite/gobo/docs/index.md): Standalone technical documentation for Gobo (0.1.0): the spell editor, which extends Photon's own and saves what Heddle plays.
 
@@ -363,7 +363,7 @@
 
 - [Wicket Documentation](suite/wicket/docs/index.md): How Wicket (0.10.1) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what...
 
-- [Faetouched Fixes](fixes/docs/index.md): Router for Faetouched Fixes (1.42.0): 58 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.
+- [Faetouched Fixes](fixes/docs/index.md): Router for Faetouched Fixes (1.43.0): 59 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.
 
 ## Contributor & Workflow Guides (v2)
 
@@ -406,6 +406,8 @@
 - [Hidden Test Clients](knowledge/guides/testing/hidden-clients.md): How a test client runs on a Windows desktop that nobody sees, why it can't take the mouse, how to end it from outside, and what the proof showed.
 
 - [How Much Is Tested](knowledge/guides/testing/how-much-is-tested.md): Which tests a change needs to show that it works, which wait for a release, when a result still counts, and what a failing test gets.
+
+- [Scenes on Another PC](knowledge/guides/testing/scenes-on-another-pc.md): tools/play-scene.js plays one listed scene of the game in a fresh clone on another PC, judges it, and hands back texts and pictures.
 
 - [Test Pack Tiers](knowledge/guides/testing/test-packs.md): Tier rules for light, test, and full pack subsets, reference/testpack-tiers.json maintenance, testpack-list.ps1 flags, and open tier pins.
 

@@ -46,7 +46,7 @@ class GradeTest {
 
     private GasLevel level(final Reaction... reactions) {
         final List<GasFile> gases = List.of(file(gas("a:steam", true, -600, 0)), file(gas("a:smoke", true, -900, 0)), file(gas("a:dew", false, 600, 5)));
-        return level(Rules.of(new Definitions(gases, List.of(reactions), List.of(), List.of(), List.of(), List.of(), List.of())));
+        return level(Rules.of(new Definitions(gases, List.of(reactions), List.of(), List.of(), List.of(), List.of(), List.of(), List.of())));
     }
 
     private static GasFile file(final Gas gas) {

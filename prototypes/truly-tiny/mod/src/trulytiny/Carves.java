@@ -25,6 +25,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -46,6 +47,8 @@ final class Carves {
     private final Scene scene;
     private final Building hand;
     private final Minecraft mc = Minecraft.getInstance();
+    /** What had been drawn before any of it stood there: some of the row is in sight from where the carving begins. */
+    private final long[] before = new long[3];
 
     Carves(final Driver d, final Scene scene) {
         this.d = d;
@@ -59,6 +62,7 @@ final class Carves {
 
         d.section("the ground");
         d.command("gamemode survival @s");
+        d.client(() -> System.arraycopy(TinyModels.tally(), 0, before, 0, 3));
         d.server(() -> {
             for (int x = -1; x <= 1; x++) Scene.level().setBlock(IN.east(x), Blocks.STONE.defaultBlockState(), 3);
             final List<ItemStack> bag = Driver.player().getInventory().items;
@@ -200,7 +204,9 @@ final class Carves {
     private static void row() {
         for (int i = 0; i < KINDS.length; i++) {
             final BlockPos at = ROW.east(3 * i);
-            final BlockState s = KINDS[i].defaultBlockState();
+            final BlockState plain = KINDS[i].defaultBlockState();
+            // leaves without a tree would wither beside the carved ones
+            final BlockState s = plain.trySetValue(LeavesBlock.PERSISTENT, true);
             carve(at, s, c -> within(c, 4, 0, 7, 11, 9, 15) || within(c, 0, 13, 13, 15, 15, 15) || within(c, 13, 5, 15, 13, 5, 15));
             Scene.level().setBlock(at.east(), s, 3);
         }
@@ -222,8 +228,6 @@ final class Carves {
         d.command("dwindle grow");
         d.ticks(20);
         d.client(() -> mc.options.hideGui = true);
-        final long[] before = new long[3];
-        d.client(() -> System.arraycopy(TinyModels.tally(), 0, before, 0, 3));
         scene.place(ROW.getX() + 11.5, Y, ROW.getZ() + 8.5, 180, 8, false);
         d.ticks(40);
         d.client(() -> {
@@ -325,5 +329,8 @@ final class Carves {
         // for the pictures with shaders it stands there again
         d.server(Carves::row);
         d.ticks(10);
+        // the carved ones that stood there fell out as items
+        d.command("kill @e[type=item]");
+        d.ticks(5);
     }
 }

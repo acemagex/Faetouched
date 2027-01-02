@@ -67,7 +67,7 @@ What is left keeps the block's own picture: each cut shows the piece of the side
 
 ## Limits
 
-- **Light knows sides, not ways through.** A block carved from two sides lets light through, though the two holes may not meet.
+- **Light knows sides, not ways through.** A block carved from two sides lets light through, though the two holes may not meet. Behind a wall carved from one side the floor is a little lit, though the room is dark: the soft shadows take in the light that stands in the hole.
 - **What the game asks of a block by its name alone, a carved one no longer is:** no log that holds leaves, no soul sand that slows, no base of a beacon. It doesn't burn either.
 - **Sand and gravel don't fall** once carved, until they are whole again.
 - **A block that was set down with a grade or a name** gives plain pixels. Made whole again in its place it has its grade back only if the chunk stayed loaded meanwhile: [Qualia](../../qualia/docs/placed-blocks.md) forgets a place as soon as it finds another block there. Carried off or carved away, the grade is gone.

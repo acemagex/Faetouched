@@ -27,6 +27,7 @@ final class TestData {
 
     /** Each file that is wrong, and what must be said of it. */
     private static final Map<String, List<String>> WRONG = Map.of(
+            "emission bad_block", List.of("block: minecraft:stone is not made by EffluviaApi.giving"),
             "gas bad_names", List.of("cloud: there is no block", "fluid: there is no fluid", "settles.into: there is no fluid",
                     "effects[0].effect: there is no mob effect", "effects[1].damage: there is no damage type"),
             "gas wrong_way", List.of("density: makes the gas sink"),
