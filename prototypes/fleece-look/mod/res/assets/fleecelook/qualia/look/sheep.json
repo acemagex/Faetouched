@@ -11,11 +11,8 @@
       "when": {
         "exactly": "poor"
       },
-      "texture": "fleecelook:textures/entity/sheep/fleece_bare.png",
       "colourise": {
-        "lighter": -8,
-        "richer": -20,
-        "warmer": 10
+        "paler": 8
       }
     },
     {
@@ -23,9 +20,7 @@
         "exactly": "fine"
       },
       "colourise": {
-        "lighter": 6,
-        "richer": 12,
-        "warmer": -3
+        "paler": -6
       },
       "thicker": 1
     }

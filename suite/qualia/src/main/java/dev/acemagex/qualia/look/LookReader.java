@@ -45,7 +45,7 @@ public final class LookReader {
     private static final Set<String> OVERLAY_KEYS = Set.of("when", "texture", "render");
     private static final Set<String> GLOW_KEYS = Set.of("when", "colour");
     private static final Set<String> FLEECE_KEYS = Set.of("when", "texture", "colourise", "thicker");
-    private static final Set<String> SHIFTS = Set.of("lighter", "richer", "warmer");
+    private static final Set<String> SHIFTS = Set.of("paler", "lighter", "richer", "warmer");
     private static final Set<String> NAME_KEYS = Set.of("when", "text", "show");
     private static final Pattern COLOUR = Pattern.compile("#[0-9A-Fa-f]{6}");
 
@@ -269,15 +269,15 @@ public final class LookReader {
         return DataResult.success(new LookFile.Fleece(when.getOrThrow(), texture.getOrThrow(), colour.getOrThrow(), thicker));
     }
 
-    /** A fleece entry's {@code colourise}: one or more of its three numbers. */
+    /** A fleece entry's {@code colourise}: one or more of its four numbers. */
     private static DataResult<FleeceColour> shift(final JsonElement element) {
-        if (!element.isJsonObject() || element.getAsJsonObject().size() == 0) return DataResult.error(() -> "\"colourise\" is an object with one or more of \"lighter\", \"richer\" and \"warmer\"");
+        if (!element.isJsonObject() || element.getAsJsonObject().size() == 0) return DataResult.error(() -> "\"colourise\" is an object with one or more of \"paler\", \"lighter\", \"richer\" and \"warmer\"");
         final JsonObject o = element.getAsJsonObject();
         final DataResult<Void> k = keys(o, SHIFTS, "\"colourise\"");
         if (k.error().isPresent()) return k.map(v -> null);
-        final float[] by = new float[3];
-        final String[] names = {"lighter", "richer", "warmer"};
-        for (int i = 0; i < 3; i++) {
+        final float[] by = new float[4];
+        final String[] names = {"paler", "lighter", "richer", "warmer"};
+        for (int i = 0; i < 4; i++) {
             final String name = names[i];
             final JsonElement e = o.get(name);
             if (e == null) continue;
@@ -285,7 +285,7 @@ public final class LookReader {
             if (!(Math.abs(v) <= FleeceColour.MOST)) return DataResult.error(() -> "\"" + name + "\" is a number from -100 to 100, not " + e);
             by[i] = (float) v;
         }
-        return DataResult.success(new FleeceColour(by[0], by[1], by[2]));
+        return DataResult.success(new FleeceColour(by[0], by[1], by[2], by[3]));
     }
 
     private static DataResult<LookFile.Glow> glow(final JsonElement element, final Function<JsonElement, DataResult<Optional<EffectFile.When>>> whens) {

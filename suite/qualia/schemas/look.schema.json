@@ -188,11 +188,12 @@
     },
     "fleeceColour": {
       "title": "Fleece Colour",
-      "description": "Shifts the one colour of the wool, starting from the sheep's own dye, so the fleece changes as a whole. Each number runs from -100 to 100; 5 to 10 is a gentle shift, and the same number looks alike on every dye.",
+      "description": "Shifts the one colour of the wool, starting from the sheep's own dye, so the fleece changes as a whole. Each number runs from -100 to 100; 5 to 10 is a gentle shift, and the same number looks alike on every dye. For a grade, paler alone does.",
       "type": "object",
       "minProperties": 1,
       "additionalProperties": false,
       "properties": {
+        "paler": { "type": "number", "minimum": -100, "maximum": 100, "description": "Towards a dull, light grey, as worn wool of every dye fades; white turns cream. Below 0 away from it: the dye grows deeper and fuller, and white cleaner. Done before the others." },
         "lighter": { "type": "number", "minimum": -100, "maximum": 100, "description": "Hundredths of the way from black to white; below 0 darker." },
         "richer": { "type": "number", "minimum": -100, "maximum": 100, "description": "By how many hundredths the colour grows more colourful; -100 is grey. White, grey and black wool have next to none to change." },
         "warmer": { "type": "number", "minimum": -100, "maximum": 100, "description": "Towards yellow and orange, as old wool turns; below 0 towards blue. The darker the wool, the less it does." }

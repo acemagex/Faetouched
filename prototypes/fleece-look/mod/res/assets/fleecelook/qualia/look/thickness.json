@@ -12,9 +12,7 @@
         "exactly": "none"
       },
       "colourise": {
-        "lighter": 6,
-        "richer": 12,
-        "warmer": -3
+        "paler": -6
       }
     },
     {
@@ -22,9 +20,7 @@
         "exactly": "one"
       },
       "colourise": {
-        "lighter": 6,
-        "richer": 12,
-        "warmer": -3
+        "paler": -6
       },
       "thicker": 1
     }

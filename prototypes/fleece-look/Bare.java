@@ -5,7 +5,7 @@ import java.util.Random;
 import java.util.zip.ZipFile;
 import javax.imageio.ImageIO;
 
-/** Small bare patches for the trial of thin wool: holes cut into the game's own wool texture, every other pixel as it was. {@code java Bare.java <client jar> <png to write>} */
+/** The one texture that the scene tries: the game's own wool with small holes cut into it, every other pixel as it was. {@code java Bare.java <client jar> <png to write>} */
 class Bare {
     /** Patches of one to three pixels, as {x, y} from their corner. */
     private static final int[][][] PATCHES = {{{0, 0}}, {{0, 0}, {1, 0}}, {{0, 0}, {0, 1}}, {{0, 0}, {1, 0}, {1, 1}}, {{1, 0}, {0, 1}, {1, 1}}};

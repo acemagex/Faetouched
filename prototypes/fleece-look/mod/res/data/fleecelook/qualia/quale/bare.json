@@ -4,12 +4,7 @@
     "type": "levels",
     "steps": [
       "game",
-      "bare_half",
-      "poor_half",
-      "fine_half",
-      "bare_full",
-      "poor_full",
-      "fine_full"
+      "bare"
     ]
   },
   "default": "game",

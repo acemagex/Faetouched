@@ -14,16 +14,16 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Sheep;
 
-/** Sheep of each grade side by side, in four colours and two strengths, near and far, plain and with shaders; then what fifty of them cost. */
+/** Sheep of each grade side by side, in eight colours, plain and with shaders; then what fifty of them cost. */
 final class Scene {
 
     private static final ResourceLocation WOOL = ResourceLocation.withDefaultNamespace("textures/entity/sheep/sheep_fur.png");
     private static final String[] GRADES = {"poor", "plain", "fine"};
-    private static final Object[][] DYES = {{"white", 0}, {"black", 15}, {"brown", 12}, {"blue", 11}};
-    /** From the left: poor with bare patches, poor without, plain, fine. */
-    private static final String[] TRIED = {"bare", "poor", "plain", "fine"};
+    private static final Object[][] DYES = {{"white", 0}, {"black", 15}, {"brown", 12}, {"blue", 11}, {"yellow", 4}, {"light_gray", 8}, {"orange", 1}, {"lime", 5}};
     /** The wool of a white sheep, as the game multiplies it in. */
     private static final int WHITE = 0xFFE6E6E6;
+    /** Of a yellow one: deeper yellow takes the most sums. */
+    private static final int YELLOW = 0xFFBEA22D;
 
     private final Driver d;
     private int[] before, empty;
@@ -76,10 +76,6 @@ final class Scene {
 
     private void near() {
         d.command("tp @s 0.0 -60 5.5 180 12");
-    }
-
-    private void far() {
-        d.command("tp @s 0.0 -60 10.0 180 7");
     }
 
     /** The sheep this client knows, from the left. */
@@ -151,29 +147,26 @@ final class Scene {
 
     /** The wool of one and the same sheep has no more light and dark in it than the game's own: the shift is one for all of it. */
     private void oneColour() {
-        final int[][] with = new int[4][];
-        final String[] by = {"game", "poor_half", "poor_full", "bare_full"};
-        for (int i = 0; i < 4; i++) {
-            final int at = i;
-            trial("f1", by[i]);
-            d.ticks(6);
-            d.client(() -> with[at] = Driver.pixels());
-        }
+        final int[][] with = new int[2][];
+        d.client(() -> with[0] = Driver.pixels());
+        grade("f1", "poor");
+        d.ticks(6);
+        d.client(() -> with[1] = Driver.pixels());
+        // the control: a texture with holes does have more
+        bare("f1", "bare");
+        d.ticks(6);
         d.client(() -> {
-            for (int i = 1; i < 4; i++) {
-                final double was = Driver.uneven(with[0], with[0], with[2]), is = Driver.uneven(with[i], with[0], with[2]);
-                final String said = String.format(Locale.ROOT, "light and dark in the wool, %s against the game's own: %.3f and %.3f of its brightness", by[i], is, was);
-                // the bare patches are there to be seen
-                if (i == 3) Driver.note("bare patches", said);
-                else Driver.check(said, Math.abs(is - was) < 0.02);
-            }
+            final double was = Driver.uneven(with[0], with[0], with[1]), is = Driver.uneven(with[1], with[0], with[1]), bare = Driver.uneven(Driver.pixels(), with[0], with[1]);
+            Driver.check(String.format(Locale.ROOT, "light and dark in the wool, poor against the game's own: %.3f and %.3f of its brightness; with holes %.3f", is, was, bare), Math.abs(is - was) < 0.01 && bare - was > 0.01);
         });
-        trial("f1", "game");
+        bare("f1", "game");
+        grade("f1", "plain");
         d.ticks(6);
     }
 
-    private void trial(final String tag, final String to) {
-        d.command("qualia set entity @e[type=minecraft:sheep,tag=" + tag + ",limit=1] fleecelook:trial " + to);
+    /** A wool with holes cut into it, the one texture that the scene tries. */
+    private void bare(final String tag, final String to) {
+        d.command("qualia set entity @e[type=minecraft:sheep,tag=" + tag + ",limit=1] fleecelook:bare " + to);
     }
 
     /** A sheep named jeb_ goes through all colours, with a grade too. */
@@ -195,38 +188,31 @@ final class Scene {
         });
     }
 
-    /** Four sheep in each colour and strength. */
+    /** Three sheep in each colour. */
     private void pictures(final String how) {
         d.command("kill @e[type=minecraft:sheep]");
         d.ticks(30);
-        for (int i = 0; i < 4; i++) sheep("t" + i, i * 2 - 3, 0, "", "plain");
-        for (final String strength : new String[] {"half", "full"}) {
-            for (int i = 0; i < 4; i++) trial("t" + i, TRIED[i].equals("plain") ? "game" : TRIED[i] + "_" + strength);
-            for (final Object[] dye : DYES) {
-                // as /data does it, the whole animal is read anew, its values too
-                d.command("execute as @e[type=minecraft:sheep] run data merge entity @s {Color:" + dye[1] + "b}");
-                near();
-                d.ticks(how.isEmpty() ? 20 : 60);
-                theGradeShows(dye[0] + ", " + strength + how, "poor", "poor", "plain", "fine");
-                d.client(() -> Driver.shot("near-" + strength + "-" + dye[0] + how));
-                if (how.isEmpty()) apart(strength, "5 blocks, " + dye[0]);
-                far();
-                d.ticks(how.isEmpty() ? 20 : 60);
-                d.client(() -> Driver.shot("far-" + strength + "-" + dye[0] + how));
-            }
-        }
         near();
+        for (int i = 0; i < 3; i++) sheep("f" + i, i * 2 - 2, 0, "", GRADES[i]);
+        for (final Object[] dye : DYES) {
+            // as /data does it, the whole animal is read anew, its values too
+            d.command("execute as @e[type=minecraft:sheep] run data merge entity @s {Color:" + dye[1] + "b}");
+            d.ticks(how.isEmpty() ? 20 : 60);
+            theGradeShows(dye[0] + how);
+            d.client(() -> Driver.shot(dye[0] + how));
+            if (how.isEmpty()) apart((String) dye[0]);
+        }
     }
 
     /** How much one and the same sheep changes when its plain wool becomes another. */
-    private void apart(final String strength, final String where) {
+    private void apart(final String dye) {
         d.client(() -> before = Driver.pixels());
-        for (final String g : new String[] {"bare", "poor", "fine"}) {
-            trial("t2", g + "_" + strength);
+        for (final String g : new String[] {"poor", "fine"}) {
+            grade("f1", g);
             d.ticks(6);
-            d.client(() -> Driver.note("plain against " + g + ", " + strength + ", " + where, Driver.apart(before, Driver.pixels())));
+            d.client(() -> Driver.note("plain against " + g + ", " + dye, Driver.apart(before, Driver.pixels())));
         }
-        trial("t2", "game");
+        grade("f1", "plain");
         d.ticks(6);
     }
 
@@ -237,7 +223,7 @@ final class Scene {
             for (int round = 0; round < 40; round++) {
                 final long from = System.nanoTime();
                 int all = 0;
-                for (int i = 0; i < 20000; i++) all ^= ClientLook.fleeceColourFor(s, WHITE);
+                for (int i = 0; i < 20000; i++) all ^= ClientLook.fleeceColourFor(s, YELLOW);
                 best = Math.min(best, (System.nanoTime() - from) / 20000.0);
                 if (all == 1) throw new IllegalStateException("never");
             }
@@ -257,12 +243,13 @@ final class Scene {
         d.command("kill @e[type=minecraft:sheep]");
         d.ticks(30);
         for (int i = 0; i < 3; i++) sheep("f" + i, i * 2 - 2, 0, ",Glowing:1b,active_effects:[{id:\"minecraft:invisibility\",duration:-1,show_particles:0b}]", GRADES[i]);
+        bare("f0", "bare");
         d.ticks(40);
         d.client(() -> {
             final List<Sheep> three = seen();
             Driver.check("three invisible sheep glow: " + three.size(), three.size() == 3 && three.stream().allMatch(s -> s.isInvisible() && Minecraft.getInstance().shouldEntityAppearGlowing(s)));
             Driver.check("with the fleece of their grade", three.stream().map(Scene::fleece).toList().equals(List.of(GRADES)));
-            Driver.check("the poor one's outline has its bare patches", !ClientLook.fleeceFor(three.getFirst(), WOOL).equals(WOOL));
+            Driver.check("one with a texture of its own has it in its outline too", !ClientLook.fleeceFor(three.getFirst(), WOOL).equals(WOOL));
             Driver.shot("invisible-and-glowing");
         });
     }

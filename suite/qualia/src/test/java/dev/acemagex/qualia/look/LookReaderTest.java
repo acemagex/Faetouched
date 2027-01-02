@@ -118,8 +118,8 @@ class LookReaderTest {
 
     @Test
     void readsHowTheWoolsColourIsShifted() {
-        final LookFile f = ok(SHEEP + "\"fleece\":[{\"colourise\":{\"lighter\":6,\"richer\":-12.5,\"warmer\":100}},{\"colorize\":{\"warmer\":-3}},{\"thicker\":1}]}");
-        assertEquals(List.of(new FleeceColour(6, -12.5F, 100), new FleeceColour(0, 0, -3), FleeceColour.SAME), f.fleeces().stream().map(LookFile.Fleece::colour).toList());
+        final LookFile f = ok(SHEEP + "\"fleece\":[{\"colourise\":{\"lighter\":6,\"richer\":-12.5,\"warmer\":100}},{\"colorize\":{\"warmer\":-3}},{\"colourise\":{\"paler\":-6.5}},{\"thicker\":1}]}");
+        assertEquals(List.of(new FleeceColour(0, 6, -12.5F, 100), new FleeceColour(0, 0, 0, -3), new FleeceColour(-6.5F, 0, 0, 0), FleeceColour.SAME), f.fleeces().stream().map(LookFile.Fleece::colour).toList());
         assertTrue(f.fleeces().stream().allMatch(w -> w.texture().isEmpty()));
         // none of them names a texture, so none can be missing
         assertEquals(f, f.withFleecesThatExist(t -> false, t -> org.junit.jupiter.api.Assertions.fail(t.toString())));

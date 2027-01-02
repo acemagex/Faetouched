@@ -158,7 +158,7 @@ final class LookCommand {
     private static String said(final LookFile.Fleece f) {
         final FleeceColour c = f.colour();
         return f.texture().map(ResourceLocation::toString).orElse("the game's texture")
-                + (c.equals(FleeceColour.SAME) ? "" : ", lighter by " + c.lighter() + ", richer by " + c.richer() + ", warmer by " + c.warmer())
+                + (c.equals(FleeceColour.SAME) ? "" : ", paler by " + c.paler() + ", lighter by " + c.lighter() + ", richer by " + c.richer() + ", warmer by " + c.warmer())
                 + (f.thicker() > 0 ? ", thicker by " + f.thicker() + " pixels" : "");
     }
 
