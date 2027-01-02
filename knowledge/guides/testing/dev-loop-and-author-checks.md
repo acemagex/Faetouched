@@ -39,7 +39,7 @@ Once the change lies in the game's folder:
 - **Give the tests a time limit** before planting faults: one of Hand and Hearth's faults made its engine loop for ever, and the test held a build slot for 12 minutes without a word. Set `junit.jupiter.execution.timeout.default` with thread mode `SEPARATE_THREAD`, or Gradle's `timeout` on the test task (Cantrip, Instinct).
 - **A slow twin proves that the code matches its page, not that the page is right.** Hand and Hearth's shared its page's mistake, and its random stations never tested an order they left out. Count what happens in the random runs, fail when it is little, and have a reviewer read the page.
 
-More on faults and servers: [Suite & Headless Testing](../../lessons/suite-and-testing.md).
+More on faults: [Planted Faults](../../lessons/planted-faults.md). On servers: [Headless Runs & GitHub](../../lessons/headless-runs.md).
 
 ## Four Rules Before Asking the Author to Test
 

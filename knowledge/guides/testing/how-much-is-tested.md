@@ -12,7 +12,7 @@ covers:
 relates_to:
   - knowledge/guides/testing/where-jobs-run.md
   - knowledge/guides/testing/dev-loop-and-author-checks.md
-  - knowledge/lessons/rows-faults-and-clients.md
+  - knowledge/lessons/planted-faults.md
 ---
 
 # How Much Is Tested
