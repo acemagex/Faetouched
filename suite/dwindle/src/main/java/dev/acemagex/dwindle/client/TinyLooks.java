@@ -10,6 +10,7 @@ import dev.acemagex.dwindle.cells.TinyItem;
 import dev.acemagex.heddle.api.SmallBodies;
 import java.util.List;
 import java.util.function.IntToDoubleFunction;
+import java.util.function.IntUnaryOperator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
@@ -74,10 +75,10 @@ final class TinyLooks {
 
         @Override
         public void render(final TinyBlockEntity here, final float partial, final PoseStack pose, final MultiBufferSource buffers, final int light, final int overlay) {
-            draw(here.cells(), spot -> here.lid(spot, partial), pose, buffers, light, overlay);
+            draw(here.cells(), spot -> here.lid(spot, partial), pose, buffers, spot -> TinyLight.at(here.cells(), spot, light), overlay);
         }
 
-        void draw(final TinyCells cells, final IntToDoubleFunction open, final PoseStack pose, final MultiBufferSource buffers, final int light, final int overlay) {
+        void draw(final TinyCells cells, final IntToDoubleFunction open, final PoseStack pose, final MultiBufferSource buffers, final IntUnaryOperator light, final int overlay) {
             final int[] chests = cells.chests();
             for (int n = 0; n < chests.length; n++) {
                 pose.pushPose();
@@ -86,7 +87,7 @@ final class TinyLooks {
                 pose.mulPose(Axis.YP.rotationDegrees(-cells.state(chests[n]).getValue(HorizontalDirectionalBlock.FACING).toYRot()));
                 pose.translate(-0.5f, 0, -0.5f);
                 lid.open = (float) open.applyAsDouble(chests[n]);
-                Minecraft.getInstance().getBlockEntityRenderDispatcher().renderItem(lid, pose, buffers, TinyModels.chestLight(cells, n, light), overlay);
+                Minecraft.getInstance().getBlockEntityRenderDispatcher().renderItem(lid, pose, buffers, light.applyAsInt(chests[n]), overlay);
                 pose.popPose();
             }
         }
@@ -110,7 +111,10 @@ final class TinyLooks {
                 draws = new BlockEntityWithoutLevelRenderer(mc.getBlockEntityRenderDispatcher(), mc.getEntityModels()) {
                     @Override
                     public void renderByItem(final ItemStack stack, final ItemDisplayContext where, final PoseStack pose, final MultiBufferSource buffers, final int light, final int overlay) {
-                        TinyItem.in(stack).ifPresent(all -> chests.draw(TinyModels.draw(all, where, pose.last(), buffers, light, overlay), spot -> 0, pose, buffers, light, overlay));
+                        TinyItem.in(stack).ifPresent(all -> {
+                            final TinyModels.Shown shown = TinyModels.draw(all, where, pose.last(), buffers, light, overlay);
+                            chests.draw(shown.cells(), spot -> 0, pose, buffers, spot -> shown.light(spot, light), overlay);
+                        });
                     }
                 };
             }

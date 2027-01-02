@@ -54,7 +54,7 @@ public final class HeddleClientApi {
     }
 
     /**
-     * A model whose {@link OwnFace}s are drawn with their own light and the material of what they show (since 0.37.0). For
+     * A model whose {@link OwnFace}s are drawn with their own light and the material of what they show (since 0.39.0). For
      * {@code ModelEvent.ModifyBakingResult}. Without Sodium, or when it has changed, the faces carry their darkness in their colour; without
      * Iris and a shader pack there are no materials to tell apart.
      */
@@ -111,7 +111,7 @@ public final class HeddleClientApi {
         /** Since 0.29.0. */
         SpellFiles spellFiles();
 
-        /** Since 0.37.0. */
+        /** Since 0.39.0. */
         BakedModel withOwnFaces(BakedModel model);
     }
 }

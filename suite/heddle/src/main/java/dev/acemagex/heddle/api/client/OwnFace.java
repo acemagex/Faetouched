@@ -18,7 +18,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p>Its vertices hold the plain colour of what it shows, and no light but that of a face that shines by itself: it never gets less.
  *
- * <p>Since 0.37.0.
+ * <p>Since 0.39.0.
  */
 public final class OwnFace extends BakedQuad {
 

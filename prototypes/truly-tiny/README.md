@@ -40,6 +40,8 @@ It is played in sections, once full-size and once tiny. A step that fails ends i
 
 **`--hands` builds as a tiny player,** with the real buttons: a stone, a fence that joins it, stairs, earth, a stone against a stone, a flower on the real grass; a door is refused. The other button held takes two up, one click each in creative. A pouch picked up takes the heaps in, and the wheel chooses what it sets down. Pictures of a heap and of the pouch in the hand and in the bag, without and with shaders. Last a large hand tries.
 
+**`--lights` compares light,** about six minutes: the same small scenes, a house by day, by night and in its dark, a niche, a hall across two real blocks and a row of things, once of real blocks and once of tiny ones. Each pair is photographed from the same place in the scene, without the shader pack and with it, and laid side by side (`Pairs.java`; given the pictures of an earlier run it adds them as a third column). Whether they are alike is judged by eye: the judge only holds that every view was seen twice and from the same place. It also counts the faces that were made and how long that took.
+
 **`--held` holds a burning piece of Anneal's** at full size and then tiny, and measures the sparks, the smoke that each spark leaves behind, and the puffs of a piece that is nearly lost.
 
 **`--spells` casts with the real key** at full size and then tiny, with the test spells of Cantrip: a bolt, a line looked at from aside, and a wind-up held for 24 ticks. It measures the sparks at the hand, the size of the bolt's gem and where the wind-up is. The line is judged by its picture alone.

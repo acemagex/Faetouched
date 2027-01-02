@@ -138,6 +138,24 @@ final class Lights {
             d.ticks(20);
             carried(end, wait);
         }
+        d.section("standing still");
+        d.command("item replace entity @s weapon.mainhand with air");
+        d.ticks(40);
+        final long[] before = new long[3];
+        final int[] frame = new int[1];
+        d.client(() -> {
+            System.arraycopy(TinyModels.tally(), 0, before, 0, 3);
+            frame[0] = mc.levelRenderer.getTicks();
+        });
+        d.ticks(100);
+        d.client(() -> {
+            final long[] t = TinyModels.tally();
+            final JsonObject o = Driver.part("still");
+            o.addProperty("ticks", mc.levelRenderer.getTicks() - frame[0]);
+            o.addProperty("times", t[0] - before[0]);
+            o.addProperty("micros", t[2] - before[2]);
+            Driver.say(o);
+        });
         d.section("what the faces cost");
         d.client(() -> {
             final long[] t = TinyModels.tally();

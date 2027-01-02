@@ -11,6 +11,7 @@ import net.caffeinemc.mods.sodium.client.model.quad.ModelQuadView;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.IQuadTransformer;
 import org.jetbrains.annotations.Nullable;
@@ -34,6 +35,7 @@ final class FaceLighter extends LightPipelineProvider {
     @Nullable
     private BlockState shown;
     private boolean packed;
+    private boolean shaded;
     private final LightPipeline smooth = (quad, pos, out, cull, side, shade, enhanced) -> light(LightMode.SMOOTH, quad, pos, out, cull, side, shade, enhanced);
     private final LightPipeline flat = (quad, pos, out, cull, side, shade, enhanced) -> light(LightMode.FLAT, quad, pos, out, cull, side, shade, enhanced);
 
@@ -46,7 +48,8 @@ final class FaceLighter extends LightPipelineProvider {
     }
 
     /** @param shows is told of the block that the next faces show, and of null for the one that stands there; says whether a shader pack is on */
-    void begins(final LightPipelineProvider theirs, final Predicate<BlockState> shows) {
+    void begins(final BlockAndTintGetter level, final LightPipelineProvider theirs, final Predicate<BlockState> shows) {
+        shaded = level.getShade(Direction.DOWN, true) < 1;
         this.theirs = theirs;
         this.shows = shows;
         faces = List.of();
@@ -88,8 +91,9 @@ final class FaceLighter extends LightPipelineProvider {
             shown = now;
         }
         final boolean lit = face != null && face.isLit();
-        // the flat one still says how bright a side is by the way it looks
-        theirs.getLighter(lit ? LightMode.FLAT : mode).calculate(quad, pos, out, cull, side, shade, enhanced);
+        // the flat one still says how bright a side is by the way it looks. For one within the block it asks that by the face's normal, and
+        // Iris, which leaves it to the shader pack, answers only who asks by the direction: a tiny wall would be darkened twice
+        theirs.getLighter(lit ? LightMode.FLAT : mode).calculate(quad, pos, out, cull, side, shade, enhanced && (!lit || shaded));
         for (int c = 0; lit && c < OwnFace.CORNERS; c++) {
             out.br[c] *= face.open(c);
             out.lm[c] = face.light(c);

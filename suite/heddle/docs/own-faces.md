@@ -1,6 +1,6 @@
 ---
 title: "Heddle Own Faces: Light and Material of Their Own"
-summary: "OwnFace (0.37.0): a face of a block in the world with its own light and the material of another block, under Sodium, under a shader pack, and without either."
+summary: "OwnFace (0.39.0): a face of a block in the world with its own light and the material of another block, under Sodium, under a shader pack, and without either."
 kind: spec
 status: active
 updated: 2027-01-01
@@ -13,7 +13,7 @@ covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/compat/iris/**
 ---
 
-# Faces with a Light of Their Own (0.37.0)
+# Faces with a Light of Their Own (0.39.0)
 
 One block can show many small ones, as Dwindle's tiny blocks do. To the game it is still one block, with one light and one name. So a dark room inside it can't be dark, and a shader pack takes its leaves, lamps and metal for whatever the block itself is. `OwnFace` is a face that says both for itself.
 
@@ -52,6 +52,7 @@ The faces are made when a piece of the world is built, on the terrain threads. O
 Both hooks stand in `META-INF/heddle/hooks.properties` and load only when their mod is there.
 
 - **Sodium** (`SodiumFaces`) asks a model for its faces and then a `LightPipelineProvider` for the light of each, in the same order. While a wrapped model is drawn, Heddle's own provider stands in and is taken out again right after. It walks the list beside Sodium and checks each face's first corner, so a face that another mod put in or took out gets the game's light and nothing else. Each terrain thread has its own.
+- **The shade by direction** (a ceiling darker than a floor) is the game's, and a shader pack makes its own instead. Iris then has the level say "none" to whoever asks by direction. For a face inside the block Sodium asks by the way it points, and nobody tells it: such a wall was darkened twice, to a third. So Heddle looks at what the level says, and where that is "none" it has Sodium ask by direction.
 - **Iris** (`IrisMaterials`) writes a number for the block into every corner, by the shader pack's own list. Heddle has it write the number of `shows`. Nothing of a shader pack is read or changed. A face that stands `still()` is told at most 13 levels of sky while a pack is on: packs tell a plant in a room from one in the wind by that, and a sway made for a whole block would carry a tiny leaf its own length aside.
 
 **When Sodium or Iris has changed:** a hook that no longer fits is logged once and switched off. Without Sodium's every face is a plain one; without Iris's the light stays right and the material is the block's.

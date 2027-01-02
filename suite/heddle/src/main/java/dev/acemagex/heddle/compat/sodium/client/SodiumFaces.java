@@ -73,7 +73,7 @@ public final class SodiumFaces implements FaceHook {
                 return;
             }
             final LightPipelineProvider theirs = (LightPipelineProvider) LIGHTERS.get(context);
-            ours.begins(theirs, shows -> materials.show(context, shows));
+            ours.begins(level, theirs, shows -> materials.show(context, shows));
             LIGHTERS.set(context, ours);
             try {
                 context.bufferDefaultModel(this, state);

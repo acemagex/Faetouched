@@ -161,7 +161,7 @@ const SUITE_MODS = [
   // Heddle 0.36.0 adds a second for Multiblocked2, under compat/mbd2/: a recipe condition that asks a Heddle rule. LDLib2
   // finds the class itself by its @LDLRegister annotation; it stands under Multiblocked2, as under Photon. That class loads
   // on both sides, so the client-only packages of both libraries are marked (optionalClient).
-  // Heddle 0.37.0 adds two client hooks for faces with a light and a material of their own: Sodium, with Fabric's renderer interface
+  // Heddle 0.39.0 adds two client hooks for faces with a light and a material of their own: Sodium, with Fabric's renderer interface
   // that it carries and speaks, and Iris.
   { id: 'heddle', name: 'Heddle', requires: [], optional: { kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], photon: ['com/lowdragmc/photon/', 'com/lowdragmc/lowdraglib2/'], geckolib: ['software/bernie/geckolib/'], curios: ['top/theillusivec4/curios/'], mbd2: ['com/lowdragmc/mbd2/', 'com/lowdragmc/lowdraglib2/'],
     sodium: ['net/caffeinemc/mods/sodium/client/', 'net/fabricmc/fabric/api/renderer/v1/'], iris: ['net/irisshaders/iris/'] }, compileAgainst: ['kubejs', 'rhino', 'photon', 'geckolib', 'ldlib2', 'curios', 'mbd2', 'sodium', 'iris'],
@@ -238,7 +238,8 @@ const SUITE_MODS = [
       // taffy and yoga: the layout libraries nested in LDLib2's jar that LDLib2's own signatures name
       ldlib2: { prefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/', 'org/appliedenergistics/yoga/'], clientPrefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/', 'org/appliedenergistics/yoga/'] } } },
   // Dwindle: a player's body follows its size, and grows back only where there is room.
-  { id: 'dwindle', name: 'Dwindle', requires: ['heddle'], optional: {}, compileAgainst: [] },
+  // Dwindle 0.13.0 asks LambDynamicLights how strongly a creature shines, for the light in a tiny room: a client hook.
+  { id: 'dwindle', name: 'Dwindle', requires: ['heddle'], optional: { lambdynlights: ['dev/lambdaurora/lambdynlights/'] }, compileAgainst: ['lambdynlights'], optionalClient: ['dev/lambdaurora/lambdynlights/'] },
   // Wicket: standalone, a castle beside the title menu, on a server of its own that the game starts. Its jar holds a second,
   // small one with that server's start class (suite/wicket/build.gradle).
   { id: 'wicket', name: 'Wicket', standalone: true, requires: [], optional: {}, jna: ['dev/acemagex/wicket/room/Rest'], compileAgainst: [] },

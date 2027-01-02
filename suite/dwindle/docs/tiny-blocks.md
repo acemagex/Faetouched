@@ -6,7 +6,6 @@ status: active
 updated: 2027-01-01
 covers:
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/cells/**
-  - suite/dwindle/src/main/java/dev/acemagex/dwindle/rules/Flood.java
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/rules/Sight.java
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/client/TinyModels.java
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/client/TinyLooks.java
@@ -82,11 +81,11 @@ Whoever breaks the real block gets **all of it as one item**, chests and all, in
 
 `TinyModels` puts them into the terrain, each with its own model made small, so standing still they cost no draw call. A side that a solid tiny block covers is left out, also where that one stands in the next real block. So is one that a solid real block covers. The faces are made on the threads that build the terrain, once for each change, and kept for half a minute after they were last asked for: a change next door asks again, and what stands still is in the terrain already.
 
-**Light.** To the game a real block has one light, so a closed tiny room would be as bright as the garden. `Flood` spreads light through the tiny blocks as the game does through real ones, daylight from above and from the sides, lamplight from each lamp, one level less a block. Small pieces shine but stop no light. It is written into the colours of the faces with the darkened corners, and the game's own light, which knows the hour, multiplies it. Lamplight is written as the light of the face, as much stronger as the colour is darker, so it comes out right by day and by night. A lamp also lights the large world, with a quarter of its strength. The large world's light stops at a side that solid tiny blocks fill, all 256 of them: the block state says so for each of the six, since the game works out light where no block entity can be asked.
+**Light** comes in from the large world and spreads from tiny block to tiny block, and a shader pack is told what each of them is: [Light on tiny blocks](tiny-light.md).
 
 **Not in the terrain:**
 
-- **Chests,** since their lids move: drawn up to 24 real blocks away, by the light found with the faces.
+- **Chests,** since their lids move: drawn up to 24 real blocks away.
 - **The flame of a candle** (`dwindle:tiny_flame`), a speck that the block lets off now and then. The game's own is a tiny block wide.
 - **The item,** with the same faces. In the bag every house stands at the same angle, so `Sight` finds once which of them are seen there, and only those are drawn; else a bag full of houses would take most of a frame.
 - **The lines** round what a tiny player aims at, a whole tiny block or a small piece. For a large one they go round all of them.
@@ -126,7 +125,6 @@ They stand in as they are, if they have a plain model and keep their state in th
 
 ## What It Can't Yet
 
-- **A room across two real blocks** is lit from the seam, since each spreads its light alone.
 - **Turned by a structure or a mirror,** the real block turns and the tiny ones in it don't.
 - **Blocks without a model of their own** (beds, signs, heads, ender chests) stand there unseen. A trapped chest looks like a plain one.
 - **Grass keeps its colour** until the next change, should the biome change under it.
