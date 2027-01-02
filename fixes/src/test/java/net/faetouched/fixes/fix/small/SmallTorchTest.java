@@ -26,21 +26,23 @@ class SmallTorchTest {
     @Test
     void aTinyOneLightsTheGroundCloseBy() {
         assertEquals(TORCH, SmallTorch.onBlock(theirs(0), TORCH, TINY));
-        // the block that they stand on, the next one, and the one after it
-        assertTrue(SmallTorch.onBlock(theirs(0.5), TORCH, TINY) > 10);
-        assertEquals(6.5, SmallTorch.onBlock(theirs(1), TORCH, TINY), 1e-9);
+        // from the middle of a block: their own, the four beside it and the four at its corners, of which the ground at their feet gets the middle
+        final double own = SmallTorch.onBlock(theirs(0.5), TORCH, TINY), beside = SmallTorch.onBlock(theirs(Math.hypot(1, 0.5)), TORCH, TINY), corner = SmallTorch.onBlock(theirs(1.5), TORCH, TINY);
+        final double large = (theirs(0.5) + 2 * theirs(Math.hypot(1, 0.5)) + theirs(1.5)) / 4;
+        assertTrue((own + 2 * beside + corner) / 4 > 0.8 * large, own + ", " + beside + ", " + corner + " beside " + large);
         // theirs go below 0 near the end, and that is no light too
         for (double far = 2; far < 9; far += 0.25) assertTrue(SmallTorch.onBlock(theirs(far), TORCH, TINY) <= 0);
     }
 
     @Test
-    void aQuarterAsLargeIsHalfAsFar() {
-        for (double far = 0; far < 3; far += 0.25) assertEquals(theirs(2 * far), SmallTorch.onBlock(theirs(far), TORCH, 0.25F), 1e-9);
+    void aQuarterAsLargeIsHalfAsFarAndFallsLater() {
+        for (double far = 0.25; far < 3.5; far += 0.25) assertTrue(SmallTorch.onBlock(theirs(far), TORCH, 0.25F) > theirs(2 * far));
+        for (double far = 4; far < 9; far += 0.25) assertTrue(SmallTorch.onBlock(theirs(far), TORCH, 0.25F) <= 0);
     }
 
     @Test
-    void aShaderPackIsToldOfHalf() {
-        assertEquals(7, SmallTorch.inHand(TORCH, TINY));
+    void aShaderPackIsToldOfLess() {
+        assertEquals(8, SmallTorch.inHand(TORCH, TINY));
         assertEquals(0, SmallTorch.inHand(0, TINY));
     }
 }

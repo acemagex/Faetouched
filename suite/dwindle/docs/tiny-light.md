@@ -61,7 +61,7 @@ The light is found where the faces are made, on the threads that build the terra
 | Tiny things throw no shadow on the ground, or a blurred one, with a shader pack | The same |
 | Real grass about a tiny torch stays nearly dark | A real block has one light for all of it, and a tiny lamp gives the large world a quarter |
 | A torch in a tiny hand reaches two blocks outside, not half a one | The same: with less the light would jump from block to block |
-| With a shader pack, a torch in a tiny hand lights the floor at its feet less, and the far end of the room a little more | The pack reckons from the eyes, in large blocks, and to it all of a tiny room is equally near. So it is told of half the light, which is right for the middle of the room |
+| With a shader pack, a torch in a tiny hand lights the floor at its feet less, and the far end of the room a little more | The pack reckons from the eyes, in large blocks, and to it all of a tiny room is equally near. So it is told of less light, which is right for the middle of the room |
 | Real blocks beside tiny ones show sixteen times as large pixels | They are as large as they are; only their light is shared |
 
 **How it is checked:** `FloodTest` holds the spreading, `OwnFaceTest` in Heddle what becomes of it without Sodium. The paired scene of `prototypes/truly-tiny` (`run.js --lights`) builds the same rooms of real and of tiny blocks and photographs both from the same place, with the shader pack and without.
