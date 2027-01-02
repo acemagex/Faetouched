@@ -27,6 +27,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.NeoForgeConfig;
@@ -61,14 +62,15 @@ public final class Room {
     private Room() {
     }
 
-    public static void listen(final IEventBus modBus, final Path castle) {
+    /** @param wanted the name of the castle that the settings of the game ask for, or nothing */
+    public static void listen(final IEventBus modBus, final Path castle, final String wanted) {
         Progress.reach(castle, Progress.Step.MODS);
         final Plan plan;
         try {
             // the server opens its world only after its mods are there. Its own folder is the castle's, save for one that a test lends
             final Path world = FMLPaths.GAMEDIR.get().resolve("world");
             final long begun = Util.getNanos();
-            plan = Building.put(castle, world);
+            plan = Building.put(castle, wanted, ModList.get()::isLoaded, world);
             // for the game, which knows the castle's folder alone
             Files.copy(world.resolve(Building.PLAN), castle.resolve(Building.PLAN), StandardCopyOption.REPLACE_EXISTING);
             LOG.info("Wicket: the castle's land is laid out in {} ms", (Util.getNanos() - begun) / 1_000_000);
@@ -130,6 +132,10 @@ public final class Room {
             if (plan.roam() > 0 && plan.away(p.getX(), p.getZ()) > plan.roam()) {
                 intoTheHall(p, plan);
                 p.displayClientMessage(Component.translatable("wicket.lake.mist"), true);
+            }
+            if (p.getY() < plan.deep()) {
+                intoTheHall(p, plan);
+                p.displayClientMessage(Component.translatable("wicket.clouds.mist"), true);
             }
             // where no mist is, the land ends beyond the last hill
             if (p.getY() < p.level().getMinBuildHeight()) intoTheHall(p, plan);

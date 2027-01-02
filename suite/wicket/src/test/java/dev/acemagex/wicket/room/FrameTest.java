@@ -38,7 +38,7 @@ class FrameTest {
         if (LoadingModList.get() == null) LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        arrives = Building.put(at, at.resolve("world")).arrives();
+        arrives = Building.put(at, "", mod -> true, at.resolve("world")).arrives();
         castle = new Land(at.resolve("world"));
     }
 

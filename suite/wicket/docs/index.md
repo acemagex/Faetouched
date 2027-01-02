@@ -1,6 +1,6 @@
 ---
 title: "Wicket Documentation"
-summary: "How Wicket (0.13.0) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is not tried."
+summary: "How Wicket (0.14.0) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is not tried."
 kind: router
 status: active
 updated: 2027-01-01
@@ -10,9 +10,9 @@ covers:
   - suite/wicket/src/**
 ---
 
-# Wicket (`0.13.0`)
+# Wicket (`0.14.0`)
 
-The game starts in a castle instead of the title menu: a small server in a process of its own, which the game starts, joins and ends. **It is off as shipped.** The castle stands on an island in a lake, [a file that is changed in the game](castle.md).
+The game starts in a castle instead of the title menu: a small server in a process of its own, which the game starts, joins and ends. **It is off as shipped.** The castle stands on an island in a lake, [a file that is changed in the game](castle-file.md).
 
 ## From the Game's Start to the Castle
 
@@ -99,7 +99,7 @@ Everything is in `wicket/castle` of the game's folder. The server is never told 
 | `mods/` | Hard links to the player's jars, or copies where they lie on another disk or it knows no links. A linked jar is the same file, so a mod that rewrote a jar in place would change the player's too (nobody has looked for such a mod) |
 | `libraries/` | Links to the four files of the player's libraries that NeoForge asks for by name, and Minecraft's classes a second time under the server's name: Connector asks a server for those, and a player's game has them only as the client's. They are the same classes, and nothing is put among the player's libraries |
 | The folders in `folders` | Copies, made new from the player's at each start. What `never_copy` names is left out, such as files that hold a password. Some switches are off in these copies: Immersive Portals' warnings in the chat; WorldWeaver's `force_default_world_preset`, which would give the castle the pack's own land instead of an empty world; Streams Reflowing's four, since an empty world has no rivers to plan and the castle would ask the player's game to help with them. In the castle's own folder JourneyMap's server allows no map of it (`Folder.noMap`): the player's game wrote one at each step into a world, and stood still for it. Now and then a few pictures of it are written all the same |
-| `world/` | Deleted before each start, and then filled from [the castle's file](castle.md). Links in it are removed and never followed |
+| `world/` | Deleted before each start, and then filled from [the castle's file](castle-file.md). Links in it are removed and never followed |
 | `console.txt` | What the server said: the first place to look when there is no castle |
 
 ### Its Mods
@@ -117,7 +117,9 @@ A player who joins a server gets that server's numbers for blocks and items. So 
 | Key | As shipped | Meaning |
 |---|---|---|
 | `castle` | `false` | The switch |
+| `which` | empty | [Which castle](castle-file.md#which-one-counts), by its name; from the next start of the game on |
 | `flight` | `LONG` | [The way in](castle.md#the-way-in): `LONG` at the game's start and short after a world, always `SHORT`, or `NONE` |
+| `night` | `true` | The castle has [the night of its picture](castle.md#the-way-in), if it brings one. `false`: the night of every other world. It counts at once |
 | `keep` | `AUTOMATIC` | Whether it [sleeps or ends](#while-the-player-is-away) while the player is in a world |
 | `read_apart` | `true` | A world chosen in the castle is read on [a thread of Wicket's own](door.md#how-a-world-opens). `false`: as the game does it, with two standstills |
 | `heap_mb` | `2560` | The server's heap. It takes about 1200 MB more outside it |
@@ -147,7 +149,7 @@ Four starts with the whole pack, 2026-12-30, on one computer:
 | Package | What | Needs Minecraft |
 |---|---|---|
 | `start` | The command, the folder, the choice of mods, the memory, the terms, the process | No: plain tests cover it |
-| `room` | The server's side: numbers, and the castle out of its file ([page](castle.md)) | Yes |
+| `room` | The server's side: numbers, and the castle out of its file ([page](castle-file.md)) | Yes |
 | `flight`, `client.flight` | The way in: the eye's curve; the camera, the gate and the air ([page](castle.md)) | `flight` no, `client.flight` yes |
 | `client` | The early start, the page, the waking screen, the menu, the way in and out, the bare screen | Yes |
 | `picture` | What the waking screen and the menu look like: the castle by night, its windows, how it follows the progress ([page](screens.md)) | No: plain tests cover it |
