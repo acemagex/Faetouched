@@ -7,6 +7,7 @@
   {"id":"placed","watches":["qualia/placed"],"cmd":"qualia test row placed","waitFor":"\\[qualia-test\\] placed ok","failOn":"\\[qualia-test\\] placed FAIL","timeoutMin":2},
   {"id":"placed-pushed","watches":["qualia/placed-pushed"],"cmd":"qualia test row placed-pushed","waitFor":"\\[qualia-test\\] placed-pushed ok","failOn":"\\[qualia-test\\] placed-pushed FAIL","timeoutMin":2},
   {"id":"placed-carried","watches":["qualia/placed-carried"],"cmd":"qualia test row placed-carried","waitFor":"\\[qualia-test\\] placed-carried ok","failOn":"\\[qualia-test\\] placed-carried FAIL","timeoutMin":2},
+  {"id":"placed-kept","watches":["qualia/placed-kept"],"cmd":"qualia test row placed-kept","waitFor":"\\[qualia-test\\] placed-kept ok","failOn":"\\[qualia-test\\] placed-kept FAIL","timeoutMin":2},
   {"id":"placed-saved","watches":["qualia/placed-saved"],"cmd":"qualia test row placed-saved","waitFor":"\\[qualia-test\\] placed-saved ok","failOn":"\\[qualia-test\\] placed-saved FAIL","timeoutMin":4},
   {"id":"placed-cost","watches":["qualia/placed"],"cmd":"qualia test row placed-cost","waitFor":"\\[qualia-test\\] placed-cost ok","failOn":"\\[qualia-test\\] placed-cost FAIL","timeoutMin":2}
 ]

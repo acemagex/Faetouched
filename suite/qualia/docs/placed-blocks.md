@@ -74,6 +74,16 @@ The tag may be saved for as long as the block is away. What it says is Qualia's 
 
 **Lay each tag down once.** Qualia can't tell a tag from its copy, and a second call would make two good blocks of one.
 
+## For a Mod That Takes Blocks Apart
+
+A mod that takes a placed block away and keeps it as its item for a while, as Dwindle does with one that is carved, moves the values itself by `QualiaApi` (since 0.15.0), on the server's thread. **Use up the item that you lay down from:** `layPlacedFrom` leaves its values on it, and whoever keeps it has two good blocks of one.
+
+| Method | What it does |
+|---|---|
+| `liftPlacedOnto(level, pos, item)` | What is kept for the block there goes onto its plain item. Before the block goes |
+| `layPlacedFrom(level, pos, item)` | The block that stands there has from now on what this item has, as if it had been placed by hand; with a plain item, nothing |
+| `gradeDrops(broken, item, drops)` | What a block drops that was this item: as in the table above, the block tag included |
+
 ## What It Costs
 
 - **A block without qualia stores nothing,** and a chunk without a graded block has no list.

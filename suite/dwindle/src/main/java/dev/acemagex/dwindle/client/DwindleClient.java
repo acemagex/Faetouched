@@ -26,6 +26,7 @@ public final class DwindleClient {
     public DwindleClient(final IEventBus modBus) {
         modBus.addListener(RegisterKeyMappingsEvent.class, e -> e.register(GROW));
         TinyModels.register(modBus);
+        Torches.register(NeoForge.EVENT_BUS);
         Flame.register(modBus);
         TinyLooks.register(modBus, NeoForge.EVENT_BUS);
         TinyHands.register(modBus, NeoForge.EVENT_BUS);

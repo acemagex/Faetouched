@@ -2,6 +2,7 @@ package dev.acemagex.dwindle.hands;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.acemagex.dwindle.cells.Kind;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -9,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
 
 /**
  * What is in a pouch (docs/tiny-hands.md): each kind once, in the order they came. Never changed: a change makes a new one.
@@ -31,30 +31,30 @@ public record Pouched(List<Pile> kinds, int chosen) {
         kinds = List.copyOf(kinds);
         // a pouch written by hand or by a command may name one twice
         if (kinds.stream().map(Pile::kind).distinct().count() < kinds.size()) {
-            final Map<ResourceLocation, Pile> once = new LinkedHashMap<>();
+            final Map<Kind, Pile> once = new LinkedHashMap<>();
             for (final Pile p : kinds) once.merge(p.kind(), p, (a, b) -> a.fits(b.count()) ? a.plus(b.count()) : new Pile(a.kind(), Pile.MOST));
             kinds = List.copyOf(once.values());
         }
         chosen = kinds.isEmpty() ? 0 : Math.clamp(chosen, 0, kinds.size() - 1);
     }
 
-    private int at(final ResourceLocation kind) {
+    private int at(final Kind kind) {
         for (int i = 0; i < kinds.size(); i++) if (kinds.get(i).kind().equals(kind)) return i;
         return -1;
     }
 
-    public int count(final ResourceLocation kind) {
+    public int count(final Kind kind) {
         final int at = at(kind);
         return at < 0 ? 0 : kinds.get(at).count();
     }
 
-    boolean takes(final ResourceLocation kind, final int more) {
+    boolean takes(final Kind kind, final int more) {
         final int at = at(kind);
         return at < 0 ? kinds.size() < MOST && more <= Pile.MOST : kinds.get(at).fits(more);
     }
 
     /** With so many more of a kind, or fewer. What it holds none of any more leaves the list, and the hand keeps to what it had chosen. */
-    Pouched with(final ResourceLocation kind, final int more) {
+    Pouched with(final Kind kind, final int more) {
         if (more == 0) return this;
         final List<Pile> next = new ArrayList<>(kinds);
         final int at = at(kind);
@@ -77,7 +77,7 @@ public record Pouched(List<Pile> kinds, int chosen) {
         return kinds.isEmpty() ? this : new Pouched(kinds, Math.floorMod(chosen + by, kinds.size()));
     }
 
-    Pouched choose(final ResourceLocation kind) {
+    Pouched choose(final Kind kind) {
         final int at = at(kind);
         return at < 0 ? this : new Pouched(kinds, at);
     }

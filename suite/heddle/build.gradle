@@ -6,8 +6,19 @@
 // The tests use Minecraft's and NeoForge's classes without starting the game (no bootstrap, no registries), so
 // they get the same classpath as the mod's own code.
 configurations {
+    carriesJars { transitive = false }
     testCompileClasspath.extendsFrom compileClasspath
     testRuntimeClasspath.extendsFrom runtimeClasspath
+}
+
+// Sodium's classes, and those of Fabric's renderer that it speaks, lie in jars of their own within its jar.
+def sodiumsJars = tasks.register('sodiumsJars', Sync) {
+    from({ configurations.carriesJars.collect { zipTree(it) } }) {
+        include 'META-INF/jarjar/*.jar'
+        eachFile { path = name }
+        includeEmptyDirs = false
+    }
+    into layout.buildDirectory.dir('sodiums-jars')
 }
 
 // Optional compile-only dependencies: resolved via Modrinth Maven (pinned in suite/gradle.properties)
@@ -20,6 +31,10 @@ dependencies {
     compileOnly modDep('ldlib2Jar', ldlib2_modrinth_coord)
     compileOnly modDep('curiosJar', curios_modrinth_coord)
     compileOnly modDep('mbd2Jar', mbd2_modrinth_coord)
+    carriesJars modDep('sodiumJar', sodium_modrinth_coord)
+    compileOnly files(sodiumsJars.map { fileTree(it.destinationDir) { include '*.jar' } })
+    testRuntimeOnly files(sodiumsJars.map { fileTree(it.destinationDir) { include '*.jar' } })
+    compileOnly modDep('irisJar', iris_modrinth_coord)
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

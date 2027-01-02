@@ -21,6 +21,7 @@ import net.minecraft.util.Unit;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -297,6 +298,44 @@ public final class QualiaApi {
         services().layPlaced(Objects.requireNonNull(level, "level"), Objects.requireNonNull(pos, "pos"), lifted);
     }
 
+    // ---- a block that is an item for a while (0.15.0)
+
+    /**
+     * For a mod that takes a placed block apart and keeps it as its item: puts what Qualia keeps for the block that stands there onto that
+     * item, and forgets it there, so it exists once. Call it before the block goes. Nothing happens if nothing is kept, or the chunk is
+     * not loaded.
+     *
+     * @param onto one plain item of that block; for a block that was several, such as a double slab, it gets what the first of them had
+     * @since 0.15.0
+     */
+    public static void liftPlacedOnto(final ServerLevel level, final BlockPos pos, final ItemStack onto) {
+        services().liftPlacedOnto(Objects.requireNonNull(level, "level"), Objects.requireNonNull(pos, "pos"), Objects.requireNonNull(onto, "onto"));
+    }
+
+    /**
+     * Keeps this item's values for the block that stands there now, as if it had been placed there by hand. What was kept there before is
+     * let go of, for a plain item too, and for one that doesn't place that block. Call it after the block is set, and use the item up: its
+     * values stay on it.
+     *
+     * @since 0.15.0
+     */
+    public static void layPlacedFrom(final ServerLevel level, final BlockPos pos, final ItemStack from) {
+        services().layPlacedFrom(Objects.requireNonNull(level, "level"), Objects.requireNonNull(pos, "pos"), Objects.requireNonNull(from, "from"));
+    }
+
+    /**
+     * Gives a block's drops what they would get if it were broken in the world: its own item what it was placed from, and the rest nothing,
+     * or the same too with the block tag {@code qualia:grades_all_drops}. A drop that has values already keeps them.
+     *
+     * @param broken the block that is gone
+     * @param was    the item it was
+     * @param drops  plain items; one of several that gets what the others don't is split off and added, so the list must be one that grows
+     * @since 0.15.0
+     */
+    public static void gradeDrops(final BlockState broken, final ItemStack was, final List<ItemStack> drops) {
+        services().gradeDrops(Objects.requireNonNull(broken, "broken"), Objects.requireNonNull(was, "was"), Objects.requireNonNull(drops, "drops"));
+    }
+
     // ---- effects (0.5.0)
 
     /**
@@ -422,6 +461,15 @@ public final class QualiaApi {
 
         /** Since 0.14.0. */
         void layPlaced(ServerLevel level, BlockPos pos, @Nullable CompoundTag lifted);
+
+        /** Since 0.15.0. */
+        void liftPlacedOnto(ServerLevel level, BlockPos pos, ItemStack onto);
+
+        /** Since 0.15.0. */
+        void layPlacedFrom(ServerLevel level, BlockPos pos, ItemStack from);
+
+        /** Since 0.15.0. */
+        void gradeDrops(BlockState broken, ItemStack was, List<ItemStack> drops);
 
         /** Since 0.8.0. */
         Ingredient ingredient(List<String> items, List<JsonObject> require);

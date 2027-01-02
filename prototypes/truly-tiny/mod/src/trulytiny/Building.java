@@ -1,6 +1,7 @@
 package trulytiny;
 
 import com.google.gson.JsonObject;
+import dev.acemagex.dwindle.cells.Kind;
 import dev.acemagex.dwindle.cells.Spot;
 import dev.acemagex.dwindle.cells.TinyBlock;
 import dev.acemagex.dwindle.cells.TinyBlockEntity;
@@ -14,14 +15,18 @@ import java.util.function.BooleanSupplier;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.particle.TerrainParticle;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -113,6 +118,7 @@ final class Building {
             mc.options.keyAttack.setDown(false);
             o.addProperty("ticks to the first", first[0]);
             o.addProperty("ticks to the second", n[0]);
+            if (!at(8, 0, 12).isAir()) o.addProperty("why it stands", stuck());
             o.addProperty("crumbs", crumbs[0]);
             o.addProperty("the largest crumb", largest[0]);
         });
@@ -136,7 +142,10 @@ final class Building {
                 n[0] = 0;
                 KeyMapping.click(mc.options.keyAttack.getKey());
             });
-            d.until(() -> at((int) to[3], 0, (int) to[4]).isAir() || ++n[0] > 20);
+            d.until(() -> at((int) to[3], 0, (int) to[4]).isAir() || ++n[0] > 100);
+            d.client(() -> {
+                if (!at((int) to[3], 0, (int) to[4]).isAir()) c.addProperty("why it stands", stuck());
+            });
             d.ticks(8);
         }
         d.client(() -> {
@@ -208,7 +217,7 @@ final class Building {
         for (int i = 0; i < 5; i++) {
             d.client(() -> {
                 final Pile now = Pouch.chosen(mc.player.getMainHandItem());
-                if (now != null && now.kind().equals(Pile.kind(Items.DIRT))) return;
+                if (now != null && now.kind().equals(dev.acemagex.dwindle.cells.Kind.of(Items.DIRT))) return;
                 mc.options.keyShift.setDown(true);
             });
             d.ticks(2);
@@ -221,8 +230,48 @@ final class Building {
         aim(8.5, 0, 12.5);
         click(o, "earth out of it", () -> at(8, 0, 12).is(net.minecraft.world.level.block.Blocks.DIRT));
         d.client(() -> Driver.shot("hands-out-of-the-pouch"));
-        bag("-pouch");
+        named(o);
         d.client(() -> Driver.say(o));
+    }
+
+    /** A stone with a name is opened, the player's own game is told what its tiny ones are, and the last one makes it whole again. */
+    private void named(final JsonObject o) {
+        final int[] n = {0};
+        d.section("a stone with a name");
+        d.server(() -> Driver.player().getInventory().items.set(8, old()));
+        d.ticks(5);
+        sets(o, "a stone with a name", 8, 4, 12);
+        d.client(() -> {
+            final Kind kind = Kind.of(old(), mc.level.registryAccess()).orElseThrow();
+            o.addProperty("its tiny ones", Pouch.in(mc.player.getInventory().getItem(slot(Pouch.ITEM.get()))).count(kind) + " " + kind.lines(mc.level).getFirst().getString());
+            o.addProperty("plain ones beside them", tiny(Items.STONE));
+        });
+        bag("-pouch");
+        chooses(0);
+        aim(4.5, 0.5, 13);
+        d.client(() -> {
+            KeyMapping.click(mc.options.keyAttack.getKey());
+            mc.options.keyAttack.setDown(true);
+        });
+        d.until(() -> at(4, 0, 12).isAir() || ++n[0] > 100);
+        d.client(() -> {
+            if (!at(4, 0, 12).isAir()) o.addProperty("why it stands", stuck());
+            mc.options.keyAttack.setDown(false);
+            n[0] = 0;
+        });
+        d.until(() -> again() > 0 || ++n[0] > 100);
+        d.client(() -> o.addProperty("the stone with its name again", again()));
+        d.ticks(5);
+    }
+
+    private long again() {
+        return mc.player.getInventory().items.stream().filter(s -> ItemStack.matches(s, old())).count();
+    }
+
+    private static ItemStack old() {
+        final ItemStack out = new ItemStack(Items.STONE);
+        out.set(DataComponents.CUSTOM_NAME, Component.literal("Old Stone"));
+        return out;
     }
 
     /** As the mouse itself would say it. */
@@ -268,6 +317,7 @@ final class Building {
         d.client(() -> {
             Driver.shot("hands-bag" + end);
             mc.setScreen(null);
+            Moves.grabbed(); // an opened screen lets go of the mouse, and a hidden window never catches it again
             mc.options.guiScale().set(1);
             mc.resizeDisplay();
         });
@@ -303,7 +353,7 @@ final class Building {
     private void click(final JsonObject o, final String what, final BooleanSupplier did) {
         final int[] n = {0};
         d.client(() -> KeyMapping.click(mc.options.keyUse.getKey()));
-        d.until(() -> ++n[0] > 20 || did.getAsBoolean());
+        d.until(() -> ++n[0] > 60 || did.getAsBoolean());
         d.client(() -> o.addProperty(what, did.getAsBoolean()));
         d.ticks(5);
     }
@@ -333,6 +383,31 @@ final class Building {
         mc.player.xRotO = pitch;
     }
 
+    /** For a tiny block that the hand could not take: what the eye is on, what the hand holds, and the last that was said about it. */
+    private String stuck() {
+        final String on;
+        if (mc.hitResult instanceof BlockHitResult hit) {
+            final Vec3 v = hit.getLocation().subtract(Vec3.atLowerCornerOf(IN)).scale(16);
+            on = String.format(java.util.Locale.ROOT, "%s at %.2f %.2f %.2f, %s", mc.level.getBlockState(hit.getBlockPos()).getBlock(), v.x, v.y, v.z, hit.getDirection());
+        } else {
+            on = "nothing";
+        }
+        final ItemStack hand = mc.player.getMainHandItem();
+        return "looks at " + on + "; holds " + hand.getCount() + " " + hand.getItem() + "; has the mouse: " + mc.mouseHandler.isMouseGrabbed()
+            + "; button down: " + mc.options.keyAttack.isDown() + "; screen: " + mc.screen + "; last said: " + said();
+    }
+
+    /** The line above the hotbar: there the server says why it refused. */
+    private String said() {
+        try {
+            final Field f = Gui.class.getDeclaredField("overlayMessageString");
+            f.setAccessible(true);
+            return f.get(mc.gui) instanceof Component c ? c.getString() : "nothing";
+        } catch (final ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     // ---- what is there ----------------------------------------------------------------------------------------------
 
     private BlockState at(final int x, final int y, final int z) {
@@ -344,8 +419,8 @@ final class Building {
         int out = 0;
         for (final ItemStack s : mc.player.getInventory().items) {
             final Pile p = Heap.in(s);
-            if (p != null && p.kind().equals(Pile.kind(kind))) out += p.count();
-            if (Pouch.in(s) != null) out += Pouch.in(s).count(Pile.kind(kind));
+            if (p != null && p.kind().equals(dev.acemagex.dwindle.cells.Kind.of(kind))) out += p.count();
+            if (Pouch.in(s) != null) out += Pouch.in(s).count(dev.acemagex.dwindle.cells.Kind.of(kind));
         }
         return out;
     }
@@ -353,7 +428,7 @@ final class Building {
     /** Whether tiny ones of a kind lie in this slot. */
     boolean holds(final int slot, final Item kind) {
         final Pile p = Heap.in(mc.player.getInventory().getItem(slot));
-        return p != null && p.kind().equals(Pile.kind(kind));
+        return p != null && p.kind().equals(dev.acemagex.dwindle.cells.Kind.of(kind));
     }
 
     private int slot(final Item of) {

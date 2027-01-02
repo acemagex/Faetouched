@@ -329,6 +329,43 @@ final class PlacedRows {
         steps.accept(1, () -> Qualia.placed().held(level, at) == 0 ? null : "the chunk still holds " + Qualia.placed().held(level, at));
     }
 
+    /** As a mod does that takes a block apart, keeps it as its item, and makes the block of it again. */
+    void kept(final ServerLevel in, final BlockPos where, final BiConsumer<Integer, Supplier<String>> steps) {
+        begin(in, where);
+        final ItemStack up = new ItemStack(Items.WHITE_WOOL);
+        steps.accept(1, () -> {
+            place(pure(Items.WHITE_WOOL, 1, 90), at.below());
+            QualiaApi.liftPlacedOnto(level, at, up);
+            final ItemStack again = new ItemStack(Items.WHITE_WOOL);
+            QualiaApi.liftPlacedOnto(level, at, again);
+            final String both = written(List.of(up)) + " and then " + written(List.of(again));
+            return both.equals("1 white_wool 90 and then 1 white_wool -") ? null : "taken up twice, pure wool gives " + both;
+        });
+        steps.accept(1, () -> {
+            level.setBlockAndUpdate(at, Blocks.STONE.defaultBlockState());
+            QualiaApi.layPlacedFrom(level, at, up);
+            return Qualia.placed().held(level, at) == 0 ? null : "pure wool's values were kept for stone";
+        });
+        steps.accept(1, () -> {
+            level.setBlockAndUpdate(at, Blocks.WHITE_WOOL.defaultBlockState());
+            QualiaApi.layPlacedFrom(level, at, up);
+            return falls("wool made of pure wool", () -> hand.gameMode.destroyBlock(at), "1 white_wool 90");
+        });
+        steps.accept(1, () -> {
+            place(pure(Items.WHITE_WOOL, 1, 90), at.below());
+            QualiaApi.layPlacedFrom(level, at, new ItemStack(Items.WHITE_WOOL));
+            return falls("pure wool that became plain", () -> hand.gameMode.destroyBlock(at), "1 white_wool -");
+        });
+        // it was one wool, so of two that drop one is as pure, and string gets nothing of it
+        steps.accept(1, () -> {
+            final List<ItemStack> drops = new ArrayList<>(List.of(new ItemStack(Items.WHITE_WOOL, 2), new ItemStack(Items.STRING)));
+            QualiaApi.gradeDrops(Blocks.WHITE_WOOL.defaultBlockState(), up, drops);
+            final String are = written(drops);
+            return are.equals("1 string -, 1 white_wool -, 1 white_wool 90") ? null : "pure wool that was broken gives " + are;
+        });
+        steps.accept(1, () -> Qualia.placed().held(level, at) == 0 ? null : "the chunk still holds " + Qualia.placed().held(level, at));
+    }
+
     /** Through the save on the disk: the chunk is let go of, and comes back. */
     void saved(final ServerLevel in, final BlockPos where, final BiConsumer<Integer, Supplier<String>> steps) {
         begin(in, where.offset(FAR, 0, FAR));
