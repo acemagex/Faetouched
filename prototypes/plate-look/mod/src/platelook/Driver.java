@@ -61,7 +61,11 @@ public final class Driver {
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Post.class, e -> frame());
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> tick());
         world();
-        ("patterns".equals(System.getProperty("platelook.scene")) ? new Patterns(this) : new Scene(this)).script();
+        switch (System.getProperty("platelook.scene", "plate")) {
+            case "patterns" -> new Patterns(this).script();
+            case "board" -> new Boards(this).script();
+            default -> new Scene(this).script();
+        }
         client(() -> {
             LOG.info("PROOF OVER");
             Minecraft.getInstance().stop();

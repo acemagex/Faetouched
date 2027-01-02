@@ -77,3 +77,8 @@ anneal_test:ring
 # the pack's patterns (minecraft/kubejs/startup_scripts/faetouched_smithing.js)
 faetouched:pattern_pickaxe_head
 faetouched:pattern_axe_head
+# data files of the pack that its tests name (minecraft/kubejs/data/faetouched/anneal/work/)
+faetouched:pickaxe_head  # held by nothing: a work file of Anneal
+faetouched:axe_head  # held by nothing: a work file of Anneal
+# the board's recipe (minecraft/kubejs/server_scripts/faetouched_smithing.js)
+faetouched:pattern_board  # held by nothing: a recipe

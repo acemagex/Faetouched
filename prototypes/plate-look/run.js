@@ -31,7 +31,7 @@ if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder
 const NEEDS_GB = 7.5; // 3 of heap, about 1.5 beside it, 3 to spare
 const MINUTES = 8;
 const scene = option('scene') || 'plate';
-if (!['plate', 'patterns'].includes(scene)) env.fail('--scene is plate or patterns');
+if (!['plate', 'patterns', 'board'].includes(scene)) env.fail('--scene is plate, patterns or board');
 const pack = path.join(env.main, 'minecraft');
 const slash = (p) => p.split(path.sep).join('/');
 
@@ -39,10 +39,10 @@ const slash = (p) => p.split(path.sep).join('/');
 function built(mod) {
   const at = path.join(path.resolve(option('mods') || env.repo), 'suite', mod);
   const jar = path.join(at, 'build/libs', `${mod}-${/^mod_version=(\S+)/m.exec(fs.readFileSync(path.join(at, 'gradle.properties'), 'utf8'))[1]}.jar`);
-  if (!fs.existsSync(jar)) env.fail(`no ${jar}: run "node tools/suite.js gradle :heddle:jar :stint:jar :anneal:jar" first`);
+  if (!fs.existsSync(jar)) env.fail(`no ${jar}: run "node tools/suite.js gradle :heddle:jar :stint:jar :anneal:jar :helve:jar :handandhearth:jar" first`);
   return jar;
 }
-const ours = ['heddle', 'stint', 'anneal'].map(built);
+const ours = ['heddle', 'stint', 'anneal', 'helve', 'handandhearth'].map(built);
 function packJar(start) {
   const hit = fs.readdirSync(path.join(pack, 'mods')).filter((f) => f.startsWith(start) && f.endsWith('.jar'));
   if (hit.length !== 1) env.fail(`${hit.length} jars in the pack start with ${start}`);

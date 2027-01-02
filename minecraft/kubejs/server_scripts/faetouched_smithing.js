@@ -7,4 +7,6 @@ ServerEvents.recipes(function (event) {
   event.shaped('anneal:blade_pattern', ['B', 'B', 'C'], made).id('faetouched:pattern_blade')
   event.shaped('faetouched:pattern_pickaxe_head', ['BBB', ' C '], made).id('faetouched:pattern_pickaxe_head')
   event.shaped('faetouched:pattern_axe_head', ['BB', 'BC'], made).id('faetouched:pattern_axe_head')
+  // the board they hang on beside the anvil, from Hand and Hearth 0.10.0
+  if (Item.exists('handandhearth:pattern_board')) event.shaped('handandhearth:pattern_board', ['PPP', 'PPP', 'S S'], { P: '#minecraft:planks', S: '#c:rods/wooden' }).id('faetouched:pattern_board')
 })

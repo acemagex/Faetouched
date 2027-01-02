@@ -112,5 +112,42 @@ minecraft:entity.bat.hurt
 minecraft:entity.bat.death
 # What happens on the lined frame, by file name (data/faetouched/handandhearth/process/raising_moon_silkworms.json)
 faetouched:raising_moon_silkworms
+# Sea silk, registered by minecraft/kubejs/startup_scripts/faetouched_sea_silk.js: the blocks of the gas pocket (items too), then the clam, its strand and the byssus on the water (blocks alone), then the goods (items)
+faetouched:rotting_wrack
+faetouched:wasting_wrack
+faetouched:spent_wrack
+faetouched:blackened_silt
+faetouched:seeping_silt
+faetouched:fae_clam
+faetouched:sea_silk_strand
+faetouched:byssus_on_the_water
+faetouched:byssus
+faetouched:combed_byssus
+faetouched:sea_silk_thread
+faetouched:sea_silk_on_the_loom
+faetouched:sea_silk
+# Its recipes (server_scripts/faetouched_sea_silk.js; the combing by machine is a run of data/faetouched/textile_machines.json)
+faetouched:bone_meal_from_spent_wrack
+faetouched:weave_sea_silk
+faetouched:comb_byssus
+# Its land: the feature in data/faetouched/worldgen/, the biome modifier and the biome tag, by file name, and the kind of feature, registered by Effluvia 0.1.0 (land/PocketFeature.java)
+faetouched:methane_pocket
+faetouched:add_methane_pocket
+faetouched:clam_seas
+effluvia:pocket
+# What happens at the hackle and the wheel, by file name (data/faetouched/handandhearth/process/)
+faetouched:combing_byssus
+faetouched:spinning_sea_silk
+# The sound of shears on a sheep, from the game's own sounds.json (1.21.1, asset index 17)
+minecraft:entity.sheep.shear
+# The seas clams live in: biomes in the game's export (minecraft/local/visualizer/biome-share.json, 2027-01-02)
+minecraft:warm_ocean
+minecraft:lukewarm_ocean
+minecraft:deep_lukewarm_ocean
+minecraft:ocean
+minecraft:deep_ocean
+terralith:deep_warm_ocean
+# A test of a placed feature for the fluid at a spot, used by Clima Rivers' features in the same export (placed_features/climaterivers.json)
+minecraft:matching_fluids
 # How a mob came into the world, kept in its saved data: NeoForge 21.1, net/minecraft/world/entity/Mob.java (addAdditionalSaveData)
 neoforge:spawn_type  # held by nothing: a key in a mob's saved data

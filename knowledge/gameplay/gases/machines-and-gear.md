@@ -45,7 +45,7 @@ A pack script (`server_scripts/faetouched_gas_fans.js`), to be taken over by [Co
 - **Nozzle (`create:nozzle` on fan front):** Searches from the nozzle's 5 free faces (permeable blocks act as solid) up to Manhattan distance `R = floor(getMaxDistance())` or the fan's `3×3×3` cube (excluding the fan's own 6 outlet faces), max **`256` cell visits**:
   - **Pulling (world intake):** Earns `max(125, |RPM| × 0.5 × pace)` mB/step (matching Create's pump rate `|RPM|/2` mB/t; draws up to 8 layers/step, carrying fractional mB). Draws fullest adjacent cell first and routes to the fan's other 5 faces: **filtered/matching Collectors first** (round-robin), then **open faces** (1 layer/face), else **backpressure** (draws nothing, conserving mass). Remaining cells step 1 cell closer to the nozzle.
   - **Pushing (disperser):** Moves gas farthest-first 1 step outward (up to `32` edge reads past the search boundary).
-- **Gas Filters:** `faetouched:gas_filter` (blank, stack 16) and `faetouched:gas_filter_imprinted` (stack 1) are [Effluvia's](../../../suite/effluvia/docs/gear.md#filters).
+- **Gas Filters:** `faetouched:gas_filter` (blank, stack 16) and `faetouched:gas_filter_imprinted` (stack 1) are [Effluvia's](../../../suite/effluvia/docs/gear.md#filters). An imprint keeps its gas as plain text, which a renaming never changes: an old filter works through the aliases in `startup_scripts/faetouched_gases.js`, so these stay for good.
 
 ## Rime Intake, Gas Sensors, Mask & Safety Lamp
 

@@ -22,7 +22,7 @@ relates_to:
 
 # Textiles as Built (Flax, Wool, Thistledown)
 
-What the game has of the author's [textile design](textiles.md); [moon silk](textiles-moon-silk.md) has its own page. Goods, numbers and pictures are placeholders. **Grade** is the fibre itself, **quality** is the work, each poor, plain or fine, and the weakest step counts.
+What the game has of the author's [textile design](textiles.md); [moon silk](textiles-moon-silk.md) and [sea silk](textiles-sea-silk.md) have pages of their own. Goods, numbers and pictures are placeholders. **Grade** is the fibre itself, **quality** is the work, each poor, plain or fine, and the weakest step counts.
 
 ## Flax by Hand (Built)
 
