@@ -1,5 +1,6 @@
 package dev.acemagex.qualia.placed;
 
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import dev.acemagex.qualia.value.QualiaValues;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -17,6 +18,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
@@ -43,6 +46,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.level.PistonEvent;
 import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
+import org.slf4j.Logger;
 
 /**
  * Blocks that keep the values of the item they were placed from, and give them back when they are broken (0.12.0). On the
@@ -55,6 +59,7 @@ import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
  */
 public final class PlacedBlocks {
 
+    private static final Logger LOG = LogUtils.getLogger();
     /** The saved form: {@link Kept#codec}. */
     public static final Codec<Kept<Block>> CODEC = Kept.codec(BuiltInRegistries.BLOCK::getOptional, BuiltInRegistries.BLOCK::getKey);
 
@@ -335,6 +340,38 @@ public final class PlacedBlocks {
             }
         }
         return false;
+    }
+
+    // ---------- carried by a mod ----------
+
+    /** What is carried has no place of its own: its list has this one, and no other. */
+    private static final int CARRIED = 0;
+
+    /** Takes up what is kept for the block that stands there and forgets it there; null for nothing. */
+    public CompoundTag lift(final ServerLevel level, final BlockPos pos) {
+        final LevelChunk chunk = chunk(level, pos);
+        final Kept<Block> kept = chunk == null ? null : chunk.getExistingDataOrNull(type.get());
+        final Kept.Entry<Block> entry = kept == null ? null : kept.get(place(pos));
+        if (entry == null) return null;
+        final boolean own = fits(entry, standing(chunk, pos));
+        write(chunk, pos, null);
+        if (!own) return null;
+        final Kept<Block> one = new Kept<>();
+        one.put(CARRIED, entry);
+        return (CompoundTag) CODEC.encodeStart(NbtOps.INSTANCE, one).getOrThrow();
+    }
+
+    /** Keeps it for the block that stands there now, if it is that block's; what was kept there before is over. */
+    public void lay(final ServerLevel level, final BlockPos pos, final CompoundTag lifted) {
+        final LevelChunk chunk = chunk(level, pos);
+        if (chunk == null) return;
+        final Kept.Entry<Block> entry = lifted == null ? null : carried(lifted);
+        write(chunk, pos, entry != null && fits(entry, standing(chunk, pos)) ? entry : null);
+    }
+
+    private static Kept.Entry<Block> carried(final CompoundTag lifted) {
+        return CODEC.parse(NbtOps.INSTANCE, lifted).resultOrPartial(why -> LOG.warn("Qualia: a carried block's values can't be read and are lost: {}", why))
+                .map(one -> one.get(CARRIED)).orElse(null);
     }
 
     // ---------- loading ----------

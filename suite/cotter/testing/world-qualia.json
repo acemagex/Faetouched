@@ -1,0 +1,8 @@
+[
+  { "id": "cotter-ride-turned", "watches": ["cotter/values-ride-along", "cotter/nothing-left-for-a-plain-block"], "cmd": "cotter test row ride-turned", "waitFor": "\\[cotter-test\\] ride-turned ok", "failOn": "\\[cotter-test\\] ride-turned FAIL", "timeoutMin": 2 },
+  { "id": "cotter-ride-noroom", "watches": ["cotter/nothing-left-for-a-plain-block"], "cmd": "cotter test row ride-noroom", "waitFor": "\\[cotter-test\\] ride-noroom ok", "failOn": "\\[cotter-test\\] ride-noroom FAIL", "timeoutMin": 2 },
+  { "id": "cotter-ride-pushed", "watches": ["cotter/values-ride-along"], "cmd": "cotter test row ride-pushed", "waitFor": "\\[cotter-test\\] ride-pushed ok", "failOn": "\\[cotter-test\\] ride-pushed FAIL", "timeoutMin": 2 },
+  { "id": "cotter-ride-saved", "watches": ["cotter/rides-are-saved"], "cmd": "cotter test row ride-saved", "waitFor": "\\[cotter-test\\] ride-saved ok", "failOn": "\\[cotter-test\\] ride-saved FAIL", "timeoutMin": 2 },
+  { "id": "cotter-ride-cart", "watches": ["cotter/rides-are-saved"], "cmd": "cotter test row ride-cart", "waitFor": "\\[cotter-test\\] ride-cart ok", "failOn": "\\[cotter-test\\] ride-cart FAIL", "timeoutMin": 2 },
+  { "id": "cotter-ride-cost", "watches": ["cotter/nothing-left-for-a-plain-block"], "cmd": "cotter test row ride-cost", "waitFor": "\\[cotter-test\\] ride-cost ok", "failOn": "\\[cotter-test\\] ride-cost FAIL", "timeoutMin": 2 }
+]

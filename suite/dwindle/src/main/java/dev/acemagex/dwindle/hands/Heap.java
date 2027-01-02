@@ -52,7 +52,7 @@ public final class Heap extends Item {
     public void appendHoverText(final ItemStack stack, final TooltipContext context, final List<Component> lines, final TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
         final Pile pile = in(stack);
-        if (pile != null) lines.add(Component.translatable("dwindle.heap.count", pile.count(), Pile.WHOLE).withStyle(ChatFormatting.GRAY));
+        if (pile != null) lines.add(Component.translatable("dwindle.heap.count", pile.count(), pile.whole()).withStyle(ChatFormatting.GRAY));
     }
 
     /** In the bag: one heap laid on another of its kind, or a single one with the right button; and with it, half of a heap into an empty hand. */

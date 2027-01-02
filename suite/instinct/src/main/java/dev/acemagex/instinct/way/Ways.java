@@ -12,9 +12,14 @@ public final class Ways {
         }
 
         @Override
+        boolean wet() {
+            return true;
+        }
+
+        @Override
         protected void look(final Here here) {
             for (int d = 0; d < 8; d++) {
-                if (here.shut[d] || here.wet[d] > 0 || here.over[d] - here.to[d] > here.going.step) continue;
+                if (here.shut[d] || here.wet[d] > 0 || here.swims[d] || here.over[d] - here.to[d] > here.going.step) continue;
                 here.go(d, Here.far(d) / here.going.speed(here.room[d], false, false));
             }
         }
@@ -32,15 +37,68 @@ public final class Ways {
         }
 
         @Override
+        boolean wet() {
+            return true;
+        }
+
+        @Override
         protected void look(final Here here) {
             for (int d = 0; d < 8; d++) {
-                if (here.shut[d] || here.wet[d] == 0 || here.over[d] - here.to[d] > here.going.step || here.sinks(d)) continue;
+                if (here.shut[d] || here.wet[d] == 0 || here.swims[d] || here.over[d] - here.to[d] > here.going.step || here.sinks(d)) continue;
                 here.go(d, Here.far(d) / here.going.speed(here.room[d], false, true));
             }
         }
     }
 
-    /** Off an edge deeper than a stride, falling free. For one that goes along the bottom of deep water only the air counts, and not how far it sinks. */
+    /** Over water deeper than it wades, at the surface: that is a floor to it, so this goes as walking does. It comes onto ground a stride higher by heaving itself up. */
+    static final class Swim extends Way {
+        /** Blocks that it heaves itself up in a tick, at a bank. A placeholder. */
+        static final double HEAVES = 0.17;
+
+        Swim() {
+            super("swim", true, false);
+        }
+
+        @Override
+        boolean wet() {
+            return true;
+        }
+
+        @Override
+        protected void look(final Here here) {
+            for (int d = 0; d < 8; d++) {
+                if (here.shut[d] || !here.swims[d] || here.over[d] - here.to[d] > here.going.step || here.sinks(d)) continue;
+                here.go(d, Here.far(d) / here.going.speed(here.room[d], false, Going.AFLOAT));
+            }
+        }
+    }
+
+    /**
+     * Under water: to every side, up and down, a block at a time. From the surface it goes under only for a goal that lies there, or where
+     * the surface is cut short and the water goes on beneath that. Its legs are straight lines through the water, which may slant.
+     */
+    static final class Under extends Way {
+        Under() {
+            super("under", false, false);
+        }
+
+        /** Whether a height where such a way goes is under water: those are whole blocks, and where the body floats is none. */
+        static boolean sunken(final int y) {
+            return (y & Floors.BLOCK - 1) == 0;
+        }
+
+        @Override
+        boolean wet() {
+            return true;
+        }
+
+        @Override
+        protected void look(final Here here) {
+            here.dips();
+        }
+    }
+
+    /** Off an edge deeper than a stride, falling free. For one that goes along the bottom of deep water, or swims, only the air counts, and not how far it sinks. */
     static final class Drop extends Way {
         final int most;
 
@@ -50,12 +108,17 @@ public final class Ways {
         }
 
         @Override
+        boolean wet() {
+            return true;
+        }
+
+        @Override
         protected void look(final Here here) {
             for (int d = 0; d < 8; d++) {
                 if (here.shut[d]) continue;
                 final int deep = here.over[d] - here.to[d];
                 if (deep <= here.going.step || here.falls(d) > most || here.sinks(d)) continue;
-                here.go(d, Here.far(d) / here.going.speed(here.room[d], false, false) + falls(deep / 16.0));
+                here.go(d, Here.far(d) / here.going.speed(here.room[d], false, false) + falls((here.swims[d] ? here.falls(d) : deep) / 16.0));
             }
         }
     }
@@ -63,7 +126,7 @@ public final class Ways {
     /**
      * Up a ledge straight ahead, too high for a stride and no higher than {@code most}: it jumps as it goes, as the game's common
      * creatures do. In water deeper than it wades it rises to where that ends, so a bank as high as the water holds nobody. One whose
-     * {@code most} is no more than its stride does only that.
+     * {@code most} is no more than its stride does only that. One that swims heaves itself up a bank from where it floats.
      */
     static final class Jump extends Way {
         /** Ticks that one takes beside those in which it would have gone as far over the ground, and blocks that it rises in water in a tick. Placeholders. */
@@ -82,9 +145,14 @@ public final class Ways {
         }
 
         @Override
+        boolean wet() {
+            return true;
+        }
+
+        @Override
         protected void look(final Here here) {
-            if (!here.sunk && most <= here.going.step || !here.cut()) return;
-            final int up = here.sunk ? Math.max(most, here.surface() - here.y) : most;
+            if (here.dived || !here.sunk && !here.floats && most <= here.going.step || !here.cut()) return;
+            final int up = here.floats ? here.going.out : here.sunk ? Math.max(most, here.surface() - here.y) : most;
             for (int d = 0; d < 8; d += 2) {
                 if (!here.cut(d)) continue;
                 final int px = here.x + Here.DX[d];
@@ -93,7 +161,7 @@ public final class Ways {
                 if (ground == Here.NOWHERE || ground - here.y <= here.going.step) continue;
                 // onto it with its whole box, and nothing above it on the way up
                 if (!here.clear(px, pz, ground, here.going.tall) || !here.open(ground + here.going.tall)) continue;
-                final double ticks = 1 / here.going.speed + (here.sunk ? (ground - here.y) / 16.0 / RISES : TAKES);
+                final double ticks = 1 / here.going.speed + (here.floats ? (ground - here.y) / 16.0 / Swim.HEAVES : here.sunk ? (ground - here.y) / 16.0 / RISES : TAKES);
                 here.offer(px, ground, pz, here.sunk ? ticks * here.going.deep : ticks);
             }
         }

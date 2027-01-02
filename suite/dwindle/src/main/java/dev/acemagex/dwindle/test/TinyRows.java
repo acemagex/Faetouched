@@ -352,7 +352,7 @@ final class TinyRows {
         final BlockPos over = floor.above();
         s.smallAt(s.level, Vec3.atBottomCenterOf(s.at));
         s.later(2, () -> {
-            for (final Item item : new Item[] {Items.CHEST, Items.TORCH, Items.WATER_BUCKET, Items.FLINT_AND_STEEL, Items.ARMOR_STAND}) {
+            for (final Item item : new Item[] {Items.FURNACE, Items.RAIL, Items.WATER_BUCKET, Items.FLINT_AND_STEEL, Items.ARMOR_STAND}) {
                 use(s, new ItemStack(item), floor, Direction.UP);
                 s.check(s.level.getBlockState(over).isAir() && s.level.getEntities(p, new AABB(over)).isEmpty(), "a tiny one sets down " + item);
             }

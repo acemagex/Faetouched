@@ -141,9 +141,9 @@ public final class WayTrial {
         sum.crossings += trip.crossings;
         sum.bumps += trip.bumps;
         sum.turned += trip.turned;
-        if (trip.inside + trip.harmed > 0) {
+        if (trip.inside + trip.harmed + trip.dry > 0) {
             sum.wrong++;
-            sum.faults.add(name + ": " + trip.inside + " ticks inside something and " + trip.harmed + " where it must not stand");
+            sum.faults.add(name + ": " + trip.inside + " ticks inside something, " + trip.harmed + " where it must not stand and " + trip.dry + " afloat in no water");
         }
     }
 
@@ -172,6 +172,21 @@ public final class WayTrial {
         return a == null || b == null ? null : new Search.Ask(a[0], a[1], a[2], b[0], b[1], b[2], 0.75, null, null, 20000);
     }
 
+    /** The ground nearest to a column where that body has room, on dry land or under at least four blocks of water; null for none near. */
+    public static double[] ground(final Lands.Drawn land, final Body body, final int x, final int z, final boolean wet) {
+        final double off = Math.ceil(body.wide) % 2 == 0 ? 0 : 0.5;
+        for (int i = 0; i < 400; i++) {
+            final int px = Math.max(3, Math.min(x + i % 20 - 10, Lands.WIDE - 4));
+            final int pz = Math.max(3, Math.min(z + i / 20 - 10, Lands.WIDE - 4));
+            int y = HIGH - 2;
+            while (y > 0 && land.at(px, y - 1, pz) != Floors.SOLID) y--;
+            if (Lands.water(land.at(px, wet ? y + 3 : y, pz)) != wet) continue;
+            final Trip t = new Trip(land, body, px + off, y, pz + off, 0);
+            if (!t.hits(t.x, y, t.z)) return new double[] {t.x, y, t.z};
+        }
+        return null;
+    }
+
     /** The nearest place to a column where the body stands free, on the floor of that number. */
     static double[] fits(final Lands.Drawn land, final Floors map, final Body body, final int x, final int z, final int floor) {
         final double off = Math.ceil(body.wide) % 2 == 0 ? 0 : 0.5;
@@ -195,7 +210,7 @@ public final class WayTrial {
         int wrong = 0;
         int lost = 0;
         int few = 0;
-        final Body[] bodies = {Bodies.trial(), Bodies.leshy(), Bodies.humanoid(), Bodies.hound()};
+        final Body[] bodies = {Bodies.trial(), Bodies.leshy(), Bodies.humanoid(), Bodies.swimmer(), Bodies.hound()};
         for (int round = 0; round < 2; round++) for (final Body b : bodies) for (final IntFunction<Lands.Heights> k : Lands.trial().values()) { // so that the machine knows the code before it is timed
             final Lands.Heights h = k.apply(1000 + round);
             one(Lands.drawn(h), Lands.floors(h, HIGH), b, across(h, 7), "", new Sum());
@@ -228,6 +243,20 @@ public final class WayTrial {
                     if (ask != null) one(land, map, body, as(ask, body, precision), kind.getKey() + " " + seed, sum);
                 }
                 out.println(sum.line(kind.getKey()));
+                notes.addAll(sum.notes);
+                faults.addAll(sum.faults);
+                wrong += sum.wrong;
+                lost += sum.found - sum.there;
+            }
+            for (final boolean down : body.swim == null ? new boolean[] {false} : new boolean[] {false, true}) {
+                final Sum sum = new Sum();
+                for (int seed = 1; seed <= lands; seed++) {
+                    final Lands.Drawn land = Lands.lakes(seed);
+                    final double[] a = ground(land, body, 10 + seed * 7 % 20, 12 + seed * 37 % 70, false);
+                    final double[] b = ground(land, body, 82 - seed * 5 % 20, 12 + seed * 53 % 70, down);
+                    if (a != null && b != null) one(land, Lands.floors(land, Lands.WIDE, HIGH, Lands.WIDE), body, as(new Search.Ask(a[0], a[1], a[2], b[0], b[1], b[2], 1, null, null, 20000), body, precision), (down ? "bed " : "lakes ") + seed, sum);
+                }
+                out.println(sum.line(down ? "to the bed of a lake" : "lakes among hills"));
                 notes.addAll(sum.notes);
                 faults.addAll(sum.faults);
                 wrong += sum.wrong;

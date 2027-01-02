@@ -157,6 +157,10 @@ Figures of 2026-12-26, from the forty hunters above. All their looks together no
 
 ## Measuring again
 
-`node tools/headless-test.js run --bare` with Heddle's and Instinct's jar, `--jvm-prop instinct.test=true` and `--commands suite/instinct/testing/way-cost.json`, inside a turn that has the computer to itself (`headless-test.js whole`). It takes a minute. Each figure is a line `[instinct-way]` in the log. The pack's own land is read from `local/way-land/land.txt` in the server's folder (`prototypes/way-finding/real-land/`, handed in with `--overlay`), and left out without it.
+**Did a change make the search slower?** Load the old and the new classes into one Java process, each set in a class loader of its own, and time every search in both right after each other, with the old set a third time as the control. 3 % is well above what the control differs by then (under 1 %), and drowns in two separate runs.
+
+- **Lines for one kind of body stand behind one question** (`swimmer`, `dives`). What one that swims needs cost everybody else 3 % on dry land, over the very same places: a few lines each in `Floors.column`, `Sweep.over`, `Here.at` and `Search.offer`, which run for every column or step. None of the four was it alone; with all four behind such a question the search is as fast as before.
+
+**On a server:** `node tools/headless-test.js run --bare` with Heddle's and Instinct's jar, `--jvm-prop instinct.test=true` and `--commands suite/instinct/testing/way-cost.json`, inside a turn that has the computer to itself (`headless-test.js whole`). It takes a minute. Each figure is a line `[instinct-way]` in the log. The pack's own land is read from `local/way-land/land.txt` in the server's folder (`prototypes/way-finding/real-land/`, handed in with `--overlay`), and left out without it.
 
 Five rows hold the rules: `way-blocks` what twenty kinds of block are to a body, `way-kept` that a change is seen and nothing is made twice, `way-edge` that no land is loaded, `way-crowd` that forty stay within their sum, use what a setting gives them, and have their answers, `way-known` that a look in vain spares the others the same until the land is another.

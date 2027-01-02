@@ -2,6 +2,8 @@ package dev.acemagex.dwindle.hands;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.acemagex.dwindle.cells.Kinds;
+import dev.acemagex.dwindle.cells.TinyCells;
 import io.netty.buffer.ByteBuf;
 import java.util.Optional;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -9,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -20,8 +23,6 @@ import net.minecraft.world.level.ItemLike;
  */
 public record Pile(ResourceLocation kind, int count) {
 
-    /** So many make one real block. */
-    public static final int WHOLE = 4096;
     /** More than anybody can take up by hand, and two of them together are still a number. */
     static final int MOST = 1 << 30;
 
@@ -32,6 +33,15 @@ public record Pile(ResourceLocation kind, int count) {
 
     public static ResourceLocation kind(final ItemLike of) {
         return BuiltInRegistries.ITEM.getKey(of.asItem());
+    }
+
+    /** So many make one real block. */
+    public static int whole(final ResourceLocation kind) {
+        return item(kind).orElse(Items.AIR) instanceof BlockItem b ? Kinds.each(b.getBlock()) : TinyCells.SIZE;
+    }
+
+    int whole() {
+        return whole(kind);
     }
 
     /** The real block's item, unless its mod is gone. */
