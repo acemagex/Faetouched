@@ -111,7 +111,8 @@ const megabytes = (name) => { const n = Number(argv[argv.indexOf(name) + 1]); re
 const GIVEN = megabytes('--heap'), CASTLE_MB = megabytes('--castle-heap') || 2560;
 const USUAL_MB = PACK ? (DOOR ? 8000 : FLIGHT ? 6000 : 5000) : DOOR || FLIGHT ? 3000 : 2000, HEAP_MB = GIVEN || USUAL_MB;
 // "pack door once" with 5120 MB and a castle of 1536 took 9.2 GB (2027-01-01), and asks for 10.6
-const NEEDS_GB = (PACK ? (PAGE ? 12 : ONCE ? 14.5 : DOOR ? 15 : 13) : DOOR || FLIGHT ? 8 : 6) + (HEAP_MB - USUAL_MB + CASTLE_MB - 2560) / 1000; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
+// a castle is lent only while 7.5 GB are free (tools/headless-test.js), and the whole pack has taken 8.8 by then: with 15.0 at the start none was
+const NEEDS_GB = (PACK ? (PAGE ? 12 : ONCE ? 14.5 : START ? 15 : DOOR ? 16.5 : 13) : DOOR || FLIGHT ? 8 : 6) + (HEAP_MB - USUAL_MB + CASTLE_MB - 2560) / 1000; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
 const slash = (p) => p.split(path.sep).join('/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // what Wicket's own start gives its server (start/Launch.java), save that the terms were settled for this one by whoever set it up
@@ -510,7 +511,7 @@ async function play(test, part, all) {
   const pid = ACCEPT && fs.existsSync(path.join(shared, 'pid.txt')) && Number(fs.readFileSync(path.join(shared, 'pid.txt'), 'utf8'));
   if (pid && pid !== killed) { await sleep(5000); fact('no castle outlives the game', !alive(pid), pid); }
   // only these open several copies of one world, whose maps can be laid beside each other
-  if (part === 'door' || PACK && part === 'hall') for (const f of maps.judge(path.join(game, 'journeymap/data'), begun)) fact(f.name, f.ok, f.more);
+  if (part === 'door' || PACK && ['hall', 'back'].includes(part)) for (const f of maps.judge(path.join(game, 'journeymap/data'), begun)) fact(f.name, f.ok, f.more);
   // told to stop and left to it: killing the tool would leave its server behind
   fs.writeFileSync(path.join(shared, 'stop.txt'), '');
   for (let i = 0; server && i < 90 && !serverEnded; i++) await sleep(1000);

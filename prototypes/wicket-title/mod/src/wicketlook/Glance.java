@@ -68,6 +68,13 @@ final class Glance {
         try { t.join(5000); } catch (InterruptedException x) { throw new IllegalStateException(x); }
         return found[0];
     }
+    /** They have walked back into the castle, and mods still know the world behind its door. */
+    static void afterTheWayBack() {
+        String other = landFor(true), game = landFor(false);
+        Scene.fact("walked back: another mod's thread finds nothing of the castle's land while mods know the world", !other.contains("its own") && !other.contains("no answer"), other);
+        Scene.fact("walked back: and the game itself finds it", game.equals("its own, its own, its own"), game);
+    }
+
     private static String whose(ChunkAccess c, ClientLevel l) { return c == null || c instanceof EmptyLevelChunk ? "none" : c instanceof LevelChunk k && k.getLevel() == l ? "its own" : "another's"; }
 
     /** Ends it. */

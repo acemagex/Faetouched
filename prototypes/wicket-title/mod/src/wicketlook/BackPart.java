@@ -106,6 +106,7 @@ final class BackPart {
             Scene.fact("in the castle: the player walks there and not in the world", MC.player.level() == castle && MC.screen == null && door.standing(1).isEmpty(), MC.player.level());
             Scene.shot("back-2-castle");
         });
+        s.act("the castle's land, asked by a mod's own thread", Glance::afterTheWayBack);
         s.act("Escape", () -> Scene.key(256));
         s.ticks(5);
         s.act("count", () -> { Scene.fact("in the castle: its own menu opens", Scene.onMenu(), MC.screen); count(); });
