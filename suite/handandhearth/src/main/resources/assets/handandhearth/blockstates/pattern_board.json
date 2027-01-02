@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,standing=false": {
+      "model": "handandhearth:block/pattern_board"
+    },
+    "facing=north,standing=true": {
+      "model": "handandhearth:block/pattern_board_standing"
+    },
+    "facing=east,standing=false": {
+      "model": "handandhearth:block/pattern_board",
+      "y": 90
+    },
+    "facing=east,standing=true": {
+      "model": "handandhearth:block/pattern_board_standing",
+      "y": 90
+    },
+    "facing=south,standing=false": {
+      "model": "handandhearth:block/pattern_board",
+      "y": 180
+    },
+    "facing=south,standing=true": {
+      "model": "handandhearth:block/pattern_board_standing",
+      "y": 180
+    },
+    "facing=west,standing=false": {
+      "model": "handandhearth:block/pattern_board",
+      "y": 270
+    },
+    "facing=west,standing=true": {
+      "model": "handandhearth:block/pattern_board_standing",
+      "y": 270
+    }
+  }
+}

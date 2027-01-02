@@ -177,6 +177,12 @@ final class SeedSockets implements SurfaceOwner {
         return Integer.parseInt(socket.substring(SOCKET.length()));
     }
 
+    /** The player hung this board before themself by staking the plot, and nobody else sees it. */
+    @Override
+    public boolean speaksAtOnce() {
+        return true;
+    }
+
     @Override
     public Look look(final ServerPlayer p, final String part) {
         if (part.equals(BEGIN)) return control(BeginCheck.check(marks.all(), width(), depth(), TrellisData.get()), why());

@@ -7,6 +7,7 @@ import dev.acemagex.heddle.api.TargetIdentity;
 import dev.acemagex.stint.api.StepState;
 import dev.acemagex.stint.api.client.ClientRecord;
 import dev.acemagex.stint.api.client.ClientStep;
+import dev.acemagex.stint.client.WorkWords.Hand;
 import dev.acemagex.stint.client.WorkWords.Say;
 import dev.acemagex.stint.client.WorkWords.Work;
 import dev.acemagex.stint.data.HandRule;
@@ -45,7 +46,7 @@ class WorkWordsTest {
     }
 
     private static Say said(final Optional<Next> next, final Optional<ClientRecord> record, final boolean sizeKnown) {
-        return WorkWords.of(Work.of(next, record, ME), sizeKnown, false, false);
+        return WorkWords.of(Work.of(next, record, ME), sizeKnown, false, Hand.UNASKED, true);
     }
 
     @Test
@@ -65,9 +66,9 @@ class WorkWordsTest {
     @Test
     void whereTheClickLiftsThePieceOffOnlyTheChipIsSpokenOf() {
         final Optional<Next> start = Optional.of(Next.START);
-        assertEquals(Say.NOTHING, WorkWords.of(Work.of(start, Optional.empty(), ME), false, true, false));
-        assertEquals(Say.NOTHING, WorkWords.of(Work.of(start, record(false, List.of(CARVING)), ME), false, true, false));
-        assertEquals(Say.SIZE, WorkWords.of(Work.of(start, record(false, List.of(CARVING), ME), ME), false, true, false), "a carver with an empty hand sneaks to scroll");
+        assertEquals(Say.NOTHING, WorkWords.of(Work.of(start, Optional.empty(), ME), false, true, Hand.UNASKED, true));
+        assertEquals(Say.NOTHING, WorkWords.of(Work.of(start, record(false, List.of(CARVING)), ME), false, true, Hand.UNASKED, true));
+        assertEquals(Say.SIZE, WorkWords.of(Work.of(start, record(false, List.of(CARVING), ME), ME), false, true, Hand.UNASKED, true), "a carver with an empty hand sneaks to scroll");
     }
 
     @Test
@@ -108,7 +109,37 @@ class WorkWordsTest {
     }
 
     private static Say without(final Optional<Next> next, final Optional<ClientRecord> record, final boolean lifting) {
-        return WorkWords.of(Work.of(next, record, ME), false, lifting, true);
+        return WorkWords.of(Work.of(next, record, ME), false, lifting, Hand.LACKS, true);
+    }
+
+    private static Say passing(final Optional<Next> next, final Optional<ClientRecord> record, final Hand hand) {
+        return WorkWords.of(Work.of(next, record, ME), false, false, hand, false);
+    }
+
+    @Test
+    void whoOnlyLooksPastReadsNothing() {
+        final Optional<Next> start = Optional.of(Next.START);
+        for (final Hand hand : List.of(Hand.UNASKED, Hand.LACKS)) {
+            assertEquals(Say.NOTHING, passing(start, Optional.empty(), hand), "a whole piece");
+            assertEquals(Say.NOTHING, passing(Optional.of(Next.GO_ON), Optional.empty(), hand), "one put down half worked");
+            assertEquals(Say.NOTHING, passing(start, record(false, List.of(CARVING)), hand), "one whose stint nobody is at");
+        }
+    }
+
+    @Test
+    void theToolThatFitsBringsUpTheRightClick() {
+        assertEquals(Say.START, passing(Optional.of(Next.START), Optional.empty(), Hand.FITS));
+        assertEquals(Say.GO_ON, passing(Optional.of(Next.GO_ON), Optional.empty(), Hand.FITS));
+        assertEquals(Say.GO_ON, passing(Optional.empty(), record(false, List.of(CARVING)), Hand.FITS), "blocks put aside");
+        assertEquals(Say.NOTHING, passing(Optional.of(Next.START), record(false, List.of(CARVING), YOU), Hand.FITS), "somebody else's work");
+    }
+
+    @Test
+    void onesOwnWorkIsSilentAtAGlanceToo() {
+        final Optional<Next> start = Optional.of(Next.START);
+        assertEquals(Say.NOTHING, passing(start, record(false, List.of(CARVING), ME), Hand.FITS), "how to change the chip");
+        assertEquals(Say.NOTHING, passing(start, record(false, List.of(CARVING), ME), Hand.LACKS), "the tool it wants");
+        assertEquals(Say.GO_ON, passing(start, record(false, List.of(waiting("[a saw]")), ME), Hand.FITS), "a right-click begins it, and the tool fits");
     }
 
     @Test

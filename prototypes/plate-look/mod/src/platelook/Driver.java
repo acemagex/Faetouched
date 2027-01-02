@@ -52,16 +52,16 @@ public final class Driver {
     private int failed;
 
     public Driver(final IEventBus modBus) {
-        // the pack's two items, which its startup script registers there
+        // the pack's items of both scenes, which its startup scripts register there
         modBus.addListener(RegisterEvent.class, e -> {
-            for (final String id : new String[] {"armour_knee_flat", "armour_knee"}) {
+            for (final String id : new String[] {"armour_knee_flat", "armour_knee", "pattern_pickaxe_head", "pattern_axe_head", "haft_pickaxe_head", "haft_axe_head"}) {
                 e.register(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("faetouched", id), () -> new Item(new Item.Properties()));
             }
         });
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Post.class, e -> frame());
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> tick());
         world();
-        new Scene(this).script();
+        ("patterns".equals(System.getProperty("platelook.scene")) ? new Patterns(this) : new Scene(this)).script();
         client(() -> {
             LOG.info("PROOF OVER");
             Minecraft.getInstance().stop();

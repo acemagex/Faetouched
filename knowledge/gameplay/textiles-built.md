@@ -62,7 +62,7 @@ On flax's own stations and machines, with placeholder numbers beside flax's. Tes
 
 | Step | Where | What decides |
 |---|---|---|
-| Breeding | Sheep | A sheep's fleece has the **grade**, plain in the wild. A lamb has one parent's; of five, one is a step finer. Of the other four, one in eight is a step poorer |
+| Breeding | Sheep | A sheep's fleece has the **grade**, and its wool shows it: finer wool has the fuller colour (white wool gets whiter, poor white wool is cream), and fine wool stands out a pixel further. In the wild one in twenty is fine, the rest plain. A lamb has one parent's; of five, one is a step finer. Of the other four, one in eight is a step poorer |
 | Shearing | Shears, by hand or deployer | The wool has the sheep's grade. A dispenser's shears and a killed sheep give plain wool |
 | Washing | A Create fan through water | White wool comes clean and keeps its grade; one in four leaves **lanolin**. Dyed wool only turns white, so it is washed twice |
 | Combing | Hackle | **Quality** by the pulls: poor from 8, plain from 12, fine from 16; at 19 it tears to noils. Two combed wool, then one tuft of noils |

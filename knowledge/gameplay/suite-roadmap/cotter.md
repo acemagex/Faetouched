@@ -4,7 +4,7 @@ summary: "Design of Cotter: grades carried through Create's machines, gas from i
 kind: proposal
 status: draft
 date: 2026-12-24
-updated: 2026-12-25
+updated: 2027-01-01
 depends_on:
   - knowledge/gameplay/suite-roadmap/deferred-and-compat.md
 relates_to:
@@ -17,12 +17,12 @@ relates_to:
 
 # Cotter, the Create Compatibility Mod
 
-A proposal. Of it, two pieces are built: [grades through Create's machines](../../../suite/cotter/docs/grades.md) and [gas from open pipe ends](../../../suite/cotter/docs/pipe-ends.md). Cotter has two halves that need nothing of each other:
+A proposal. Of it, three pieces are built: [grades through Create's machines](../../../suite/cotter/docs/grades.md), [graded blocks on contraptions](../../../suite/cotter/docs/contraptions.md) and [gas from open pipe ends](../../../suite/cotter/docs/pipe-ends.md). Cotter has two halves that need nothing of each other:
 
 - **Grades** (piece CC-3 of the suite's gameplan): a washed fleece, a heated mix or an assembled cloth keeps the [Qualia](../../technical/suite-bridges/suite-qualia.md) of what went in.
 - **Gas** (piece CC-1): gas leaves Create's open pipe ends, and its fans and nozzles move gas.
 
-It requires Heddle and Create `6.0.10`. Effluvia is optional, for fans and nozzles only. No class of it names Qualia. All facts about Create below were read in its source for `6.0.10`; none was tried in a game.
+It requires Heddle and Create `6.0.10`. Effluvia is optional, for fans and nozzles only. Qualia is optional, for graded blocks on contraptions only. All facts about Create below were read in its source for `6.0.10`; none was tried in a game.
 
 ## Grades through Create's machines
 
@@ -103,7 +103,8 @@ Create compiles from Maven (`maven.modrinth:LNytGWDc:UjX6dr61`, the same file as
 |---|---|---|
 | `0.1.0` | Create on the compile path, open pipe ends | Nothing |
 | `0.2.0` | The patching rules and their breaks, the five hooks | Nothing |
-| `0.3.0` | Fans and nozzles | Nothing |
+| `0.3.0` | Graded blocks on contraptions | Nothing |
+| `0.4.0` | Fans and nozzles | Nothing |
 
 - **Built pieces:** their tests are listed in [grades](../../../suite/cotter/docs/grades.md#tests) and [pipe ends](../../../suite/cotter/docs/pipe-ends.md#tests). GitHub's server jobs run the rows and the planted faults, since Create comes from Maven.
 - **Not shown by a row yet:** a crafting recipe in a running mixer, a basin whose tanks are full, and a restart of the server between two steps of an assembly. Plain tests hold the sums behind the last two.

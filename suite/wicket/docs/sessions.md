@@ -8,6 +8,9 @@ covers:
   - suite/wicket/src/main/java/dev/acemagex/wicket/door/Slots.java
   - suite/wicket/src/main/java/dev/acemagex/wicket/client/door/Session.java
   - suite/wicket/src/main/java/dev/acemagex/wicket/client/door/Sessions.java
+  - suite/wicket/src/main/java/dev/acemagex/wicket/door/Rests.java
+  - suite/wicket/src/main/java/dev/acemagex/wicket/client/door/Groups.java
+  - suite/wicket/src/main/java/dev/acemagex/wicket/client/door/mixin/LocalPlayerMixin.java
 depends_on:
   - suite/wicket/docs/door.md
 ---
@@ -44,12 +47,30 @@ Somebody who came by the castle's door [can walk back through it](back.md), so t
 | `registryAccess()` | EMI for enchantments, results and tags; EMI Ores for biomes | Yes |
 | `getRecipeManager()` | EMI, for each kind of recipe; add-ons through it | Yes |
 | `potionBrewing()`, `enabledFeatures()` | EMI, once each | Yes |
+| The land's blocks (`ClientLevel.getChunkSource`) | JourneyMap, for its map | Those of the player's world, or none where nothing of it is loaded (`Sessions.landInsteadOf`). Otherwise it paints the castle into the map of that world. It is asked at the land and not at its store (`ClientChunkCache`), since Immersive Portals brings a store of its own |
 | The land itself, handed on | EMI Loot, on threads of its own: it makes one creature of each kind in it | No method reaches this. The creatures would keep the castle's land in memory as long as the book holds them |
 | `player.connection.enabledFeatures()` | EMI, once | No, and nothing is known to differ |
 
-**The game's own threads that build the hall's picture are answered so too.** They work for no session either. At worst a stone of the hall has a wrong shade.
+**The door that stands in a world is the same case:** there too mods know the world, and the castle's values lie in the fields for its picture. **The other way round nothing is hidden:** while mods know the castle and a world waits behind its door, a map mod may paint squares of that world into its map of the castle. Nobody uses that one, and no world is touched by it.
+
+**The game's own threads that build the hall's picture are answered so too.** They work for no session either. At worst a stone of the hall has a wrong shade. Only the land's blocks they get as they are.
 
 Which other mods read the two fields on threads of their own is not looked up yet.
+
+## The Item Groups at the Step
+
+JEI and EMI have the game build every item group (the pages of the creative menu) when the player comes into a world. In a big pack that is one picture of a quarter to half a second. One thing keeps it from happening twice, and another was to take it out of the step:
+
+- **The player's rights wait behind the recipes** (`LocalPlayerMixin`). Whoever asks for the groups names the player's rights, and the groups count as others when those change. The server sends the rights first and the recipes later, and the recipes wait for the step. Without the mixin the rights were there too early, and the groups were built twice.
+- **The groups can be built one by one while the door loads** (`Groups.ahead`, off), with the world's values in the fields, as soon as its player is in it. The ones of the ordinary kind come first: ModernFix forgets the others when one of those is built.
+
+**It is off, since it gains nothing that can be shown.** In the whole pack with shaders, 2027-01-01, four copies of one world: the pictures of more than 100 ms at the step and in the ten seconds after it came to 697 and 825 ms with it, and to 773 and 722 ms without. The longest were 266 and 328 ms with it, 292 and 293 without. The hall was as smooth either way. Most of that time goes elsewhere.
+
+**Only with ModernFix.** It remembers what a group was built for. Without it each question builds them anew, and building ahead is of no use. The door never waits for it: who walks through early finds the rest built at the step.
+
+**The hall comes first,** since the player walks about in it meanwhile. About 2 ms are built in one picture, and then there is a rest five times as long as that took (`Rests`). The group that gathers all others for the search is left for the step: it is one piece, 45 to 115 ms in this pack, and would be a hitch in the hall.
+
+Each group holds what it holds when it is built in the world itself, but for things that come out otherwise each time. Supplementaries Squared's heavy key gets a new number by lot at every building. The trial's part ["hall"](../../../prototypes/wicket-title/README.md) compares them by what would be sent over the line: two things of one name from the castle and from the world look alike to every other comparison.
 
 ## Whose a Task Is
 

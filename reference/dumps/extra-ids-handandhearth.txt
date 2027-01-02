@@ -7,6 +7,8 @@ handandhearth:trial_table
 handandhearth:trial_vessel
 handandhearth:trial_wheel
 handandhearth:trial_clam
+# the pattern board: block, item and block entity type
+handandhearth:pattern_board
 # block entity types
 handandhearth:stack
 handandhearth:surface

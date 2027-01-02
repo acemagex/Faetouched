@@ -47,13 +47,13 @@ side="CLIENT"
 [[dependencies.${mod_id}]]
 modId="heddle"
 type="required"
-versionRange="[0.23,)"
+versionRange="[0.38,)"
 ordering="AFTER"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
 modId="helve"
 type="required"
-versionRange="[0.4,)"
+versionRange="[0.8,)"
 ordering="AFTER"
 side="BOTH"

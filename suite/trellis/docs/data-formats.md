@@ -3,13 +3,13 @@ title: "Trellis Data Formats"
 summary: "Schema-validated JSON formats for Trellis species, crossbreed pairs, pests, weeds, 11 tiers, and garden settings."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2027-01-01
 covers:
   - suite/trellis/schemas/**
 depends_on:
   - suite/trellis/docs/architecture.md
 ---
-# Trellis's data files (0.7.0)
+# Trellis's data files (0.7.1)
 
 Six kinds, each under `data/<namespace>/trellis/<kind>/<path>.json`, each with a JSON Schema in `../schemas/` (also in the jar at `META-INF/trellis/schemas/`). Every file says `"format": 1`; unknown keys are refused. `defense_multiplier` is read as `defence_multiplier` (since 0.2.1); a tier that gives both is refused. A file's ID is `<namespace>:<path>`. Times are **seconds of the simulation's time** (it runs only while a holder is present and the plot is loaded), except a tier's `timer`, on the world's clock; the shortest is one tick, 0.05 (`water_boost` may be 0 for none, and is rounded to whole ticks). No number is above 1,000,000. See [gameplay.md](gameplay.md) and [tiers-and-balance.md](tiers-and-balance.md) for the rules and tier baselines. The contract's starting data, with the author's third round of answers worked in, ships in the jar as `data/trellis_test/trellis/` (`src/main/resources`): the plain tests read it, and the game reads it only with `-Dtrellis.test=true`, for the test host; beside it `data/trellis_test_quick/trellis/`, five species that grow in a second, for the server rows.
 
