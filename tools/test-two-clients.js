@@ -44,7 +44,7 @@ function scene({ s }, settings = {}) {
   };
   start(process.pid);
   const e = {
-    s, scratch, start, write, free: 25, shift: 0, said: [], list,
+    s, scratch, start, write, unused: () => 0, free: 25, shift: 0, said: [], list,
     end: (pid) => list.splice(list.findIndex((p) => p.pid === pid), 1),
     java: (pid, ppid, memGb, more = {}) => start(pid, { ppid, memGb, name: 'java.exe', cmd: 'java net.minecraft.client.main.Main --assetIndex 17', ...more }),
     locks: () => s.ALL_SLOTS.map((n) => s.lockFile(scratch, n)).filter((f) => fs.existsSync(f)).map((f) => JSON.parse(fs.readFileSync(f, 'utf8'))),
@@ -68,7 +68,7 @@ function scene({ s }, settings = {}) {
       return t;
     },
   };
-  e.deps = { env: {}, processes: () => list.slice(), alive: (pid) => list.some((p) => p.pid === pid), freemem: () => e.free, totalmem: () => 31, now: () => Date.now() + e.shift, log: (x) => e.said.push(x), pollMs: 15, quietMs: 0, manyRuns: true, stopped: () => over, commandLine: 'node headless-test.js client' };
+  e.deps = { env: {}, processes: () => list.slice(), alive: (pid) => list.some((p) => p.pid === pid), freemem: () => e.free, unusedMs: () => e.unused(), totalmem: () => 31, now: () => Date.now() + e.shift, log: (x) => e.said.push(x), pollMs: 15, quietMs: 0, manyRuns: true, stopped: () => over, commandLine: 'node headless-test.js client' };
   e.status = () => s.status(scratch, e.deps).split('\n');
   fs.writeFileSync(path.join(scratch, 'settings.json'), JSON.stringify(settings));
   return e;
@@ -150,6 +150,102 @@ const SCENES = {
     await assert.rejects(e.client('b', 3, NOW), /memory/);
   },
 
+  'a second one leaves 2 GB in place of 4 while nobody uses the computer, and Windows is asked only when that decides': async (m) => {
+    const e = scene(m), away = m.s.UNUSED_MS;
+    let count = 0;
+    const idle = (ms) => (e.unused = () => { count++; if (ms === 'throws') throw new Error('no'); return ms; });
+    e.other();
+    e.java(5002, 5001, 3);
+    idle(away);
+    for (const [free, ok, asks] of [[7, true, 0], [6.9, true, 1], [5, true, 1], [4.9, false, 0]]) {
+      [e.free, count] = [free, 0];
+      if (ok) (await e.client('b', 3, NOW)).release();
+      else await assert.rejects(e.client('b', 3, NOW), (x) => /memory/.test(x.message) && !/in use/.test(x.message));
+      assert.strictEqual(count, asks, `asked with ${free} GB free`);
+    }
+    e.free = 6;
+    assert.ok(e.status().some((l) => l.endsWith('may start now, with up to 4.0 GB')), e.status().join('\n'));
+    idle(away - 1);
+    await assert.rejects(e.client('b', 3, NOW), /wants 7\.0 GB \(4\.0 GB left over\): 4 GB stay free while the PC is in use/);
+    assert.ok(e.status().some((l) => l.endsWith('may start now, with up to 2.0 GB')));
+    e.free = 4;
+    assert.ok(e.status().some((l) => l.endsWith('no memory to spare (4 GB stay free while the PC is in use)')), e.status().join('\n'));
+    e.free = 6;
+    for (const bad of [null, NaN, 'throws']) {
+      idle(bad);
+      await assert.rejects(e.client('b', 3, NOW), /4 GB stay free since Windows does not say/, String(bad));
+    }
+    idle(away);
+    m.s.writeSettings(e.scratch, { tightPairs: false });
+    await assert.rejects(e.client('b', 3, NOW), (x) => /memory/.test(x.message) && !/in use/.test(x.message));
+    m.s.writeSettings(e.scratch, { tightPairs: true });
+    // one that waits comes in as soon as they can have been away for long enough, not at the next full look
+    idle(away - 60000);
+    let inside = null;
+    const b = e.client('b', 3, { wait: 60 }).then((t) => (inside = t));
+    asked(b);
+    await until('it waits', () => e.said.some((x) => /while the PC is in use/.test(x)));
+    idle(away);
+    e.shift = 61000;
+    await until('it runs', () => inside);
+    inside.release();
+    // one that looks all the time, since the other may still grow, asks no more often than the answer can change
+    const g = scene(m);
+    g.other();
+    g.free = 8.5;
+    let looks = 0;
+    g.unused = () => (looks++, 1000);
+    const c = g.client('c', 3, { wait: 60 }).then((t) => (inside = t));
+    asked(c);
+    await until('it waits', () => g.said.some((x) => /while the PC is in use/.test(x)));
+    await pause(300);
+    assert.strictEqual(looks, 1);
+    [inside, g.unused, g.shift] = [null, () => away, away];
+    await until('it runs', () => inside);
+    inside.release();
+    // and alone one keeps 4, whoever is away
+    const one = scene(m);
+    one.unused = () => away;
+    one.free = 6.9;
+    await assert.rejects(one.client('a', 3, NOW), /wants 7\.0 GB/);
+  },
+
+  'Windows says how long nobody has touched the computer': async (m) => {
+    const ms = m.s.unusedMs();
+    if (process.platform === 'win32' && !process.env.CI) assert.ok(Number.isInteger(ms) && ms >= 0, String(ms));
+    else assert.ok(ms === null || Number.isInteger(ms), String(ms));
+  },
+
+  'the younger of two ends when memory gets short, and nobody else does': async (m) => {
+    const e = scene(m);
+    const a = e.other(), b = await e.client('b', 3, NOW);
+    const guard = (t) => m.s.memoryGuard(e.scratch, t.id, e.deps), [old, young] = [guard(a), guard(b)];
+    const look = (free, seconds) => { e.free = free; e.shift += seconds * 1000; return [old(), young()]; };
+    assert.deepStrictEqual(look(1.4, 0), ['', '']);
+    assert.deepStrictEqual(look(1.4, 9), ['', '']);
+    assert.deepStrictEqual(look(1.5, 0), ['', ''], 'enough again');
+    assert.deepStrictEqual(look(1.4, 5), ['', ''], 'so it counts anew');
+    const [none, why] = look(1.4, 10.5);
+    assert.strictEqual(none, '');
+    assert.match(why, /^only 1\.4 GB free for 10 s beside another test client/);
+    e.end(5001);
+    assert.deepStrictEqual(look(1, 20), ['', ''], 'alone it goes on');
+    assert.deepStrictEqual(look(1, 20), ['', '']);
+    b.release();
+    // the command that holds the turn ends its own when the guard says so
+    const was = { acquireAll: m.s.acquireAll, gameLook: m.s.gameLook, memoryGuard: m.s.memoryGuard }, log = console.log, said = [];
+    Object.assign(m.s, { acquireAll: async () => ({ id: 'x', since: 'now', keep() {}, update() {}, release() {} }), gameLook: () => ({ bars: false }), memoryGuard: () => () => 'memory is short' });
+    console.log = (x) => said.push(x);
+    try {
+      const code = await m.test.wholeCommand({ command: 'client', scratch: e.scratch, pack: path.join(home, 'a-pack'), mods: path.join(home, 'an-instance', 'minecraft', 'mods'), gb: 3, folder: home, minutes: 1, what: 'a look', run: [process.execPath, '-e', 'setTimeout(() => {}, 15000)'] });
+      assert.strictEqual(code, 1);
+    } finally {
+      console.log = log;
+      Object.assign(m.s, was);
+    }
+    assert.match(said.join('\n'), /CLIENT TURN LET GO after 0\.\d min: memory is short/);
+  },
+
   'a whole turn stays alone, and clients that keep coming do not hold it up': async (m) => {
     const e = scene(m);
     const w = await e.whole();
@@ -216,6 +312,40 @@ const SCENES = {
     await assert.rejects(e.run('build'), /a whole-computer turn goes first/);
     a.release();
     b.release();
+  },
+
+  'the switch for bare servers lets tests in, one slot short of all, and no build, pack run or held server': async (m) => {
+    const e = scene(m, { clientServers: true });
+    const a = await e.client('a');
+    await assert.rejects(e.run('bare', NOW, { command: 'hold' }), /every bare slot is taken/);
+    const [one, two] = [await e.run('bare'), await e.run('bare')];
+    await assert.rejects(e.run('bare'), /every bare slot is taken/);
+    for (const kind of ['pack', 'build']) await assert.rejects(e.run(kind), /slot is taken/, kind);
+    one.release();
+    assert.strictEqual(e.locks().length, 9, 'its slot goes back to the client, so no older copy finds it free');
+    assert.ok(e.status().some((l) => /^a new test client may start now/.test(l)), 'the list says the same');
+    const b = await e.client('b', 3, NOW); // beside the test that still runs
+    two.release();
+    sharesAll(e, a, b);
+    e.ticket('whole', 4100, Date.now() - 1000);
+    await assert.rejects(e.run('bare'), /a whole-computer turn goes first/);
+    a.release();
+    b.release();
+    e.end(4100);
+    (await e.run('bare')).release();
+    assert.deepStrictEqual(e.locks(), []);
+  },
+
+  'a series of bare tests runs beside a client too, and its slot goes back': async (m) => {
+    const e = scene(m, { clientServers: true });
+    const a = await e.client('a');
+    const r = await e.run('bare', NOW, { command: 'series', series: { minutes: 10 } });
+    assert.strictEqual(e.of(a).length, 8);
+    const b = await e.client('b', 3, NOW);
+    b.release();
+    r.release();
+    sharesAll(e, a);
+    a.release();
   },
 
   'two never play in one folder': async (m) => {
@@ -305,7 +435,7 @@ const SCENES = {
     const e = scene(m, { packSlots: 2 });
     m.s.writeSettings(e.scratch, { clients: 1 });
     const now = m.s.readSettings(e.scratch);
-    assert.deepStrictEqual([now.clients, now.packSlots, now.clientBuilds], [1, 2, false]);
+    assert.deepStrictEqual([now.clients, now.packSlots, now.clientBuilds, now.clientServers, now.tightPairs], [1, 2, false, false, true]);
     for (const clients of [0, 3, '2']) assert.throws(() => m.s.writeSettings(e.scratch, { clients }), /--clients is 1 or 2/);
   },
 
@@ -429,6 +559,11 @@ const SCENES = {
     assert.throws(() => parseArgs(args('--gb', '3', '--', 'node', 'x.js')), /client needs --folder/);
     assert.throws(() => parseArgs(args('--gb', '3', '--folder', home, '--', 'node', 'x.js', '--press-accept')), /Wicket's own/);
     assert.strictEqual(parseArgs(['slots', '--clients', '1', '--client-builds', 'on']).clientBuilds, true);
+    assert.deepStrictEqual(['on', 'off'].map((x) => parseArgs(['slots', '--client-servers', x]).clientServers), [true, false]);
+    assert.throws(() => parseArgs(['slots', '--client-servers', 'yes']), /--client-servers is on or off/);
+    assert.throws(() => parseArgs(['run', '--client-servers', 'on']), /for the slots command/);
+    assert.strictEqual(parseArgs(['slots', '--tight-pairs', 'off']).tightPairs, false);
+    assert.throws(() => parseArgs(['run', '--tight-pairs', 'on']), /for the slots command/);
     assert.throws(() => parseArgs(['run', '--clients', '1']), /for the slots command/);
     // one folder under two names
     const [one, two] = [path.join(home, 'one'), path.join(home, 'two')];
@@ -478,13 +613,31 @@ const FAULTS = {
   'what the other client takes is not counted': [S, '...clientTurns(locks).filter((l) => l.whole !== but).map(', '...[].map('],
   'what the other client holds already is counted twice': [S, 'heldGb: treeGb(processes, [l.toolPid])', 'heldGb: 0'],
   'nothing is left over': [S, 'const needs = client ? client.gb + KEEP_FREE_GB : 0;', 'const needs = client ? client.gb : 0;'],
+  'a pair leaves 2 GB while somebody uses the computer': [S, 'if (away >= UNUSED_MS) mem = tight;', 'if (true) mem = tight;'],
+  'a pair leaves 4 GB always': [S, 'if (away >= UNUSED_MS) mem = tight;', 'if (false) mem = tight;'],
+  'no answer from Windows counts as away': [S, 'return Number.isFinite(ms) ? ms : null;', 'return Number.isFinite(ms) ? ms : Infinity;'],
+  'a question that fails counts as away': [S, '  } catch (e) {\n    return null;\n  }\n}\nconst inUse', '  } catch (e) {\n    return Infinity;\n  }\n}\nconst inUse'],
+  'Windows is asked at every look': [S, 'now() < inUseUntil ? 0 : awayMs(deps)', 'awayMs(deps)'],
+  'one that waits sees only at the next full look that they have gone': [S, '|| readSettings(scratch).tightPairs && freemem() >= client.gb + PAIR_KEEP_FREE_GB && now() >= inUseUntil;', ';'],
+  'the switch for 2 GB is not looked at': [S, 'if (!mem.ok && mine.tightPairs)', 'if (!mem.ok)'],
+  'the slot list says 2 GB whoever is there': [S, 'const keep = away >= UNUSED_MS ?', 'const keep = clients.length ?'],
+  'the older client ends': [S, 'age(l) > age(me)', 'age(l) < age(me)'],
+  'a client alone ends for memory': [S, 'turns.length < 2 || ', ''],
+  'a moment without memory is enough': [S, 'now() - since >= PAIR_SHORT_MS', 'true'],
+  'enough memory in between is forgotten': [S, '      since = null;\n      return \'\';', '      return \'\';'],
+  'nobody asks the guard': [TOOLS[1], 'if (why) end({ why, code: 1, cut: true });', ''],
   'a turn lends its last slot': [S, 'if (idle.length > 1)', 'if (idle.length > 0)'],
   'one that ends frees its slots beside the other': [S, '!client || l.collecting || !leaveToClient(scratch, n, id, clock.alive)', 'true'],
   'nobody takes a killed one\'s slots': [S, 'if (!left().length) return;', 'return;'],
   'a client that ended is no end for those who wait': [S, 'return last.between || 0;', 'return 0;'],
   'a free slot is enough for a build beside a client': [S, 'l.whole && !l.collecting && !(besideClients && l.client)) ||', 'l.whole && !l.collecting && !l.client) ||'],
-  'the switch for builds lets everybody in': [S, 'const besideClients = want.kind === \'build\' && mine.clientBuilds;', 'const besideClients = mine.clientBuilds;'],
-  'the switch for builds does nothing': [S, 'const besideClients = want.kind === \'build\' && mine.clientBuilds;', 'const besideClients = false;'],
+  'the switch for builds lets everybody in': [S, 'kind === \'build\' && settings.clientBuilds ||', 'settings.clientBuilds ||'],
+  'the switch for builds does nothing': [S, 'kind === \'build\' && settings.clientBuilds ||', 'false ||'],
+  'the switch for bare servers lets everybody in': [S, '|| kind === \'bare\' && settings.clientServers;', '|| settings.clientServers;'],
+  'the switch for bare servers does nothing': [S, '|| kind === \'bare\' && settings.clientServers;', ';'],
+  'a server held for a person starts beside a client': [S, 'want.command !== \'hold\' && besideAClient(', 'besideAClient('],
+  'a bare test that runs keeps the second client out': [S, ' && !standsBeside(settings, l));\n  if (alone)', ');\n  if (alone)'],
+  'the list forgets what may stand beside a client': [S, '!(clients.length && standsBeside(settings, l))', 'true'],
   'a build beside a client frees its slot for older copies': [S, 'else if (!got.shared || !leaveToClient(', 'else if (true || !leaveToClient('],
   'one without memory holds everybody up': [S, 'if (now() - lacksSince >= SHORT_MS) {', 'if (false) {'],
   'one that stepped aside never comes back': [S, 'if (aside && needs > most) return lacks();', 'if (aside) return lacks();'],

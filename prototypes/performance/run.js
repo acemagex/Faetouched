@@ -13,7 +13,8 @@
 //   --add <jar>          put this jar in; a jar of the same mod (same name up to the version) leaves (may repeat)
 //   --overlay <folder>   copy this tree over the scratch game folder, e.g. <folder>/config/x.toml (may repeat)
 //   --option <k>=<v>     change one line of options.txt (may repeat)
-//   --jvm <argument>     one more Java argument (may repeat); --xms <MB>, --xmx <MB> replace the instance's heap sizes
+//   --jvm <argument>     one more Java argument (may repeat); --xms <MB>, --xmx <MB> replace the instance's heap sizes. A test that only
+//                        passes or fails does with --xmx 4608 and, in the PC's line, `client --gb 7`: then two fit at once
 //   --quiet <s>          wait at most so long for a quiet processor (default 180; 0: do not wait, a run that times nothing)
 //   --jars <folder>      takes perfrecord.jar and perfdrive.jar from there instead of the work folder
 //   --set <NAME>=<text>  replaces $NAME in the scene file (may repeat)
@@ -180,7 +181,7 @@ function commandLine(o) {
   }
   cp.add(`${base}/com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar`);
   const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
-  return [`-Xms${o.xms || env.heapMin}m`, `-Xmx${o.xmx || env.heapMax}m`, ...env.jvmArgs, '-Dfaetouched.perf=' + o.label, '-Dfaetouched.perf.parent=' + process.pid, '-Xlog:gc*,safepoint:file=perf-gc.log:uptimenanos,level,tags:filecount=0',
+  return [`-Xms${o.xms || env.heapMin}m`, `-Xmx${o.xmx || env.heapMax}m`, '-XX:+ExitOnOutOfMemoryError', ...env.jvmArgs, '-Dfaetouched.perf=' + o.label, '-Dfaetouched.perf.parent=' + process.pid, '-Xlog:gc*,safepoint:file=perf-gc.log:uptimenanos,level,tags:filecount=0',
     '-XX:FlightRecorderOptions=stackdepth=160', '-Xlog:jfr*=off', ...o.jvm, ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
     '--username', 'PerfTest', '--version', '1.21.1', '--gameDir', client, '--assetsDir', path.join(env.prism, 'assets'), '--assetIndex', '17', '--uuid', '00000000000040008000000000000001',
     '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1920', '--height', '1080'];
