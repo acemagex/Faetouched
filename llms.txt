@@ -293,7 +293,7 @@
 
 - [Lode (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-lode.md): Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art.
 
-- [Qualia (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-qualia.md): Faetouched pack integration notes for Qualia (0.13.0), linking its canonical standalone docs under suite/qualia/docs/.
+- [Qualia (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-qualia.md): Faetouched pack integration notes for Qualia (0.13.1), linking its canonical standalone docs under suite/qualia/docs/.
 
 - [Stint (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-stint.md): Faetouched pack integration notes for Stint (0.29.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.
 
@@ -321,15 +321,15 @@
 
 - [Systems Suite Overview](suite/README.md): Architecture, build commands, and enforced bytecode rules for all custom NeoForge mods.
 
-- [Anneal Documentation](suite/anneal/docs/index.md): Standalone technical documentation for Anneal (0.2.1), smithing by colour: a bloomery, a forge hearth, an anvil, a trough, and a hot piece that keeps...
+- [Anneal Documentation](suite/anneal/docs/index.md): Standalone technical documentation for Anneal (0.3.0), smithing by colour: a bloomery, a forge hearth, an anvil, a trough, and a hot piece that keeps...
 
 - [Cantrip Documentation](suite/cantrip/docs/index.md): Canonical standalone technical documentation for Cantrip (0.27.0), the carved-staff real-time magic and enemy-break mod.
 
 - [Cotter Documentation](suite/cotter/docs/index.md): Standalone technical documentation for Cotter (0.2.1): grades through Create's machines, and gas from open ends of its pipes.
 
-- [Dwindle Documentation](suite/dwindle/docs/index.md): Standalone technical documentation for Dwindle (0.7.0): a tiny player's body, flying and climbing, the way in and back, what they can't do, and tiny blocks.
+- [Dwindle Documentation](suite/dwindle/docs/index.md): Standalone technical documentation for Dwindle (0.9.0): a tiny player's body, flying, climbing, the way in and back, their limits, tiny blocks and hands.
 
-- [Effluvia Documentation](suite/effluvia/docs/index.md): Standalone technical documentation for Effluvia (0.0.2): cloud blocks, data files, the engine, the service that runs it and the saved gas table.
+- [Effluvia Documentation](suite/effluvia/docs/index.md): Standalone technical documentation for Effluvia (0.1.0): cloud blocks, data files, the engine, the service that runs it and the saved gas table.
 
 - [Gobo Documentation](suite/gobo/docs/index.md): Standalone technical documentation for Gobo (0.1.0): the spell editor, which extends Photon's own and saves what Heddle plays.
 
@@ -351,7 +351,7 @@
 
 - [Pollard Documentation](suite/pollard/docs/index.md): Technical documentation for Pollard (0.8.0): Dynamic Trees that lean and are felled by hand, the way they fall, the log left, and how good its wood is.
 
-- [Qualia Documentation](suite/qualia/docs/index.md): Canonical standalone technical documentation for Qualia (0.13.0), data-driven properties on items, fluids, gases, and entities.
+- [Qualia Documentation](suite/qualia/docs/index.md): Canonical standalone technical documentation for Qualia (0.13.1), data-driven properties on items, fluids, gases, and entities.
 
 - [Snag Documentation](suite/snag/docs/index.md): Standalone technical documentation for Snag (0.1.1): the hitch recorder that says in plain words what stuttered, and the table of what each mod costs.
 
@@ -363,7 +363,7 @@
 
 - [Wicket Documentation](suite/wicket/docs/index.md): How Wicket (0.10.1) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what...
 
-- [Faetouched Fixes](fixes/docs/index.md): Router for Faetouched Fixes (1.42.0): 58 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.
+- [Faetouched Fixes](fixes/docs/index.md): Router for Faetouched Fixes (1.43.0): 59 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.
 
 ## Contributor & Workflow Guides (v2)
 
@@ -406,6 +406,8 @@
 - [Hidden Test Clients](knowledge/guides/testing/hidden-clients.md): How a test client runs on a Windows desktop that nobody sees, why it can't take the mouse, how to end it from outside, and what the proof showed.
 
 - [How Much Is Tested](knowledge/guides/testing/how-much-is-tested.md): Which tests a change needs to show that it works, which wait for a release, when a result still counts, and what a failing test gets.
+
+- [Scenes on Another PC](knowledge/guides/testing/scenes-on-another-pc.md): tools/play-scene.js plays one listed scene of the game in a fresh clone on another PC, judges it, and hands back texts and pictures.
 
 - [Test Pack Tiers](knowledge/guides/testing/test-packs.md): Tier rules for light, test, and full pack subsets, reference/testpack-tiers.json maintenance, testpack-list.ps1 flags, and open tier pins.
 

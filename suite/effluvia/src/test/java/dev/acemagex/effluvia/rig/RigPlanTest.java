@@ -233,7 +233,7 @@ class RigPlanTest {
         final GasFile settling = pack.gases().stream().filter(g -> g.motion().settles()).findFirst().orElseThrow();
         final Reaction rule = new Reaction("t:rule", 1, prefix + "hydrogen", List.of(new Reaction.OfGas(settling.id())), List.of(Condition.ALWAYS), 1, 1, 1, 0,
                 null, null, false, null, 0, new Reaction.Rig(null, null, 0, 1, "it goes"));
-        final Definitions one = new Definitions(pack.gases(), List.of(rule), List.of(), List.of(), List.of(), List.of(), List.of());
+        final Definitions one = new Definitions(pack.gases(), List.of(rule), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
         final Chamber c = new RigPlan(one, NAMES, EnumSet.of(Section.REACTIONS), Focus.ALL).chambers().getFirst();
         assertEquals(List.of(CellAccess.MAX_LAYERS - 1), c.gases.stream().filter(f -> f.gas() == pack.gasIndex(settling.id())).map(Chamber.Filled::layers).toList());
     }
@@ -270,7 +270,7 @@ class RigPlanTest {
             }
             c.gases.forEach(f -> cells.put(List.of(f.x(), f.y(), f.z()), CellAccess.gas(f.gas(), f.layers())));
             level = new GasLevel(this, this, Rules.of(new Definitions(pack.gases(), pack.reactions().stream().map(r -> r == asked ? telling(r) : r).toList(),
-                    pack.intakes(), pack.sensors(), pack.masks(), pack.detectors(), pack.bleaches())), "a:world", -64, 320, false);
+                    pack.intakes(), pack.sensors(), pack.masks(), pack.detectors(), pack.bleaches(), pack.emissions())), "a:world", -64, 320, false);
             // Every part of the range comes up, the lowest too, which a chance of 2% waits for.
             engine = new GasEngine(() -> (draws++ * 37 % 101) / 101.0);
             selfStarting = pack.reactions().stream().anyMatch(r -> RigPlan.byItself(r)

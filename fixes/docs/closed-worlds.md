@@ -101,7 +101,7 @@ A heap dump after five closings with all the fixes above (2027-01-01, Fixes 1.40
 - **About 40 MB stay without Streams Reflowing too** (the last three rows of the table at the top).
 - **About 40 MB more go only without that mod,** but don't hang on the server. Whether they are its own is unknown: its licence forbids a look.
 
-So the cure is a server that nobody holds. Until then a held one could be made lighter. Nothing of this is built:
+So the cure is a server that nobody holds. A held one could be made lighter, but **it stays as it is, by the author's decision of 2027-01-01** ("No, leave it"): closing the game clears everything anyway. Don't build or offer it again. What was found:
 
 | Part | MB a world | Emptying it once the mods know that the server has stopped |
 |---|---:|---|
@@ -112,7 +112,7 @@ So the cure is a server that nobody holds. Until then a held one could be made l
 | Loot tables | 10 | Not worth it: a frozen registry has no empty state, so a late question could crash |
 | Advancements | 0 alone, 19 with the player's progress | **Never the progress:** `PlayerAdvancements.save` writes what it has, so a late save of an empty one loses the player's advancements |
 
-The four parts with a low risk are about 43 MB, a quarter. The sizes are what the dump says goes with each part; the risks are read in the game's code and KubeJS' class files, and no run has tried them. Before building, look for mixins of other mods on these classes.
+The four parts with a low risk are about 43 MB, a quarter. The sizes are what the dump says goes with each part; the risks are read in the game's code and KubeJS' class files, and no run has tried them.
 
 ## Who Else Holds a World
 

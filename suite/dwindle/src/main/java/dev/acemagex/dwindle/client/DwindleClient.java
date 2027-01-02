@@ -28,6 +28,7 @@ public final class DwindleClient {
         TinyModels.register(modBus);
         Flame.register(modBus);
         TinyLooks.register(modBus, NeoForge.EVENT_BUS);
+        TinyHands.register(modBus, NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> {
             final Minecraft game = Minecraft.getInstance();
             Specks.follow(game.level);

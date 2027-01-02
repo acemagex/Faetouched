@@ -3,7 +3,7 @@ title: "Effluvia Testing"
 summary: "Effluvia's plain tests, its server rows under -Deffluvia.test=true and what each proves, the pack's test E1, and what only a person can judge."
 kind: guide
 status: active
-updated: 2026-12-25
+updated: 2027-01-01
 covers:
   - suite/effluvia/src/test/java/**
   - suite/effluvia/src/main/java/dev/acemagex/effluvia/test/**
@@ -22,7 +22,7 @@ depends_on:
 
 ## Server Rows
 
-`-Deffluvia.test=true` registers three test clouds, a collector with its filters, a block that throws, and `/effluvia test <row>`, and adds the test gases in the jar's folder `effluvia_test/`, some files of which are wrong on purpose. One command runs each part, on bare servers, and builds what it needs first:
+`-Deffluvia.test=true` registers three test clouds, a collector with its filters, blocks that give off gas, a seep, a block that throws, and `/effluvia test <row>`, and adds the test gases in the jar's folder `effluvia_test/`, some files of which are wrong on purpose. One command runs each part, on bare servers, and builds what it needs first:
 
 | Command | Runs |
 |---|---|
@@ -52,6 +52,8 @@ depends_on:
 | `chain` | A blast clears a cloud and spares three that explode, and each goes off by itself |
 | `keep` | A data load gives the level new rules and keeps the cell that waits |
 | `medium` | Another mod hands gas in and reads it back through Heddle: whole layers only, and asking changes nothing |
+| `giving` | A block gives gas to the cell over it and none behind a wall, and turns into the next |
+| `pocket` | Eight [pockets](land.md#pockets) under an uneven sea floor: shut in on every side, gas at the top, seeps that bubble; none through bedrock or where there is no water |
 | `values` | Gas put in through Heddle brings its [value](values.md), mixes, and takes it into a tank, which mixes and is saved to the fraction |
 | `api` | A script's way in: gas goes in, is read and is taken by its id, and an unknown id is refused |
 | `fan` | What another mod's fan calls: air, glass, leaves and a chunk that is not loaded are told apart; gas is moved into one cell alone, stays while it is held, and rises on when the hold runs out or is ended; gas with a value goes into a collector by its filter |

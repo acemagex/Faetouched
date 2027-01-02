@@ -186,6 +186,24 @@ public final class Driver {
         return 100.0 * n / a.length;
     }
 
+    /**
+     * How much light and dark a picture has in it where two others differ: the spread of its brightness there, as a share
+     * of the mean.
+     */
+    static double uneven(final int[] of, final int[] a, final int[] b) {
+        double sum = 0, squares = 0;
+        int n = 0;
+        for (int i = 0; i < of.length; i++) {
+            if (Math.abs(light(a[i]) - light(b[i])) < 3) continue;
+            final double v = light(of[i]);
+            sum += v;
+            squares += v * v;
+            n++;
+        }
+        final double mean = sum / n;
+        return Math.sqrt(squares / n - mean * mean) / mean;
+    }
+
     /** How far two pictures are apart where they differ at all: the mean change of brightness there, and how much of the picture that is. */
     static String apart(final int[] a, final int[] b) {
         long sum = 0;

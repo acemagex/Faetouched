@@ -9,8 +9,11 @@ import dev.acemagex.dwindle.body.Sizes;
 import dev.acemagex.dwindle.body.Small;
 import dev.acemagex.dwindle.cells.TinyBlockEntity;
 import dev.acemagex.dwindle.command.DwindleCommands;
+import dev.acemagex.dwindle.hands.Hands;
+import dev.acemagex.dwindle.net.ChooseMessage;
 import dev.acemagex.dwindle.net.GrowMessage;
 import dev.acemagex.dwindle.net.NumbersMessage;
+import dev.acemagex.dwindle.net.TakeMessage;
 import dev.acemagex.dwindle.tiny.Comforts;
 import dev.acemagex.dwindle.tiny.Crossed;
 import dev.acemagex.dwindle.tiny.Harmless;
@@ -39,8 +42,8 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import org.slf4j.Logger;
 
 /**
- * Dwindle's entry on both sides: a player's body follows its size (docs/body.md), shrinking and growing (docs/growing.md), and what is
- * different for a tiny player (docs/tiny.md). The client half, which is the camera and a key, is {@code dev.acemagex.dwindle.client}.
+ * Dwindle's entry on both sides: a player's body follows its size (docs/body.md), shrinking and growing (docs/growing.md), what is
+ * different for a tiny player (docs/tiny.md), and what tiny hands build (docs/tiny-hands.md). The client half, which is the camera and a key, is {@code dev.acemagex.dwindle.client}.
  */
 @Mod(Dwindle.MOD_ID)
 public final class Dwindle {
@@ -54,6 +57,8 @@ public final class Dwindle {
         modBus.addListener(ModConfigEvent.Reloading.class, e -> Settings.read(e.getConfig()));
         modBus.addListener(RegisterPayloadHandlersEvent.class, NumbersMessage::register);
         modBus.addListener(RegisterPayloadHandlersEvent.class, GrowMessage::register);
+        modBus.addListener(RegisterPayloadHandlersEvent.class, TakeMessage::register);
+        modBus.addListener(RegisterPayloadHandlersEvent.class, ChooseMessage::register);
         modBus.addListener(RegisterHeddleEvent.class, e -> e.touchGuard(id("not_while_tiny"), Refused::touches));
         // as work for later: done once every mod has had its say about the attributes' ranges
         modBus.addListener(FMLLoadCompleteEvent.class, e -> e.enqueueWork(Floor::lower));
@@ -89,7 +94,8 @@ public final class Dwindle {
         game.addListener(PlayerEvent.PlayerRespawnEvent.class, e -> {
             if (e.getEntity() instanceof ServerPlayer player) sizes.stands(player);
         });
-        TinyBlockEntity.register(modBus);
+        TinyBlockEntity.register(modBus, game);
+        Hands.register(modBus, game);
         WayIn.register(modBus, game);
         Unnoticed.register(game);
         Harmless.register(game);

@@ -11,13 +11,18 @@
       "when": {
         "exactly": "poor"
       },
-      "texture": "fleecelook:textures/entity/sheep/fleece_poor.png"
+      "colourise": {
+        "paler": 8
+      }
     },
     {
       "when": {
         "exactly": "fine"
       },
-      "texture": "fleecelook:textures/entity/sheep/fleece_fine.png"
+      "colourise": {
+        "paler": -6
+      },
+      "thicker": 1
     }
   ]
 }

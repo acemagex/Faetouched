@@ -20,6 +20,10 @@ public final class EffluviaApi {
 
         Item imprintedFilter(Item.Properties properties);
 
+        Block giving(BlockBehaviour.Properties properties);
+
+        Block seep(BlockBehaviour.Properties properties);
+
         String gasAt(ServerLevel level, BlockPos pos);
 
         int layersAt(ServerLevel level, BlockPos pos);
@@ -84,6 +88,19 @@ public final class EffluviaApi {
     /** A new imprinted filter. A collector that holds one draws only its gas. */
     public static Item imprintedFilter(final Item.Properties properties) {
         return backend().imprintedFilter(properties);
+    }
+
+    /**
+     * A new full block that gives off gas at the game's random ticks and may turn into another, as its file in
+     * {@code effluvia/emission/} says. Without a file it does nothing.
+     */
+    public static Block giving(final BlockBehaviour.Properties properties) {
+        return backend().giving(properties);
+    }
+
+    /** A new full block that bubbles while a cloud is right below it and water right above. */
+    public static Block seep(final BlockBehaviour.Properties properties) {
+        return backend().seep(properties);
     }
 
     /** The id of the gas in a cell, or null for none. A chunk that does not tick has none. */

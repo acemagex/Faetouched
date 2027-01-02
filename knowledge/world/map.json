@@ -179,7 +179,7 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router for Faetouched Fixes (1.42.0): 58 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
+      "summary": "Router for Faetouched Fixes (1.43.0): 59 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
       "kind": "router",
       "status": "active",
       "updated": "2027-01-01",
@@ -366,7 +366,7 @@
     "fixes/docs/world-preview.md": {
       "id": "fixes/docs/world-preview.md",
       "title": "Faetouched Fixes: World Preview",
-      "summary": "Five fixes that make World Preview's map the land its seed gives, keep a running world untouched by it, and shorten the wait.",
+      "summary": "Six fixes that make World Preview's map the land its seed gives, keep a running world untouched by it, and keep the page moving.",
       "kind": "reference",
       "status": "active",
       "updated": "2027-01-01",
@@ -1123,7 +1123,7 @@
       "summary": "A walkable fae castle in place of the title menu, running beside the world that loads. Chosen: the lobby's server in a process of its own, with an off switch.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2395,6 +2395,7 @@
       "covers": [
         "tools/hidden-desktop.js",
         "tools/hidden-desktop.cs",
+        "tools/castle-switch.js",
         "tools/test-hidden-desktop.js"
       ],
       "depends_on": [],
@@ -2431,11 +2432,31 @@
       "summary": "Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2027-01-01",
       "depth": 2,
       "covers": [],
       "depends_on": [],
       "relates_to": []
+    },
+    "knowledge/guides/testing/scenes-on-another-pc.md": {
+      "id": "knowledge/guides/testing/scenes-on-another-pc.md",
+      "title": "Scenes on Another PC",
+      "summary": "tools/play-scene.js plays one listed scene of the game in a fresh clone on another PC, judges it, and hands back texts and pictures.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2027-01-01",
+      "depth": 2,
+      "covers": [
+        "tools/play-scene.js",
+        "tools/play-scenes.json",
+        "tools/test-play-scene.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/testing/hidden-clients.md",
+        "knowledge/guides/testing/whole-computer.md",
+        "knowledge/guides/tester-pack.md"
+      ]
     },
     "knowledge/guides/testing/test-packs.md": {
       "id": "knowledge/guides/testing/test-packs.md",
@@ -2704,7 +2725,7 @@
       "summary": "Path-scoped traps in working out and drawing shapes of our own: pictures on faces, the way a face points, and the world a block to be drawn lies in.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "depth": 1,
       "covers": [
         "suite/**/client/**"
@@ -4363,7 +4384,7 @@
     "knowledge/technical/suite-bridges/suite-qualia.md": {
       "id": "knowledge/technical/suite-bridges/suite-qualia.md",
       "title": "Qualia (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Qualia (0.13.0), linking its canonical standalone docs under suite/qualia/docs/.",
+      "summary": "Faetouched pack integration notes for Qualia (0.13.1), linking its canonical standalone docs under suite/qualia/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2027-01-01",
@@ -6350,7 +6371,7 @@
     "suite/qualia/docs/index.md": {
       "id": "suite/qualia/docs/index.md",
       "title": "Qualia Documentation",
-      "summary": "Canonical standalone technical documentation for Qualia (0.13.0), data-driven properties on items, fluids, gases, and entities.",
+      "summary": "Canonical standalone technical documentation for Qualia (0.13.1), data-driven properties on items, fluids, gases, and entities.",
       "kind": "router",
       "status": "active",
       "updated": "2027-01-01",

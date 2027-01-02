@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "quale": "fleecelook:bare",
+  "on": {
+    "entities": [
+      "minecraft:sheep"
+    ]
+  },
+  "fleece": [
+    {
+      "when": {
+        "exactly": "bare"
+      },
+      "texture": "fleecelook:textures/entity/sheep/fleece_bare.png",
+      "colourise": {
+        "paler": 8
+      }
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import dev.acemagex.anneal.data.AnnealData;
 import dev.acemagex.anneal.piece.Reading;
 import dev.acemagex.anneal.rules.Charge;
 import dev.acemagex.anneal.rules.Quenched;
+import dev.acemagex.anneal.station.AnvilEntity;
 import dev.acemagex.anneal.station.BloomeryEntity;
 import dev.acemagex.anneal.station.HearthEntity;
 import dev.acemagex.anneal.station.StationEntity;
@@ -37,7 +38,8 @@ public final class Describe {
     public static String station(final StationEntity station) {
         final Optional<Reading> r = station.reading();
         final String fire = station instanceof HearthEntity hearth
-                ? String.format(Locale.ROOT, "; the fire is %.0f degrees above its own, with fuel for %d ticks, %s ready", hearth.extra(), hearth.lasts(), hearth.fuel()) : "";
+                ? String.format(Locale.ROOT, "; the fire is %.0f degrees above its own, with fuel for %d ticks, %s ready", hearth.extra(), hearth.lasts(), hearth.fuel())
+                : station instanceof AnvilEntity anvil && !anvil.pattern().isEmpty() ? "; the pattern " + anvil.pattern() + " stands on its " + anvil.side() + " side" : "";
         return r.map(Describe::piece).orElseGet(() -> station.held().isEmpty() ? "empty" : station.held().toString()) + fire;
     }
 

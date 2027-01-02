@@ -15,9 +15,9 @@ import java.util.stream.Collectors;
  * @param bleaches  in the order they are tried
  */
 public record Definitions(List<GasFile> gases, List<Reaction> reactions, List<Intake> intakes, List<Sensor> sensors,
-                          List<Mask> masks, List<Detector> detectors, List<Bleach> bleaches) {
+                          List<Mask> masks, List<Detector> detectors, List<Bleach> bleaches, List<Emission> emissions) {
 
-    public static final Definitions EMPTY = new Definitions(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+    public static final Definitions EMPTY = new Definitions(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
 
     public Definitions {
         gases = List.copyOf(gases);
@@ -27,6 +27,7 @@ public record Definitions(List<GasFile> gases, List<Reaction> reactions, List<In
         masks = List.copyOf(masks);
         detectors = List.copyOf(detectors);
         bleaches = bleaches.stream().sorted(Comparator.comparingInt(Bleach::order).thenComparing(Bleach::id)).toList();
+        emissions = List.copyOf(emissions);
     }
 
     /** A gas's number, or -1. */
@@ -48,7 +49,8 @@ public record Definitions(List<GasFile> gases, List<Reaction> reactions, List<In
     public Definitions only(final Predicate<GasFile> kept) {
         final List<GasFile> some = gases.stream().filter(kept).toList();
         final Set<String> ids = some.stream().map(GasFile::id).collect(Collectors.toSet());
-        return new Definitions(some, reactions.stream().filter(r -> ids.containsAll(r.gases())).toList(), intakes, sensors, masks, detectors, bleaches);
+        return new Definitions(some, reactions.stream().filter(r -> ids.containsAll(r.gases())).toList(), intakes, sensors, masks, detectors, bleaches,
+                emissions);
     }
 
     /**
@@ -77,6 +79,17 @@ public record Definitions(List<GasFile> gases, List<Reaction> reactions, List<In
             gases = Set.copyOf(gases);
             faces = List.copyOf(faces);
         }
+    }
+
+    /**
+     * What a block that gives off gas does at each random tick.
+     *
+     * @param layers     put into the cells against it
+     * @param chance     that it gives them
+     * @param turnsInto  the block it is in the end, or null if it stays
+     * @param turnChance that it becomes that now
+     */
+    public record Emission(String id, String block, String gas, int layers, double chance, String turnsInto, double turnChance) {
     }
 
     /** An item that, worn on the head, spares its wearer everything these gases do. */

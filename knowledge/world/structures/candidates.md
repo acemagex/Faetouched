@@ -40,7 +40,7 @@ Places called for directly by Faetouched's vision, plotline, materials, and gase
 |---|---|
 | Villages | Fae hamlets (treehouse village, toadstool hamlet, crannóg village, night-workshop town) |
 | Pillager outpost | The redcap's tower |
-| Mineshaft | Knockers' mine, kobold mine (cobalt, nickel, firedamp) |
+| Mineshaft | Knockers' mine, kobold mine (cobalt, nickel, methane) |
 | Stronghold (End access) | Passage tomb or sídh holding a player-earned Veil gate |
 | Ocean monument | Finfolkaheem, Tír fo Thuinn |
 | Ocean ruins & shipwrecks | Ys, Cantre'r Gwaelod (bell bronze), Lyonesse, merrow's house |
@@ -66,7 +66,7 @@ Places called for directly by Faetouched's vision, plotline, materials, and gase
 | 1 | Fairy ring | feature | S | Signature ambient fae sight across meadows/woods |
 | 2 | Ringfort + souterrain | structure | M | Commonest small fae structure; good Structure Dev warm-up |
 | 3 | Sídh (hollow hill) | structure | L | Core fae dungeon, night door, sidhe-silver & noble seat prototype |
-| 4 | Knockers' mine | structure | M | Replaces mineshafts; ties ore discovery and firedamp together |
+| 4 | Knockers' mine | structure | M | Replaces mineshafts; ties ore discovery and methane together |
 | 5 | Wisp hollows & miasma mires | feature | S–M | Uses existing glimmermist & bog miasma gases immediately |
 | 6 | Fairy wells & offering stones | feature | S | Single reusable offering mechanic (Rule 13) |
 | 7 | Arrival site & mortal workshops | structure | M | Story opening and environmental teaching |

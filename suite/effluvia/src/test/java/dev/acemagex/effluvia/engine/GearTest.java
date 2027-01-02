@@ -131,7 +131,7 @@ class GearTest {
         final Definitions d = new Definitions(List.of(steam), List.of(), List.of(
                 new Definitions.Intake("a:none", "a:missing", "a:ice", 10, List.of()),
                 new Definitions.Intake("a:slow", "a:steam", "a:ice", 200, List.of(Condition.SNOWY, Condition.DAY)),
-                new Definitions.Intake("a:fast", "a:steam", "a:ice", 4, List.of())), List.of(), List.of(), List.of(), List.of());
+                new Definitions.Intake("a:fast", "a:steam", "a:ice", 4, List.of())), List.of(), List.of(), List.of(), List.of(), List.of());
         final List<Collecting.Source> sources = Collecting.sources(d);
         assertEquals(0.05, sources.get(0).chance());
         assertEquals(List.of(Condition.DAY, Condition.SNOWY), sources.get(0).when(), "the cheapest is not read first");

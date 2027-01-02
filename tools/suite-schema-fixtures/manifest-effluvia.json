@@ -25,6 +25,9 @@
     {"file":"effluvia_detector/bad-range.json","kind":"effluvia_detector","path":"$.range","keyword":"additionalProperties","expect":"a key it does not have"},
     {"file":"effluvia_bleach/bad-no-order.json","kind":"effluvia_bleach","path":"$","keyword":"required","expect":"no order"},
     {"file":"effluvia_bleach/bad-to-tag.json","kind":"effluvia_bleach","path":"$.to","keyword":"pattern","expect":"bleached into a tag"},
-    {"file":"effluvia_bleach/bad-except.json","kind":"effluvia_bleach","path":"$.except","keyword":"minItems","expect":"an empty list of exceptions"}
+    {"file":"effluvia_bleach/bad-except.json","kind":"effluvia_bleach","path":"$.except","keyword":"minItems","expect":"an empty list of exceptions"},
+    {"file":"effluvia_emission/bad-layers.json","kind":"effluvia_emission","path":"$.layers","keyword":"maximum","expect":"more layers than a cell holds"},
+    {"file":"effluvia_emission/bad-tag.json","kind":"effluvia_emission","path":"$.block","keyword":"pattern","expect":"a tag for a block"},
+    {"file":"effluvia_emission/bad-turn.json","kind":"effluvia_emission","path":"$","keyword":"dependentRequired","expect":"a chance to turn into nothing"}
   ]
 }
