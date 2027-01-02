@@ -47,6 +47,7 @@
       "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
       "minutes": 9,
       "gb": 6,
+      "shaders": false,
       "steps": [
         ["prototypes/photon-effects/run.js", "--work", "{work}/photon-effects"]
       ],
@@ -58,6 +59,7 @@
       "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
       "minutes": 20,
       "gb": 6,
+      "shaders": false,
       "steps": [
         ["prototypes/portal-crossing/run.js", "--work", "{work}/portal-crossing"]
       ],
@@ -117,6 +119,7 @@
       "passed": "The runner says so itself: every fact holds, and the scene was played to its end.",
       "minutes": 8,
       "gb": 6,
+      "shaders": true,
       "steps": [
         ["prototypes/guardian-edge/run.js", "--work", "{work}/guardian-edge"]
       ],
@@ -140,6 +143,7 @@
       "not": "How long anything takes. A time that misses its limit is told in result.txt and fails nothing.",
       "minutes": 24,
       "gb": 4,
+      "shaders": false,
       "castle": true,
       "steps": [
         ["prototypes/wicket-title/run.js", "door", "--times-told", "--work", "{work}/wicket-title"]
@@ -153,6 +157,7 @@
       "not": "How long anything takes. A time that misses its limit is told in result.txt and fails nothing.",
       "minutes": 24,
       "gb": 4,
+      "shaders": false,
       "castle": true,
       "steps": [
         ["prototypes/wicket-title/run.js", "door", "back", "--times-told", "--work", "{work}/wicket-title"]
@@ -166,6 +171,7 @@
       "not": "How long anything takes. A time that misses its limit is told in result.txt and fails nothing.",
       "minutes": 24,
       "gb": 4,
+      "shaders": false,
       "castle": true,
       "steps": [
         ["prototypes/wicket-title/run.js", "door", "stand", "--times-told", "--work", "{work}/wicket-title"]
