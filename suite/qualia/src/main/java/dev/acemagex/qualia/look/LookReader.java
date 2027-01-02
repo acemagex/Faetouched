@@ -39,11 +39,13 @@ public final class LookReader {
     /** Under {@code assets/<namespace>/}. */
     public static final String FOLDER = "qualia/look";
 
-    private static final Set<String> FILE_KEYS = Set.of(DataFormat.KEY, "quale", "on", "tint", "overlays", "glow", "particles", "name");
-    private static final Set<String> LISTS = Set.of("tint", "overlays", "glow", "particles", "name");
+    private static final Set<String> FILE_KEYS = Set.of(DataFormat.KEY, "quale", "on", "tint", "overlays", "glow", "particles", "name", "fleece");
+    private static final Set<String> LISTS = Set.of("tint", "overlays", "glow", "particles", "name", "fleece");
     private static final Set<String> TINT_KEYS = Set.of("when", "mode", "colour", "degrees");
     private static final Set<String> OVERLAY_KEYS = Set.of("when", "texture", "render");
     private static final Set<String> GLOW_KEYS = Set.of("when", "colour");
+    private static final Set<String> FLEECE_KEYS = Set.of("when", "texture", "colourise", "thicker");
+    private static final Set<String> SHIFTS = Set.of("paler", "lighter", "richer", "warmer");
     private static final Set<String> NAME_KEYS = Set.of("when", "text", "show");
     private static final Pattern COLOUR = Pattern.compile("#[0-9A-Fa-f]{6}");
 
@@ -122,7 +124,7 @@ public final class LookReader {
 
         boolean any = false;
         for (final String l : LISTS) any |= json.has(l);
-        if (!any) return DataResult.error(() -> "a look file has at least one of \"tint\", \"overlays\", \"glow\", \"particles\" and \"name\"");
+        if (!any) return DataResult.error(() -> "a look file has at least one of \"tint\", \"overlays\", \"glow\", \"particles\", \"name\" and \"fleece\"");
 
         final List<LookFile.Tint> tints = new ArrayList<>();
         final DataResult<Void> t = list(json, "tint", (e, i) -> tint(e, whens).map(x -> {
@@ -155,7 +157,13 @@ public final class LookReader {
             return null;
         }));
         if (n.error().isPresent()) return n.map(v -> null);
-        return DataResult.success(new LookFile(id, qid, types, tags, tints, overlays, glows, bind == null ? List.of() : particles, names));
+        final List<LookFile.Fleece> fleeces = new ArrayList<>();
+        final DataResult<Void> w = list(json, "fleece", (e, i) -> fleece(e, whens).map(x -> {
+            fleeces.add(x);
+            return null;
+        }));
+        if (w.error().isPresent()) return w.map(v -> null);
+        return DataResult.success(new LookFile(id, qid, types, tags, tints, overlays, glows, bind == null ? List.of() : particles, names, fleeces));
     }
 
     // ---- entries
@@ -228,15 +236,56 @@ public final class LookReader {
         final JsonObject o = element.getAsJsonObject();
         final DataResult<Void> k = keys(o, OVERLAY_KEYS, "an overlay entry");
         if (k.error().isPresent()) return k.map(v -> null);
-        final JsonElement tx = o.get("texture");
-        final ResourceLocation texture = tx != null && tx.isJsonPrimitive() && tx.getAsJsonPrimitive().isString() && tx.getAsString().contains(":") ? ResourceLocation.tryParse(tx.getAsString()) : null;
-        if (texture == null) return DataResult.error(() -> "\"texture\" is a texture's full path (namespace:textures/entity/....png), not " + tx);
-        if (!texture.getPath().endsWith(".png")) return DataResult.error(() -> "\"texture\" is a full path ending in .png, as the game draws it: " + texture);
+        final DataResult<ResourceLocation> texture = texture(o.get("texture"));
+        if (texture.error().isPresent()) return texture.map(v -> null);
         final DataResult<LookFile.Render> render = choice(o.get("render"), "render", LookFile.Render.values(), LookFile.Render.CUTOUT, r -> r.id);
         if (render.error().isPresent()) return render.map(v -> null);
         final DataResult<Optional<EffectFile.When>> when = whens.apply(o.get("when"));
         if (when.error().isPresent()) return when.map(v -> null);
-        return DataResult.success(new LookFile.Overlay(when.getOrThrow(), texture, render.getOrThrow()));
+        return DataResult.success(new LookFile.Overlay(when.getOrThrow(), texture.getOrThrow(), render.getOrThrow()));
+    }
+
+    private static DataResult<LookFile.Fleece> fleece(final JsonElement element, final Function<JsonElement, DataResult<Optional<EffectFile.When>>> whens) {
+        if (!element.isJsonObject()) return DataResult.error(() -> "an entry is an object");
+        final DataResult<JsonObject> settled = Spelling.settle(element.getAsJsonObject(), FLEECE_KEYS);
+        if (settled.error().isPresent()) return settled.map(v -> null);
+        final JsonObject o = settled.getOrThrow();
+        final DataResult<Void> k = keys(o, FLEECE_KEYS, "a fleece entry");
+        if (k.error().isPresent()) return k.map(v -> null);
+        if (!o.has("texture") && !o.has("colourise") && !o.has("thicker")) return DataResult.error(() -> "a fleece entry has at least one of \"texture\", \"colourise\" and \"thicker\"");
+        final DataResult<Optional<ResourceLocation>> texture = o.has("texture") ? texture(o.get("texture")).map(Optional::of) : DataResult.success(Optional.empty());
+        if (texture.error().isPresent()) return texture.map(v -> null);
+        final DataResult<FleeceColour> colour = o.has("colourise") ? shift(o.get("colourise")) : DataResult.success(FleeceColour.SAME);
+        if (colour.error().isPresent()) return colour.map(v -> null);
+        final DataResult<Optional<EffectFile.When>> when = whens.apply(o.get("when"));
+        if (when.error().isPresent()) return when.map(v -> null);
+        float thicker = 0;
+        final JsonElement by = o.get("thicker");
+        if (by != null) {
+            final double v = by.isJsonPrimitive() && by.getAsJsonPrimitive().isNumber() ? by.getAsDouble() : Double.NaN;
+            if (!(v > 0 && v <= LookFile.Fleece.MOST_THICKER)) return DataResult.error(() -> "\"thicker\" is a number of pixels above 0 and at most 2, not " + by);
+            thicker = (float) v;
+        }
+        return DataResult.success(new LookFile.Fleece(when.getOrThrow(), texture.getOrThrow(), colour.getOrThrow(), thicker));
+    }
+
+    /** A fleece entry's {@code colourise}: one or more of its four numbers. */
+    private static DataResult<FleeceColour> shift(final JsonElement element) {
+        if (!element.isJsonObject() || element.getAsJsonObject().size() == 0) return DataResult.error(() -> "\"colourise\" is an object with one or more of \"paler\", \"lighter\", \"richer\" and \"warmer\"");
+        final JsonObject o = element.getAsJsonObject();
+        final DataResult<Void> k = keys(o, SHIFTS, "\"colourise\"");
+        if (k.error().isPresent()) return k.map(v -> null);
+        final float[] by = new float[4];
+        final String[] names = {"paler", "lighter", "richer", "warmer"};
+        for (int i = 0; i < 4; i++) {
+            final String name = names[i];
+            final JsonElement e = o.get(name);
+            if (e == null) continue;
+            final double v = e.isJsonPrimitive() && e.getAsJsonPrimitive().isNumber() ? e.getAsDouble() : Double.NaN;
+            if (!(Math.abs(v) <= FleeceColour.MOST)) return DataResult.error(() -> "\"" + name + "\" is a number from -100 to 100, not " + e);
+            by[i] = (float) v;
+        }
+        return DataResult.success(new FleeceColour(by[0], by[1], by[2], by[3]));
     }
 
     private static DataResult<LookFile.Glow> glow(final JsonElement element, final Function<JsonElement, DataResult<Optional<EffectFile.When>>> whens) {
@@ -275,6 +324,14 @@ public final class LookReader {
     }
 
     // ---- parts
+
+    /** A texture as the game draws it: its full path, ending in {@code .png}. */
+    private static DataResult<ResourceLocation> texture(final JsonElement tx) {
+        final ResourceLocation texture = tx != null && tx.isJsonPrimitive() && tx.getAsJsonPrimitive().isString() && tx.getAsString().contains(":") ? ResourceLocation.tryParse(tx.getAsString()) : null;
+        if (texture == null) return DataResult.error(() -> "\"texture\" is a texture's full path (namespace:textures/entity/....png), not " + tx);
+        if (!texture.getPath().endsWith(".png")) return DataResult.error(() -> "\"texture\" is a full path ending in .png, as the game draws it: " + texture);
+        return DataResult.success(texture);
+    }
 
     /** A colour as {@code "#RRGGBB"}, as 0xRRGGBB. */
     public static DataResult<Integer> colour(final JsonElement c) {

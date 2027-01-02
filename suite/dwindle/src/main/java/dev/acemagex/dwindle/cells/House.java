@@ -67,7 +67,10 @@ public final class House {
     }
 
     private static void clear(final ServerLevel level, final Set<BlockPos> all) {
-        for (final BlockPos p : all) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        for (final BlockPos p : all) {
+            if (level.getBlockEntity(p) instanceof TinyBlockEntity here) here.empty();
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        }
     }
 
     private static Set<BlockPos> near(final ServerPlayer player) {
@@ -113,7 +116,7 @@ public final class House {
     }
 
     /** As it is laid out one looks north. */
-    private static Rotation turn(final Direction ahead) {
+    static Rotation turn(final Direction ahead) {
         return switch (ahead) {
             case EAST -> Rotation.CLOCKWISE_90;
             case SOUTH -> Rotation.CLOCKWISE_180;

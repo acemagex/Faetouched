@@ -3,7 +3,7 @@ title: "Anneal Testing & Verification"
 summary: "Anneal's JUnit tests and their mutants, the schema checks, and the server rows with the faults that prove they bite."
 kind: guide
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - suite/anneal/src/test/java/**
   - suite/anneal/testing/**
@@ -101,7 +101,10 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `bloom-copied` | A lit furnace placed as a structure is, saved in a world whose clock is far ahead and by an Anneal that knew no drift, burns on from there |
 | `bloom-purity` | The Purity stays through the anvil and on a blank gone cold, and with Qualia it is on the blade |
 | `bloom-gone`, `bloom-guarded` | A charge whose file is missing waits and comes out as it was, and ore of a missing file is not lit; whom a guard keeps out does nothing |
-| `restart-before`, `restart-after` | The server stopped in the middle of a visit to the anvil and one to the trough, with a bloomery lit, and started again: the pieces have the heat the clock says, in a chest too, the anvil and the bellows can be worked, and the next smith at the trough gets a line of their own |
+| `pattern-picks` | With no pattern, or one of another metal, the hammer does nothing from a lump's first blow on; a pattern laid over another gives that one back, and a key held on does not swap them again; the one there at the first good blow decides |
+| `pattern-begun`, `pattern-warmed` | A begun piece stays what it is under another pattern and on an anvil with none; a blank put in the fire first is still open. The gesture lifts the piece before the pattern |
+| `pattern-two-smiths`, `pattern-falls` | Nobody else touches the pattern while one smith strikes; it falls once with the anvil, needs room to be swapped, and a client is told when it goes |
+| `restart-before`, `restart-after` | The server stopped in the middle of a visit to the anvil and one to the trough, with a bloomery lit, and started again: the pieces have the heat the clock says, in a chest too, the anvil and the bellows can be worked, the next smith at the trough gets a line of their own, and a pattern still stands where it stood |
 
 - `node tools/suite.js server --bare` runs the bare server.
 - `node tools/headless-test.js run --bare` with the Heddle, Stint and Anneal jars, `--jvm-prop heddle.test=true`, `--commands suite/anneal/testing/world.json` and `--then suite/anneal/testing/world-again.json` runs every row, the restart included. Add Qualia's jar to have the blade's Forging looked for too: only this shows that a work's `finish` runs. The planted faults run without Qualia, so one that only Qualia can show belongs in `tools/anneal-mutants.js`, with a unit test.

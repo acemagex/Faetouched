@@ -32,10 +32,12 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.SheepFurModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -47,12 +49,14 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.phys.Vec3;
@@ -123,6 +127,7 @@ public final class ClientLook {
     static volatile boolean glowRan;
     static volatile boolean colourRan;
     static volatile boolean recolourRan;
+    static volatile boolean fleeceRan;
     // what has drawn since the last resource reload
     static volatile boolean drewRecolour;
     static volatile boolean drewTint;
@@ -130,10 +135,12 @@ public final class ClientLook {
     static volatile boolean drewGlow;
     static volatile boolean spawnedParticles;
     static volatile boolean showedName;
+    static volatile boolean drewFleece;
     // switched off for the session after a throw
     private static volatile boolean tintOff;
     private static volatile boolean recolourOff;
     private static volatile boolean glowOff;
+    private static volatile boolean fleeceOff;
     private static final Set<EntityType<?>> LAYER_OFF = ConcurrentHashMap.newKeySet();
     private static final Set<ResourceLocation> PARTICLES_OFF = ConcurrentHashMap.newKeySet();
     private static final Set<String> LOGGED = ConcurrentHashMap.newKeySet();
@@ -163,6 +170,7 @@ public final class ClientLook {
         drewGlow = false;
         spawnedParticles = false;
         showedName = false;
+        drewFleece = false;
     }
 
     /** The client's tags changed: the next tick builds a new snapshot, whose tag cache starts empty. */
@@ -242,7 +250,9 @@ public final class ClientLook {
                     refused.put(e.getKey(), why);
                     LOG.warn("Qualia: the look file is left out until the definitions change: {}", why);
                 } else {
-                    files.add(read.getOrThrow());
+                    final ResourceManager textures = Minecraft.getInstance().getResourceManager();
+                    files.add(read.getOrThrow().withFleecesThatExist(t -> textures.getResource(t).isPresent(),
+                            t -> LOG.warn("Qualia: {}: there is no texture {}, so that fleece entry is left out", LookReader.fileOf(e.getKey()), t)));
                 }
             }
         }
@@ -475,6 +485,56 @@ public final class ClientLook {
         }
     }
 
+    // ---- the fleece (SheepFurLayerMixin)
+
+    /**
+     * The texture a sheep's wool, or its outline, is drawn with: the first fleece entry that holds, else {@code original}.
+     * Never throws: the first throw switches the fleece off for the session.
+     */
+    public static ResourceLocation fleeceFor(final Entity sheep, final ResourceLocation original) {
+        final LookFile.Fleece fleece = fleece(sheep);
+        return fleece == null ? original : fleece.texture().orElse(original);
+    }
+
+    /** The one colour that wool is multiplied by: the dye's, or the rainbow's of this moment, shifted as the entry asks. Never throws, as above. */
+    public static int fleeceColourFor(final Entity sheep, final int original) {
+        final LookFile.Fleece fleece = fleece(sheep);
+        return fleece == null ? original : fleece.colour().shift(original);
+    }
+
+    /** The model of that wool: a thicker one if the entry asks for it, else {@code original}. Never throws, as above. */
+    public static SheepFurModel<Sheep> fleeceModelFor(final Sheep sheep, final SheepFurModel<Sheep> original) {
+        final LookFile.Fleece fleece = fleece(sheep);
+        if (fleece == null || fleece.thicker() == 0) return original;
+        try {
+            return ThickFleece.by(fleece.thicker());
+        } catch (final RuntimeException | LinkageError e) {
+            fleeceFailed(sheep, e);
+            return original;
+        }
+    }
+
+    @Nullable
+    private static LookFile.Fleece fleece(final Entity sheep) {
+        if (!fleeceRan) fleeceRan = true; // read before writing: no memory fence on every draw
+        if (fleeceOff || !ClientConfig.fleece()) return null;
+        try {
+            final List<LookFile> files = index.forType(sheep.getType());
+            if (files.isEmpty()) return null;
+            final LookFile.Fleece fleece = LookPlan.fleece(files, qualia, core().entities().get(sheep));
+            if (fleece != null && !drewFleece) drewFleece = true;
+            return fleece;
+        } catch (final RuntimeException | LinkageError e) {
+            fleeceFailed(sheep, e);
+            return null;
+        }
+    }
+
+    private static void fleeceFailed(final Entity sheep, final Throwable e) {
+        fleeceOff = true;
+        LOG.error("Qualia: the fleece failed on {} and is off for this session", BuiltInRegistries.ENTITY_TYPE.getKey(sheep.getType()), e);
+    }
+
     // ---- L7, the glow (MinecraftMixin, LevelRendererMixin)
 
     /** Whether a look file's glow holds for the entity: one get on the snapshot, safe from any thread. */
@@ -587,6 +647,10 @@ public final class ClientLook {
 
     static boolean glowOff() {
         return glowOff;
+    }
+
+    static boolean fleeceOff() {
+        return fleeceOff;
     }
 
     static Set<EntityType<?>> layersOff() {

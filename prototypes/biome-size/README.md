@@ -88,7 +88,7 @@ node prototypes/biome-size/build.js PC --permanent
 
 What it needs:
 
-- **No Minecraft client running.** The machine's memory is tight (the client takes 12 GB, the server 6); `headless-test.js` refuses to start while a client of this pack is up (`--allow-client` overrides, which this script does not pass).
+- **No Minecraft client running.** The machine's memory is tight (the client takes 9 to 10 GB, the server 6); `headless-test.js` refuses to start while a client of this pack is up (`--allow-client` overrides, which this script does not pass).
 - **The scratch server** in `~/faetouched-headless` (`node tools/headless-test.js setup`, done 2026-11-13), the jars in `minecraft/mods`, and the baseline `reference/research/biome-patches-baseline-2026-11-19.json`.
 - **The Minecraft EULA** accepted for that scratch server: item 12's session of the Fable week wrote it on 2026-11-13 without asking first, and the author kept it ([the review](../../reference/research/2026-11-13-fable-week-review.md)). `server/eula.txt` reads `eula=true`; the script refuses if it doesn't, never passes `--accept-eula` and never writes an acceptance.
 - Time: about a minute to start, `/biome size` (about a million samples), then each `/biome patches` (about 4 minutes or more in the client; the server thread is busy meanwhile, and `max-tick-time` is off). The overall `--timeout` (default 90) must cover all of it.

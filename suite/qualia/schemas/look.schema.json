@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Qualia Look File",
-  "description": "Client-side resource pack file saying how a quale looks on matching mobs: tints, overlay textures, glow outlines, particles and name tags (assets/<namespace>/qualia/look/<path>.json). The file's namespace may not be minecraft or qualia.",
+  "description": "Client-side resource pack file saying how a quale looks on matching mobs: tints, overlay textures, glow outlines, particles, name tags and a sheep's fleece (assets/<namespace>/qualia/look/<path>.json). The file's namespace may not be minecraft or qualia.",
   "type": "object",
   "required": ["format", "quale", "on"],
   "additionalProperties": false,
@@ -59,6 +59,12 @@
       "minItems": 1,
       "description": "One or more client-side name tag entries (first matching entry wins; player-named mobs keep their name).",
       "items": { "$ref": "#/$defs/nameEntry" }
+    },
+    "fleece": {
+      "type": "array",
+      "minItems": 1,
+      "description": "One or more looks for a sheep's wool (first matching entry wins; with none, the game's own wool).",
+      "items": { "$ref": "#/$defs/fleeceEntry" }
     }
   },
   "anyOf": [
@@ -66,7 +72,8 @@
     { "required": ["overlays"] },
     { "required": ["glow"] },
     { "required": ["particles"] },
-    { "required": ["name"] }
+    { "required": ["name"] },
+    { "required": ["fleece"] }
   ],
   "$defs": {
     "tintEntry": {
@@ -151,6 +158,46 @@
         "color": { "$ref": "common.schema.json#/$defs/hexColour", "description": "The American spelling." }
       },
       "not": { "required": ["colour", "color"] }
+    },
+    "fleeceEntry": {
+      "title": "Fleece Entry",
+      "description": "Changes a sheep's wool: the one colour it has, its texture (multiplied by that colour, as the game's own is) and its thickness. At least one of them.",
+      "type": "object",
+      "anyOf": [ { "required": ["texture"] }, { "required": ["colourise"] }, { "required": ["colorize"] }, { "required": ["thicker"] } ],
+      "not": { "required": ["colourise", "colorize"] },
+      "additionalProperties": false,
+      "properties": {
+        "when": {
+          "$ref": "common.schema.json#/$defs/when",
+          "description": "Optional test on the file's quale. Omitted: applies whenever the mob stores a non-default value."
+        },
+        "texture": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+\\.png$",
+          "description": "Full resource path of a texture laid out like the game's sheep_fur.png (such as \"mypack:textures/entity/sheep/fleece_fine.png\"). One that doesn't exist leaves this entry out. Omitted: the game's own."
+        },
+        "colourise": { "$ref": "#/$defs/fleeceColour" },
+        "colorize": { "$ref": "#/$defs/fleeceColour", "description": "The American spelling." },
+        "thicker": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 2,
+          "description": "How many pixels further than the game's the wool stands out, each part about its own middle (a sixteenth of a block each). Around the head at most 0.7, so the face stays free, and on the legs 0.4. Omitted: the game's own thickness."
+        }
+      }
+    },
+    "fleeceColour": {
+      "title": "Fleece Colour",
+      "description": "Shifts the one colour of the wool, starting from the sheep's own dye, so the fleece changes as a whole. Each number runs from -100 to 100; 5 to 10 is a gentle shift, and the same number looks alike on every dye. For a grade, paler alone does.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "paler": { "type": "number", "minimum": -100, "maximum": 100, "description": "Towards a dull, light grey, as worn wool of every dye fades; white turns cream. Below 0 away from it: the dye grows deeper and fuller, and white cleaner. Done before the others." },
+        "lighter": { "type": "number", "minimum": -100, "maximum": 100, "description": "Hundredths of the way from black to white; below 0 darker." },
+        "richer": { "type": "number", "minimum": -100, "maximum": 100, "description": "By how many hundredths the colour grows more colourful; -100 is grey. White, grey and black wool have next to none to change." },
+        "warmer": { "type": "number", "minimum": -100, "maximum": 100, "description": "Towards yellow and orange, as old wool turns; below 0 towards blue. The darker the wool, the less it does." }
+      }
     },
     "nameEntry": {
       "title": "Name Tag Entry",

@@ -3,6 +3,7 @@ package dev.acemagex.qualia.client;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import dev.acemagex.qualia.Qualia;
+import dev.acemagex.qualia.look.FleeceColour;
 import dev.acemagex.qualia.look.LookFile;
 import dev.acemagex.qualia.look.LookIndex;
 import dev.acemagex.qualia.look.LookPlan;
@@ -22,6 +23,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Sheep;
 
 /**
  * {@code /qualia look}, a client command under {@code /qualia} since 0.9.1, was {@code /qualialook} (suite/qualia/docs/look-overlays-and-items.md):
@@ -115,6 +117,7 @@ final class LookCommand {
         fact(ctx, "recolour handler has run", yes(ClientLook.recolourRan));
         fact(ctx, "glow handler has run", yes(ClientLook.glowRan));
         fact(ctx, "glow colour handler has run", yes(ClientLook.colourRan));
+        fact(ctx, "fleece handler has run", yes(ClientLook.fleeceRan));
         final RecolourCache<RecolourKey, ResourceLocation> cache = RecolourTextures.cache();
         say(ctx, " Recoloured textures:");
         fact(ctx, "recoloured textures held now", cache.held() + " of " + RecolourCache.MAX_ENTRIES);
@@ -131,11 +134,13 @@ final class LookCommand {
         fact(ctx, "client glow", yes(ClientLook.drewGlow));
         fact(ctx, "particles", yes(ClientLook.spawnedParticles));
         fact(ctx, "name tag", yes(ClientLook.showedName));
+        fact(ctx, "fleece", yes(ClientLook.drewFleece));
         say(ctx, " Off after a failure this session:");
         boolean any = false;
         if (ClientLook.tintOff()) { fact(ctx, "off", "the tint"); any = true; }
         if (ClientLook.recolourOff()) { fact(ctx, "off", "recolouring"); any = true; }
         if (ClientLook.glowOff()) { fact(ctx, "off", "the client glow"); any = true; }
+        if (ClientLook.fleeceOff()) { fact(ctx, "off", "the fleece"); any = true; }
         for (final EntityType<?> t : ClientLook.layersOff()) { fact(ctx, "off", "the look layer on " + BuiltInRegistries.ENTITY_TYPE.getKey(t)); any = true; }
         for (final ResourceLocation f : ClientLook.particlesOff()) { fact(ctx, "off", "the particles of " + f); any = true; }
         if (!any) fact(ctx, "off", "nothing");
@@ -148,6 +153,22 @@ final class LookCommand {
 
     private static String yes(final boolean b) {
         return b ? "yes" : "no";
+    }
+
+    private static String said(final LookFile.Fleece f) {
+        final FleeceColour c = f.colour();
+        return f.texture().map(ResourceLocation::toString).orElse("the game's texture")
+                + (c.equals(FleeceColour.SAME) ? "" : ", paler by " + c.paler() + ", lighter by " + c.lighter() + ", richer by " + c.richer() + ", warmer by " + c.warmer())
+                + (f.thicker() > 0 ? ", thicker by " + f.thicker() + " pixels" : "");
+    }
+
+    /** Why a look file's fleece isn't drawn on the entity, or null. */
+    private static String fleeceUnseen(final Entity e) {
+        if (!(e instanceof Sheep sheep)) return "only sheep have the game's wool layer";
+        if (sheep.isSheared()) return "it is shorn";
+        if (!ClientConfig.fleece()) return "fleece = false or look = false";
+        if (ClientLook.fleeceOff()) return "off after a failure, see /qualia look status";
+        return ClientLook.fleeceRan ? null : "no wool layer has asked yet: mixins = false, or the injector was not applied";
     }
 
     private static int at(final CommandContext<CommandSourceStack> ctx) {
@@ -170,6 +191,11 @@ final class LookCommand {
                 + ", overlays " + plan.overlays().size() + ", glow " + (plan.glow().isPresent() ? plan.glow().get().rgb().isPresent()
                         ? String.format("#%06X", plan.glow().get().rgb().getAsInt()) : "(the game's colour)" : "none")
                 + ", particles " + plan.particles().size() + ", name " + (plan.name().isPresent() ? plan.name().get().text().getString() : "none"));
+        if (files.stream().anyMatch(f -> !f.fleeces().isEmpty())) {
+            final LookFile.Fleece fleece = LookPlan.fleece(files, ClientLook.qualia(), Qualia.core().entities().get(e));
+            final String unseen = fleeceUnseen(e);
+            say(ctx, "  fleece: " + (fleece == null ? "the game's own" : said(fleece)) + (unseen == null ? "" : " (not drawn: " + unseen + ")"));
+        }
         // the one texture the plan asks for (suite/qualia/docs/look-tints.md), and its stand-in by the colour route
         final RecolourKey key = plan.key(ResourceLocation.fromNamespaceAndPath("qualia", "texture"));
         final ClientLook.Route tr = ClientLook.textureRoute();

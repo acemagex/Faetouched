@@ -1,6 +1,6 @@
 # Qualia
 
-Data-driven named properties (**qualia**; singular **quale**) on items, fluids, gases, and entities for NeoForge 1.21.1 (`qualia`, package `dev.acemagex.qualia`, version `0.12.0`, network version `"5"`, MIT).
+Data-driven named properties (**qualia**; singular **quale**) on items, fluids, gases, and entities for NeoForge 1.21.1 (`qualia`, package `dev.acemagex.qualia`, version `0.13.1`, network version `"5"`, MIT).
 
 Qualia defines no pack content of its own; packs declare qualia, carry rules, breeding/spawn rules, effects, and client looks in datapacks and resource packs.
 
@@ -15,7 +15,7 @@ Qualia defines no pack content of its own; packs declare qualia, carry rules, br
 - **Gases:** `QualiaApi.gas()` mixes, saves and shows the qualities of gas cell by cell for a mod that simulates it (`GasGrade`).
 - **Placed blocks:** a block keeps the qualia of its item and drops with them again; stored in the chunk, nothing for a plain block.
 - **Carry & recipes:** Data-driven carry rules (`qualia/carry/`) with aggregates and formulas; `qualia:quale` and `qualia:fluid_quale` custom recipe ingredients usable in any NeoForge recipe type, with optional EMI marks and info pages.
-- **Entities, effects & looks:** `Carrier.ENTITY` with `on_death` policies, breeding/spawning rules, attribute/mob-effect/particle effect files, and client-side texture tinting (`multiply`, `colourise`, `hue_shift`), overlays, glow colours, and item model properties (`config/qualia-client.toml`).
+- **Entities, effects & looks:** `Carrier.ENTITY` with `on_death` policies, breeding/spawning rules, attribute/mob-effect/particle effect files, and client-side texture tinting (`multiply`, `colourise`, `hue_shift`), overlays, a sheep's fleece, glow colours, and item model properties (`config/qualia-client.toml`).
 - **Unified display & commands:** Single `QualiaApi.lines` formatter with colourblind band triangles; `/qualia` commands (including client `/qualia look` and `/qualia probe` since `0.9.1`).
 - **Pack tooling:** Embedded JSON Schemas (`META-INF/qualia/schemas/`) and KubeJS typings (`META-INF/qualia/typings/qualia.d.ts`).
 

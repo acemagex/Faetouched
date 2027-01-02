@@ -68,6 +68,8 @@ Read from samples of the drawing thread in 14 joins of the whole pack (2027-01-0
 - Java's memory clearing, for the long hitches: 4 of 3,371 pauses took over 50 ms. For the small stutter it is the main cause, see above.
 - Immersive Portals, on entering the Nether on a quiet computer (one pair of runs).
 
+**Left as it is:** each world that is opened and closed in one session of the game leaves about 190 MB in memory. The author's decision of 2027-01-01 is to mend no more of it, since closing the game clears it ([what was found](../../fixes/docs/closed-worlds.md#what-a-held-server-still-weighs)).
+
 ## Rules for Mods and Scripts of This Pack
 
 - **The drawing thread and the server thread take no lock that a helper thread also takes.** Hand things over through queues without locks (`ConcurrentLinkedQueue`, not `LinkedBlockingQueue`).
@@ -82,4 +84,4 @@ Read from samples of the drawing thread in 14 joins of the whole pack (2027-01-0
 - The scripts are in [prototypes/performance](../../prototypes/performance/README.md): a hidden client flies the same path on a copy.
 - Compare states in turn within one flight. Two separate runs of the same thing differ by a factor of two.
 - Look at the hitches a minute, not at the mean frame rate: it hardly moves while the hitches go from 5 to 237.
-- [Lessons on measuring](../lessons/measuring.md) lists what Java's own figures don't say.
+- [Java's Clocks, Threads & Recorders](../lessons/java-timing.md) lists what Java's own figures don't say, [Measuring Smoothness](../lessons/measuring.md) how flights compare.

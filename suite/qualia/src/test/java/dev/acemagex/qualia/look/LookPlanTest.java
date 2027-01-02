@@ -70,6 +70,54 @@ class LookPlanTest {
         assertEquals(1, p.particles().size());
     }
 
+    static final ResourceLocation GRADE = TestQualia.id("m:grade");
+
+    static LookFile sheep(final String id, final String fleeces) {
+        return file(id, LookReaderTest.SHEEP + "\"fleece\":[" + fleeces + "]}");
+    }
+
+    static String fleece(final List<LookFile> files, final QualiaValues values) {
+        final LookFile.Fleece f = LookPlan.fleece(files, LookReaderTest.SET.lookup(), values);
+        return f == null ? null : f.texture().map(ResourceLocation::getPath).orElse("the game's") + (f.colour().equals(FleeceColour.SAME) ? "" : " " + f.colour().lighter()) + (f.thicker() > 0 ? " +" + f.thicker() : "");
+    }
+
+    @Test
+    void theFleeceOfEachGrade() {
+        final List<LookFile> files = List.of(COW, sheep("pack:sheep", "{\"when\":{\"exactly\":\"poor\"},\"texture\":\"pack:poor.png\"},{\"when\":{\"exactly\":\"fine\"},\"texture\":\"pack:fine.png\"}"));
+        assertEquals("poor.png", fleece(files, values(GRADE, 1)));
+        assertEquals("fine.png", fleece(files, values(GRADE, 3)));
+        // plain, stored or not, has no entry: the game's own wool
+        org.junit.jupiter.api.Assertions.assertNull(fleece(files, values(GRADE, 2)));
+        org.junit.jupiter.api.Assertions.assertNull(fleece(files, null));
+        // another quale's value is none of its business
+        org.junit.jupiter.api.Assertions.assertNull(fleece(files, values(COAT, SILVER)));
+    }
+
+    @Test
+    void theColourComesWithItsEntry() {
+        final List<LookFile> files = List.of(sheep("pack:sheep", "{\"when\":{\"exactly\":\"poor\"},\"colourise\":{\"lighter\":-5}},{\"when\":{\"exactly\":\"fine\"},\"colourise\":{\"lighter\":5},\"thicker\":1}"));
+        assertEquals("the game's -5.0", fleece(files, values(GRADE, 1)));
+        org.junit.jupiter.api.Assertions.assertNull(fleece(files, values(GRADE, 2)));
+        assertEquals("the game's 5.0 +1.0", fleece(files, values(GRADE, 3)));
+    }
+
+    @Test
+    void theThicknessComesWithItsEntry() {
+        final List<LookFile> files = List.of(sheep("pack:sheep", "{\"when\":{\"exactly\":\"poor\"},\"texture\":\"pack:poor.png\"},{\"when\":{\"exactly\":\"fine\"},\"texture\":\"pack:fine.png\",\"thicker\":1.5}"));
+        assertEquals("poor.png", fleece(files, values(GRADE, 1)));
+        assertEquals("fine.png +1.5", fleece(files, values(GRADE, 3)));
+    }
+
+    @Test
+    void theFirstFleeceThatHoldsWinsAcrossFiles() {
+        final LookFile a = sheep("pack:a", "{\"when\":{\"exactly\":\"fine\"},\"texture\":\"pack:a_fine.png\"}");
+        final LookFile b = sheep("pack:b", "{\"when\":{\"at_least\":\"plain\"},\"texture\":\"pack:b_good.png\"},{\"texture\":\"pack:b_any.png\"}");
+        assertEquals("a_fine.png", fleece(List.of(a, b), values(GRADE, 3)));
+        assertEquals("b_good.png", fleece(List.of(b, a), values(GRADE, 3)));
+        // with no "when", an entry holds while a value is stored
+        assertEquals("b_any.png", fleece(List.of(a, b), values(GRADE, 1)));
+    }
+
     @Test
     void theGlowEntryThatHoldsFirst() {
         final LookPlan.Plan p = LookPlan.plan(List.of(STRONG), LookReaderTest.SET.lookup(), values(VIGOUR, 60));

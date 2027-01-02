@@ -21,6 +21,8 @@
   { "id": "effluvia-mask", "watches": ["effluvia/mask"], "cmd": "effluvia test mask", "waitFor": "\\[effluvia-test\\] mask ok", "failOn": "\\[effluvia-test\\] mask FAIL", "timeoutMin": 2 },
   { "id": "effluvia-lamp", "watches": ["effluvia/lamp"], "cmd": "effluvia test lamp", "waitFor": "\\[effluvia-test\\] lamp ok", "failOn": "\\[effluvia-test\\] lamp FAIL", "timeoutMin": 2 },
   { "id": "effluvia-sensor", "watches": ["effluvia/sensor"], "cmd": "effluvia test sensor", "waitFor": "\\[effluvia-test\\] sensor ok", "failOn": "\\[effluvia-test\\] sensor FAIL", "timeoutMin": 2 },
+  { "id": "effluvia-giving", "watches": ["effluvia/giving"], "cmd": "effluvia test giving", "waitFor": "\\[effluvia-test\\] giving ok", "failOn": "\\[effluvia-test\\] giving FAIL", "timeoutMin": 2 },
+  { "id": "effluvia-pocket", "watches": ["effluvia/pocket", "effluvia/seep"], "cmd": "effluvia test pocket", "waitFor": "\\[effluvia-test\\] pocket ok", "failOn": "\\[effluvia-test\\] pocket FAIL", "timeoutMin": 2 },
   { "id": "effluvia-chain", "watches": ["effluvia/blast-chain"], "cmd": "effluvia test chain", "waitFor": "\\[effluvia-test\\] chain ok", "failOn": "\\[effluvia-test\\] chain FAIL", "timeoutMin": 2 },
   { "id": "effluvia-keep", "watches": ["effluvia/reload-keeps"], "cmd": "effluvia test keep", "waitFor": "\\[effluvia-test\\] keep ok", "failOn": "\\[effluvia-test\\] keep FAIL", "timeoutMin": 2 },
   { "id": "effluvia-medium", "watches": ["effluvia/medium"], "cmd": "effluvia test medium", "waitFor": "\\[effluvia-test\\] medium ok", "failOn": "\\[effluvia-test\\] medium FAIL", "timeoutMin": 2 },

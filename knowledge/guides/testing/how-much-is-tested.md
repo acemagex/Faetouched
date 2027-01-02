@@ -12,7 +12,7 @@ covers:
 relates_to:
   - knowledge/guides/testing/where-jobs-run.md
   - knowledge/guides/testing/dev-loop-and-author-checks.md
-  - knowledge/lessons/rows-faults-and-clients.md
+  - knowledge/lessons/planted-faults.md
 ---
 
 # How Much Is Tested
@@ -29,6 +29,7 @@ The author, 2026-12-25: "How much is necessary to ensure things function, as opp
 | Code is only moved or renamed | The build and the unit tests |
 | A new visible feature | One short [hidden client](hidden-clients.md) that shows it. Again only if it failed or that code changed |
 | Jars are about to be installed | One start of the full pack for the whole batch. If saved items or worlds change their form, one world made with the old jars is opened with the new ones |
+| The final version of something that could touch Wicket's castle | One run [with the castle](hidden-clients.md#starting-one): every other test game starts without it |
 | A new test guards against lost items, duplicated items or damaged saves | One planted fault for it, once: `jobs.js github <mod> --only "<its name>"` |
 | Work on stutter, or code that runs every tick or frame | A timing: one pair, before and after. A second pair only if the first is unclear |
 | Before a release that others download | The full sets of planted faults (`faults-<mod>`, `*-mutants.js`), and the rest of what touches items, saves and joining |

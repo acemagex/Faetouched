@@ -173,6 +173,19 @@ final class DoorPart {
         if (there(ASTAGES)) s.act("look at the stopwatch", () -> Scene.fact("control: AStages' stopwatch ran all the while", stopwatch().isRunning(), stopwatch()));
     }
 
+    /**
+     * One world through the door and back, and none opened as always before it: each of those leaves 120 to 200 MB behind, which a player's
+     * evening hasn't. So nothing here is held against an ordinary opening. For what the door costs in memory.
+     */
+    void straight() {
+        s.first();
+        copies();
+        s.lend();
+        s.in("before the door");
+        halves.castleAtFirst();
+        through("door", true);
+    }
+
     /** Wicket's own castle from the yes on, and one world through its door and back, as on a player's first evening. Nothing is lent. */
     void start() {
         s.first();
@@ -369,8 +382,7 @@ final class DoorPart {
 
     /** With no castle and no world: a drawn map is put away with Escape, twice, as the second map begins with what the first has left. */
     void page(boolean mended) {
-        s.first();
-        s.until("the title", 60, () -> Scene.is("TitleScreen"));
+        s.section++;
         for (int time = 1; time <= (mended ? 2 : 1); time++) {
             final int n = time;
             s.act("make a new world", () -> CreateWorldScreen.openFresh(MC, MC.screen));
@@ -396,9 +408,9 @@ final class DoorPart {
     }
 
     /** Asked of World Preview itself: with world_preview_quiet_server its server is announced to nobody. */
-    private static boolean mapStands() { return there("com.caeruleusTait.world.preview.WorldPreview") && MenuPart.works("sampleUtils") != null; }
+    static boolean mapStands() { return there("com.caeruleusTait.world.preview.WorldPreview") && MenuPart.works("sampleUtils") != null; }
 
-    private static void preview() {
+    static void preview() {
         var bar = (TabNavigationBar) MC.screen.children().stream().filter(c -> c instanceof TabNavigationBar).findFirst().orElseThrow();
         bar.selectTab(bar.children().size() - 1, false);
     }
@@ -829,7 +841,7 @@ final class DoorPart {
         } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
 
-    private static boolean emiReady() {
+    static boolean emiReady() {
         if (!there(EMI)) return true;
         try { return (Boolean) Class.forName(EMI).getMethod("isLoaded").invoke(null); } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
@@ -888,6 +900,10 @@ final class DoorPart {
         s.ticks(60);
         s.act("remember", () -> level = MC.player.experienceLevel);
         leave("source", false);
+        copies();
+    }
+
+    private void copies() {
         s.act("copies", () -> { for (String n : copies) copy(Path.of("saves/source"), Path.of("saves", n)); });
     }
 

@@ -75,11 +75,11 @@ public final class RunningWorld {
     }
 
     /**
-     * Whether data is being read for a map, also for one that was put away meanwhile. A world made before that is over would keep
-     * the map's registries in some of these places.
+     * Whether data is being read for a map or its stand-in is being made, also for one that was put away meanwhile. A world made
+     * before that is over would keep the map's registries in some of these places.
      */
     public static boolean readsForAMap() {
-        return FOR_MAPS.get() > 0;
+        return FOR_MAPS.get() > 0 || Preparation.runs();
     }
 
     /** Notes what the mods hold, before the data of a map is read, and gives back how to restore it afterwards. */

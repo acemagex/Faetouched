@@ -21,7 +21,8 @@ class LookReaderTest {
     static final QualeSet SET = new QualeSet(List.of(
             TestQualia.quale("m:coat", "{\"format\":1,\"shape\":{\"type\":\"labels\",\"labels\":[\"silver\",\"moonlit\"]},\"carriers\":[\"entity\"]}"),
             TestQualia.quale("m:vigour", "{\"format\":1,\"shape\":\"percentage\",\"carriers\":[\"entity\"]}"),
-            TestQualia.quale("m:edge", "{\"format\":1,\"shape\":\"percentage\",\"carriers\":[\"item\"]}")));
+            TestQualia.quale("m:edge", "{\"format\":1,\"shape\":\"percentage\",\"carriers\":[\"item\"]}"),
+            TestQualia.quale("m:grade", "{\"format\":1,\"shape\":{\"type\":\"levels\",\"steps\":[\"poor\",\"plain\",\"fine\"]},\"default\":\"plain\",\"carriers\":[\"entity\"]}")));
     static final ParticleOptions FLAME = () -> null;
     static final LookReader.Bind BIND = new LookReader.Bind(SET.lookup(), rl -> rl.getNamespace().equals("minecraft"),
             j -> j.isJsonPrimitive() && j.getAsString().equals("minecraft:flame") ? DataResult.success(FLAME) : DataResult.error(() -> "no particle " + j),
@@ -93,6 +94,69 @@ class LookReaderTest {
         assertEquals(LookFile.Render.CUTOUT, f.overlays().get(0).render());
         assertTrue(f.glows().get(0).rgb().isEmpty());
         assertEquals(LookFile.Show.LOOKED_AT, f.names().get(0).show());
+    }
+
+    static final String SHEEP = "{\"format\":1,\"quale\":\"m:grade\",\"on\":{\"entities\":[\"minecraft:sheep\"]},";
+
+    @Test
+    void readsAFleece() {
+        final LookFile f = ok(SHEEP + "\"fleece\":[{\"when\":{\"exactly\":\"fine\"},\"texture\":\"pack:textures/entity/sheep/fine.png\"},{\"texture\":\"pack:textures/entity/sheep/any.png\"}]}");
+        assertEquals(List.of("pack:textures/entity/sheep/fine.png", "pack:textures/entity/sheep/any.png"), f.fleeces().stream().map(w -> w.texture().orElseThrow().toString()).toList());
+        assertTrue(f.fleeces().get(0).when().isPresent());
+        assertTrue(f.fleeces().get(1).when().isEmpty());
+        assertTrue(ok(HEAD + "\"glow\":[{}]}").fleeces().isEmpty());
+    }
+
+    @Test
+    void readsHowMuchThicker() {
+        final LookFile f = ok(SHEEP + "\"fleece\":[{\"texture\":\"pack:textures/a.png\"},{\"texture\":\"pack:textures/a.png\",\"thicker\":0.5},{\"texture\":\"pack:textures/a.png\",\"thicker\":2}]}");
+        assertEquals(List.of(0F, 0.5F, 2F), f.fleeces().stream().map(LookFile.Fleece::thicker).toList());
+        for (final String no : List.of("0", "-1", "2.01", "\"1\"", "null", "true", "[1]")) {
+            assertTrue(refused(read(SHEEP + "\"fleece\":[{\"texture\":\"pack:textures/a.png\",\"thicker\":" + no + "}]}")).contains("\"fleece\"[0]: \"thicker\" is a number of pixels above 0 and at most 2"), no);
+        }
+    }
+
+    @Test
+    void readsHowTheWoolsColourIsShifted() {
+        final LookFile f = ok(SHEEP + "\"fleece\":[{\"colourise\":{\"lighter\":6,\"richer\":-12.5,\"warmer\":100}},{\"colorize\":{\"warmer\":-3}},{\"colourise\":{\"paler\":-6.5}},{\"thicker\":1}]}");
+        assertEquals(List.of(new FleeceColour(0, 6, -12.5F, 100), new FleeceColour(0, 0, 0, -3), new FleeceColour(-6.5F, 0, 0, 0), FleeceColour.SAME), f.fleeces().stream().map(LookFile.Fleece::colour).toList());
+        assertTrue(f.fleeces().stream().allMatch(w -> w.texture().isEmpty()));
+        // none of them names a texture, so none can be missing
+        assertEquals(f, f.withFleecesThatExist(t -> false, t -> org.junit.jupiter.api.Assertions.fail(t.toString())));
+        for (final String no : List.of("100.5", "-101", "\"1\"", "null", "true")) {
+            assertTrue(refused(read(SHEEP + "\"fleece\":[{\"colourise\":{\"lighter\":" + no + "}}]}")).contains("\"fleece\"[0]: \"lighter\" is a number from -100 to 100"), no);
+        }
+        for (final String no : List.of("{}", "\"#FFFFFF\"", "6", "null")) {
+            assertTrue(refused(read(SHEEP + "\"fleece\":[{\"colourise\":" + no + "}]}")).contains("\"colourise\" is an object with one or more of"), no);
+        }
+        assertTrue(refused(read(SHEEP + "\"fleece\":[{\"colourise\":{\"brighter\":6}}]}")).contains("unknown key \"brighter\""));
+        assertTrue(refused(read(SHEEP + "\"fleece\":[{\"colourise\":{\"lighter\":6},\"colorize\":{\"lighter\":6}}]}")).contains("two spellings of one key"));
+    }
+
+    @Test
+    void fleeceRefusals() {
+        assertTrue(refused(read(SHEEP + "\"fleece\":[]}")).contains("one or more entries"));
+        assertTrue(refused(read(SHEEP + "\"fleece\":[{}]}")).contains("\"fleece\"[0]: a fleece entry has at least one of \"texture\", \"colourise\" and \"thicker\""));
+        assertTrue(refused(read(SHEEP + "\"fleece\":[{\"when\":{\"exactly\":\"fine\"}}]}")).contains("at least one of"));
+        assertTrue(refused(read(SHEEP + "\"fleece\":[{\"texture\":null,\"thicker\":1}]}")).contains("\"fleece\"[0]: \"texture\" is a texture's full path"));
+        assertTrue(refused(read(SHEEP + "\"fleece\":[{\"texture\":\"pack:entity/sheep/fine\"}]}")).contains(".png"));
+        assertTrue(refused(read(SHEEP + "\"fleece\":[{\"texture\":\"pack:textures/a.png\",\"render\":\"cutout\"}]}")).contains("unknown key \"render\""));
+        assertTrue(refused(read(SHEEP + "\"fleece\":[{\"when\":{\"exactly\":\"superb\"},\"texture\":\"pack:textures/a.png\"}]}")).contains("\"fleece\"[0]"));
+        // the form check (no definitions) refuses a wrong texture too
+        refused(form(SHEEP + "\"fleece\":[{\"texture\":\"fine\"}]}"));
+    }
+
+    @Test
+    void aFleeceWhoseTextureIsMissingIsLeftOutAlone() {
+        final LookFile f = ok(SHEEP + "\"fleece\":[{\"texture\":\"pack:textures/gone.png\"},{\"texture\":\"pack:textures/there.png\"}],\"glow\":[{}]}");
+        final List<String> missing = new java.util.ArrayList<>();
+        final LookFile g = f.withFleecesThatExist(t -> t.getPath().endsWith("there.png"), t -> missing.add(t.toString()));
+        assertEquals(List.of("pack:textures/gone.png"), missing);
+        assertEquals(List.of("pack:textures/there.png"), g.fleeces().stream().map(w -> w.texture().orElseThrow().toString()).toList());
+        assertEquals(f.glows(), g.glows());
+        assertEquals(f.id(), g.id());
+        assertEquals(f, f.withFleecesThatExist(t -> true, t -> missing.add(t.toString())));
+        assertEquals(1, missing.size());
     }
 
     @Test

@@ -88,6 +88,12 @@ class LinesTest {
         fits(say("anneal.strike.finished", LONG, say("anneal.forging.best", 85, 85)));
     }
 
+    @Test
+    void aPatternsLinesFit() {
+        fits(say("anneal.pattern.unsuited", LONG + " Pattern"));
+        fits(say("anneal.strike.shaped", LONG, 100, 100));
+    }
+
     /** With one danger the long line fits, with two the shorter one does. */
     @Test
     void aLumpsLastLineFitsWithEveryDangerItCanName() {
@@ -95,7 +101,7 @@ class LinesTest {
         for (final String key : List.of("anneal.strike.goes_on", "anneal.strike.goes_on.cold")) {
             for (final String burnt : List.of("burning", "doomed", "spent")) {
                 final String burn = say("anneal.danger." + burnt + ".short");
-                fits(say(key, "Blade Blank") + ". " + burn);
+                fits(say(key, "Pickaxe Head") + ". " + burn);
                 fits(say(key + ".cut", LONG) + ". " + burn + ". " + cracked);
             }
             fits(say(key, LONG) + ". " + cracked);
