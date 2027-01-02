@@ -4,9 +4,11 @@
 // the time of its ticket, by the rules of tools/headless-slots.js: order, memory, whole turns and the author's game are
 // decided there as for every other run, and older copies of the tool see an ordinary ticket.
 //
-//   node tools/line.js add [--what "<text>"] [--kind <kind>] [--wait <minutes>] [--not-after <HH:MM>] -- <command>
+//   node tools/line.js add [--what "<text>"] [--kind <kind>] [--wait <minutes>] [--not-after <HH:MM>] [--minutes <n>] -- <command>
 //       --wait limits only the wait in this line. The command, once started, waits for its slot by its own --wait, so a
 //       job for the night can still begin by day. --not-after holds for both waits: past that time it doesn't begin.
+//       --minutes, 3 at most: a build that says so may go between two whole turns once it has waited 15 minutes, and is
+//       ended when they are over ("a short build" in tools/headless-slots.js).
 //   node tools/line.js longer <job> --until <HH:MM> | --minutes <n> [--anyone]
 //       it gives up later (at that time, or n minutes later than now planned) and keeps its place. Only for a job that
 //       waits, and only for the session that added it (--anyone: another's too). Times are this computer's.
@@ -28,7 +30,7 @@ const { spawn, spawnSync } = require('child_process');
 const slots = require('./headless-slots.js');
 const game = require('./game-pause.js');
 
-const VERSION = 5; // raise it when the runner changes: a runner of an older version makes way once nothing of its runs
+const VERSION = 6; // raise it when the runner changes: a runner of an older version makes way once nothing of its runs
 const PASS_MS = 5000;
 const DEAD_MS = 60000; // a runner that has not written for so long is gone
 const REST_MS = 10 * 60000; // without a job for so long, the runner ends
@@ -100,12 +102,17 @@ function wants(command, given = {}) {
   const kind = given.kind || (found && found.kind);
   if (!KINDS.includes(kind)) throw new Error(`what does this command wait for first? Say --kind ${KINDS.join('|')}`);
   if (found && found.kind !== kind) throw new Error(`this command waits for a ${found.kind} slot, not ${kind}`);
+  if (given.minutes !== undefined) {
+    if (kind !== 'build' || !slots.isShort(given.minutes)) throw new Error(`--minutes is for a build, and ${slots.SHORT_BUILD_MINUTES} at most`);
+    if (/-mutants\.js$/.test(script)) throw new Error('a set of planted faults is no short build: leave --minutes out');
+  }
   const plain = { build: slots.BUILD_RESERVE_GB + slots.BUILD_KEEP_FREE_GB, bare: 1 + slots.BARE_NONHEAP_GB + slots.KEEP_FREE_GB, pack: 6 + slots.NONHEAP_GB + slots.KEEP_FREE_GB };
   // A copy of the tools from before the lean line would queue again, at the end.
   if (found) {
     const own = path.join(path.dirname(path.resolve(command[at])), 'headless-slots.js');
     if (!fs.existsSync(own) || !fs.readFileSync(own, 'utf8').includes(slots.LINE_ENV)) throw new Error(`${path.dirname(own)} is from before the lean line and would lose its place: bring main into that checkout first`);
     if (late && !fs.readFileSync(own, 'utf8').includes(slots.NOT_AFTER_ENV)) throw new Error(`${path.dirname(own)} does not know --not-after yet and could start later: bring main into that checkout first`);
+    if (given.minutes && !fs.readFileSync(own, 'utf8').includes(slots.BUILD_MINUTES_ENV)) throw new Error(`${path.dirname(own)} does not know --minutes yet and would not end in time: bring main into that checkout first`);
   }
   return { needGb: plain[kind], ...found, kind, what: given.what || (found && found.what) || command.slice(Math.max(at, 0)).join(' ').slice(0, 200) };
 }
@@ -124,7 +131,8 @@ function add(scratch, command, given = {}, deps = {}) {
   const id = `${w.kind}-${at.toString(36)}${Math.random().toString(36).slice(2, 5)}`;
   const kept = Object.fromEntries(Object.entries(env).filter(([k]) => KEPT_ENV.test(k)));
   if (notAfter) kept[slots.NOT_AFTER_ENV] = String(notAfter); // here, a runner of an older version passes it on too
-  const job = { id, ...w, command, cwd: process.cwd(), env: kept, at, givesUp: Math.min(at + wait * 60000, notAfter || Infinity), wait, ...(notAfter ? { notAfter } : {}), ...(caller(env) ? { by: caller(env) } : {}) };
+  if (given.minutes) kept[slots.BUILD_MINUTES_ENV] = String(given.minutes);
+  const job = { id, ...w, command, cwd: process.cwd(), env: kept, at, givesUp: Math.min(at + wait * 60000, notAfter || Infinity), wait, ...(notAfter ? { notAfter } : {}), ...(given.minutes ? { short: given.minutes } : {}), ...(caller(env) ? { by: caller(env) } : {}) };
   fs.writeFileSync(file(scratch, id, 'json'), `${JSON.stringify(job, null, 2)}\n`, { flag: 'wx' });
   return job;
 }
@@ -204,10 +212,10 @@ function pass(scratch, state, deps = {}) {
       continue;
     }
     const body = { toolPid: process.pid, tool: path.basename(__filename), line: job.id, what: job.what, since: new Date(job.at).toISOString(), givesUp: new Date(job.givesUp).toISOString(),
-      ...(job.kind === 'whole' ? { id: job.id, ...(job.client ? { client: job.client } : {}), ...(job.pauses ? { pauses: true } : {}) } : { slots: slots.slotNames(job.kind, slots.readSettings(scratch)).length, needGb: job.needGb, client: Boolean(job.client), ...(job.series ? { series: true } : {}) }) };
+      ...(job.kind === 'whole' ? { id: job.id, ...(job.client ? { client: job.client } : {}), ...(job.pauses ? { pauses: true } : {}) } : { slots: slots.slotNames(job.kind, slots.readSettings(scratch)).length, needGb: job.needGb, client: Boolean(job.client), ...(job.short ? { short: job.short } : {}), ...(job.series ? { series: true } : {}) }) };
     const ticket = path.join(queue, slots.keepPlace(scratch, fs.existsSync(path.join(queue, behind)) ? behind : plain, slots.standsBehind(slots.readSettings(scratch), [job.what], at), now));
     if (!fs.existsSync(ticket) || later || stood) put(ticket, body);
-    if (slots.olderTicket(scratch, job.kind, path.basename(ticket), alive, (e) => slots.cannotUse(e, job.kind, slots.locksNow(scratch)))) continue;
+    if (!(job.short && slots.shortDue(scratch, path.basename(ticket), alive)) && slots.olderTicket(scratch, job.kind, path.basename(ticket), alive, (e) => slots.cannotUse(e, job.kind, slots.locksNow(scratch)))) continue;
     job.started = at;
     save(scratch, job); // before it starts: never twice
     const child = start(scratch, job, ticket);
@@ -375,7 +383,7 @@ async function main(argv) {
   for (const k of ['wait', 'minutes']) if (given[k] !== undefined) given[k] = Number(given[k]);
   const scratch = path.resolve(given.scratch || path.join(os.homedir(), 'faetouched-headless'));
   const [verb, id] = words;
-  for (const k of ['until', 'minutes', 'anyone']) if (given[k] !== undefined && verb !== 'longer') throw new Error(`--${k} belongs to longer`);
+  for (const k of ['until', 'minutes', 'anyone']) if (given[k] !== undefined && verb !== 'longer' && !(k === 'minutes' && verb === 'add')) throw new Error(`--${k} belongs to longer`);
   if (given.notAfter !== undefined && verb !== 'add') throw new Error('--not-after belongs to add');
   if (verb === 'runner') return runnerMain(scratch);
   if (verb === 'wake') return void wake(scratch);
@@ -402,7 +410,7 @@ async function main(argv) {
     console.log(said);
     process.exitCode = taken ? 0 : 1;
   }
-  else throw new Error('node tools/line.js add [--wait <min>] [--not-after <HH:MM>] -- <command> | list | show <job> | cancel <job> | longer <job> --until <HH:MM>|--minutes <n> [--anyone]\n--wait limits only the wait in the line, not the command\'s own wait after it; --not-after holds for both');
+  else throw new Error('node tools/line.js add [--wait <min>] [--not-after <HH:MM>] [--minutes <n>] -- <command> | list | show <job> | cancel <job> | longer <job> --until <HH:MM>|--minutes <n> [--anyone]\n--wait limits only the wait in the line, not the command\'s own wait after it; --not-after holds for both');
 }
 
 module.exports = { add, longer, nextTime, VERSION, wants, jobs, pass, cancel, wake, runnerAt, file, NOT_KNOWN, UNCLAIMED_MS };

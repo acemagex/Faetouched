@@ -2514,7 +2514,7 @@
       "summary": "A build, test server or whole turn that waits is a file, not a program (tools/line.js); how to queue one, be woken, read its result.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-31",
+      "updated": "2027-01-02",
       "depth": 2,
       "covers": [
         "tools/line.js",
@@ -2962,7 +2962,7 @@
       "summary": "Path-scoped traps in long trials that start the game by script, play through worlds and compare saves and pictures afterwards.",
       "kind": "reference",
       "status": "active",
-      "updated": "2027-01-01",
+      "updated": "2027-01-02",
       "depth": 1,
       "covers": [
         "prototypes/wicket-title/**",

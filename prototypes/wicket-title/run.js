@@ -43,7 +43,9 @@
 //   node run.js [pack] door page left   of that only who leaves while the map's server is made, with one world from a finished map as the control
 //
 //   node run.js pack door start --press-accept   Wicket's own castle and nothing lent: the yes, its process, the hall, one world through the door
-//                        and back; then a second start, where the game is killed while the castle sleeps behind that world
+//                        and back; then a second start, where the game is killed while the castle sleeps behind that world.
+//                        With --castle <zip> [--name crescent] that castle stands, by its name in the settings, and the first start ends by its boat;
+//                        with --own-castle too the player's own lies beside it, and must be the same file afterwards
 //
 //   node run.js pack door maps   three maps, each put away again: counts what stays in memory after each, and writes all of it to maps.hprof in the game's folder
 //                                for prototypes/performance/HeapHolders.java (several GB, with the player's name: recycle it once read)
@@ -105,7 +107,7 @@ if (START && !(ACCEPT && PACK)) env.fail('"start" is played with "pack" and --pr
 if (argv.includes('straight') && !(STRAIGHT && PACK)) env.fail('"straight" is played with "pack door once": it opens a world that was brought along');
 const CASTLE = argv.includes('--castle') ? path.resolve(argv[argv.indexOf('--castle') + 1] || '') : null, NAME = argv.includes('--name') ? argv[argv.indexOf('--name') + 1] || '' : 'crescent';
 const TOUR = CASTLE && CASTLE.replace(/\.zip$/, '.tour.json');
-if (NAMED !== !!CASTLE || NAMED && (!PACK || DOOR || !/^[a-z0-9_-]+$/.test(NAME) || !fs.existsSync(CASTLE) || !fs.existsSync(TOUR))) env.fail('"named" is played with "pack" and --castle <zip>, which has its .tour.json beside it');
+if (NAMED && (!CASTLE || DOOR) || CASTLE && (!PACK || !NAMED && !START || !/^[a-z0-9_-]+$/.test(NAME) || !fs.existsSync(CASTLE) || !fs.existsSync(TOUR))) env.fail('"named" is played with "pack" and --castle <zip>, which has its .tour.json beside it; so is --castle with "pack door start"');
 if (MENU && (!PACK || START || PAGE || ACCEPT)) env.fail('"menu" is played with "pack door", and in a castle that is lent');
 const WITHOUT = argv.includes('--without') ? argv[argv.indexOf('--without') + 1] || '' : null;
 if (WITHOUT !== null && (!/^[a-z0-9_]+$/.test(WITHOUT) || !PACK || !DOOR || START || PAGE || MENU)) env.fail('--without wants the name of a fix, and "pack door"');
@@ -280,7 +282,7 @@ function prepare(test) {
   fs.rmSync(path.join(game, 'wicket'), { recursive: true, force: true });
   // nor the castle they have built, unless it is wanted: the trial knows the one that Wicket ships
   if (!argv.includes('--own-castle')) fs.rmSync(path.join(game, 'config/wicket'), { recursive: true, force: true });
-  if (NAMED) {
+  if (CASTLE) {
     fs.mkdirSync(path.join(game, 'config/wicket/castles'), { recursive: true });
     fs.copyFileSync(CASTLE, path.join(game, 'config/wicket/castles', NAME + '.zip'));
     fs.copyFileSync(TOUR, path.join(shared, 'tour.json'));
@@ -416,7 +418,7 @@ const fact = (name, ok, detail) => fs.appendFileSync(path.join(game, 'wicketlook
 function castleSwitch(on, freeMb) {
   const file = path.join(game, 'config/wicket-client.toml');
   let text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
-  for (const [key, value] of [['castle', on], ['free_mb', freeMb], ['which', NAMED ? `"${NAME}"` : '""']]) {
+  for (const [key, value] of [['castle', on], ['free_mb', freeMb], ['which', CASTLE ? `"${NAME}"` : '""']]) {
     const line = new RegExp(`^${key} *=.*$`, 'm');
     text = line.test(text) ? text.replace(line, `${key} = ${value}`) : `${key} = ${value}\n${text}`;
   }
@@ -431,10 +433,16 @@ function castleSwitch(on, freeMb) {
 function bringWorld() {
   const saves = WORLD ? path.dirname(WORLD) : path.join(env.main, 'minecraft/saves'), played = (d) => fs.statSync(path.join(saves, d, 'level.dat')).mtimeMs;
   // the world in which they build their castle is no world to play in
-  const last = WORLD ? path.basename(WORLD) : fs.readdirSync(saves).filter((d) => d !== 'wickets_castle' && fs.existsSync(path.join(saves, d, 'level.dat'))).sort((a, b) => played(b) - played(a))[0];
+  const last = WORLD ? path.basename(WORLD) : fs.readdirSync(saves).filter((d) => !d.startsWith('wickets_castle') &&fs.existsSync(path.join(saves, d, 'level.dat'))).sort((a, b) => played(b) - played(a))[0];
   if (!last) env.fail('no world to copy');
   fs.rmSync(path.join(game, 'saves'), { recursive: true, force: true });
   fs.cpSync(path.join(saves, last), path.join(game, 'saves/source'), { recursive: true, filter: (f) => path.basename(f) !== 'session.lock' });
+}
+
+/** Which castle stands, by the word of Wicket's own server: what it says last counts. */
+function standing() {
+  const said = path.join(game, 'wicket/castle/console.txt'), words = fs.existsSync(said) ? fs.readFileSync(said, 'utf8') : '';
+  return (words.match(/Wicket: the castle is .*/g) || ['it never said']).at(-1).trim();
 }
 
 async function play(test, part, all) {
@@ -457,7 +465,7 @@ async function play(test, part, all) {
   const log = (n) => fs.openSync(path.join(out, n), 'w');
   const kids = [];
   process.on('exit', () => kids.forEach((k) => k.exitCode === null && k.kill()));
-  const java = spawn(path.join(env.jdk, 'bin/java.exe'), commandLine(part), { cwd: game, env: { ...process.env, JAVA_TOOL_OPTIONS: '-Xlog:gc,codecache:file=gc-%p.txt', WICKETLOOK_DIR: shared, WICKETLOOK_PACK: PACK ? 'yes' : 'no', WICKETLOOK_ACCEPT: ACCEPT ? 'yes' : 'no', WICKETLOOK_PART: part, ...(NAMED ? { WICKETLOOK_CASTLE: NAME, WICKETLOOK_VIEWS: argv.includes('views') ? 'yes' : 'no' } : {}) }, stdio: ['ignore', log('console.log'), log('stderr.log')] });
+  const java = spawn(path.join(env.jdk, 'bin/java.exe'), commandLine(part), { cwd: game, env: { ...process.env, JAVA_TOOL_OPTIONS: '-Xlog:gc,codecache:file=gc-%p.txt', WICKETLOOK_DIR: shared, WICKETLOOK_PACK: PACK ? 'yes' : 'no', WICKETLOOK_ACCEPT: ACCEPT ? 'yes' : 'no', WICKETLOOK_PART: part, ...(CASTLE ? { WICKETLOOK_CASTLE: NAME, WICKETLOOK_VIEWS: argv.includes('views') ? 'yes' : 'no' } : {}) }, stdio: ['ignore', log('console.log'), log('stderr.log')] });
   kids.push(java);
   testGame = java.pid;
   let seen = '', killed = 0, server = null, serverEnded = false, judged = false, metered = false, why = '', tight = 0;
@@ -483,6 +491,10 @@ async function play(test, part, all) {
       judged = true;
       // one of ours names the mods it is built with, and Wicket's own needs none
       if (!(JSON.parse(fs.readFileSync(path.join(game, 'wicket/castle/castle.json'), 'utf8')).mods || []).length) stop('another castle stands than the one that was asked for: look for "another castle" in the console output that castle.log names');
+    }
+    if (CASTLE && START && !judged && fs.existsSync(said) && fs.readFileSync(said, 'utf8').includes("Wicket: the castle's land is laid out")) {
+      judged = true;
+      if (!standing().endsWith(`config/wicket/castles/${NAME}.zip`)) stop(`another castle stands than "${NAME}": ${standing()}`);
     }
     if (!metered && fs.existsSync(path.join(shared, 'pid.txt'))) {
       metered = true;
@@ -533,6 +545,11 @@ async function play(test, part, all) {
     fact("round the lent castle is an empty world, as round Wicket's own", is === 'nothing', is);
   }
   if (PACK && ACCEPT && part !== 'off') sameInTheCastle();
+  if (CASTLE && ACCEPT) {
+    fact(`the castle that stands is "${NAME}", by its server's own word`, standing().endsWith(`config/wicket/castles/${NAME}.zip`), standing());
+    const own = ['config/wicket/castle.zip', `config/wicket/castles/${NAME}.zip`].map((f) => path.join(game, f)), from = [path.join(env.main, 'minecraft/config/wicket/castle.zip'), CASTLE];
+    own.forEach((f, i) => { if (i || argv.includes('--own-castle')) fact(`${path.basename(f)} is the same file as before`, fs.existsSync(f) && digest(f) === digest(from[i]), fs.existsSync(f) ? digest(f) : 'it is gone'); });
+  }
   if (killed) {
     let s = 0;
     while (alive(killed) && s < 30) { await sleep(1000); s++; }

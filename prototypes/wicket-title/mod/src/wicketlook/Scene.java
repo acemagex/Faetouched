@@ -107,7 +107,7 @@ final class Scene {
             // its last step closes the game itself, and what it finds then is the end
             case "read", "read-cut" -> { new ReadPart(this, new DoorPart(this, false)).play(!PART.equals("read-cut"), !PACK || PART.equals("read-cut")); if (PACK && PART.equals("read")) quit(); }
             case "hall" -> { new HallPart(this, new DoorPart(this, false)).play(); quit(); }
-            case "start-own" -> { new DoorPart(this, false).start(); quit(); }
+            case "start-own" -> { final DoorPart door = new DoorPart(this, false); if (NamedPart.isAsked()) new NamedPart(this).start(door); else door.start(); quit(); }
             case "asleep-own" -> { new DoorPart(this, false).asleep(); killedGame(); }
             case "flight", "flight-shaders" -> { new FlightPart(this, PART.equals("flight") && !PACK).play(); quit(); }
             case "named" -> { new NamedPart(this).play(); quit(); }

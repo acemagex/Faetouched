@@ -3,7 +3,7 @@ title: "Lessons: Trials That Play the Game"
 summary: "Path-scoped traps in long trials that start the game by script, play through worlds and compare saves and pictures afterwards."
 kind: reference
 status: active
-updated: 2027-01-01
+updated: 2027-01-02
 covers:
   - prototypes/wicket-title/**
   - prototypes/truly-tiny/**
@@ -43,3 +43,4 @@ Loaded on demand when working on matching paths (mirrored to `.claude/rules/` an
 - **Count the worlds of one start:** the pack keeps 135 to 190 MB of every closed world ([why](../../fixes/docs/closed-worlds.md)), so a trial that opened 13 in a game with a heap of 6 GB ran out of memory in its last step, after 59 good facts. At most 8 at 6 GB, or split the part in two starts. (2027-01-01)
 - **A trial asks at its start for the memory its last part needs:** the reading trial of the whole pack asked for 14.6 GB and had them, played four worlds, and then could not be lent its castle, which has a check of its own: 6.7 GB free, 7.5 wanted. Six minutes of the whole computer were lost. Look what starts later, and how much the game has grown by then. (2027-01-02)
 - **Ticks are no measure for what runs once a picture:** after a picture of more than a second the game makes up for up to ten ticks in one go, before it touches its list of tasks again. "Three ticks later they have run" failed in the whole pack, after the trial's own count of the heap (1.3 s), and held in every small run. Wait for the thing itself, with a limit. (2027-01-01)
+- **Two trials that each hold half of a case do not hold the case:** one played a new castle on a lent server, the other an old castle on Wicket's own server, and how the name of the chosen castle reaches that server was in neither. The second would even have put the setting back to nothing and passed with the wrong castle. Before an install, name what the player will have, all at once, and look for the run that has just that; and let a run say by the server's own word what it played. (2027-01-02)

@@ -8,9 +8,9 @@ In your game: Heddle 0.39.0, Dwindle 0.13.0, Qualia 0.15.0, Knack 0.4.4, Stint 0
 
 ## Ready now
 
-Every test has a number, A for author test, and keeps it: a new one goes to the end and takes the next. Next free: **A57**.
+Every test has a number, A for author test, and keeps it: a new one goes to the end and takes the next. Next free: **A58**.
 
-**Play first:** A51 (the castle's next version) and A49 (carving), then A46, A47, A52, A53 and A56 (the tiny house, tiny building, furniture, grades, light), A54 (patterns on the board; it takes in A48), A55 (sea silk), A42 (the tracing table), A41 (good metal and wood), A2 (armour) and A3 (moon silk).
+**Play first:** A57 (the new castle), A51 (the door in it) and A49 (carving), then A46, A47, A52, A53 and A56 (the tiny house, tiny building, furniture, grades, light), A54 (patterns on the board; it takes in A48), A55 (sea silk), A42 (the tracing table), A41 (good metal and wood), A2 (armour) and A3 (moon silk).
 
 ### A2. Armour: the knee plate and the sheet of mail (Anneal 0.2.1, Stint 0.30.0)
 
@@ -667,3 +667,14 @@ Then run `/fttrees` once and send its line, whatever you saw: it says what the d
 ## Waiting for a multiplayer sitting
 
 A second player watching a vein worked (flashes, spikes, answers), the carving scenes shown to both, Momentum's bar on a server.
+
+### A57. The new castle (Wicket 0.14.0, the crescent)
+
+The game starts in it by itself.
+
+1. Start the game and watch the loading picture turn into the castle. You land in its hall, before the door.
+2. Walk through the rooms and round the island. Note rooms that feel too dark, too narrow or too empty.
+3. Jump off the edge: the clouds catch you, and the mist leads back to the hall.
+4. Quit by the rowing boat on the spring under the gate.
+
+Back to your own castle: in `config/wicket-client.toml`, write `which = ''` and start the game anew. Known: the spray at the left waterfall moves, and the rooms are still unfurnished for their later use.
