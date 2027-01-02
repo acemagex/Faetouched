@@ -13,11 +13,12 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * @param whole the block as large as it, or air
  * @param small the small pieces, by their {@linkplain Spot#part part} less one: none at all, or eight, air where none stands
+ * @param rest  whether the whole one is a part of the real block that was carved here (docs/tiny-carving.md)
  */
-record Cell(BlockState whole, List<BlockState> small) {
+record Cell(BlockState whole, List<BlockState> small, boolean rest) {
 
     private static final BlockState NOTHING = Blocks.AIR.defaultBlockState();
-    static final Cell AIR = new Cell(NOTHING, List.of());
+    static final Cell AIR = new Cell(NOTHING, List.of(), false);
 
     Cell {
         small = small.stream().allMatch(BlockState::isAir) ? List.of() : List.copyOf(small);
@@ -30,10 +31,15 @@ record Cell(BlockState whole, List<BlockState> small) {
 
     Cell with(final int part, final BlockState state) {
         final BlockState now = state.isAir() ? NOTHING : state;
-        if (part == 0) return new Cell(now, small);
+        if (part == 0) return new Cell(now, small, false);
         final List<BlockState> next = new ArrayList<>(small.isEmpty() ? Collections.nCopies(Spot.PARTS - 1, NOTHING) : small);
         next.set(part - 1, now);
-        return new Cell(whole, next);
+        return new Cell(whole, next, rest);
+    }
+
+    /** The same with a part of a real block in it. */
+    Cell rest(final BlockState of) {
+        return new Cell(of, small, !of.isAir());
     }
 
     /** The parts where one of this kind stands, a bit for each. */

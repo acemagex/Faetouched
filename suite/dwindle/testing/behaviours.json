@@ -221,6 +221,21 @@
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Hands.java"
     },
     {
+      "name": "a-pixel-is-worth-what-a-large-hand-gets",
+      "says": "a tiny hand carves a plain full block pixel by pixel and gets what its tool gives a large hand of a whole one; what would crumble or takes a better tool stays whole, with a word once while the button is held; a large hand gets what is left by the same rule, hole and all",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/Yield.java"
+    },
+    {
+      "name": "a-carved-block-stays-what-it-was",
+      "says": "what hangs on a carved block stays while its place is there; light keeps out of its whole sides; it is as hard as before; with the last pixel back it is the real block again, lying as it lay",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyBlockEntity.java"
+    },
+    {
+      "name": "no-pixel-is-doubled-or-lost",
+      "says": "one real block set down, carved away by a tiny hand to the last pixel and set down again is one real block, without a pouch, with one, and with one thrown away on the way; after every pixel, and while a large hand carries it about, all of it is there",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Hands.java"
+    },
+    {
       "name": "tiny-blocks-are-kept",
       "says": "tiny blocks, small pieces and what lies in their chests are read as they were saved; of a house that can no longer be read the chests still spill; nobody is told what lies in a chest",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyBlockEntity.java"

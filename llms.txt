@@ -343,7 +343,7 @@
 
 - [Cotter Documentation](suite/cotter/docs/index.md): Standalone technical documentation for Cotter (0.2.1): grades through Create's machines, and gas from open ends of its pipes.
 
-- [Dwindle Documentation](suite/dwindle/docs/index.md): Standalone technical documentation for Dwindle (0.9.0): a tiny player's body, flying, climbing, the way in and back, their limits, tiny blocks and hands.
+- [Dwindle Documentation](suite/dwindle/docs/index.md): Standalone technical documentation for Dwindle (0.10.0): a tiny player's body, climbing, the way in and back, their limits, tiny blocks, hands and carving.
 
 - [Effluvia Documentation](suite/effluvia/docs/index.md): Standalone technical documentation for Effluvia (0.1.0): cloud blocks, data files, the engine, the service that runs it and the saved gas table.
 
