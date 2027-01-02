@@ -189,6 +189,7 @@ public final class Making {
         shown = false;
         unseen = false;
         wanted = false;
+        if (reading != null) reading.giveUp();
         reading = null;
         after = null;
     }
