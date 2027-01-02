@@ -231,7 +231,10 @@ final class HandRows {
 
     enum Way { HEAP, POUCH, POUCH_THROWN_AWAY }
 
-    /** One real stone is set down as all its tiny ones and taken up again, and is one real stone: after every step all of it is there. */
+    /**
+     * One real stone is set down as all its tiny ones, and with the last one it is a real stone again. Opened, they are taken up, and are one
+     * real stone in the bag: after every step all of it is there.
+     */
     private static void circle(final Scene s) {
         s.smallAt(s.level, Vec3.atBottomCenterOf(s.at));
         s.later(2, () -> circle(s, 0));
@@ -272,7 +275,10 @@ final class HandRows {
                 s.check(Hands.take(p, in, spot).isEmpty(), how + ": stone " + spot + " can't be taken up");
                 if (how == Way.POUCH_THROWN_AWAY && spot == TinyCells.SIZE / 2) throwsAway(p, 9);
             }
-            final long all = all(s, p, lying, List.of(in)).getOrDefault(Kind.of(Items.STONE), 0L);
+            final boolean whole = s.level.getBlockState(in).is(Blocks.STONE);
+            s.check(whole == (i == TinyCells.SIZE - 1), how + ", step " + i + ": there is " + s.level.getBlockState(in));
+            final long all = all(s, p, lying, List.of(in)).getOrDefault(Kind.of(Items.STONE), 0L) + (whole ? TinyCells.SIZE : 0);
+            if (whole) GradeRows.puts(s, in, GradeRows.full(Piece.of(Blocks.STONE.defaultBlockState())));
             s.check(all == TinyCells.SIZE, how + ", step " + i + ": there are " + all + " tiny stones");
         }
         if (from + AT_ONCE < 2 * TinyCells.SIZE) {
@@ -414,15 +420,45 @@ final class HandRows {
                 final long are = all.getOrDefault(kind, 0L);
                 s.check(are == (long) EACH * kind.whole(), "step " + i + ", " + what + ": of " + kind + " there are " + are);
             }
+            // the last thing of all needs something that stands
+            if (i >= STEPS && ground.stream().anyMatch(in -> TinyBlock.in(s.level, in).standing() > 0)) {
+                ends(s, ground, lying, did);
+                return;
+            }
         }
-        if (from < STEPS) {
-            s.later(1, () -> sum(s, kinds, from + AT_ONCE / 2, random, lying, did));
-            return;
-        }
+        s.later(1, () -> sum(s, kinds, from + AT_ONCE / 2, random, lying, did));
+    }
+
+    private static void ends(final Scene s, final List<BlockPos> ground, final Lying lying, final int[] did) {
+        full(s, ground, lying, did);
         lying.close();
         LOG.info("[dwindle-test] {} {} set down, {} refused, {} taken up, {} clicks in the bag, {} times thrown away, {} picked up, {} deaths, {} heaps on the ground", s.row, did[0], did[1], did[2], did[3], did[4], did[5], did[6], did[7]);
         for (int i = 0; i < did.length; i++) s.check(did[i] > 0, "the row never did thing " + i);
         s.ok();
+    }
+
+    /** With no room at all in the bag, what is taken up lies on the ground. Chance alone doesn't bring that about in every row. */
+    private static void full(final Scene s, final List<BlockPos> ground, final Lying lying, final int[] did) {
+        final ServerPlayer p = s.who.player();
+        final Inventory bag = p.getInventory();
+        for (int i = 0; i < bag.items.size(); i++) {
+            if (!bag.items.get(i).isEmpty() && !bag.items.get(i).is(Items.STICK)) throwsAway(p, i);
+            bag.items.set(i, new ItemStack(Items.STICK));
+        }
+        for (final BlockPos in : ground) {
+            final List<Integer> there = new ArrayList<>();
+            TinyBlock.in(s.level, in).forEach((spot, state) -> there.add(spot));
+            if (there.isEmpty()) continue;
+            final Map<?, Long> before = all(s, p, lying, ground);
+            final int spot = there.getFirst();
+            s.check(Hands.take(p, in, spot).isEmpty() && TinyBlock.in(s.level, in).state(spot).isAir(), "with a full bag it stays where it is");
+            s.check(bag.items.stream().allMatch(i -> i.is(Items.STICK)), "a full bag still takes something in");
+            final Map<?, Long> now = all(s, p, lying, ground);
+            s.check(now.equals(before), "taken up with a full bag, " + before + " are " + now);
+            did[7]++;
+            return;
+        }
+        s.check(false, "in the end nothing stands that could be taken up");
     }
 
     private static String step(final Scene s, final ServerPlayer p, final List<BlockPos> ground, final RandomSource random, final Lying lying, final int[] did) {

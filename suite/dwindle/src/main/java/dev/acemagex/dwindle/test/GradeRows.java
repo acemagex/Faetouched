@@ -179,13 +179,13 @@ final class GradeRows {
 
     // ---- a real block again -----------------------------------------------------------------------------------------
 
-    private static Map<Integer, Piece> full(final Piece of) {
+    static Map<Integer, Piece> full(final Piece of) {
         final Map<Integer, Piece> out = new HashMap<>();
         for (int i = 0; i < TinyCells.SIZE; i++) out.put(i, of);
         return out;
     }
 
-    private static TinyBlockEntity puts(final Scene s, final BlockPos in, final Map<Integer, Piece> what) {
+    static TinyBlockEntity puts(final Scene s, final BlockPos in, final Map<Integer, Piece> what) {
         s.level.setBlock(in, Blocks.AIR.defaultBlockState(), 2);
         s.level.setBlock(in, TinyBlockEntity.BLOCK.get().defaultBlockState(), Block.UPDATE_ALL);
         final TinyBlockEntity out = (TinyBlockEntity) s.level.getBlockEntity(in);
@@ -241,9 +241,9 @@ final class GradeRows {
     /** The last one, into the hole in the top. */
     private static void sets(final Scene s, final ServerPlayer p, final BlockPos in, final ItemStack real) {
         p.getInventory().clearContent();
-        final ItemStack heap = HandRows.hand(p, Heap.of(new Pile(kind(s, real), 1)));
+        HandRows.hand(p, Heap.of(new Pile(kind(s, real), 1)));
         final String why = Hands.set(p, InteractionHand.MAIN_HAND, kind(s, real), ItemStack.EMPTY, HandRows.face(in, 3, LAST - 1, 3, Direction.UP, 0.5)).map(Component::getString).orElse("");
-        s.check(why.isEmpty() && heap.isEmpty(), "the last one can't be set down: " + why);
+        s.check(why.isEmpty() && count(p, kind(s, real)) == 0, "the last one can't be set down: " + why + ", and there are " + count(p, kind(s, real)));
     }
 
     private static void breaks(final Scene s, final BlockPos in, final ItemStack gives) {
