@@ -140,6 +140,12 @@ faetouched:combing_byssus
 faetouched:spinning_sea_silk
 # The sound of shears on a sheep, from the game's own sounds.json (1.21.1, asset index 17)
 minecraft:entity.sheep.shear
-# TAKE OUT once feat/real-gas-names is merged in, which lists them in extra-ids.txt: firedamp's new name, registered by startup_scripts/faetouched_gases.js there
-faetouched:methane
-faetouched:methane_cloud
+# The seas clams live in: biomes in the game's export (minecraft/local/visualizer/biome-share.json, 2027-01-02)
+minecraft:warm_ocean
+minecraft:lukewarm_ocean
+minecraft:deep_lukewarm_ocean
+minecraft:ocean
+minecraft:deep_ocean
+terralith:deep_warm_ocean
+# A test of a placed feature for the fluid at a spot, used by Clima Rivers' features in the same export (placed_features/climaterivers.json)
+minecraft:matching_fluids
