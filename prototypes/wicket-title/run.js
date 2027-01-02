@@ -111,8 +111,9 @@ const megabytes = (name) => { const n = Number(argv[argv.indexOf(name) + 1]); re
 const GIVEN = megabytes('--heap'), CASTLE_MB = megabytes('--castle-heap') || 2560;
 const USUAL_MB = PACK ? (DOOR ? 8000 : FLIGHT ? 6000 : 5000) : DOOR || FLIGHT ? 3000 : 2000, HEAP_MB = GIVEN || USUAL_MB;
 // "pack door once" with 5120 MB and a castle of 1536 took 9.2 GB (2027-01-01), and asks for 10.6
-// a castle is lent only while 7.5 GB are free (tools/headless-test.js), and the whole pack has taken 8.8 by then: with 15.0 at the start none was
-const NEEDS_GB = (PACK ? (PAGE ? 12 : ONCE ? 14.5 : START ? 15 : DOOR ? 16.5 : 13) : DOOR || FLIGHT ? 8 : 6) + (HEAP_MB - USUAL_MB + CASTLE_MB - 2560) / 1000; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
+// a castle is lent only while 7.5 GB are free (tools/headless-test.js), and the whole pack has taken 8.8 by then: with 15.0 at the start none was.
+// A smaller castle changes nothing about that: the tool keeps 3.5 GB for any of them
+const NEEDS_GB = (PACK ? (PAGE ? 12 : ONCE ? 14.5 : START ? 15 : DOOR ? 16.5 : 13) : DOOR || FLIGHT ? 8 : 6) + (HEAP_MB - USUAL_MB + (PACK && DOOR && !START && !ONCE ? 0 : CASTLE_MB - 2560)) / 1000; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
 const slash = (p) => p.split(path.sep).join('/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // what Wicket's own start gives its server (start/Launch.java), save that the terms were settled for this one by whoever set it up
@@ -376,7 +377,7 @@ function lendServer(test, out, log) {
   const castle = fs.readFileSync(path.join(shared, 'go.txt'), 'utf8').trim();
   // Java reads this variable last, so its heap wins over the tool's
   const options = [...CASTLE_JAVA, ENDS_WITHOUT_MEMORY, `-Dwicket.castle=${slash(castle)}`].join(' ');
-  return spawn(process.execPath, [path.join(env.repo, 'tools/headless-test.js'), 'run', ...kind, ...JAVA, '--wait', '1', '--extra-mod', wicket, '--extra-mod', test, '--commands', commands, '--timeout', String(MINUTES + 2)],
+  return spawn(process.execPath, [path.join(env.repo, 'tools/headless-test.js'), 'run', ...kind, ...JAVA, '--wait', PACK ? '3' : '1', '--extra-mod', wicket, '--extra-mod', test, '--commands', commands, '--timeout', String(MINUTES + 2)],
     { env: { ...process.env, WICKETLOOK_DIR: shared, _JAVA_OPTIONS: options }, stdio: ['ignore', log('castle.log'), log('castle-errors.log')] });
 }
 
