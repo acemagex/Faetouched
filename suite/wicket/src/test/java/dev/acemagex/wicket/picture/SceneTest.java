@@ -74,7 +74,7 @@ class SceneTest {
 
     @Test
     void saysWhatIsWrongWithIt() {
-        for (final String[] wrong : new String[][] {{"\"wide\": 880", "\"wide\": 100000"}, {"\"focal\": 270", "\"focal\": 0"}, {"\"focal\": 270, ", ""}, {"{\"file\": \"far\", \"speed\": 0.5}, ", ""}, {"{\"wide", "[\"wide"}}) {
+        for (final String[] wrong : new String[][] {{"\"wide\": 880", "\"wide\": 100000"}, {"\"focal\": 270", "\"focal\": 0"}, {"\"focal\": 270, ", ""}, {"{\"file\": \"far\", \"speed\": 0.5}, ", ""}, {"\"speed\": 1.1", "\"speed\": -1.1"}, {"\"wide\": 350", "\"wide\": 0"}, {"\"r\": 14.7", "\"r\": 0"}, {"{\"wide", "[\"wide"}}) {
             assertTrue(ABOUT.contains(wrong[0]), wrong[0]);
             assertThrows(IllegalArgumentException.class, () -> Scene.read(ABOUT.replace(wrong[0], wrong[1])), wrong[0]);
         }

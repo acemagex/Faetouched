@@ -33,8 +33,9 @@ import org.slf4j.Logger;
  * then kept: under one megabyte on the graphics card. A picture is about a dozen draws in the pixels of the screen, not of the
  * interface, so the castle keeps its size whatever the size of the letters.
  *
- * <p>A castle that brings a picture of its own ({@link Sheets}) is shown in that one. The mist, the menu's night and its windows stay
- * those of {@link Night}.
+ * <p>A castle that brings a picture of its own ({@link Sheets}) is shown in that one: seven sheets, some 12 MB at 880 by 480, kept as
+ * well, since the sky over that castle is painted with them ({@link Vault}). The mist, the menu's night and its windows stay those of
+ * {@link Night}.
  */
 final class Backdrop implements Brush {
 

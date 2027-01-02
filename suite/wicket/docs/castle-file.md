@@ -67,7 +67,7 @@ It lies in the building world's folder too, and is saved along with the blocks.
 | `deep` | The height at which the mist leads back whoever falls. It begins 30 blocks above it, so no way may lie that low, and no ground to land on above it. Without it only the end of the land leads back |
 | `mods` | The mods without which it can't stand at all, by their IDs. If one is missing, another castle stands in |
 | `moon` | The light around a ball of blocks: its middle (`at`), its `radius`, and `shines`, each `[half its width in blocks, colour, strength]`. Without it the ball stands there without light around it |
-| `sky` | The night over it, for a castle with [a picture](#its-picture): `clouds`, the height of a shader pack's clouds (far under the land there are none to see); `colour`, the night's, and `mist`, that of the haze and of the clouds one falls into, both as six hex digits; `light`, the least light anywhere, 0 to 1. Without it the game's own sky stands there ([what is done with it](castle.md#the-way-in)) |
+| `sky` | The night over it, for a castle with [a picture](#its-picture): `clouds`, the height of a shader pack's clouds (far under the land there are none to see); `colour`, that of the pack's haze before the land, and `mist`, that of the haze and of the clouds one falls into, both as six hex digits; `light`, the least light anywhere, 0 to 1. Without it the game's own sky stands there ([what is done with it](castle.md#the-way-in)) |
 | `gate` | A box (`from`, `to`) and which kinds of blocks in it belong to the leaves (`of`). It looks south, and the leaves part in the middle. `rests` says what a block of it is while the gate stands open, each written with its properties: in Wicket's own castle the glowing panes become plain glass, or they would outshine the door. What they become must be no part of the gate itself |
 | `long`, `short` | The two ways in |
 | `keys` | `[second, x, y, z, yaw, pitch]`: where the eye is and where it looks (yaw 180 is north, a pitch below 0 is up). The last key has a second alone: the player's own eyes |
@@ -88,6 +88,8 @@ A castle may bring the picture that is shown while it is made, in `picture/`. Wi
 | `dark.png`, `full.png`, `gold.png` | The castle asleep, by a full moon, and with all its windows lit |
 | `when.png` | Red: at which part of the progress a pixel wakes. Green: 255 where water glitters, 128 where a spark breathes |
 | `far.png`, `middle.png`, `near.png` | The clouds, which join at their two sides |
+
+All files together may have 32 MB and each sheet 2,048 pixels to a side, the moon and the dip a width above 0, and no strip a speed below 0. Else the picture counts as one that can't be shown.
 
 One shader (`wicket:picture`) lays them over each other, so the processor does nothing for it while it is busy with loading. `picture.Scene` draws the stars and the dark behind the words over it. **The picture's measures are the flight's too:** the eye begins where the painter's stood (`Scene.field`, `Scene.pitch`), so the first key of each way must be that place.
 

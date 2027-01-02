@@ -66,6 +66,8 @@ final class Works {
     private static final String FOLDER = "wickets_castle";
     /** The castle of which a world was just made, as long as nobody has stood in it yet. */
     private static volatile Plan made;
+    /** Whose world has its castle's sky. */
+    private static volatile MinecraftServer seen;
     /** Where the player asked for the castle while something was still read or open behind its door. */
     private static Level asked;
 
@@ -110,12 +112,17 @@ final class Works {
                 final Path world = e.getServer().getWorldPath(LevelResource.ROOT);
                 final Plan castle = Building.plan(world);
                 Air.build(castle, Vault.ofTheBuilder(castle, world));
+                seen = e.getServer();
             } catch (final IOException | IllegalArgumentException x) {
                 LOG.error("Wicket: the castle doesn't say what its sky is like", x);
             }
         });
         NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, e -> {
-            if (isOne(e.getServer())) Air.builtOn();
+            // not by its files: they may be gone by now
+            if (e.getServer() != seen) return;
+            seen = null;
+            Air.builtOn();
+            Vault.builtOn();
         });
         NeoForge.EVENT_BUS.addListener(LevelEvent.CreateSpawnPosition.class, e -> {
             final MinecraftServer s = e.getLevel().getServer();

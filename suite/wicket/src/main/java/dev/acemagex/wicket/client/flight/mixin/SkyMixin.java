@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** The castle's own sky, where it has one. A shader pack asks here too, by way of Iris: for the height of the clouds and the colour of the sky. */
+/** The castle's own sky, where it has one. Whoever builds land asks here for each face. A shader pack asks here too, by way of Iris: for the height of the clouds and the colour of the sky. */
 @Mixin(ClientLevel.class)
 public abstract class SkyMixin {
 

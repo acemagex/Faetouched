@@ -8,6 +8,7 @@ import dev.acemagex.wicket.client.flight.Leaves;
 import dev.acemagex.wicket.client.flight.Passage;
 import dev.acemagex.wicket.client.flight.View;
 import dev.acemagex.wicket.client.flight.Words;
+import dev.acemagex.wicket.door.Hooks;
 import dev.acemagex.wicket.flight.Plan;
 import dev.acemagex.wicket.flight.Way;
 import dev.acemagex.wicket.room.Building;
@@ -94,7 +95,7 @@ final class Arrival extends Screen {
 
     /** @param inside whether the player stands in the castle */
     static void listen(final BooleanSupplier inside) {
-        Air.listen(inside, WicketConfig::night);
+        Air.listen(inside, () -> Hooks.paints() && WicketConfig.night());
         View.listen();
         Outside.listen();
         Passage.listen();
@@ -113,20 +114,34 @@ final class Arrival extends Screen {
         final Minecraft mc = Minecraft.getInstance();
         final boolean brief = shown || WicketConfig.FLIGHT.get() == WicketConfig.Flight.SHORT;
         shown = true;
-        final Plan plan;
-        final boolean alike;
+        final Known castle = know();
+        if (castle == null) return;
+        if (!castle.alike) LOG.warn("Wicket: the picture is of another castle than the one that stands, so nobody flies into it");
+        if (castle.alike && waking != null && WicketConfig.FLIGHT.get() != WicketConfig.Flight.NONE) mc.setScreen(new Arrival(waking, castle.plan, brief));
+        else Words.greet();
+    }
+
+    /** @param alike whether it is the one in the picture */
+    private record Known(Plan plan, boolean alike) {
+    }
+
+    /** What the castle says of itself: from now on it has its sky, its mist and the light of its moon. Null if it says nothing, and then it has none. */
+    private static Known know() {
         try {
-            final String words = Building.words(Folder.of(mc.gameDirectory.toPath()));
-            plan = Plan.read(words);
-            alike = Backdrop.get().isOf(words);
+            final String words = Building.words(Folder.of(Minecraft.getInstance().gameDirectory.toPath()));
+            final Known castle = new Known(Plan.read(words), Backdrop.get().isOf(words));
+            Outside.begin(castle.plan, castle.alike ? Vault.ofTheGuest(castle.plan) : null);
+            return castle;
         } catch (final IOException | IllegalArgumentException x) {
             LOG.error("Wicket: the castle doesn't say how one flies into it", x);
-            return;
+            Outside.begin(null, null);
+            return null;
         }
-        if (!alike) LOG.warn("Wicket: the picture is of another castle than the one that stands, so nobody flies into it");
-        Outside.begin(plan);
-        if (alike && waking != null && WicketConfig.FLIGHT.get() != WicketConfig.Flight.NONE) mc.setScreen(new Arrival(waking, plan, brief));
-        else Words.greet();
+    }
+
+    /** The player comes from a world, by the way that stands behind its door. They may never have been in the castle before. */
+    static void back() {
+        know();
     }
 
     // ---------------------------------------------------------------- before each picture

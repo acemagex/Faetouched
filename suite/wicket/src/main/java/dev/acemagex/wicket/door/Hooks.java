@@ -39,6 +39,11 @@ public final class Hooks implements IMixinConfigPlugin {
         return on && MISSING.isEmpty();
     }
 
+    /** Whether the castle's own sky was put in. Without it its haze and its light would stand under another one. */
+    public static boolean paints() {
+        return on || SKY;
+    }
+
     public static Set<String> missing() {
         return Set.copyOf(MISSING);
     }

@@ -48,7 +48,8 @@ final class NamedPart extends FlightPart {
 
     private final Scene s;
     private final JsonObject tour;
-    private int shown;
+    private static final int ROUNDS = 4;
+    private int shown, asked;
     /** The times of the pictures at one view, and the views with their usual one. */
     private final List<Double> here = new ArrayList<>();
     private final List<String> slow = new ArrayList<>();
@@ -93,6 +94,8 @@ final class NamedPart extends FlightPart {
         if (VIEWS) {
             s.section++;
             look();
+            s.section++;
+            world();
             return;
         }
 
@@ -122,6 +125,7 @@ final class NamedPart extends FlightPart {
     /** From every place that the generator names, by the camera alone: the player stays where they are. */
     private void look() {
         for (final JsonElement e : tour.getAsJsonArray("views")) view(e.getAsJsonObject(), "view-");
+        over();
         skies("");
         s.act("the shader pack is switched off", () -> { Scene.fact("the views: with a shader pack", DoorPart.packInUse(), ""); DoorPart.shaders(false); });
         s.ticks(160);
@@ -132,8 +136,7 @@ final class NamedPart extends FlightPart {
             DoorPart.shaders(true);
             View.free();
             slow.sort((a, b) -> Double.compare(Double.parseDouble(b.split(" ")[0]), Double.parseDouble(a.split(" ")[0])));
-            final int all = tour.getAsJsonArray("views").size() + tour.getAsJsonArray("plain").size() + 2 * (tour.has("skies") ? tour.getAsJsonArray("skies").size() * tour.getAsJsonArray("under").size() : 0);
-            Scene.fact("the views: each was seen", slow.size() == all, slow.size() + " of " + all + ", the slowest: " + String.join(", ", slow.subList(0, Math.min(12, slow.size()))) + "; the quickest " + slow.getLast());
+            Scene.fact("the views: each was seen", slow.size() == asked, slow.size() + " of " + asked + ", the slowest: " + String.join(", ", slow.subList(0, Math.min(12, slow.size()))) + "; the quickest " + slow.getLast());
         });
         s.ticks(80);
     }
@@ -145,6 +148,7 @@ final class NamedPart extends FlightPart {
         s.act("its own sky", () -> own[0] = Air.castle().sky());
         for (final JsonElement e : tour.getAsJsonArray("skies")) {
             final JsonObject o = e.getAsJsonObject();
+            if (o.has("only") && !o.get("only").getAsString().equals(kind.isEmpty() ? "shaders" : "plain")) continue;
             s.act("the sky " + o.get("name").getAsString(), () -> Air.tryOut(new Plan.Sky(o.get("clouds").getAsDouble(), Integer.parseInt(o.get("colour").getAsString(), 16), o.get("light").getAsDouble(), Integer.parseInt(o.get("mist").getAsString(), 16))));
             s.ticks(20);
             for (final JsonElement v : tour.getAsJsonArray("views")) if (tour.getAsJsonArray("under").contains(v.getAsJsonObject().get("name"))) view(v.getAsJsonObject(), kind + "sky-" + o.get("name").getAsString() + "-");
@@ -152,8 +156,53 @@ final class NamedPart extends FlightPart {
         s.act("its own again", () -> Air.tryOut(own[0]));
     }
 
+    /** The castle's own sky lies over the shader pack's: does it stand still, and what does it cost? From where the picture melts into the castle, and with as much sky as there is. */
+    private void over() {
+        final int had = MC.options.framerateLimit().get();
+        s.act("as quick as it goes", () -> MC.options.framerateLimit().set(260));
+        for (final String name : List.of("outside front", "outside moon")) {
+            JsonObject v = null;
+            for (final JsonElement e : tour.getAsJsonArray("views")) if (e.getAsJsonObject().get("name").getAsString().equals(name)) v = e.getAsJsonObject();
+            final JsonObject from = v;
+            final String file = name.replace(' ', '-');
+            final List<Double> with = new ArrayList<>(), without = new ArrayList<>();
+            s.act("look at " + name, () -> see(from));
+            s.ticks(40);
+            for (int n = 1; n <= 6; n++) {
+                final int at = n;
+                s.act("picture " + n, () -> Scene.shot("row-" + at + "-" + file));
+                s.ticks(2);
+            }
+            for (int n = 0; n < 2 * ROUNDS; n++) {
+                final boolean own = n % 2 == 0, shown = n == 1;
+                s.act(own ? "its own sky" : "the pack's sky", () -> Air.tryOver(own));
+                s.ticks(10);
+                if (shown) s.act("picture", () -> Scene.shot("theirs-" + file));
+                s.ticks(5);
+                s.act("count", here::clear);
+                s.ticks(50);
+                s.act("counted", () -> (own ? with : without).addAll(here));
+            }
+            s.act("its own sky", () -> {
+                Air.tryOver(true);
+                final double a = middle(with), b = middle(without);
+                Scene.fact("the castle's sky over the shader pack's, " + name + ": less than a millisecond", a - b < 1, round(a) + " ms with it, " + round(b) + " without, of " + with.size() + " and " + without.size() + " pictures");
+            });
+        }
+        s.act("as it was", () -> MC.options.framerateLimit().set(had));
+    }
+
+    private static double middle(final List<Double> of) {
+        return of.isEmpty() ? 0 : of.stream().sorted().toList().get(of.size() / 2);
+    }
+
+    private static void see(final JsonObject v) {
+        View.set(new Way.Eye(v.get("x").getAsDouble(), v.get("y").getAsDouble(), v.get("z").getAsDouble(), v.get("yaw").getAsDouble(), v.get("pitch").getAsDouble()), v.get("fov").getAsDouble(), 1);
+    }
+
     private void view(final JsonObject v, final String kind) {
-        s.act("look at " + v.get("name").getAsString(), () -> View.set(new Way.Eye(v.get("x").getAsDouble(), v.get("y").getAsDouble(), v.get("z").getAsDouble(), v.get("yaw").getAsDouble(), v.get("pitch").getAsDouble()), v.get("fov").getAsDouble(), 1));
+        asked++;
+        s.act("look at " + v.get("name").getAsString(), () -> see(v));
         s.ticks(22);
         s.act("count", here::clear);
         s.ticks(10);

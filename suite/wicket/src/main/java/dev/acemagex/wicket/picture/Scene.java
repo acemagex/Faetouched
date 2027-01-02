@@ -57,6 +57,9 @@ public final class Scene {
         moon = new Moon(m.get("x").getAsDouble(), m.get("y").getAsDouble(), m.get("r").getAsDouble());
         dip = new Dip(d.get("x").getAsDouble(), d.get("wide").getAsDouble(), d.get("deep").getAsDouble());
         for (final JsonElement e : o.getAsJsonArray("strips")) strips.add(new Strip(e.getAsJsonObject().get("file").getAsString(), e.getAsJsonObject().get("speed").getAsDouble()));
+        // the card divides by the first two, and by what is below none no two cards take a remainder alike
+        if (!(moon.radius > 0) || !(dip.wide > 0)) throw new IllegalArgumentException("the moon's r and the dip's wide must be more than 0");
+        if (strips.stream().anyMatch(s -> !(s.speed >= 0))) throw new IllegalArgumentException("no strip may have a speed below 0");
         if (strips.size() != STRIPS) throw new IllegalArgumentException("it must have " + STRIPS + " strips, the last one before the castle");
         for (final JsonElement e : o.getAsJsonArray("stars")) {
             final JsonArray s = e.getAsJsonArray();

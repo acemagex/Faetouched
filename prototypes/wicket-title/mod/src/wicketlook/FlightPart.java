@@ -259,11 +259,15 @@ class FlightPart {
             LevelSettings l = new LevelSettings("look", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
             MC.createWorldOpenFlows().createFreshLevel("look", l, new WorldOptions(7, false, false), WorldPresets::createNormalWorldDimensions, null);
         });
+        s.ticks(60);
+        s.act("look", () -> Scene.shot("door-on-its-way"));
         s.until("the door is open", 300, () -> { s.repairs(); return door().state().stage() == Beyond.Stage.READY; });
         s.ticks(100);
         s.act("look", () -> { memory("a world beside it"); Scene.shot("door"); MC.player.setYRot(180); hold(87, true); });
         s.until("through the door", 30, () -> !door().inCastle());
-        s.act("stand", () -> hold(87, false));
+        s.act("turn round", () -> { hold(87, false); MC.player.setYRot(MC.player.getYRot() + 180); });
+        s.ticks(8);
+        s.act("the castle from the world", () -> Scene.shot("door-from-the-world"));
         s.inTheWorld();
         // the castle falls asleep after two seconds
         s.ticks(300);

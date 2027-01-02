@@ -11,6 +11,7 @@ import dev.acemagex.wicket.Wicket;
 import dev.acemagex.wicket.picture.Scene;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -26,6 +27,9 @@ import org.joml.Matrix4f;
  * A picture is one draw, whatever moves in it.
  */
 final class Sheets {
+
+    /** So far into a PNG its width and height are told. */
+    private static final int PNG_HEAD = 24;
 
     private final Scene scene;
     private final ShaderInstance shader;
@@ -66,11 +70,13 @@ final class Sheets {
     }
 
     private NativeImage image(final Map<String, byte[]> files, final String name) throws IOException {
-        final NativeImage image = NativeImage.read(new ByteArrayInputStream(file(files, name + ".png")));
-        if (image.getWidth() == scene.wide() && image.getHeight() == scene.high()) return image;
-        final String size = image.getWidth() + " by " + image.getHeight();
-        image.close();
-        throw new IOException("picture/" + name + ".png is " + size + ", and picture.json says " + scene.wide() + " by " + scene.high());
+        final byte[] is = file(files, name + ".png");
+        if (is.length < PNG_HEAD) throw new IOException("picture/" + name + ".png is no picture");
+        // before it is unpacked: a small file can hold a picture that fills the memory
+        final ByteBuffer head = ByteBuffer.wrap(is);
+        final int wide = head.getInt(16), high = head.getInt(20);
+        if (wide != scene.wide() || high != scene.high()) throw new IOException("picture/" + name + ".png is " + wide + " by " + high + ", and picture.json says " + scene.wide() + " by " + scene.high());
+        return NativeImage.read(new ByteArrayInputStream(is));
     }
 
     private void keep(final String name, final NativeImage image) {
@@ -91,7 +97,8 @@ final class Sheets {
     }
 
     void free() {
-        sheets.values().forEach(DynamicTexture::close);
+        // not by closing them: without its pixels such a one believes that it is closed
+        sheets.values().forEach(DynamicTexture::releaseId);
         shader.close();
     }
 
