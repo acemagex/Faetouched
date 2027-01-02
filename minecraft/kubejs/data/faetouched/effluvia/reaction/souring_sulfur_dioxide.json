@@ -4,19 +4,19 @@
   "gas": "faetouched:glimmermist",
   "with": [
     {
-      "gas": "faetouched:reek"
+      "gas": "faetouched:sulfur_dioxide"
     }
   ],
   "chance": 0.1,
   "consume": 1,
   "result": {
-    "gas": "faetouched:reek",
+    "gas": "faetouched:sulfur_dioxide",
     "layers": 1,
     "at": "partner",
     "when_full": "flip"
   },
   "rig": {
-    "gas": "faetouched:reek",
+    "gas": "faetouched:sulfur_dioxide",
     "layers": 1
   }
 }

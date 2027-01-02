@@ -92,8 +92,8 @@ relates_to:
 
 ## 8. Underground: caves, mines and halls
 
-- **Knockers' mine** *(Cornish; Welsh coblynau)*: knockers tap in the tin mines to lead miners to rich lodes, or warn them before a collapse, and get a corner of the pasty. **Pack:** structure; the mineshaft's counterpart; knocking that points to ore, and to firedamp, the pack's explosive mine gas.
-- **Kobold mine** *(German)*: kobolds plagued the miners; cobalt is named after them, and nickel after Kupfernickel, "copper-demon". Both are pack metals. **Pack:** structure; a mine rich in cobalt and nickel with firedamp-belching kobolds (a seed in [ideas](/ideas.md)).
+- **Knockers' mine** *(Cornish; Welsh coblynau)*: knockers tap in the tin mines to lead miners to rich lodes, or warn them before a collapse, and get a corner of the pasty. **Pack:** structure; the mineshaft's counterpart; knocking that points to ore, and to methane, the pack's explosive mine gas.
+- **Kobold mine** *(German)*: kobolds plagued the miners; cobalt is named after them, and nickel after Kupfernickel, "copper-demon". Both are pack metals. **Pack:** structure; a mine rich in cobalt and nickel with methane-belching kobolds (a seed in [ideas](/ideas.md)).
 - **Dwarf forges** *(Norse Niðavellir and Svartálfaheimr; German Alberich)*: underground smiths who forge treasures for the gods. **Pack:** structure; a forge hall (the Smith and Metallurgist professions).
 - **Hall of the Mountain King** *(Norwegian, Dovre; Ibsen's Peer Gynt, 1867)*: the troll king's hall inside the mountain. **Pack:** structure; a troll hall under the peaks.
 - **Hob hole** *(Yorkshire, Runswick Bay)*: a cave where a hob cured whooping cough if mothers called to him. **Pack:** feature; a healing cave.

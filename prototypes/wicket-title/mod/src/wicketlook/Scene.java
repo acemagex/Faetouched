@@ -112,7 +112,7 @@ final class Scene {
             case "back" -> { new BackPart(this, new DoorPart(this, false)).play(); quit(); }
             // its last step closes the game itself, and its world's server writes down the end
             case "stand" -> new StandPart(this, new DoorPart(this, false)).play();
-            case "page", "page-unmended" -> { new DoorPart(this, false).page(PART.equals("page")); quit(); }
+            case "page", "page-left", "page-waits", "page-unmended" -> { new PagePart(this, new DoorPart(this, false)).play(PART); quit(); }
             case "own" -> { early(); stay(); aWorldFromTheList(); quit(); }
             case "early" -> { early(); aWorldFromTheList(); killedGame(); }
             default -> {
@@ -529,7 +529,7 @@ final class Scene {
     private Progress mine;
     void clear() { titles = 0; drawnOver = 0; seen.clear(); }
     private String words() { return reason() == null ? "no words" : reason().getMessage().getString(); }
-    private static void press(String key) {
+    static void press(String key) {
         AbstractWidget w = wicket(key);
         if (!(w instanceof AbstractButton b)) throw new IllegalStateException("no button " + key + " on " + MC.screen);
         b.onPress();
