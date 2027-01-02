@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -62,6 +63,8 @@ final class ReadPart {
     private final Set<String> threads = ConcurrentHashMap.newKeySet();
     private final List<Double> pictures = new ArrayList<>();
     private final Map<String, String> before = new HashMap<>();
+    /** In MB, after everything that nobody needs was thrown away. */
+    private final Map<String, Long> held = new LinkedHashMap<>();
     private boolean counts;
     private long last, began;
 
@@ -71,7 +74,11 @@ final class ReadPart {
         door = d.door;
     }
 
-    void play() {
+    /**
+     * @param reads the worlds read by turns in both ways
+     * @param cuts  the readings that are cut off. In the whole pack a start of its own: a mod there keeps every closed world, and 13 of them fill 6 GB
+     */
+    void play(boolean reads, boolean cuts) {
         s.first();
         s.act("listen", () -> {
             NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> picture());
@@ -79,31 +86,53 @@ final class ReadPart {
         });
         d.copies = List.of("normal1", "normal2", "normal3", "planted", "read1", "read2", "read3", "read4", "cut1", "cut2", "next", "escape", "broken", "closed");
         d.source();
-        for (String save : List.of("normal1", "normal2", "normal3")) ordinary(save, Fault.NONE);
-        ordinary("planted", Fault.LOSES);
+        for (String save : List.of("normal1", "normal2", "normal3")) { ordinary(save, Fault.NONE); held(save); }
+        if (reads) ordinary("planted", Fault.LOSES);
         s.lend();
         s.in("before the door");
         s.act("the castle may sleep", () -> Scene.keep("ALWAYS"));
         s.ticks(100);
-        for (int i = 0; i < APART.length; i++) {
+        for (int i = 0; reads && i < APART.length; i++) {
             s.section++;
             world("read" + (i + 1), APART[i]);
         }
         s.act("as shipped", () -> Scene.config("READ_APART", true));
+        if (reads) nothingMoreIsKept();
+        if (!cuts) return;
         s.section++;
+        held("before");
         givenUp();
+        held("cut1");
+        givenUp();
+        held("once more");
         s.section++;
         changedForAnother();
         s.section++;
         escape();
         s.section++;
         aModFails();
+        if (!reads) nothingMoreIsKept();
         s.act("the threads", () -> {
             List<String> all = Thread.getAllStackTraces().keySet().stream().map(Thread::getName).filter(THREAD::equals).toList();
             Scene.fact("one thread read all these worlds", all.size() == 1, all.size());
         });
         s.section++;
         theWindowIsClosed();
+    }
+
+    // ---------------------------------------------------------------- what stays in memory
+
+    private void held(String when) { s.act("what the game holds, " + when, () -> held.put(when, Digest.kept(when))); }
+
+    /** A mod may keep each closed world, and that is no matter of Wicket's. But its thread must keep nothing more than the game's own does. In small games the numbers say nothing. */
+    private void nothingMoreIsKept() {
+        s.act("what stays", () -> {
+            if (!Scene.PACK) return;
+            // many mods remember the data read last, whoever read it. So the first one leaves that, and a second must add nothing
+            if (held.containsKey("once more")) Scene.fact("readings that are given up don't add up in memory", held.get("once more") - held.get("cut1") < 40, held);
+            // the first world through the door leaves more than a later one, however it was read
+            if (held.containsKey("read4")) Scene.fact("a world read on Wicket's own thread leaves no more in memory than one read in the game's own way", held.get("read4") - held.get("read3") < held.get("read3") - held.get("read2") + 40, held);
+        });
     }
 
     // ---------------------------------------------------------------- the same as ever
@@ -135,6 +164,7 @@ final class ReadPart {
         d.ready(save);
         d.tables(save, ReadPart::theirs);
         letGo(save);
+        held(save);
     }
 
     /** What the world holds is known: nobody needs to walk in. */
@@ -182,6 +212,7 @@ final class ReadPart {
         });
         d.tables("next", ReadPart::theirs);
         letGo("next");
+        held("next");
     }
 
     private void escape() {
@@ -195,6 +226,7 @@ final class ReadPart {
         d.ready("escape");
         d.tables("escape", ReadPart::theirs);
         letGo("escape");
+        held("escape");
     }
 
     private void aModFails() {
@@ -208,6 +240,7 @@ final class ReadPart {
         d.ready("broken");
         d.tables("broken", ReadPart::theirs);
         letGo("broken");
+        held("broken");
     }
 
     /** The last thing: the game ends with a reading half done. What is left of it is looked at as the game's program ends. */

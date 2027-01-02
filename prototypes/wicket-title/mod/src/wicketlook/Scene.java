@@ -105,7 +105,7 @@ final class Scene {
             case "menu" -> { new DoorPart(this, false).menu(); quit(); }
             case "maps" -> { new DoorPart(this, false).maps(); quit(); }
             // its last step closes the game itself, and what it finds then is the end
-            case "read" -> new ReadPart(this, new DoorPart(this, false)).play();
+            case "read", "read-cut" -> { new ReadPart(this, new DoorPart(this, false)).play(!PART.equals("read-cut"), !PACK || PART.equals("read-cut")); if (PACK && PART.equals("read")) quit(); }
             case "hall" -> { new HallPart(this, new DoorPart(this, false)).play(); quit(); }
             case "start-own" -> { new DoorPart(this, false).start(); quit(); }
             case "asleep-own" -> { new DoorPart(this, false).asleep(); killedGame(); }

@@ -33,6 +33,15 @@ The game keeps every value of "the" session in one field each, and the two [take
 - **Only for a world chosen in the castle** and for the data of a new one. Every other opening is the game's own.
 - **`read_apart = false`** brings the game's own way back, if a mod can't bear it.
 
+In the whole pack, 2027-01-01, four copies of one world by turns, with a heap of 6 GB:
+
+| Until the world's server begins | Longest picture | All over 50 ms together | The reading |
+|---|---|---|---|
+| On Wicket's thread | 0.12 and 0.13 s | 0.12 and 0.18 s | 3.1 and 3.3 s |
+| The game's own way | 1.1 and 1.2 s | 1.9 and 2.1 s | 2.8 and 3.0 s |
+
+**What is read is the same,** entry by entry: 46,000 recipes, tags, advancements, loot tables and registry entries beside three ordinary openings. One thing is chance at every opening, with Wicket or without: KubeJS puts the recipes into a hash map from several threads at once (`RecipesKubeEvent.applyChanges`), so two that share a slot of it stand in the order in which their threads came. In the pack that is 1 pair of 197 milling recipes (coal and a glowflower) and 10 of 562 cutting recipes. The trial puts those pairs in order and compares the rest as it stands.
+
 1. **Wicket takes over at the last step** of the game's own way, `Minecraft.doWorldLoad`. Every question has been asked by then: BCLib's repair, a backup, experimental settings.
 2. Its server starts in the game, and the game joins it unseen. The world ticks and its land is drawn in the background (`Beside`).
 3. It is `READY` when most of the land in view is there, nothing new has come for half a second and all of it is drawn. A world that is stuck is taken as it is: once no new land has come for a minute, or after five minutes in all.

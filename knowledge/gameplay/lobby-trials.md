@@ -170,7 +170,6 @@ So the real lobby should look at the free memory before it starts its process, a
 - The first world of a session beside the lobby, and a save with real quests, stages and trains in it.
 - The crossing with shaders, sound, more than a minute side by side.
 - A chosen world that is a multiplayer server; a crash of either side.
-- Wicket 0.12.0 in the whole pack with its saves compared (`run.js pack door`, 16.5 GB free). Its way back is played there, and the saves are compared in the small game and, in the pack, with the code before its last three changes. Owed with 0.13.0.
 
 ## The Doorway
 

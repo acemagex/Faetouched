@@ -65,12 +65,13 @@ final class Digest {
             s.reloadableRegistries().get().registries().forEach(e -> { for (var k : e.value().keySet()) o.add("reloadable " + e.key().location() + " " + k); });
             RegistryOps<JsonElement> ops = s.registryAccess().createSerializationContext(JsonOps.INSTANCE);
             // which of two recipes for the same things wins goes by their order
-            Map<Object, StringBuilder> order = new LinkedHashMap<>();
+            Map<Object, List<ResourceLocation>> order = new LinkedHashMap<>();
             for (RecipeHolder<?> h : s.getRecipeManager().getRecipes()) {
                 o.add("recipe " + h.id() + " " + h.value().getClass().getName() + " " + hash(ops, h));
-                order.computeIfAbsent(BuiltInRegistries.RECIPE_TYPE.getKey(h.value().getType()), k -> new StringBuilder()).append(h.id()).append(' ');
+                order.computeIfAbsent(BuiltInRegistries.RECIPE_TYPE.getKey(h.value().getType()), k -> new ArrayList<>()).add(h.id());
             }
-            order.forEach((k, v) -> o.add("order " + k + " " + Integer.toHexString(v.toString().hashCode())));
+            int slots = slots(s.getRecipeManager().getRecipes().size());
+            order.forEach((k, v) -> o.add("order " + k + " " + Integer.toHexString(withoutChance(v, slots).hashCode())));
             for (AdvancementHolder a : s.getAdvancements().getAllAdvancements()) holds("advancement " + a.id(), Advancement.CODEC, ops, a.value(), o);
             DataPackRegistriesHooks.getDataPackRegistriesWithDimensions().forEach(r -> dataPacks(s.registryAccess(), r, o));
             LootDataType.values().forEach(t -> loot(s.reloadableRegistries().get(), t, o));
@@ -83,6 +84,23 @@ final class Digest {
             write("tables-" + label, o);
         } finally { if (planted != null) planted.set(!planted.get()); }
     }
+
+    /**
+     * KubeJS puts the recipes into a hash map from several threads at once (RecipesKubeEvent.applyChanges). Two that share a slot of it then stand
+     * in the order in which their threads came, at every reading of a world's data by anybody. Those are put in the order of their names; all else stays as it is.
+     */
+    private static List<ResourceLocation> withoutChance(List<ResourceLocation> ids, int slots) {
+        List<ResourceLocation> o = new ArrayList<>(ids);
+        for (int from = 0, to; from < o.size(); from = to) {
+            for (to = from + 1; to < o.size() && slot(o.get(to), slots) == slot(o.get(from), slots); ) to++;
+            Collections.sort(o.subList(from, to));
+        }
+        return o;
+    }
+
+    /** As java.util.HashMap does it. */
+    private static int slot(ResourceLocation id, int slots) { int h = id.hashCode(); return (h ^ h >>> 16) & slots - 1; }
+    private static int slots(int things) { int n = 16; while (things > n * 3 / 4) n *= 2; return n; }
 
     /** SpectreLib keeps settings of its own beside the loader's. */
     private static void spectre(List<String> o) {
@@ -177,7 +195,7 @@ final class Digest {
     static int lands;
 
     /** After a world was closed: how many worlds, servers and players the game still holds, once all that nobody needs was thrown away. */
-    static void kept(String save) {
+    static long kept(String save) {
         try {
             String all = (String) ManagementFactory.getPlatformMBeanServer().invoke(new ObjectName("com.sun.management:type=DiagnosticCommand"), "gcClassHistogram", new Object[] {new String[0]}, new String[] {String[].class.getName()});
             List<String> lines = all.lines().map(String::strip).toList();
@@ -187,7 +205,9 @@ final class Digest {
                 o.append(c.substring(c.lastIndexOf('.') + 1)).append(' ').append(lines.stream().map(l -> l.split("\\s+")).filter(l -> l.length > 3 && l[3].equals("net.minecraft." + c)).map(l -> l[1]).findFirst().orElse("0")).append(", ");
             lands = Integer.parseInt(o.substring("ClientLevel ".length(), o.indexOf(",")));
             String[] total = lines.get(lines.size() - 1).split("\\s+");
-            Scene.line("kept", "save", save, "what", o + "in all " + Long.parseLong(total[2]) / (1 << 20) + " MB");
+            long mb = Long.parseLong(total[2]) >> 20;
+            Scene.line("kept", "save", save, "what", o + "in all " + mb + " MB");
+            return mb;
         } catch (JMException | IOException e) { throw new IllegalStateException(e); }
     }
 

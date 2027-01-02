@@ -136,8 +136,11 @@ function judge(texts, pack) {
 const READ = { read1: "on Wicket's thread", read2: "in the game's own way", read3: "in the game's own way", read4: "on Wicket's thread", next: 'after another was given up while it was read', escape: 'with Escape pressed meanwhile', broken: 'after a mod had failed in it' };
 const KINDS = ['id', 'tag', 'key', 'reloadable', 'recipe', 'order', 'advancement', 'holds', 'function', 'config'];
 
+/** In the whole pack the worlds of a start are these. */
+const OF_A_START = { all: () => true, read: (n) => /^read/.test(n), 'read-cut': (n) => !/^read/.test(n) };
+
 /** texts: the tables of ReadPart. Three ordinary openings say what differs by itself. */
-function judgeRead(texts) {
+function judgeRead(texts, played = 'all') {
   const out = [], say = (ok, name, more) => out.push({ ok: !!ok, name, more: typeof more === 'string' ? more : JSON.stringify(more) });
   const raw = (n) => texts['tables-' + n] || [], even = steady(NORMAL.map(raw)), T = (n) => even(raw(n)), first = T('normal1');
   const sums = raw('normal1').filter((l) => RECIPE.test(l)).length, left = first.filter((l) => RECIPE.test(l)).length, untold = first.filter((l) => l.startsWith('untold ')).length;
@@ -146,8 +149,8 @@ function judgeRead(texts) {
   const own = new Set(NORMAL.slice(1).flatMap((n) => differences(first, T(n))).map(about)), strange = (l) => !own.has(about(l));
   say(NORMAL.every((n) => raw(n).length > 1000) && own.size < 20, 'the ordinary openings are nearly alike', `${own.size}: ${[...own].slice(0, 20).join('; ')}`);
   const lost = differences(first, T('planted')).filter(strange);
-  say(lost.length <= 4 && lost.some((l) => l.startsWith('- recipe ')) && lost.some((l) => l.startsWith('- advancement ')), 'control: a recipe and an advancement that a mod lost while it was read are found', lost.slice(0, 8));
-  for (const [n, how] of Object.entries(READ)) {
+  if (played !== 'read-cut') say(lost.length <= 4 && lost.some((l) => l.startsWith('- recipe ')) && lost.some((l) => l.startsWith('- advancement ')), 'control: a recipe and an advancement that a mod lost while it was read are found', lost.slice(0, 8));
+  for (const [n, how] of Object.entries(READ).filter(([n]) => OF_A_START[played](n))) {
     const d = differences(first, T(n)).filter(strange);
     say(raw(n).length > 1000 && !d.length, `${n}, read ${how}: it holds the same as after an ordinary opening, entry by entry`, raw(n).length ? `${d.length}: ${d.slice(0, 10).join('; ')}` : 'not written');
   }
@@ -177,8 +180,8 @@ const READ_FAULTS = {
   'nothing that can be compared': (t) => { NORMAL.forEach((n, k) => { t['tables-' + n] = t['tables-' + n].map((l) => l.replace(/^(advancement a:a[1-6]\d?) .*$/, '$1 ' + (k + 1))); }); },
 };
 
-function reportRead(dir) {
-  const rows = judgeRead(read(dir));
+function reportRead(dir, played) {
+  const rows = judgeRead(read(dir), played);
   for (const x of rows) console.log(`${x.ok ? 'ok  ' : 'FAIL'} ${x.name}: ${x.more}`);
   return rows.filter((x) => !x.ok).length;
 }
