@@ -18,6 +18,8 @@
 //
 //   node run.js [pack] door once   the same as far as the first way back: one world through the door, and what other threads and EMI find at the step
 //
+//   node run.js pack door once straight   the same with no world opened as always before it: what the door costs in memory on a player's evening
+//
 //   node run.js door wait   who waits behind the door can be hurt, and the first blow brings the player there; and the way out of a world
 //                        through its door (WaitPart)
 //
@@ -27,8 +29,10 @@
 //   node run.js [pack] door stand  "Save and Quit" leaves the world standing behind the castle's door: back into it, or away until it fades, and what
 //                        the disk holds meanwhile (StandPart)
 //
-//   node run.js door page   without a castle: the page for a new world is left after World Preview has drawn its map, beside C2ME;
-//                        first with the Fixes' world_preview_put_away off, where that must fail (--fixes <jar> for Fixes that have it)
+//   node run.js [pack] door page   without a castle: the page for a new world with World Preview's map (PagePart), beside C2ME. Once as it
+//                        ships, once with the Fixes' world_preview_no_standstill off, and with few mods first with world_preview_put_away off:
+//                        there the picture must stand still, and here the page must not be left. The land must be the same (--fixes <jar>)
+//   node run.js [pack] door page left   of that only who leaves while the map's server is made, with one world from a finished map as the control
 //
 //   node run.js pack door start --press-accept   Wicket's own castle and nothing lent: the yes, its process, the hall, one world through the door
 //                        and back; then a second start, where the game is killed while the castle sleeps behind that world
@@ -46,7 +50,9 @@
 //   --fixes <jar>        this Faetouched Fixes in place of the pack's own
 //   --add <jar>          with "pack": this jar in place of the installed one of the same mod (may repeat). Wicket and the Fixes too
 //   --overlay <folder>   with "pack": this tree over the copy's game folder, e.g. <folder>/kubejs/... (may repeat)
+//   --world <folder>     with "pack door": a copy of this world in place of the one that was played last
 //   --heap <MB>          the game's heap in place of the trial's own (HEAP_MB below); not for a part that plays with the launcher's
+//   --times-told         a fact that missed only by a time is told (TOLD) and fails nothing: for a computer that may be slower than this one (times.js)
 //   --castle-heap <MB>   the same for the castle that is lent. Both end at once when they run out of it, and the trial fails
 //   --beside <folder>    lets one other test client run beside this one: the one whose --work is that folder (../performance/neighbour.js).
 //                        Only for the trial of two at once: in a client's turn the PC's line names it. Neither goes with a castle of
@@ -71,6 +77,7 @@ const { withBuildSlot } = require(path.join(env.repo, 'tools/headless-slots.js')
 const { watcher } = require('./author.js');
 const hidden = require(path.join(env.repo, 'tools/hidden-desktop.js'));
 
+const { onlyLate } = require('./times.js');
 const argv = process.argv.slice(2);
 if (!['build', 'server', 'check'].includes(argv[0]) && hidden.again(argv)) return;
 const at = argv.indexOf('--work');
@@ -78,11 +85,14 @@ const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-ti
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
 const beside = folder(argv, work, env.fail), isNeighbour = neighbour(beside);
 if ((beside || process.env.FAETOUCHED_CLIENT_TURN) && argv.includes('--press-accept')) env.fail('--press-accept starts a javaw.exe, which stops a neighbour: not with --beside or in a client\'s turn');
-const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), START = DOOR && argv.includes('start'), MAPS = DOOR && argv.includes('maps'), MENU = MAPS || DOOR && argv.includes('menu'), ONCE = DOOR && argv.includes('once'), PASSAGE = argv.includes('passage'), WORKS = argv.includes('works'), FLIGHT = PASSAGE || WORKS || argv.includes('flight'), WAIT = DOOR && argv.includes('wait'), BACK = DOOR && argv.includes('back'), STAND = DOOR && argv.includes('stand'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK && (PASSAGE || WORKS) ? 30 : PACK || DOOR ? 20 : 10;
+const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), LEFT = PAGE && argv.includes('left'), START = DOOR && argv.includes('start'), MAPS = DOOR && argv.includes('maps'), MENU = MAPS || DOOR && argv.includes('menu'), ONCE = DOOR && argv.includes('once'), STRAIGHT = ONCE && argv.includes('straight'), TOLD = argv.includes('--times-told'), PASSAGE = argv.includes('passage'), WORKS = argv.includes('works'), FLIGHT = PASSAGE || WORKS || argv.includes('flight'), WAIT = DOOR && argv.includes('wait'), BACK = DOOR && argv.includes('back'), STAND = DOOR && argv.includes('stand'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK && (PASSAGE || WORKS) ? 30 : PACK || DOOR ? 20 : 10;
 if (START && !(ACCEPT && PACK)) env.fail('"start" is played with "pack" and --press-accept only');
+if (argv.includes('straight') && !(STRAIGHT && PACK)) env.fail('"straight" is played with "pack door once": it opens a world that was brought along');
 if (MENU && (!PACK || START || PAGE || ACCEPT)) env.fail('"menu" is played with "pack door", and in a castle that is lent');
 const WITHOUT = argv.includes('--without') ? argv[argv.indexOf('--without') + 1] || '' : null;
 if (WITHOUT !== null && (!/^[a-z0-9_]+$/.test(WITHOUT) || !PACK || !DOOR || START || PAGE || MENU)) env.fail('--without wants the name of a fix, and "pack door"');
+const WORLD = argv.includes('--world') ? path.resolve(argv[argv.indexOf('--world') + 1] || '') : null;
+if (WORLD && (!PACK || !DOOR || !fs.existsSync(path.join(WORLD, 'level.dat')))) env.fail('--world wants the folder of a world, and "pack door"');
 if (ACCEPT) {
   // a game that somebody plays is never answered for: not in the launcher's folder, not under any instance
   const real = (p) => { let q = p; while (!fs.existsSync(q)) q = path.dirname(q); return path.join(fs.realpathSync.native(q), path.relative(q, p)).toLowerCase() + path.sep; };
@@ -95,11 +105,12 @@ const game = PACK ? path.join(work, 'pack/client') : path.join(work, 'game'), sh
 const megabytes = (name) => { const n = Number(argv[argv.indexOf(name) + 1]); return !argv.includes(name) ? 0 : n >= 100 && n <= 16000 ? n : env.fail(name + ' wants megabytes, 100 to 16000'); };
 const GIVEN = megabytes('--heap'), CASTLE_MB = megabytes('--castle-heap') || 2560;
 const USUAL_MB = PACK ? (DOOR ? 8000 : FLIGHT ? 6000 : 5000) : DOOR || FLIGHT ? 3000 : 2000, HEAP_MB = GIVEN || USUAL_MB;
-const NEEDS_GB = (PACK ? (DOOR ? 15 : 13) : DOOR || FLIGHT ? 8 : 6) + (HEAP_MB - USUAL_MB) / 1000; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
+// "pack door once" with 5120 MB and a castle of 1536 took 9.2 GB (2027-01-01), and asks for 10.6
+const NEEDS_GB = (PACK ? (PAGE ? 12 : ONCE ? 14.5 : DOOR ? 15 : 13) : DOOR || FLIGHT ? 8 : 6) + (HEAP_MB - USUAL_MB + CASTLE_MB - 2560) / 1000; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
 const slash = (p) => p.split(path.sep).join('/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // what Wicket's own start gives its server (start/Launch.java), save that the terms were settled for this one by whoever set it up
-const CASTLE_JAVA = [`-Xmx${CASTLE_MB}M`, '-XX:+UseSerialGC', '-XX:TieredStopAtLevel=1', '-XX:ReservedCodeCacheSize=192M', '-XX:MetaspaceSize=256M', '-XX:MaxNewSize=640M', '-XX:+UseCompactObjectHeaders'];
+const CASTLE_JAVA = [`-Xmx${CASTLE_MB}M`, '-XX:+UseSerialGC', '-XX:TieredStopAtLevel=1', '-XX:ReservedCodeCacheSize=192M', '-XX:MetaspaceSize=256M', '-XX:MaxNewSize=640M', ...(env.javaVersion() >= 25 ? ['-XX:+UseCompactObjectHeaders'] : [])];
 // Without memory a game goes on half alive and its scene never ends. With this Java ends it at the first lack, with exit code 3 and one line, but
 // no crash report. For the trial's own two only, never in what Wicket ships. A lack of direct memory it doesn't see: that one is thrown by Java's library
 const ENDS_WITHOUT_MEMORY = '-XX:+ExitOnOutOfMemoryError';
@@ -231,7 +242,7 @@ function prepare(test) {
     fs.cpSync(path.join(from, 'mods/.index'), path.join(game, 'mods/.index'), { recursive: true });
     fs.mkdirSync(path.join(game, 'local'), { recursive: true });
     for (const f of fs.readdirSync(path.join(from, 'local'))) if (f.endsWith('.json')) fs.copyFileSync(path.join(from, 'local', f), path.join(game, 'local', f));
-    if (DOOR) bringWorld();
+    if (DOOR && !PAGE) bringWorld();
     overlays.forEach(layOver);
     if (!/^soundCategory_master:0\.0\r?$/m.test(fs.readFileSync(path.join(game, 'options.txt'), 'utf8'))) env.fail('the copy is not muted');
   } else {
@@ -260,12 +271,14 @@ function shaders() {
   for (const j of ['sodium-neoforge-', 'iris-neoforge-'].map(packJar)) fs.copyFileSync(j, path.join(game, 'mods', path.basename(j)));
 }
 
+/** The one of the Fixes that a start goes without. */
+const GOES_WITHOUT = { 'page-unmended': 'world_preview_put_away', 'page-waits': 'world_preview_no_standstill', 'door-without': WITHOUT };
 const heapOf = (part) => (/own$/.test(part) ? env.heapMax : HEAP_MB);
 /** What Prism's launcher hands to Java. No account is read: an offline test name. */
 function commandLine(part) {
   const { v, base, jars } = classPath();
   const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
-  return [`-Xms${Math.min(512, HEAP_MB)}m`, `-Xmx${heapOf(part)}m`, ENDS_WITHOUT_MEMORY, ...(PACK ? env.jvmArgs : []), ...(part === 'page-unmended' ? ['-Dfaetouched.fixes.world_preview_put_away=false'] : []), ...(part === 'door-without' ? [`-Dfaetouched.fixes.${WITHOUT}=false`] : []), ...v.arguments.jvm.map(sub), '-cp', jars.join(';'), v.mainClass, ...v.arguments.game,
+  return [`-Xms${Math.min(512, HEAP_MB)}m`, `-Xmx${heapOf(part)}m`, ENDS_WITHOUT_MEMORY, ...(PACK ? env.jvmArgs : []), ...(GOES_WITHOUT[part] ? [`-Dfaetouched.fixes.${GOES_WITHOUT[part]}=false`] : []), ...v.arguments.jvm.map(sub), '-cp', jars.join(';'), v.mainClass, ...v.arguments.game,
     '--username', 'LobbyTest', '--version', '1.21.1', '--gameDir', game, '--assetsDir', path.join(env.prism, 'assets'), '--assetIndex', '17', '--uuid', '00000000000040008000000000000001',
     '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1280', '--height', '720'];
 }
@@ -376,8 +389,8 @@ function castleSwitch(on, freeMb) {
 /** One start of the game. What an earlier part left in the castle's folder, the player's yes above all, stays for the next. */
 /** The world that was played last, as a copy: real quests, stages and what mods keep. The game's own folder is only read. */
 function bringWorld() {
-  const saves = path.join(env.main, 'minecraft/saves'), played = (d) => fs.statSync(path.join(saves, d, 'level.dat')).mtimeMs;
-  const last = fs.readdirSync(saves).filter((d) => fs.existsSync(path.join(saves, d, 'level.dat'))).sort((a, b) => played(b) - played(a))[0];
+  const saves = WORLD ? path.dirname(WORLD) : path.join(env.main, 'minecraft/saves'), played = (d) => fs.statSync(path.join(saves, d, 'level.dat')).mtimeMs;
+  const last = WORLD ? path.basename(WORLD) : fs.readdirSync(saves).filter((d) => fs.existsSync(path.join(saves, d, 'level.dat'))).sort((a, b) => played(b) - played(a))[0];
   if (!last) env.fail('no world to copy');
   fs.rmSync(path.join(game, 'saves'), { recursive: true, force: true });
   fs.cpSync(path.join(saves, last), path.join(game, 'saves/source'), { recursive: true, filter: (f) => path.basename(f) !== 'session.lock' });
@@ -504,9 +517,9 @@ function hitches(out, lines) {
 function judge({ part, out }) {
   const file = path.join(out, 'wicketlook/results.jsonl');
   const lines = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim().split('\n').map((l) => JSON.parse(l)) : [];
-  const facts = lines.filter((l) => l.kind === 'fact'), bad = facts.filter((f) => !f.ok), ended = lines.some((l) => l.kind === 'end');
+  const facts = lines.filter((l) => l.kind === 'fact'), told = (f) => TOLD && onlyLate(f), bad = facts.filter((f) => !f.ok && !told(f)), ended = lines.some((l) => l.kind === 'end');
   console.log(`\n== ${part}`);
-  for (const f of facts) console.log(`${f.ok ? 'ok  ' : 'FAIL'} ${f.name}${f.detail ? '  (' + f.detail.slice(0, 400) + ')' : ''}`);
+  for (const f of facts) console.log(`${f.ok ? 'ok  ' : told(f) ? 'TOLD' : 'FAIL'} ${f.name}${f.detail ? '  (' + f.detail.slice(0, 400) + ')' : ''}`);
   const s = (ms) => (ms / 1000).toFixed(1) + ' s';
   for (const l of lines) {
     if (l.kind === 'first') console.log(`time: the first screen (${l.screen}) ${s(l.ms)} after the game was started`);
@@ -565,7 +578,37 @@ function judge({ part, out }) {
     const log = path.join(out, 'latest.log');
     for (const x of saves.judgeLog(fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '')) { console.log(`${x.ok ? 'ok  ' : 'FAIL'} ${x.name}${x.ok ? '' : ': ' + x.more}`); if (!x.ok) more++; }
   }
+  if (['page', 'page-left', 'page-waits'].includes(part)) {
+    const log = path.join(out, 'latest.log'), text = fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '';
+    const wrong = text.split(/\r?\n/).filter((l) => /\/(ERROR|FATAL)\] \[world_preview\//.test(l) || /\/(WARN|ERROR)\] \[faetouched_fixes\/.*world_preview/.test(l));
+    console.log(`${text && !wrong.length ? 'ok  ' : 'FAIL'} neither World Preview nor its fixes complain in the log${wrong.length ? ': ' + wrong.slice(0, 4).join(' | ').slice(0, 900) : ''}`);
+    if (!text || wrong.length) more++;
+  }
   return ended && !bad.length && facts.length && !more ? 0 : 1;
+}
+
+/** The start with the mend against the one without it: what the maps and the worlds of the same seeds are. */
+function sameLand(played) {
+  const land = (part, of, seed, when) => {
+    const p = played.find((x) => x.part === part), file = p && path.join(p.out, 'wicketlook/results.jsonl');
+    const l = !file || !fs.existsSync(file) ? [] : fs.readFileSync(file, 'utf8').trim().split('\n').map((x) => JSON.parse(x)).filter((x) => x.kind === 'land' && x.of === of && x.seed === seed && (!when || x.when.startsWith(when)));
+    return l.length === 1 ? l[0].places : null; // none, or two where one was meant: nothing to hold against the other
+  };
+  const twelve = (a) => a && a.filter((x) => !/^seed /.test(x)).length === 12;
+  let bad = 0;
+  const say = (name, a, b, same = true) => {
+    const ok = twelve(a) && twelve(b) && (JSON.stringify(a) === JSON.stringify(b)) === same, differ = a && b ? a.map((x, i) => (x === b[i] ? null : `${x} / ${b[i]}`)).filter(Boolean) : [];
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok && same ? '' : `  (${!a || !b ? 'one of them is missing' : `${differ.length} differ, as ${differ[0]}`})`}`);
+    if (!ok) bad++;
+  };
+  console.log('\n== the same land with the mend and without it, at twelve places');
+  const world = land('page-waits', 'world', 'tulips');
+  say('the map of "tulips"', land('page-waits', 'map', 'tulips'), land('page', 'map', 'tulips'));
+  say('a world made after its map was drawn: biome, climate, height of the ground', world, land('page', 'world', 'tulips', 'after'));
+  say('a world made while the server of its map was made', world, land('page', 'world', 'tulips', 'while'));
+  say('the map of "roses", typed while the server for "tulips" was made', land('page-waits', 'map', 'roses'), land('page', 'map', 'roses'));
+  say('control: the two seeds are told apart', land('page', 'map', 'tulips'), land('page', 'map', 'roses'), false);
+  return bad;
 }
 
 (async () => {
@@ -585,10 +628,10 @@ function judge({ part, out }) {
   const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : PASSAGE ? '-passage' : WORKS ? '-works' : FLIGHT ? '-flight' : '')), played = [];
   fs.rmSync(all, { recursive: true, force: true });
   // the first start finds nothing in the computer's memory yet, so the two whose times are compared come after it
-  const parts = START ? ['start-own', 'asleep-own'] : MENU ? [MAPS ? 'maps' : 'menu'] : PAGE ? ['page-unmended', 'page'] : WAIT ? ['wait'] : BACK ? ['back'] : STAND ? ['stand'] : ONCE ? ['door-once'] : WORKS ? ['works', 'works-next'] : PASSAGE ? (PACK || argv.includes('plain') ? ['passage'] : ['passage', 'passage-shaders']) : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
+  const parts = START ? ['start-own', 'asleep-own'] : MENU ? [MAPS ? 'maps' : 'menu'] : LEFT ? ['page-left'] : PAGE ? [...(PACK ? [] : ['page-unmended']), 'page-waits', 'page'] : WAIT ? ['wait'] : BACK ? ['back'] : STAND ? ['stand'] : ONCE ? [STRAIGHT ? 'door-straight' : 'door-once'] : WORKS ? ['works', 'works-next'] : PASSAGE ? (PACK || argv.includes('plain') ? ['passage'] : ['passage', 'passage-shaders']) : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
   for (const part of parts) {
     played.push(await play(test, part, all));
     if (played.at(-1).why) break; // stopped from outside: the next would fare no better
   }
-  process.exit(played.map(judge).some(Boolean) || played.some((p) => p.why) || played.length < parts.length ? 1 : 0); // the meter runs for ever, and would keep this open with the whole computer held
+  process.exit(played.map(judge).concat(PAGE && !LEFT ? sameLand(played) : 0).some(Boolean) || played.some((p) => p.why) || played.length < parts.length ? 1 : 0); // the meter runs for ever, and would keep this open with the whole computer held
 })();

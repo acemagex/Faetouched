@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "block": "effluvia:test_rotting",
+  "gas": "effluvia_test:rising",
+  "layers": 2,
+  "turns_into": "effluvia:test_giving"
+}

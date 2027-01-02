@@ -60,6 +60,15 @@ By menu, the same night:
 - **Question 15: yes, a tiny player climbs** rough walls, bark and curtains. It is built with the movement, not after it.
 - **Question 17: a big player can't break into a found tiny place,** and its chests open only for tiny hands. What players build themselves can be broken as usual.
 
+## What They Decided About Tiny Blocks, 2027-01-01
+
+By menu:
+
+- **Question 28, what a tiny block costs: "True to size. Since their inventory shrinks and grows with them, it makes reasonable sense."** One real block makes 4,096 tiny ones, and 4,096 tiny ones make a real block again. My pick had been 64, for good.
+- **Question 29, what a big hand gets that breaks a tiny house: "The house as an item".** The whole real block comes off as one item with everything still in it, chests too, and can be put down somewhere else. Built in Dwindle 0.8.0 ([carried](../../../suite/dwindle/docs/tiny-blocks.md#carried)).
+- **Which way it stands when it is set down: "A", turned with you.** The side you looked at when you took it faces you again, so you choose where the door goes. Not chosen: by the compass, as it stood; and turned with you, but by the compass while sneaking.
+- **Where left-over tiny blocks go: "Allowing players to carve out pixels while tiny should yield a block but that has to be a separate amount or we could just duplicate by placing a full block, shrinking, mining it out, growing, repeat. We will do A+B, if they have the pouch."** A is a thing of its own in the bag, one slot for each kind; B is one pouch for all kinds. So real and tiny blocks are two amounts, a pouch is an item one has or hasn't, and a tiny hand may carve real blocks. Nothing of it is built yet.
+
 ## The Answer
 
 **Yes, it is viable, if it has a border. Anywhere, that border is a rule:** what isn't mended yet is refused while tiny, and you can always grow back ([page 8](8-anywhere.md)). The game can already make a body 1/16 as large, and nearly every system of the suite keeps working for it, because they aim from the eyes. What is missing falls into three heaps: some thirty small mends (camera, steps, offsets), one large new part (tiny blocks), and tiny creatures that find their own way.
@@ -91,13 +100,6 @@ Numbers stay as they were first given; those answered are gone from here.
 | 23 | Do the refusals hold in creative too? | Yes, all of them. Growing back is one key |
 | 24 | What does the shrinking thing look like, and how does one come by it? | A stand-in, the Dwindling Draught, with one of the game's pictures. No recipe: creative or a command gives it |
 | 25 | May a full-size creature that doesn't notice you still hurt you by touch, as a slime does? | Yes, as the game has it. It doesn't come for you, but don't stand under it |
-
-**Later, each with its step.**
-
-| # | Question | Options | My pick |
-|---|---|---|---|
-| 28 | What does a tiny block cost? (before tiny hands place any) | A. One real block makes 64 tiny ones, for good; a piece of furniture makes one small piece. B. True to size: 4,096 to one, and back. C. Nothing | A |
-| 29 | What does a big hand get that breaks a tiny house? (next) | A. The whole real block as one item, with everything in it, and it stands as before where it is set down. B. What lay in the chests; the house is gone, as now | A |
 
 Question 11, a trial of Gulliver Unbound, falls away: step 1 shows the same with our own numbers.
 

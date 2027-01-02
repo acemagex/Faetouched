@@ -1,6 +1,6 @@
 ---
 title: "Faetouched Fixes: World Preview"
-summary: "Five fixes that make World Preview's map the land its seed gives, keep a running world untouched by it, and shorten the wait."
+summary: "Six fixes that make World Preview's map the land its seed gives, keep a running world untouched by it, and keep the page moving."
 kind: reference
 status: active
 updated: 2027-01-01
@@ -65,11 +65,20 @@ Two more, `world_preview_put_away` (a map can be closed beside C2ME) and `world_
 - **Beside `world_preview_cooked_tags`:** both wrap the same call. The second reading allows its functions no command that needs a right (level 0), so they fail there and mark the tags as cooked. The first reads at level 2, as the game's own page does. Whichever of the two lies outside, the mark stays as it was.
 - **Each seed still has a reading of its own.** Mods keep the seed inside those registries, so two seeds must not share them.
 
+## `world_preview_no_standstill` (client)
+
+- **Targets:** `world_preview 1.3.1`.
+- **Problem:** in the whole pack a stand-in takes 1.3 to 1.8 s to make. World Preview makes it on a thread of its own, and then lets the game's thread wait for it (`CompletableFuture.get` in the middle of `PreviewContainer.updateSettings_real`). So the picture stands still once for each seed, and with it the castle in which Wicket shows the map.
+- **Fix:** the method ends where it would begin to wait, and runs once more, from its beginning to its end, when the stand-in is made (`NoStandstillMixin`, `Preparation`). In this second run it keeps the stand-in, takes the colours of the first run, since the biomes are numbered by them, and makes nothing. What it does before the wait takes a few milliseconds.
+- **Meanwhile the map's place says "Initializing preview...",** as it does while the data is read. The map comes no sooner than before.
+- **Nothing is done side by side that came one after the other before.** The data of the next map is read only when the making is over, since mods keep what belongs to the data read last in fields of their own.
+- **Whoever leaves while a stand-in is being made waits for the rest of it,** with a picture that stands still, as before this fix: with another tab, with Escape, with "Create New World" or with the map's own settings. All of them have World Preview put away what it has (`WorkManager.cancel`), and a making can't be stopped halfway (`PutAwayInTurnMixin`). That map isn't drawn any more.
+
 ## The Word That the Map Is Right
 
 With the first three fixes armed, and beside C2ME `world_preview_put_away` as well, Faetouched Fixes sends the mod `wicket` a message of NeoForge's (`InterModComms`, method `true_map`). A mod that shows this map in a place of its own waits for that word, so an update of any of these mods takes the map away instead of showing a wrong one. The word isn't sent either, and the log has an error, when a mod that is there no longer has one of the fields that `RunningWorld` notes.
 
-What is sent is a `BooleanSupplier`: whether data is being read for a map right now, one that was put away meanwhile included. Whoever makes a world waits until it says no.
+What is sent is a `BooleanSupplier`: whether data is being read for a map right now or its stand-in is being made, one that was put away meanwhile included. Whoever makes a world waits until it says no.
 
 ## What Stays
 

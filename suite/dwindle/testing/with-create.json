@@ -1,0 +1,3 @@
+[
+  { "id": "dwindle-tiny-create", "cmd": "dwindle test row tiny-create", "waitFor": "\\[dwindle-test\\] tiny-create ok", "failOn": "\\[dwindle-test\\] tiny-create FAIL", "timeoutMin": 3 }
+]

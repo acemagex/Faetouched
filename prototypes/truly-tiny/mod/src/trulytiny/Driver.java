@@ -56,10 +56,14 @@ public final class Driver {
     public Driver() {
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> tick());
         world();
-        new Scene(this).script();
+        // listed once the world is open: while the mods load no item of theirs can be asked for yet
+        section("the scene is listed");
         client(() -> {
-            say(part("over"));
-            Minecraft.getInstance().stop();
+            new Scene(this).script();
+            client(() -> {
+                say(part("over"));
+                Minecraft.getInstance().stop();
+            });
         });
     }
 

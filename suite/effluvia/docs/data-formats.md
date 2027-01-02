@@ -1,22 +1,23 @@
 ---
 title: "Effluvia Data Formats"
-summary: "Effluvia's seven kinds of data file (gas, reaction, intake, sensor, mask, detector, bleach) and what makes a file bad."
+summary: "Effluvia's eight kinds of data file (gas, reaction, intake, sensor, mask, detector, bleach, emission) and what makes a file bad."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2027-01-01
 covers:
   - suite/effluvia/src/main/java/dev/acemagex/effluvia/data/**
   - suite/effluvia/schemas/**
 relates_to:
   - suite/effluvia/docs/engine.md
   - suite/effluvia/docs/gear.md
+  - suite/effluvia/docs/land.md
 ---
 
 # Effluvia Data Formats
 
 Files lie in `data/<namespace>/effluvia/<kind>/<path>.json` and are read on every data load, `/reload` included. The schemas in `suite/effluvia/schemas/` describe every key with its range and default; this page says what they cannot.
 
-The [engine](engine.md) carries out gases, reactions and bleaching. What intakes, sensors, masks and detectors do is in [Gear](gear.md).
+The [engine](engine.md) carries out gases, reactions and bleaching. What intakes, sensors, masks and detectors do is in [Gear](gear.md), and what an emission does in [Gas in the Land](land.md).
 
 ## When a File Is Bad
 
@@ -120,6 +121,17 @@ A reaction with `bleach_radius` turns these blocks plain:
 ```json
 { "format": 1, "order": 10, "from": "#minecraft:wool", "to": "minecraft:white_wool" }
 ```
+
+## Emission
+
+A block that gives off gas by itself:
+
+<!-- schema: effluvia_emission -->
+```json
+{ "format": 1, "block": "example:rotting_log", "gas": "example:marsh_gas", "chance": 0.5, "turns_into": "example:rotten_log", "turn_chance": 0.02 }
+```
+
+The block must be one that `EffluviaApi.giving` made; any other is a fault, since it would give nothing. Only one file may name a block.
 
 ## The Pack's Files
 
