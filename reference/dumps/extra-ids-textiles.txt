@@ -112,3 +112,34 @@ minecraft:entity.bat.hurt
 minecraft:entity.bat.death
 # What happens on the lined frame, by file name (data/faetouched/handandhearth/process/raising_moon_silkworms.json)
 faetouched:raising_moon_silkworms
+# Sea silk, registered by minecraft/kubejs/startup_scripts/faetouched_sea_silk.js: the blocks of the gas pocket (items too), then the clam, its strand and the byssus on the water (blocks alone), then the goods (items)
+faetouched:rotting_wrack
+faetouched:wasting_wrack
+faetouched:spent_wrack
+faetouched:blackened_silt
+faetouched:seeping_silt
+faetouched:fae_clam
+faetouched:sea_silk_strand
+faetouched:byssus_on_the_water
+faetouched:byssus
+faetouched:combed_byssus
+faetouched:sea_silk_thread
+faetouched:sea_silk_on_the_loom
+faetouched:sea_silk
+# Its recipes (server_scripts/faetouched_sea_silk.js; the combing by machine is a run of data/faetouched/textile_machines.json)
+faetouched:bone_meal_from_spent_wrack
+faetouched:weave_sea_silk
+faetouched:comb_byssus
+# Its land: the feature in data/faetouched/worldgen/, the biome modifier and the biome tag, by file name, and the kind of feature, registered by Effluvia 0.1.0 (land/PocketFeature.java)
+faetouched:methane_pocket
+faetouched:add_methane_pocket
+faetouched:clam_seas
+effluvia:pocket
+# What happens at the hackle and the wheel, by file name (data/faetouched/handandhearth/process/)
+faetouched:combing_byssus
+faetouched:spinning_sea_silk
+# The sound of shears on a sheep, from the game's own sounds.json (1.21.1, asset index 17)
+minecraft:entity.sheep.shear
+# TAKE OUT once feat/real-gas-names is merged in, which lists them in extra-ids.txt: firedamp's new name, registered by startup_scripts/faetouched_gases.js there
+faetouched:methane
+faetouched:methane_cloud

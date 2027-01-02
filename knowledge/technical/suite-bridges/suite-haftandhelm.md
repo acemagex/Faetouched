@@ -99,14 +99,14 @@ The item and its looks need a restart, the data files `/reload`.
 | `faetouched:haft_doublet` | cloth, lining, points, damp, and those of the plate or the mail on it | torn cloth, a packed lining, a dented plate and rust protect less; a staved-in plate and a soaked doublet slow its wearer; slack points rattle, then come undone, and torn mail opens: both let some blows through |
 | `faetouched:haft_cap` | cloth, damp | the same |
 
-The doublet is put together on the bench: `haft_doublet_cloth`, a lining (wool, [wool cloth](../../gameplay/textiles-built.md#wool-built), rabbit hide, [linen](../../gameplay/textiles-built.md#flax-by-hand-built), `haft_sea_silk`, `haft_moon_silk` or [moon silk](../../gameplay/textiles-moon-silk.md)), and string or iron nuggets to fasten it. It can have a `haft_plate` or `haft_mail` over it, which bring the armour of their own. A stick takes the lining out, flint the plate or the mail, shears the string. Nuggets are riveted for good. Bare, both garments protect as the game's leather does.
+The doublet is put together on the bench: `haft_doublet_cloth`, a lining (wool, [wool cloth](../../gameplay/textiles-built.md#wool-built), rabbit hide, [linen](../../gameplay/textiles-built.md#flax-by-hand-built), `haft_sea_silk`, `haft_moon_silk`, [moon silk](../../gameplay/textiles-moon-silk.md) or [sea silk](../../gameplay/textiles-sea-silk.md)), and string or iron nuggets to fasten it. It can have a `haft_plate` or `haft_mail` over it, which bring the armour of their own. A stick takes the lining out, flint the plate or the mail, shears the string. Nuggets are riveted for good. Bare, both garments protect as the game's leather does.
 
 | Piece | Stops |
 |---|---|
 | wool, wool cloth | some of what is blunt (falls, falling blocks, creatures' blows: the tag `#faetouched:blunt`), half of the frost |
 | rabbit hide | some of an arrow, most of the frost, and packs down sooner |
 | `faetouched:linen` | nothing, but a doublet lined with it dries three times as fast (the item tag `faetouched:haft_dries_fast`). The number is a placeholder that the author has not settled yet; it stands in `worn_dry_fast.json` |
-| `haft_sea_silk` | nothing, but a doublet lined with it never soaks (the item tag `faetouched:haft_never_soaks`). Its iron rusts as before |
+| `haft_sea_silk`, `faetouched:sea_silk` | nothing, but a doublet lined with it never soaks (the item tag `faetouched:haft_never_soaks`). Its iron rusts as before |
 | `haft_moon_silk`, `faetouched:moon_silk` | some of magic (`#neoforge:is_magic`: potions, poison, wither, dragon's breath) |
 | `haft_mail` | some of an arrow |
 
