@@ -47,6 +47,8 @@ final class TestCommand {
                 .then(Commands.literal("mask").executes(c -> start(GearRows.mask())))
                 .then(Commands.literal("lamp").executes(c -> start(GearRows.lamp())))
                 .then(Commands.literal("sensor").executes(c -> start(GearRows.sensor())))
+                .then(Commands.literal("giving").executes(c -> start(LandRows.giving())))
+                .then(Commands.literal("pocket").executes(c -> start(LandRows.pocket())))
                 .then(Commands.literal("values").executes(c -> start(ValueRow.values())))
                 .then(Commands.literal("chain").executes(c -> start(LiveRows.chain())))
                 .then(Commands.literal("keep").executes(c -> start(LiveRows.keep())))

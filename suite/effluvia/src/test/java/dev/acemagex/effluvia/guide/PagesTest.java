@@ -110,10 +110,11 @@ class PagesTest {
         final Definitions d = new Definitions(List.of(gas("t:a", true, null), gas("t:b", false, "t:fluid")), List.of(),
                 List.of(new Definitions.Intake("t:i", "t:b", "t:ice", 5, List.of(Condition.SNOWY)), new Definitions.Intake("t:j", "t:b", "t:rock", 5, List.of(Condition.ALWAYS))),
                 List.of(new Definitions.Sensor("t:s", "t:plant", Set.of("t:b"), List.of("up"), 1, 1, 0, 20, null)),
-                List.of(new Definitions.Mask("t:m", "t:beak", Set.of("t:b"))), List.of(new Definitions.Detector("t:d", "t:lamp", Map.of("t:b", "blue"))), List.of());
+                List.of(new Definitions.Mask("t:m", "t:beak", Set.of("t:b"))), List.of(new Definitions.Detector("t:d", "t:lamp", Map.of("t:b", "blue"))), List.of(),
+                List.of(new Definitions.Emission("t:e", "t:rot", "t:b", 1, 1, null, 1)));
         assertEquals(List.of("rises", "gives t:slow 2 4", "hurts 1.5 0.5"), said(GasPage.of(d.gases().get(0), d, IDS)));
         assertEquals(List.of("sinks", "settles t:fluid 3", "gives t:slow 2 4", "hurts 1.5 0.5", "mask t:beak", "detector t:lamp", "sensor t:plant",
-                "intake t:ice when when.snowy", "intake t:rock"), said(GasPage.of(d.gases().get(1), d, IDS)));
+                "emission t:rot", "intake t:ice when when.snowy", "intake t:rock"), said(GasPage.of(d.gases().get(1), d, IDS)));
     }
 
     private static GasFile gas(final String id, final boolean rising, final String settles) {
@@ -189,7 +190,7 @@ class PagesTest {
     void onlyTheRuleABlastSetsOffSaysSo() {
         final Reaction.Explosion bang = new Reaction.Explosion(1, 1, true, false);
         final List<Reaction> rules = List.of(burst(1, "t:a", null), burst(2, "t:a", bang), burst(3, "t:a", bang), burst(4, "t:b", bang));
-        final Definitions d = new Definitions(two().gases(), rules, List.of(), List.of(), List.of(), List.of(), List.of());
+        final Definitions d = new Definitions(two().gases(), rules, List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
         assertEquals(List.of(false, true, false, true), rules.stream().map(r -> said(ReactionPage.of(r, d, IDS).notes()).contains("any_blast")).toList());
     }
 
@@ -227,7 +228,7 @@ class PagesTest {
     }
 
     private static Definitions two() {
-        return new Definitions(List.of(gas("t:a", true, null), gas("t:b", false, null)), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+        return new Definitions(List.of(gas("t:a", true, null), gas("t:b", false, null)), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
     }
 
     private static ReactionPage page(final int minLayers, final int consume, final int consumeOther, final Reaction.Result result) {
