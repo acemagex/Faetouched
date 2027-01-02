@@ -415,11 +415,16 @@ final class HandRows {
                 final long are = all.getOrDefault(Pile.kind(kind), 0L);
                 s.check(are == (long) EACH * Pile.whole(Pile.kind(kind)), "step " + i + ", " + what + ": of " + kind + " there are " + are);
             }
+            // the last thing of all needs something that stands
+            if (i >= STEPS && ground.stream().anyMatch(in -> TinyBlock.in(s.level, in).standing() > 0)) {
+                ends(s, ground, lying, did);
+                return;
+            }
         }
-        if (from < STEPS) {
-            s.later(1, () -> sum(s, kinds, from + AT_ONCE / 2, random, lying, did));
-            return;
-        }
+        s.later(1, () -> sum(s, kinds, from + AT_ONCE / 2, random, lying, did));
+    }
+
+    private static void ends(final Scene s, final List<BlockPos> ground, final Lying lying, final int[] did) {
         full(s, ground, lying, did);
         lying.close();
         LOG.info("[dwindle-test] {} {} set down, {} refused, {} taken up, {} clicks in the bag, {} times thrown away, {} picked up, {} deaths, {} heaps on the ground", s.row, did[0], did[1], did[2], did[3], did[4], did[5], did[6], did[7]);
