@@ -18,8 +18,8 @@
 //                                                of this tool beside it (see below)
 //   node tools/headless-test.js client --gb <n> --what "<why>" --minutes <n> [--folder <folder>] -- <command>  play a test
 //                                                client that measures no time; a second one may run beside it (see below)
-//   node tools/headless-test.js slots [--clients <1|2>] [--client-builds <on|off>]  how many of them at once (default 2), and
-//                                                whether builds start beside them (default off)
+//   node tools/headless-test.js slots [--clients <1|2>] [--client-builds <on|off>] [--client-servers <on|off>]  how many of them at once
+//                                                (default 2), and whether builds and bare servers start beside them (default off)
 //   node tools/headless-test.js place --what "<why>" --minutes <n> --memory <GB>  keep one pack slot for a program that
 //                                                isn't ours, beside our runs and builds (see below)
 //   node tools/headless-test.js series --what "<why>" --minutes <n> -- <command>  one bare slot for every `run --bare` the
@@ -276,7 +276,7 @@ function parseArgs(argv) {
   const extraMods = [];
   const dropMods = [];
   const jvmProps = [];
-  const values = { '--scratch': 'scratch', '--pack': 'pack', '--mods': 'mods', '--tier': 'tier', '--java': 'java', '--timeout': 'timeout', '--memory': 'memory', '--min-memory': 'minMemory', '--report': 'report', '--baseline': 'baseline', '--seed': 'seed', '--overlay': 'overlay', '--commands': 'commands', '--then': 'then', '--collect-dir': 'collectDir', '--use-working': 'useWorking', '--extra-mod': 'extraMod', '--test-world': 'testWorld', '--port': 'port', '--wait': 'wait', '--pack-slots': 'packSlots', '--other-games': 'otherGames', '--clients': 'clients', '--client-builds': 'clientBuilds', '--what': 'what', '--minutes': 'minutes', '--gb': 'gb', '--folder': 'folder' };
+  const values = { '--scratch': 'scratch', '--pack': 'pack', '--mods': 'mods', '--tier': 'tier', '--java': 'java', '--timeout': 'timeout', '--memory': 'memory', '--min-memory': 'minMemory', '--report': 'report', '--baseline': 'baseline', '--seed': 'seed', '--overlay': 'overlay', '--commands': 'commands', '--then': 'then', '--collect-dir': 'collectDir', '--use-working': 'useWorking', '--extra-mod': 'extraMod', '--test-world': 'testWorld', '--port': 'port', '--wait': 'wait', '--pack-slots': 'packSlots', '--other-games': 'otherGames', '--clients': 'clients', '--client-builds': 'clientBuilds', '--client-servers': 'clientServers', '--what': 'what', '--minutes': 'minutes', '--gb': 'gb', '--folder': 'folder' };
   for (let i = 1; i < argv.length; i++) {
     const a = argv[i];
     if (flags[a]) opts[flags[a]] = true;
@@ -313,11 +313,12 @@ function parseArgs(argv) {
     opts.packSlots = Number(opts.packSlots);
   }
   if (opts.otherGames !== undefined && opts.command !== 'slots') throw new Error('--other-games is for the slots command: node tools/headless-test.js slots --other-games <off|gentle|still>');
-  for (const [k, flag] of [['clients', '--clients <1|2>'], ['clientBuilds', '--client-builds <on|off>']]) if (opts[k] !== undefined && opts.command !== 'slots') throw new Error(`${flag.split(' ')[0]} is for the slots command: node tools/headless-test.js slots ${flag}`);
+  for (const [k, flag] of [['clients', '--clients <1|2>'], ['clientBuilds', '--client-builds <on|off>'], ['clientServers', '--client-servers <on|off>']]) if (opts[k] !== undefined && opts.command !== 'slots') throw new Error(`${flag.split(' ')[0]} is for the slots command: node tools/headless-test.js slots ${flag}`);
   if (opts.clients !== undefined) opts.clients = Number(opts.clients);
-  if (opts.clientBuilds !== undefined) {
-    if (!['on', 'off'].includes(opts.clientBuilds)) throw new Error('--client-builds is on or off');
-    opts.clientBuilds = opts.clientBuilds === 'on';
+  for (const [k, flag] of [['clientBuilds', '--client-builds'], ['clientServers', '--client-servers']]) {
+    if (opts[k] === undefined) continue;
+    if (!['on', 'off'].includes(opts[k])) throw new Error(`${flag} is on or off`);
+    opts[k] = opts[k] === 'on';
   }
   opts.memoryGiven = argv.includes('--memory');
   if ([...TURNS, 'place', 'series'].includes(opts.command)) {
@@ -3367,6 +3368,7 @@ async function main(argv) {
     if (opts.otherGames !== undefined) console.log(`another heavy game: ${opts.otherGames}, written to ${slots.writeSettings(opts.scratch, { otherGames: opts.otherGames })}`);
     if (opts.clients !== undefined) console.log(`test clients at once: ${opts.clients}, written to ${slots.writeSettings(opts.scratch, { clients: opts.clients })}`);
     if (opts.clientBuilds !== undefined) console.log(`builds beside test clients: ${opts.clientBuilds ? 'on' : 'off'}, written to ${slots.writeSettings(opts.scratch, { clientBuilds: opts.clientBuilds })}`);
+    if (opts.clientServers !== undefined) console.log(`bare servers beside test clients: ${opts.clientServers ? 'on' : 'off'}, written to ${slots.writeSettings(opts.scratch, { clientServers: opts.clientServers })}`);
     console.log(slots.status(opts.scratch));
     return 0;
   }

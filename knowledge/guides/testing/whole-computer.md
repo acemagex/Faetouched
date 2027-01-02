@@ -60,7 +60,7 @@ Tests, with planted faults and real older copies: `node tools/test-two-clients.j
 | Command | `--gb` | The most it took (2027-01-01) |
 |---|---:|---|
 | Wicket's `door` or `flight plain`, with the castle it is lent | 4 | 2.9 and 2.6 GB of the free memory; 4.0 and 3.0 with what Java only reserved |
-| Any other small client with a heap of 3 GB | 6 | Not measured. Whoever measures one writes its size here |
+| Any other small client with a heap of 3 GB | 6 | Held on another computer with 16 GB, by scene: `small-guardian` 1.8 GB, `small-portals` 1.7, `small-plate` 1.9, `small-photon` 2.0, `small-workshop` 2.0, `small-trellis` 2.4, `small-tiny` 2.5, `small-mail` 3.5. Not measured here |
 | The pack with a heap of 8 GB, no castle and no server: the scene `prototypes/performance/scenes/fresh-world.txt` | 10 | 9.3 GB alone, about 9.5 beside `door` |
 
 - **A pack run beside a small client only for tests that pass or fail.** That scene was played beside `flight plain` and beside `door`, once each. Every verdict was as alone, the pair took 1.1 times as long as the scene alone, and at least 7.7 GB stayed free. But beside `door` its slowest 1% of frames over new land was a quarter slower, with one frame of 273 ms: whatever measures takes `whole`.

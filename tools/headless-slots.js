@@ -24,7 +24,8 @@
 //                              heavy game than Minecraft does (game-pause.js): off, gentle or still, at the author's word.
 //                              "order": a file that says whose tickets stand behind all others ("an order" below).
 //                              "clients": how many test clients may run at once, 1 or 2 (default 2; `slots --clients`).
-//                              "clientBuilds": true lets builds start beside test clients (`slots --client-builds on`).
+//                              "clientBuilds": true lets builds start beside test clients (`slots --client-builds on`),
+//                              "clientServers": true bare servers that test (`slots --client-servers on`).
 //
 // A lock counts while its tool (a node running headless-test.js) or its server (a NeoForge dedicated server) still
 // runs, told by command line, since Windows reuses pids; a command line that can't be read counts as running. A lock
@@ -100,7 +101,7 @@ const gb = (n) => `${Number(n).toFixed(1)} GB`;
 
 function readSettings(scratch) {
   const f = path.join(scratch, SETTINGS);
-  if (!fs.existsSync(f)) return { packSlots: MAX_PACK_SLOTS, otherGames: game.OFF, clients: MAX_CLIENTS, clientBuilds: false, file: f, given: false };
+  if (!fs.existsSync(f)) return { packSlots: MAX_PACK_SLOTS, otherGames: game.OFF, clients: MAX_CLIENTS, clientBuilds: false, clientServers: false, file: f, given: false };
   let j;
   try {
     j = JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -113,13 +114,13 @@ function readSettings(scratch) {
   if (![game.OFF, game.GENTLE, game.STILL].includes(other)) throw new Error(`${f}: otherGames is off, gentle or still, not ${JSON.stringify(other)}`);
   const clients = j.clients === undefined ? MAX_CLIENTS : j.clients;
   if (!Number.isInteger(clients) || clients < 1 || clients > MAX_CLIENTS) throw new Error(`${f}: clients is 1 or ${MAX_CLIENTS}, not ${JSON.stringify(clients)}`);
-  return { packSlots: n, otherGames: other, games: j.games, notGames: j.notGames, order: j.order, clients, clientBuilds: j.clientBuilds === true, file: f, given: j.packSlots !== undefined };
+  return { packSlots: n, otherGames: other, games: j.games, notGames: j.notGames, order: j.order, clients, clientBuilds: j.clientBuilds === true, clientServers: j.clientServers === true, file: f, given: j.packSlots !== undefined };
 }
 
 // Each of two test clients needs a slot of every kind for what its own command starts.
 const clientsAtOnce = (settings) => Math.min(settings.clients, settings.packSlots);
 
-// Changes what is given, { packSlots }, { otherGames }, { clients } or { clientBuilds }, and keeps the rest.
+// Changes what is given, { packSlots }, { otherGames }, { clients }, { clientBuilds } or { clientServers }, and keeps the rest.
 function writeSettings(scratch, given) {
   const { packSlots, otherGames, clients } = given;
   if (clients !== undefined && (!Number.isInteger(clients) || clients < 1 || clients > MAX_CLIENTS)) throw new Error(`--clients is 1 or ${MAX_CLIENTS}`);
@@ -744,7 +745,7 @@ function orLook(plain) {
 }
 
 // Whether a run or build plainly waits still. behindWhole: its last full look put it behind a whole turn. beside: it is a
-// build that may start beside test clients.
+// build or a bare server that may start beside test clients.
 function plainlyWaits({ scratch, kind, names, ticket, alive, behindWhole, passes, beside }) {
   const locks = names.map((n) => readLock(lockFile(scratch, n)));
   if (locks.every((l) => l && !(beside && l.whole && l.client) && (alive(l.toolPid) || alive(l.serverPid)))) return true;
@@ -841,7 +842,7 @@ function* slotSteps(opts, want, deps) {
       const mine = readSettings(scratch); // each time: the author may choose while it waits
       ticket = keepPlace(scratch, ticket, standsBehind(mine, whats, now()), now);
       ticketFile = path.join(queueDir(scratch), ticket);
-      const besideClients = want.kind === 'build' && mine.clientBuilds;
+      const besideClients = want.command !== 'hold' && besideAClient(mine, want.kind);
       const watchOther = mine.otherGames !== game.OFF;
       const g = game.standing(scratch, clock) || watchOther && bears(mine, game.standing(scratch, otherClock(clock)), small).bars;
       const stands = Boolean(g) && !g.due && !beside;
@@ -980,7 +981,7 @@ function* slotSteps(opts, want, deps) {
 // program: scripts go through `headless-test.js whole ... -- <command>`.
 
 // ---- a client's turn (`headless-test.js client`): a test client that measures no time says how much memory it takes, and then
-// a second one may run beside it. Nothing else does, save builds if the settings say so ("clientBuilds").
+// a second one may run beside it. Nothing else does, save builds and bare servers if the settings say so ("clientBuilds", "clientServers").
 //
 // To an older copy of this tool it is a whole turn in every respect, so that none of them starts anything beside it: its ticket
 // is a whole turn's, its locks say "whole", and while any client runs every slot is locked. The first client takes all the slots, as
@@ -991,6 +992,8 @@ function* slotSteps(opts, want, deps) {
 // Only a client knows better, by "client" in the lock: { gb, folder }. It goes by the same line as whole turns, so it starts
 // beside another one only when no turn, run or build that came before it waits, and one that came later goes before it if it
 // was waiting when the last client ended, as between two whole turns. So clients that keep coming hold nobody up for long.
+const besideAClient = (settings, kind) => kind === 'build' && settings.clientBuilds || kind === 'bare' && settings.clientServers;
+const standsBeside = (settings, l) => !l.whole && besideAClient(settings, l.slot.replace(/-\d+$/, '')); // the same of one that runs
 const clientTurns = (locks) => [...new Map(locks.filter((l) => l.whole && l.client && !l.collecting).map((l) => [l.whole, l])).values()];
 
 const turnLock = ({ slot, what, whole, client, collecting, toolPid, started, ends }) => `${JSON.stringify({ slot, command: client ? 'client' : 'whole', what, whole, ...(client ? { client } : {}), collecting, toolPid, ...(/^build-/.test(slot) ? { build: true } : {}), serverPid: null, port: null, reserveGb: 0, started, ends }, null, 2)}\n`;
@@ -1013,7 +1016,7 @@ function leaveToClient(scratch, slot, but, alive) {
 
 // Why a client can't start beside those that run, or null.
 function noRoom({ client, turns, others, settings, processes }) {
-  const alone = others.find((l) => !(l.whole && l.client && !l.collecting) && !(settings.clientBuilds && l.build && !l.whole));
+  const alone = others.find((l) => !(l.whole && l.client && !l.collecting) && !standsBeside(settings, l));
   if (alone) return `still running: ${describeLock(alone)}`;
   const server = unmanagedServers(processes, others)[0];
   if (server) return `still running: a NeoForge server outside the slots, pid ${server.pid}`;
@@ -1680,7 +1683,7 @@ function status(scratch, deps = {}) {
   const freeGb = (deps.freemem || (() => os.freemem() / 2 ** 30))();
   const totalGb = (deps.totalmem || (() => os.totalmem() / 2 ** 30))();
   const L = [];
-  L.push(`pack slots: ${settings.packSlots} of ${MAX_PACK_SLOTS}${settings.given ? ` (set in ${settings.file})` : ' (the default; cap with: node tools/headless-test.js slots --pack-slots <1-3>)'}; bare slots: ${BARE_SLOTS.length}; build slots: ${BUILD_SLOTS.length}; test clients at once: ${clientsAtOnce(settings)}${settings.clientBuilds ? ', with builds beside them' : ''}`);
+  L.push(`pack slots: ${settings.packSlots} of ${MAX_PACK_SLOTS}${settings.given ? ` (set in ${settings.file})` : ' (the default; cap with: node tools/headless-test.js slots --pack-slots <1-3>)'}; bare slots: ${BARE_SLOTS.length}; build slots: ${BUILD_SLOTS.length}; test clients at once: ${clientsAtOnce(settings)}${settings.clientBuilds ? ', with builds beside them' : ''}${settings.clientServers ? ', with bare servers beside them' : ''}`);
   for (const n of [...slotNames('pack', settings), ...BARE_SLOTS, ...BUILD_SLOTS]) {
     const l = locks.find((x) => x.slot === n);
     L.push(`  ${n.padEnd(7)} ${l ? describeLock(l).replace(/^[^:]+: /, '') : 'free'}`);
@@ -1729,13 +1732,13 @@ function status(scratch, deps = {}) {
   const mustWait = (kind) => {
     if (still) return null;
     if (held) return kind === 'build' ? `the whole computer is held ${heldTill}. Start nothing beside it, not even a light test` : `the whole computer is held by pid ${held.toolPid} ${heldTill}${held.what ? ` (${held.what})` : ''}`;
-    const besideClients = kind === 'build' && settings.clientBuilds;
+    const besideClients = besideAClient(settings, kind);
     if (clients.length && kind !== 'client' && !besideClients) return `${clientsRun}. Start nothing beside ${clients.length === 1 ? 'it' : 'them'} but a second test client`;
     const first = wholeAhead({ scratch, ticket: null, locks, procs, listedAt, now: () => time, gentle: other.gentle });
     if (first) return `${first.client ? 'a test client' : 'a whole-computer turn'} goes first (pid ${first.toolPid}${first.what ? `, ${first.what}` : ''})`;
     if (kind === 'client') {
       if (clients.length >= clientsAtOnce(settings)) return `${clientsRun}, and no more may at once`;
-      const busy = locks.find((l) => !(l.whole && l.client) && !(clients.length && settings.clientBuilds && l.build && !l.whole));
+      const busy = locks.find((l) => !(l.whole && l.client) && !(clients.length && standsBeside(settings, l)));
       return busy ? `still running: ${describeLock(busy)}` : null;
     }
     if (slotNames(kind, settings).every((n) => locks.some((l) => l.slot === n)) && !(besideClients && spareOfClient(locks, BUILD_SLOTS, procs))) return `every ${kind} slot is taken`;

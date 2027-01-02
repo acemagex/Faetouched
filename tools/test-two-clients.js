@@ -218,6 +218,40 @@ const SCENES = {
     b.release();
   },
 
+  'the switch for bare servers lets tests in, one slot short of all, and no build, pack run or held server': async (m) => {
+    const e = scene(m, { clientServers: true });
+    const a = await e.client('a');
+    await assert.rejects(e.run('bare', NOW, { command: 'hold' }), /every bare slot is taken/);
+    const [one, two] = [await e.run('bare'), await e.run('bare')];
+    await assert.rejects(e.run('bare'), /every bare slot is taken/);
+    for (const kind of ['pack', 'build']) await assert.rejects(e.run(kind), /slot is taken/, kind);
+    one.release();
+    assert.strictEqual(e.locks().length, 9, 'its slot goes back to the client, so no older copy finds it free');
+    assert.ok(e.status().some((l) => /^a new test client may start now/.test(l)), 'the list says the same');
+    const b = await e.client('b', 3, NOW); // beside the test that still runs
+    two.release();
+    sharesAll(e, a, b);
+    e.ticket('whole', 4100, Date.now() - 1000);
+    await assert.rejects(e.run('bare'), /a whole-computer turn goes first/);
+    a.release();
+    b.release();
+    e.end(4100);
+    (await e.run('bare')).release();
+    assert.deepStrictEqual(e.locks(), []);
+  },
+
+  'a series of bare tests runs beside a client too, and its slot goes back': async (m) => {
+    const e = scene(m, { clientServers: true });
+    const a = await e.client('a');
+    const r = await e.run('bare', NOW, { command: 'series', series: { minutes: 10 } });
+    assert.strictEqual(e.of(a).length, 8);
+    const b = await e.client('b', 3, NOW);
+    b.release();
+    r.release();
+    sharesAll(e, a);
+    a.release();
+  },
+
   'two never play in one folder': async (m) => {
     const e = scene(m);
     const a = await e.client('a', 3, NOW, 'c:/one');
@@ -305,7 +339,7 @@ const SCENES = {
     const e = scene(m, { packSlots: 2 });
     m.s.writeSettings(e.scratch, { clients: 1 });
     const now = m.s.readSettings(e.scratch);
-    assert.deepStrictEqual([now.clients, now.packSlots, now.clientBuilds], [1, 2, false]);
+    assert.deepStrictEqual([now.clients, now.packSlots, now.clientBuilds, now.clientServers], [1, 2, false, false]);
     for (const clients of [0, 3, '2']) assert.throws(() => m.s.writeSettings(e.scratch, { clients }), /--clients is 1 or 2/);
   },
 
@@ -429,6 +463,9 @@ const SCENES = {
     assert.throws(() => parseArgs(args('--gb', '3', '--', 'node', 'x.js')), /client needs --folder/);
     assert.throws(() => parseArgs(args('--gb', '3', '--folder', home, '--', 'node', 'x.js', '--press-accept')), /Wicket's own/);
     assert.strictEqual(parseArgs(['slots', '--clients', '1', '--client-builds', 'on']).clientBuilds, true);
+    assert.deepStrictEqual(['on', 'off'].map((x) => parseArgs(['slots', '--client-servers', x]).clientServers), [true, false]);
+    assert.throws(() => parseArgs(['slots', '--client-servers', 'yes']), /--client-servers is on or off/);
+    assert.throws(() => parseArgs(['run', '--client-servers', 'on']), /for the slots command/);
     assert.throws(() => parseArgs(['run', '--clients', '1']), /for the slots command/);
     // one folder under two names
     const [one, two] = [path.join(home, 'one'), path.join(home, 'two')];
@@ -483,8 +520,13 @@ const FAULTS = {
   'nobody takes a killed one\'s slots': [S, 'if (!left().length) return;', 'return;'],
   'a client that ended is no end for those who wait': [S, 'return last.between || 0;', 'return 0;'],
   'a free slot is enough for a build beside a client': [S, 'l.whole && !l.collecting && !(besideClients && l.client)) ||', 'l.whole && !l.collecting && !l.client) ||'],
-  'the switch for builds lets everybody in': [S, 'const besideClients = want.kind === \'build\' && mine.clientBuilds;', 'const besideClients = mine.clientBuilds;'],
-  'the switch for builds does nothing': [S, 'const besideClients = want.kind === \'build\' && mine.clientBuilds;', 'const besideClients = false;'],
+  'the switch for builds lets everybody in': [S, 'kind === \'build\' && settings.clientBuilds ||', 'settings.clientBuilds ||'],
+  'the switch for builds does nothing': [S, 'kind === \'build\' && settings.clientBuilds ||', 'false ||'],
+  'the switch for bare servers lets everybody in': [S, '|| kind === \'bare\' && settings.clientServers;', '|| settings.clientServers;'],
+  'the switch for bare servers does nothing': [S, '|| kind === \'bare\' && settings.clientServers;', ';'],
+  'a server held for a person starts beside a client': [S, 'want.command !== \'hold\' && besideAClient(', 'besideAClient('],
+  'a bare test that runs keeps the second client out': [S, ' && !standsBeside(settings, l));\n  if (alone)', ');\n  if (alone)'],
+  'the list forgets what may stand beside a client': [S, '!(clients.length && standsBeside(settings, l))', 'true'],
   'a build beside a client frees its slot for older copies': [S, 'else if (!got.shared || !leaveToClient(', 'else if (true || !leaveToClient('],
   'one without memory holds everybody up': [S, 'if (now() - lacksSince >= SHORT_MS) {', 'if (false) {'],
   'one that stepped aside never comes back': [S, 'if (aside && needs > most) return lacks();', 'if (aside) return lacks();'],
