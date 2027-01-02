@@ -38,7 +38,7 @@ The first three hide by themselves. `--visible` keeps a runner's window on the d
 
 **Never beside a game:** while the author's Minecraft or [another heavy game](while-the-author-plays.md#another-heavy-game) is open, the starter runs nothing, says `GAVE UP: never ran, a game is open`, and ends with exit code 75. If Minecraft opens later, the turn ends the client after 2 minutes. Another game does that only once the author has chosen `gentle` or `still` there.
 
-**The other rules stay:** a client takes a turn, starts with `java.exe` and is muted. A `client` turn waits until its `--gb` and 4 GB more are free. A `whole` turn doesn't look at free memory, so a runner refuses by itself (exit code 7) and the turn is spent: wait until there is enough, and ask for the turn then. Another session's Java may hold 13 GB long after its own turn (2026-12-31).
+**The other rules stay:** a client takes a turn, starts with `java.exe` and is muted. A `client` turn waits until its `--gb` and 2 GB more are free. A `whole` turn doesn't look at free memory, so a runner refuses by itself (exit code 7) and the turn is spent: wait until there is enough, and ask for the turn then. Another session's Java may hold 13 GB long after its own turn (2026-12-31).
 
 **A game that runs out of memory goes on half alive:** its scene never ends, and no crash report tells the runner. One held the whole computer 11 minutes for nothing (2027-01-01). Start a test client and its server with `-XX:+ExitOnOutOfMemoryError`, and let the runner look for "Terminating due to java.lang.OutOfMemoryError" in what they wrote, as [Wicket's trial](../../../prototypes/wicket-title/README.md) does. What a player starts never gets that switch.
 

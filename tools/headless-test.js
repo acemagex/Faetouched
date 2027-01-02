@@ -42,7 +42,7 @@
 //
 // Client: a whole turn that one other client may share, and nothing else. It waits in the whole turns' own line, ends as they do
 // (stop file <scratch>/slots/client-<pid>.stop) and prints CLIENT TURN HELD and CLIENT TURN LET GO. --gb: all the memory that its command
-// takes at its peak, a server it is lent included, not its heap; it starts only when that much and 4 GB more are free, less what the
+// takes at its peak, a server it is lent included, not its heap; it starts only when that much and 2 GB more are free, less what the
 // other client may still take. The two must play in different folders: the command's own --work, or --folder. A timed run, and
 // a trial in which Wicket starts its own castle, take `whole`. What the command starts finds FAETOUCHED_CLIENT_TURN set.
 //

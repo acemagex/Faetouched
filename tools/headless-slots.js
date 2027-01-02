@@ -59,6 +59,7 @@ const NONHEAP_GB = 1.5; // a server's memory beyond its heap (metaspace, threads
 const BARE_NONHEAP_GB = 0.75; // the same for a bare server, which loads a few small jars
 const KEEP_TOTAL_GB = 8; // the machine's memory kept out of every headless budget (Windows, the author's programs)
 const KEEP_FREE_GB = 4; // free memory left over after a new server takes its reserve
+const CLIENT_KEEP_FREE_GB = 2; // the same after a new test client: two whole packs at once left 3.2 on 2027-01-02, and both passed (whole-computer.md)
 const MAX_PACK_SLOTS = 3;
 const BARE_SLOTS = ['bare', 'bare-2', 'bare-3'];
 const BUILD_SLOTS = ['build-1', 'build-2', 'build-3'];
@@ -1208,7 +1209,7 @@ async function acquireAll(opts, want, deps = {}) {
   const queueUp = () => fs.writeFileSync(ticketFile, `${JSON.stringify({ id, toolPid: process.pid, what: want.what, ...(client ? { client } : {}), ...(want.pauses ? { pauses: true } : {}), ...(want.first ? { first: true } : {}), since: new Date(started).toISOString(), ...(waitMs > 0 ? { givesUp: giveUpAt(line, started + stood + waitMs).toISOString() } : {}) })}\n`, { flag: 'wx' });
   // A client that lacks memory which no run of ours holds steps out of the queue after SHORT_MS, or it would hold up everybody for
   // its whole wait. It keeps its ticket's time, so it comes back to where it stood.
-  const needs = client ? client.gb + KEEP_FREE_GB : 0;
+  const needs = client ? client.gb + CLIENT_KEEP_FREE_GB : 0;
   let lacksSince = null;
   let aside = false;
   const attempt = (procs, listedAt) => {
@@ -1232,7 +1233,7 @@ async function acquireAll(opts, want, deps = {}) {
         aside = true;
         fs.rmSync(ticketFile, { force: true });
       }
-      return stop(`memory: ${gb(most)} would be free with everything of ours ended: a ${gb(client.gb)} test client wants ${gb(needs)} (${KEEP_FREE_GB} GB left over)`);
+      return stop(`memory: ${gb(most)} would be free with everything of ours ended: a ${gb(client.gb)} test client wants ${gb(needs)} (${CLIENT_KEEP_FREE_GB} GB left over)`);
     };
     if (aside && needs > most) return lacks();
     if (aside) {
@@ -1268,7 +1269,7 @@ async function acquireAll(opts, want, deps = {}) {
     if (turns.length) {
       const why = noRoom({ client, turns, others, settings: mine, processes: procs });
       if (why) return stop(why);
-      const mem = memoryVerdict({ reserveGb: client.gb, locks: memoryHolders(others, procs), unmanaged: unmanagedServers(procs, locks), freeGb: freemem(), totalGb: totalmem(), what: 'test client' });
+      const mem = memoryVerdict({ reserveGb: client.gb, locks: memoryHolders(others, procs), unmanaged: unmanagedServers(procs, locks), freeGb: freemem(), totalGb: totalmem(), keepFreeGb: CLIENT_KEEP_FREE_GB, what: 'test client' });
       if (!mem.ok) return stop(`memory: ${mem.why}`); // the other one ends within its minutes, so the ticket stays
       const spare = [slotNames('pack', mine), BARE_SLOTS, BUILD_SLOTS].map((kind) => spareOfClient(others, kind, procs));
       if (!spare.every(Boolean)) return stop(`the other test client uses too many slots just now (pid ${turns.map((t) => t.toolPid).join(', ')})`);
@@ -1751,9 +1752,9 @@ function status(scratch, deps = {}) {
   const holders = memoryHolders(locks, procs);
   const next = memoryVerdict({ reserveGb: 6 + NONHEAP_GB, locks: holders, unmanaged, freeGb, totalGb });
   const sum = (of) => [...holders, ...unmanaged].reduce((n, l) => n + of(l), 0);
-  const room = Math.floor(10 * Math.min(freeGb - KEEP_FREE_GB - sum((l) => Math.max(0, (l.reserveGb || 0) - (l.heldGb || 0))), totalGb - KEEP_TOTAL_GB - sum((l) => l.reserveGb || 0))) / 10;
+  const room = Math.floor(10 * Math.min(freeGb - CLIENT_KEEP_FREE_GB - sum((l) => Math.max(0, (l.reserveGb || 0) - (l.heldGb || 0))), totalGb - KEEP_TOTAL_GB - sum((l) => l.reserveGb || 0))) / 10;
   const clientWaits = mustWait('client');
-  L.push(`a new test client ${other.gentle && !held ? 'waits for the game to close' : `${verdict(clientWaits, { ok: room > 0, why: `no memory to spare (${KEEP_FREE_GB} GB stay free)` })}${room > 0 && !clientWaits && !still ? `, with up to ${gb(room)}` : ''}`}`);
+  L.push(`a new test client ${other.gentle && !held ? 'waits for the game to close' : `${verdict(clientWaits, { ok: room > 0, why: `no memory to spare (${CLIENT_KEEP_FREE_GB} GB stay free)` })}${room > 0 && !clientWaits && !still ? `, with up to ${gb(room)}` : ''}`}`);
   L.push(`memory: ${gb(freeGb)} free of ${gb(totalGb)}; a new 6 GB pack run ${other.gentle && !held ? 'waits for the game to close' : verdict(mustWait('pack'), next)}`);
   const build = memoryVerdict({ reserveGb: BUILD_RESERVE_GB, locks: holders, unmanaged, freeGb, totalGb, keepFreeGb: BUILD_KEEP_FREE_GB, what: 'build' });
   L.push(`a new build ${verdict(mustWait('build'), build)}`);
@@ -1762,7 +1763,7 @@ function status(scratch, deps = {}) {
 
 module.exports = {
   LINE_ENV, NOT_AFTER_ENV, clockOf, ticketTime, ticketName, standsBehind, placed, keepPlace, pidAlive, olderTicket, cannotUse, seriesCrowded,
-  BARE_SLOTS, BUILD_SLOTS, BUILD_RESERVE_GB, BUILD_KEEP_FREE_GB, NONHEAP_GB, BARE_NONHEAP_GB, ALL_SLOTS, KEEP_TOTAL_GB, KEEP_FREE_GB, BROKEN_MS, RECHECK_MS, MAX_PACK_SLOTS, SLOT_MARKER, SLOT_PORTS, POLL_MS,
+  BARE_SLOTS, BUILD_SLOTS, BUILD_RESERVE_GB, BUILD_KEEP_FREE_GB, NONHEAP_GB, BARE_NONHEAP_GB, ALL_SLOTS, KEEP_TOTAL_GB, KEEP_FREE_GB, CLIENT_KEEP_FREE_GB, BROKEN_MS, RECHECK_MS, MAX_PACK_SLOTS, SLOT_MARKER, SLOT_PORTS, POLL_MS,
   readSettings, writeSettings, slotNames, listProcesses, heldGb, runsAs, lockAlive, xmxGb, unmanagedServers, liveLocks, LIST_TRIES, PS_UTF8, WAIT_MIN, LONG_WAIT_MIN, GAVE_UP, SHORT_MS,
   asksToGiveWay, giveWay, awayFile,
   authorsGame, locksNow, gameLook, setGentle, SMALL_GB, describeLock, withMutex, takeOverMutex, queueEntries, memoryVerdict, acquireAll, clientsOutside, neighbours, clientTurns, WHOLE_ENV, CLIENT_ENV, SERIES_ENV, MAX_SERIES, BUILD_ENV, acquireSlot, acquireSlotSync, withBuildSlot, pastLimit, KEEP_MS, PIECE_MINUTES, IDLE_MS, tree, treeGb, prepareSlotFolder, slotServer, lockFile, status,

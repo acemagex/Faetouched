@@ -132,21 +132,21 @@ const SCENES = {
     b.release();
   },
 
-  'its memory must fit with 4 GB left over, less what the other may still take': async (m) => {
+  'its memory must fit with 2 GB left over, less what the other may still take': async (m) => {
     const e = scene(m);
-    e.free = 6.9;
-    await assert.rejects(e.client('a', 3, NOW), /memory: 6\.9 GB would be free .* wants 7\.0 GB/);
+    e.free = 4.9;
+    await assert.rejects(e.client('a', 3, NOW), /memory: 4\.9 GB would be free .* wants 5\.0 GB/);
     assert.deepStrictEqual(e.locks(), [], 'it holds nothing meanwhile');
     await assert.rejects(e.client('a', 24, NOW), /can never fit/);
-    e.free = 9.9; // the other has just begun: its 3 GB are still to come
+    e.free = 7.9; // the other has just begun: its 3 GB are still to come
     e.other();
-    await assert.rejects(e.client('b', 3, NOW), /memory: 9\.9 GB free, 3\.0 GB of it still to be taken/);
-    e.free = 10;
-    (await e.client('b', 3, NOW)).release();
-    e.java(5002, 5001, 2); // its game holds 2 of them now
+    await assert.rejects(e.client('b', 3, NOW), /memory: 7\.9 GB free, 3\.0 GB of it still to be taken/);
     e.free = 8;
     (await e.client('b', 3, NOW)).release();
-    e.free = 7.9;
+    e.java(5002, 5001, 2); // its game holds 2 of them now
+    e.free = 6;
+    (await e.client('b', 3, NOW)).release();
+    e.free = 5.9;
     await assert.rejects(e.client('b', 3, NOW), /memory/);
   },
 
@@ -300,9 +300,9 @@ const SCENES = {
 
   'one that lacks memory which nobody of ours holds steps aside, and comes back to its place': async (m) => {
     const e = scene(m);
-    e.free = 5;
+    e.free = 4;
     const a = e.client('a', 3, { wait: 60 });
-    await until('it waits', () => e.said.some((x) => /memory: 5\.0 GB would be free/.test(x)));
+    await until('it waits', () => e.said.some((x) => /memory: 4\.0 GB would be free/.test(x)));
     assert.strictEqual(e.tickets('whole').length, 1);
     await assert.rejects(e.run('build', NOW, { ticketAt: Date.now() + 60000 }), /a test client goes first/);
     e.shift = m.s.SHORT_MS + 1000;
@@ -391,7 +391,7 @@ const SCENES = {
 
   'the slot list has words of its own for clients, and keeps the old ones': async (m) => {
     const e = scene(m);
-    assert.ok(e.status().includes('a new test client may start now, with up to 21.0 GB'));
+    assert.ok(e.status().includes('a new test client may start now, with up to 23.0 GB'));
     const a = await e.client('a look (up to 10 min)');
     const utc = (iso) => `${iso.slice(11, 16)} UTC`;
     const ends = utc(e.locks()[0].ends);
@@ -401,7 +401,7 @@ const SCENES = {
     assert.strictEqual(L[1], `  pack-1  ${row}`);
     assert.ok(!L.some((l) => /whole by pid/.test(l)));
     assert.deepStrictEqual(L.slice(-3), [
-      'a new test client may start now, with up to 18.0 GB',
+      'a new test client may start now, with up to 20.0 GB',
       `memory: 25.0 GB free of 31.0 GB; a new 6 GB pack run would wait: a test client runs (pid ${process.pid} until ${ends} at the latest). Start nothing beside it but a second test client`,
       `a new build would wait: a test client runs (pid ${process.pid} until ${ends} at the latest). Start nothing beside it but a second test client`]);
     const b = await e.client('b', 3, NOW);
@@ -514,7 +514,9 @@ const FAULTS = {
   'two play in one folder': [S, 't.client.folder === client.folder', 'false'],
   'what the other client takes is not counted': [S, '...clientTurns(locks).filter((l) => l.whole !== but).map(', '...[].map('],
   'what the other client holds already is counted twice': [S, 'heldGb: treeGb(processes, [l.toolPid])', 'heldGb: 0'],
-  'nothing is left over': [S, 'const needs = client ? client.gb + KEEP_FREE_GB : 0;', 'const needs = client ? client.gb : 0;'],
+  'nothing is left over': [S, 'const needs = client ? client.gb + CLIENT_KEEP_FREE_GB : 0;', 'const needs = client ? client.gb : 0;'],
+  'the second client leaves as much as a server does': [S, 'keepFreeGb: CLIENT_KEEP_FREE_GB, what', 'what'],
+  'the slot list says another reserve than the one that holds': [S, 'Math.min(freeGb - CLIENT_KEEP_FREE_GB - sum(', 'Math.min(freeGb - KEEP_FREE_GB - sum('],
   'a turn lends its last slot': [S, 'if (idle.length > 1)', 'if (idle.length > 0)'],
   'one that ends frees its slots beside the other': [S, '!client || l.collecting || !leaveToClient(scratch, n, id, clock.alive)', 'true'],
   'nobody takes a killed one\'s slots': [S, 'if (!left().length) return;', 'return;'],
