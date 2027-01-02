@@ -31,7 +31,7 @@ The use key, on a peg:
 
 - **Only a pattern that a station within reach goes by can be hung up.** With none near, the board says so, and what hangs there already stays and can be taken down.
 - **Words** are its name, and what it is picked for or that no station near goes by it. They show once the board is [accessed](../../heddle/docs/station-words.md), never at a glance.
-- **Claims** are asked for all three acts. Taking down the picked one also asks the station, so nobody takes it from under a smith at work.
+- **Claims** are asked for all three acts. Taking down the picked one, or picking it for another station, also asks the station that goes by it, so nobody takes it from under a smith at work.
 
 ## Which Station
 
@@ -41,8 +41,8 @@ The station alone [remembers what was picked](../../heddle/docs/patterns.md), an
 
 ## Broken or Moved
 
-- Whatever takes the board away, each pattern falls once, and the station goes by none of them any more. Work already begun there goes on.
-- A machine such as a Create contraption carries it with its patterns. On the way it can't be clicked, and where it arrives nothing is picked.
+- Broken, blown up or replaced, each pattern falls once, and the station goes by none of them any more. Work already begun there goes on. A command that clears a chest first (`/setblock`, `/fill`, `/clone … move`) clears the board too, and nothing falls.
+- A machine such as a Create contraption carries it with its patterns. On the way it can't be clicked, and where it arrives nothing is picked, unless its station came along and both are back where they stood.
 
 ## Art Files
 

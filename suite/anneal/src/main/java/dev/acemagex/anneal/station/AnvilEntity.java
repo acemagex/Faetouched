@@ -171,6 +171,7 @@ public final class AnvilEntity extends StationEntity implements PatternStation {
 
     @Override
     public boolean goesBy(final PatternPeg peg) {
+        settle();
         return from.filter(peg::equals).isPresent();
     }
 
@@ -181,7 +182,14 @@ public final class AnvilEntity extends StationEntity implements PatternStation {
 
     /** A pick from a board counts only for as long as that pattern hangs there (server). */
     void settle() {
-        if (!level.isClientSide() && from.filter(peg -> peg.still(level, pattern) == StillThere.GONE).isPresent()) setPattern(ItemStack.EMPTY, side);
+        if (level != null && !level.isClientSide() && from.filter(peg -> peg.still(level, pattern) == StillThere.GONE).isPresent()) setPattern(ItemStack.EMPTY, side);
+    }
+
+    /** Carried away and back, or loaded after its board was broken, it finds out here what became of the pattern. */
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        settle();
     }
 
     private Optional<Item> picks() {

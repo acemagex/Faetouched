@@ -218,15 +218,22 @@ public final class BoardEntity extends BlockEntity implements PatternBoard, Surf
         final ServerPlayer player = use.player();
         final ItemStack there = hung.get(peg(use.part()));
         if (!there.isEmpty()) {
-            if (takesDown(player)) {
-                final PatternStation s = serves[peg(use.part())] == null ? null : station(serves[peg(use.part())]);
-                return s != null && !s.mayTake(player, peg(peg(use.part()))) ? Answer.NO : may(player, TouchKind.EXTRACT);
-            }
-            return takes(there).isPresent() ? may(player, TouchKind.INTERACT) : Answer.no(none());
+            final boolean down = takesDown(player);
+            final Optional<BlockPos> at = down ? Optional.empty() : takes(there);
+            if (!down && at.isEmpty()) return Answer.no(none());
+            final Answer a = may(player, down ? TouchKind.EXTRACT : TouchKind.INTERACT);
+            return a.yes() && !letGo(player, peg(use.part()), at) ? Answer.NO : a;
         }
         final ItemStack held = player.getMainHandItem();
         if (held.isEmpty()) return Answer.NO;
         return takes(held).isPresent() ? may(player, TouchKind.INSERT) : Answer.no(none());
+    }
+
+    /** Whether every station that goes by this peg lets it go, but the one it is picked for. They tell the player why not. */
+    private boolean letGo(final ServerPlayer player, final int peg, final Optional<BlockPos> but) {
+        final Map<BlockPos, PatternStation> others = around();
+        but.ifPresent(others::remove);
+        return others.values().stream().allMatch(s -> s.mayTake(player, peg(peg)));
     }
 
     private Answer may(final ServerPlayer player, final TouchKind kind) {

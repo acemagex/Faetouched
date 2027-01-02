@@ -337,6 +337,7 @@ final class PatternRows {
             s.check(anvil.picked().isEmpty() && p.getInventory().countItem(Items.FEATHER) == 0, "a copy came back from a swap");
             // with no room for the one that stands there nothing changes
             for (int i = 0; i < p.getInventory().items.size(); i++) p.getInventory().items.set(i, new ItemStack(Items.STONE, 64));
+            p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.STONE));
             s.check(!board.picks(anvil, p, 1) && anvil.pattern().is(Items.BONE) && anvil.picked().isEmpty(), "with no room it was swapped for a copy");
             p.getInventory().clearContent();
             s.check(board.picks(anvil, p, 1), "with room it was not");
@@ -356,6 +357,11 @@ final class PatternRows {
             picked(s, anvil, board, 1, "told that another is gone,");
             anvil.gone(board.peg(1));
             s.check(anvil.pattern().isEmpty(), "told that it is gone the anvil goes by " + anvil.pattern());
+        }, () -> {
+            board.picks(anvil, p, 1);
+            board.hung[1] = new ItemStack(Items.BONE);
+            s.check(!anvil.goesBy(board.peg(1)) && anvil.pattern().isEmpty(), "with another in its place the anvil goes by " + anvil.pattern());
+            board.hung[1] = new ItemStack(Items.FEATHER);
         }, () -> {
             board.picks(anvil, p, 1);
             board.hung[1] = ItemStack.EMPTY;
@@ -409,7 +415,25 @@ final class PatternRows {
         picked(s, seen, board, 1, "on a client");
         final AnvilEntity moved = (AnvilEntity) BlockEntity.loadStatic(s.anvilPos().above(), anvil.getBlockState(), saved, s.level.registryAccess());
         s.check(moved.pattern().isEmpty() && moved.picked().isEmpty(), "set down elsewhere it goes by " + moved.pattern());
-        s.ok("");
+        // set down again where it stood, with its board there and then with the board gone
+        again(s, saved);
+        s.later(3, () -> {
+            picked(s, (AnvilEntity) s.level.getBlockEntity(s.anvilPos()), board, 1, "set down again");
+            s.level.setBlock(board.getBlockPos(), Blocks.AIR.defaultBlockState(), 3);
+            again(s, saved);
+            s.later(3, () -> {
+                final ItemStack left = ((AnvilEntity) s.level.getBlockEntity(s.anvilPos())).pattern();
+                s.check(left.isEmpty(), "set down again with its board gone it goes by " + left);
+                s.ok("");
+            });
+        });
+    }
+
+    private static void again(final Scene s, final CompoundTag saved) {
+        final BlockState anvil = s.level.getBlockState(s.anvilPos());
+        s.level.removeBlock(s.anvilPos(), false);
+        s.level.setBlock(s.anvilPos(), anvil, 3);
+        s.level.getBlockEntity(s.anvilPos()).loadWithComponents(saved, s.level.registryAccess());
     }
 
     // ---- over a restart: with the rows restart-before and restart-after

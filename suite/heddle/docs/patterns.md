@@ -17,7 +17,7 @@ Some stations make several things from one blank, and a **pattern** says which. 
 
 | Type | Who implements it | What it says |
 |---|---|---|
-| `PatternStation` | The station's block entity | Which patterns it `takes`; whether a player may `pick` one or take it down (`mayTake`); whether it `goesBy` a peg now; and it is told when what hung there is `gone` |
+| `PatternStation` | The station's block entity | Which patterns it `takes`; whether a player may `pick` one or end a pick (`mayTake`); whether it `goesBy` a peg now; and it is told when what hung there is `gone` |
 | `PatternBoard` | The board's block entity | What `hangs` at a peg |
 | `PatternPeg` | A record: the board's place and a peg, from 0 | `still(level, pattern)`: whether exactly that pattern hangs there |
 
@@ -25,11 +25,11 @@ All of it runs on the server's thread. Nothing is sent and nothing is registered
 
 ## The Rules
 
-- **The station alone remembers the pick,** and saves it: the `PatternPeg` and a copy of the pattern. The board asks `goesBy` and draws the answer. So the two can't disagree, whichever is unloaded, moved or broken first.
+- **The station alone remembers the pick,** and saves it: the `PatternPeg` and a copy of the pattern. The board asks `goesBy` and draws the answer, so what the two show agrees again within a second, whichever was unloaded, moved or broken first.
 - **The pattern stays on the board.** What the station holds is a copy, and a copy never becomes an item: it isn't lifted, dropped or handed back.
-- **Before a pick counts the station asks `still`.** `GONE` ends the pick. `UNKNOWN` means that the board's chunk isn't loaded, and ends nothing.
+- **Before a pick counts the station asks `still`,** and so it does as it loads and in `goesBy`. `GONE` ends the pick. `UNKNOWN` means that the board's chunk isn't loaded, and ends nothing. The question loads no chunk and makes no block entity.
 - **The station decides who may pick.** It asks the [touch guards](actions-and-guards.md) for its own place, so a claim counts, and so does a smith at work. It tells the player why not, or what they picked. The board asks the guards for the board's own place first.
-- **The last act wins.** Another pick, or a pattern laid at the station by hand, ends the one before.
+- **The last act wins.** Another pick, or a pattern laid at the station by hand, ends the one before. A pattern serves one station, so a pick for a second one ends the first's, and the board asks that one (`mayTake`) before it does.
 - **Three blocks** (`REACH`) along each axis is how far a board may be from its station. The board chooses among several.
 
 A board tells stations that an item was taken down with `gone`. A station in a chunk that isn't loaded then hears nothing, which is why it asks `still`.

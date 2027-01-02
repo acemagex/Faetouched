@@ -1629,6 +1629,14 @@
       "to": ""
     },
     {
+      "name": "board: the station that loses it is not asked",
+      "key": "handandhearth/a-station-keeps-its-pattern",
+      "row": "handandhearth-board-nearest",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/board/BoardEntity.java",
+      "from": "but.ifPresent(others::remove);",
+      "to": "if (but.isPresent()) others.clear();"
+    },
+    {
       "name": "board: its patterns go with it",
       "key": "handandhearth/a-board-falls-once",
       "row": "handandhearth-board-falls",
