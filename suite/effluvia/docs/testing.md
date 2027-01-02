@@ -103,6 +103,8 @@ The pack's startup script registers its clouds, collector and filters. Test E1 o
 
 **A test of the pack waits until its ground ticks** (`level.isPositionEntityTicking` at its corners): Effluvia reads and writes gas only where blocks tick. In land that was just loaded a `setblock` of a cloud works, and yet `gasAt` finds nothing there.
 
+**To count pockets in new land, look at the height `OCEAN_FLOOR` gives and one below it:** a low host such as the fae clam (6 pixels) doesn't count as floor, so it stands at that height itself. A count one block lower finds none, and a timing with and without the pocket then can't show that it had any.
+
 ## Only a Person Can Judge
 
 How clouds look, with and without shaders. Put `/setblock ~ ~ ~ <cloud>[layers=3]` and a larger body beside it. Then step into it: the view takes the gas's colour, stronger with more layers, and the edge should not flash.
