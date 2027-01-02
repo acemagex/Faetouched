@@ -1,5 +1,6 @@
 # Sea silk (knowledge/gameplay/textiles-sea-silk.md): a methane pocket put under a built sea, its clam, the strand it grows, and the pocket cut open.
-# Nothing is timed. What is not there is named in the log on a line with "SEA SILK MISSING", and the scene goes on.
+# Nothing is timed. What is not there is named in the log with "SEA SILK MISSING", and the scene goes on. The same words stand in four of its own
+# lines, which begin with STEP: those say only that it was looked for.
 # The player is a spectator for the pictures alone: the game has no random ticks near a spectator, and the clam grows by them.
 flat sea_silk
 waitworld
