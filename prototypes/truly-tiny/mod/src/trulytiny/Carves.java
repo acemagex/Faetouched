@@ -188,7 +188,7 @@ final class Carves {
 
     /** Carved as no hand would in a minute: every pixel of a place goes that the rule names. */
     private static void carve(final BlockPos at, final BlockState block, final IntPredicate goes) {
-        final TinyCells uncut = TinyCells.uncut(block);
+        final TinyCells uncut = TinyCells.uncut(dev.acemagex.dwindle.cells.Piece.of(block));
         final Map<Integer, BlockState> air = new HashMap<>();
         for (int i = 0; i < TinyCells.SIZE; i++) if (goes.test(i)) air.put(i, Blocks.AIR.defaultBlockState());
         Scene.level().setBlock(at, block, 2);

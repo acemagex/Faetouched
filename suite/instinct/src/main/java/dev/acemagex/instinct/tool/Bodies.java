@@ -36,6 +36,11 @@ public final class Bodies {
         return Body.walker("humanoid", 0.6).pace("walk", 0.11, 1.95).pace("run", 0.2, 1.95).done();
     }
 
+    /** The humanoid, but it swims: no creature of the game's so far. */
+    public static Body swimmer() {
+        return Body.walker("swimmer", 0.6).pace("walk", 0.11, 1.95).pace("run", 0.2, 1.95).swim(new Body.Swim(1.365, 0.55, 0.1, 0.1, 150, 1)).done();
+    }
+
     /** Longer than it is wide, and it bounds. */
     public static Body hound() {
         return Body.walker("hound", 0.9).length(1.6).pace("walk", 0.1, 0.95).pace("trot", 0.2, 0.95).pace("gallop", 0.35, 0.95)

@@ -7,6 +7,7 @@ import dev.acemagex.dwindle.body.Floor;
 import dev.acemagex.dwindle.body.Settings;
 import dev.acemagex.dwindle.body.Sizes;
 import dev.acemagex.dwindle.body.Small;
+import dev.acemagex.dwindle.cells.Keeper;
 import dev.acemagex.dwindle.cells.TinyBlockEntity;
 import dev.acemagex.dwindle.command.DwindleCommands;
 import dev.acemagex.dwindle.hands.Hands;
@@ -28,6 +29,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
@@ -64,6 +66,7 @@ public final class Dwindle {
         modBus.addListener(FMLLoadCompleteEvent.class, e -> e.enqueueWork(Floor::lower));
         Small.ATTACHMENTS.register(modBus);
 
+        Keeper.find(ModList.get()::isLoaded);
         final Sizes sizes = new Sizes();
         DwindleApi.install(sizes);
         final IEventBus game = NeoForge.EVENT_BUS;

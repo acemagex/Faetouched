@@ -30,6 +30,22 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="heddle"
 type="required"
-versionRange="[0.31,)"
+versionRange="[0.39,)"
 ordering="AFTER"
 side="BOTH"
+
+# Optional: a real block's grade goes over to its pixels, and back, only with Qualia.
+[[dependencies.${mod_id}]]
+modId="qualia"
+type="optional"
+versionRange="[0.15,)"
+ordering="AFTER"
+side="BOTH"
+
+# Optional (0.13.0): it gives a torch in the hand its light, and Dwindle puts that into a tiny room (docs/tiny-light.md).
+[[dependencies.${mod_id}]]
+modId="lambdynlights"
+type="optional"
+versionRange="[4.8,)"
+ordering="NONE"
+side="CLIENT"

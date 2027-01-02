@@ -12,6 +12,8 @@ import dev.acemagex.dwindle.cells.TinyCells;
 import dev.acemagex.dwindle.cells.TinyItem;
 import dev.acemagex.dwindle.rules.Flood;
 import dev.acemagex.dwindle.rules.Sight;
+import dev.acemagex.heddle.api.client.HeddleClientApi;
+import dev.acemagex.heddle.api.client.OwnFace;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -28,11 +30,16 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.GrowingPlantBlock;
 import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -63,11 +70,10 @@ public final class TinyModels {
 
     private static final ModelProperty<Here> HERE = new ModelProperty<>();
     private static final Direction[] SIDES = Direction.values();
-    /** A room without any light isn't pitch dark by day: one sees one's hand. */
-    private static final float DARKEST = 0.07f;
     /** What a solid block in the corner leaves of the light, as in the game's own smooth lighting. */
     private static final float CORNER = 0.2f;
-    private static final float[] SHOWN = new float[Flood.MOST + 1];
+    /** Light is counted in sixteenths of a level. */
+    private static final int PARTS = 16;
 
     /** Two directions whose unit vectors make more than this are the same: within half a degree. */
     private static final float SAME = 0.99996f;
@@ -75,12 +81,9 @@ public final class TinyModels {
     private static final int KEPT_SECONDS = 30;
     /** So often those that nobody asked for are let go, in ticks. */
     private static final int TIDIES = 100;
-    private static volatile Cache<TinyCells, Faces> made = kept();
+    private static volatile Cache<TinyCells, Made> made = kept();
     /** Those of items, which are nowhere and have the colour of no biome. By what the item holds: whoever opens a chest gets each item anew. */
     private static volatile Cache<Carried, Shown> carried = shown();
-
-    /** How much light of lamps and of day comes to each chest, found with the faces. */
-    private static final Cache<TinyCells, int[]> CHESTS = CacheBuilder.newBuilder().weakKeys().build();
 
     /** What making faces has cost since the start: how often, how many, how long. */
     private static final AtomicLong TIMES = new AtomicLong();
@@ -88,26 +91,17 @@ public final class TinyModels {
     private static final AtomicLong NANOS = new AtomicLong();
     private static int ticks;
 
-    static {
-        // the game's own curve from a light level to what is seen, at the middle setting of brightness
-        for (int l = 0; l <= Flood.MOST; l++) {
-            final float f = (float) l / Flood.MOST;
-            final float g = f / (4 - 3 * f);
-            SHOWN[l] = Math.max(DARKEST, Mth.lerp(0.5f, g, 1 - (1 - g) * (1 - g) * (1 - g) * (1 - g)));
-        }
-    }
-
     private TinyModels() {
     }
 
     static void register(final IEventBus modBus) {
         modBus.addListener(ModelEvent.ModifyBakingResult.class, e -> {
             // other pictures, other faces: a section still being built with the old ones keeps them to itself
-            final Cache<TinyCells, Faces> now = kept();
+            final Cache<TinyCells, Made> now = kept();
             made = now;
             carried = shown();
             for (final BlockState s : TinyBlockEntity.BLOCK.get().getStateDefinition().getPossibleStates()) {
-                e.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(s), (at, plain) -> new Model(plain, now));
+                e.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(s), (at, plain) -> HeddleClientApi.withOwnFaces(new Model(plain, now)));
             }
         });
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> {
@@ -117,7 +111,7 @@ public final class TinyModels {
         });
     }
 
-    private static Cache<TinyCells, Faces> kept() {
+    private static Cache<TinyCells, Made> kept() {
         return CacheBuilder.newBuilder().weakKeys().softValues().expireAfterAccess(KEPT_SECONDS, TimeUnit.SECONDS).build();
     }
 
@@ -125,34 +119,27 @@ public final class TinyModels {
         return CacheBuilder.newBuilder().softValues().expireAfterAccess(KEPT_SECONDS, TimeUnit.SECONDS).build();
     }
 
-    /** For tests: how often faces were made, how many, how long it took in all, in microseconds, and of how many blocks they are kept. */
+    /** For tests: how often faces were made, how many, how long it took in all with the light for them, in microseconds, and of how many blocks they are kept. */
     public static long[] tally() {
         return new long[] {TIMES.get(), FACES.get(), NANOS.get() / 1000, made.size()};
     }
 
     /**
      * Draws them as an item shows them, with the light they have within. In the bag a house always stands at the same angle, so there only
-     * what is seen of it is drawn. Gives back what stands there, for its chests.
+     * what is seen of it is drawn. Gives back what is known of it, for its chests.
      */
-    static TinyCells draw(final Carried all, final ItemDisplayContext where, final PoseStack.Pose at, final MultiBufferSource buffers, final int light, final int overlay) {
+    static Shown draw(final Carried all, final ItemDisplayContext where, final PoseStack.Pose at, final MultiBufferSource buffers, final int light, final int overlay) {
         Shown shown = carried.getIfPresent(all);
         if (shown == null) {
-            shown = Shown.of(all.cells(), new Maker(all.cells(), null, null, null).make());
+            final TinyLight lit = TinyLight.alone(all.cells());
+            shown = Shown.of(all.cells(), lit, new Maker(all.cells(), null, null, null, lit).make());
             carried.put(all, shown);
         }
         (shown.asInTheBag(where, at) ? shown.seen : shown.all).forEach((type, faces) -> {
             final VertexConsumer to = buffers.getBuffer(RenderTypeHelper.getEntityRenderType(type, true));
             for (final BakedQuad q : faces) to.putBulkData(at, q, 1, 1, 1, 1, light, overlay, true);
         });
-        return shown.cells;
-    }
-
-    /** The light on a chest, which is no part of the terrain: the real block's, less what is lost on the way in, or the lamps' within. */
-    static int chestLight(final TinyCells cells, final int nth, final int light) {
-        final int[] lit = CHESTS.getIfPresent(cells);
-        if (lit == null) return light;
-        final int lost = Flood.MOST - LightTexture.sky(lit[nth]);
-        return LightTexture.pack(Math.max(LightTexture.block(light) - lost, LightTexture.block(lit[nth])), Math.max(LightTexture.sky(light) - lost, 0));
+        return shown;
     }
 
     /** What one block of tiny ones is drawn with, what stands beside it, and which sides a real block hides. */
@@ -180,20 +167,30 @@ public final class TinyModels {
      */
     private record Faces(Map<RenderType, Layer> layers, ChunkRenderTypeSet types, TextureAtlasSprite icon, boolean cut) { }
 
+    /** Faces, and the light that they were made with. */
+    private record Made(TinyLight light, Faces faces) { }
+
     /**
      * What an item draws.
      *
      * @param seen  those of its faces that are seen in the bag
      * @param front the way from there to whoever looks, as the item's model file turns it
      */
-    private record Shown(TinyCells cells, Map<RenderType, List<BakedQuad>> all, Map<RenderType, List<BakedQuad>> seen, Vector3f front) {
+    record Shown(TinyCells cells, TinyLight lit, Map<RenderType, List<BakedQuad>> all, Map<RenderType, List<BakedQuad>> seen, Vector3f front) {
 
-        static Shown of(final TinyCells cells, final Faces faces) {
+        static Shown of(final TinyCells cells, final TinyLight lit, final Faces faces) {
             final Vector3f turn = Minecraft.getInstance().getItemRenderer().getItemModelShaper().getItemModel(TinyItem.ITEM.get()).getTransforms().gui.rotation;
             final Vector3f front = new Quaternionf().rotationXYZ(turn.x * Mth.DEG_TO_RAD, turn.y * Mth.DEG_TO_RAD, turn.z * Mth.DEG_TO_RAD).invert().transform(new Vector3f(0, 0, 1));
             final Map<RenderType, List<BakedQuad>> all = new HashMap<>();
-            faces.layers.forEach((type, layer) -> all.put(type, layer.on.stream().flatMap(List::stream).toList()));
-            return new Shown(cells, all, seen(all, front), front);
+            faces.layers.forEach((type, layer) -> all.put(type, OwnFace.plain(layer.on.stream().flatMap(List::stream).toList())));
+            return new Shown(cells, lit, all, seen(all, front), front);
+        }
+
+        /** The light on what is no part of the faces: that of whoever carries it, less what is lost on the way in, or the lamps' within. */
+        int light(final int spot, final int light) {
+            final int here = lit.at(spot);
+            final int lost = Flood.MOST - LightTexture.sky(here);
+            return LightTexture.pack(Math.max(LightTexture.block(light) - lost, LightTexture.block(here)), Math.max(LightTexture.sky(light) - lost, 0));
         }
 
         private static Map<RenderType, List<BakedQuad>> seen(final Map<RenderType, List<BakedQuad>> all, final Vector3f front) {
@@ -227,9 +224,9 @@ public final class TinyModels {
     }
 
     private static final class Model extends BakedModelWrapper<BakedModel> {
-        private final Cache<TinyCells, Faces> made;
+        private final Cache<TinyCells, Made> made;
 
-        Model(final BakedModel plain, final Cache<TinyCells, Faces> made) {
+        Model(final BakedModel plain, final Cache<TinyCells, Made> made) {
             super(plain);
             this.made = made;
         }
@@ -239,11 +236,17 @@ public final class TinyModels {
         public ModelData getModelData(final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final ModelData data) {
             if (!(level.getBlockEntity(pos) instanceof TinyBlockEntity t)) return data;
             final TinyCells cells = t.cells();
-            Faces faces = made.getIfPresent(cells);
-            if (faces == null) {
-                final Maker maker = new Maker(cells, level, pos, originalModel.getParticleIcon(ModelData.EMPTY));
+            final long from = System.nanoTime();
+            final TinyLight light = TinyLight.in(level, pos, cells);
+            NANOS.addAndGet(System.nanoTime() - from);
+            final Made known = made.getIfPresent(cells);
+            final Faces faces;
+            if (known != null && known.light.same(light)) {
+                faces = known.faces;
+            } else {
+                final Maker maker = new Maker(cells, level, pos, originalModel.getParticleIcon(ModelData.EMPTY), light);
                 faces = maker.make();
-                if (maker.lasting()) made.put(cells, faces);
+                if (maker.lasting()) made.put(cells, new Made(light, faces));
             }
             final TinyCells[] beside = new TinyCells[SIDES.length];
             final boolean[] hidden = new boolean[SIDES.length];
@@ -310,11 +313,12 @@ public final class TinyModels {
         }
     }
 
-    /** What is seen at the corner of a face: how bright by day and by lamps, whether a lamp shines there, and what solid blocks beside it leave of that. */
-    private record Light(float byDay, float byLamp, boolean lamp, float corner) {
-        static final Light OUTSIDE = new Light(1, 0, false, 1);
+    /** What is seen at the corner of a face: the light of the sky and of lamps, packed as the game does, and what solid blocks beside it leave of that. */
+    private record Light(int packed, float corner) {
+        /** As the game lights the outside of a whole block. */
+        static final Light OUTSIDE = new Light(-1, 1);
         /** Not the same at every corner. */
-        static final Light UNEVEN = new Light(-1, -1, false, -1);
+        static final Light UNEVEN = new Light(-1, -1);
     }
 
     /**
@@ -337,9 +341,7 @@ public final class TinyModels {
         private final BlockAndTintGetter level;
         @Nullable
         private final BlockPos pos;
-        private final byte[] dark;
-        private final byte[] day;
-        private final byte[] lamps;
+        private final TinyLight light;
         private final Map<RenderType, Layer> layers = new HashMap<>();
         @Nullable
         private TextureAtlasSprite icon;
@@ -347,14 +349,12 @@ public final class TinyModels {
         /** What the model of the real block wants to know of its neighbours. */
         private ModelData around = ModelData.EMPTY;
 
-        Maker(final TinyCells cells, @Nullable final BlockAndTintGetter level, @Nullable final BlockPos pos, @Nullable final TextureAtlasSprite icon) {
+        Maker(final TinyCells cells, @Nullable final BlockAndTintGetter level, @Nullable final BlockPos pos, @Nullable final TextureAtlasSprite icon, final TinyLight light) {
             this.cells = cells;
             this.level = level;
             this.pos = pos;
             this.icon = icon;
-            dark = cells.dark();
-            day = Flood.day(dark);
-            lamps = Flood.lamps(dark, cells.lamps());
+            this.light = light;
         }
 
         Faces make() {
@@ -379,10 +379,6 @@ public final class TinyModels {
                     add(model.getQuads(s, null, rand, ModelData.EMPTY, type), type, s, spot, null, false);
                 }
             });
-            final int[] chests = cells.chests();
-            final int[] lit = new int[chests.length];
-            for (int i = 0; i < lit.length; i++) lit[i] = LightTexture.pack(lamps[Spot.cell(chests[i])], day[Spot.cell(chests[i])]);
-            CHESTS.put(cells, lit);
             TIMES.incrementAndGet();
             FACES.addAndGet(faces);
             NANOS.addAndGet(System.nanoTime() - from);
@@ -529,6 +525,7 @@ public final class TinyModels {
                 final float[] far = {Math.min(to[0], cut.a + cut.wide), Math.min(to[1], cut.b + cut.high)};
                 if (far[0] - near[0] <= ON || far[1] - near[1] <= ON) continue;
                 final int[] w = v.clone();
+                final Light[] lit = new Light[4];
                 final float[] p = new float[3];
                 for (int c = 0; c < 4; c++) {
                     final int o = c * IQuadTransformer.STRIDE;
@@ -545,10 +542,11 @@ public final class TinyModels {
                     }
                     for (int k = 0; k < 3; k++) w[o + IQuadTransformer.POSITION + k] = Float.floatToRawIntBits(p[k] / TinyCells.SIDE);
                     p[n] = Math.round(p[n]);
-                    lit(w, o, tint, cut.edge ? Light.OUTSIDE : light(p[0], p[1], p[2], d));
+                    tinted(w, o, tint);
+                    if (!cut.edge) lit[c] = light(p[0], p[1], p[2], d);
                 }
                 final int list = cut.edge ? d.ordinal() : SIDES.length;
-                layer.on.get(list).add(new BakedQuad(w, -1, d, q.getSprite(), q.isShade(), cut.edge && q.hasAmbientOcclusion()));
+                layer.on.get(list).add(cut.edge ? still(OwnFace.showing(new BakedQuad(w, -1, d, q.getSprite(), q.isShade(), q.hasAmbientOcclusion()), s), s) : face(w, q, s, lit, null));
                 if (cut.edge) layer.of.get(list).add(new Span(place(n, a, b, cut.deep, cut.a, cut.b), place(n, a, b, cut.deep, cut.a + cut.wide - 1, cut.b + cut.high - 1)));
                 faces++;
             }
@@ -602,19 +600,16 @@ public final class TinyModels {
             final Layer layer = layers.computeIfAbsent(type, t -> new Layer());
             final int list = edge ? d.ordinal() : SIDES.length;
             for (final BakedQuad q : quads) {
-                layer.on.get(list).add(small(q, s, spot, d));
+                layer.on.get(list).add(small(q, s, spot, d, edge));
                 if (edge) layer.of.get(list).add(new Span(Spot.place(Spot.cell(spot)), Spot.place(Spot.cell(spot))));
                 faces++;
             }
         }
 
-        private static boolean within(final int n) {
-            return n >= 0 && n < TinyCells.SIDE;
-        }
-
-        private BakedQuad small(final BakedQuad q, final BlockState s, final int spot, @Nullable final Direction d) {
+        private BakedQuad small(final BakedQuad q, final BlockState s, final int spot, @Nullable final Direction d, final boolean edge) {
             final int[] v = q.getVertices().clone();
-            final int i = Spot.cell(spot);
+            final Light within = new Light(light.at(spot), 1);
+            final Light[] lit = new Light[4];
             final Vec3 at = Spot.corner(spot);
             final float size = (float) Spot.size(spot);
             final int tint = q.isTinted() ? Minecraft.getInstance().getBlockColors().getColor(s, level, pos, q.getTintIndex()) : -1;
@@ -626,9 +621,10 @@ public final class TinyModels {
                 v[o + IQuadTransformer.POSITION] = Float.floatToRawIntBits(x / TinyCells.SIDE);
                 v[o + IQuadTransformer.POSITION + 1] = Float.floatToRawIntBits(y / TinyCells.SIDE);
                 v[o + IQuadTransformer.POSITION + 2] = Float.floatToRawIntBits(z / TinyCells.SIDE);
-                lit(v, o, tint, d == null ? new Light(SHOWN[day[i]], SHOWN[lamps[i]], lamps[i] > 0, 1) : light(x, y, z, d));
+                tinted(v, o, tint);
+                lit[c] = d == null ? within : light(x, y, z, d);
             }
-            return new BakedQuad(v, -1, q.getDirection(), q.getSprite(), q.isShade(), false);
+            return face(v, q, s, lit, edge ? d : null);
         }
 
         /** The light at a corner of a face: of the four tiny blocks before it, those that are open, each by how near it is. */
@@ -641,11 +637,11 @@ public final class TinyModels {
             at[n] = Mth.floor(p[n] + d.getAxisDirection().getStep() * 0.01f);
             final int fromA = Mth.floor(p[a] - 0.5f);
             final int fromB = Mth.floor(p[b] - 0.5f);
+            final Flood flood = light.flood();
             float open = 0;
-            float byDay = 0;
-            float byLamp = 0;
+            float sky = 0;
+            float lamp = 0;
             float corner = 0;
-            boolean lamp = false;
             for (int k = 0; k < 4; k++) {
                 at[a] = fromA + (k & 1);
                 at[b] = fromB + (k >> 1);
@@ -653,43 +649,50 @@ public final class TinyModels {
                 final float nearB = p[b] - 0.5f - fromB;
                 final float near = ((k & 1) == 0 ? 1 - nearA : nearA) * (k >> 1 == 0 ? 1 - nearB : nearB);
                 if (near <= 0) continue;
-                final boolean in = within(at[0]) && within(at[1]) && within(at[2]);
-                final int i = in ? Flood.index(at[0], at[1], at[2]) : -1;
-                if (in && dark[i] == Flood.SOLID) {
+                // some models reach out of their block, and light is known for one layer about it
+                final int x1 = Mth.clamp(at[0], -1, TinyCells.SIDE);
+                final int y1 = Mth.clamp(at[1], -1, TinyCells.SIDE);
+                final int z1 = Mth.clamp(at[2], -1, TinyCells.SIDE);
+                if (flood.solid(x1, y1, z1)) {
                     corner += near * CORNER;
                     continue;
                 }
                 corner += near;
                 open += near;
-                byDay += near * SHOWN[in ? day[i] : Flood.MOST];
-                byLamp += near * SHOWN[in ? lamps[i] : 0];
-                lamp |= in && lamps[i] > 0;
+                sky += near * flood.sky(x1, y1, z1);
+                lamp += near * flood.lamp(x1, y1, z1);
             }
-            return open <= 0 ? new Light(DARKEST, DARKEST, false, CORNER) : new Light(byDay / open, byLamp / open, lamp, corner);
+            return open <= 0 ? new Light(0, CORNER) : new Light(Math.round(PARTS * lamp / open) | Math.round(PARTS * sky / open) << 16, corner);
+        }
+
+        /** The colour of the biome is no part of a model, and the terrain asks for it by the block that stands there: so it is laid on here. */
+        private static void tinted(final int[] v, final int o, final int tint) {
+            final int was = v[o + IQuadTransformer.COLOR];
+            int out = was & 0xFF000000;
+            for (int c = 0; c < 3; c++) out |= (was >> c * 8 & 0xFF) * (tint >> (2 - c) * 8 & 0xFF) / 255 << c * 8;
+            v[o + IQuadTransformer.COLOR] = out;
         }
 
         /**
-         * Writes a corner's colour and its lamplight. The game multiplies the colour by the light that the real block has, of the sun or of
-         * lamps, whichever is stronger; so the lamplight is written as large as it must be to come out right after that.
+         * A face with the light that was found and the material of its block.
+         *
+         * @param side which side of the real block it lies on
          */
-        private static void lit(final int[] v, final int o, final int tint, final Light light) {
-            final float most = Math.max(light.byDay, light.byLamp);
-            final int was = v[o + IQuadTransformer.COLOR];
-            int out = was & 0xFF000000;
-            for (int c = 0; c < 3; c++) {
-                final int part = (was >> c * 8 & 0xFF) * (tint >> (2 - c) * 8 & 0xFF) / 255;
-                out |= Math.min(255, Math.round(part * most * light.corner)) << c * 8;
+        private BakedQuad face(final int[] v, final BakedQuad q, final BlockState s, final Light[] lit, @Nullable final Direction side) {
+            final boolean glows = s.emissiveRendering(level == null ? EmptyBlockGetter.INSTANCE : level, pos == null ? BlockPos.ZERO : pos);
+            final int[] packed = new int[4];
+            final float[] open = new float[4];
+            for (int c = 0; c < 4; c++) {
+                packed[c] = glows ? LightTexture.FULL_BRIGHT : lit[c].packed;
+                open[c] = lit[c].corner;
             }
-            v[o + IQuadTransformer.COLOR] = out;
-            if (light.lamp) v[o + IQuadTransformer.UV2] = Math.max(v[o + IQuadTransformer.UV2] & 0xFFFF, Math.round(16 * level(light.byLamp / most))) | v[o + IQuadTransformer.UV2] & 0xFFFF0000;
+            return still(OwnFace.lit(v, q.getDirection(), q.getSprite(), q.isShade(), s, packed, open, light.usual(side)), s);
         }
 
-        /** The light level that is seen as this bright. */
-        private static float level(final float shown) {
-            for (int l = 1; l <= Flood.MOST; l++) {
-                if (SHOWN[l] >= shown) return SHOWN[l] > SHOWN[l - 1] ? l - (SHOWN[l] - shown) / (SHOWN[l] - SHOWN[l - 1]) : l;
-            }
-            return Flood.MOST;
+        /** What a shader pack lets sway would go aside by as much as a whole tiny block. */
+        private static OwnFace still(final OwnFace face, final BlockState s) {
+            final boolean sways = s.is(BlockTags.LEAVES) || s.getBlock() instanceof BushBlock || s.getBlock() instanceof VineBlock || s.getBlock() instanceof GrowingPlantBlock;
+            return sways ? face.still() : face;
         }
     }
 }

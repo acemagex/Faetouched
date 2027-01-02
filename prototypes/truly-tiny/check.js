@@ -179,8 +179,15 @@ function selfTest() {
   t('hands: a heap stays beside the pouch', (o) => { o('pouch')['heaps beside it'] = 1; }, 1, judgeHands, goodHands);
   t('hands: the wheel turns the hotbar', (o) => { o('pouch')['the hotbar stays'] = false; }, 1, judgeHands, goodHands);
   t('hands: the wheel chooses nothing', (o) => { o('pouch')['chosen then'] = o('pouch')['chosen first']; }, 1, judgeHands, goodHands);
+  t('hands: the name is not sent', (o) => { o('pouch')['its tiny ones'] = '0 Old Stone'; }, 1, judgeHands, goodHands);
+  t('hands: the name is lost at the end', (o) => { o('pouch')['the stone with its name again'] = 0; }, 1, judgeHands, goodHands);
   t('hands: a click in creative takes two', (o) => { o('creative')['left standing'] = 2; }, 1, judgeHands, goodHands);
   t('hands: a large hand builds', (o) => { o('large').more = 1; }, 1, judgeHands, goodHands);
+  t('lights: nothing wrong', () => {}, 0, judgeLights, goodLights);
+  t('lights: one stood elsewhere', (o) => { o('pair').off = 0.6; }, 1, judgeLights, goodLights);
+  t('lights: faces made over and over', (o) => { o('still').times = 3; }, 1, judgeLights, goodLights);
+  t('lights: a tiny torch shines as far as any', (o) => { o('torch', { tiny: true }).levels = [13, 11, 9, 8, 6, 4, 2, 0, 0]; }, 1, judgeLights, goodLights);
+  t('lights: half a pair', (o) => { o('pair').name = 'another'; }, 1, judgeLights, goodLights);
   t('carve: nothing wrong', () => {}, 0, judgeCarve, goodCarve);
   t('carve: stone for stone', (o) => { Object.assign(o('carved'), { 'cobblestone in the bag': 0, 'stone in the bag': 2 }); }, 1, judgeCarve, goodCarve);
   t('carve: glass goes without a word', (o) => { o('carved').glass = 'stays: false, words: '; }, 1, judgeCarve, goodCarve);
@@ -558,7 +565,8 @@ function judgeCarry(all) {
 }
 
 const goodHands = () => [{ part: 'built', 'a stone': true, 'a fence beside it': true, stairs: true, earth: true, 'a stone against a stone': true, 'a flower on the real grass': true, 'the fence joins': true, 'left of the stone': '15 and 4094', 'a furnace': false,
-  'ticks to the first': 7, 'ticks to the second': 12, crumbs: 40, 'the largest crumb': 0.0018, 'stones then': '16 and 0', 'the fence lets go': true }, { part: 'pouch', 'heaps beside it': 0, 'chosen first': 'minecraft:oak_fence', 'chosen then': 'minecraft:spruce_stairs', 'the hotbar stays': true, 'earth out of it': true },
+  'ticks to the first': 7, 'ticks to the second': 12, crumbs: 40, 'the largest crumb': 0.0018, 'stones then': '16 and 0', 'the fence lets go': true }, { part: 'pouch', 'heaps beside it': 0, 'chosen first': 'minecraft:oak_fence', 'chosen then': 'minecraft:spruce_stairs', 'the hotbar stays': true, 'earth out of it': true,
+  'a stone with a name': true, 'its tiny ones': '4095 Old Stone', 'plain ones beside them': 0, 'the stone with its name again': 1 },
 { part: 'creative', 'left standing': 3 }, { part: 'large', more: 0, 'looks at tiny blocks': true }, { part: 'over' }];
 
 /** A tiny player builds with the real buttons. How heaps and the pouch look is for eyes. */
@@ -576,6 +584,7 @@ function judgeHands(all) {
   say(b.crumbs > 0 && b['the largest crumb'] < 0.005, 'the crumbs of a tiny blow are tiny', [b.crumbs, b['the largest crumb']]);
   say(p['heaps beside it'] === 0 && p['earth out of it'] === true, 'the pouch takes the heaps in and sets down what it holds', p);
   say(p['chosen first'] && p['chosen then'] && p['chosen first'] !== p['chosen then'] && p['the hotbar stays'] === true, 'the wheel chooses another kind, and the hotbar stays', p);
+  say(p['a stone with a name'] === true && p['its tiny ones'] === '4095 Old Stone' && p['plain ones beside them'] === 0 && p['the stone with its name again'] === 1, 'a stone with a name is opened, its tiny ones have the name, and it is whole again with it', p);
   // stone, fence, stairs, earth and flower stood there
   say(c['left standing'] === 3, 'in creative a click takes one', c);
   say(g.more === 0 && g['looks at tiny blocks'] === true, 'a large hand sets none down', g);
@@ -601,6 +610,25 @@ function judgeCarve(all) {
   say(times >= 8 && faces / times < 2500 && took / times < 50000, 'a carved block is worked out within a picture or three (times, faces, microseconds)', f);
   say(l.whole === 0 && l['carved from outside'] === 0 && l['carved through'] > 7, 'the day comes in through a hole, not through a wall that is carved from outside', l);
   say(t['ticks to break'] < 40 && t.name === 'Carved Cobblestone', 'a large hand gets what its tool gives of the whole one', t);
+  const broke = all.filter((o) => o.part === 'stopped').map((o) => `${o.what}: ${o.why}`);
+  say(all.at(-1).part === 'over' && !broke.length, 'the scene was played to its end', broke.length ? broke : all.at(-1));
+  return out;
+}
+
+const goodLights = () => [...Array.from({ length: 80 }, (_, i) => ({ part: 'pair', name: 'view ' + (i >> 1), tiny: i % 2 === 1, size: i % 2 ? SIZE : 0.5, off: 0.001 })), { part: 'torch', tiny: false, levels: [13, 11, 9, 8, 6, 4, 2, 0, 0] }, { part: 'torch', tiny: true, levels: [10, 5, 0, 0, 0, 0, 0, 0, 0] }, { part: 'still', ticks: 100, times: 0, micros: 0 }, { part: 'faces', times: 9 }, { part: 'over' }];
+
+/** Real blocks and tiny ones from the same place. How alike they are is for eyes, and for Pairs.java's numbers. */
+function judgeLights(all) {
+  const out = [], say = (ok, name, row) => out.push({ kind: ok ? 'PASS' : 'FAIL', name, row: JSON.stringify(row) || 'missing' });
+  const pairs = all.filter((o) => o.part === 'pair'), names = [...new Set(pairs.map((p) => p.name))];
+  const alone = names.filter((n) => pairs.filter((p) => p.name === n).length !== 2);
+  say(names.length === 40 && !alone.length, 'every view was seen twice, among real blocks and among tiny ones', [names.length, alone]);
+  const off = pairs.filter((p) => !(p.off < 0.1) || !near(p.size, p.tiny ? SIZE : SIZE * 16, 1e-4));
+  say(pairs.length && !off.length, 'each from the same place in the scene, by somebody half a block tall', off.slice(0, 5));
+  const torch = (tiny) => (all.find((o) => o.part === 'torch' && o.tiny === tiny) || {}).levels || [], large = torch(false), small = torch(true);
+  say(large[4] > 3 && small[0] > 8 && small.length === 9 && small.slice(3).every((l) => l <= 0), 'a torch in a tiny hand lights the ground close by alone, and in one sixteen times as large it shines as ever', [large, small]);
+  const still = all.find((o) => o.part === 'still');
+  say(still && still.ticks >= 90 && still.times === 0 && still.micros === 0, 'while nothing changes no face is made and no light looked for', still);
   const broke = all.filter((o) => o.part === 'stopped').map((o) => `${o.what}: ${o.why}`);
   say(all.at(-1).part === 'over' && !broke.length, 'the scene was played to its end', broke.length ? broke : all.at(-1));
   return out;
@@ -632,7 +660,7 @@ if (process.argv[2] === '--self-test') selfTest();
 
 const lines = fs.readFileSync(path.join(process.argv[2], 'results.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 const golem = process.argv.includes('--golem') || lines.some((l) => l.part === 'golem');
-const out = golem ? judgeGolem(lines) : lines.some((l) => l.part === 'carried' || l.part === 'bag') ? judgeCarry(lines) : lines.some((l) => l.part === 'built' || l.part === 'pouch') ? judgeHands(lines) : lines.some((l) => l.part === 'carved') ? judgeCarve(lines) : lines.some((l) => l.part === 'small') ? judgeSmall(lines) : lines.some((l) => l.part === 'numbers') ? judgeNumbers(lines) : lines.some((l) => l.part === 'ride') ? judgeLift(lines) : lines.some((l) => l.part === 'flight') ? judgeFlights(lines) : lines.some((l) => l.part === 'among') ? judgeAmong(lines) : lines.some((l) => l.part === 'held') ? judgeHeld(lines) : lines.some((l) => l.part === 'spell') ? judgeSpells(lines) : lines.some((l) => l.part === 'move') ? judgeMoves(lines) : lines.some((l) => l.part === 'house' || l.part === 'set down') ? judgeHouses(lines) : lines.some((l) => l.part === 'hills') && !lines.some((l) => l.part === 'view') ? judgeOutside(lines) : judge(lines);
+const out = golem ? judgeGolem(lines) : lines.some((l) => l.part === 'pair') ? judgeLights(lines) : lines.some((l) => l.part === 'carried' || l.part === 'bag') ? judgeCarry(lines) : lines.some((l) => l.part === 'built' || l.part === 'pouch') ? judgeHands(lines) : lines.some((l) => l.part === 'carved') ? judgeCarve(lines) : lines.some((l) => l.part === 'small') ? judgeSmall(lines) : lines.some((l) => l.part === 'numbers') ? judgeNumbers(lines) : lines.some((l) => l.part === 'ride') ? judgeLift(lines) : lines.some((l) => l.part === 'flight') ? judgeFlights(lines) : lines.some((l) => l.part === 'among') ? judgeAmong(lines) : lines.some((l) => l.part === 'held') ? judgeHeld(lines) : lines.some((l) => l.part === 'spell') ? judgeSpells(lines) : lines.some((l) => l.part === 'move') ? judgeMoves(lines) : lines.some((l) => l.part === 'house' || l.part === 'set down') ? judgeHouses(lines) : lines.some((l) => l.part === 'hills') && !lines.some((l) => l.part === 'view') ? judgeOutside(lines) : judge(lines);
 for (const x of out) console.log(`${x.kind}  ${x.name}  ${x.row.slice(0, 600)}`);
 const failed = out.filter((x) => x.kind === 'FAIL').length;
 console.log(failed ? `${failed} FAILED` : 'all passed');

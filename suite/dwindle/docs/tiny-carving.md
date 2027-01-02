@@ -18,7 +18,7 @@ depends_on:
 
 A tiny player holds the button on a real block for a quarter of a second, and one pixel of it comes off: a sixteenth of its edge, as large as a tiny block. 4,096 pixels are the whole block. They go into the bag as [tiny blocks](tiny-hands.md) do, in heaps or in the pouch, and can be set down anywhere, or back into the hole.
 
-**With the last pixel back it is the real block again,** lying as it lay. With the last one gone there is air.
+**With the last pixel back it is the real block again,** lying as it lay. With the last one gone there is air. A block's [grade](tiny-grades.md) goes over to its pixels, and back.
 
 ## Which Blocks
 
@@ -59,7 +59,7 @@ The real block becomes `dwindle:tiny_blocks`, in which each pixel that is left c
 | Rough blocks | Are [climbed](climbing.md) where they are left |
 | A map, the sound of steps, glass whose picture runs on | As before |
 
-**A tiny block of the same kind in the hole becomes a part of it.** One of another kind stays what it is, and comes out again as such.
+**A tiny block of the same kind in the hole becomes a part of it.** One of another kind, or another grade, stays what it is, and comes out again as such.
 
 ## How It Is Drawn
 
@@ -70,7 +70,6 @@ What is left keeps the block's own picture: each cut shows the piece of the side
 - **Light knows sides, not ways through.** A block carved from two sides lets light through, though the two holes may not meet. Behind a wall carved from one side the floor is a little lit, though the room is dark: the soft shadows take in the light that stands in the hole.
 - **What the game asks of a block by its name alone, a carved one no longer is:** no log that holds leaves, no soul sand that slows, no base of a beacon. It doesn't burn either.
 - **Sand and gravel don't fall** once carved, until they are whole again.
-- **A block that was set down with a grade or a name** gives plain pixels. Made whole again in its place it has its grade back only if the chunk stayed loaded meanwhile: [Qualia](../../qualia/docs/placed-blocks.md) forgets a place as soon as it finds another block there. Carried off or carved away, the grade is gone.
 - **Machines** that ask how hard a block is, such as Create's drills, take a carved one as quickly as a house.
 - **Grass shows grass** on the floor of a hole too, since every cut shows the side that looks the same way.
 
