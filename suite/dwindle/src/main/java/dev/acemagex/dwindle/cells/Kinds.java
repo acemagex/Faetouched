@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.SlabType;
 
@@ -35,18 +36,24 @@ public final class Kinds {
     private Kinds() {
     }
 
-    /** Whether it can stand there as a whole tiny block: nothing that holds something, does something, stands in two at once, or leaves a bucket behind. */
+    /** Whether it can stand there as a whole tiny block: nothing that holds something, does something, stands in several at once, or leaves a bucket behind. */
     public static boolean whole(final BlockState s) {
         final Block b = s.getBlock();
-        return !(b instanceof EntityBlock) && !s.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) && !s.hasProperty(BlockStateProperties.BED_PART) && !s.isSignalSource() && b.defaultDestroyTime() >= 0
+        return !(b instanceof EntityBlock) && !several(s) && !s.hasProperty(BlockStateProperties.BED_PART) && !s.isSignalSource() && b.defaultDestroyTime() >= 0
                 && b.asItem() instanceof BlockItem item && !(item instanceof SolidBucketItem) && !s.is(NOT_YET) && !s.is(SMALL);
+    }
+
+    /** Whether it is one part of something that stands in two blocks at once, or in three, as another mod's tall doors do: each says which. */
+    private static boolean several(final BlockState s) {
+        return s.getProperties().stream().anyMatch(p -> p instanceof EnumProperty<?> && p.getValue("lower").isPresent() && p.getValue("upper").isPresent());
     }
 
     /** Whether it is small furniture. A kind is always of one size, so a number of them in the bag is clear. */
     public static boolean small(final BlockState s) {
         final Block b = s.getBlock();
-        final Item item = b instanceof FlowerPotBlock pot ? pot.getEmptyPot().asItem() : b.asItem();
-        return s.is(SMALL) && (!(b instanceof EntityBlock) || b instanceof ChestBlock) && b.defaultDestroyTime() >= 0 && item instanceof BlockItem;
+        // a pot is small with whatever stands in it: another mod may have told nobody of its potted plants
+        final Block of = b instanceof FlowerPotBlock pot ? pot.getEmptyPot() : b;
+        return of.defaultBlockState().is(SMALL) && (!(b instanceof EntityBlock) || b instanceof ChestBlock) && b.defaultDestroyTime() >= 0 && of.asItem() instanceof BlockItem;
     }
 
     /** What was set down for it, and how many of each: a pot with a flower in it was both. */

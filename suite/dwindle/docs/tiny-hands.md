@@ -57,18 +57,18 @@ A tiny player builds with [tiny blocks](tiny-blocks.md) as a large one does with
 Every block that has an item, is whole by itself, and neither holds nor does anything. Refused with words:
 
 - what holds something (any block entity) but a chest, and what gives redstone power but a lever
-- what stands in two blocks at once, such as tall flowers
+- what stands in several blocks at once, such as tall flowers and another mod's doors of three
 - powder snow, whose bucket would be gone
 - a real block with something of its own, such as a name or a grade of [Qualia](../../qualia/docs/placed-blocks.md): a heap knows its kind alone, so it would come back plain. What is tiny already is used beside it
 - what would stand there and not do its work: the block tag `dwindle:not_tiny_yet`, with workbenches, TNT, rails and pistons. A pack may add to it
 
 **It stands as a real one would.** Each block's own code says which way it faces, what it joins and whether it holds, in a small world of its own (`TinyLevel`) where a tiny block counts as a block. Over the edge of its real block it finds the next tiny ones, and real blocks as they are: a tiny fence joins a real wall, and a tiny flower grows on real earth. What needs its neighbour falls with it, into the bag of whoever took that: flowers and carpets, and cactus and vines at once too, which fall a tick later in the game. Nothing else happens in that world: sand doesn't fall, water doesn't flow, nothing grows, and nothing becomes another block, such as powder beside water.
 
-Refused too: a place where something real stands, grass included; where somebody stands; and a kind more than [one real block can hold](tiny-blocks.md#what-is-kept).
+Refused too: a place where something real stands, grass included; where somebody stands; and a kind more than [one real block can hold](tiny-blocks.md#what-is-kept), which taking one piece out of several can make too.
 
 ## Small Furniture
 
-Doors, chests, ladders, levers, torches, lanterns, candles and flower pots stand at [half the size](tiny-blocks.md) of a tiny block, each in one of the eight small places of it: the block tag `dwindle:small`, to which a pack may add what holds nothing. They go where a real one would go: on the ground, on a wall, real or tiny, in a hole that was carved, and on a tiny slab, in the upper half of the same tiny block. They cost and come back like all else, and fall into the bag of whoever takes away what they hold to, over the edge of the real block too.
+Doors, chests, ladders, levers, torches, lanterns, candles and flower pots stand at [half the size](tiny-blocks.md) of a tiny block, each in one of the eight small places of it: the block tag `dwindle:small`, to which a pack may add what holds nothing. It should do so before anybody has tiny ones of that kind: a heap of them is then worth an eighth of what it was. They go where a real one would go: on the ground, on a wall, real or tiny, in a hole that was carved, and on a tiny slab, in the upper half of the same tiny block. They cost and come back like all else, and fall into the bag of whoever takes away what they hold to, over the edge of the real block too, or opens the trapdoor they stand on.
 
 | Piece | What is its own |
 |---|---|

@@ -444,6 +444,36 @@ public final class Hands {
         return Optional.empty();
     }
 
+    /**
+     * What a hand changes by using it, such as a trapdoor that opens, and what follows from that: a torch that stood on it comes off. All of it
+     * or nothing.
+     *
+     * @param what what becomes of what, by the real block and the {@link Spot} in it
+     * @return whether it is done; who tried it has read why not
+     */
+    public static boolean changes(final ServerPlayer player, final BlockPos in, final Map<BlockPos, Map<Integer, BlockState>> what) {
+        final ServerLevel level = player.serverLevel();
+        final TinyLevel whole = TinyLevel.from(level, in);
+        final List<BlockPos> large = new ArrayList<>();
+        final List<BlockPos> small = new ArrayList<>();
+        what.forEach((pos, states) -> states.forEach((spot, s) -> {
+            final TinyLevel of = Spot.small(spot) ? whole.halves() : whole;
+            of.note(of.place(pos, spot), s);
+            (Spot.small(spot) ? small : large).add(of.place(pos, spot));
+        }));
+        final List<BlockState> off = settles(whole, large, small);
+        final Map<BlockPos, TinyCells> all = cells(level, whole);
+        if (all == null) {
+            Refused.tell(player, TOO_MANY.orElseThrow());
+            return false;
+        }
+        puts(level, all);
+        final Bag bag = new Bag(player);
+        off.forEach(s -> gains(player, bag, Vec3.atCenterOf(in), s));
+        bag.join();
+        return true;
+    }
+
     /** What came off goes into the bag, and to the ground when it is full: onto a heap of its kind that lies there. */
     private static void gains(final ServerPlayer player, final Bag bag, final Vec3 at, final BlockState s) {
         Kinds.paid(s).forEach((item, n) -> gains(player, bag, at, item, n));
@@ -507,10 +537,19 @@ public final class Hands {
      * then the small pieces beside all of them that changed: no tiny block holds to a small piece.
      */
     private static List<BlockState> settles(final TinyLevel in, final Collection<BlockPos> begins) {
+        return in.small() ? settles(in, List.of(), begins) : settles(in, begins, List.of());
+    }
+
+    /**
+     * @param large where tiny blocks changed
+     * @param small and where small pieces did
+     */
+    private static List<BlockState> settles(final TinyLevel in, final Collection<BlockPos> large, final Collection<BlockPos> small) {
         final List<BlockState> off = new ArrayList<>();
-        if (!in.small()) tells(in, begins, TOLD, off);
+        tells(in, large, TOLD, off);
         final TinyLevel halves = in.halves();
-        final Collection<BlockPos> then = in.small() ? begins : halves.touched();
+        final List<BlockPos> then = new ArrayList<>(small);
+        then.addAll(halves.touched());
         for (final BlockPos p : then) {
             // the tiny block that it stood in has grown over its place, as stairs do at a corner
             final BlockState s = halves.piece(p);

@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -230,11 +231,20 @@ final class TinyLevel extends Level implements TinyBlock.Halves {
     /** What of a whole tiny block lies in this place, as large as the place is here. */
     @Override
     public VoxelShape part(final BlockPos tiny) {
+        return part(tiny, TinyLevel::body);
+    }
+
+    @Override
+    public VoxelShape holds(final BlockPos tiny) {
+        return part(tiny, s -> s.getBlockSupportShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
+    }
+
+    private VoxelShape part(final BlockPos tiny, final Function<BlockState, VoxelShape> of) {
         final BlockPos at = real(tiny);
         if (!small() || !real.isLoaded(at)) return Shapes.empty();
         final AABB place = place(tiny);
         final double twice = 1 / HALF;
-        return body(stands(at, TinyBlock.in(real, at), Spot.cell(spot(tiny)))).toAabbs().stream().filter(place.deflate(SKIN)::intersects).map(place::intersect)
+        return of.apply(stands(at, TinyBlock.in(real, at), Spot.cell(spot(tiny)))).toAabbs().stream().filter(place.deflate(SKIN)::intersects).map(place::intersect)
                 .map(b -> Shapes.create((b.minX - place.minX) * twice, (b.minY - place.minY) * twice, (b.minZ - place.minZ) * twice, (b.maxX - place.minX) * twice, (b.maxY - place.minY) * twice, (b.maxZ - place.minZ) * twice))
                 .reduce(Shapes.empty(), Shapes::or);
     }

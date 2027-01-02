@@ -139,6 +139,9 @@ public final class TinyBlock extends Block implements EntityBlock {
     /** A world whose places are half as large as a tiny block. Where one is filled in part, this block stands for it, with that part as its body. */
     public interface Halves {
         VoxelShape part(BlockPos pos);
+
+        /** The same of what holds other things there, which for soul sand is more than its body. */
+        VoxelShape holds(BlockPos pos);
     }
 
     @Override
@@ -172,7 +175,7 @@ public final class TinyBlock extends Block implements EntityBlock {
     /** Of a real size nothing stands on tiny blocks or hangs from them, but what did on a real one stays while the place it needs is there. */
     @Override
     protected VoxelShape getBlockSupportShape(final BlockState state, final BlockGetter level, final BlockPos pos) {
-        return level instanceof Halves h ? h.part(pos) : in(level, pos).holds();
+        return level instanceof Halves h ? h.holds(pos) : in(level, pos).holds();
     }
 
     /** What a tiny climber holds on to in it. */
