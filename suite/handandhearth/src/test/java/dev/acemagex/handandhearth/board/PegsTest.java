@@ -59,7 +59,7 @@ class PegsTest {
             final PropPose flat = pegs.pose(4, false);
             final PropPose picked = pegs.pose(4, true);
             assertTrue(picked.offset().subtract(flat.offset()).dot(ahead(front)) > 0.1, front + " stays back");
-            assertTrue(picked.scale() > flat.scale(), front + " is no larger");
+            assertTrue(picked.scale() > 1.3 * flat.scale(), front + " is hardly larger");
             final Vec3 top = new Vec3(picked.rotation().transform(new org.joml.Vector3f(0, 1, 0)));
             assertTrue(top.dot(ahead(front)) > 0.2, front + ": its top goes " + top);
             final Vec3 upright = new Vec3(flat.rotation().transform(new org.joml.Vector3f(0, 1, 0)));

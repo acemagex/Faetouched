@@ -25,7 +25,7 @@ The use key, on a peg:
 | The player | Then |
 |---|---|
 | Holds a pattern, and the peg is free | One of it hangs there. Before the click it shows there as a ghost |
-| Clicks a pattern, whatever they hold | It is picked. It comes forward with its top toward them, a little larger, and the one picked before hangs flat again. The station is outlined for a moment |
+| Clicks a pattern, whatever they hold | It is picked. It comes forward with its top toward them, larger than the others by 40%, and the one picked before hangs flat again. The station is outlined for a moment |
 | Clicks the picked one again | Nothing changes |
 | Sneaks and clicks a pattern with an empty main hand | They take it down. If it was picked, the station has none any more |
 

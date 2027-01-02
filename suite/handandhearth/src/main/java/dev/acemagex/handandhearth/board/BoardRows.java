@@ -233,6 +233,10 @@ public final class BoardRows {
         press(here, hand(s, ItemStack.EMPTY), 0);
         s.check(right.from != null && close.from == null && close.asked == 0, "picked for a nearer one it was taken from a station that keeps it");
         right.refuses = false;
+        close.refuses = true;
+        press(here, hand(s, ItemStack.EMPTY), 0);
+        s.check(close.asked == 1 && right.from != null && close.from == null, "the nearer one refused it, and the one that had it lost it");
+        close.refuses = false;
         press(here, hand(s, ItemStack.EMPTY), 0);
         s.check(close.from != null && right.from == null && here.serves(0).equals(Optional.of(close.getBlockPos())), "one pattern serves two stations");
         for (final Station gone : List.of(close, right, far)) s.level.setBlock(gone.getBlockPos(), Blocks.AIR.defaultBlockState(), 3);

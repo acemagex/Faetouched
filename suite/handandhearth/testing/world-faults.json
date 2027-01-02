@@ -1613,9 +1613,17 @@
       "to": "player.getMainHandItem().split(64)"
     },
     {
-      "name": "board: a pick is shown that the station refused",
+      "name": "board: it shows what was picked, not what the station says",
       "key": "handandhearth/the-station-decides",
       "row": "handandhearth-board-picks",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/board/BoardEntity.java",
+      "from": "if (s == null || !s.goesBy(peg(k))) serves(k, null);",
+      "to": "if (s == null) serves(k, null);"
+    },
+    {
+      "name": "board: a refused pick takes it from the station that has it",
+      "key": "handandhearth/a-station-keeps-its-pattern",
+      "row": "handandhearth-board-nearest",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/board/BoardEntity.java",
       "from": "if (s == null || !s.pick(player, peg(peg), hung.get(peg))) return;",
       "to": "if (s == null) return;\n        s.pick(player, peg(peg), hung.get(peg));"
