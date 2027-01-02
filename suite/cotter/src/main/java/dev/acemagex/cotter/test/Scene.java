@@ -1,13 +1,20 @@
 package dev.acemagex.cotter.test;
 
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
+import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
+import net.minecraft.commands.arguments.item.ItemParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import org.slf4j.Logger;
@@ -51,6 +58,33 @@ public final class Scene {
         for (final Direction out : Direction.Plane.HORIZONTAL) {
             final BlockPos edge = base.relative(out, 3);
             level.setChunkForced(edge.getX() >> 4, edge.getZ() >> 4, true);
+        }
+    }
+
+    /** Sets a block by what a command would call it, and gives back what stands in it. */
+    public Object set(final BlockPos at, final String block) {
+        try {
+            level.setBlockAndUpdate(at, BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), block, false).blockState());
+        } catch (final CommandSyntaxException ex) {
+            throw new IllegalStateException("no block " + block, ex);
+        }
+        return level.getBlockEntity(at);
+    }
+
+    /** A motor at its full speed. */
+    public CreativeMotorBlockEntity motor(final BlockPos at, final String facing) {
+        final CreativeMotorBlockEntity motor = (CreativeMotorBlockEntity) set(at, "create:creative_motor[facing=" + facing + "]");
+        motor.generatedSpeed.setValue(CreativeMotorBlockEntity.MAX_SPEED);
+        return motor;
+    }
+
+    /** An item with a value of Qualia's, as a command would write it: no row names Qualia. */
+    public ItemStack even(final String item, final int percent) {
+        try {
+            final var read = new ItemParser(level.registryAccess()).parse(new StringReader("minecraft:" + item + "[qualia:values={format:1,values:{\"cotter_test:evenness\":" + percent + "}}]"));
+            return new ItemStack(read.item(), 1, read.components());
+        } catch (final CommandSyntaxException ex) {
+            throw new IllegalStateException("Qualia writes its values in another way", ex);
         }
     }
 
