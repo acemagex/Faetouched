@@ -66,7 +66,7 @@ In the whole pack a world beside the castle takes nearly 3 GB more of the comput
 
 **A server that only draws doesn't count as a world** (`Sessions.standsIn`). World Preview makes one for its picture, and tells NeoForge that a server starts and ends. Up to Wicket 0.4.0 the castle was ended by that word, as if a world opened, and the player stood in front of the ordinary title. Two more things hang on it: with the stand-in's end NeoForge throws away the settings that the castle's server sent, and forgets which server runs. Both are kept now (`ServerLifecycleHooksMixin`). **Whoever opens such a preview anywhere but on the game's own page** calls `Beside.giveUpNow` first.
 
-**Three other mods are helped by name:** Immersive Portals keeps the worlds of the client by dimension, SpectreLib a server's settings once for the whole game, and [EMI's book](back.md#what-other-mods-hear) may have holes.
+**Four other mods are known by name:** Immersive Portals keeps the worlds of the client by dimension, SpectreLib a server's settings once for the whole game, [EMI's book](back.md#what-other-mods-hear) may have holes, and ModernFix [remembers the item groups](sessions.md#the-item-groups-at-the-step).
 
 ## Who Waits Lives There
 
@@ -125,7 +125,7 @@ The ten or so places in the game are changed by mixins (`wicket.mixins.json`), a
 
 **One number differs:** if memory runs short while a world waits, it is closed and opened once more, and the game's own statistic "Games Quit" counts that. It also counts a world that is given up once its player is in it.
 
-**After the step single pictures still take long in the whole pack,** up to 1.1 s within the first three seconds, while what had waited is let go. JEI starts and builds the creative tabs, EMI sometimes builds them again, and Copycats+ has them built once more (`FeatureToggle.refreshItemVisibility`).
+**After the step single pictures still take long in the whole pack,** the longest 0.25 to 0.55 s: what had waited is let go, JEI starts, and the [item groups](sessions.md#the-item-groups-at-the-step) are built.
 
 **AStages fails on EMI's list too** (`EmiStackList.bakeFiltered`): it asks for the list while EMI still fills it. EMI makes it anew a few seconds later.
 
