@@ -104,6 +104,8 @@ final class Scene {
             case "door-straight" -> { new DoorPart(this, false).straight(); quit(); }
             case "menu" -> { new DoorPart(this, false).menu(); quit(); }
             case "maps" -> { new DoorPart(this, false).maps(); quit(); }
+            // its last step closes the game itself, and what it finds then is the end
+            case "read", "read-cut" -> { new ReadPart(this, new DoorPart(this, false)).play(!PART.equals("read-cut"), !PACK || PART.equals("read-cut")); if (PACK && PART.equals("read")) quit(); }
             case "hall" -> { new HallPart(this, new DoorPart(this, false)).play(); quit(); }
             case "start-own" -> { new DoorPart(this, false).start(); quit(); }
             case "asleep-own" -> { new DoorPart(this, false).asleep(); killedGame(); }
@@ -133,6 +135,13 @@ final class Scene {
                 quit();
             }
         }
+    }
+
+    /** Nothing after this can hold: the run ends here, in place of a wait in every section. */
+    void over(String why, Object detail) {
+        fact(why, false, detail);
+        at = steps.size();
+        MC.stop();
     }
 
     private void quit() {

@@ -47,7 +47,7 @@
     },
     {
       "name": "castle-look",
-      "plays": "The castle of the crescent as an ordinary world of one player in the whole pack: a picture from every side and of each room, without shaders and then with them. What is looked at says prototypes/wicket-island-castle/look.json of the commit.",
+      "plays": "The castle of the crescent as an ordinary world of one player in the whole pack: a picture from every side by day, then by night from every side and of each room, without shaders and with them. What is looked at says prototypes/wicket-island-castle/look.json of the commit.",
       "passed": "The castle was built and its world opened, every kind of its blocks stands there, all land was there at every view, every picture was taken, and the night over it is the painted one.",
       "not": "How long or how smoothly anything goes, and what only the lobby has: the loading picture and the flight into the castle, its gate, its boat and its door. result.txt says under told what else looks otherwise there.",
       "minutes": 47,

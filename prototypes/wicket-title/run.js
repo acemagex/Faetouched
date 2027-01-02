@@ -47,6 +47,8 @@
 //   node run.js pack door menu   the menu for a new world in the wheel's place (MenuPart): World Preview's map, the game's own page behind its
 //                        three dots, and a world made in it, held against the map and gone through
 //
+//   node run.js door read   a chosen world's data read on Wicket's own thread and in the game's own way, entry by entry beside ordinary openings (ReadPart, saves.js),
+//                           and cut off in every way there is; "pack door read" too: there the castle stood still for it. In two starts there; "pack door read cut" plays the second alone
 //   node run.js door hall   four worlds gone through, by turns with the item groups built while the door loads and without (HallPart), with ModernFix:
 //                        the pictures of the hall, those at the step, and every group held against one built anew. "pack" too: that is where it counts
 //
@@ -95,7 +97,7 @@ const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-ti
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
 const beside = folder(argv, work, env.fail), isNeighbour = neighbour(beside);
 if ((beside || process.env.FAETOUCHED_CLIENT_TURN) && argv.includes('--press-accept')) env.fail('--press-accept starts a javaw.exe, which stops a neighbour: not with --beside or in a client\'s turn');
-const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), LEFT = PAGE && argv.includes('left'), START = DOOR && argv.includes('start'), MAPS = DOOR && argv.includes('maps'), MENU = MAPS || DOOR && argv.includes('menu'), ONCE = DOOR && argv.includes('once'), STRAIGHT = ONCE && argv.includes('straight'), TOLD = argv.includes('--times-told'), PASSAGE = argv.includes('passage'), WORKS = argv.includes('works'), NAMED = argv.includes('named'), FLIGHT = PASSAGE || WORKS || NAMED || argv.includes('flight'), WAIT = DOOR && argv.includes('wait'), BACK = DOOR && argv.includes('back'), STAND = DOOR && argv.includes('stand'), HALL = DOOR && argv.includes('hall'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK && (PASSAGE || WORKS || NAMED) ? 30 : PACK || DOOR ? 20 : 10;
+const PACK = argv.includes('pack'), DOOR = argv.includes('door'), PAGE = DOOR && argv.includes('page'), LEFT = PAGE && argv.includes('left'), START = DOOR && argv.includes('start'), MAPS = DOOR && argv.includes('maps'), MENU = MAPS || DOOR && argv.includes('menu'), ONCE = DOOR && argv.includes('once'), STRAIGHT = ONCE && argv.includes('straight'), TOLD = argv.includes('--times-told'), PASSAGE = argv.includes('passage'), WORKS = argv.includes('works'), NAMED = argv.includes('named'), FLIGHT = PASSAGE || WORKS || NAMED || argv.includes('flight'), WAIT = DOOR && argv.includes('wait'), BACK = DOOR && argv.includes('back'), STAND = DOOR && argv.includes('stand'), HALL = DOOR && argv.includes('hall'), READ = DOOR && argv.includes('read'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK && (PASSAGE || WORKS || NAMED) ? 30 : PACK || DOOR ? 20 : 10;
 if (START && !(ACCEPT && PACK)) env.fail('"start" is played with "pack" and --press-accept only');
 if (argv.includes('straight') && !(STRAIGHT && PACK)) env.fail('"straight" is played with "pack door once": it opens a world that was brought along');
 const CASTLE = argv.includes('--castle') ? path.resolve(argv[argv.indexOf('--castle') + 1] || '') : null, NAME = argv.includes('--name') ? argv[argv.indexOf('--name') + 1] || '' : 'crescent';
@@ -577,6 +579,7 @@ function judge({ part, out }) {
     if (l.kind === 'memory') console.log(`memory, ${l.when}: the game's heap holds ${l.heapMb} MB of ${l.ofMb}, ${l.chunks} chunks are there; drawn: ${l.drawn}`);
     if (l.kind === 'hall') console.log(`the hall, ${l.save}, ${l.ahead ? 'WITH' : 'without'} the building: usual picture ${l.usual} ms, one in twenty over ${l.slow20}, longest ${l.longest}; ${l.over33} over 33 and ${l.over50} over 50 of ${l.pictures} in ${l.seconds} s; the slowest ${l.slowest.join(', ')}${l.built ? `; ${l.built} of them held a building, and it pushed ${l.pushedOver33} over 33 ms and ${l.pushedOver50} over 50, in ms: ${l.slowestBuilt.join(', ')}` : ''}`);
     if (l.kind === 'unsteady') console.log(`item groups that come out otherwise each time they are built, ${l.save}: ${l.groups.join('; ') || 'none'}`);
+    if (l.kind === 'read') console.log(`read, ${l.save}, ${l.apart ? "on Wicket's thread" : "in the game's own way"}: ${l.ms} ms and ${l.pictures} pictures until its server began; the longest ${l.longest} ms, all over 50 together ${l.held}; the slowest ${l.slowest.join(', ')}`);
     if (l.kind === 'groups') console.log(`the item groups, ${l.save}: built anew in ${l.ms} ms; the slowest ${l.slowest.join(', ')}`);
     if (l.kind === 'group failed') console.log(`the item group ${l.name} could not be built anew: ${l.why}`);
     if (l.kind === 'in') console.log(`time: ${l.when}, the player was in the castle ${s(l.ms)} after the game was started`);
@@ -626,6 +629,7 @@ function judge({ part, out }) {
     }
   }
   if (part === 'door') more += saves.report(path.join(out, 'wicketlook'), PACK);
+  if (/^read/.test(part)) more += saves.reportRead(path.join(out, 'wicketlook'), !PACK ? 'all' : part);
   if (['door-own', 'back', 'stand'].includes(part)) {
     const log = path.join(out, 'latest.log');
     for (const x of saves.judgeLog(fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '')) { console.log(`${x.ok ? 'ok  ' : 'FAIL'} ${x.name}${x.ok ? '' : ': ' + x.more}`); if (!x.ok) more++; }
@@ -680,7 +684,7 @@ function sameLand(played) {
   const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : PASSAGE ? '-passage' : WORKS ? '-works' : NAMED ? '-named' : FLIGHT ? '-flight' : '')), played = [];
   fs.rmSync(all, { recursive: true, force: true });
   // the first start finds nothing in the computer's memory yet, so the two whose times are compared come after it
-  const parts = START ? ['start-own', 'asleep-own'] : MENU ? [MAPS ? 'maps' : 'menu'] : LEFT ? ['page-left'] : PAGE ? [...(PACK ? [] : ['page-unmended']), 'page-waits', 'page'] : WAIT ? ['wait'] : BACK ? ['back'] : STAND ? ['stand'] : HALL ? ['hall'] : ONCE ? [STRAIGHT ? 'door-straight' : 'door-once'] : WORKS ? ['works', 'works-next'] : NAMED ? ['named'] : PASSAGE ? (PACK || argv.includes('plain') ? ['passage'] : ['passage', 'passage-shaders']) : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK ? [] : ['door-next']), ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
+  const parts = START ? ['start-own', 'asleep-own'] : MENU ? [MAPS ? 'maps' : 'menu'] : LEFT ? ['page-left'] : PAGE ? [...(PACK ? [] : ['page-unmended']), 'page-waits', 'page'] : WAIT ? ['wait'] : BACK ? ['back'] : STAND ? ['stand'] : HALL ? ['hall'] : READ ? (!PACK ? ['read'] : argv.includes('cut') ? ['read-cut'] : ['read', 'read-cut']) : ONCE ? [STRAIGHT ? 'door-straight' : 'door-once'] : WORKS ? ['works', 'works-next'] : NAMED ? ['named'] : PASSAGE ? (PACK || argv.includes('plain') ? ['passage'] : ['passage', 'passage-shaders']) : FLIGHT ? (PACK || argv.includes('plain') ? ['flight'] : ['flight', 'flight-shaders']) : DOOR ? ['door', ...(PACK ? [] : ['door-next']), ...(PACK && ACCEPT ? ['door-own'] : []), ...(WITHOUT ? ['door-without'] : [])] : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
   for (const part of parts) {
     played.push(await play(test, part, all));
     if (played.at(-1).why) break; // stopped from outside: the next would fare no better

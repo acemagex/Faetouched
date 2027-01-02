@@ -18,7 +18,7 @@
 //      scripts are this commit's
 //   2. plays, with a made-up player's name and no account, and ends the game after the scene's minutes. All in all it takes
 //      less than an hour
-//   3. puts only .txt, .csv, .png and .bin into the results, at most 60 MB, without names and paths of the PC
+//   3. puts only .txt, .csv, .png and .bin into the results, at most 150 MB, without names and paths of the PC
 //   4. takes away what it laid into the clone, and ends what it started. A run that was cut off is cleared by the next one
 //
 // Its last line, and the exit code:   PASSED <scene>   0      FAILED <scene>: <why>   1      NOT RUN <scene>: <why>   3
@@ -46,7 +46,7 @@ const PLAY = path.join(ROOT, 'trials/play.txt'); // the scene's name, in the com
 const CODE = { PASSED: 0, FAILED: 1, 'NOT RUN': 3 };
 const JAVA = { usual: [], zgc: ['-XX:+UseZGC', '-XX:+ZGenerational'] }; // for Java 21; later ones know no other ZGC
 const MARK = 'play-scene, made by tools/play-scene.js'; // the instance's name: nobody's own instance is called that
-const LIMIT_MB = 60, TEXT_MB = 6; // all that is handed back, and one text
+const LIMIT_MB = 150, TEXT_MB = 6; // all that is handed back, and one text
 const SPARE_GB = 8; // on the disk, for two copies of the jars, the builds and a world
 const SCRATCH = path.join(os.homedir(), 'faetouched-headless'); // where the line of tests and its server live, if this PC has them
 const INNER = 'FAETOUCHED_PLAY_SCENE'; // set for its own second start, inside the turn: the folder of this run
