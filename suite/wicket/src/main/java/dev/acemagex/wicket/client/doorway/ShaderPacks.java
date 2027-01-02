@@ -63,7 +63,7 @@ public final class ShaderPacks {
     }
 
     /** Whether it draws the world as the sun sees it just now, to know where shadows fall. */
-    boolean inShadow() {
+    public boolean inShadow() {
         return ask(inShadow);
     }
 

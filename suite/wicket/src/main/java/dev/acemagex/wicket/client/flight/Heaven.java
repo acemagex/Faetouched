@@ -80,10 +80,16 @@ public final class Heaven extends DimensionSpecialEffects {
 
     /**
      * On a shader pack's finished picture, wherever nothing stands before the sky. What leaves no distance behind can't be told from
-     * the sky, so it must be drawn after this: the door, the orbs and the moon's light are.
+     * the sky, so it must be drawn after this: the door, the orbs and the moon's light are, and names get their plates back ({@link Plates}).
      */
     void over(final Matrix4f view, final Matrix4f projection, final Camera camera) {
-        if (packInUse() && !isHidden(camera) && tellsLandFromSky()) painter.paint(view, projection, camera.getPosition(), true);
+        if (packInUse() && !isHidden(camera) && tellsLandFromSky() && painter.paint(view, projection, camera.getPosition(), true)) Plates.lay(view, projection);
+        Plates.drop();
+    }
+
+    /** Whether the plates behind names will be painted over in this picture. Not asked for the shadows, which see the land from elsewhere. */
+    boolean keepsPlates() {
+        return packInUse() && !packs.inShadow();
     }
 
     /** Until one point of the picture's middle row is known to be land, the pack keeps its own sky: with one that leaves no distances the castle would be gone. */

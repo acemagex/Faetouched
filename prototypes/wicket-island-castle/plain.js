@@ -44,8 +44,10 @@ const eyes = (c) => `execute at @s anchored eyes run ${c}`;
 const PUT = [
   'particle minecraft:end_rod ^-5 ^1 ^12 1.5 1.5 1.5 0 60 force', 'particle minecraft:glow ^-2 ^3 ^12 1 1 1 0 40 force', 'particle minecraft:campfire_signal_smoke ^2 ^ ^14 0.6 1 0.6 0 30 force',
   'particle minecraft:cherry_leaves ^6 ^2 ^12 1.5 2 1.5 0 60 force', 'summon minecraft:armor_stand ^4 ^-3 ^9 {NoGravity:1b,CustomNameVisible:1b,CustomName:\'"Somebody"\'}', 'setblock ^-4 ^-3 ^10 minecraft:light_blue_stained_glass',
+  // a name has the light of whoever bears it: one more that stands in light
+  'setblock ^-9 ^-2 ^11 minecraft:light[level=15]', 'summon minecraft:armor_stand ^-9 ^-3 ^11 {NoGravity:1b,CustomNameVisible:1b,CustomName:\'"Somebody lit"\'}',
 ].map(eyes);
-const TAKEN = ['kill @e[type=minecraft:armor_stand,name=Somebody]', eyes('setblock ^-4 ^-3 ^10 minecraft:air')];
+const TAKEN = ['kill @e[type=minecraft:armor_stand,name=Somebody]', eyes('setblock ^-4 ^-3 ^10 minecraft:air'), eyes('setblock ^-9 ^-2 ^11 minecraft:air'), 'kill @e[type=minecraft:armor_stand,name="Somebody lit"]'];
 
 /**
  * Every picture in its order: [{ shot, view, sky, pass, theirs, stays, before }]. By day stand only those that `day` names, under the
@@ -65,6 +67,7 @@ function shots(tour, passes, look = LOOK) {
     if (pass === 'shaders') {
       for (const v of named(look.row)) for (let n = 1; n <= ROW; n++) out.push({ shot: `${pass}-row-${n}-${slug(v.name)}`, view: v, sky: null, pass, stays: n > 1 });
       for (const v of named(look.theirs)) out.push({ shot: `${pass}-theirs-${slug(v.name)}`, view: v, sky: null, pass, theirs: true });
+      if (look.before && wanted(look.before)) out.push({ shot: `${pass}-theirs-${slug(look.before.name)}`, view: look.before, sky: null, pass, theirs: true, before: true });
     }
     for (const s of (tour.skies || []).filter((x) => !x.only || x.only === pass)) for (const v of named(tour.under)) out.push({ shot: `${pass}-sky-${s.name}-${slug(v.name)}`, view: v, sky: s, pass });
     tour.views.filter((v) => wanted(v) && !isOutside(v) && (pass === 'shaders' || !passes.includes('shaders') || !look.twice || look.twice.includes(v.name))).forEach(plain);

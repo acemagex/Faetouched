@@ -259,8 +259,13 @@ const pile = (...b) => () => b, seat = (s) => [`dark_oak_stairs[facing=${{ n: 'n
 const cask = (s) => { const b = `barrel[facing=${{ n: 'south', s: 'north', e: 'west', w: 'east' }[s.d]},open=false]`; return [b, b]; };
 const glazed = (c) => (dx, dz) => `${c}_glazed_terracotta[facing=${(dx & 1) ? (dz & 1) ? 'north' : 'west' : (dz & 1) ? 'east' : 'south'}]`;
 
-/** By name: `hang` what hangs, `floor` and `top` what lies below and above, `line` the walls, `things` what stands along them. `beams: false` leaves the beams out. */
+/** A floor of short boards, two by two and crosswise, round whatever lies in its middle. */
+const parquet = (dx, dz, d, R) => d < 5.5 || Math.abs(d - R * 0.55) < 0.6 ? undefined : `stripped_spruce_log[axis=${(dx >> 1) + (dz >> 1) & 1 ? 'x' : 'z'}]`;
+
+/** By name: `hang` what hangs, `floor` and `top` what lies below and above, `wood` the boards of the floor, `line` the walls, `things` what stands along them. `beams: false` leaves the beams out. */
 const SIGNS = [
+  // large rooms of books: dark wood below and above would take the light of every candle
+  [/^Library/, { wood: 'warm', top: () => 'spruce_planks' }], [/^Wheel archive/, { wood: 'warm', floor: parquet, top: () => 'spruce_planks' }],
   [/^Gardener/, { hang: canopy(LEAF.violet), floor: meadow, line: { low: 'mossy_stone_bricks', wall: 'create:small_calcite_bricks', post: 'stripped_spruce_log[axis=y]' } }],
   [/^Weaver/, { hang: drapes('blue', 'light_blue', 'white', 'purple'), beams: false, things: [pile('loom[facing=north]'), pile(wool('blue'), wool('light_blue'), wool('white')), pile(wool('purple'), wool('magenta')), pile(wool('yellow'), wool('orange')), seat] }],
   [/^Mapmaker/, { floor: world(7), hang: rose, beams: false, things: [pile('cartography_table'), pile('biomeswevegone:ebony_bookshelf', 'biomeswevegone:ebony_bookshelf'), pile('dark_oak_planks', CANDLES(3)), seat] }],

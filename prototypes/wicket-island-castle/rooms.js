@@ -175,7 +175,7 @@ function medal(kind, dx, dz) {
 
 /** Lays a floor: a pale edge, the room's own wood or stone, a round or a square in its middle. */
 function pave(kit, r, cells, theme, kind, n = 0, own) {
-  const wood = WOODS[THEMES[theme].wood][0], A = r.r ?? r.a, B = r.r ?? r.b;
+  const wood = WOODS[own?.wood || THEMES[theme].wood][0], A = r.r ?? r.a, B = r.r ?? r.b;
   for (const c of cells.values()) {
     const dx = c.x - r.x, dz = c.z - r.z, d = r.r ? Math.hypot(dx, dz) : Math.max(Math.abs(dx) - (A - Math.min(A, B)), Math.abs(dz) - (B - Math.min(A, B))), in1 = (r.r ?? Math.min(A, B)) - d;
     let b = kind === 'stone' ? PART.floor(c.x, r.y, c.z) : wood;

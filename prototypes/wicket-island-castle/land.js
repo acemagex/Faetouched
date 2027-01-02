@@ -245,7 +245,7 @@ function islet(kit, o, n) {
     const k = 1 - d, low = Math.round(o.y - 2 - deep * Math.pow(k, 0.75) * (0.7 + 0.6 * noise(o.x + x + 300, o.z + z + 300, 3.5, 80 + n)));
     for (let y = low; y <= o.y; y++) kit.set(o.x + x, y, o.z + z, y === o.y ? 'grass_block[snowy=false]' : y > o.y - 2 ? 'dirt' : PART.rock);
   }
-  if (o.has === 'tree') tree(kit, o.x, o.y + 1, o.z, { high: Math.round(o.r * 0.8) + 2, wide: o.r * 0.62, leaf: n % 2 ? 'biomeswevegone:blue_enchanted_leaves' : 'dark_oak_leaves', seed: n });
+  if (o.has === 'tree') tree(kit, o.x, o.y + 1, o.z, { high: Math.round(o.r * 0.8) + 2, wide: o.r * 0.62, leaf: n % 2 ? 'biomeswevegone:blue_spruce_leaves' : 'dark_oak_leaves', seed: n });
   if (o.has === 'ruin' || o.has === 'tower') {
     const r = o.has === 'tower' ? 4 : 3, high = o.has === 'tower' ? 17 : 8;
     kit.round(o.x, o.z, r, (x, z, dx, dz) => {

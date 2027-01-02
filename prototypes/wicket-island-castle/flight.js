@@ -89,9 +89,10 @@ function check(grid) {
 
 /**
  * Throws if the clouds' mist reaches a place where one walks, or if whoever jumps could come to stand on a cloud above it and would
- * never be led back. `w` has walked everywhere.
+ * never be led back. `w` has walked everywhere, and `clouds` says how high they lie (`clouds` in `grounds.js`).
  */
-function falls(grid, w) {
+function falls(clouds, w) {
+  if (!clouds.size) throw new Error('there is no cloud');
   const near = new Set(), FAR = 24;
   let lowest = Infinity;
   for (const [k, heights] of w.seen) {
@@ -103,9 +104,9 @@ function falls(grid, w) {
   const reach = new Set(), r = FAR / 4;
   for (const k of near) { const [x, z] = k.split(',').map(Number); for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) if (Math.hypot(a, b) <= r) reach.add((x + a) + ',' + (z + b)); }
   let top = 0;
-  for (const k of reach) {
-    const [x, z] = k.split(',').map((v) => 4 * v);
-    for (let y = 100; y > top; y--) if (Grid.inside(x, y, z) && /_cloud$/.test(grid.get(x, y, z))) top = y;
+  for (const [k, y] of clouds) {
+    const [x, z] = k.split(',').map(Number);
+    if (reach.has(Math.round(x / 4) + ',' + Math.round(z / 4))) top = Math.max(top, y);
   }
   if (top >= DEEP) throw new Error(`a cloud lies as high as ${top}, and one is led back from ${DEEP} on`);
   return { lowest, top };

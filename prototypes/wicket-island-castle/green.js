@@ -1,6 +1,6 @@
 // What grows and flows: trees, ivy on walls, curtains of leaves over the cliffs, waterfalls.
 'use strict';
-const { noise, noise3, hash, hash3, clamp, smooth, WIDE } = require('./grid.js');
+const { noise, noise3, hash, hash3, clamp, smooth, WIDE, LOW, FLOOR } = require('./grid.js');
 const { PART, among, wildness } = require('./palette.js');
 const { tree, beyond, fairway } = require('./land.js');
 const { OUT, ALL } = require('./kit.js');
@@ -8,8 +8,9 @@ const { OUT, ALL } = require('./kit.js');
 const keeps = '[distance=1,persistent=true,waterlogged=false]';
 const LEAF = {
   deep: (x, y, z) => among([['dark_oak_leaves', 4], ['spruce_leaves', 2], ['biomesoplenty:willow_leaves', 3]], clamp(noise3(x, y, z, 4, 90) * 1.4 - 0.2, 0, 0.999)),
-  moon: (x, y, z) => among([['biomeswevegone:blue_enchanted_leaves', 5], ['biomesoplenty:magic_leaves', 2]], clamp(noise3(x, y, z, 4, 91) * 1.4 - 0.2, 0, 0.999)),
-  violet: (x, y, z) => among([['biomesoplenty:jacaranda_leaves', 4], ['biomeswevegone:indigo_jacaranda_leaves', 3]], clamp(noise3(x, y, z, 4, 92) * 1.4 - 0.2, 0, 0.999)),
+  // by their own colour, for these stand in light, and that takes away what only the night made blue
+  moon: (x, y, z) => among([['biomeswevegone:blue_spruce_leaves', 3], ['biomesoplenty:magic_leaves', 2], ['biomeswevegone:blue_enchanted_leaves', 1]], clamp(noise3(x, y, z, 4, 91) * 1.4 - 0.2, 0, 0.999)),
+  violet: (x, y, z) => among([['biomeswevegone:indigo_jacaranda_leaves', 3], ['biomesoplenty:jacaranda_leaves', 1]], clamp(noise3(x, y, z, 4, 92) * 1.4 - 0.2, 0, 0.999)),
 };
 
 /** Curtains of leaves that hang down a wall or a cliff from (x, y, z), standing out to `dir`. */
@@ -138,4 +139,22 @@ function crownTree(kit, { x, z, top }) {
   tree(kit, x - 1, top - 6, z, { high: 15, wide: 10.5, leaf: LEAF.moon, seed: 21, lean: 3, hang: 0.34 });
 }
 
-module.exports = { springs, rim, trees, wetland, face, crownTree, fall, LEAF, curtainOf, smooth, hash3, PART };
+/**
+ * Light in the air at the pale and the violet crowns, for the painted ones shine, and unlit leaves are nearly black under a shader pack.
+ * Not in rooms: theirs is counted. Gives back how many.
+ */
+const CROWN_LIGHT = 'light[level=8,waterlogged=false]';
+function shining(kit) {
+  const { g } = kit, N = WIDE * WIDE, leaf = new Set(g.names.flatMap((n, i) => /blue_(enchanted|spruce)_leaves|magic_leaves|jacaranda_leaves/.test(n) ? [i] : [])), light = g.number(CROWN_LIGHT), put = [];
+  for (let i = N; i < g.cells.length - N; i++) {
+    if (!leaf.has(g.cells[i])) continue;
+    const x = i % WIDE + LOW, z = Math.floor(i / WIDE) % WIDE + LOW, y = Math.floor(i / N) + FLOOR;
+    if (hash3(x, y, z, 480) > 0.08 || kit.isInner(x, y, z)) continue;
+    const s = [N, WIDE, -1, 1, -WIDE].find((d) => g.cells[i + d] === 0);
+    if (s) put.push(i + s);
+  }
+  for (const i of put) g.cells[i] = light;
+  return put.length;
+}
+
+module.exports = { CROWN_LIGHT, shining, springs, rim, trees, wetland, face, crownTree, fall, LEAF, curtainOf, smooth, hash3, PART };
