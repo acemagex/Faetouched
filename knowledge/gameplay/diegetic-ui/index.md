@@ -28,7 +28,11 @@ It holds for **all of our own systems**, and not for other mods.
 - 2026-12-30: the author chose the staff workshop as the next thing to build, as [the design](staff-station.md) has it.
 - 2027-01-01, on the old staff station and its screen: "It can go now".
 - 2027-01-01, on what tells a player the order from a tree to a staff: "There will be a quest for this which is given by an NPC, so it will be explained by the NPC, then restated in the quest chapter. The stations should only inform their status as text when they are accessed, so it doesn't clutter the world when glancing around."
-  - **The second sentence is a rule for every station of ours:** words appear while somebody works at it, not when somebody merely looks past it. What counts as "accessed" is not settled. Today a look alone brings up words at the staff workshop, at Hand and Hearth's surfaces, sites and vessels, and at Stint's workpieces; Anneal and Haft and Helm speak only after a click.
+  - **The second sentence is a rule for every station of ours.** What it means in each case they chose by menu the same day:
+  - **When a station counts as accessed:** "A click or M": a click on it, or looking closer with M, shows its words; they go 3 seconds after you look away.
+  - **The hint "Right-click to start" at a workpiece:** "Only with the right tool": it appears only while you hold the tool that fits the workpiece.
+  - **Nock's words (bow stick, arrows):** "Only who works": others near see the work, but no floating words.
+  - The rule is kept in one place, [Heddle's `Accessed`](../../../suite/heddle/docs/station-words.md), which Helve (the staff workshop, Hand and Hearth) and Stint use. Anneal and Haft and Helm speak only after a click or a blow.
 - 2027-01-01, on a tooltip that counts a plate's blows: "Keep it for now. We'll audit unnecessary text throughout the pack later."
 
 ## Pages

@@ -54,7 +54,8 @@ public final class Driver {
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> tick());
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RenderFrameEvent.Pre.class, e -> frame());
         world();
-        new Scene(this).script();
+        if (System.getProperty("tablelook.scene", "table").equals("words")) new Words(this).script();
+        else new Scene(this).script();
         client(() -> {
             LOG.info("PROOF OVER");
             Minecraft.getInstance().stop();

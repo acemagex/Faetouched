@@ -3,7 +3,7 @@
   "kinds": {
     "anneal_metal": {
       "schema": "metal.schema.json",
-      "pack": "suite/anneal/src/main/resources/data/anneal/anneal/metal",
+      "pack": ["suite/anneal/src/main/resources/data/anneal/anneal/metal", "minecraft/kubejs/data/faetouched/anneal/metal"],
       "world": [
         "air",
         "bands",
@@ -13,7 +13,7 @@
     },
     "anneal_work": {
       "schema": "work.schema.json",
-      "pack": "suite/anneal/src/main/resources/data/anneal/anneal/work",
+      "pack": ["suite/anneal/src/main/resources/data/anneal/anneal/work", "minecraft/kubejs/data/faetouched/anneal/work"],
       "world": [
         "blows",
         "chill",
@@ -22,7 +22,8 @@
         "crack",
         "forging",
         "plate",
-        "quench"
+        "quench",
+        "pattern"
       ]
     },
     "anneal_fire": {

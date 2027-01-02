@@ -102,12 +102,13 @@ public final class House {
 
     /** Puts tiny blocks into the world. */
     public static void set(final ServerLevel level, final BlockPos pos, final TinyCells cells) {
-        level.setBlock(pos, TinyBlockEntity.BLOCK.get().defaultBlockState().setValue(TinyBlock.LIGHT, TinyBlock.gives(cells)), Block.UPDATE_ALL);
+        level.setBlock(pos, TinyBlock.of(cells), Block.UPDATE_ALL);
         if (level.getBlockEntity(pos) instanceof TinyBlockEntity here) here.put(cells);
     }
 
+    /** Tiny blocks, but not what is left of a real one: no command for a trial house takes that away. */
     private static boolean tiny(final ServerLevel level, final BlockPos pos) {
-        return level.getBlockState(pos).is(TinyBlockEntity.BLOCK.get());
+        return level.getBlockState(pos).is(TinyBlockEntity.BLOCK.get()) && TinyBlock.in(level, pos).rest() == null;
     }
 
     private static boolean free(final ServerLevel level, final BlockPos pos) {

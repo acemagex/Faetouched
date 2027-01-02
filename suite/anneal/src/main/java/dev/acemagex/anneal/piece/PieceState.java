@@ -68,6 +68,11 @@ public record PieceState(ResourceLocation work, Piece piece, MarkState marks) {
         return new PieceState(work, next, marks);
     }
 
+    /** The same metal on its way to something else: what a pattern picked. */
+    public PieceState with(final ResourceLocation next) {
+        return new PieceState(next, piece, marks);
+    }
+
     public PieceState with(final MarkState next) {
         return new PieceState(work, piece, next);
     }

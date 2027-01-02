@@ -3,6 +3,7 @@ package dev.acemagex.dwindle.cells;
 import dev.acemagex.dwindle.rules.Flood;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,12 +31,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * What stands in one real block of tiny ones (docs/tiny-blocks.md): a cube of real block states, {@link #SIDE} to an edge, and small
  * pieces half as large among them. Kept as a list of the {@linkplain Cell kinds} of tiny block that occur and a few bits for each that
  * say which it is. Where a block stands is a {@link Spot}. Never changed: a change makes a new one, so the threads that build the
  * terrain may read it at any time. Its shapes are worked out when somebody first asks.
+ *
+ * <p>In a real block that somebody carved (docs/tiny-carving.md) some of them are its rest, all of one state. No tiny block of the same
+ * kind stands beside them: set back, it is a part of the rest again.
  */
 public final class TinyCells {
 
@@ -56,19 +61,34 @@ public final class TinyCells {
     private static final String SMALL = "small";
     private static final String PART = "part";
     private static final String CELLS = "cells";
+    private static final String REST = "rest";
+
+    /** With so many solid ones it darkens the corners beside it, as a real block does. */
+    private static final int THICK = SIZE * 3 / 4;
 
     private final List<Cell> kinds;
     private final SimpleBitStorage cells;
     /** Where chests stand, which the terrain can't hold. */
     private final int[] chests;
+    /** What is left of a real block, and how much. */
+    @Nullable
+    private final BlockState rest;
+    private final int left;
+    /** Which sides are {@link #shut}, a bit for each; and above them whether it is {@link #thick}. */
+    private volatile int sides = -1;
     private volatile VoxelShape body;
     private volatile VoxelShape outline;
     private volatile VoxelShape ladders;
+    private volatile VoxelShape holds;
 
     private TinyCells(final List<Cell> kinds, final SimpleBitStorage cells) {
         this.kinds = kinds;
         this.cells = cells;
         this.chests = where(s -> s.getBlock() instanceof ChestBlock);
+        this.rest = kinds.stream().filter(Cell::rest).map(Cell::whole).findFirst().orElse(null);
+        int n = 0;
+        for (int i = 0; rest != null && i < SIZE; i++) if (kind(i).rest()) n++;
+        this.left = n;
     }
 
     /**
@@ -98,6 +118,13 @@ public final class TinyCells {
         return NONE.with(all);
     }
 
+    /** A real block with nothing missing yet. */
+    public static TinyCells uncut(final BlockState real) {
+        final Cell[] all = new Cell[SIZE];
+        Arrays.fill(all, Cell.AIR.rest(real));
+        return of(all);
+    }
+
     private static int bits(final int kinds) {
         return Math.max(1, Mth.ceillog2(kinds));
     }
@@ -105,6 +132,33 @@ public final class TinyCells {
     /** Air beyond the edge. */
     public BlockState state(final int spot) {
         return spot < 0 || spot >= Spot.ALL ? Blocks.AIR.defaultBlockState() : kind(Spot.cell(spot)).at(Spot.part(spot));
+    }
+
+    /** What is left of a real block that was carved here, or null. */
+    @Nullable
+    public BlockState rest() {
+        return rest;
+    }
+
+    /** Whether this is a part of it. */
+    public boolean rest(final int spot) {
+        return spot >= 0 && spot < SIZE && kind(spot).rest();
+    }
+
+    /** How many parts of it are left: {@link #SIZE} when nothing is missing. */
+    public int left() {
+        return left;
+    }
+
+    /** The same when what is left of the real block became another one, or crumbled: then that is null. */
+    public TinyCells became(@Nullable final BlockState next) {
+        if (rest == null || next == rest) return this;
+        final Map<Integer, BlockState> out = new HashMap<>();
+        forEach((spot, s) -> {
+            if (!rest(spot)) out.put(spot, s);
+            else if (next != null) out.put(spot, next);
+        });
+        return NONE.with(out, next);
     }
 
     /** Whether small pieces stand in a tiny block. */
@@ -170,12 +224,19 @@ public final class TinyCells {
     }
 
     /**
-     * @param changed what stands where from now on, by {@link Spot}
+     * @param changed what stands where from now on, by {@link Spot}. What is of the same kind as the rest becomes a part of it
      */
     public TinyCells with(final Map<Integer, BlockState> changed) {
+        return with(changed, rest);
+    }
+
+    private TinyCells with(final Map<Integer, BlockState> changed, @Nullable final BlockState rest) {
         final Cell[] all = new Cell[SIZE];
         for (int i = 0; i < SIZE; i++) all[i] = kind(i);
-        changed.forEach((spot, s) -> all[Spot.cell(spot)] = all[Spot.cell(spot)].with(Spot.part(spot), s));
+        changed.forEach((spot, s) -> {
+            final int i = Spot.cell(spot);
+            all[i] = Spot.part(spot) == 0 && rest != null && s.is(rest.getBlock()) ? all[i].rest(rest) : all[i].with(Spot.part(spot), s);
+        });
         return of(all);
     }
 
@@ -184,7 +245,7 @@ public final class TinyCells {
         if (by == Rotation.NONE) return this;
         final Map<Integer, BlockState> out = new HashMap<>();
         forEach((spot, s) -> out.put(Spot.turned(spot, by), s.rotate(by)));
-        return of(out);
+        return NONE.with(out, rest == null ? null : rest.rotate(by));
     }
 
     /** The spots of one kind of block, whole or small. */
@@ -224,9 +285,9 @@ public final class TinyCells {
         return best;
     }
 
-    /** The strongest lamp in it, 0 to 15. */
+    /** The strongest lamp in it, 0 to 15, the rest left out. */
     public int brightest() {
-        return kinds.stream().mapToInt(TinyCells::shines).max().orElse(0);
+        return kinds.stream().filter(c -> !c.rest()).mapToInt(TinyCells::shines).max().orElse(0);
     }
 
     /** Whether nothing is seen past it: a face against it isn't drawn, and no light goes through. */
@@ -236,6 +297,40 @@ public final class TinyCells {
 
     private static int shines(final Cell c) {
         return c.blocks().mapToInt(s -> s.getLightEmission(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)).max().orElse(0);
+    }
+
+    // ---- from outside -----------------------------------------------------------------------------------------------
+
+    /** Whether nothing is seen and no light falls through a side: every place on it is solid. */
+    public boolean shut(final Direction side) {
+        return (sides() >> side.ordinal() & 1) != 0;
+    }
+
+    /** Whether it is solid for the most part. */
+    public boolean thick() {
+        return sides() >> Direction.values().length != 0;
+    }
+
+    private int sides() {
+        if (sides >= 0) return sides;
+        final byte[] dark = dark();
+        final int last = SIDE - 1;
+        int shut = (1 << Direction.values().length) - 1;
+        int solid = 0;
+        for (int i = 0; i < SIZE; i++) {
+            if (dark[i] == Flood.SOLID) {
+                solid++;
+                continue;
+            }
+            final BlockPos p = Spot.place(i);
+            if (p.getX() == 0) shut &= ~(1 << Direction.WEST.ordinal());
+            if (p.getX() == last) shut &= ~(1 << Direction.EAST.ordinal());
+            if (p.getY() == 0) shut &= ~(1 << Direction.DOWN.ordinal());
+            if (p.getY() == last) shut &= ~(1 << Direction.UP.ordinal());
+            if (p.getZ() == 0) shut &= ~(1 << Direction.NORTH.ordinal());
+            if (p.getZ() == last) shut &= ~(1 << Direction.SOUTH.ordinal());
+        }
+        return sides = shut | (solid >= THICK ? 1 << Direction.values().length : 0);
     }
 
     // ---- light ------------------------------------------------------------------------------------------------------
@@ -293,6 +388,12 @@ public final class TinyCells {
         return ladders;
     }
 
+    /** What things of a real size stand on and hang from, and what a climber holds on to: the rest alone. */
+    public VoxelShape holds() {
+        if (holds == null) holds = rest == null ? Shapes.empty() : LineShape.of(this, s -> s.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO), LineShape.Use.HOLD);
+        return holds;
+    }
+
     // ---- saved and sent ---------------------------------------------------------------------------------------------
 
     public CompoundTag save() {
@@ -308,6 +409,7 @@ public final class TinyCells {
                 small.add(piece);
             }
             if (!small.isEmpty()) one.put(SMALL, small);
+            if (c.rest()) one.putBoolean(REST, true);
             list.add(one);
         }
         tag.put(STATES, list);
@@ -325,8 +427,13 @@ public final class TinyCells {
         if (list.isEmpty() || states > MOST + 1) return NONE;
         final HolderGetter<Block> blocks = registries.lookupOrThrow(Registries.BLOCK);
         final List<Cell> kinds = new ArrayList<>();
+        BlockState rest = null;
         for (int i = 0; i < list.size(); i++) {
-            Cell c = Cell.AIR.with(0, read(blocks, list.getCompound(i)));
+            final BlockState whole = read(blocks, list.getCompound(i));
+            // one real block was here, so what calls itself a second rest is none
+            final boolean is = list.getCompound(i).getBoolean(REST) && (rest == null || rest == whole);
+            if (is) rest = whole;
+            Cell c = is ? Cell.AIR.rest(whole) : Cell.AIR.with(0, whole);
             final ListTag small = list.getCompound(i).getList(SMALL, Tag.TAG_COMPOUND);
             for (int p = 0; p < small.size(); p++) {
                 final int part = small.getCompound(p).getInt(PART);

@@ -16,7 +16,7 @@ depends_on:
 
 # Tiny Hands
 
-A tiny player builds with [tiny blocks](tiny-blocks.md) as a large one does with real ones: a click sets one down, and the button held for a quarter of a second takes one up. They go into empty air and beside other tiny ones.
+A tiny player builds with [tiny blocks](tiny-blocks.md) as a large one does with real ones: a click sets one down, and the button held for a quarter of a second takes one up. They go into empty air and beside other tiny ones. Held on a real block, the button [carves](tiny-carving.md) a pixel off it.
 
 ## The One Rule
 

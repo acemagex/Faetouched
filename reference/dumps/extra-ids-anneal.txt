@@ -13,7 +13,7 @@ anneal:hammers
 # the Stint step type (strike/StrikeStep.java), and the sequence of the same name (data/anneal/stint/sequence/strike.json)
 anneal:strike
 # data files the jar ships: a metal (data/anneal/anneal/metal/iron.json) and a quale (data/anneal/qualia/quale/forging.json)
-anneal:iron
+anneal:iron  # held by nothing: a metal file of Anneal
 anneal:forging  # held by nothing: a quale
 # sounds (station/AnnealSounds.java)
 anneal:strike_hot
@@ -68,3 +68,12 @@ anneal_test:knee
 faetouched:armour_knee_flat
 faetouched:armour_knee
 faetouched:sheet_iron
+# patterns at the anvil (0.3.0): the blade's (piece/AnnealItems.java), and the works of the server rows (anneal_test/)
+anneal:blade_pattern
+anneal:pattern
+anneal_test:rough
+anneal_test:hook
+anneal_test:ring
+# the pack's patterns (minecraft/kubejs/startup_scripts/faetouched_smithing.js)
+faetouched:pattern_pickaxe_head
+faetouched:pattern_axe_head

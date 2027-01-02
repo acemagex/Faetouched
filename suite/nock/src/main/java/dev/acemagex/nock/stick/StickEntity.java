@@ -32,6 +32,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.network.protocol.game.ClientboundBlockEventPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -192,7 +193,7 @@ public final class StickEntity extends BlockEntity implements Clearable {
 
     /** This player takes the string in hand and draws, until they let go. */
     public void draw(final ServerPlayer player) {
-        if (bow().isEmpty() || taken(player) || wantsString()) return;
+        if (bow().isEmpty() || taken(player) || wantsString(player)) return;
         pull = Pull.begin(bow().get(), figures(), now());
         begun(player);
         passed = bow().get().notch();
@@ -202,15 +203,15 @@ public final class StickEntity extends BlockEntity implements Clearable {
     }
 
     /** Whether the bow is finished, and nothing is done to it but to string it; whoever tries is told so. */
-    private boolean wantsString() {
-        if (finished()) say(Word.WANTS_STRING, 0);
+    private boolean wantsString(final ServerPlayer player) {
+        if (finished()) say(player, Word.WANTS_STRING, 0);
         return finished();
     }
 
-    /** Whether a hand is on the bow already; anyone else's is told so. */
+    /** Whether a hand is on the bow already; whoever else tries is told so. */
     private boolean taken(final ServerPlayer player) {
         if (!busy()) return false;
-        if (puller != player) say(Word.BUSY, 0);
+        if (puller != player) say(player, Word.BUSY, 0);
         return true;
     }
 
@@ -268,21 +269,22 @@ public final class StickEntity extends BlockEntity implements Clearable {
         if (notch > passed) NockSounds.play(level, worldPosition, NockSounds.NOTCH, 0.6f, 0.8f + 0.1f * notch);
         passed = Math.max(passed, notch);
         if (wood == Wood.CREAKS) {
-            if (creaked == 0) say(Word.CREAKS, 0);
+            if (creaked == 0) say(puller, Word.CREAKS, 0);
             if (creaked++ % CREAKING == 0) NockSounds.play(level, worldPosition, NockSounds.CREAK, 1, 0.7f);
         } else if (wood == Wood.FULL && !full) {
             full = true;
             NockSounds.play(level, worldPosition, NockSounds.FULL_DRAW, 1, 1);
-            say(Word.FULL, 0);
+            say(puller, Word.FULL, 0);
         }
     }
 
     private void crack(final ServerLevel level) {
+        final ServerPlayer who = puller;
         clear();
         NockSounds.play(level, worldPosition, NockSounds.CRACK, 1, 0.8f);
         final Vec3 at = StickFrame.world(worldPosition, facing(), 0, 0, 0);
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.STRIPPED_OAK_LOG.defaultBlockState()), at.x, at.y, at.z, 30, 0.5, 0.2, 0.5, 0.05);
-        say(Word.CRACKED, 0);
+        say(who, Word.CRACKED, 0);
         final LootTable table = level.getServer().reloadableRegistries().getLootTable(CRACKED);
         table.getRandomItems(new LootParams.Builder(level).create(LootContextParamSets.EMPTY)).forEach(stack -> fall(level, worldPosition, stack));
     }
@@ -293,7 +295,7 @@ public final class StickEntity extends BlockEntity implements Clearable {
     public void string(final ServerPlayer player) {
         if (bow().isEmpty() || taken(player)) return;
         if (!bow().get().tillered(figures())) {
-            say(Word.ROUGH, 0);
+            say(player, Word.ROUGH, 0);
             return;
         }
         // the stick's own string comes off
@@ -329,16 +331,17 @@ public final class StickEntity extends BlockEntity implements Clearable {
         clear();
         NockSounds.play(level, worldPosition, NockSounds.STRING_ON, 1, 1);
         if (word == Word.STRAINED) NockSounds.play(level, worldPosition, NockSounds.CREAK, 0.7f, 1);
-        say(word, 0);
+        say(player, word, 0);
         if (player.getMainHandItem().isEmpty()) player.setItemInHand(InteractionHand.MAIN_HAND, bow);
         else ItemHandlerHelper.giveItemToPlayer(player, bow); // the inventory's own add loses it when a creative player's is full
     }
 
     private void slippedOff() {
+        final ServerPlayer who = puller;
         stringing = null;
         puller = null;
         NockSounds.play(level, worldPosition, NockSounds.STRING_OFF, 0.8f, 1);
-        say(Word.LOOSE, 0);
+        say(who, Word.LOOSE, 0);
         changed();
     }
 
@@ -348,19 +351,19 @@ public final class StickEntity extends BlockEntity implements Clearable {
     public void scrape(final ServerPlayer player, final int part) {
         if (bow().isEmpty() || part < 0 || part >= Limbs.PARTS) return;
         if (busy()) {
-            say(Word.BUSY, 0);
+            say(player, Word.BUSY, 0);
             return;
         }
-        if (wantsString()) return;
+        if (wantsString(player)) return;
         final ItemStack knife = player.getMainHandItem();
         if (!knife.is(NockItems.SCRAPERS)) {
-            say(Word.KNIFE, part);
+            say(player, Word.KNIFE, part);
             return;
         }
         final StickFrame.Place place = StickFrame.part(bow().get().limbs(), part, bow().get().draw(figures()));
         final Scraped s = bow().get().scraped(part, figures());
         if (s.stroke() == Stroke.THIN) {
-            say(Word.THIN, part);
+            say(player, Word.THIN, part);
             return;
         }
         held = NockItems.with(held, s.bow());
@@ -370,16 +373,20 @@ public final class StickEntity extends BlockEntity implements Clearable {
         ((ServerLevel) level).sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.STRIPPED_OAK_LOG.defaultBlockState()), at.x, at.y, at.z, 6, 0.05, 0.02, 0.05, 0.02);
         if (s.stroke() == Stroke.SLIPPED) {
             NockSounds.play(level, worldPosition, NockSounds.CREAK, 1, 1);
-            say(Word.SLIPPED, 0);
+            say(player, Word.SLIPPED, 0);
         }
         changed();
     }
 
     // ---- words ------------------------------------------------------------------------------------------------------
 
-    /** Stands a word beside the bow for everyone near (server). */
-    void say(final Word what, final int part) {
-        level.blockEvent(worldPosition, getBlockState().getBlock(), what.ordinal(), part);
+    /**
+     * Stands a word beside the bow for the one whose hand it answers (server). Others near see and hear the work, and read nothing (the author,
+     * 2027-01-01). It goes the way of the game's own block events, which are for everybody near.
+     */
+    void say(final ServerPlayer to, final Word what, final int part) {
+        triggerEvent(what.ordinal(), part);
+        to.connection.send(new ClientboundBlockEventPacket(worldPosition, getBlockState().getBlock(), what.ordinal(), part));
     }
 
     @Override
@@ -391,7 +398,7 @@ public final class StickEntity extends BlockEntity implements Clearable {
         return true;
     }
 
-    /** The word standing here now, if any. */
+    /** The word standing here now, if any: on a client, one that was said to this player. */
     public Optional<Word> word() {
         return word == null || now() - wordAt >= word.ticks || now() < wordAt ? Optional.empty() : Optional.of(word);
     }

@@ -16,6 +16,7 @@ import dev.acemagex.nock.stick.NockBlocks;
 import dev.acemagex.nock.stick.StickBlock;
 import dev.acemagex.nock.stick.StickEntity;
 import dev.acemagex.nock.stick.StickPicks;
+import dev.acemagex.nock.stick.Word;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -28,6 +29,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientboundBlockEventPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -247,6 +249,23 @@ final class Scene {
             public void send(final Packet<?> packet, final PacketSendListener then) {
             }
         };
+    }
+
+    /** The words this player is sent from now on. */
+    List<Word> told(final FakePlayer p) {
+        final List<Word> out = new ArrayList<>();
+        new ServerGamePacketListenerImpl(level.getServer(), p.connection.getConnection(), p, CommonListenerCookie.createInitial(p.getGameProfile(), false)) {
+            @Override
+            public void send(final Packet<?> packet) {
+                if (packet instanceof ClientboundBlockEventPacket e && e.getPos().equals(at)) out.add(Word.values()[e.getB0()]);
+            }
+
+            @Override
+            public void send(final Packet<?> packet, final PacketSendListener then) {
+                send(packet);
+            }
+        };
+        return out;
     }
 
     /** The hand is heard from no more, and its letting go is lost on the way. */

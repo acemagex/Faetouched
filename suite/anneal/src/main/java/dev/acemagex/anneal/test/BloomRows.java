@@ -365,8 +365,8 @@ final class BloomRows {
     }
 
     /** A smith who keeps the last line they were told, and what it added about the piece's danger. */
-    private static final class Hearing extends FakePlayer {
-        private String last = "";
+    static final class Hearing extends FakePlayer {
+        String last = "";
         private List<String> dangers = List.of();
 
         Hearing(final ServerLevel level, final String name) {

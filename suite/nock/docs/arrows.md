@@ -3,7 +3,7 @@ title: "Nock Arrows"
 summary: "How arrows are made at a fletching table: the turning arrow, a tap's rule, the stint behind it, what each part does in flight, and the art and sound files."
 kind: spec
 status: active
-updated: 2026-12-23
+updated: 2027-01-01
 covers:
   - suite/nock/src/main/java/dev/acemagex/nock/arrow/**
   - suite/nock/src/main/java/dev/acemagex/nock/client/ArrowTable.java
@@ -68,7 +68,7 @@ In flight it is the game's arrow in every other way, so any bow, crossbow or dis
 
 ## Seeing and Trying
 
-`client/ArrowTable` draws the arrow within 32 blocks, gives Heddle a pick for each part that is off, and has a word say beside the part what a tap did: nearer, further out, true, and from three on how many taps are left. A golem's taps get no word (0.7.1) and come every 12 ticks, whatever its teacher took (0.7.2, `data/nock/stint/pace/true.json`). With no arrow on a table nothing is done.
+`client/ArrowTable` draws the arrow within 32 blocks, gives Heddle a pick for each part that is off, and has a word say beside the part what a tap did: nearer, further out, true, and from three on how many taps are left. Only the one who taps reads it (0.7.3). A golem's taps get no word (0.7.1) and come every 12 ticks, whatever its teacher took (0.7.2, `data/nock/stint/pace/true.json`). With no arrow on a table nothing is done.
 
 | Command | Does |
 |---|---|

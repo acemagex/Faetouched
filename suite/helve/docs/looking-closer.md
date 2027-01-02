@@ -3,7 +3,7 @@ title: "Helve Looking Closer: the Page of a Part"
 summary: "A key brings the view nearer to a part and shows its page: what the owner answers, how the page is laid out, and the player's settings."
 kind: spec
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 covers:
   - suite/helve/src/main/java/dev/acemagex/helve/api/Page.java
   - suite/helve/src/main/java/dev/acemagex/helve/client/**
@@ -13,7 +13,7 @@ depends_on:
 
 # Helve Looking Closer: the Page of a Part
 
-The words beside a part have three lines. Everything else goes on its **page**, which a player sees only while they look closer. Since Helve 0.7.0. Your owner answers `page`, and nothing else has to be registered:
+The words beside a part have three lines. Everything else goes on its **page**, which a player sees only while they look closer. Looking closer brings up the [words](surfaces.md#what-the-player-is-shown) as well, without touching anything. Since Helve 0.7.0. Your owner answers `page`, and nothing else has to be registered:
 
 ```java
 public Page page(ServerPlayer player, String part) {   // default: Page.NOTHING
