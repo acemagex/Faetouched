@@ -37,6 +37,11 @@ public final class Lands {
     private Lands() {
     }
 
+    /** Whether that is water of any kind; what fills a part of its block has higher numbers. */
+    public static boolean water(final int is) {
+        return is >= Floors.WATER && is <= Floors.FALLS;
+    }
+
     /** Smooth noise from a seed, the same on every machine and in the trial. */
     static final class Noise {
         private final int seed;
@@ -191,6 +196,24 @@ public final class Lands {
             if (n.at(x / 8.0 + 11, z / 8.0 + 11) < 0.62) return AIR;
             final int level = 67 + (int) Math.floor(18 * (n.at(Math.floor(x / 16.0) * 5.3 + 0.5, Math.floor(z / 16.0) * 5.3 + 0.5) + 0.3));
             return y >= level && y < level + 2 ? Floors.SOLID : AIR;
+        });
+    }
+
+    /** Hills with water between them up to one height, some of it running; here and there rock lies on that, goes down into it, or stands in it. */
+    public static Drawn lakes(final int seed) {
+        final Heights ground = hills(seed, 24, 26);
+        final Noise n = new Noise(seed + 13);
+        final int top = 78;
+        return kept((x, y, z) -> {
+            if (x < 0 || z < 0 || x >= WIDE || z >= WIDE) return Floors.SOLID;
+            final int h = ground.at(x, z);
+            if (y < h) return Floors.SOLID;
+            if (h < top && n.at(x / 9.0 + 70, z / 9.0 + 70) > 0.66) { // a slab from three over the water to some way into it
+                final int into = (int) (4 * n.at(x / 15.0 + 20, z / 15.0 + 20)) - 1;
+                if (y >= top - into && y < top + 3) return Floors.SOLID;
+            }
+            if (h < top && n.corner(x, z) < 0.02 && y < top + 2) return Floors.SOLID;
+            return y >= top ? AIR : n.at(x / 14.0 + 5, z / 14.0 + 5) < 0.3 ? Floors.STREAM : Floors.WATER;
         });
     }
 

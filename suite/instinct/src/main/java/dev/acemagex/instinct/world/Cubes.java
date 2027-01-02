@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
@@ -46,6 +47,8 @@ final class Cubes {
     private static final Thing AIR = new Thing(NOTHING);
     private static final Thing SOLID = new Thing(Floors.SOLID);
     private static final Thing WATER = new Thing(Floors.WATER);
+    private static final Thing STREAM = new Thing(Floors.STREAM);
+    private static final Thing FALLS = new Thing(Floors.FALLS);
     private static final Thing HARMS = new Thing(Floors.HARM);
     /** Its shape hangs on where it stands, as bamboo's does: read each time. */
     private static final Thing MOVES = new Thing(NOTHING);
@@ -116,9 +119,11 @@ final class Cubes {
 
     private Thing read(final BlockState state, final BlockPos pos) {
         if (harms(near, pos)) return HARMS;
-        final boolean wet = state.getFluidState().is(FluidTags.WATER);
+        final FluidState fluid = state.getFluidState();
+        final boolean wet = fluid.is(FluidTags.WATER);
+        final int water = falls(fluid) ? Floors.FALLS : fluid.isSource() && !state.is(Blocks.BUBBLE_COLUMN) ? Floors.WATER : Floors.STREAM;
         final VoxelShape shape = state.getCollisionShape(near, pos);
-        if (shape.isEmpty()) return wet ? WATER : AIR;
+        if (shape.isEmpty()) return !wet ? AIR : water == Floors.WATER ? WATER : water == Floors.FALLS ? FALLS : STREAM;
         final List<AABB> boxes = shape.toAabbs(); // not the game's own question whether it fills its block: for a shape made anew each time that is slow
         if (boxes.size() == 1 && whole(boxes.get(0))) return SOLID;
         final List<int[]> parts = new ArrayList<>();
@@ -128,8 +133,13 @@ final class Cubes {
             if (low < Floors.BLOCK && high > low) parts.add(new int[] {low, high, Floors.SOLID, within(down(b.minX)), within(down(b.minZ)), within(up(b.maxX)), within(up(b.maxZ))});
         }
         parts.sort(Comparator.comparingInt(p -> p[0]));
-        if (wet) parts.add(new int[] {parts.isEmpty() ? 0 : parts.get(parts.size() - 1)[0], Floors.BLOCK, Floors.WATER, 0, 0, Floors.BLOCK, Floors.BLOCK}); // last, so that it is met before the ground in it
+        if (wet) parts.add(new int[] {parts.isEmpty() ? 0 : parts.get(parts.size() - 1)[0], Floors.BLOCK, water, 0, 0, Floors.BLOCK, Floors.BLOCK}); // last, so that it is met before the ground in it
         return new Thing(PARTS, parts.toArray(int[][]::new));
+    }
+
+    /** Whether that is water on its way down, which carries nobody. */
+    static boolean falls(final FluidState fluid) {
+        return !fluid.isSource() && fluid.hasProperty(FlowingFluid.FALLING) && fluid.getValue(FlowingFluid.FALLING);
     }
 
     private static boolean whole(final AABB b) {

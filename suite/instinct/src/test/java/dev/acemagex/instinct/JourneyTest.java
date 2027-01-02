@@ -107,7 +107,7 @@ class JourneyTest {
     }
 
     /** A body on its way over drawn land. */
-    private static final class Walk {
+    static final class Walk {
         Body body;
         final Trip trip;
         final Journey journey;
@@ -152,11 +152,12 @@ class JourneyTest {
             ticks++;
             final double was = trip.yaw;
             final boolean swims = !Double.isNaN(bottom) && real.at((int) Math.floor(trip.x), (int) Math.floor(trip.y), (int) Math.floor(trip.z)) == Floors.WATER;
-            journey.tick(trip.x, swims ? bottom : trip.y, trip.z, trip.yaw, able, trip.stands() || soaked, goal);
+            journey.tick(trip.x, swims ? bottom : trip.y, trip.z, trip.yaw, able, trip.stands() || soaked || body.swim != null && trip.wet(), goal);
             assertTrue(Math.abs(Math.IEEEremainder(journey.yaw() - was, 360)) <= body.turn + 1e-9, "it turned " + (journey.yaw() - was));
             assertTrue(journey.pace() <= able + 1e-9, "it can go " + able + " and was told " + journey.pace());
             if (held) journey.held();
-            trip.tick(journey.yaw(), journey.course(), journey.pace(), body.paces.get(0).high(), journey.jumps());
+            final double rise = body.swim != null && trip.wet() && (journey.now() != Journey.Now.UNDER_WAY || journey.at() < 0) ? 0 : journey.rise(); // who swims stays as deep as it is while it waits
+            trip.tick(journey.yaw(), journey.course(), journey.pace(), body.paces.get(0).high(), journey.jumps(), rise, journey.lifts());
             if (journey.guesses()) {
                 guessed++;
                 lowest = Math.min(lowest, trip.y);

@@ -13,6 +13,21 @@ public final class Body {
     public record Pace(String name, double speed, double high) {
     }
 
+    /**
+     * How it swims.
+     *
+     * @param draft blocks of it that lie under the surface as it floats: where the water is less deep it wades
+     * @param share how fast it swims, as a share of its pace
+     * @param up    blocks a tick it rises in water, and {@code down}: sinks
+     * @param under ticks it stays under the surface at the most; 0 for one that never goes under
+     * @param out   blocks a bank may rise over the water for it to come out there
+     */
+    public record Swim(double draft, double share, double up, double down, double under, double out) {
+        public Swim {
+            if (draft <= 0 || share <= 0 || up <= 0 || down <= 0) throw new IllegalArgumentException("nobody swims so: " + draft + " " + share + " " + up + " " + down);
+        }
+    }
+
     public final String name;
     /** Its box's width: one for all poses, the widest. */
     public final double wide;
@@ -39,6 +54,8 @@ public final class Body {
     public final double precision;
     /** It goes through water deeper than it wades, along the bottom, and so many times as long as through shallow water that counts; 0 for one that keeps out of it. */
     public final double dives;
+    /** How it swims; null for one that does not. */
+    public final Swim swim;
     /** Water deeper than so many blocks has no bottom for it. */
     public static final int DEEP = 64;
     /** Places it looks at before it is content with the nearest that it came to. */
@@ -68,15 +85,19 @@ public final class Body {
         precision = m.precision;
         search = m.search;
         dives = m.dives;
+        swim = m.swim;
+        if (swim != null && dives > 0) throw new IllegalArgumentException(name + " swims, and goes along the bottom");
         eager = m.eager;
         double high = 0;
         for (final Pace p : paces) high = Math.max(high, p.high());
         final List<Way> all = new ArrayList<>();
         all.add(new Ways.Walk());
         all.add(new Ways.Wade(m.wade < 0 ? high * WADES : m.wade, 0.5));
-        if (m.drop > step) all.add(new Ways.Drop(m.drop));
-        if (m.jump > step || dives > 0) all.add(new Ways.Jump(Math.max(m.jump, step))); // one that dives rises in the water, though it does not jump
+        if (swim != null) all.add(new Ways.Swim());
+        if (m.drop > step || swim != null) all.add(new Ways.Drop(Math.max(m.drop, step))); // into water one lets itself down that never drops
+        if (m.jump > step || dives > 0 || swim != null) all.add(new Ways.Jump(Math.max(m.jump, step))); // in the water one rises that does not jump
         all.addAll(m.ways);
+        if (swim != null && swim.under() > 0) all.add(new Ways.Under()); // the last: whether the surface is cut short is known by then
         ways = List.copyOf(all);
     }
 
@@ -114,6 +135,7 @@ public final class Body {
         private double jump;
         private double wade = -1;
         private double dives;
+        private Swim swim;
         private Line.Steep steep = Line.Steep.NEVER;
         private double steepPace = Double.MAX_VALUE;
         private double side;
@@ -177,6 +199,12 @@ public final class Body {
         /** It goes through deeper water too, which counts so many times as long; 0 for never. */
         public Maker dives(final double times) {
             dives = times;
+            return this;
+        }
+
+        /** It swims so; null for one that does not. */
+        public Maker swim(final Swim how) {
+            swim = how;
             return this;
         }
 

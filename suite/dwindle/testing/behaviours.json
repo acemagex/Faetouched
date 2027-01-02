@@ -107,7 +107,7 @@
     },
     {
       "name": "too-small-to-place",
-      "says": "a tiny player places nothing real and no small furniture and empties no bucket, and can still pull levers and eat",
+      "says": "a tiny player places nothing real and nothing that holds something or needs its own code, and empties no bucket, and can still pull levers and eat",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Refused.java"
     },
     {
@@ -233,6 +233,21 @@
     {
       "name": "no-pixel-is-doubled-or-lost",
       "says": "one real block set down, carved away by a tiny hand to the last pixel and set down again is one real block, without a pouch, with one, and with one thrown away on the way; after every pixel, and while a large hand carries it about, all of it is there",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Hands.java"
+    },
+    {
+      "name": "small-furniture-is-set-down",
+      "says": "a tiny hand sets doors, chests, ladders, levers, torches, lanterns, candles and pots down at half the size of a tiny block, where a real one would stand, in a carved hole and over the edge of a real block too; a door goes into both blocks or none; a flower goes into a pot and one candle more beside another",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/TinyLevel.java"
+    },
+    {
+      "name": "small-furniture-comes-back-once",
+      "says": "one real piece makes 32,768 small ones and they make it again; a door taken by either half is one door, a pot gives its flower back, and what lay in a chest comes along or lies on the ground; through thousands of steps at random all of it is there",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Hands.java"
+    },
+    {
+      "name": "small-furniture-falls-with-its-hold",
+      "says": "a small torch, ladder, lever, lantern or door comes into the bag of whoever takes away what it held to, in the next real block too, and so does what a stair grows over",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Hands.java"
     },
     {

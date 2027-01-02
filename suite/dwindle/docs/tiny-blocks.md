@@ -87,7 +87,7 @@ Whoever breaks the real block gets **all of it as one item**, chests and all, in
 **Not in the terrain:**
 
 - **Chests,** since their lids move: drawn up to 24 real blocks away, by the light found with the faces.
-- **The flame of a candle** (`dwindle:tiny_flame`), a speck that the block lets off now and then. The game's own is a tiny block wide.
+- **The flame of a candle or a torch** (`dwindle:tiny_flame`), a speck that the block lets off now and then. The game's own is a tiny block wide.
 - **The item,** with the same faces. In the bag every house stands at the same angle, so `Sight` finds once which of them are seen there, and only those are drawn; else a bag full of houses would take most of a frame.
 - **The lines** round what a tiny player aims at, a whole tiny block or a small piece. For a large one they go round all of them.
 
@@ -118,7 +118,7 @@ No block's own code runs in them, but for the moment one is [set down or taken u
 | Ladder | [Climbed](climbing.md) where one touches it |
 | Any block that shines | Lights the room, and the garden a little |
 
-**Only tiny hands use them.** A large hand moves nothing in there, but breaks the whole real block at once and [has it as an item](#carried). A tiny hand sets whole tiny blocks down and [takes them up](tiny-hands.md), one at a time.
+**Only tiny hands use them.** A large hand moves nothing in there, but breaks the whole real block at once and [has it as an item](#carried). A tiny hand sets tiny blocks and small furniture down and [takes them up](tiny-hands.md), one at a time.
 
 ## Other Mods' Blocks
 

@@ -15,6 +15,11 @@ public record Leg(Way way, double x0, double y0, double z0, double x1, double y1
         return Math.hypot(x1 - x0, z1 - z0);
     }
 
+    /** Blocks that it goes: under water up and down as well. */
+    double length() {
+        return way instanceof Ways.Under ? Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0) + (z1 - z0) * (z1 - z0)) : far();
+    }
+
     /** How far along it a point is, in blocks: 0 before it begins, all of it past its end. */
     public double along(final double x, final double z) {
         final double far = far();
@@ -106,6 +111,7 @@ public record Leg(Way way, double x0, double y0, double z0, double x1, double y1
 
     /** It up to such a point; null at its beginning. */
     Leg until(final double along) {
+        if (way instanceof Ways.Under && along >= far()) return this; // straight up or down it is no length over the ground
         final int last = under.length - 1;
         final int at = far() < 1e-6 ? 0 : (int) Math.round(along / far() * last);
         if (at <= 0) return null;

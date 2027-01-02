@@ -1,0 +1,87 @@
+{
+  "format": 1,
+  "creature": "minecraft:vindicator",
+  "says": "The test creature that swims, over and under water, to whoever calls it.",
+  "body": "swimmer.body.json",
+  "start": "calm",
+  "facts": {
+    "caller": {
+      "type": "caller"
+    },
+    "going": {
+      "type": "going"
+    }
+  },
+  "states": {
+    "calm": {
+      "says": "Stands.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "come",
+          "when": "has(caller)"
+        }
+      ]
+    },
+    "come": {
+      "says": "Goes to whoever calls it.",
+      "stays": true,
+      "while": {
+        "pace": "run",
+        "ways": [
+          "walk"
+        ]
+      },
+      "do": [
+        {
+          "type": "go_to",
+          "to": "caller",
+          "within": 2
+        }
+      ],
+      "go": [
+        {
+          "to": "calm",
+          "when": "not has(caller)"
+        },
+        {
+          "to": "there",
+          "when": "going == 'arrived'"
+        },
+        {
+          "to": "stuck",
+          "when": "going == 'no_way'"
+        }
+      ]
+    },
+    "stuck": {
+      "says": "No way leads there: stands.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "calm",
+          "when": "not has(caller)"
+        }
+      ]
+    },
+    "there": {
+      "says": "Is there, and stands until the game's way-finding has it go.",
+      "stays": true,
+      "while": {
+        "pace": "run"
+      },
+      "go": [
+        {
+          "to": "calm",
+          "when": "not has(caller)"
+        }
+      ]
+    }
+  }
+}

@@ -150,6 +150,8 @@ public final class Tree {
         public Map<String, Map<String, Double>> moves = Map.of();
         /** It flies on that way, with these of its numbers given; null for one that walks. */
         public Map<String, Double> fly;
+        /** It swims on that way, with these of its numbers given; null for one that does not. */
+        public Map<String, Double> swim;
     }
 
     /** @param carries blocks a tick it takes the body straight ahead */

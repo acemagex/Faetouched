@@ -176,6 +176,7 @@ final class Rows {
         new ShowRows(this, minds).into(rows);
         new TuneRows(this, minds).into(rows);
         new GuardRows(this, minds).into(rows);
+        new SwimRows(this, minds).into(rows);
     }
 
     void register(final IEventBus game) {

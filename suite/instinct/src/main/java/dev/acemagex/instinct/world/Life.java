@@ -63,6 +63,7 @@ public final class Life {
     final Finder finder;
     /** Its weight, if it flies. */
     final Aloft aloft = new Aloft(this);
+    final Afloat afloat = new Afloat(this);
 
     int age;
     /** Where its way-finding notes what it does; null while nobody looks at that ({@link Shows}). */
@@ -248,8 +249,9 @@ public final class Life {
         overGround = Math.hypot(now.x - last.x, now.z - last.z);
         last = now;
         if (whom(held("hunts")) != null) huntedAt = age;
-        if (mob.onGround() || mob.isPassenger()) {
-            if (airborne > 0) fell = Math.max(0, top - now.y);
+        final boolean swims = grown.tree().body.swim != null && mob.isInWater(); // that is no fall, however deep it dives
+        if (mob.onGround() || mob.isPassenger() || swims) {
+            if (airborne > 0) fell = swims ? 0 : Math.max(0, top - now.y);
             airborne = 0;
             top = now.y;
             if ((grown.tree().fresh || grown.tree().area != null || guards != null) && age % SELDOM == 0 && !kept.loaded && mob.onGround() && crossing == null && rising == null) {
@@ -434,6 +436,7 @@ public final class Life {
         offer = null;
         grip.tick();
         aloft.holds();
+        afloat.breathes();
         final Map<String, String> failed = new LinkedHashMap<>();
         final List<String> done = new ArrayList<>();
         for (final Map.Entry<Mind.Task, Tasks.Running> e : List.copyOf(running.entrySet())) {
@@ -444,6 +447,7 @@ public final class Life {
             else failed.put(e.getKey().type(), end.why());
         }
         aloft.rests();
+        afloat.rests();
         if ("no_way".equals(going())) noWayAt = age;
         final Map<String, String> lost = new LinkedHashMap<>();
         for (final Map.Entry<String, Object> h : held.entrySet()) {

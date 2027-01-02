@@ -27,8 +27,11 @@ import java.util.Optional;
 import java.util.TreeMap;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -325,6 +328,16 @@ public final class QualiaCore implements QualiaApi.Services {
     public int refreshEffects(final Entity entity) {
         final dev.acemagex.qualia.effect.Effects e = effects;
         return e == null ? 0 : e.refresh(entity);
+    }
+
+    @Override
+    public CompoundTag liftPlaced(final ServerLevel level, final BlockPos pos) {
+        return Qualia.placed().lift(level, pos);
+    }
+
+    @Override
+    public void layPlaced(final ServerLevel level, final BlockPos pos, final CompoundTag lifted) {
+        Qualia.placed().lay(level, pos, lifted);
     }
 
     @Override

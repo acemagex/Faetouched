@@ -16,6 +16,23 @@
       "judge": {"phases":["menu"]}
     },
     {
+      "name": "castle-look",
+      "plays": "The whole pack opens the castle's file as an ordinary world and visits its views: by day, at night, and at night with the shader pack. Pictures alone.",
+      "passed": "Every view was reached, no step failed, and the game closed by itself without a crash report. What the pictures show is for people to judge.",
+      "not": "Wicket's own castle beside the game, its moon, mist and clouds, and how long anything takes.",
+      "minutes": 20,
+      "memory": 6144,
+      "shaders": true,
+      "steps": [
+        ["prototypes/castle-look/as-world.js", "--work", "{work}"],
+        ["prototypes/performance/build-probe.js", "--work", "{work}"],
+        ["prototypes/performance/run.js", "copy", "--work", "{work}"],
+        ["prototypes/performance/run.js", "castle-look", "{work}/castle-look.txt", "--work", "{work}", "--world", "castle", "--minutes", "17", "--quiet", "0"]
+      ],
+      "keep": ["{work}/runs"],
+      "judge": {"phases":["day","night","shaders","done"],"places":45}
+    },
+    {
       "name": "fresh-world",
       "plays": "The whole pack makes a world with a fixed seed, and flies over new and over known land. It is timed, so it is the one scene that is drawn on the visible desktop.",
       "passed": "As for start, and all land was there after each of its nine waits, and the player was seen at three places.",
