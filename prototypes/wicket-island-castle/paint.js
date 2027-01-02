@@ -63,7 +63,7 @@ function classOf(name) {
   if (/quartz_glass|stained_glass/.test(id)) return 'glass';
   if (/glowing_yellow|yellow_bioshroom/.test(id)) return 'shroom';
   if (/froglight|sea_lantern|shroomlight/.test(id)) return 'lamp';
-  if (/blue_enchanted_leaves|magic_leaves/.test(id)) return 'moon';
+  if (/blue_(enchanted|spruce)_leaves|magic_leaves/.test(id)) return 'moon';
   if (/jacaranda|amethyst|lavender|allium|alpine_bell/.test(id)) return 'violet';
   if (/hydrangea_bush|blue_hydrangea|blue_ice|blue_orchid|cornflower|bluet/.test(id)) return 'moon';
   if (/fern$|short_grass|azalea|glowflower|glowshroom|roots$|hydrangea_hedge|lily|wheat|carrots|potatoes|beetroots/.test(id)) return 'green';

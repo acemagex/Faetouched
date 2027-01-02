@@ -102,7 +102,7 @@ class FlightPart {
         s.act("look", () -> {
             Scene.fact("the way in: all of it, in its order", stages.equals(List.of("LAND", "LOOKS", "REST", "FLIGHT")) && furthest > 9.7, stages + ", up to second " + furthest);
             Scene.fact("the way in: the picture goes only once all of the land is there", missing == 0, missing + " chunks are missing");
-            Scene.fact("the way in: nothing fades in any more once the picture is gone", unfinished.size() == 3 && (unfinished.get(1).startsWith("0 ") || unfinished.get(1).equals(NO_SODIUM)), unfinished);
+            whole("the way in");
             times("the way in");
         });
         hands();
@@ -566,6 +566,11 @@ class FlightPart {
         return MC.screen == null && c.getPosition().distanceTo(MC.player.getEyePosition()) < 0.3 && Math.abs(net.minecraft.util.Mth.wrapDegrees(c.getYRot() - MC.player.getYRot())) < 1;
     }
     static String eyes() { return "camera at " + MC.gameRenderer.getMainCamera().getPosition() + ", eyes at " + MC.player.getEyePosition() + ", screen " + MC.screen; }
+
+    /** Whether all of the land in sight stood there when the picture was gone. */
+    void whole(String way) {
+        Scene.fact(way + ": nothing fades in any more once the picture is gone", unfinished.size() == COUNTED.length && (unfinished.get(1).startsWith("0 ") || unfinished.get(1).equals(NO_SODIUM)), unfinished);
+    }
 
     private static final String NO_SODIUM = "no Sodium";
 

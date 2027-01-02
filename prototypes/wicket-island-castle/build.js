@@ -45,7 +45,7 @@ function main() {
   // shut, as in the file
   const { grid, kit } = make({ gate: 'shut', boat: false });
   if (args.includes('--trial')) {
-    said(`for trial: ${trial.crowns(kit)} lights in the crowns of the trees in the west, ${trial.clouds(kit)} brighter ones on the clouds in the east`);
+    said(`for trial: ${trial.crowns(kit)} brighter lights at the trees in the middle, ${trial.clouds(kit)} on the clouds in the east, and ${trial.leaves(kit)} other leaves in the east`);
   }
   const { unknown, mods } = ids.check(grid);
   if (unknown.length) throw new Error('no such block: ' + unknown.join(', '));

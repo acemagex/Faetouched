@@ -13,6 +13,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import org.joml.Matrix4f;
 
 /**
  * How the castle's land is seen, whatever the player's settings are for a world: all of it, and in the colours of the picture's
@@ -172,6 +173,17 @@ public final class Air {
     public static DimensionSpecialEffects heaven(final Level land) {
         final Seen s = seen(land);
         return hasNight(s) ? s.heaven : null;
+    }
+
+    /** For the hook: whether the plates behind the names in this land must be laid on again. */
+    public static boolean keepsPlates(final Level land) {
+        final Seen s = over ? seen(land) : null;
+        return hasNight(s) && s.heaven.keepsPlates();
+    }
+
+    /** For the hook: a name is about to be drawn there, so many of its own units wide. */
+    public static void plate(final Matrix4f at, final int wide) {
+        Plates.keep(at, wide, (int) (Minecraft.getInstance().options.getBackgroundOpacity(0.25F) * 255) << 24);
     }
 
     /** For the hook: the colour of the night over the castle, or null. A shader pack makes its haze of it. */

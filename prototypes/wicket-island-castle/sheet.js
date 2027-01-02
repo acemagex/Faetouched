@@ -15,10 +15,14 @@ const { writePng } = require('../../tools/png-rgba.js');
 /** Things that don't stand in a picture's way. */
 const THIN = /air$|\blight\[|vine|chain|candle|lantern|chandelier|carpet|end_rod|grass|fern|flower|allium|torch|pane|rail/, CLEAR = /air$|\blight\[/;
 
-/** Places made for one thing to look at, and where it is: the moon, and in each nest the first of its three things, past the trunk (`wild.js`). */
+/**
+ * Places made for one thing to look at, and where it is: the moon, the well between its pillars, the garden beside its tree, and in each
+ * nest the first of its three things, past the trunk (`wild.js`).
+ */
 const moon = () => [MOON.x + 0.5, MOON.y + 0.5, MOON.z + 0.5], ACROSS = (153 + 180 - 48) * Math.PI / 180;
 const nest = (r) => [r.x + 0.5 + Math.cos(ACROSS) * 2, r.y + 2.2, r.z + 0.5 + Math.sin(ACROSS) * 2];
-const AIMS = { 'Moon balcony': moon, 'Cradle of the moon': moon, 'Lower nest': nest, 'Middle nest': nest, 'Upper nest': nest };
+const well = (r) => [r.x + 0.5, r.y + 3.2, r.z + 0.5], garden = (r) => [r.x - 4, r.y + 2.2, r.z + 4];
+const AIMS = { 'Moon balcony': moon, 'Cradle of the moon': moon, 'Hall of the Moonwell': well, 'Crown garden': garden, 'Lower nest': nest, 'Middle nest': nest, 'Upper nest': nest };
 
 /** Where one stands to see it: as far from it as the room lets, with nothing between, and nothing close beside the look either. */
 function aimed(w, r, [tx, ty, tz]) {
@@ -93,5 +97,5 @@ async function main() {
   console.log(`${list.length} rooms on ${Math.ceil(list.length / each)} sheets`);
 }
 
-module.exports = { place };
+module.exports = { AIMS, place };
 if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });

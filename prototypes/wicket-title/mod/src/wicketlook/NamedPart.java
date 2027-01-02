@@ -17,14 +17,20 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
 import java.util.zip.ZipFile;
+import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -84,6 +90,7 @@ final class NamedPart extends FlightPart {
             Scene.fact("the way in: the picture goes only once all of the land is there", missing == 0, missing + " chunks are missing");
             Scene.fact("at its end: the player looks out of their own eyes, on the floor of the hall", isTheirs() && MC.player.onGround() && MC.player.position().distanceTo(castle().arrives()) < 0.6, eyes());
             Scene.fact("at its end: the gate stands open", MC.level.getBlockState(DOORWAY).isAir(), MC.level.getBlockState(DOORWAY));
+            whole("the way in");
             times("the way in");
             memory("in the castle");
             Scene.shot("hall");
@@ -126,11 +133,13 @@ final class NamedPart extends FlightPart {
     private void look() {
         for (final JsonElement e : tour.getAsJsonArray("views")) view(e.getAsJsonObject(), "view-");
         over();
+        names("");
         skies("");
         s.act("the shader pack is switched off", () -> { Scene.fact("the views: with a shader pack", DoorPart.packInUse(), ""); DoorPart.shaders(false); });
         s.ticks(160);
         for (final JsonElement e : tour.getAsJsonArray("views")) if (tour.getAsJsonArray("plain").contains(e.getAsJsonObject().get("name"))) view(e.getAsJsonObject(), "plain-");
         skies("plain-");
+        names("plain-");
         s.act("free", () -> {
             Scene.fact("the plain views: without one", !DoorPart.packInUse(), "");
             DoorPart.shaders(true);
@@ -190,6 +199,69 @@ final class NamedPart extends FlightPart {
             });
         }
         s.act("as it was", () -> MC.options.framerateLimit().set(had));
+    }
+
+    /**
+     * Two with names before the open sky, one in the dark and one in the light: the castle's sky, painted over a shader pack's, must leave
+     * them the dark plates behind their names. Told by plates that are made wholly black, for nothing else in this picture is.
+     */
+    private void names(final String kind) {
+        final BlockPos lamp = new BlockPos(-9, 234, 140);
+        final double[] had = {0};
+        final boolean[] chat = {false};
+        final int[] black = {0};
+        s.act("two with names", () -> {
+            MC.level.setBlockAndUpdate(lamp, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 15));
+            for (int n = 0; n < 2; n++) {
+                final ArmorStand a = new ArmorStand(MC.level, n == 0 ? 4.5 : -8.5, 233, 139.5);
+                a.setId(STAND - n);
+                a.setNoGravity(true);
+                a.setCustomName(Component.literal(n == 0 ? "Somebody" : "Somebody lit"));
+                a.setCustomNameVisible(true);
+                MC.level.addEntity(a);
+            }
+            View.set(new Way.Eye(0.5, 236.62, 130.5, 0, 4), 67.38, 1);
+        });
+        s.ticks(30);
+        s.act("picture", () -> Scene.shot(kind + "names"));
+        if (kind.isEmpty()) {
+            s.act("the pack's sky", () -> Air.tryOver(false));
+            s.ticks(6);
+            s.act("picture", () -> Scene.shot("theirs-names"));
+            s.act("its own sky", () -> Air.tryOver(true));
+        }
+        s.act("black plates", () -> {
+            had[0] = MC.options.textBackgroundOpacity().get();
+            chat[0] = MC.options.backgroundForChatOnly().get();
+            MC.options.textBackgroundOpacity().set(1.0);
+            MC.options.backgroundForChatOnly().set(false);
+        });
+        s.ticks(6);
+        s.act("count", () -> black[0] = black());
+        s.act("nobody any more", () -> {
+            MC.options.textBackgroundOpacity().set(had[0]);
+            MC.options.backgroundForChatOnly().set(chat[0]);
+            for (int n = 0; n < 2; n++) MC.level.removeEntity(STAND - n, Entity.RemovalReason.DISCARDED);
+            MC.level.setBlockAndUpdate(lamp, Blocks.AIR.defaultBlockState());
+        });
+        s.ticks(6);
+        s.act("look", () -> {
+            final int none = black();
+            Scene.fact("names before the open sky" + (kind.isEmpty() ? "" : ", without a shader pack") + ": the plates behind them are there", black[0] - none > 600, black[0] + " black points with them, " + none + " without");
+        });
+    }
+
+    private static final int STAND = -7100;
+
+    private static int black() {
+        int n = 0;
+        try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) {
+            for (int y = 0; y < i.getHeight(); y++) for (int x = 0; x < i.getWidth(); x++) {
+                final int c = i.getPixelRGBA(x, y);
+                if ((c & 255) + (c >> 8 & 255) + (c >> 16 & 255) < 12) n++;
+            }
+        }
+        return n;
     }
 
     private static double middle(final List<Double> of) {

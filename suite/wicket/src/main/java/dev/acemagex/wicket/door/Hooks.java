@@ -32,7 +32,7 @@ public final class Hooks implements IMixinConfigPlugin {
     private static volatile boolean on;
     /** -Dwicket.sky=true: a world made of a castle has the castle's sky with the switch off too, for whoever looks at a castle without the lobby. */
     private static final boolean SKY = Boolean.getBoolean("wicket.sky");
-    private static final Set<String> SKIES = Set.of("SkyMixin", "NightMixin");
+    private static final Set<String> SKIES = Set.of("SkyMixin", "NightMixin", "NameMixin");
 
     /** Whether two sessions may be open: all hooks looked at so far hold. */
     public static boolean hold() {

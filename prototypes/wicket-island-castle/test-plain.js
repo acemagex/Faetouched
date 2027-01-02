@@ -36,6 +36,8 @@ assert(!more.some((l) => /^shot plain-(row|theirs|sky)/.test(l)), 'without a pac
 assert.deepStrictEqual(more.slice(of('shot shaders-row-1-outside-front'), of('shot shaders-row-3-outside-front')), ['shot shaders-row-1-outside-front', 'wait 2', 'shot shaders-row-2-outside-front', 'wait 2']);
 assert(of('skyover off') > of('shot shaders-row-6-outside-front') && of('shot shaders-theirs-outside-front') > of('skyover off') && of('skyover on') > of('shot shaders-theirs-outside-front') && of('shot shaders-sky-deep-outside-front') > of('skyover on'), 'and its own comes back');
 for (const pass of passes) assert(/^cmd execute .*setblock .*air$/.test(more[of(`shot ${pass}-outside-before-the-sky`) + 2]) && more[of(`shot ${pass}-outside-before-the-sky`) - 1] === 'wait 12', 'what was put there is taken away');
+assert(of('shot shaders-theirs-outside-before-the-sky') > of('skyover off') && of('shot shaders-theirs-outside-before-the-sky') < of('skyover on') && !more.includes('shot plain-theirs-outside-before-the-sky'), 'the same under the pack\'s own sky: what is darker there is not our doing');
+assert.strictEqual(more.filter((l) => l.includes('summon')).length, more.filter((l) => l.startsWith('cmd kill')).length, 'everybody who was put there goes again');
 
 const picture = (blue) => { const px = Buffer.alloc(1280 * 8 * 4, 255); for (let i = 0; i < px.length; i += 4) { px[i] = i % 97; px[i + 1] = 40; px[i + 2] = blue; } return { w: 1280, h: 8, px }; };
 const LOG = ['IN WORLD (0.5, 1, 2)', '[PerfTest] RIGHT 0', '[CHAT] [PerfTest] RIGHT 1', 'SHADERS in use: true', ...names.map(() => 'READY after 44 ticks, all land, C: 12/34')];

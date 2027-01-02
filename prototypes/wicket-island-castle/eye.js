@@ -42,7 +42,7 @@ const VIEWS = {
   crag: { x: 70, y: 106, z: 86, yaw: -140, pitch: 4, fov: 75 }, cave: { x: 105, y: 97.6, z: 38, yaw: 50, pitch: -4, fov: 90 }, rotunda: { x: 104, y: 117, z: 22, yaw: -45, pitch: -8, fov: 85 }, tarn: { x: -58, y: 107, z: -93, yaw: 130, pitch: 10, fov: 80 }, bridge: { x: 14, y: 83, z: 81, yaw: 105, pitch: 4, fov: 80 }, southwest: { x: -150, y: 128, z: 150, yaw: -130, pitch: 16, fov: 60 }, southeast: { x: 150, y: 128, z: 140, yaw: 130, pitch: 12, fov: 60 },
   north: { x: 20, y: 150, z: -230, yaw: 4, pitch: 16, fov: 65 },
   north_court: { x: -12, y: 105, z: -57, yaw: -25, pitch: -12, fov: 85 },
-  pool: { x: 77, y: 102, z: -33, yaw: -60, pitch: 8, fov: 80 },
+  pool: { x: 77, y: 107, z: -33, yaw: -60, pitch: 20, fov: 80 },
   stones: { x: 24, y: 103, z: -105, yaw: 180, pitch: 5, fov: 80 },
   islet: { x: -96, y: 104, z: -24, yaw: 85, pitch: -3, fov: 75 },
   below: { x: -60, y: 46, z: 90, yaw: -160, pitch: -24, fov: 80 },
