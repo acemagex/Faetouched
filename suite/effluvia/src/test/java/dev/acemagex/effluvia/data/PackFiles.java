@@ -77,6 +77,11 @@ public record PackFiles(DefinitionReader.Loaded loaded, Map<String, Map<String, 
         }
 
         @Override
+        public boolean gives(final String block) {
+            return true;
+        }
+
+        @Override
         public Cloud cloud(final String block) {
             return clouds.get(block);
         }

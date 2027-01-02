@@ -3,7 +3,7 @@ title: "Anneal Architecture: Heat, Piece & Stations"
 summary: "How Anneal works out a piece's heat from time passed, what hearth, anvil and trough do with it, how a visit is a Stint, and when metal is lost."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2027-01-01
 covers:
   - suite/anneal/src/main/java/dev/acemagex/anneal/**
   - suite/anneal/src/main/resources/assets/anneal/**
@@ -58,7 +58,7 @@ Laying a blank on a station turns one of it into a piece. A piece nothing has be
 |---|---|---|
 | `anneal:forge_hearth` | Lays fuel or a piece in. Then a side pulls the bellows, the top lifts it out | Breaks it, as any block |
 | `anneal:quench_trough` | A bucket fills or empties it. Lays a piece over it; then a side is where the line is drawn, the top lifts the piece off | Ends the visit, then breaks it; nothing while the line is being drawn |
-| `anneal:smiths_anvil` | Lays a piece on, lifts it off; held on a [plate](plates.md), turns it | With a hammer (`#anneal:hammers`) in the main hand, one blow a press; with anything else, breaks it |
+| `anneal:smiths_anvil` | Lays a piece on, lifts it off; held on a [plate](plates.md), turns it. With a [pattern](patterns.md) in the main hand, stands that at its foot | With a hammer (`#anneal:hammers`) in the main hand, one blow a press; with anything else, breaks it |
 
 - A piece is carried in either hand, so the hammer can stay in the other.
 - **Sneaking with an empty main hand** lifts the piece from any side of any station, whatever the off hand holds (`StationBlock.lifting`). With nothing there to lift, the click is the game's own. The press does nothing more while the key stays down (`StationBlock.usedSneaking`). It is the one gesture for every station of the pack, the bloomery included (`Liftable`).
@@ -117,7 +117,7 @@ Time alone never takes a piece: at its burning limit it lies there, smoking, and
 | A note as the colour turns, higher for a hotter band | On a station, and in either hand |
 | Sparks and a crackle while it burns | The same |
 | A ring for a good blow, higher when hotter; a dull crack for a cold one | The anvil |
-| A line above the hotbar: blows so far, "Too cold now", cracks of how many and why | The anvil |
+| A line above the hotbar: what it becomes and the blows so far, "Too cold now", cracks of how many and why | The anvil |
 | A line above the hotbar: "Wait for Cherry red", "Now", "Too dull", and what the plunge made of it, with the cracks | The trough |
 | A hiss, higher when hotter, and steam, more when hotter; a dull crack after it when the piece was too bright | The trough |
 
@@ -127,7 +127,7 @@ Every sound has a subtitle.
 
 | Command | Does |
 |---|---|
-| `/anneal setup` | A bloomery, a hearth, a trough of water and an anvil ahead of you; a hammer, 4 raw lumps, 8 blanks, ore, charcoal, coal, and flint and steel in your pack; and survival mode |
+| `/anneal setup` | A bloomery, a hearth, a trough of water and an anvil with the blade's pattern ahead of you; a hammer, 4 raw lumps, 8 blanks, ore, charcoal, coal, and flint and steel in your pack; and survival mode |
 | `/anneal piece <work> [<degrees>]` | A piece of that work, at that heat or cold |
 | `/anneal look` | What the **server** makes of the station you look at or the piece you hold |
 | `/annealc look` | The same line, worked out by the **client** |
@@ -141,8 +141,8 @@ The author's own files replace these stand-ins; the bloomery's are on [its page]
 | `models/block/quench_trough.json` | The game's cauldron. The fluid and the piece are drawn at its rim |
 | `models/block/smiths_anvil.json` | The game's anvil; a new shape also needs `SmithsAnvilBlock`'s outline changed |
 | `models/item/smiths_hammer.json` | The iron axe's picture |
-| `models/item/blade_blank.json` | The iron ingot's picture. Also what the hot piece looks like; keep it pale, since the colour is laid over it |
-| `models/item/plain_blade.json` | The iron sword's picture |
+| `models/item/blade_blank.json` | The iron ingot's picture. Also what the hot piece looks like where its blank has [several works](patterns.md), until the first good blow; keep it pale, since the colour is laid over it |
+| `models/item/plain_blade.json` | The iron sword's picture. Also what the hot blade looks like |
 
 New textures go in `textures/block/` and `textures/item/` under the same names. Sounds: add the file under `sounds/`, then name it in `sounds.json` in place of the game's own sound.
 

@@ -29,6 +29,9 @@ public interface GameNames {
 
     Cloud cloud(String block);
 
+    /** Whether the block gives off gas at its random ticks, as its emission file says. */
+    boolean gives(String block);
+
     /** Whether the fluid can stand in the world as a block. A gas's fluid cannot, and would leave air. */
     boolean stands(String fluid);
 
