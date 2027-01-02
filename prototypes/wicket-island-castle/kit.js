@@ -30,6 +30,8 @@ class Kit {
     this.guard = false;
     /** The rooms, as `rooms.js` names them. */
     this.rooms = [];
+    /** The places outside, as `grounds.js` names them. */
+    this.places = [];
   }
 
   set(x, y, z, b) {

@@ -101,8 +101,8 @@ function trees(kit) {
   put(86, 8, { high: 30, wide: 15, log: 'biomeswevegone:blue_enchanted_log[axis=y]', leaf: LEAF.moon, seed: 3, lean: 7, hang: 0.16 });
   put(-87, 20, { high: 19, wide: 10, leaf: LEAF.deep, seed: 4, lean: 5, hang: 0.1, vine: moss });
   // round the walls
-  for (const [x, z, high, wide, leaf] of [[-83, -20, 13, 6.5, 'violet'], [-80, -52, 15, 7, 'deep'], [84, -44, 14, 7, 'deep'], [80, -70, 11, 6, 'moon'], [-60, -98, 15, 7.5, 'deep'], [-20, -100, 12, 6, 'moon'], [22, -98, 14, 7, 'deep'], [56, -96, 12, 6, 'violet'],
-    [-32, 54, 8, 4, 'deep'], [34, 54, 9, 4.5, 'violet'], [-96, 54, 9, 5, 'moon'], [-84, 88, 8, 4.5, 'deep'], [93, 50, 9, 5, 'violet'], [80, 82, 8, 4.5, 'deep']]) put(x, z, { high, wide, leaf: LEAF[leaf], seed: Math.abs(x * 3 + z), lean: 2, hang: 0.06 });
+  for (const [x, z, high, wide, leaf] of [[-84, -18, 13, 6.5, 'violet'], [-84, -54, 15, 7, 'deep'], [84, -46, 14, 7, 'deep'], [83, -62, 11, 5, 'moon'], [-60, -98, 15, 7.5, 'deep'], [-20, -100, 12, 6, 'moon'], [22, -98, 14, 7, 'deep'], [56, -96, 12, 6, 'violet'],
+    [-31, 58, 8, 4, 'deep'], [33, 58, 9, 4.5, 'violet'], [-100, 52, 9, 5, 'moon'], [-89, 86, 8, 4.5, 'deep'], [96, 54, 9, 5, 'violet'], [85, 82, 8, 4.5, 'deep']]) put(x, z, { high, wide, leaf: LEAF[leaf], seed: Math.abs(x * 3 + z), lean: 2, hang: 0.06 });
   // in the courts
   for (const [x, z, high, wide, leaf] of [[-27, 8, 12, 5, 'deep'], [27, 24, 11, 5, 'moon'], [-44, -40, 17, 7, 'violet'], [52, -36, 13, 6, 'deep'], [-22, -50, 9, 4, 'moon']]) put(x, z, { high, wide, leaf: LEAF[leaf], seed: Math.abs(x * 5 + z), lean: 1.5, hang: 0.05 });
 }

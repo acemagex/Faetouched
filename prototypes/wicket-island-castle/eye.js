@@ -35,6 +35,15 @@ const VIEWS = {
   tower: { x: -57, y: 110, z: 44, yaw: 130, pitch: 0, fov: 90 },
   gallery: { x: -24, y: 110.6, z: 39.5, yaw: 90, pitch: 2, fov: 75 },
   cradle: { x: 17, y: 163, z: -14, yaw: 90, pitch: -14, fov: 85 },
+  forecourt: { x: 15, y: 104, z: 59, yaw: 125, pitch: -14, fov: 80 },
+  gallery_wood: { x: -48, y: 103, z: 52, yaw: 80, pitch: 2, fov: 80 },
+  shrine: { x: -64, y: 105.6, z: 103, yaw: -152, pitch: -14, fov: 75 },
+  quay: { x: -93, y: 96, z: 79, yaw: 85, pitch: -3, fov: 80 },
+  north_court: { x: -12, y: 105, z: -57, yaw: -25, pitch: -12, fov: 85 },
+  pool: { x: 77, y: 102, z: -33, yaw: -60, pitch: 8, fov: 80 },
+  stones: { x: 12, y: 105, z: -89, yaw: 180, pitch: 5, fov: 80 },
+  islet: { x: -92, y: 104, z: -24, yaw: 85, pitch: -3, fov: 75 },
+  below: { x: -60, y: 46, z: 90, yaw: -160, pitch: -24, fov: 80 },
   west_court: { x: -24, y: 106, z: 34, yaw: 165, pitch: -14, fov: 75 },
 };
 

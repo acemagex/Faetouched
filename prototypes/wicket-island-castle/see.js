@@ -12,19 +12,24 @@ const { VIEWS, NIGHT } = require('./eye.js');
 const { writePng } = require('../../tools/png-rgba.js');
 
 /** The whole land, as it stands today. */
-function make() {
+function make({ sea = true } = {}) {
   const grid = new Grid(), kit = new Kit(grid);
   kit.tops = require('./land.js').island(kit);
-  const c = require('./castle.js'), green = require('./green.js');
+  const c = require('./castle.js'), green = require('./green.js'), grounds = require('./grounds.js');
   c.castle(kit);
   require('./ways.js').ways(kit);
   require('./rooms.js').rooms(kit);
+  grounds.grounds(kit);
   green.crownTree(kit, c.WILD);
   green.trees(kit);
   green.ivy(kit);
   green.rim(kit);
   green.springs(kit);
   require('./shore.js').shore(kit);
+  grounds.gangway(kit);
+  grounds.meadow(kit);
+  grounds.below(kit);
+  if (sea) grounds.clouds(kit);
   kit.soften();
   require('./rooms.js').join(kit);
   return { grid, kit };

@@ -85,6 +85,16 @@ class Walker {
     return !!l && l.some((h) => h >= y + 0.9 && h < y + 2);
   }
 
+  /** A place outside: how many blocks of it one can stand on, a little up or down. */
+  around(p) {
+    let floor = 0;
+    for (let z = p.z - p.r; z <= p.z + p.r; z++) for (let x = p.x - p.r; x <= p.x + p.r; x++) {
+      const l = Math.hypot(x - p.x, z - p.z) <= p.r + 0.35 && this.seen.get(Walker.key(x * 2 + 1, z * 2 + 1));
+      if (l && l.some((h) => Math.abs(h - p.y - 1) < 3)) floor++;
+    }
+    return floor;
+  }
+
   /** What a room offers: how many blocks of its floor one can stand on, and how high it is. */
   measure(r) {
     const a = r.r ?? r.a, b = r.r ?? r.b;
@@ -105,8 +115,13 @@ function main() {
   let bad = 0;
   const rows = kit.rooms.map((r) => ({ ...r, ...w.measure(r) }));
   for (const r of rows) if (!r.floor) { bad++; console.log(`not reached: ${r.name} (${r.x} ${r.y} ${r.z})`); }
+  for (const p of kit.places) {
+    p.floor = w.around(p);
+    if (!p.floor) { bad++; console.log(`not reached: ${p.name} (${p.x} ${p.y} ${p.z})`); }
+  }
+  if (process.argv.includes('--list')) for (const p of kit.places) console.log(`${String(p.floor).padStart(5)} blocks  y ${p.y}  ${p.name}: ${p.use}`);
   if (process.argv.includes('--list')) for (const r of rows) console.log(`${String(r.floor).padStart(5)} blocks ${String(r.high).padStart(3)} high  y ${r.y}  ${r.name}: ${r.use}`);
-  console.log(`${rows.length} rooms, ${bad} not reached; ${Math.round(w.seen.size / 4)} blocks of ways; ${Date.now() - t} ms`);
+  console.log(`${rows.length} rooms, ${kit.places.length} places outside, ${bad} not reached; ${Math.round(w.seen.size / 4)} blocks of ways; ${Date.now() - t} ms`);
   if (bad) process.exitCode = 1;
 }
 
