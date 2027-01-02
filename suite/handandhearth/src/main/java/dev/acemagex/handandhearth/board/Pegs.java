@@ -28,13 +28,13 @@ record Pegs(Direction front, boolean standing) {
     private static final double BOX_WIDE = 0.3;
     private static final double BOX_HIGH = 0.4;
     private static final double BOX_DEEP = 0.15;
-    /** A pattern's own size, and the picked one's. */
+    /** A pattern's own size, and the picked one's: from the front its size is what tells it from the others, three blocks away. */
     private static final float SIZE = 0.3F;
-    private static final float PICKED_SIZE = 0.36F;
+    private static final float PICKED_SIZE = 0.42F;
     /** How far the middle of a pattern is before the board, flat on it and pulled forward. */
     private static final double FLAT = 0.03;
-    private static final double PULLED = 0.14;
-    private static final float TIPPED = 14;
+    private static final double PULLED = 0.18;
+    private static final float TIPPED = 20;
     private static final Vec3 MIDDLE = new Vec3(0.5, 0.5, 0.5);
 
     /** How far before the middle of the block the board's face is. */

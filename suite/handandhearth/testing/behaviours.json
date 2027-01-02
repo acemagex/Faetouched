@@ -337,7 +337,7 @@
     },
     {
       "name": "a-station-keeps-its-pattern",
-      "says": "a pattern is not picked for another station while the one that goes by it keeps it",
+      "says": "a pattern is not picked for another station while the one that goes by it keeps it, and a refused pick leaves it there",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/board/BoardEntity.java"
     },
     {
