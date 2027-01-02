@@ -62,7 +62,15 @@ In the whole pack it also leaves AStages' stopwatch running before the last two 
 
 **Who waits behind the door:** `run.js door wait` plays the blows against a player whose world stands beside the castle, in copies of one world: too early, while nobody looks, with a page open, a killing one in a hardcore world, a fall, and two in the very moment in which the player chooses another world or gives it up. Nobody may die, and the first blow that counts must bring them into the world. Then it leaves a world through its door, takes a picture every fifth of a second and measures how long it takes.
 
-**The same page beside C2ME:** `run.js door page --fixes <jar>` plays it alone, with no castle and in a few minutes, and leaves the page with Escape once its map is drawn, twice. First it starts the game with the Fixes' [`world_preview_put_away`](../../fixes/docs/worldgen-and-c2me.md) off, and then World Preview's error must come. In the whole pack a run without that fix stays on this page, and everything behind it fails. Once a map was drawn, Load My F***ing Tags says in every later world, ordinary ones too, that "some tags are a bit cooked": the small server behind the map knows no commands, so functions fail there, and that mod remembers it until the game ends.
+**The same page beside C2ME:** `run.js [pack] door page --fixes <jar>` plays it alone (`PagePart`), with no castle and in a few minutes. The game starts two or three times:
+
+- **Without [`world_preview_put_away`](../../fixes/docs/worldgen-and-c2me.md)** (not in the whole pack): World Preview's error must come when the page is left. In the whole pack a run without that fix stays on this page, and everything behind it fails.
+- **Without [`world_preview_no_standstill`](../../fixes/docs/world-preview.md):** the trial holds the making of the map's server for three seconds and counts the pictures meanwhile. There may be one at most.
+- **With both:** there must be more than 20. Then "Create New World" is pressed, another seed typed and the page left while that server is being made, and at last a drawn map is put away with Escape, twice. No map's server may read the game's data on its own: what was read for its map must still be there when it comes for it.
+
+The last two starts must agree, at twelve places: on the maps of two seeds, and on a world made from the page, by its biome, its climate and the height of its ground. That holds for the world made once its map is drawn and for the one made in the middle of the making. The map must also be right about the world. The pictures are counted and no time is judged, so the trial needs no quiet computer. `run.js [pack] door page left` plays only who leaves in the middle of the making, and one world from a finished map as the control.
+
+**Cooked tags:** Once a map was drawn, Load My F***ing Tags says in every later world, ordinary ones too, that "some tags are a bit cooked": the small server behind the map knows no commands, so functions fail there, and that mod remembers it until the game ends.
 
 **EMI fills its list for 6 to 17 s after a world opens.** A world that is left sooner leaves two errors of EMI's in the log ("Comparison threw an exception", "Critical error occured during reload"); `saves.js` knows them by their cause.
 
