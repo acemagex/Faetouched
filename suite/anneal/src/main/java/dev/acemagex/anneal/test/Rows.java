@@ -13,7 +13,6 @@ import dev.acemagex.anneal.rules.Metal;
 import dev.acemagex.anneal.rules.Piece;
 import dev.acemagex.anneal.rules.Quenched;
 import dev.acemagex.anneal.rules.Shaping;
-import dev.acemagex.anneal.station.AnnealBlocks;
 import dev.acemagex.anneal.station.AnvilEntity;
 import dev.acemagex.anneal.station.HearthEntity;
 import dev.acemagex.anneal.station.StationEntity;
@@ -94,6 +93,7 @@ public final class Rows {
         DeployerRows.register(ROWS);
         TagRows.register(ROWS);
         PlateRows.register(ROWS);
+        PatternRows.register(ROWS);
     }
 
     private Rows() {
@@ -506,6 +506,7 @@ public final class Rows {
         s.check(stored(anvil).blows() == 4 && s.visited(s.anvilPos()), "no visit began: " + Scene.at(anvil));
         QuenchRows.leavesWaiting(s);
         BloomRows.leavesLit(s);
+        PatternRows.leavesStanding(s);
         s.level.setBlock(s.at.north(3), Blocks.CHEST.defaultBlockState(), 3);
         final Container chest = (Container) s.level.getBlockEntity(s.at.north(3));
         chest.setItem(0, piece(s, HOT, 0, 6, 2));
@@ -538,6 +539,7 @@ public final class Rows {
         s.later(8, () -> {
             s.use(next, s.anvilPos(), Direction.UP);
             s.check(s.anvil().held().isEmpty() && !s.visited(s.anvilPos()), "a visit was left behind");
+            PatternRows.findsStanding(s);
             breaks(s, next);
             QuenchRows.takesOver(s);
             BloomRows.findsLit(s, s.level.getGameTime() - Long.parseLong(chest.getItem(1).getHoverName().getString()));
@@ -549,8 +551,7 @@ public final class Rows {
     private static void twoSmiths(final Scene s) {
         final AnvilEntity anvil = s.anvil();
         final BlockPos other = s.at.offset(-2, 0, 0);
-        s.level.setBlock(other, AnnealBlocks.SMITHS_ANVIL.get().defaultBlockState(), 3);
-        final AnvilEntity second = (AnvilEntity) s.level.getBlockEntity(other);
+        final AnvilEntity second = s.anvil(other);
         final FakePlayer a = s.smith("anneal_a");
         final FakePlayer b = s.smith("anneal_b");
         anvil.lay(piece(s, HOT, 0, 0, 0));
@@ -617,6 +618,8 @@ public final class Rows {
     private static void sneaks(final Scene s) {
         final FakePlayer p = s.smith("anneal_a");
         final AnvilEntity anvil = s.anvil();
+        // a blade's pattern would be something more to lift
+        anvil.setPattern(ItemStack.EMPTY, Direction.NORTH);
         final HearthEntity hearth = s.hearth();
         sneaksAt(s, p, hearth, () -> sneaksAt(s, p, anvil, () -> sneaksAt(s, p, s.trough(), () -> {
             s.check(hearth.extra() == 0, "it pulled the bellows");

@@ -145,7 +145,6 @@ final class HallPart {
             // it is left for the step
             taken.keySet().removeIf(t -> t.getType() == CreativeModeTab.Type.SEARCH);
         });
-        if (save.equals("hall2")) sharpness();
         d.cross(save, false);
         s.ticks(200);
         s.until("EMI is ready", 120, DoorPart::emiReady);
@@ -175,32 +174,6 @@ final class HallPart {
 
     private static String written(Path f) {
         try { return Files.getLastModifiedTime(f).toMillis() + ", " + Files.size(f) + " bytes"; } catch (IOException x) { return String.valueOf(x); }
-    }
-
-    private static final double[] SHARPNESS = {1, 0.85, 0.7, 0.7, 0.85, 1};
-
-    /** The open door from one spot, drawn finer and coarser, in a window as large as most: how it looks, and what each costs. There and back again, since a game gets faster or slower by itself. */
-    private void sharpness() {
-        boolean[] packs = {DoorPart.there("net.irisshaders.iris.Iris")};
-        s.act("a large window", () -> MC.getWindow().setWindowed(1920, 1080));
-        for (int i = 0; i < SHARPNESS.length; i++) {
-            double share = SHARPNESS[i];
-            boolean again = i >= 3;
-            s.act("the door at " + share, () -> Scene.config("DOOR_SHARPNESS", share));
-            s.ticks(80);
-            s.act("from here on", this::begin);
-            s.ticks(100);
-            s.act("the door", () -> {
-                counts = false;
-                double sum = pictures.stream().mapToDouble(x -> x).sum();
-                List<Double> p = pictures.stream().sorted().toList();
-                Scene.line("sharpness", "share", share, "again", again, "rate", round(pictures.size() * 1000 / sum), "usual", round(p.get(p.size() / 2)), "window", MC.getMainRenderTarget().width + " by " + MC.getMainRenderTarget().height,
-                        "shaders", packs[0] && DoorPart.packInUse());
-                if (!again) Scene.shot("sharpness-" + Math.round(share * 100));
-            });
-        }
-        s.act("as shipped, in the usual window", () -> { Scene.config("DOOR_SHARPNESS", 1.0); MC.getWindow().setWindowed(1280, 720); });
-        s.ticks(40);
     }
 
     /** In the middle of the building. */

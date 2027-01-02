@@ -1,7 +1,5 @@
 package dev.acemagex.wicket.client.door.mixin;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.acemagex.wicket.client.door.Reading;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -28,9 +26,9 @@ public abstract class WorldOpenFlowsMixin {
         if (!Reading.unseen()) mc.forceSetScreen(s);
     }
 
-    @WrapOperation(method = "loadWorldDataBlocking", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/WorldLoader;load(Lnet/minecraft/server/WorldLoader$InitConfig;Lnet/minecraft/server/WorldLoader$WorldDataSupplier;Lnet/minecraft/server/WorldLoader$ResultFactory;Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;"))
-    private CompletableFuture<?> wicket$apart(final WorldLoader.InitConfig how, final WorldLoader.WorldDataSupplier<?> what, final WorldLoader.ResultFactory<?, ?> made, final Executor files, final Executor game, final Operation<CompletableFuture<?>> load) {
-        return Reading.read(game, steps -> load.call(how, what, made, files, steps));
+    @Redirect(method = "loadWorldDataBlocking", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/WorldLoader;load(Lnet/minecraft/server/WorldLoader$InitConfig;Lnet/minecraft/server/WorldLoader$WorldDataSupplier;Lnet/minecraft/server/WorldLoader$ResultFactory;Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;"))
+    private <D, R> CompletableFuture<R> wicket$apart(final WorldLoader.InitConfig how, final WorldLoader.WorldDataSupplier<D> what, final WorldLoader.ResultFactory<D, R> made, final Executor files, final Executor game) {
+        return Reading.read(game, steps -> WorldLoader.load(how, what, made, files, steps));
     }
 
     @Redirect(method = "loadWorldDataBlocking", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;managedBlock(Ljava/util/function/BooleanSupplier;)V"))

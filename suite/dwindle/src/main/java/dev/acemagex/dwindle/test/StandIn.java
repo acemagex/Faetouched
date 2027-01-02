@@ -13,6 +13,7 @@ import net.minecraft.network.protocol.common.ClientboundKeepAlivePacket;
 import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.game.ClientboundDamageEventPacket;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
@@ -32,6 +33,7 @@ final class StandIn {
     /** Messages of the mods that were sent and not yet asked for. */
     private final List<CustomPacketPayload> heard = new ArrayList<>();
     private int damages;
+    private int told;
     private ServerPlayer player;
 
     private StandIn(final GameProfile profile, final ServerPlayer player, final EmbeddedChannel channel) {
@@ -69,6 +71,7 @@ final class StandIn {
         for (Object m = channel.readOutbound(); m != null; m = channel.readOutbound()) {
             if (m instanceof ClientboundCustomPayloadPacket c) heard.add(c.payload());
             else if (m instanceof ClientboundDamageEventPacket d && d.entityId() == player.getId()) damages++;
+            else if (m instanceof ClientboundSystemChatPacket says && says.overlay()) told++;
             else if (m instanceof ClientboundKeepAlivePacket alive) player.connection.handleKeepAlive(new ServerboundKeepAlivePacket(alive.getId()));
         }
     }
@@ -88,6 +91,14 @@ final class StandIn {
         hears();
         final int all = damages;
         damages = 0;
+        return all;
+    }
+
+    /** How often words were shown above their hotbar since last asked. */
+    int told() {
+        hears();
+        final int all = told;
+        told = 0;
         return all;
     }
 

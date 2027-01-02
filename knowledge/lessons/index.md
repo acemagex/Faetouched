@@ -3,7 +3,7 @@ title: "Lessons"
 summary: "Categorized engineering, pack, and workflow traps that could repeat — split into always-loaded core rules, path-scoped domain rules, and archive."
 kind: router
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 relates_to:
   - knowledge/maintainer/knowledge-tools.md
 ---
@@ -37,28 +37,36 @@ Remove a lesson only with the author's approval; retiring a lesson that is now e
 
 ## Path-Scoped Domain Lessons (Loaded via `covers:`)
 
-They load when the Read tool opens a matching file, never through Grep, Glob or a shell command. Working by those alone, read the page yourself.
+They load when the Read tool opens a matching file, never through Grep, Glob or a shell command. Working by those alone, read the page yourself. A page that nears its cap of 16 KB is split by topic, word for word: `verify.js` names each with less than 300 bytes left.
 
 | File | Covers |
 |---|---|
-| [KubeJS 7 & Rhino](kubejs.md) | `minecraft/kubejs/**`, `prototypes/**/kubejs/**` |
+| [KubeJS 7 & Rhino](kubejs.md) | `minecraft/kubejs/**`, `prototypes/**/kubejs/**`: what the language can't do, calls refused or ambiguous |
+| [Scripts in the Game](scripts-in-game.md) | The same files: loading, events, chunks, blocks, creatures, loot, assets |
 | [Gas Prototype Stubs](gases-prototype.md) | `prototypes/gases/**` |
 | [Worldgen & Biomes](worldgen.md) | Lithostitched injectors, biome configs, `knowledge/world/worldgen/**` |
 | [Node Tools & Scripts](node-tools.md) | `tools/**/*.js`, `tools/**/*.mjs`, `prototypes/**/*.js` |
+| [Jobs, Processes & the Line](jobs-and-processes.md) | The same files: tools that start, end or wait for other programs, slots and turns |
 | [Mod Jars & Sources](mod-jars.md) | `tools/jar.js`, `reference/sources.json`, `knowledge/technical/mods/**`, the guide to reading jars |
 | [Merging](merging.md) | `tools/merge-train.js`, the guide to git and pull requests |
 | [PowerShell 5.1 & Git Hooks](powershell.md) | `**/*.ps1`, `.githooks/**` |
 | [Knowledge Base & Verification](knowledge.md) | `knowledge/**`, doc checkers |
 | [Pack Visualizer](visualizer.md) | `visualizer/**` |
-| [Measuring Smoothness](measuring.md) | `prototypes/performance/**` |
-| [Suite & Headless Testing](suite-and-testing.md) | `suite/**`, `fixes/**`, `tools/headless-test.js`, `tools/suite.js` |
-| [Server Rows & Planted Faults](server-rows.md) | `suite/*/testing/**`, `suite/*/src/main/java/**/test/**`, `suite/*/src/test/java/**` |
-| [Client Drawing & Hidden-Client Trials](client-drawing.md) | `suite/**/client/**` |
+| [Measuring Smoothness](measuring.md) | `prototypes/performance/**`: how flights and figures compare |
+| [Java's Clocks, Threads & Recorders](java-timing.md) | The same files: what Java's own times and recorders say |
+| [Suite Builds & Unit Tests](suite-and-testing.md) | `suite/**`, `fixes/**`, `tools/headless-test.js`, `tools/suite.js` |
+| [Headless Runs & GitHub](headless-runs.md) | The same files, `tools/jobs.js`, `tools/*-mutants.js`, `prototypes/performance/**`: server runs, turns, runs on GitHub |
+| [Installs, Mods Folders & Server Copies](installs.md) | A mod's tests, `prototypes/performance/**`, `tools/suite.js`, `tools/fixes.js`, `tools/headless-test.js` |
+| [Writing Server Rows](server-rows.md) | `suite/*/testing/**`, `suite/*/src/test/**`, the rows in `suite/*/src/main/java/**/test/**`, `tools/*-mutants.js` |
+| [Stand-Ins, Creatures & Chunks in Rows](stand-ins-and-chunks.md) | The same files |
+| [Planted Faults](planted-faults.md) | The same files, `tools/suite.js` |
+| [Shipped Data, Saves & Test Switches](shipped-data.md) | The same files, `suite/*/src/main/resources/**`, `tools/id-check.js` |
+| [Client Drawing](client-drawing.md) | `suite/**/client/**` |
 | [Meshes & Shapes](meshes.md) | `suite/**/client/**` |
 | [Mixins](mixins.md) | `suite/**/mixin/**`, `fixes/**/mixin/**` |
-| [Test Clients & Installs](test-clients.md) | `suite/*/testing/**`, `suite/*/src/test/**`, `tools/*-mutants.js`, `prototypes/performance/**` |
+| [Test Clients](test-clients.md) | A mod's tests, `tools/*-mutants.js`, `prototypes/performance/**`: clicks, aim, focus, keys |
+| [Client Scenes & Their Pictures](client-scenes.md) | The same files, `suite/**/client/**`: what a scene and its pictures prove |
 | [Trials That Play the Game](play-trials.md) | `prototypes/wicket-title/**`, `prototypes/truly-tiny/**` |
-| [Server Rows & Shipped Data](rows-faults-and-clients.md) | `suite/*/testing/**`, `suite/*/src/test/**`, the rows in `suite/*/src/main/java/**/test/**`, `tools/*-mutants.js` |
 
 ## Retired Lessons
 

@@ -103,10 +103,11 @@ Before each picture of the castle, `Sight` draws the other world with the game's
 - **When the castle's land is built anew,** after a change of settings or of the shader pack, the land beyond is too. The game tells only the world that is its own at the moment.
 - **Immersive Portals** hangs its own work round each picture of a world. `Portals` does the same round this one. It finds those parts by name at the start of the game; if one is missing, there is no door in that run, and the log says so.
 
-**With a shader pack** (`ShaderPacks` asks Iris by name) three things are different:
+**With a shader pack** (`ShaderPacks` asks Iris by name) four things are different:
 
 - **The doorway, the orbs and the wheels are drawn once the pack has finished the castle's picture,** against the depth it leaves. Before that Iris throws away what a shader draws that it doesn't know. So the pack's light doesn't fall on them.
 - **The land before the door over there is cut off by a plane in the pack's own shaders** (`Cut`). A pack works out from the depth where each point lies, and with a slanting near plane its clouds and mist come out wrong. Immersive Portals puts such a plane there for its own portals, and it is borrowed. It cuts land only, so creatures and chests that stand wholly before the door are left out one by one. Without Immersive Portals the near plane stays, and the sky in the doorway is wrong from the side.
+- **A smaller picture of the world behind the door is slower, not faster.** At the window's full size the open door came to 40 and 62 pictures a second, at 0.85 of it to 14 and 16, at 0.7 to 17 and 18 (whole pack, 1920 by 1080, 2027-01-01). Likely, not proven: Iris makes its own pictures anew at each change of size, and that is twice in every picture. So there is no setting for it.
 - **The world in the doorway shimmers a little.** Packs smooth edges over several frames, and Iris keeps one memory of the last frame for both worlds, so neither finds its own in it.
 
 ## The Step

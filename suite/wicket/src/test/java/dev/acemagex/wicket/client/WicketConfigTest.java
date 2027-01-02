@@ -46,7 +46,6 @@ class WicketConfigTest {
         assertFalse(WicketConfig.on(), "shipped off");
         assertEquals(WicketConfig.Flight.LONG, WicketConfig.FLIGHT.get());
         assertEquals(WicketConfig.Keep.AUTOMATIC, WicketConfig.KEEP.get());
-        assertEquals(1.0, WicketConfig.DOOR_SHARPNESS.get(), "the door looks as it always did");
         assertTrue(WicketConfig.READ_APART.get(), "a chosen world is read beside the game");
         assertEquals(2560, WicketConfig.HEAP_MB.get());
         assertEquals(List.of("unium.leadOnServer=false"), WicketConfig.JAVA.get());

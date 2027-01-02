@@ -15,20 +15,21 @@ import net.minecraft.resources.ResourceLocation;
  *
  * @param metal  the metal file it is made of
  * @param blank  the item that becomes the piece when it is first laid on a station
- * @param look   the item whose model the piece is drawn with while it is worked
+ * @param look   the item whose model the piece is drawn with while it is worked, from its first good blow on where several works share its blank
  * @param result what it becomes: at the last blow, or for a work that is quenched as it is lifted from tempering. Where the last blow makes the
  *               blank of another work, the piece goes on with that one, still hot ({@link Definitions#next})
  * @param burntLeaves  what is left of a piece burnt away
  * @param brokenLeaves what is left of a piece that broke
  * @param plate  for a sheet worked mark by mark over a stake
+ * @param pattern the item that picks this work at the anvil, where several share its blank ({@link Definitions#chosen})
  */
 public record WorkFile<I>(ResourceLocation metal, I blank, I look, Portion<I> result, Shaping shaping, List<Portion<I>> burntLeaves,
-        List<Portion<I>> brokenLeaves, Optional<Plate> plate) {
+        List<Portion<I>> brokenLeaves, Optional<Plate> plate, Optional<I> pattern) {
 
     /** A bar's work. */
     public WorkFile(final ResourceLocation metal, final I blank, final I look, final Portion<I> result, final Shaping shaping, final List<Portion<I>> burntLeaves,
             final List<Portion<I>> brokenLeaves) {
-        this(metal, blank, look, result, shaping, burntLeaves, brokenLeaves, Optional.empty());
+        this(metal, blank, look, result, shaping, burntLeaves, brokenLeaves, Optional.empty(), Optional.empty());
     }
 
     /** Some of an item. */
@@ -82,10 +83,11 @@ public record WorkFile<I>(ResourceLocation metal, I blank, I look, Portion<I> re
                 Loss.codec(items, 1000).fieldOf("crack").forGetter(w -> new Loss<>(w.shaping().crack().most(), w.shaping().crack().warn(), w.brokenLeaves())),
                 FORGING.fieldOf("forging").forGetter(w -> w.shaping().forging()),
                 QUENCH.optionalFieldOf("quench").forGetter(w -> w.shaping().quench()),
-                Plate.CODEC.optionalFieldOf("plate").forGetter(WorkFile::plate)
-        ).apply(i, (metal, blank, look, result, blows, chill, burn, crack, forging, quench, plate) -> new WorkFile<>(metal, blank, look, result,
-                new Shaping(blows, chill, burn.rules(), crack.rules(), forging, quench), burn.leaves(), crack.leaves(), plate))),
-                "metal", "blank", "look", "result", "blows", "chill", "burn", "crack", "forging", "quench", "plate")
+                Plate.CODEC.optionalFieldOf("plate").forGetter(WorkFile::plate),
+                items.optionalFieldOf("pattern").forGetter(WorkFile::pattern)
+        ).apply(i, (metal, blank, look, result, blows, chill, burn, crack, forging, quench, plate, pattern) -> new WorkFile<>(metal, blank, look, result,
+                new Shaping(blows, chill, burn.rules(), crack.rules(), forging, quench), burn.leaves(), crack.leaves(), plate, pattern))),
+                "metal", "blank", "look", "result", "blows", "chill", "burn", "crack", "forging", "quench", "plate", "pattern")
                 .validate(w -> w.plate().flatMap(p -> Plate.why(p, w.shaping().blows(), w.shaping().quench().isPresent()))
                         .map(why -> DataResult.<WorkFile<I>>error(() -> why)).orElseGet(() -> DataResult.success(w)));
     }

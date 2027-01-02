@@ -29,7 +29,7 @@ class ReactionsTest {
     private GasLevel level(final Reaction... reactions) {
         final List<GasFile> gases = List.of("a:steam", "a:fume", "a:smoke").stream()
                 .map(id -> new GasFile(id, id, id, new Gas(id, true, -600, 1, 0, Gas.NO_CEILING, Map.of(), 0), null, List.of())).toList();
-        final GasLevel level = new GasLevel(place, place, Rules.of(new Definitions(gases, List.of(reactions), List.of(), List.of(), List.of(), List.of(), List.of())),
+        final GasLevel level = new GasLevel(place, place, Rules.of(new Definitions(gases, List.of(reactions), List.of(), List.of(), List.of(), List.of(), List.of(), List.of())),
                 "a:world", 0, 100, false);
         for (int x = 4; x <= 9; x++) {
             level.hold(x, 5, 5, Long.MAX_VALUE);
@@ -57,7 +57,7 @@ class ReactionsTest {
                 new Reaction.MakeGas("a:fume", 0, 0, false, false), null, false, null, 0));
         final Gas moves = new Gas("any", true, -600, 1, 0, Gas.NO_CEILING, Map.of(), 0);
         final List<GasFile> gases = Stream.of("a:fume", "a:steam").map(id -> new GasFile(id, id + "_cloud", id, moves, null, List.of())).toList();
-        final Definitions some = new Definitions(gases, List.copyOf(rules.values()), List.of(), List.of(), List.of(), List.of(), List.of())
+        final Definitions some = new Definitions(gases, List.copyOf(rules.values()), List.of(), List.of(), List.of(), List.of(), List.of(), List.of())
                 .only(g -> g.id().equals("a:steam"));
         assertEquals(List.of("a:steam"), some.gases().stream().map(GasFile::id).toList());
         assertEquals(List.of("alone"), some.reactions().stream().map(Reaction::id).toList());

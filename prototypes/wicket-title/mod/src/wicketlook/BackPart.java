@@ -106,6 +106,7 @@ final class BackPart {
             Scene.fact("in the castle: the player walks there and not in the world", MC.player.level() == castle && MC.screen == null && door.standing(1).isEmpty(), MC.player.level());
             Scene.shot("back-2-castle");
         });
+        s.act("the castle's land, asked by a mod's own thread", Glance::afterTheWayBack);
         s.act("Escape", () -> Scene.key(256));
         s.ticks(5);
         s.act("count", () -> { Scene.fact("in the castle: its own menu opens", Scene.onMenu(), MC.screen); count(); });
@@ -188,7 +189,9 @@ final class BackPart {
         // what three threads put on the game's list: the world's network, the castle's network and the world's server
         boolean[] ran = new boolean[3];
         s.act("three tasks while it waits", () -> posted(ran));
-        s.ticks(3);
+        // not three ticks: after a long picture the game makes up for ten of them in one go, and the list comes before them
+        int[] ticks = {0};
+        s.until("the list has had its turn", 5, () -> ran[0] && ran[1] && ran[2] || ++ticks[0] > 40);
         s.act("look", () -> { Scene.fact("control: while a world waits, what its line, the castle's line and its server put on the list all run", ran[0] && ran[1] && ran[2], List.of(ran[0], ran[1], ran[2])); java.util.Arrays.fill(ran, false); });
         s.act("given up, with the same three on the list", () -> { posted(ran); door.cancel(); });
         s.until("it is closed", 60, () -> DoorPart.back() == null);

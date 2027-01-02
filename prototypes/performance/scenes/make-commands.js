@@ -68,7 +68,7 @@ write('mobs.commands', m);
 
 // ---- gas: a hall of glass with twelve clouds of 48 layers, beside the pack's own test rig of every gas and rule (/gas debug)
 const g = [`fill 790 ${Y} -10 838 ${Y} 38 minecraft:stone`, `fill 760 ${Y} -30 789 ${Y} -1 minecraft:stone`, `fill 760 ${Y + 1} -30 789 ${Y + 9} -1 minecraft:glass hollow`];
-const gases = ['hydrogen', 'firedamp', 'steam'];
+const gases = ['hydrogen', 'methane', 'steam'];
 for (let k = 0; k < 12; k++) g.push(`execute positioned ${765 + (k % 4) * 6} ${Y + 1} ${-25 + Math.floor(k / 4) * 8} run gas 48 ${gases[k % 3]}`);
 write('gas.commands', g);
 console.log(`base ${b.length} commands and ${late.length} later ones, ${n} creatures, gas ${g.length}`);

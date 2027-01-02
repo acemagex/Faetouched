@@ -324,6 +324,26 @@
       "name": "inline-tag",
       "says": "a tag named in a file's own predicate is known as a server starts",
       "file": "anneal/src/main/java/dev/acemagex/anneal/data/AnnealData.java"
+    },
+    {
+      "name": "no-pattern-no-blow",
+      "says": "while it is open what a piece becomes and no pattern says, the hammer does nothing and no visit begins",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/strike/Visits.java"
+    },
+    {
+      "name": "a-pattern-comes-back",
+      "says": "the pattern that another one takes the place of goes back to whoever swapped them",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/SmithsAnvilBlock.java"
+    },
+    {
+      "name": "begun-it-keeps-its-work",
+      "says": "a piece begun stays what it is, whatever pattern stands where it is struck",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/Definitions.java"
+    },
+    {
+      "name": "a-pattern-falls-once",
+      "says": "whatever takes an anvil away, its pattern falls once",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/SmithsAnvilBlock.java"
     }
   ]
 }

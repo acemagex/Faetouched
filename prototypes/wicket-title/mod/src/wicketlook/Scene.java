@@ -101,6 +101,7 @@ final class Scene {
             case "off" -> { switchedOff(); quit(); }
             case "door", "door-own", "door-without", "door-once" -> { new DoorPart(this, PART.equals("door-own")).play(!PART.equals("door-without") && !PART.equals("door-once")); quit(); }
             case "door-next" -> { new ServersPart(this, new DoorPart(this, false)).next(); quit(); }
+            case "door-straight" -> { new DoorPart(this, false).straight(); quit(); }
             case "menu" -> { new DoorPart(this, false).menu(); quit(); }
             case "maps" -> { new DoorPart(this, false).maps(); quit(); }
             // its last step closes the game itself, and what it finds then is the end
@@ -116,7 +117,7 @@ final class Scene {
             case "back" -> { new BackPart(this, new DoorPart(this, false)).play(); quit(); }
             // its last step closes the game itself, and its world's server writes down the end
             case "stand" -> new StandPart(this, new DoorPart(this, false)).play();
-            case "page", "page-unmended" -> { new DoorPart(this, false).page(PART.equals("page")); quit(); }
+            case "page", "page-left", "page-waits", "page-unmended" -> { new PagePart(this, new DoorPart(this, false)).play(PART); quit(); }
             case "own" -> { early(); stay(); aWorldFromTheList(); quit(); }
             case "early" -> { early(); aWorldFromTheList(); killedGame(); }
             default -> {
@@ -133,6 +134,13 @@ final class Scene {
                 quit();
             }
         }
+    }
+
+    /** Nothing after this can hold: the run ends here, in place of a wait in every section. */
+    void over(String why, Object detail) {
+        fact(why, false, detail);
+        at = steps.size();
+        MC.stop();
     }
 
     private void quit() {
@@ -541,7 +549,7 @@ final class Scene {
     private Progress mine;
     void clear() { titles = 0; drawnOver = 0; seen.clear(); }
     private String words() { return reason() == null ? "no words" : reason().getMessage().getString(); }
-    private static void press(String key) {
+    static void press(String key) {
         AbstractWidget w = wicket(key);
         if (!(w instanceof AbstractButton b)) throw new IllegalStateException("no button " + key + " on " + MC.screen);
         b.onPress();
