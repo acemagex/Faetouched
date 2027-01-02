@@ -19,6 +19,14 @@
       "to": "        final Pile more = new Pile(Kind.of(kind.item().get()), n);"
     },
     {
+      "name": "grades: a real block holds names without end",
+      "key": "dwindle/tiny-blocks-carry-what-they-had",
+      "row": "dwindle-own-opens",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyCells.java",
+      "from": "                if (owns.stream().mapToInt(Own::bytes).sum() > MOST_OWN) throw new IllegalArgumentException(\"they carry more than \" + MOST_OWN + \" bytes\");\n",
+      "to": ""
+    },
+    {
       "name": "grades: one odd tiny block turns into the others",
       "key": "dwindle/whole-again-by-what-is-alike",
       "row": "dwindle-own-whole",

@@ -425,11 +425,6 @@ final class HandRows {
                 ends(s, ground, lying, did);
                 return;
             }
-            // the last thing of all needs something that stands
-            if (i >= STEPS && ground.stream().anyMatch(in -> TinyBlock.in(s.level, in).standing() > 0)) {
-                ends(s, ground, lying, did);
-                return;
-            }
         }
         s.later(1, () -> sum(s, kinds, from + AT_ONCE / 2, random, lying, did));
     }

@@ -26,6 +26,8 @@ public final class Own {
 
     /** More than this is refused, in bytes as they are saved: a real block may hold a thousand kinds, each with its own. */
     private static final int MOST = 1024;
+    /** And no more than this as the game counts it on reading: many small parts weigh far more there, and a house of them couldn't be read again. */
+    private static final int MOST_READ = 16 << 10;
 
     /** Nothing: a block like any other. */
     public static final Own PLAIN = new Own(new CompoundTag());
@@ -35,6 +37,7 @@ public final class Own {
 
     private final CompoundTag tag;
     private final int hash;
+    private int bytes = -1;
 
     private Own(final CompoundTag tag) {
         this.tag = tag;
@@ -49,7 +52,7 @@ public final class Own {
     public static Optional<Own> of(final ItemStack stack, final HolderLookup.Provider registries) {
         if (stack.isComponentsPatchEmpty()) return Optional.of(PLAIN);
         return DataComponentPatch.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), stack.getComponentsPatch()).result()
-                .filter(t -> t instanceof CompoundTag c && size(c) <= MOST).map(t -> of((CompoundTag) t));
+                .filter(t -> t instanceof CompoundTag c && size(c) <= MOST && c.sizeInBytes() <= MOST_READ).map(t -> of((CompoundTag) t));
     }
 
     private static int size(final CompoundTag of) {
@@ -60,6 +63,12 @@ public final class Own {
             throw new UncheckedIOException(e);
         }
         return out.size();
+    }
+
+    /** As it is saved. */
+    int bytes() {
+        if (bytes < 0) bytes = plain() ? 0 : size(tag);
+        return bytes;
     }
 
     public boolean plain() {

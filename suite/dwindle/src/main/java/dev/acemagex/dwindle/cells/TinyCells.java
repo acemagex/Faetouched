@@ -5,8 +5,10 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
@@ -55,6 +57,8 @@ public final class TinyCells {
      * its chunk, and a state with many properties counts about 750 bytes there. What they carry isn't sent there, but saved.
      */
     private static final int MOST = 1024;
+    /** In bytes, over all that differs in what they carry: the item of a carried house ({@link Carried}) has to stay small too. */
+    private static final int MOST_OWN = 8 << 10;
     private static final BlockPos ELSEWHERE = new BlockPos(3, 0, 5);
 
     public static final TinyCells NONE = of(new Cell[SIZE]);
@@ -102,11 +106,14 @@ public final class TinyCells {
         final Map<Cell, Integer> at = new HashMap<>(Map.of(Cell.AIR, 0));
         final int[] which = new int[SIZE];
         final int[] states = {0};
+        final Set<Own> owns = new HashSet<>();
         for (int i = 0; i < SIZE; i++) {
             if (all[i] == null) continue;
             which[i] = at.computeIfAbsent(all[i], k -> {
                 states[0] += k.count();
                 if (states[0] > MOST) throw new IllegalArgumentException("more than " + MOST + " block states");
+                k.owns().forEach(owns::add);
+                if (owns.stream().mapToInt(Own::bytes).sum() > MOST_OWN) throw new IllegalArgumentException("they carry more than " + MOST_OWN + " bytes");
                 kinds.add(k);
                 return kinds.size() - 1;
             });

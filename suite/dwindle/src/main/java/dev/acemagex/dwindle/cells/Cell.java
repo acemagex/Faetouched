@@ -55,6 +55,11 @@ record Cell(Piece whole, List<Piece> small, boolean rest) {
         return 1 + (int) small.stream().filter(s -> !s.isAir()).count() + (int) Stream.concat(Stream.of(whole), small.stream()).filter(p -> !p.own().plain()).count();
     }
 
+    /** What is carried in it beyond the kinds. */
+    Stream<Own> owns() {
+        return Stream.concat(Stream.of(whole), small.stream()).map(Piece::own).filter(o -> !o.plain());
+    }
+
     /** All that stands in it, air left out. */
     Stream<BlockState> blocks() {
         return Stream.concat(Stream.of(whole), small.stream()).map(Piece::state).filter(s -> !s.isAir());

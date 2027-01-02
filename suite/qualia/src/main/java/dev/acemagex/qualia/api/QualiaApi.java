@@ -314,7 +314,8 @@ public final class QualiaApi {
 
     /**
      * Keeps this item's values for the block that stands there now, as if it had been placed there by hand. What was kept there before is
-     * let go of, for a plain item too, and for one that doesn't place that block. Call it after the block is set.
+     * let go of, for a plain item too, and for one that doesn't place that block. Call it after the block is set, and use the item up: its
+     * values stay on it.
      *
      * @since 0.15.0
      */

@@ -76,7 +76,7 @@ The tag may be saved for as long as the block is away. What it says is Qualia's 
 
 ## For a Mod That Takes Blocks Apart
 
-A mod that takes a placed block away and keeps it as its item for a while, as Dwindle does with one that is carved, moves the values itself by `QualiaApi` (since 0.15.0), on the server's thread. Each call moves them or works on items alone, so they are never in two places.
+A mod that takes a placed block away and keeps it as its item for a while, as Dwindle does with one that is carved, moves the values itself by `QualiaApi` (since 0.15.0), on the server's thread. **Use up the item that you lay down from:** `layPlacedFrom` leaves its values on it, and whoever keeps it has two good blocks of one.
 
 | Method | What it does |
 |---|---|

@@ -23,6 +23,8 @@ import net.minecraft.commands.arguments.item.ItemParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -31,6 +33,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
@@ -109,6 +112,15 @@ final class GradeRows {
 
     // ---- off the world ----------------------------------------------------------------------------------------------
 
+    private static boolean tooMuch(final Map<Integer, Piece> all) {
+        try {
+            TinyCells.NONE.set(all);
+            return false;
+        } catch (final IllegalArgumentException e) {
+            return true;
+        }
+    }
+
     /** A block with a name is opened, its tiny ones carry it wherever they go, and they never become one number with plain ones. */
     private static void opens(final Scene s) {
         final ServerPlayer p = s.who.player();
@@ -134,6 +146,21 @@ final class GradeRows {
             }
             s.check(fine.lines(s.level).getFirst().getString().equals("Fine") && plain.lines(s.level).isEmpty(), "a tiny stone with a name says " + fine.lines(s.level));
             two(s, p, in);
+
+            // in one real block they may carry as much as eight long names, and the same name counts once
+            final Map<Integer, Piece> long8 = new HashMap<>();
+            for (int i = 0; i < 16; i++) long8.put(i, new Piece(Blocks.STONE.defaultBlockState(), kind(s, named(Items.STONE, i % 8 + "a".repeat(900))).own()));
+            s.check(TinyCells.NONE.set(long8).standing() == 16, "eight long names are too much for a real block");
+            long8.put(16, new Piece(Blocks.STONE.defaultBlockState(), kind(s, named(Items.STONE, 8 + "a".repeat(900))).own()));
+            s.check(tooMuch(long8), "nine long names fit into a real block");
+            // little on the disk, and far more when it is read
+            final ListTag parts = new ListTag();
+            for (int i = 0; i < 900; i++) parts.add(new CompoundTag());
+            final CompoundTag many = new CompoundTag();
+            many.put("parts", parts);
+            final ItemStack heavy = new ItemStack(Items.STONE);
+            heavy.set(DataComponents.CUSTOM_DATA, CustomData.of(many));
+            s.check(Kind.of(heavy, s.level.registryAccess()).isEmpty(), "a stone with 900 empty parts can be opened");
 
             // far more than any name or grade: it stays whole
             bag.clearContent();

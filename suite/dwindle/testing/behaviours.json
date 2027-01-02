@@ -252,7 +252,7 @@
     },
     {
       "name": "tiny-blocks-carry-what-they-had",
-      "says": "a block with a name or a grade is opened, and its tiny ones carry that in the bag, in the pouch, where they stand and in what they make again; they never become one number with others; two in one place are alike; what has more than 1 KB of its own stays whole",
+      "says": "a block with a name or a grade is opened, and its tiny ones carry that in the bag, in the pouch, where they stand and in what they make again; they never become one number with others; two in one place are alike; what has more than 1 KB of its own stays whole, and one real block holds no more than 8 KB of what differs",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Bag.java"
     },
     {

@@ -557,7 +557,7 @@ final class CarveRows {
         big.setItemInHand(InteractionHand.MAIN_HAND, tool(s, random));
         final List<ItemEntity> fell = CellRows.falls(() -> s.check(big.gameMode.destroyBlock(in), "a large hand can't break it"));
         // one real block where it became whole: cobblestone stood in the hole of a stone that was broken without Silk Touch
-        s.check(fell.size() == 1 && (fell.getFirst().getItem().is(TinyItem.ITEM) || fell.getFirst().getItem().getItem() instanceof BlockItem), "a large hand gets " + fell);
+        s.check(fell.size() == 1 && TinyItem.in(fell.getFirst().getItem()).map(c -> c.cells().all() == null).orElse(fell.getFirst().getItem().getItem() instanceof BlockItem && !fell.getFirst().getItem().is(TinyItem.ITEM)), "a large hand gets " + fell);
         final ItemStack house = fell.getFirst().getItem().copy();
         fell.getFirst().discard();
         final List<BlockPos> free = ground.stream().filter(g -> s.level.getBlockState(g).isAir()).toList();

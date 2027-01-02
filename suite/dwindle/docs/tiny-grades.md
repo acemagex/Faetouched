@@ -46,7 +46,8 @@ A block may have something of its own: a name, or a grade of [Qualia](../../qual
 ## Limits
 
 - **A real block that stands in the world has no name,** since the game keeps none there. Its grade is kept, by Qualia. In the bag 4,096 with a name are the block with that name.
-- **More than 1 KB of its own** is more than a tiny block can carry: such a block stays whole, with words.
+- **More than 1 KB of its own** is more than a tiny block can carry: such a block stays whole, with words. So does one with a great many small parts, since those weigh far more when they are read.
+- **One real block holds at most 8 KB of different grades and names,** about a hundred. One more is refused, with words: a carried house has to [stay small](tiny-blocks.md).
 - **One that carries something counts as two** toward [how many kinds](tiny-blocks.md#what-is-kept) fit into a real block.
 - **A player's own computer isn't told** what a tiny block that stands somewhere carries: nothing shows it until it is taken up.
 - **Without Qualia** there are no grades, and names work the same.
@@ -55,6 +56,6 @@ A block may have something of its own: a name, or a grade of [Qualia](../../qual
 
 `Own` holds what an item had beyond its kind, as the game saves it, and nothing of this mod reads it. `Kind` is a block's item with its `Own`, and `Piece` is a block state with one: a door that opens keeps it, and what becomes another block loses it. `TinyCells.all` says whether a real block is full of one kind.
 
-Who keeps the values of a real block in the world is asked through `Keeper`: with Qualia that is `QualiaKeeper`, by the three functions that Qualia has for it. They move a grade and never copy it, so it is either in the chunk or in the pixels.
+Who keeps the values of a real block in the world is asked through `Keeper`: with Qualia that is `QualiaKeeper`, by the three functions that Qualia has for it. Dwindle lifts a grade off before the block goes, and throws away the item that it lays one down from. So a grade is either in the chunk or in the pixels.
 
 The rows `own-opens`, `own-whole` and `own-sum` take names and run everywhere. With Qualia (`testing/world-qualia.json`) `grade-carves` looks at a grade on its way out and back, and that nothing of it stays where the block stood. `grade-whole` has the last one set down by somebody else, and after the land was read again from the disk. `grade-circle` is [the whole circle](tiny-carving.md#how-it-is-kept-true) with a fine stone. `grade-sum` carves, builds, fills and carries fine, poor and plain planks at random, thousands of times, and counts each after every step.
