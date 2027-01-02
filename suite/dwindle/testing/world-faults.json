@@ -1,9 +1,49 @@
 {
   "commands": "world.json",
   "jvmProps": [
-    "heddle.test=true"
+    "heddle.test=true",
+    "qualia.test=true"
   ],
+  "with": {
+    "world-qualia.json": [
+      "qualia"
+    ]
+  },
   "faults": [
+    {
+      "name": "grades: what is taken up forgets what it carried",
+      "key": "dwindle/tiny-blocks-carry-what-they-had",
+      "row": "dwindle-own-opens",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Hands.java",
+      "from": "        final Pile more = new Pile(kind, n);",
+      "to": "        final Pile more = new Pile(Kind.of(kind.item().get()), n);"
+    },
+    {
+      "name": "grades: one odd tiny block turns into the others",
+      "key": "dwindle/whole-again-by-what-is-alike",
+      "row": "dwindle-own-whole",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyCells.java",
+      "from": "for (int i = 1; i < SIZE; i++) if (!alike[cells.get(i)]) return null;",
+      "to": "for (int i = 1; i < SIZE; i++) if (!alike[cells.get(i)] && !kinds.get(cells.get(i)).at(0).is(one.state().getBlock())) return null;"
+    },
+    {
+      "name": "grades: a block that is whole again is plain",
+      "key": "dwindle/whole-again-by-what-is-alike",
+      "row": "dwindle-grade-whole",
+      "commands": "world-qualia.json",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyBlockEntity.java",
+      "from": "        Keeper.now().lays((ServerLevel) level, worldPosition, one);\n",
+      "to": ""
+    },
+    {
+      "name": "grades: the grade stays behind where the block stood",
+      "key": "dwindle/a-grade-goes-over-to-the-pixels",
+      "row": "dwindle-grade-carves",
+      "commands": "world-qualia.json",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Carving.java",
+      "from": "        if (own.isEmpty()) Keeper.now().lays(level, pos, one);",
+      "to": "        Keeper.now().lays(level, pos, one);"
+    },
     {
       "name": "small doors give one for each half",
       "key": "dwindle/small-furniture-comes-back-once",
@@ -25,8 +65,8 @@
       "key": "dwindle/small-furniture-falls-with-its-hold",
       "row": "dwindle-small-falls",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Hands.java",
-      "from": "        final Collection<BlockPos> then = in.small() ? begins : halves.touched();",
-      "to": "        final Collection<BlockPos> then = in.small() ? begins : List.of();"
+      "from": "        then.addAll(halves.touched());\n",
+      "to": ""
     },
     {
       "name": "small doors forget the real block above",
@@ -41,8 +81,8 @@
       "key": "dwindle/a-pixel-is-worth-what-a-large-hand-gets",
       "row": "dwindle-carve-gives",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/Yield.java",
-      "from": "        return null;\n    }\n\n    /** What one answer comes to.",
-      "to": "        return s;\n    }\n\n    /** What one answer comes to."
+      "from": "        return null;\n    }\n\n    /** The same with what it carries:",
+      "to": "        return s;\n    }\n\n    /** The same with what it carries:"
     },
     {
       "name": "carving lets a mended block fall as well",
@@ -65,8 +105,8 @@
       "key": "dwindle/no-pixel-is-doubled-or-lost",
       "row": "dwindle-carve-circle",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/hands/Hands.java",
-      "from": "        gains(player, bag, middle, gives, Kinds.pieces(was));",
-      "to": "        gains(player, bag, middle, gives, stood.left() == 1 ? 2 : Kinds.pieces(was));"
+      "from": ".kind(), Kinds.pieces(was));",
+      "to": ".kind(), stood.left() == 1 ? 2 : Kinds.pieces(was));"
     },
     {
       "name": "our numbers are saved with the player",

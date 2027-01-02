@@ -1,5 +1,6 @@
 package dev.acemagex.dwindle.hands;
 
+import dev.acemagex.dwindle.cells.Piece;
 import dev.acemagex.dwindle.cells.Spot;
 import dev.acemagex.dwindle.cells.TinyBlock;
 import dev.acemagex.dwindle.cells.TinyBlockEntity;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -87,7 +89,7 @@ final class TinyLevel extends Level implements TinyBlock.Halves {
     private final TinyLevel halves;
     private BlockPos base = BlockPos.ZERO;
     /** By the real block and the {@link Spot} in it. */
-    private final Map<BlockPos, Map<Integer, BlockState>> changed;
+    private final Map<BlockPos, Map<Integer, Piece>> changed;
     private final Asked ticks = new Asked();
     /** Where an item is asked what it would set down, and what it said. */
     @Nullable
@@ -95,7 +97,7 @@ final class TinyLevel extends Level implements TinyBlock.Halves {
     @Nullable
     private BlockState offered;
 
-    private TinyLevel(final ServerLevel real, final boolean small, final Map<BlockPos, Map<Integer, BlockState>> changed) {
+    private TinyLevel(final ServerLevel real, final boolean small, final Map<BlockPos, Map<Integer, Piece>> changed) {
         super((WritableLevelData) real.getLevelData(), real.dimension(), real.registryAccess(), real.dimensionTypeRegistration(), real.getProfilerSupplier(), true, false, 0, 0);
         this.real = real;
         this.changed = changed;
@@ -158,20 +160,24 @@ final class TinyLevel extends Level implements TinyBlock.Halves {
     }
 
     /** What somebody set down there, of the size that a block has here; else air. What is left of a real block is none: it never changes by what goes on beside it. */
-    BlockState piece(final BlockPos tiny) {
+    Piece piece(final BlockPos tiny) {
         final BlockPos at = real(tiny);
-        if (!real.isLoaded(at) || !real.getBlockState(at).is(TinyBlockEntity.BLOCK.get())) return Blocks.AIR.defaultBlockState();
+        if (!real.isLoaded(at) || !real.getBlockState(at).is(TinyBlockEntity.BLOCK.get())) return Piece.AIR;
         final TinyCells cells = TinyBlock.in(real, at);
-        return cells.rest(spot(tiny)) ? Blocks.AIR.defaultBlockState() : stands(at, cells, spot(tiny));
+        return cells.rest(spot(tiny)) ? Piece.AIR : one(at, cells, spot(tiny));
+    }
+
+    private Piece one(final BlockPos at, final TinyCells cells, final int spot) {
+        final Piece now = changed.getOrDefault(at, Map.of()).get(spot);
+        return now != null ? now : cells.piece(spot);
     }
 
     private BlockState stands(final BlockPos at, final TinyCells cells, final int spot) {
-        final BlockState now = changed.getOrDefault(at, Map.of()).get(spot);
-        return now != null ? now : cells.state(spot);
+        return one(at, cells, spot).state();
     }
 
     /** All that was noted, by the real block it lies in and its {@link Spot} there. */
-    Map<BlockPos, Map<Integer, BlockState>> changes() {
+    Map<BlockPos, Map<Integer, Piece>> changes() {
         return changed;
     }
 
@@ -230,11 +236,20 @@ final class TinyLevel extends Level implements TinyBlock.Halves {
     /** What of a whole tiny block lies in this place, as large as the place is here. */
     @Override
     public VoxelShape part(final BlockPos tiny) {
+        return part(tiny, TinyLevel::body);
+    }
+
+    @Override
+    public VoxelShape holds(final BlockPos tiny) {
+        return part(tiny, s -> s.getBlockSupportShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
+    }
+
+    private VoxelShape part(final BlockPos tiny, final Function<BlockState, VoxelShape> of) {
         final BlockPos at = real(tiny);
         if (!small() || !real.isLoaded(at)) return Shapes.empty();
         final AABB place = place(tiny);
         final double twice = 1 / HALF;
-        return body(stands(at, TinyBlock.in(real, at), Spot.cell(spot(tiny)))).toAabbs().stream().filter(place.deflate(SKIN)::intersects).map(place::intersect)
+        return of.apply(stands(at, TinyBlock.in(real, at), Spot.cell(spot(tiny)))).toAabbs().stream().filter(place.deflate(SKIN)::intersects).map(place::intersect)
                 .map(b -> Shapes.create((b.minX - place.minX) * twice, (b.minY - place.minY) * twice, (b.minZ - place.minZ) * twice, (b.maxX - place.minX) * twice, (b.maxY - place.minY) * twice, (b.maxZ - place.minZ) * twice))
                 .reduce(Shapes.empty(), Shapes::or);
     }
@@ -276,8 +291,15 @@ final class TinyLevel extends Level implements TinyBlock.Halves {
         return offered;
     }
 
-    void note(final BlockPos tiny, final BlockState state) {
-        changed.computeIfAbsent(real(tiny), k -> new HashMap<>()).put(spot(tiny), state);
+    /** What is set down there, or that nothing is there any more. */
+    void note(final BlockPos tiny, final Piece now) {
+        changed.computeIfAbsent(real(tiny), k -> new HashMap<>()).put(spot(tiny), now);
+    }
+
+    /** The one that stands there is in another state: it carries on what it did. */
+    void note(final BlockPos tiny, final BlockState now) {
+        final BlockPos at = real(tiny);
+        note(tiny, one(at, TinyBlock.in(real, at), spot(tiny)).now(now));
     }
 
     // ---- the rest of a world, from the real one or not at all -------------------------------------------------------

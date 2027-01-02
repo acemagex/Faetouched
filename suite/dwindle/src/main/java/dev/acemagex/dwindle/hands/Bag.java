@@ -1,18 +1,17 @@
 package dev.acemagex.dwindle.hands;
 
+import dev.acemagex.dwindle.cells.Kind;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Tiny blocks in somebody's bag (docs/tiny-hands.md): on a heap for each kind, or all in a pouch. The one rule: a number here changes only
- * by setting down, by taking up, and by {@linkplain Pile#whole as many} of a kind as it takes becoming one real block. Nothing here is lost or made: each method
- * does all of what it says, or nothing and says so.
+ * by setting down, by taking up, and by {@linkplain Kind#whole as many} of a kind as it takes becoming one real block. Nothing here is lost or made: each method
+ * does all of what it says, or nothing and says so. What one carries is a part of its kind, so nothing here makes a poor one fine.
  */
 final class Bag {
 
@@ -25,7 +24,7 @@ final class Bag {
     // ---- where they lie ---------------------------------------------------------------------------------------------
 
     /** The heap of a kind, its slot; -1 where there is none. */
-    private int heap(final ResourceLocation kind) {
+    private int heap(final Kind kind) {
         for (int i = 0; i < all.getContainerSize(); i++) {
             final Pile p = Heap.in(all.getItem(i));
             if (p != null && p.kind().equals(kind)) return i;
@@ -34,7 +33,7 @@ final class Bag {
     }
 
     /** The pouch that so many of a kind go into: rather one that has some of it already. */
-    private int pouch(final ResourceLocation kind, final int more) {
+    private int pouch(final Kind kind, final int more) {
         int any = -1;
         for (int i = 0; i < all.getContainerSize(); i++) {
             final Pouched p = Pouch.in(all.getItem(i));
@@ -46,7 +45,7 @@ final class Bag {
     }
 
     /** Heaps and pouches together. */
-    long count(final ResourceLocation kind) {
+    long count(final Kind kind) {
         long out = 0;
         for (int i = 0; i < all.getContainerSize(); i++) {
             final Pile heap = Heap.in(all.getItem(i));
@@ -58,7 +57,7 @@ final class Bag {
     }
 
     /** Whether so many would find a place. */
-    private boolean takes(final ResourceLocation kind, final int more) {
+    private boolean takes(final Kind kind, final int more) {
         if (pouch(kind, more) >= 0 || all.getFreeSlot() >= 0) return true;
         final int heap = heap(kind);
         return heap >= 0 && Heap.in(all.getItem(heap)).fits(more);
@@ -71,7 +70,7 @@ final class Bag {
      *
      * @return whether there was room for them
      */
-    boolean add(final ResourceLocation kind, final int more) {
+    boolean add(final Kind kind, final int more) {
         final int pouch = pouch(kind, more);
         if (pouch >= 0) {
             Pouch.put(all.getItem(pouch), Pouch.in(all.getItem(pouch)).with(kind, more));
@@ -91,7 +90,7 @@ final class Bag {
     }
 
     /** The heaps of a kind go into this pouch, or those of every kind. */
-    private void gather(final int pouch, @Nullable final ResourceLocation kind) {
+    private void gather(final int pouch, @Nullable final Kind kind) {
         for (int i = 0; i < all.getContainerSize(); i++) {
             final Pile heap = Heap.in(all.getItem(i));
             if (heap == null || kind != null && !heap.kind().equals(kind)) continue;
@@ -109,7 +108,7 @@ final class Bag {
     }
 
     /** Takes so many of a kind that are there: heaps first, since an empty one leaves its slot. */
-    private void remove(final ResourceLocation kind, final int fewer) {
+    private void remove(final Kind kind, final int fewer) {
         int left = fewer;
         for (int i = 0; left > 0 && i < all.getContainerSize(); i++) {
             final Pile heap = Heap.in(all.getItem(i));
@@ -136,47 +135,44 @@ final class Bag {
         return -1;
     }
 
-    /** Nothing of its own, such as a name or a grade: a heap knows its kind alone, and it would come back without. */
-    static boolean plain(final ItemStack real) {
-        return real.getComponentsPatch().isEmpty();
+    /**
+     * Whether so many can be set down: what is tiny already comes first, and then one of the real blocks in the hand is opened, if what is
+     * left of it has a place.
+     *
+     * @param real the stack in the hand, which is of this kind; empty when it is a heap or a pouch
+     */
+    boolean can(final Kind kind, final int n, final ItemStack real) {
+        if (count(kind) >= n) return true;
+        return opens(kind, real) && (real.getCount() == 1 || takes(kind, kind.whole()));
     }
 
-    /**
-     * Whether so many can be set down: what is tiny already comes first, and then one of the real blocks in the hand is opened, if it is a
-     * {@link #plain} one and what is left of it has a place.
-     *
-     * @param real the stack in the hand; of another kind, or none, when it is a heap or a pouch
-     */
-    boolean can(final Item kind, final int n, final ItemStack real) {
-        final ResourceLocation id = Pile.kind(kind);
-        final long has = count(id);
-        if (has >= n) return true;
-        return real.is(kind) && plain(real) && slot(real) >= 0 && (real.getCount() == 1 || takes(id, Pile.whole(id)));
+    /** Whether the hand holds a real one of this kind: looked at anew, since somebody may have changed it in between. */
+    private boolean opens(final Kind kind, final ItemStack real) {
+        return !real.isEmpty() && slot(real) >= 0 && Kind.of(real, all.player.registryAccess()).filter(kind::equals).isPresent();
     }
 
     /** Does what {@link #can} asks. */
-    boolean spend(final Item kind, final int n, final ItemStack real) {
+    boolean spend(final Kind kind, final int n, final ItemStack real) {
         if (!can(kind, n, real)) return false;
-        final ResourceLocation id = Pile.kind(kind);
-        if (count(id) < n) {
+        if (count(kind) < n) {
             final int slot = slot(real);
-            final int whole = Pile.whole(id);
+            final int whole = kind.whole();
             real.shrink(1);
             // the last one of the stack: its heap lies where it was, in the hand
-            if (real.isEmpty() && pouch(id, whole) < 0 && heap(id) < 0) all.setItem(slot, Heap.of(new Pile(id, whole)));
-            else if (!add(id, whole)) {
+            if (real.isEmpty() && pouch(kind, whole) < 0 && heap(kind) < 0) all.setItem(slot, Heap.of(new Pile(kind, whole)));
+            else if (!add(kind, whole)) {
                 // no heap can be so large that this happens: one real block opened is one too few there
                 real.grow(1);
                 return false;
             }
-            choose(id);
+            choose(kind);
         }
-        remove(id, n);
+        remove(kind, n);
         return true;
     }
 
     /** What was opened last is what a pouch in the hand sets down. */
-    private void choose(final ResourceLocation kind) {
+    private void choose(final Kind kind) {
         for (int i = 0; i < all.getContainerSize(); i++) {
             final Pouched p = Pouch.in(all.getItem(i));
             if (p != null && p.count(kind) > 0) Pouch.put(all.getItem(i), p.choose(kind));
@@ -187,7 +183,7 @@ final class Bag {
 
     /** As many of a kind as make a real block become one, while there is room for it. */
     void join() {
-        final Map<ResourceLocation, Long> there = new LinkedHashMap<>();
+        final Map<Kind, Long> there = new LinkedHashMap<>();
         for (int i = 0; i < all.getContainerSize(); i++) {
             final Pile heap = Heap.in(all.getItem(i));
             if (heap != null) there.merge(heap.kind(), (long) heap.count(), Long::sum);
@@ -195,12 +191,12 @@ final class Bag {
             if (pouch != null) pouch.kinds().forEach(p -> there.merge(p.kind(), (long) p.count(), Long::sum));
         }
         there.forEach((kind, count) -> {
-            final Item item = Pile.item(kind).orElse(null);
-            if (item == null) return;
-            final int whole = Pile.whole(kind);
-            for (long left = count; left >= whole && room(kind, item, whole); left -= whole) {
+            final int whole = kind.whole();
+            if (count < whole) return;
+            final ItemStack real = kind.real(all.player.registryAccess()).orElse(ItemStack.EMPTY);
+            for (long left = count; !real.isEmpty() && left >= whole && room(kind, real, whole); left -= whole) {
                 remove(kind, whole);
-                if (all.add(new ItemStack(item))) continue;
+                if (all.add(real.copy())) continue;
                 // somebody else's rule for the bag: then they stay tiny, and fall if even the place they left is none for them
                 if (!add(kind, whole)) all.player.drop(Heap.of(new Pile(kind, whole)), false);
                 return;
@@ -208,8 +204,8 @@ final class Bag {
         });
     }
 
-    private boolean room(final ResourceLocation kind, final Item item, final int whole) {
-        if (all.getSlotWithRemainingSpace(new ItemStack(item)) >= 0 || all.getFreeSlot() >= 0) return true;
+    private boolean room(final Kind kind, final ItemStack real, final int whole) {
+        if (all.getSlotWithRemainingSpace(real) >= 0 || all.getFreeSlot() >= 0) return true;
         // a heap that is used up leaves its slot, but for the one in the other hand, which nothing new is laid into
         final int heap = heap(kind);
         return heap >= 0 && heap < all.items.size() && Heap.in(all.getItem(heap)).count() <= whole;

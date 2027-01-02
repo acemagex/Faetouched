@@ -33,3 +33,11 @@ type="required"
 versionRange="[0.31,)"
 ordering="AFTER"
 side="BOTH"
+
+# Optional: a real block's grade goes over to its pixels, and back, only with Qualia.
+[[dependencies.${mod_id}]]
+modId="qualia"
+type="optional"
+versionRange="[0.15,)"
+ordering="AFTER"
+side="BOTH"

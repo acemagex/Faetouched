@@ -47,6 +47,16 @@ In the chunk: the attachment `qualia:placed`, a list of places and of the values
 
 **Not kept:** a block that falls (sand, gravel, anvils), one that an enderman carries, one that rides on a Create contraption, and one set by a dispenser, Create's schematicannon or wand of symmetry, or a building mod that sets blocks by itself. Lily pads, frogspawn and bamboo planted in the ground lose them too: the game places them another way, or as another block.
 
+## Taken Apart by a Mod
+
+A mod that takes a placed block away and keeps it as its item for a while, as Dwindle does with one that is carved, moves the values itself, by `QualiaApi` (0.15.0). Each call moves them or works on items alone, so they are never in two places.
+
+| Method | What it does |
+|---|---|
+| `liftPlacedOnto(level, pos, item)` | What is kept for the block there goes onto its plain item. Before the block goes |
+| `layPlacedFrom(level, pos, item)` | The block that stands there has from now on what this item has, as if it had been placed by hand; with a plain item, nothing |
+| `gradeDrops(broken, item, drops)` | What a block drops that was this item: as in the table above, with the block tag below |
+
 ## Blocks That Grade All They Drop
 
 The block tag `#qualia:grades_all_drops` names blocks that give their values to everything they drop: an ore's raw metal, a melon's slices. Of several items in one block the first one's values count. **It ships empty,** so each block gives its values to its own item alone: with a crop on the list, one good seed would grow a good harvest. A pack fills it in `data/qualia/tags/block/grades_all_drops.json`.

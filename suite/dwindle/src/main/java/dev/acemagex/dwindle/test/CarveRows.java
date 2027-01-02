@@ -1,32 +1,34 @@
 package dev.acemagex.dwindle.test;
 
 import com.mojang.logging.LogUtils;
+import dev.acemagex.dwindle.cells.Keeper;
+import dev.acemagex.dwindle.cells.Kind;
 import dev.acemagex.dwindle.cells.Kinds;
+import dev.acemagex.dwindle.cells.Piece;
 import dev.acemagex.dwindle.cells.Spot;
 import dev.acemagex.dwindle.cells.TinyBlock;
 import dev.acemagex.dwindle.cells.TinyBlockEntity;
 import dev.acemagex.dwindle.cells.TinyCells;
 import dev.acemagex.dwindle.cells.TinyItem;
 import dev.acemagex.dwindle.hands.Hands;
-import dev.acemagex.dwindle.hands.Pile;
 import dev.acemagex.dwindle.hands.Pouch;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.TreeMap;
+import java.util.HashMap;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -291,7 +293,7 @@ final class CarveRows {
 
     private static void sets(final Scene s, final BlockPos in, final int x, final int y, final int z, final Direction side, final Item what) {
         final ServerPlayer p = s.who.player();
-        final String why = Hands.set(p, InteractionHand.MAIN_HAND, what, real(p, what), HandRows.face(in, x, y, z, side, 0.5)).map(Component::getString).orElse("");
+        final String why = Hands.set(p, InteractionHand.MAIN_HAND, Kind.of(what), real(p, what), HandRows.face(in, x, y, z, side, 0.5)).map(Component::getString).orElse("");
         s.check(why.isEmpty(), what + " can't be set into the hole: " + why);
     }
 
@@ -396,10 +398,15 @@ final class CarveRows {
      * stone down again. After every pixel all of it is there: without a pouch, with one, and with one thrown away on the way.
      */
     private static void circle(final Scene s) {
-        circle(s, 0);
+        circle(s, new ItemStack(Items.STONE));
     }
 
-    private static void circle(final Scene s, final int way) {
+    /** @param stone the one it is: with a name or a grade, it has that in the end */
+    static void circle(final Scene s, final ItemStack stone) {
+        circle(s, stone, 0);
+    }
+
+    private static void circle(final Scene s, final ItemStack stone, final int way) {
         if (way == HandRows.Way.values().length) {
             s.ok();
             return;
@@ -410,40 +417,43 @@ final class CarveRows {
         final BlockPos in = s.at.offset(3, 0, 0);
         s.level.setBlock(in, Blocks.AIR.defaultBlockState(), 2);
         bag.clearContent();
-        HandRows.hand(p, new ItemStack(Items.STONE));
+        final Kind kind = GradeRows.kind(s, stone);
+        HandRows.hand(p, stone.copy());
         if (how != HandRows.Way.HEAP) bag.setItem(9, new ItemStack(Pouch.ITEM.get()));
         s.check(HandRows.click(s, HandRows.floor(in, 8, 8)) && s.level.getBlockState(in).is(Blocks.STONE) && bag.countItem(Items.STONE) == 0, how + ": a large hand can't set the stone down");
         s.smallAt(s.level, Vec3.atBottomCenterOf(s.at));
         HandRows.hand(p, silk(s, Items.DIAMOND_PICKAXE));
         final HandRows.Lying lying = new HandRows.Lying(s);
-        s.later(2, () -> circle(s, 0, in, lying, how, () -> {
+        s.later(2, () -> circle(s, kind, 0, in, lying, how, () -> {
             lying.close();
             s.check(s.types("dwindle grow @") == 1, "they can't grow");
             s.later(2, () -> {
-                s.check(bag.countItem(Items.STONE) == 1 && HandRows.count(p, Items.STONE) == 0, how + ": in the end there are " + bag.countItem(Items.STONE) + " stones and " + HandRows.count(p, Items.STONE) + " tiny ones");
-                final ItemStack one = bag.removeItemNoUpdate(bag.findSlotMatchingItem(new ItemStack(Items.STONE)));
+                s.check(bag.countItem(Items.STONE) == 1 && HandRows.count(p, kind) == 0, how + ": in the end there are " + bag.countItem(Items.STONE) + " stones and " + HandRows.count(p, kind) + " tiny ones");
+                s.check(bag.findSlotMatchingItem(stone) >= 0, how + ": the stone in the end isn't the one it was");
+                final ItemStack one = bag.removeItemNoUpdate(bag.findSlotMatchingItem(stone));
                 bag.setItem(bag.selected, one);
                 s.check(HandRows.click(s, HandRows.floor(in, 8, 8)) && s.level.getBlockState(in).is(Blocks.STONE) && one.isEmpty(), how + ": the stone can't be set down again");
-                circle(s, way + 1);
+                s.check(GradeRows.standing(s, in).equals(kind), how + ": set down again it is " + GradeRows.standing(s, in));
+                circle(s, stone, way + 1);
             });
         }));
     }
 
-    private static void circle(final Scene s, final int from, final BlockPos in, final HandRows.Lying lying, final HandRows.Way how, final Runnable then) {
+    private static void circle(final Scene s, final Kind kind, final int from, final BlockPos in, final HandRows.Lying lying, final HandRows.Way how, final Runnable then) {
         final ServerPlayer p = s.who.player();
         for (int i = from; i < from + HandRows.AT_ONCE; i++) {
             s.check(Hands.take(p, in, i).isEmpty(), how + ": pixel " + i + " can't be carved");
             if (how == HandRows.Way.POUCH_THROWN_AWAY && i == TinyCells.SIZE / 2) HandRows.throwsAway(p, 9);
-            final long all = HandRows.all(s, p, lying, List.of(in)).getOrDefault(Pile.kind(Items.STONE), 0L);
+            final long all = HandRows.all(s, p, lying, List.of(in)).getOrDefault(kind, 0L);
             s.check(all == TinyCells.SIZE, how + ", pixel " + i + ": there are " + all);
         }
         if (from + HandRows.AT_ONCE < TinyCells.SIZE) {
-            s.later(1, () -> circle(s, from + HandRows.AT_ONCE, in, lying, how, then));
+            s.later(1, () -> circle(s, kind, from + HandRows.AT_ONCE, in, lying, how, then));
             return;
         }
         s.check(s.level.getBlockState(in).isAir(), how + ": carved away, there is left " + s.level.getBlockState(in));
         lying.picks(p);
-        final long all = HandRows.all(s, p, lying, List.of(in)).getOrDefault(Pile.kind(Items.STONE), 0L);
+        final long all = HandRows.all(s, p, lying, List.of(in)).getOrDefault(kind, 0L);
         s.check(all == TinyCells.SIZE, how + ", with all picked up: there are " + all);
         then.run();
     }
@@ -451,7 +461,7 @@ final class CarveRows {
     // ---- whatever happens -------------------------------------------------------------------------------------------
 
     /** What becomes one another, by the tool, is counted together. */
-    private static final List<List<Block>> KINDS = List.of(List.of(Blocks.STONE, Blocks.COBBLESTONE), List.of(Blocks.OAK_PLANKS), List.of(Blocks.DIRT));
+    private static final List<List<Item>> KINDS = List.of(List.of(Items.STONE, Items.COBBLESTONE), List.of(Items.OAK_PLANKS), List.of(Items.DIRT));
     private static final int STEPS = 6000;
 
     /**
@@ -459,11 +469,21 @@ final class CarveRows {
      * by a large hand. Of every kind all is there after each.
      */
     private static void sum(final Scene s) {
+        sum(s, KINDS.stream().map(k -> k.stream().map(ItemStack::new).toList()).toList());
+    }
+
+    /** @param of what stands there at first, each with what it becomes */
+    static void sum(final Scene s, final List<List<ItemStack>> of) {
+        final List<List<Kind>> kinds = of.stream().map(k -> k.stream().map(i -> GradeRows.kind(s, i)).toList()).toList();
         final ServerPlayer p = s.who.player();
         final ServerPlayer big = s.joinsToo("dw_b_sum").player();
         final List<BlockPos> ground = new ArrayList<>();
         for (final BlockPos b : BlockPos.betweenClosed(s.at.offset(2, 0, 2), s.at.offset(3, 0, 3))) ground.add(b.immutable());
-        for (int i = 0; i < KINDS.size(); i++) s.level.setBlock(ground.get(i), KINDS.get(i).getFirst().defaultBlockState(), 2);
+        for (int i = 0; i < of.size(); i++) {
+            final ItemStack first = of.get(i).getFirst();
+            s.level.setBlock(ground.get(i), Block.byItem(first.getItem()).defaultBlockState(), 2);
+            Keeper.now().lays(s.level, ground.get(i), first);
+        }
         CarryRows.looks(s, big, Vec3.atBottomCenterOf(s.at.offset(2, 0, -1)), Direction.SOUTH);
         s.smallAt(s.level, Vec3.atBottomCenterOf(s.at));
         s.later(2, () -> {
@@ -472,33 +492,33 @@ final class CarveRows {
             // the tool stays in this one slot: nothing else may come to lie there, and a hand holds nothing outside the hotbar
             p.getInventory().selected = 0;
             p.getInventory().setItem(0, silk(s, Items.DIAMOND_PICKAXE));
-            sum(s, big, 0, ground, RandomSource.create(20270102), new int[5]);
+            sum(s, kinds, big, 0, ground, RandomSource.create(20270102), new int[5]);
         });
     }
 
-    private static void sum(final Scene s, final ServerPlayer big, final int from, final List<BlockPos> ground, final RandomSource random, final int[] did) {
+    private static void sum(final Scene s, final List<List<Kind>> kinds, final ServerPlayer big, final int from, final List<BlockPos> ground, final RandomSource random, final int[] did) {
         for (int i = from; i < from + HandRows.AT_ONCE / 2; i++) {
-            final String what = step(s, big, ground, random, did);
-            final Map<ResourceLocation, Long> all = new TreeMap<>(HandRows.all(s, s.who.player(), null, ground));
+            final String what = step(s, kinds, big, ground, random, did);
+            final Map<Kind, Long> all = new HashMap<>(HandRows.all(s, s.who.player(), null, ground));
             for (final BlockPos g : ground) {
                 final BlockState real = s.level.getBlockState(g);
-                if (Kinds.carved(s.level, g, real)) all.merge(Pile.kind(real.getBlock()), (long) TinyCells.SIZE, Long::sum);
+                if (Kinds.carved(s.level, g, real)) all.merge(GradeRows.standing(s, g), (long) TinyCells.SIZE, Long::sum);
             }
-            for (final List<Block> kind : KINDS) {
-                final long are = kind.stream().mapToLong(k -> all.getOrDefault(Pile.kind(k), 0L)).sum();
+            for (final List<Kind> kind : kinds) {
+                final long are = kind.stream().mapToLong(k -> all.getOrDefault(k, 0L)).sum();
                 s.check(are == TinyCells.SIZE, "step " + i + ", " + what + ": of " + kind + " there are " + are);
             }
         }
         if (from < STEPS) {
-            s.later(1, () -> sum(s, big, from + HandRows.AT_ONCE / 2, ground, random, did));
+            s.later(1, () -> sum(s, kinds, big, from + HandRows.AT_ONCE / 2, ground, random, did));
             return;
         }
-        LOG.info("[dwindle-test] carve-sum {} carved, {} set down, {} refused, {} carried, {} times mended", did[0], did[1], did[2], did[3], did[4]);
+        LOG.info("[dwindle-test] {} {} carved, {} set down, {} refused, {} carried, {} times mended", s.row, did[0], did[1], did[2], did[3], did[4]);
         for (int i = 0; i < did.length; i++) s.check(did[i] > 0, "the row never did thing " + i);
         s.ok();
     }
 
-    private static String step(final Scene s, final ServerPlayer big, final List<BlockPos> ground, final RandomSource random, final int[] did) {
+    private static String step(final Scene s, final List<List<Kind>> kinds, final ServerPlayer big, final List<BlockPos> ground, final RandomSource random, final int[] did) {
         final ServerPlayer p = s.who.player();
         final BlockPos in = ground.get(random.nextInt(ground.size()));
         final BlockState real = s.level.getBlockState(in);
@@ -514,22 +534,22 @@ final class CarveRows {
             did[0]++;
             return "carved";
         }
-        final BlockState rest = TinyBlock.in(s.level, in).rest();
+        final Piece rest = TinyBlock.in(s.level, in).remains();
         if (dice < 800 && rest != null) {
             final BlockHitResult hole = hole(TinyBlock.in(s.level, in), in, random);
             if (hole == null) return "no hole";
-            final boolean fills = Hands.set(p, InteractionHand.MAIN_HAND, rest.getBlock().asItem(), ItemStack.EMPTY, hole).isEmpty();
+            final boolean fills = Hands.set(p, InteractionHand.MAIN_HAND, rest.kind(), ItemStack.EMPTY, hole).isEmpty();
             did[fills ? 1 : 2]++;
             if (Kinds.carved(s.level, in, s.level.getBlockState(in))) did[4]++;
             return (fills ? "filled a hole in " : "filled no hole in ") + rest;
         }
         if (dice < 990) {
-            final List<Block> kinds = KINDS.stream().flatMap(List::stream).toList();
-            final Block kind = kinds.get(random.nextInt(kinds.size()));
+            final List<Kind> all = kinds.stream().flatMap(List::stream).toList();
+            final Kind kind = all.get(random.nextInt(all.size()));
             final BlockPos c = new BlockPos(random.nextInt(TinyCells.SIDE), random.nextInt(TinyCells.SIDE), random.nextInt(TinyCells.SIDE));
             final BlockHitResult at = real.isAir() ? HandRows.floor(in, c.getX(), c.getZ()) : HandRows.face(in, c.getX(), c.getY(), c.getZ(), Direction.UP, 0.5);
             if (c.getY() == LAST || tiny && TinyBlock.in(s.level, in).state(Spot.whole(c.getX(), c.getY(), c.getZ())).isAir()) return "nothing to aim at";
-            final boolean stands = Hands.set(p, InteractionHand.MAIN_HAND, kind.asItem(), ItemStack.EMPTY, at).isEmpty();
+            final boolean stands = Hands.set(p, InteractionHand.MAIN_HAND, kind, ItemStack.EMPTY, at).isEmpty();
             did[stands ? 1 : 2]++;
             return (stands ? "set down " : "refused ") + kind;
         }
@@ -537,7 +557,7 @@ final class CarveRows {
         big.setItemInHand(InteractionHand.MAIN_HAND, tool(s, random));
         final List<ItemEntity> fell = CellRows.falls(() -> s.check(big.gameMode.destroyBlock(in), "a large hand can't break it"));
         // one real block where it became whole: cobblestone stood in the hole of a stone that was broken without Silk Touch
-        s.check(fell.size() == 1 && (fell.getFirst().getItem().is(TinyItem.ITEM) || fell.getFirst().getItem().is(Items.COBBLESTONE)), "a large hand gets " + fell);
+        s.check(fell.size() == 1 && (fell.getFirst().getItem().is(TinyItem.ITEM) || fell.getFirst().getItem().getItem() instanceof BlockItem), "a large hand gets " + fell);
         final ItemStack house = fell.getFirst().getItem().copy();
         fell.getFirst().discard();
         final List<BlockPos> free = ground.stream().filter(g -> s.level.getBlockState(g).isAir()).toList();

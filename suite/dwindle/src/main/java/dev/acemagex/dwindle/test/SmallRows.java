@@ -35,11 +35,13 @@ import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -93,6 +95,10 @@ final class SmallRows {
             s.check(at(s, in, 15, 1, 17).is(Blocks.WALL_TORCH) && at(s, in, 15, 1, 17).getValue(WallTorchBlock.FACING) == Direction.WEST, "on a tiny wall there hangs " + at(s, in, 15, 1, 17));
             counts(s, p, Items.TORCH, 63, WHOLE - 2);
             s.check(!click(s, side(in, 11, 1, 24, Direction.UP)) && at(s, in, 11, 2, 24).isAir(), "a torch stands on a fence, whose post is not in its middle");
+            // soul sand is lower than it holds
+            put(s, in, Map.of(Spot.whole(14, 0, 14), Blocks.SOUL_SAND.defaultBlockState()));
+            s.check(click(s, side(in, 28, 1, 28, Direction.UP, 0.25, 0)) && at(s, in, 28, 2, 28).is(Blocks.TORCH), "on tiny soul sand there stands " + at(s, in, 28, 2, 28));
+            s.check(Hands.take(p, in, Spot.small(28, 2, 28)).isEmpty() && Hands.take(p, in, Spot.whole(14, 0, 14)).isEmpty(), "soul sand and its torch stay");
             hand(p, new ItemStack(Items.LADDER));
             s.check(click(s, side(in, 16, 0, 16, Direction.WEST)) && at(s, in, 15, 0, 16).is(Blocks.LADDER) && at(s, in, 15, 0, 16).getValue(LadderBlock.FACING) == Direction.WEST, "the ladder is " + at(s, in, 15, 0, 16));
             hand(p, new ItemStack(Items.LEVER));
@@ -315,8 +321,36 @@ final class SmallRows {
             s.check(click(s, HandRows.floor(in, 4, 5)), "no second stair");
             s.check(at(s, in, 8, 1, 9).isAir() != at(s, in, 9, 1, 9).isAir(), "round the corner there stand " + at(s, in, 8, 1, 9) + " and " + at(s, in, 9, 1, 9) + " on " + TinyBlock.in(s.level, in).state(Spot.whole(4, 0, 4)));
             counts(s, p, Items.TORCH, 0, WHOLE - 1);
+            opens(s, in);
             s.ok();
         });
+    }
+
+    /** A trapdoor that is opened takes the ground from a torch, and the place from a chest: what lay in that one is on the ground. */
+    private static void opens(final Scene s, final BlockPos in) {
+        final ServerPlayer p = s.who.player();
+        final Inventory bag = p.getInventory();
+        bag.clearContent();
+        final BlockState trapdoor = Blocks.OAK_TRAPDOOR.defaultBlockState();
+        put(s, in, Map.of(Spot.whole(10, 0, 12), trapdoor.setValue(TrapDoorBlock.HALF, Half.TOP), Spot.whole(5, 0, 12), trapdoor.setValue(TrapDoorBlock.FACING, Direction.NORTH)));
+        hand(p, new ItemStack(Items.TORCH));
+        s.check(click(s, side(in, 20, 1, 24, Direction.UP)) && at(s, in, 20, 2, 24).is(Blocks.TORCH), "on a shut trapdoor there stands " + at(s, in, 20, 2, 24));
+        hand(p, new ItemStack(Items.CHEST));
+        s.check(click(s, side(in, 10, 0, 25, Direction.UP, 0.625, 0)) && at(s, in, 10, 1, 25).is(Blocks.CHEST), "over a shut trapdoor there stands " + at(s, in, 10, 1, 25));
+        hand(p, new ItemStack(Items.STICK));
+        s.check(click(s, side(in, 10, 1, 25, Direction.SOUTH, 1 / 16.0, 0.3)) && p.containerMenu instanceof ChestMenu, "a chest over a trapdoor doesn't open");
+        ((ChestMenu) p.containerMenu).getContainer().setItem(3, new ItemStack(Items.DIAMOND, 7));
+        p.closeContainer();
+
+        s.check(click(s, side(in, 20, 1, 24, Direction.NORTH, 0, 0.8)) && TinyBlock.in(s.level, in).state(Spot.whole(10, 0, 12)).getValue(TrapDoorBlock.OPEN), "a tiny trapdoor doesn't open");
+        s.check(at(s, in, 20, 2, 24).isAir(), "over an open trapdoor there hangs " + at(s, in, 20, 2, 24));
+        counts(s, p, Items.TORCH, 1, 0);
+        final List<ItemEntity> fell = CellRows.falls(() -> s.check(click(s, side(in, 10, 0, 24, Direction.NORTH, 0, 0.2)), "the other trapdoor doesn't open"));
+        s.check(at(s, in, 10, 1, 25).isAir(), "in an open trapdoor there stands " + at(s, in, 10, 1, 25));
+        counts(s, p, Items.CHEST, 1, 0);
+        final int lie = fell.stream().filter(e -> e.getItem().is(Items.DIAMOND)).mapToInt(e -> e.getItem().getCount()).sum();
+        s.check(lie + bag.countItem(Items.DIAMOND) == 7, "of 7 diamonds in a chest that lost its place there are " + bag.countItem(Items.DIAMOND) + " in the bag and " + lie + " on the ground");
+        fell.forEach(ItemEntity::discard);
     }
 
     // ---- what there is, by halves of tiny blocks --------------------------------------------------------------------

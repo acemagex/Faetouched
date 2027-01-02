@@ -44,7 +44,7 @@ covers:
 
 | Saved | What it holds |
 |---|---|
-| `tiny.states` | The kinds, as the game writes block states, each with a list `small` of its small pieces, which say their place in `part` (1 to 8) |
+| `tiny.states` | The kinds, as the game writes block states, each with a list `small` of its small pieces, which say their place in `part` (1 to 8). In `own` lies what one [carries](tiny-grades.md), which no player's computer is sent |
 | `tiny.cells` | The bits |
 | `chests` | The items of each chest, and its spot in `cell` |
 

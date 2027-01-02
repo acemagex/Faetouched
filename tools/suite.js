@@ -235,7 +235,7 @@ const SUITE_MODS = [
       // taffy and yoga: the layout libraries nested in LDLib2's jar that LDLib2's own signatures name
       ldlib2: { prefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/', 'org/appliedenergistics/yoga/'], clientPrefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/', 'org/appliedenergistics/yoga/'] } } },
   // Dwindle: a player's body follows its size, and grows back only where there is room.
-  { id: 'dwindle', name: 'Dwindle', requires: ['heddle'], optional: {}, compileAgainst: [] },
+  { id: 'dwindle', name: 'Dwindle', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'] }, compileAgainst: [] },
   // Wicket: standalone, a castle beside the title menu, on a server of its own that the game starts. Its jar holds a second,
   // small one with that server's start class (suite/wicket/build.gradle).
   { id: 'wicket', name: 'Wicket', standalone: true, requires: [], optional: {}, jna: ['dev/acemagex/wicket/room/Rest'], compileAgainst: [] },

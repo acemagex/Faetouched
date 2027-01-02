@@ -208,7 +208,7 @@ final class Building {
         for (int i = 0; i < 5; i++) {
             d.client(() -> {
                 final Pile now = Pouch.chosen(mc.player.getMainHandItem());
-                if (now != null && now.kind().equals(Pile.kind(Items.DIRT))) return;
+                if (now != null && now.kind().equals(dev.acemagex.dwindle.cells.Kind.of(Items.DIRT))) return;
                 mc.options.keyShift.setDown(true);
             });
             d.ticks(2);
@@ -344,8 +344,8 @@ final class Building {
         int out = 0;
         for (final ItemStack s : mc.player.getInventory().items) {
             final Pile p = Heap.in(s);
-            if (p != null && p.kind().equals(Pile.kind(kind))) out += p.count();
-            if (Pouch.in(s) != null) out += Pouch.in(s).count(Pile.kind(kind));
+            if (p != null && p.kind().equals(dev.acemagex.dwindle.cells.Kind.of(kind))) out += p.count();
+            if (Pouch.in(s) != null) out += Pouch.in(s).count(dev.acemagex.dwindle.cells.Kind.of(kind));
         }
         return out;
     }
@@ -353,7 +353,7 @@ final class Building {
     /** Whether tiny ones of a kind lie in this slot. */
     boolean holds(final int slot, final Item kind) {
         final Pile p = Heap.in(mc.player.getInventory().getItem(slot));
-        return p != null && p.kind().equals(Pile.kind(kind));
+        return p != null && p.kind().equals(dev.acemagex.dwindle.cells.Kind.of(kind));
     }
 
     private int slot(final Item of) {

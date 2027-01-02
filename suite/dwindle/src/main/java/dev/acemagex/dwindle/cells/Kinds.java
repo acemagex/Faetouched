@@ -14,11 +14,16 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
+import net.minecraft.world.level.block.HugeMushroomBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.SlabType;
 
@@ -35,28 +40,34 @@ public final class Kinds {
     private Kinds() {
     }
 
-    /** Whether it can stand there as a whole tiny block: nothing that holds something, does something, stands in two at once, or leaves a bucket behind. */
+    /** Whether it can stand there as a whole tiny block: nothing that holds something, does something, stands in several at once, or leaves a bucket behind. */
     public static boolean whole(final BlockState s) {
         final Block b = s.getBlock();
-        return !(b instanceof EntityBlock) && !s.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) && !s.hasProperty(BlockStateProperties.BED_PART) && !s.isSignalSource() && b.defaultDestroyTime() >= 0
+        return !(b instanceof EntityBlock) && !several(s) && !s.hasProperty(BlockStateProperties.BED_PART) && !s.isSignalSource() && b.defaultDestroyTime() >= 0
                 && b.asItem() instanceof BlockItem item && !(item instanceof SolidBucketItem) && !s.is(NOT_YET) && !s.is(SMALL);
+    }
+
+    /** Whether it is one part of something that stands in two blocks at once, or in three, as another mod's tall doors do: each says which. */
+    private static boolean several(final BlockState s) {
+        return s.getProperties().stream().anyMatch(p -> p instanceof EnumProperty<?> && p.getValue("lower").isPresent() && p.getValue("upper").isPresent());
     }
 
     /** Whether it is small furniture. A kind is always of one size, so a number of them in the bag is clear. */
     public static boolean small(final BlockState s) {
         final Block b = s.getBlock();
-        final Item item = b instanceof FlowerPotBlock pot ? pot.getEmptyPot().asItem() : b.asItem();
-        return s.is(SMALL) && (!(b instanceof EntityBlock) || b instanceof ChestBlock) && b.defaultDestroyTime() >= 0 && item instanceof BlockItem;
+        // a pot is small with whatever stands in it: another mod may have told nobody of its potted plants
+        final Block of = b instanceof FlowerPotBlock pot ? pot.getEmptyPot() : b;
+        return of.defaultBlockState().is(SMALL) && (!(b instanceof EntityBlock) || b instanceof ChestBlock) && b.defaultDestroyTime() >= 0 && of.asItem() instanceof BlockItem;
     }
 
-    /** What was set down for it, and how many of each: a pot with a flower in it was both. */
-    public static Map<Item, Integer> paid(final BlockState s) {
-        final Map<Item, Integer> out = new LinkedHashMap<>();
-        if (s.getBlock() instanceof FlowerPotBlock pot && pot.getEmptyPot() != pot) {
-            out.put(pot.getEmptyPot().asItem(), 1);
-            out.merge(pot.getPotted().asItem(), 1, Integer::sum);
+    /** What was set down for it, and how many of each: a pot with a flower in it was both, and the flower a plain one. */
+    public static Map<Kind, Integer> paid(final Piece of) {
+        final Map<Kind, Integer> out = new LinkedHashMap<>();
+        if (of.state().getBlock() instanceof FlowerPotBlock pot && pot.getEmptyPot() != pot) {
+            out.put(new Kind(Kind.of(pot.getEmptyPot()).id(), of.own()), 1);
+            out.merge(Kind.of(pot.getPotted()), 1, Integer::sum);
         } else {
-            out.put(s.getBlock().asItem(), pieces(s));
+            out.put(of.kind(), pieces(of.state()));
         }
         return out;
     }
@@ -73,6 +84,14 @@ public final class Kinds {
     public static boolean carved(final BlockGetter level, final BlockPos pos, final BlockState s) {
         return whole(s) && pieces(s) == 1 && s.getRenderShape() == RenderShape.MODEL && s.getFluidState().isEmpty() && !s.isStickyBlock()
                 && s.isCollisionShapeFullBlock(level, pos) && Block.isShapeFullBlock(s.getShape(level, pos));
+    }
+
+    /** The state of a {@link #carved} block as it would be with nothing beside it: what it has of its neighbours doesn't make it another one. */
+    static BlockState alone(final BlockState s) {
+        BlockState out = s.hasProperty(BlockStateProperties.DISTANCE) ? s.setValue(BlockStateProperties.DISTANCE, LeavesBlock.DECAY_DISTANCE) : s;
+        if (out.hasProperty(BlockStateProperties.SNOWY)) out = out.setValue(BlockStateProperties.SNOWY, false);
+        if (s.getBlock() instanceof HugeMushroomBlock) for (final BooleanProperty side : PipeBlock.PROPERTY_BY_DIRECTION.values()) out = out.setValue(side, true);
+        return out;
     }
 
     /** How many were set down for it: a double slab is two, and of what stands in two places one half counts. */

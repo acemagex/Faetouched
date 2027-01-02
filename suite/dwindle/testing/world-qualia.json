@@ -1,0 +1,6 @@
+[
+  { "id": "dwindle-grade-carves", "watches": ["dwindle/a-grade-goes-over-to-the-pixels"], "cmd": "dwindle test row grade-carves", "waitFor": "\\[dwindle-test\\] grade-carves ok", "failOn": "\\[dwindle-test\\] grade-carves FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-grade-whole", "watches": ["dwindle/whole-again-by-what-is-alike"], "cmd": "dwindle test row grade-whole", "waitFor": "\\[dwindle-test\\] grade-whole ok", "failOn": "\\[dwindle-test\\] grade-whole FAIL", "timeoutMin": 5 },
+  { "id": "dwindle-grade-circle", "watches": ["dwindle/a-grade-goes-over-to-the-pixels"], "cmd": "dwindle test row grade-circle", "waitFor": "\\[dwindle-test\\] grade-circle ok", "failOn": "\\[dwindle-test\\] grade-circle FAIL", "timeoutMin": 5 },
+  { "id": "dwindle-grade-sum", "watches": ["dwindle/a-grade-goes-over-to-the-pixels"], "cmd": "dwindle test row grade-sum", "waitFor": "\\[dwindle-test\\] grade-sum ok", "failOn": "\\[dwindle-test\\] grade-sum FAIL", "timeoutMin": 5 }
+]
