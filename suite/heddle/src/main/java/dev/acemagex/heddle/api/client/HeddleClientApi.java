@@ -2,6 +2,7 @@ package dev.acemagex.heddle.api.client;
 
 import java.util.Objects;
 import java.util.Optional;
+import net.minecraft.client.resources.model.BakedModel;
 import org.jetbrains.annotations.ApiStatus;
 
 /**
@@ -52,6 +53,15 @@ public final class HeddleClientApi {
         return services().picks();
     }
 
+    /**
+     * A model whose {@link OwnFace}s are drawn with their own light and the material of what they show (since 0.37.0). For
+     * {@code ModelEvent.ModifyBakingResult}. Without Sodium, or when it has changed, the faces carry their darkness in their colour; without
+     * Iris and a shader pack there are no materials to tell apart.
+     */
+    public static BakedModel withOwnFaces(final BakedModel model) {
+        return services().withOwnFaces(model);
+    }
+
     /** The client player's running (unpaused) timed input, if any. */
     public static Optional<ClientTimedInput> timedInput() {
         return services().timedInput();
@@ -100,5 +110,8 @@ public final class HeddleClientApi {
 
         /** Since 0.29.0. */
         SpellFiles spellFiles();
+
+        /** Since 0.37.0. */
+        BakedModel withOwnFaces(BakedModel model);
     }
 }
