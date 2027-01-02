@@ -19,7 +19,7 @@ relates_to:
 
 # Textiles (Fibre to Magical Cloth)
 
-No Create addon on 1.21.1 NeoForge covers a full textile pipeline, so Faetouched builds its own. Settled as the author's craft design on 2026-11-29, this chain also sets the **target complexity baseline** for all other [Professions](professions/index.md). **Built:** [flax, wool and thistledown](textiles-built.md), from stalk, fleece and seed to cloth, and [moon silk](textiles-moon-silk.md), from the moth on. The rest is design. Implementation targets the **Systems Suite** (`Qualia`, `Hand and Hearth`, `MBD2`, `Create compat`, `Effluvia`), superseding the earlier KubeJS-only feasibility sketch in `prototypes/textiles/plan.md`.
+No Create addon on 1.21.1 NeoForge covers a full textile pipeline, so Faetouched builds its own. Settled as the author's craft design on 2026-11-29, this chain also sets the **target complexity baseline** for all other [Professions](professions/index.md). **Built:** [flax, wool and thistledown](textiles-built.md), from stalk, fleece and seed to cloth, [moon silk](textiles-moon-silk.md), from the moth on, and [sea silk](textiles-sea-silk.md), from the clam on. The rest is design. Implementation targets the **Systems Suite** (`Qualia`, `Hand and Hearth`, `MBD2`, `Create compat`, `Effluvia`), superseding the earlier KubeJS-only feasibility sketch in `prototypes/textiles/plan.md`.
 
 ## Core Principles (Author Spec, 2026-11-29)
 
@@ -40,10 +40,10 @@ No Create addon on 1.21.1 NeoForge covers a full textile pipeline, so Faetouched
   - Using that leaf on a horizontal bamboo frame creates a **leaf-lined frame** holding up to **16 eggs**, each on an independent timer. How well a worm is fed sets the grade of its silk.
   - Eggs hatch into visible moon silkworms that eat leaves and spin cocoons. Cocoons harvest by right-click or drop through the frame when **steam** passes through (`GAS_SENSORS` / Effluvia hook).
   - Heated basin mixing boils cocoons into sterile cocoons; a custom reeling machine spins thread, and a loom weaves moon silk.
-- **Fae clams & sea silk:**
+- **Fae clams & sea silk** ([built](textiles-sea-silk.md), but for the pearls):
   - Fragile, waterloggable underwater clam clusters generated as world features (cannot be harvested or moved).
-  - Fed the right gas from an air pocket beneath their supporting block, clams grow an unharvestable underwater strand upward like kelp; where it touches air at the surface, it converts into a single harvestable layer of **byssus**.
-  - Fed a more expensive gas, a clam instead grows a valuable **pearl** periodically and opens to display it.
+  - Fed methane from a pocket beneath their supporting block, clams grow an unharvestable underwater strand upward like kelp; where it touches air at the surface, it converts into a single harvestable layer of **byssus**.
+  - Fed glimmermist, a clam instead grows a valuable **pearl** periodically and opens to display it.
 - **Wool:** Washed with a Create fan into washed wool + **lanolin** (also an Alchemy input for enfleurage; see [Craft Designs](professions/craft-designs.md)), then follows the standard thread/weaving sequence ([built](textiles-built.md#wool-built), but for what lanolin is good for).
 
 ## Thread, Weaving & Finishing
@@ -83,9 +83,9 @@ Reconciles the pre-Suite `prototypes/textiles/plan.md` (2026-11-29) with settled
 
 ## Open Questions
 
-1. What is left of the author questions in `prototypes/textiles/plan.md` §5: `Q4` to `Q6` (lanolin, frame visuals, clams), `Q8` (fulling) and `Q10` (equipment).
+1. What is left of the author questions in `prototypes/textiles/plan.md` §5: `Q4` to `Q6` (lanolin, frame visuals), `Q8` (fulling) and `Q10` (equipment).
 2. EMI discoverability (Pillar 5) for failure/world mechanics (fouled retting, steam-dropped cocoons); the seeds of thistle and its down have a page each.
-3. Exact gases for sea-silk growth vs pearl production.
+3. What a pearl is good for, and how long a clam takes over it.
 4. Full magical woad dye list (fluid recipes, equipment effects, and placed-block visual effects) and spinning gold's fae-debt link.
 
 ## Sources
