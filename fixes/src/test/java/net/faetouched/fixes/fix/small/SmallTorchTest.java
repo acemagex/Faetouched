@@ -17,7 +17,7 @@ class SmallTorchTest {
 
     @Test
     void nothingChangesForAnybodyElse() {
-        for (final float size : new float[] {1, 1.5F, 3}) {
+        for (final float size : new float[] {0.5F, 1, 3}) {
             for (double far = 0; far < 9; far += 0.25) assertEquals(theirs(far), SmallTorch.onBlock(theirs(far), TORCH, size));
             assertEquals(TORCH, SmallTorch.inHand(TORCH, size));
         }
@@ -34,8 +34,8 @@ class SmallTorchTest {
     }
 
     @Test
-    void halfAsLargeIsHalfAsFar() {
-        for (double far = 0; far < 3; far += 0.25) assertEquals(theirs(2 * far), SmallTorch.onBlock(theirs(far), TORCH, 0.5F), 1e-9);
+    void aQuarterAsLargeIsHalfAsFar() {
+        for (double far = 0; far < 3; far += 0.25) assertEquals(theirs(2 * far), SmallTorch.onBlock(theirs(far), TORCH, 0.25F), 1e-9);
     }
 
     @Test

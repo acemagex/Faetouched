@@ -41,8 +41,8 @@ Since 1.44.0.
 - **Targets:** `lambdynlights 4.8.12+1.21.1` and `iris 1.8.14-beta.1+mc1.21.1`.
 - **Problem:** the torch of a player who is a hand's breadth tall lit the large world as far as anybody's, nearly eight blocks around them.
 - **What is wanted** (the maintainer's choice, 2027-01-01): outside it lights only the ground close by, just as a real torch does for a big player.
-- **`lambdynlights_small_torch`:** the light keeps its strength and fades on a way as much shorter as the carrier is smaller, but not under two blocks. The large world has one light for each block, and with less it would jump from block to block. It goes by the size of whoever carries it, so it holds for everybody in the picture.
-- **`iris_small_torch`:** a shader pack lights what is about the player by itself, from a number that Iris tells it. A small player's is brought down to half at the most. A pack takes nothing as nearer than some blocks, and to somebody tiny all is nearer.
+- **`lambdynlights_small_torch`:** the light keeps its strength and fades on a shorter way: whole down to half size, then shorter as the carrier gets smaller, but not under two blocks. The large world has one light for each block, and with less it would jump from block to block. It goes by the size of whoever carries it, so it holds for everybody in the picture.
+- **`iris_small_torch`:** a shader pack lights what is about the player by itself, from a number that Iris tells it. From half size down it gets less, to half at the most. A pack takes nothing as nearer than some blocks, and to somebody tiny all is nearer.
 - **Within tiny blocks** the light is [Dwindle's](../../suite/dwindle/docs/tiny-light.md), which asks LambDynamicLights only how strong it is.
 - **Remove when:** the mods go by the body's size.
 

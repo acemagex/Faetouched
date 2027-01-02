@@ -409,14 +409,14 @@ public final class Fixes {
             Fix.Side.CLIENT,
             Map.of("iris", List.of("1.8.14-beta.1+mc1.21.1")),
             List.of("iris.HeldItemSupplierMixin"),
-            "Shaders are told of half the light in a small player's hand, since all that is about them counts as very near");
+            "Shaders are told of down to half the light in the hand of a player under half size, since all that is about them counts as very near");
 
     public static final Fix LAMBDYNLIGHTS_SMALL_TORCH = new Fix(
             "lambdynlights_small_torch",
             Fix.Side.CLIENT,
             Map.of("lambdynlights", List.of("4.8.12+1.21.1")),
             List.of("lambdynlights.SpatialLookupEntityEntryMixin"),
-            "A torch in a small hand lights the ground close by, as far as its carrier is large, but at least two blocks");
+            "A torch carried by somebody under half size lights the ground close by, less far the smaller they are, but at least two blocks");
 
     /** Both sides: a swimmer's own computer moves them, and the server follows by the same rules. */
     public static final Fix AMENDMENTS_SMALL_SWIMMERS = new Fix(

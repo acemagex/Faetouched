@@ -51,7 +51,7 @@ covers:
 
 ## What It Costs
 
-The light is found where the faces are made, on the threads that build the terrain, and both are kept together. A change next door asks for the light again. Only where it comes out different are faces made anew. What stands still costs nothing in a picture. Somebody who walks through a tiny room with a torch has it made anew with each tiny block they pass.
+The light is found where the faces are made, on the threads that build the terrain, and both are kept together. A change next door asks for the light again. Only where it comes out different are faces made anew. What stands still costs nothing in a picture: over 102 ticks no face was made and no light looked for. In the paired scene one making takes 1.6 ms with its light, about 1,200 faces; without light from tiny block to tiny block (0.10.0) it took 1.4 ms. There are more makings, 48 in place of 34, since a neighbour whose light changes is made again. Somebody who walks through a tiny room with a torch has it made anew with each tiny block they pass.
 
 ## What Can't Be as at Full Size
 
@@ -61,6 +61,7 @@ The light is found where the faces are made, on the threads that build the terra
 | Tiny things throw no shadow on the ground, or a blurred one, with a shader pack | The same |
 | Real grass about a tiny torch stays nearly dark | A real block has one light for all of it, and a tiny lamp gives the large world a quarter |
 | A torch in a tiny hand reaches two blocks outside, not half a one | The same: with less the light would jump from block to block |
+| With a shader pack, a torch in a tiny hand lights the floor at its feet less, and the far end of the room a little more | The pack reckons from the eyes, in large blocks, and to it all of a tiny room is equally near. So it is told of half the light, which is right for the middle of the room |
 | Real blocks beside tiny ones show sixteen times as large pixels | They are as large as they are; only their light is shared |
 
 **How it is checked:** `FloodTest` holds the spreading, `OwnFaceTest` in Heddle what becomes of it without Sodium. The paired scene of `prototypes/truly-tiny` (`run.js --lights`) builds the same rooms of real and of tiny blocks and photographs both from the same place, with the shader pack and without.

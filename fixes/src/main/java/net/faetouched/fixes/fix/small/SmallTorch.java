@@ -5,7 +5,7 @@ import net.minecraft.world.entity.LivingEntity;
 
 /**
  * Fixes {@code lambdynlights_small_torch} and {@code iris_small_torch}: how far a light in a small hand shines on the large world.
- * Whoever is as large as ever or larger gets every number as it was.
+ * Whoever is half as large as ever, or larger, gets every number as it was: they still live among the large blocks.
  */
 public final class SmallTorch {
 
@@ -14,6 +14,9 @@ public final class SmallTorch {
 
     /** The large world has one light for each whole block: with less than this it would jump from block to block. */
     static final double LEAST = 2;
+
+    /** From this size down it gets less. Somebody of 1/32 among blocks of 1/16 is as tall as somebody half as large among whole ones. */
+    static final float WHOLE = 0.5F;
 
     private SmallTorch() {
     }
@@ -28,8 +31,8 @@ public final class SmallTorch {
     }
 
     static double onBlock(double level, int light, float size) {
-        final double reach = Math.max(LEAST, REACH * size);
-        if (level <= 0 || size >= 1 || reach >= REACH) return level;
+        final double reach = Math.max(LEAST, REACH * size / WHOLE);
+        if (level <= 0 || reach >= REACH) return level;
         // what it lost on the way, it loses on a shorter one
         return Math.max(0, light - (light - level) * REACH / reach);
     }
@@ -45,6 +48,6 @@ public final class SmallTorch {
      * somebody tiny all about them is that near. With half the light it is as bright as what a large one sees some blocks away.
      */
     static int inHand(int light, float size) {
-        return size >= 1 ? light : Math.round(light * (1 + size) / 2);
+        return size >= WHOLE ? light : Math.round(light * (1 + size / WHOLE) / 2);
     }
 }

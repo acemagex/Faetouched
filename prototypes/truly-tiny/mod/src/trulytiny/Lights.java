@@ -1,5 +1,6 @@
 package trulytiny;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import dev.acemagex.dwindle.cells.House;
 import dev.acemagex.dwindle.cells.Spot;
@@ -138,6 +139,10 @@ final class Lights {
             d.ticks(20);
             carried(end, wait);
         }
+        for (final boolean tiny : new boolean[] {false, true}) {
+            d.command("dwindle size @s " + Scene.SIZE * (tiny ? 1 : SIDE));
+            torch(tiny);
+        }
         d.section("standing still");
         d.command("item replace entity @s weapon.mainhand with air");
         d.ticks(40);
@@ -163,6 +168,28 @@ final class Lights {
             o.addProperty("times", t[0]);
             o.addProperty("faces", t[1]);
             o.addProperty("micros", t[2]);
+            Driver.say(o);
+        });
+    }
+
+    /** What LambDynamicLights gives to the blocks of the large world about a torch in the hand, from one's own to the eighth. */
+    private void torch(final boolean tiny) {
+        d.section("the torch outside");
+        d.command("item replace entity @s weapon.mainhand with torch");
+        scene.place(things.at(true).getX() + 8.5, Y, things.at(true).getZ() + 24.5, 180, 0, false);
+        d.ticks(20);
+        d.client(() -> {
+            final JsonObject o = Driver.part("torch");
+            o.addProperty("tiny", tiny);
+            final JsonArray levels = new JsonArray();
+            try {
+                final Object theirs = Class.forName("dev.lambdaurora.lambdynlights.LambDynLights").getMethod("get").invoke(null);
+                final var asks = theirs.getClass().getMethod("getDynamicLightLevel", BlockPos.class);
+                for (int i = 0; i <= 8; i++) levels.add(Driver.round((double) asks.invoke(theirs, mc.player.blockPosition().east(i))));
+            } catch (final ReflectiveOperationException e) {
+                o.addProperty("why", e.toString());
+            }
+            o.add("levels", levels);
             Driver.say(o);
         });
     }
